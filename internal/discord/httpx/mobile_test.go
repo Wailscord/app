@@ -193,7 +193,7 @@ func TestMobileWebSocket(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if r := h.request; !r.Socket || r.URL != "https://gateway.discord.gg:8443/?v=9" || headerNames(r) != "Origin" || r.Headers[0][1] != "https://gateway.discord.gg:8443" {
+		if r := h.request; !r.Socket || r.URL != "https://gateway.discord.gg:8443/?v=9" || headerNames(r) != "Origin" || r.Headers[0][1] != "https://discord.com" {
 			t.Errorf("request = %+v", r)
 		}
 		if err := ws.WriteMessage([]byte("hi"), false); err != nil {
@@ -218,8 +218,8 @@ func TestMobileWebSocket(t *testing.T) {
 		if ws, err = c.DialWebSocket(t.Context(), "wss://remote.discord.com/?v=2"); err != nil {
 			t.Fatal(err)
 		}
-		if got := headerNames(h.request); got != "Cookie,Origin" {
-			t.Errorf("headers = %q", got)
+		if got := headerNames(h.request); got != "Cookie,origin" || h.request.Headers[1][1] != "https://remote.discord.com" {
+			t.Errorf("headers = %q", h.request.Headers)
 		}
 		_ = ws.Close(1000, "")
 		time.Sleep(closeTimeout)

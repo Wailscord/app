@@ -79,7 +79,11 @@ func (m *mobile) dial(ctx context.Context, u *url.URL, cookie string) (socket, h
 	if cookie != "" {
 		headers = append(headers, [2]string{"Cookie", cookie})
 	}
-	headers = append(headers, [2]string{"Origin", "https://" + u.Host})
+	if strings.HasSuffix(u.Hostname(), ".discord.gg") {
+		headers = append(headers, [2]string{"Origin", "https://discord.com"})
+	} else {
+		headers = append(headers, [2]string{"origin", "https://" + u.Host})
+	}
 	s, status, header, err := m.network.Dial(ctx, target.String(), headers)
 	if err != nil {
 		return nil, nil, fmt.Errorf("httpx: websocket handshake: %w", err)

@@ -52,7 +52,7 @@ func (p *pushRegistration) connection(state string) {
 			p.register(true)
 		}()
 	case "resumed":
-		go p.register(false)
+		go p.register(true)
 	case "logged-out":
 		go p.publishAccounts()
 	}

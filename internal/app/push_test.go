@@ -117,6 +117,26 @@ func TestPushWaitsForPermission(t *testing.T) {
 	})
 }
 
+func TestPushAsksAfterResuming(t *testing.T) {
+	f := &fakePush{denied: true}
+	pushTest(t, f, func(p *pushRegistration, attempts func(int)) {
+		p.setToken("a")
+		p.connection("ready")
+		attempts(0)
+		p.connection("disconnected")
+		p.permissionChanged()
+		attempts(0)
+		if f.asked != 1 {
+			t.Errorf("asked %d times while offline, want 1", f.asked)
+		}
+		p.connection("resumed")
+		attempts(0)
+		if f.asked != 2 {
+			t.Errorf("asked %d times, want again after resuming", f.asked)
+		}
+	})
+}
+
 func TestPushRetriesAtTheNextConnection(t *testing.T) {
 	f := &fakePush{err: errors.New("offline")}
 	pushTest(t, f, func(p *pushRegistration, attempts func(int)) {
