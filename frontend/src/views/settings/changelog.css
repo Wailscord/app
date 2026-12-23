@@ -1,0 +1,23 @@
+.changelogContent { padding-bottom: var(--space-20); }
+.changelogImage, .changelogVideo { display: block; width: min(432px, 100%); height: auto; aspect-ratio: 432 / 240; border-radius: var(--radius-xs); }
+.changelogImage { object-fit: cover; }
+.changelogVideo { min-height: 232px; box-shadow: var(--shadow-low); }
+.changelogVideo .videoEmbedPlayer { min-height: inherit; }
+.changelogTitle { text-transform: uppercase; }
+.messageContent.markup .changelogTitle { font-size: 16px; line-height: 1.25; }
+.changelogTitle.ruled { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-24); }
+.changelogTitle.ruled.spaced { margin-top: var(--space-32); }
+.changelogTitle.ruled::after { content: ""; flex: 1 1 auto; height: 1px; opacity: .6; background: currentColor; }
+.changelogParagraph { margin: var(--space-8) 0; }
+.changelogParagraph :is(ul, ol) { margin: var(--space-4) 0 var(--space-4) var(--space-20); padding: 0; }
+.changelogParagraph ul { list-style: disc; }
+.changelogParagraph ol { list-style: decimal; }
+.changelogParagraph li { margin-bottom: var(--space-16); }
+.changelogParagraph blockquote { border-inline-start: 4px solid var(--border-subtle); padding-inline-start: var(--space-12); }
+.changelogInlineImage { margin: var(--space-8) auto; max-width: 100%; position: relative; width: fit-content; }
+.changelogInlineImage img { border-radius: var(--radius-xs); display: block; height: auto; max-height: 400px; max-width: 100%; }
+.changelogInlineImage span { position: absolute; inset: var(--space-8) auto auto var(--space-8); border-radius: 4px; background: #000a; color: white; font-size: 12px; font-weight: 600; padding: 2px 4px; pointer-events: none; }
+.changelogModal .modalActionBarTrailing { margin-left: 0; }
+.changelogFooter { display: flex; gap: var(--space-16); align-items: center; }
+.changelogFooter a { display: flex; color: var(--interactive-text-default); }
+.changelogFooter a:hover { color: var(--interactive-text-hover); }

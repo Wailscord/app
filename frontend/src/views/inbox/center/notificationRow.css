@@ -1,0 +1,135 @@
+.notificationRow {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  min-width: 0;
+  border-radius: 8px;
+  color: var(--text-muted);
+  user-select: none;
+}
+.notificationRow:is(:hover, :focus-within, .menuOpen) { background: var(--interactive-background-hover); }
+.notificationRow.selected { background: var(--background-mod-subtle); }
+.notificationRow:is(.unread, .selected, :hover) { color: var(--text-strong); }
+.notificationRow.unread:not(.selected)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -8px;
+  top: 20px;
+  width: 4px;
+  height: 8px;
+  border-start-end-radius: var(--radius-xs);
+  border-end-end-radius: var(--radius-xs);
+  background: var(--interactive-text-active);
+}
+.notificationRowOpen {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.notificationRowAvatar {
+  flex: 0 0 32px;
+  position: relative;
+  height: 32px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+.notificationRowServer {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--background-mod-subtle);
+  color: var(--text-strong);
+  font-size: 11px;
+}
+.notificationRowAvatar > :nth-child(2) {
+  position: absolute;
+  top: 19px;
+  left: 20px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+.notificationRowAvatar:not(.announcement) > :first-child:not(:only-child) {
+  clip-path: path("M0 0H32V17H24Q18 17 18 23V32H0Z");
+}
+.notificationRowAvatar.announcement > :first-child {
+  mask-image: radial-gradient(circle at 28px 27px, transparent 9.5px, black 10px);
+}
+.notificationRowContent { flex: 1; min-width: 0; }
+.notificationRowHeading, .notificationRowChannel, .notificationRowPreview, .notificationRowActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.notificationRowHeading { height: 20px; color: var(--text-strong); }
+.notificationRowName, .notificationRowChannel > span, .notificationRowPreview > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+}
+.notificationRowName { font-size: 1rem; font-weight: 500; line-height: 1.375rem; }
+.notificationRowHeading .botTag, .notificationRowContent svg { flex-shrink: 0; }
+.notificationRowMeta {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  font-size: .75rem;
+  line-height: 1.5rem;
+  color: var(--text-muted);
+}
+.notificationRowChannel, .notificationRowPreview {
+  height: 18px;
+  line-height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.notificationRowPreview { padding-inline-end: 2px; font-weight: 400; }
+.notificationRowPreview .emoji { width: 18px; height: 18px; vertical-align: middle; object-fit: contain; }
+.notificationRowSpoiler {
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 3em;
+  height: 1em;
+  border-radius: 3px;
+  background: var(--background-mod-strong);
+}
+.notificationRowActions {
+  display: none;
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 5px;
+}
+.notificationRow:is(:hover, :focus-within, .menuOpen, .selected) .notificationRowMeta { display: none; }
+.notificationRow:is(:hover, :focus-within, .menuOpen, .selected) .notificationRowActions { display: flex; }
+.notificationRow:is(:hover, :focus-within, .menuOpen, .selected) .notificationRowHeading { padding-inline-end: 44px; }
+.notificationRow.unread:is(:hover, :focus-within, .menuOpen, .selected) .notificationRowHeading { padding-inline-end: 66px; }
+.notificationRowAction {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--icon-muted);
+  cursor: pointer;
+}
+.notificationRowAction:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--icon-strong); }
+.notificationRowAction svg { transition: transform .1s; }
+.notificationRowAction:hover svg { transform: scale(1.125); }
+@media (prefers-reduced-motion: reduce) {
+  .notificationRowAction svg { transition: none; }
+}
+.phone .notificationRow .notificationRowActions { display: none; }
+.phone .notificationRow .notificationRowMeta { display: block; }
+.phone .notificationRow .notificationRowHeading { padding-inline-end: 0; }

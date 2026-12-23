@@ -1,0 +1,32 @@
+.officialSettings, .officialSettings > div { display: flex; flex-direction: column; gap: 8px; }
+.officialSettings { gap: 40px; }
+.guildRoleEditor .officialSwatches, .guildRoleEditor .guildGradientPicker { margin-top: var(--space-8); }
+.officialSettings > div:first-child { gap: 16px; }
+.officialSwatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.officialSwatches button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+}
+.officialSwatches button:disabled { opacity: .3; }
+.officialSwatches > button, .officialCustomSwatch { flex: 1; min-width: 60px; max-width: 70px; }
+.officialSwatches > button, .officialCustomSwatch button { height: 50px; width: 100%; }
+.officialCustomSwatch button { border-color: var(--border-subtle); }
+.officialCustomSwatch svg:first-child { position: absolute; inset-inline-end: 4px; top: 4px; }
+.officialPresets { display: grid; grid-template-columns: repeat(10, 20px); gap: 10px; max-width: 100%; }
+.officialCustomPicker.profileColorPicker { width: 220px; border: 1px solid var(--border-subtle); }
+.enable-forced-colors .officialSwatches button { border-color: ButtonText; forced-color-adjust: none; }
+.officialPreview { overflow: hidden; position: relative; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.officialSample { background-color: var(--background-base-low); }
+.officialSample .chatMessage { padding-block: 16px; }
+@media (max-width: 350px) {
+  .officialPresets { grid-template-columns: repeat(5, 20px); }
+}
+.phone .officialPresets, .phone .guildRoleEditor .officialPresets { grid-template-columns: repeat(auto-fill, 32px); }
+.phone .officialPresets button { height: 32px; width: 32px; }

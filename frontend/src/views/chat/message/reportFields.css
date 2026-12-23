@@ -1,0 +1,70 @@
+.reportFieldGroup,
+.reportFieldCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+ul.reportFieldGroup {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.reportFieldGroup .fieldRequired {
+  color: var(--text-feedback-critical);
+}
+
+.reportFieldRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.reportFieldRow > svg {
+  flex: none;
+}
+
+.reportFieldCard,
+.reportFieldLink,
+.reportFieldNotice {
+  border-radius: var(--radius-md);
+  padding: var(--space-12);
+  background: var(--background-surface-high);
+}
+
+.reportFieldLink,
+.reportFieldSms {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reportFieldLink:hover {
+  background: var(--background-mod-subtle);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.reportFieldNotice {
+  background: var(--background-feedback-mod-info);
+  color: var(--text-feedback-info);
+}
+
+.reportFieldNotice[data-notice=warning] {
+  background: var(--background-feedback-mod-warning);
+  color: var(--text-feedback-warning);
+}
+
+.reportFieldNotice[data-notice=critical] {
+  background: var(--background-feedback-mod-critical);
+  color: var(--text-feedback-critical);
+}
+
+.reportFieldNotice[data-notice=positive] {
+  background: var(--background-feedback-mod-positive);
+  color: var(--text-feedback-positive);
+}

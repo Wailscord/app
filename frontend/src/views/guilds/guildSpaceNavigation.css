@@ -1,0 +1,17 @@
+.guilds-hubTrailing { display: flex; align-items: center; gap: 4px; }
+.guilds-hubDisable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  opacity: 0;
+}
+.ch_wrapper:hover .guilds-hubDisable,
+.ch_wrapper:focus-within .guilds-hubDisable { opacity: 1; }
+.guilds-hubDisable:hover { color: var(--interactive-text-hover); }

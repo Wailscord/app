@@ -1,0 +1,98 @@
+.guildWelcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 10% 12%, var(--brand-500), transparent 70%),
+    radial-gradient(ellipse at 92% 84%, var(--brand-600), transparent 70%), #151534;
+  container-type: inline-size;
+}
+.guildWelcomeSplash, .guildWelcome::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.guildWelcome::after { content: ""; background: linear-gradient(transparent, rgb(0 0 0 / 60%)); }
+.guildWelcomeCover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  max-width: 500px;
+  max-height: calc(100% - 104px);
+  overflow: auto;
+  text-align: center;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.guildWelcomeCover img, .guildWelcomeInitials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 135px;
+  height: 135px;
+  border-radius: 42px;
+  background: var(--brand-500);
+  font-size: 32px;
+}
+.guildWelcomeCover p { font-size: 18px; }
+.guildWelcomeCover h1 { font-size: 24px; font-weight: 500; }
+.guildWelcomePrivacy { position: absolute; bottom: 16px; padding: 0 16px; text-align: center; font-size: 12px; color: white; }
+.guildWelcomePrivacy a { color: inherit; text-decoration: underline; }
+.guildWelcomePrompt {
+  display: flex;
+  flex-direction: column;
+  width: min(800px, 90%);
+  height: min(640px, 90%);
+  border-radius: 12px;
+  background: var(--modal-background, var(--background-base-low));
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.guildWelcomeScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(24px, 8vh, 80px) clamp(24px, 10cqw, 100px) clamp(16px, 5vh, 40px);
+}
+.guildWelcomeRequired::before { content: ""; display: inline-block; vertical-align: middle; margin: 0 8px; border: 2px solid var(--border-subtle); border-radius: 50%; }
+.guildWelcomeScroll h1 { font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--text-strong); margin: 8px 0 24px; }
+.guildWelcomeScroll fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+.guildWelcomeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; grid-auto-rows: 1fr; }
+.guildWelcomeGrid .channelsAndRoles-choice { margin: 0; border-radius: 12px; border: 2px solid transparent; }
+.guildWelcomeGrid .channelsAndRoles-choice:has(:checked) { border-color: var(--brand-500); }
+.guildWelcomeGrid .channelsAndRoles-choice > div { min-width: 0; }
+.guildWelcomeRules { margin-top: 32px; border-radius: 12px; background: var(--background-base-lower); padding: 0 16px 0 40px; list-style: decimal; }
+.guildWelcomeRules li { padding: 16px 8px; white-space: pre-wrap; line-height: 1.4; font-size: 14px; color: var(--text-default); }
+.guildWelcomeRules li + li { border-top: 1px solid var(--border-subtle); }
+.guildWelcomeEnd { display: block; height: 1px; }
+.guildWelcomePrompt footer, .guildWelcomePrompt footer > div, .guildWelcomeError, .welcomeConnection, .welcomeConnected {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guildWelcomePrompt footer { justify-content: space-between; padding: 20px; flex-wrap: wrap; }
+.guildWelcomePrompt footer > div { margin-inline-start: auto; gap: 16px; }
+.guildWelcomePrompt footer > div > :first-child:not(button) { max-width: 300px; text-align: end; }
+.guildWelcomePrompt footer button { flex: none; }
+.guildWelcomeError { padding: 0 20px; justify-content: flex-end; }
+.welcomeConnection { padding: 16px; margin-top: 16px; border-radius: 12px; background: var(--background-base-lower); }
+.welcomeConnection > :first-child { flex: none; }
+.welcomeConnection > div:nth-child(2) { flex: 1; min-width: 0; }
+.welcomeConnected { gap: 4px; }
+@container (width < 660px) {
+  .guildWelcomeGrid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .guildWelcomeScroll { padding: 24px; }
+  .guildWelcomePrompt footer { padding: 12px; }
+  .guildWelcomePrompt footer > div { flex-wrap: wrap; justify-content: end; gap: 8px; }
+  .welcomeConnection { flex-wrap: wrap; }
+}

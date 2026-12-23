@@ -1,0 +1,179 @@
+.incomingPosition {
+  position: absolute;
+  pointer-events: all;
+  z-index: 1000;
+  width: max-content;
+  max-width: 100%;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+.incomingPosition:active { cursor: grabbing; }
+.incomingPosition:focus-within, .incomingPosition:active { z-index: 1001; }
+.incomingCard {
+  display: flex;
+  position: relative;
+  align-items: center;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 232px;
+  min-height: 267px;
+  max-width: 100%;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.incomingCaller {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.incomingAvatar { margin: 16px 0; flex: none; pointer-events: none; }
+.incomingTitles { min-width: 0; max-width: 100%; margin-bottom: 24px; overflow-wrap: anywhere; }
+.incomingTitles > :first-child { margin-bottom: 2px; }
+.incomingActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  max-width: 100%;
+}
+.incomingActions button, .incomingStop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  transition: background-color .15s ease;
+}
+.incomingActions svg { flex: none; }
+.incomingDecline, .incomingAccept, .incomingCameraActions {
+  box-sizing: border-box;
+  width: 60px;
+  height: 50px;
+  border: 1px solid var(--border-muted);
+  border-radius: 12px;
+}
+.incomingDecline {
+  color: var(--control-critical-primary-text-default);
+  background-color: var(--control-critical-primary-background-default);
+}
+.incomingDecline:hover { background-color: var(--control-critical-primary-background-hover); }
+.incomingDecline:active { background-color: var(--control-critical-primary-background-active); }
+.incomingAccept, .incomingCameraActions {
+  color: var(--white);
+  background-color: var(--green-360);
+}
+.incomingCameraActions {
+  display: flex;
+  align-items: stretch;
+  width: 64px;
+  padding-inline: 3px;
+}
+.incomingCameraActions button {
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+}
+.incomingCameraActions .incomingVideo { flex: 1; }
+.incomingCaret { padding: 0 2px; }
+.incomingCaret[aria-expanded=true] svg { transform: rotateX(180deg); }
+.incomingCameraActions button:hover { background: var(--background-mod-subtle); }
+.incomingAccept[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.incomingOpen, .incomingStop {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--interactive-icon-default);
+  background: transparent;
+}
+.incomingOpen:hover, .incomingStop:hover {
+  background: var(--background-mod-normal);
+  color: var(--interactive-icon-hover);
+}
+.incomingCard .incomingOpen, .incomingStop {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+}
+.incomingCard:not(:hover, :focus-within) .incomingOpen { opacity: 0; }
+.incomingCard:has(> button:not(.incomingStop)) { min-height: 315px; }
+.incomingCard > button:not(.incomingStop) { margin-top: 16px; }
+.incomingCard.incomingPreview {
+  width: 475px;
+  min-height: 267px;
+  overflow: hidden;
+  justify-content: flex-end;
+  background: var(--background-mod-normal);
+}
+.incomingPreview .incomingCaller, .incomingBar .incomingCaller {
+  flex-direction: row;
+  gap: 16px;
+  text-align: start;
+}
+.incomingPreview .incomingCaller {
+  position: absolute;
+  inset: 16px 16px auto;
+}
+.incomingPreview .incomingTitles, .incomingPreview .incomingAvatar,
+.incomingBar .incomingTitles, .incomingBar .incomingAvatar { margin: 0; }
+.incomingPreview .incomingTitles { padding-inline-end: 64px; }
+.incomingPreview .incomingTitles > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-strong);
+}
+.incomingPreview :is(.incomingOpen, .incomingStop) {
+  color: var(--text-overlay-light);
+  background: var(--opacity-black-60);
+}
+.incomingPreview :is(.incomingOpen, .incomingStop):hover { background: var(--opacity-black-80); }
+.incomingPreview .incomingOpen { inset-inline-end: 40px; }
+.incomingPreview .incomingActions { z-index: 1; }
+.incomingPreview .incomingStop { z-index: 1; }
+.incomingBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--background-surface-high);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.incomingBar .incomingCaller { flex: 1 1 124px; }
+@media (max-width: 456px) {
+  .incomingActions .incomingCaret { display: none; }
+  .incomingDecline, .incomingAccept, .incomingCameraActions { width: 52px; height: 46px; }
+  .incomingCameraActions { padding: 0; }
+}
+@keyframes incomingEnter {
+  from { opacity: 0; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes incomingPulse {
+  0%, 25.55%, 49.99%, 74.70% { opacity: 0; transform: scale(1); }
+  .7%, 25.56%, 50%, 74.71% { opacity: 1; transform: scale(1); }
+  25.54%, 49.98%, 74.69%, 100% { opacity: 0; transform: scale(1.1); }
+}
+.app-focused.full-motion .incomingAvatar::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--interactive-text-active);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: incomingPulse 5.407s ease-out infinite;
+}
+.reduce-motion .incomingCard { animation: none !important; }
+.phone .incomingCard .incomingOpen, .phone .incomingStop { width: 40px; height: 40px; opacity: 1; }
+.phone .incomingPreview .incomingOpen { inset-inline-end: 52px; }
+.phone .incomingCard.incomingPreview { width: calc(100vw - 16px); }

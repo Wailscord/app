@@ -1,0 +1,14 @@
+.guildEmoji { display: flex; flex-direction: column; gap: 20px; }
+.guildEmoji > [data-text-variant] { margin-top: -16px; }
+.guildEmoji .boostUpsell { margin-bottom: 0; }
+.guildEmoji .emojiTable { margin-top: 16px; }
+.guildEmojiUpload { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); }
+.guildEmojiEmpty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 20px; text-align: center; }
+.guildEmojiDialog { display: flex; flex-direction: column; gap: var(--space-16); }
+.guildEmojiDialog > img { align-self: center; object-fit: contain; }
+.guildEmojiFailures { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.guildEmojiFailures li { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.guildEmojiFailures svg { flex: none; color: var(--text-subtle); }
+.guildEmojiFailureHint { display: flex; margin-inline-start: auto; }
+.guildEmojiFailures .guildEmojiFailureHint svg { color: var(--red-400); }
+.guildEmojiFailures .guildEmojiFailureHint[data-rate] svg { color: var(--orange-345); }

@@ -1,0 +1,143 @@
+.registeredGameStack,
+.registeredGameDetails,
+.registeredGamePopout {
+  display: flex;
+  flex-direction: column;
+}
+
+.registeredGameStack {
+  gap: 8px;
+}
+
+.registeredGame,
+.registeredGamePrompt,
+.registeredGameActions {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+}
+
+.registeredGame {
+  min-height: 40px;
+}
+
+.registeredGameHistory {
+  padding-bottom: 32px;
+}
+
+.registeredGame + .registeredGame {
+  margin-top: 16px;
+}
+
+.registeredGameCurrent {
+  background-color: var(--background-mod-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+}
+
+.registeredGameStack.registeredGameCurrent,
+.registeredGameDetails {
+  gap: 4px;
+}
+
+.registeredGameDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.registeredGameTitle {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+
+.registeredGameName {
+  border: 1px solid transparent;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 22px;
+}
+
+.registeredGameCurrent .registeredGameName {
+  color: var(--interactive-text-active);
+}
+
+input.registeredGameName {
+  background-color: transparent;
+  border-radius: 3px;
+  margin-inline-start: -5px;
+  max-width: 100%;
+  padding: 0 4px;
+  text-overflow: ellipsis;
+  width: 240px;
+}
+
+input.registeredGameName:is(:focus, :hover) {
+  background-color: var(--background-mod-normal);
+  border-color: hsl(var(--primary-500-hsl) / .3);
+}
+
+.registeredGameCurrent input.registeredGameName:is(:focus, :hover) {
+  background-color: hsl(var(--green-560-hsl) / .3);
+  border-color: var(--green-560);
+}
+
+.registeredGameMore {
+  opacity: 0;
+  transition: opacity .1s ease-in;
+}
+
+.registeredGame:is(:hover, :focus-within) .registeredGameMore,
+.registeredGameMore[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.registeredGamePrompt {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.registeredGamePrompt .button.lookLink.hasText {
+  min-width: 0;
+}
+
+.registeredGamePrompt .button.lookLink .buttonChildrenWrapper {
+  min-height: 0;
+  padding: 0;
+}
+
+.registeredGamePopout {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  gap: var(--space-16);
+  max-height: var(--reference-position-layer-max-height);
+  overflow: auto;
+  padding: var(--space-8);
+  width: 300px;
+}
+
+.registeredGameActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.registeredGameActions .button.lookLink {
+  color: var(--text-default);
+  min-width: 0;
+}
+
+.registeredGameVerified {
+  align-items: center;
+  background: var(--background-brand);
+  border-radius: 50%;
+  color: white;
+  display: inline-flex;
+  flex: none;
+  height: 18px;
+  justify-content: center;
+  width: 18px;
+}

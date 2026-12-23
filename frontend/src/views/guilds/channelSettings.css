@@ -1,0 +1,20 @@
+.channelSettingsLabel {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--text-strong);
+}
+.channelSettingsLabel > svg { flex: none; }
+.channelSettingsLabel > :is(span, small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.channelSettingsLabel small { color: var(--text-default); font-size: 12px; font-weight: 600; }
+.channelOverview { display: flex; flex-direction: column; gap: 24px; }
+.channelOverview > .formItem { margin: 0; }
+.channelOverview .channelDelays { display: grid; gap: 16px; }
+.channelNameEmoji { color: var(--interactive-text-default); display: flex; padding: 4px; background: none; border: 0; cursor: pointer; }
+.channelNameEmoji:hover { color: var(--text-strong); }
+.channelNewsNotice { display: flex; align-items: flex-start; gap: 8px; background: var(--background-mod-subtle); padding: 12px; border-radius: 8px; }
+.channelNewsNotice svg { flex: none; }

@@ -1,0 +1,112 @@
+.reactionUsersModal .modalBody,
+.reactionUsersModal .modalBodyInner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.reactionUsersModal .modalBodyInner { padding: var(--custom-modal-padding-md) 0 0; }
+.reactionUsersLayout {
+  display: flex;
+  min-height: 1px;
+  height: 100vh;
+  padding-inline-start: var(--space-24);
+  border-top: 1px solid var(--border-subtle);
+}
+.reactionTabs {
+  box-sizing: border-box;
+  flex: none;
+  width: 98px;
+  border-inline-end: 1px solid var(--border-subtle);
+  margin-top: var(--custom-modal-padding-md);
+  padding-inline-end: var(--space-16);
+}
+.reactionTabs .side .tabBarItem {
+  padding: 0;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  color: var(--text-default);
+}
+.reactionTabs .side .tabBarItem.selected:not(.disabled) { background-color: var(--background-mod-normal); }
+.reactionTabs .side .tabBarItem.selected:hover:not(.disabled) { background-color: var(--background-mod-strong); }
+.reactionTab {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: inherit;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+.reactionTab .emoji { width: 24px; height: 24px; flex: none; margin-block: 4px; margin-inline: 4px 8px; }
+.reactionTabBurst {
+  color: color-mix(in srgb, var(--burst-color) 72%, var(--text-strong));
+  background: color-mix(in srgb, var(--burst-color) 2.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--burst-color) 5%, transparent);
+}
+.reactionTabs .side .tabBarItem.selected:has(.reactionTabBurst) { background: transparent; }
+.reactionTabs .selected .reactionTabBurst {
+  background: color-mix(in srgb, var(--burst-color) 20%, transparent);
+  border-color: color-mix(in srgb, var(--burst-color) 22%, transparent);
+}
+.theme-light .reactionTabs .selected .reactionTabBurst {
+  background: color-mix(in srgb, var(--burst-color) 10%, transparent);
+  border-color: color-mix(in srgb, var(--burst-color) 11%, transparent);
+}
+.theme-light .reactionTabBurst { color: color-mix(in srgb, var(--burst-color) 45%, var(--text-strong)); }
+.reactionUserPanel { display: flex; flex: 1; flex-direction: column; min-width: 1px; }
+.reactionBurstHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: min(32px, 4vh) 8px;
+  overflow: hidden;
+  text-align: center;
+}
+.reactionBurstHeading .emoji { width: 32px; height: 32px; }
+.full-motion .reactionBurstHeading .emoji { animation: reactionBurstEnter 500ms ease-out; }
+@keyframes reactionBurstEnter {
+  from { transform: scale(.65); }
+  42% { transform: scale(1.35); filter: drop-shadow(0 0 8px var(--burst-color)); }
+  to { transform: scale(1); }
+}
+.reactionUserList { flex: 1; min-height: 0; padding-top: 12px; padding-inline-end: var(--space-24); border-radius: var(--radius-sm); }
+.reactionUserRow { display: flex; align-items: center; height: 52px; margin-inline: 16px 2px; }
+.reactionUser {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-default);
+  text-align: start;
+  cursor: pointer;
+}
+.reactionUser .avatarWrapper { flex-shrink: 0; }
+.reactionUserInfo { min-width: 0; margin-inline: 10px; }
+.reactionUserInfo > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reactionUserInfo strong { font-size: 16px; line-height: 20px; font-weight: var(--font-weight-medium); user-select: text; }
+.reactionUserInfo span { color: var(--text-muted); font-size: 12px; line-height: 14px; font-weight: var(--font-weight-normal); }
+.reactionUserRow .reactionUserRemove { opacity: 0; }
+.reactionUserRow:hover .reactionUserRemove,
+.reactionUserRow .reactionUserRemove:focus-visible,
+.reactionUserRow .reactionUserRemove[aria-busy] { opacity: 1; }
+.reactionUserStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.phone .reactionUserRow .reactionUserRemove { opacity: 1; }
+.phone .reactionUsersLayout { padding-inline-start: var(--space-12); }
+.phone .reactionTabs { padding-inline-end: var(--space-8); width: 88px; }
+.phone .reactionTabs .side .tabBarItem { min-height: 40px; }
+.phone .reactionUserList { padding-inline-end: var(--space-8); }
+.phone .reactionUserRow { margin-inline-start: 8px; }

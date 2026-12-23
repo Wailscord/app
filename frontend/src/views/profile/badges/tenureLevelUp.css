@@ -1,0 +1,18 @@
+.tenureLevelUp { position: absolute; inset: 0; z-index: var(--custom-user-profile-toast-z-index); display: grid; align-content: center; overflow: hidden; border-radius: 8px; background: #000; color: var(--text-default); }
+.tenureLevelUpLight { background: #eeeff1; }
+.tenureLevelUp > video { width: 100%; margin-top: -60px; object-fit: contain; pointer-events: none; }
+.tenureLevelUp[data-stage="loading"] > :is(video, .tenureLevelUpText) { opacity: 0; }
+.tenureLevelUpClose.tenureLevelUpClose { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; }
+.tenureLevelUpText { position: absolute; top: calc(50% + 70px); width: 100%; text-align: center; }
+.tenureLevelUpText > * { position: absolute; width: 100%; }
+.tenureLevelUpOld, .tenureLevelUpNew { top: 20px; font-size: 30px; color: transparent; background-clip: text; -webkit-background-clip: text; transform-origin: bottom; }
+.tenureLevelUpOld { background-image: var(--old-badge); }
+.tenureLevelUpNew { background-image: var(--new-badge); opacity: 0; }
+.tenureLevelUpSince { top: 63px; opacity: 0; }
+.tenureLevelUpText > .tenureLevelUpReplay { top: 85px; inset-inline-start: 50%; width: auto; translate: -50%; }
+.tenureLevelUp:is([data-stage="playing"], [data-stage="ended"]) .tenureLevelUpOld { animation: tenureOld .5s linear .5s forwards; }
+.tenureLevelUp:is([data-stage="playing"], [data-stage="ended"]) .tenureLevelUpNew { animation: tenureNew .15s linear 1.5s forwards; }
+.tenureLevelUp:is([data-stage="playing"], [data-stage="ended"]) .tenureLevelUpSince { animation: tenureReveal 1s linear 3s forwards; }
+@keyframes tenureOld { to { opacity: 0; } }
+@keyframes tenureNew { from { opacity: 0; transform: scale(2); } to { opacity: 1; transform: none; } }
+@keyframes tenureReveal { to { opacity: 1; } }

@@ -1,0 +1,44 @@
+.checkoutReview { display: grid; gap: 16px; }
+.checkoutItem { display: flex; align-items: center; gap: 12px; }
+.checkoutItem > div:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.checkoutGraphic { display: flex; align-items: center; justify-content: center; align-self: flex-start; flex: none; width: 64px; height: 64px; overflow: clip; border-radius: 8px; background: var(--background-mod-subtle); }
+.checkoutGraphic > img { width: 100%; height: 100%; object-fit: cover; }
+.checkoutGraphic:has(> [data-nitro]) { background: linear-gradient(322deg, #e978e6 6.26%, #2f3ebb 79.77%); color: #fff; }
+.checkoutPreview { flex: none; zoom: .4; }
+.checkoutItemRow { display: flex; justify-content: space-between; gap: 12px; }
+.checkoutItemRow > div:first-child { display: grid; gap: 4px; min-width: 0; }
+.checkoutPrice { display: grid; align-content: start; justify-items: end; gap: 4px; flex: none; max-width: 55%; text-align: end; }
+.checkoutPrice s { color: var(--text-subtle); }
+.checkoutSummary { border-top: 1px solid var(--border-muted); padding-top: 16px; }
+.checkoutSummary > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; color: var(--text-muted); font-size: 16px; font-weight: 500; line-height: 20px; }
+.checkoutSummary > summary > span:first-child { flex: 1; }
+.checkoutSummary > summary > svg { transition: transform .2s; }
+.checkoutSummary[open] > summary { color: var(--text-strong); }
+.checkoutSummary[open] > summary > svg { transform: rotate(180deg); }
+.checkoutSummary[open] .checkoutSavings { display: none; }
+.checkoutSummary[open] > div { display: grid; gap: 8px; margin-top: 12px; }
+.checkoutSavings, .checkoutLine [data-saving] { color: var(--text-feedback-positive); }
+.checkoutLine { display: flex; justify-content: space-between; gap: 24px; color: var(--text-muted); font-size: 16px; line-height: 20px; }
+.checkoutLine > span:first-child { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.checkoutTotal { display: flex; justify-content: space-between; gap: 12px; }
+.checkoutPayment { display: grid; gap: 8px; }
+.checkoutSource { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.checkoutPaymentNotice { display: grid; grid-template-columns: auto 1fr; gap: 4px; color: var(--text-feedback-info); }
+.checkoutCurrency { display: grid; gap: 8px; margin-top: 8px; }
+.checkoutPix { display: flex; align-items: center; gap: 4px; width: fit-content; padding: 0; border: 0; background: none; color: var(--text-brand); font-size: 14px; font-weight: 500; line-height: 20px; cursor: pointer; }
+.checkoutPix:hover:not(:disabled) { text-decoration: underline; }
+.checkoutPix:disabled { cursor: not-allowed; opacity: .5; }
+.checkoutRelocation { padding: 12px; border: 1px solid var(--border-feedback-warning); border-radius: 8px; background: var(--background-feedback-warning); font-size: 14px; line-height: 20px; white-space: pre-line; }
+.checkoutRelocation p { margin: 0; }
+.checkoutRelocation p + p { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .checkoutSummary > summary > svg { transition: none; } }
+.checkoutOrbs { display: inline-flex; align-items: center; gap: 4px; }
+.checkoutTitle { display: flex; align-items: center; gap: 8px; }
+.checkoutTitle > span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-round); background: var(--badge-expressive-background); color: var(--badge-expressive-text); font-size: 12px; }
+.checkoutGuildIcon { display: inline-flex; vertical-align: text-bottom; }
+.checkoutAvatar { display: inline-block; vertical-align: text-bottom; }
+.checkoutRenewal { color: var(--text-strong); }
+.checkoutRenewal small { display: block; color: var(--text-muted); font-size: 12px; }
+.checkoutRenewal > span:last-child { text-align: end; }
+.checkoutNotice { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: linear-gradient(90deg, rgb(47 62 187 / 24%), rgb(233 120 230 / 24%)); color: var(--text-strong); font-size: 14px; line-height: 20px; }
+.checkoutNeedsSource { display: inline-flex; }

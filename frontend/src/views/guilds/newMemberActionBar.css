@@ -1,0 +1,7 @@
+.memberActionBar { margin-inline: 8px; }
+.memberActionBanner { align-items: center; background: var(--background-base-lowest); border: 0; border-start-end-radius: var(--radius-sm); border-start-start-radius: var(--radius-sm); display: flex; font: inherit; gap: 8px; padding: 16px; text-align: start; width: 100%; }
+.memberActionBar.forum .memberActionBanner { border-radius: var(--radius-sm); }
+.memberActionBanner.next { cursor: pointer; }
+.memberActionBanner svg { color: var(--channel-icon); }
+.memberActionText { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.memberActionArrow { align-items: center; background: var(--brand-500); border-radius: 50%; display: flex; height: 20px; justify-content: center; width: 20px; }

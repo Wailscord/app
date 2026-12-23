@@ -1,0 +1,157 @@
+.guildSettingsRow.guildRoleDefaults, .guildSettingsRow.guildRoleRisk {
+  margin-block: var(--space-16);
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  background: var(--card-background-default);
+  color: var(--interactive-text-default);
+}
+.guildSettingsRow.guildRoleDefaults { padding-inline-end: var(--space-24); }
+.guildSettingsRow.guildRoleDefaults:enabled:hover, .guildSettingsRow.guildRoleRisk:enabled:hover {
+  background: var(--interactive-background-hover);
+  color: var(--interactive-text-hover);
+}
+.guildSettingsRow.guildRoleDefaults:enabled:active {
+  background: var(--interactive-background-active);
+  color: var(--interactive-text-active);
+}
+.guildRoleGroup {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--background-base-low);
+}
+.guildRoleLocked { display: block; margin-top: var(--space-4); }
+.guildSettingsRow.guildRoleRisk { align-items: flex-start; }
+.guildRoleRisk:disabled { cursor: not-allowed; }
+.guildRoleReview { display: flex; flex-direction: column; gap: var(--space-4); }
+.guildRoleReview .guildRoleMark {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  background: var(--background-base-low);
+  border-radius: 50%;
+  font-size: 40px;
+  color: var(--text-default);
+}
+.guildRoleReview .guildRoleMark img { width: 100%; }
+.guildRoleReviewIntro { text-align: center; margin-bottom: var(--space-16); }
+.guildRoleReview section {
+  background: var(--background-base-lower);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-xs);
+  padding: var(--space-16) var(--space-20);
+}
+.guildRoleReview ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--space-8) var(--space-16); margin-top: var(--space-8); }
+.guildRoleReview li { display: flex; }
+.guildRoleReview li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 5px var(--space-8) 0 0;
+  border-radius: 50%;
+  background: var(--background-mod-muted);
+}
+.guildRoleReview .enabled li::before { background: var(--status-warning); }
+.guildRoleSearch { display: flex; align-items: center; gap: 16px; margin: 32px 0 8px; }
+.guildRoleTable { margin-top: 32px; }
+.guildRoleHeading, .guildRoleRow { display: grid; grid-template-columns: 32px minmax(0, 273px) minmax(64px, 112px) minmax(88px, 1fr); align-items: center; column-gap: 8px; margin-inline-start: -32px; }
+.guildRoleHeading { margin-bottom: 8px; }
+.guildRoleHeading > :nth-child(3) { text-align: end; }
+.guildRoleRow { position: relative; min-height: 61px; padding-inline-end: 8px; border-top: 1px solid var(--border-subtle); border-radius: var(--radius-xs); }
+.guildRoleRow:last-child { border-bottom: 1px solid var(--border-subtle); }
+.guildRoleRow:hover { background: var(--interactive-background-hover); }
+.guildRoleOpen { position: absolute; inset: 0; background: none; border-radius: inherit; cursor: pointer; }
+.guildRoleRow > :is(.guildRoleDrag, .guildRoleCount, .guildRoleTools), .guildRoleName .guildRoleLock { position: relative; z-index: 1; }
+.guildRoleDrag button { display: flex; padding: 8px; background: none; color: var(--interactive-text-default); cursor: grab; opacity: 0; }
+.guildRoleRow:hover .guildRoleDrag button, .guildRoleDrag button:focus-visible { opacity: 1; }
+.guildRoleName { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.guildRoleName > :is(svg, img) { flex: none; }
+.guildRoleIcon { object-fit: contain; }
+.guildRoleGradient { display: flex; border-radius: 6px; color: var(--white); }
+.guildRoleLock { display: flex; flex: none; margin-inline-start: -6px; color: var(--text-muted); }
+.guildRoleTools { display: flex; justify-content: flex-end; gap: 8px; }
+.guildRoleNone { display: flex; align-items: center; justify-content: center; gap: 8px; height: 61px; color: var(--text-muted); }
+.guildRoleRow[data-drop]::after, .guildRoleTab[data-drop]::after { content: ""; position: absolute; z-index: 1; inset-inline: 0; height: 4px; border-radius: 2px; background: var(--green-360); }
+[data-drop="before"]:is(.guildRoleRow, .guildRoleTab)::after { top: -2px; }
+[data-drop="after"]:is(.guildRoleRow, .guildRoleTab)::after { bottom: -2px; }
+.guildRolePage { display: flex; gap: 24px; min-width: 0; }
+.guildRoleSidebar { position: sticky; top: 0; align-self: flex-start; display: flex; flex-direction: column; flex: 0 0 200px; max-height: calc(100vh - 140px); min-width: 0; padding-inline-end: 8px; border-inline-end: 1px solid var(--border-subtle); }
+.guildRoleSidebarTitle { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.guildRoleSidebarTitle .guildSafetyBack { margin: 0; }
+.guildRoleTab { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 8px; border-radius: var(--radius-sm); background: none; color: var(--interactive-text-active); text-align: start; cursor: pointer; }
+.guildRoleTab .guildRoleLock { margin: 0; }
+.guildRoleTab:hover { background: var(--interactive-background-hover); }
+.guildRoleTab[aria-selected="true"] { background: var(--interactive-background-selected); }
+.guildRoleEditor { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.guildRoleNotice { display: flex; gap: 8px; padding: 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.guildRoleNotice svg { flex: none; }
+.guildSettingsPane:has(.guildRolePage) { max-width: 980px; }
+@container server-settings (max-width: 850px) {
+  .guildRoleHeading, .guildRoleRow { margin-inline-start: 0; }
+  .guildRolePage { flex-direction: column; }
+  .guildRoleSidebar { position: static; flex: none; align-self: stretch; max-height: 200px; border: 0; padding: 0; }
+}
+.guildRoleCount, .guildRoleProfile, .guildRoleRemove, .guildRoleEmpty button, .guildRoleChips button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--interactive-text-default);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.guildRoleCount { gap: var(--space-4); min-width: 50px; height: 32px; }
+.guildRoleCount:hover, .guildRolePerson:hover { background-color: var(--interactive-background-hover); }
+.guildRolePerson:active { background-color: var(--interactive-background-active); }
+.guildRolePersonSearch { display: flex; align-items: center; gap: var(--space-16); }
+.guildRolePersonSearch > :first-child { flex: 1; min-width: 0; }
+.guildRoleIncomplete {
+  border-radius: var(--radius-xs);
+  margin-top: var(--space-16);
+  background: var(--background-mod-subtle);
+  padding: var(--space-12);
+}
+.guildRoleRoster { height: min(320px, 42vh); margin-top: var(--space-12); }
+.guildRolePerson {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 4px 0;
+  padding-inline-start: 8px;
+  border-radius: var(--radius-xs);
+  height: 40px;
+}
+.guildRoleProfile, .guildRolePerson .checkboxOption { flex: 1; min-width: 0; justify-content: flex-start; }
+.guildRoleProfile { height: 100%; padding: 0; }
+.guildRolePerson .checkboxIndicator { inset-block-start: 2px; }
+.guildRolePerson .checkboxLabel, .guildRoleIdentity { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.guildRoleIdentity > :first-child { flex-shrink: 0; }
+.guildRoleNames, .guildRoleChips span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guildRoleNames > * + * { margin-inline-start: 4px; }
+.guildRoleRemove { padding: 8px; }
+.guildRoleRemove:enabled:hover { color: var(--interactive-text-hover); }
+.guildRoleRemove:disabled { color: var(--text-muted); cursor: not-allowed; }
+.guildRoleEmpty { color: var(--text-muted); gap: 8px; }
+.guildRoleEmpty button { padding: 0; color: var(--text-link); font: inherit; }
+.guildRoleEmpty button:hover { text-decoration: underline; }
+.guildRoleChips { display: flex; gap: 4px; flex-wrap: wrap; max-height: 88px; overflow: auto; margin-bottom: 8px; }
+.guildRoleChips button { padding: 4px 8px; gap: 4px; max-width: 100%; background: var(--background-mod-subtle); }
+.guildRoleChips svg { flex: none; }
+.guildRoleTitle { display: flex; align-items: center; gap: var(--space-8); }
+.guildRoleTitle > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.guildRoleVerification { display: block; margin-top: var(--space-12); }
+.guildRolePermissions { display: flex; flex-direction: column; gap: var(--space-24); min-height: min(360px, 45vh); }
+.guildRolePermissions .baseSettingWrapper { min-height: 0; padding-block: var(--space-8); }
+.phone .guildRoleSidebar { display: none; }
+.phone .guildRoleHeading, .phone .guildRoleRow { grid-template-columns: 32px minmax(0, 1fr) 50px 72px; column-gap: 4px; }
+.phone .guildRoleDrag button { opacity: 1; }
+.phone .guildRoleRoster { height: auto; max-height: 60dvh; }
+.phone .guildRoleHeading > :last-child { white-space: nowrap; }

@@ -1,0 +1,15 @@
+.settingsServerIcon { display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 30%; background: var(--background-mod-strong); color: var(--text-subtle); font-weight: 600; line-height: 1; }
+.settingsServerIcon > img { display: block; object-fit: cover; }
+.activitySyncServers { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12) var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: transparent; text-align: start; font: inherit; color: inherit; }
+.activitySyncServers.clickable { cursor: pointer; }
+.activitySyncServers.clickable:hover { background: var(--interactive-background-hover); }
+.activitySyncSummary { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.activitySyncIcons { display: flex; flex: none; }
+.activitySyncIcons > :not(:first-child) { margin-inline-start: -8px; }
+.activityServerControls { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-8); }
+.activityServerActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.activityServerSort { display: inline-flex; align-items: center; gap: var(--space-4); padding: 4px 0; background: transparent; border: 0; cursor: pointer; }
+.activityServers { display: flex; flex-direction: column; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
+.activityServer { display: flex; align-items: center; gap: var(--space-16); outline: none; }
+.activityServerName { flex: 1; min-width: 0; }
+.activityServersEmpty { padding: var(--space-32) 0; text-align: center; }

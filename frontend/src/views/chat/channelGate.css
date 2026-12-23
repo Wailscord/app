@@ -1,0 +1,27 @@
+.channelGate {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  background: var(--background-base-lower);
+}
+.channelGate > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  padding: 32px;
+  gap: 12px;
+  max-width: 440px;
+  text-align: center;
+}
+.channelGateIcon { color: var(--text-subtle); margin-bottom: 12px; }
+.channelGateActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.chatMessage.messagePreview.restrictedPreview { display: flex; align-items: center; padding: 12px 16px; color: var(--text-subtle); }
+.spoilerGateTitle { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+.spoilerGateTitle svg { flex: 0 0 auto; color: var(--text-default); }
+.spoilerGateTitle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spoilerGateTopic { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; color: var(--text-muted); width: 100%; }
+.spoilerGateDivider { background: var(--border-subtle); height: 1px; margin: 4px 0; width: 100%; }
+.channelGate-shop { display: flex; flex: 1; flex-direction: column; gap: 24px; min-width: 0; padding: 32px; }
+.channelGate img { display: block; max-width: 100%; max-height: 220px; margin: 0 auto 24px; object-fit: contain; }

@@ -1,0 +1,54 @@
+.slider {
+  height: 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.slider.mini {
+  height: 24px;
+}
+.slider.disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.sliderInput {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, var(--control-brand-foreground-new) var(--slider-fill), var(--background-mod-strong) var(--slider-fill));
+  border-radius: 4px;
+  cursor: pointer;
+  height: 8px;
+  margin: 0;
+  width: 100%;
+}
+.slider.mini .sliderInput {
+  height: 4px;
+}
+.sliderInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  background: var(--white);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  box-shadow: 0 3px 1px 0 hsl(0 0% 0% / .05), 0 2px 2px 0 hsl(0 0% 0% / .1), 0 3px 3px 0 hsl(0 0% 0% / .05);
+  cursor: ew-resize;
+  height: 24px;
+  width: 10px;
+}
+.slider.mini .sliderInput::-webkit-slider-thumb {
+  border-radius: 50%;
+  height: 10px;
+  width: 10px;
+}
+.sliderInput:focus-visible {
+  box-shadow: 0 0 0 4px var(--focus-primary, #00b0f4);
+  outline: none;
+}
+.phone .sliderInput {
+  background-clip: padding-box;
+  border: solid transparent;
+  border-radius: 4px / 20px;
+  border-width: 16px 0;
+  box-sizing: border-box;
+  height: 40px;
+}
+.phone .slider.mini .sliderInput { border-radius: 4px / 14px; border-width: 10px 0; height: 24px; }

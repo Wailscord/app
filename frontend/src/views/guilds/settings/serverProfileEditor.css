@@ -1,0 +1,56 @@
+.serverProfileLoad { display: grid; place-items: center; gap: 12px; min-height: 240px; text-align: center; }
+.serverProfileEditor { container: server-profile / inline-size; }
+.serverProfileColumns { display: grid; grid-template-columns: minmax(0, 1fr) clamp(238px, 40%, 340px); align-items: start; gap: 24px; }
+.serverProfileControls, .serverProfileField, .serverProfileTopGames { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.serverProfileControls { gap: 20px; container: server-fields / inline-size; }
+.serverProfileControls > header > :last-child { margin-top: 8px; }
+.serverProfileControls > :nth-child(n+3), .serverProfileTopGames { padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+.serverProfileIconActions, .serverProfileSwatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.serverProfileIconActions { margin-top: 4px; }
+.serverProfileSwatches { padding: 3px; }
+.serverProfileSwatches button { position: relative; display: grid; place-items: center; width: 42px; height: 32px; border: 0; border-radius: 6px; }
+.serverProfileSwatches button[aria-checked=true] { box-shadow: 0 0 0 2px var(--background-surface-high), 0 0 0 4px var(--text-strong); }
+.serverProfileSwatches button:disabled, .serverProfileGame:disabled { opacity: .5; cursor: not-allowed; }
+.serverProfileSwatches button:enabled, .serverProfilePreview button.community-icon, .serverProfileEmoji:enabled, .serverProfileGame:enabled { cursor: pointer; }
+.serverProfileGradient, .serverProfileEditor .community-art.serverProfileGradient {
+  color: var(--guild-profile-banner-background-default);
+  background-color: currentColor;
+  background-image: radial-gradient(105.43% 127.05% at 50.1% 127.05%, rgb(255 255 255 / 35%) 20.65%, transparent 85.16%);
+  background-image: radial-gradient(105.43% 127.05% at 50.1% 127.05%, lab(from currentColor calc(l + 31.5) a b) 20.65%, currentColor 85.16%);
+}
+.serverProfileUpload { background: var(--background-mod-normal); color: var(--icon-default); overflow: hidden; }
+.serverProfileUpload > img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.serverProfileUpload > svg:last-child, .serverProfilePreview .community-icon > svg { position: absolute; color: white; opacity: 0; pointer-events: none; }
+.serverProfileUpload:enabled:is(:hover, :focus-visible) > svg:last-child, .serverProfilePreview .community-icon:is(:hover, :focus-visible) > svg { opacity: 1; }
+.serverProfileUpload:enabled:is(:hover, :focus-visible)::after, .serverProfilePreview button.community-icon:is(:hover, :focus-visible)::before { position: absolute; inset: 0; content: ""; background: rgb(0 0 0 / 60%); }
+.serverProfilePreview .community-icon > svg, .serverProfileUpload > svg:last-child { z-index: 1; }
+.serverProfileTraits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr)); gap: 8px; }
+.serverProfileTraits > * { min-width: 0; }
+.serverProfileEmoji { display: grid; place-items: center; background: none; color: var(--interactive-icon-default); }
+.serverProfileGameSearch { display: flex; flex-direction: column; max-height: min(280px, var(--reference-position-layer-max-height, 280px)); background: var(--background-surface-highest); border-radius: 8px; box-shadow: var(--shadow-high); padding: 6px; }
+.serverProfileGameGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px; }
+.serverProfileGame { min-width: 0; display: grid; gap: 4px; text-align: start; background: none; color: var(--icon-default); }
+.serverProfileGame > span { display: grid; place-items: center; position: relative; aspect-ratio: 3 / 4; width: 100%; min-width: 0; border-radius: 8px; background: var(--background-mod-normal); overflow: hidden; }
+.serverProfileGame > span > img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.serverProfileGame[aria-pressed=false]:not(:hover, :focus-visible) > span { opacity: .65; }
+.serverProfileGameCheck { display: grid; place-items: center; position: absolute; top: 4px; inset-inline-end: 4px; background: var(--brand-500); color: white; width: 20px; height: 20px; border-radius: 6px; }
+.serverProfileTopGames { padding-top: 12px; margin-top: 4px; }
+.serverProfileTopGames:has(.serverProfileGameGrid:empty) { display: none; }
+.serverProfileEditor .discovery-profile { width: 100%; min-width: 0; }
+.serverProfileEditor .serverProfilePreview { position: sticky; top: 4px; max-height: min(70vh, 500px); }
+.serverProfilePreview .discovery-profileDetails > h3 { flex-wrap: wrap; }
+.serverProfilePreview .discovery-profileDetails > [data-text-variant] { white-space: pre-wrap; }
+.serverProfilePreview .discovery-traits > span { max-width: 100%; }
+.serverProfileVisibility { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 42%); gap: 16px; align-items: start; scroll-margin-top: 16px; }
+.serverProfileVisibility .baseSettingWrapper { margin-bottom: 8px; }
+.serverProfileEditor .serverProfilePrivate { max-width: 260px; }
+.serverProfilePrivate[aria-hidden=true] { opacity: .35; }
+.serverProfileEditor .serverProfilePrivate .community-art { height: 84px; }
+.serverProfilePrivate .community-icon { font-size: 32px; }
+@container server-fields (max-width: 415px) {
+  .serverProfileVisibility { grid-template-columns: minmax(0, 1fr); }
+}
+@container server-profile (max-width: 539px) {
+  .serverProfileColumns { grid-template-columns: minmax(0, 1fr); }
+  .serverProfileEditor .serverProfilePreview { position: static; max-width: 340px; justify-self: center; }
+}

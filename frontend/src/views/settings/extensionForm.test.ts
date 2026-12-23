@@ -1,0 +1,212 @@
+import { describe, expect, it } from "vitest";
+import type { CatalogEntry, ExtensionDependencyState, ExtensionInfo, ExtensionSetting } from "@/platform/types";
+import { on } from "@/platform/mock/emitter";
+import { extensionCall } from "@/platform/mock/extensions";
+import { extensions } from "@/platform/mock/extensions/manifests";
+import { stoppedDependents } from "@/extensions/dependencies";
+import { dependencyPrompt, disabledDependencies, downloadSize, extensionSettingValue, manifestFields, missingOffers, newerVersion, newPermissions, permissionLabels, searchCatalog, sortInstalled } from "./extensionForm";
+
+function extension(id: string, patch: Partial<ExtensionInfo> = {}): ExtensionInfo {
+  return { manifest: { api: 1, id, name: id, version: "1.0.0" }, enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, ...patch };
+}
+function dep(id: string, patch: Partial<ExtensionDependencyState> = {}): ExtensionDependencyState {
+  return { id, installed: true, enabled: true, running: true, versionMatches: true, ...patch };
+}
+
+const settings: ExtensionSetting[] = [
+  { key: "enabled", label: "Enabled", type: "bool", default: true },
+  { key: "name", label: "Name", type: "string", default: "fallback" },
+  { key: "port", label: "Port", type: "number", default: 3000 },
+  { key: "mode", label: "Mode", type: "select", default: "all", options: [{ value: "all", label: "All" }, { value: "me", label: "Only me" }] },
+  { key: "token", label: "Token", type: "secret", default: "default-must-never-reach-the-form" },
+];
+
+describe("manifest settings form", () => {
+  it("preserves false, zero and empty values instead of replacing them with defaults", () => {
+    const info = extension("example", { manifest: { api: 1, id: "example", name: "Example", version: "1", settings }, settings: { enabled: false, name: "", port: 0, mode: "me", token: true } });
+    const fields = manifestFields(info);
+    expect(fields.map((f) => [f.setting.type, f.value])).toEqual([["bool", false], ["string", ""], ["number", 0], ["select", "me"], ["secret", ""]]);
+    expect(fields.at(-1)?.secretSet).toBe(true);
+  });
+
+  it("never renders a secret default or a mistakenly returned stored value", () => {
+    const base = extension("example", { manifest: { api: 1, id: "example", name: "Example", version: "1", settings } });
+    expect(manifestFields(base).at(-1)).toMatchObject({ value: "", secretSet: false });
+    expect(manifestFields({ ...base, settings: { token: "stored-must-never-reach-the-form" } }).at(-1)).toMatchObject({ value: "", secretSet: false });
+    expect(manifestFields({ ...base, settings: { token: true } }).at(-1)).toMatchObject({ value: "", secretSet: true });
+  });
+
+  it("uses manifest defaults for unset non-secret fields", () => {
+    const info = extension("example", { manifest: { api: 1, id: "example", name: "Example", version: "1", settings } });
+    expect(manifestFields(info).map((f) => f.value)).toEqual([true, "fallback", 3000, "all", ""]);
+  });
+
+  it("shows a setting about another extension only while that one runs", () => {
+    const manifest = { api: 1, id: "example", name: "Example", version: "1", settings: [settings[0], { ...settings[1], requires: "debug" }] };
+    const keys = (...dependencies: ExtensionDependencyState[]) => manifestFields(extension("example", { manifest, dependencies })).map((f) => f.setting.key);
+    expect(keys(dep("debug"))).toEqual(["enabled", "name"]);
+    for (const state of [{ running: false }, { versionMatches: false }]) expect(keys(dep("debug", state))).toEqual(["enabled"]);
+    expect(keys()).toEqual(["enabled"]);
+  });
+
+  it("converts numbers before the RPC and rejects blank or nonfinite numbers", () => {
+    const number = settings[2];
+    expect(extensionSettingValue(number, "8080")).toBe(8080);
+    expect(extensionSettingValue(number, "0")).toBe(0);
+    for (const invalid of ["", "oops", "Infinity", NaN]) expect(() => extensionSettingValue(number, invalid)).toThrow("valid number");
+  });
+
+  it("rejects values outside a select's manifest options", () => {
+    expect(extensionSettingValue(settings[3], "me")).toBe("me");
+    expect(() => extensionSettingValue(settings[3], "invalid")).toThrow("available options");
+    expect(extensionSettingValue(settings[4], "new-token")).toBe("new-token");
+  });
+});
+
+describe("extension dependency confirmations", () => {
+  it("offers enabling installed compatible disabled dependencies", () => {
+    const parent = extension("parent", { dependencies: [dep("dependency", { enabled: false, running: false, reason: "disabled" })] });
+    const result = dependencyPrompt(parent, [parent, extension("dependency")], new Error("extension parent needs dependency (disabled)"));
+    expect(result).toMatchObject({ id: "parent", canEnable: true, dependencies: [{ id: "dependency", reason: "disabled" }] });
+  });
+
+  it("includes transitive dependencies once and ignores optional dependencies", () => {
+    const a = extension("a", { dependencies: [dep("b", { enabled: false }), dep("optional", { optional: true, installed: false })] });
+    const b = extension("b", { dependencies: [dep("c", { enabled: false }), dep("a", { optional: true })] });
+    const result = dependencyPrompt(a, [a, b, extension("c")], new Error("extension a needs b, c"));
+    expect(result?.dependencies.map((d) => d.id)).toEqual(["b", "c"]);
+    expect(result?.canEnable).toBe(true);
+  });
+
+  it.each([["left", "right"], ["right", "left"]])("keeps the incompatible constraint when visiting %s before %s", (first, second) => {
+    const root = extension("root", { dependencies: [dep(first), dep(second)] });
+    const left = extension("left", { dependencies: [dep("shared", { enabled: false, version: "^2", versionMatches: false })] });
+    const right = extension("right", { dependencies: [dep("shared", { enabled: false, version: "^1", reason: "disabled" })] });
+    const shared = extension("shared");
+    const graph = [shared, left, right, root];
+    const result = dependencyPrompt(root, graph, "extension root needs shared ^2");
+    expect(result).toMatchObject({ canEnable: false, dependencies: [{ id: "shared", version: "^2", versionMatches: false }] });
+    const start = extensions.length;
+    extensions.push(...graph);
+    try {
+      expect(() => extensionCall("Enable", ["root", true])).toThrow("extension root needs shared ^2");
+      expect(shared.enabled).toBe(false);
+    } finally {
+      extensions.splice(start);
+    }
+  });
+
+  it("does not offer to enable a required cycle", () => {
+    const a = extension("a", { dependencies: [dep("b", { enabled: false })] });
+    const b = extension("b", { dependencies: [dep("a", { enabled: false })] });
+    expect(dependencyPrompt(a, [a, b], "required dependency cycle: a -> b -> a")).toBeNull();
+    expect(dependencyPrompt(a, [a, b], "extension a needs b")).toBeNull();
+  });
+
+  it("does not offer enabling a dependency that must be installed or upgraded", () => {
+    const a = extension("a", { dependencies: [dep("missing", { installed: false, running: false }), dep("old", { versionMatches: false, version: "^2" })] });
+    expect(dependencyPrompt(a, [a], new Error("extension a needs missing, old ^2"))).toMatchObject({ canEnable: false });
+  });
+
+  it("does not mislabel arbitrary enable failures as missing dependencies", () => {
+    const a = extension("a", { dependencies: [dep("b", { enabled: false })] });
+    expect(dependencyPrompt(a, [a], new Error("permission denied"))).toBeNull();
+    expect(dependencyPrompt(a, [a], new Error("extension other needs b"))).toBeNull();
+  });
+
+  it("warns only about running required dependents, even when the reverse index includes optional consumers", () => {
+    const running = { enabled: true, status: "running" } as const;
+    const a = extension("a", { ...running, dependents: ["b", "optional", "blocked"] });
+    const b = extension("b", { ...running, dependencies: [dep("a")] });
+    const c = extension("c", { ...running, dependencies: [dep("b")] });
+    const optional = extension("optional", { ...running, dependencies: [dep("a", { optional: true })] });
+    const blocked = extension("blocked", { enabled: true, status: "blocked", dependencies: [dep("a")] });
+    expect(stoppedDependents(a, [a, b, c, optional, blocked]).map((e) => e.manifest.id)).toEqual(["b", "c"]);
+  });
+});
+
+describe("mock extension lifecycle", () => {
+  it("starts providers first, stops consumers first and leaves optional consumers running", () => {
+    const base = extension("base");
+    const middle = extension("middle", { dependencies: [dep("base", { enabled: false, running: false })] });
+    const top = extension("top", { dependencies: [dep("middle", { enabled: false, running: false })] });
+    const optional = extension("optional", { enabled: true, status: "running", dependencies: [dep("base", { optional: true })] });
+    const events: string[] = [];
+    const off = on("ext:event", (event) => {
+      const { event: name, payload } = event as { event: string; payload: ExtensionInfo };
+      if (name === "status") events.push(payload.manifest.id);
+    });
+    const start = extensions.length;
+    extensions.push(base, middle, top, optional);
+    try {
+      expect(() => extensionCall("Enable", ["top", false])).toThrow(/extension top needs .*base/);
+      extensionCall("Enable", ["top", true]);
+      expect(events.splice(0)).toEqual(["base", "middle", "top"]);
+      expect(extensionCall("Disable", ["base"])).toEqual(["top", "middle"]);
+      expect(events.splice(0)).toEqual(["top", "middle", "base"]);
+      expect(optional.status).toBe("running");
+      expect(top.status).toBe("blocked");
+      expect(top.dependencies[0].reason).toBe("blocked");
+      extensionCall("Enable", ["base", false]);
+      expect(top.status).toBe("running");
+      expect(events).toEqual(["base", "middle", "top"]);
+    } finally {
+      off();
+      extensions.splice(start);
+    }
+  });
+
+  it("rejects a cycle before enabling an earlier sibling", () => {
+    const start = extensions.length;
+    const provider = extension("provider");
+    const a = extension("a", { dependencies: [dep("provider"), dep("b")] });
+    const b = extension("b", { dependencies: [dep("a")] });
+    extensions.push(provider, a, b);
+    try {
+      expect(() => extensionCall("Enable", ["a", true])).toThrow("required dependency cycle: a -> b -> a");
+      expect(provider.enabled).toBe(false);
+    } finally {
+      extensions.splice(start);
+    }
+  });
+});
+
+function offer(id: string, patch: Partial<CatalogEntry["manifest"]> = {}, entry: Partial<CatalogEntry> = {}): CatalogEntry {
+  return { repo: `owner/${id}`, stars: 0, featured: false, manifest: { api: 1, id, name: id, version: "1.0.0", ...patch }, ...entry };
+}
+
+describe("extension catalog", () => {
+  it("offers an update only for a newer version", () => {
+    const newer = (installed: string, offered: string) => newerVersion(extension("a", { manifest: { api: 1, id: "a", name: "a", version: installed } }), offer("a", { version: offered }));
+    expect(newer("1.9.0", "1.10.0")).toBe("1.10.0");
+    expect(newer("1.0.0-beta.2", "1.0.0")).toBe("1.0.0");
+    for (const [installed, offered] of [["1.0.0", "1.0.0"], ["2.0.0", "1.9.9"], ["1.0.0", "1.0.0-beta.2"]]) expect(newer(installed, offered)).toBeUndefined();
+    expect(newerVersion(extension("a"), undefined)).toBeUndefined();
+  });
+
+  it("names the permissions an update adds", () => {
+    const info = extension("a", { manifest: { api: 1, id: "a", name: "a", version: "1.0.0", permissions: ["events"] } });
+    expect(permissionLabels(newPermissions(info, offer("a", { permissions: ["events", "network", "future"] })))).toEqual(["connect to other websites", "future"]);
+  });
+
+  it("installs missing required extensions first and survives a cycle", () => {
+    const requires = (...ids: string[]) => ({ requires: ids.map((id) => ({ id })) });
+    const entries = [offer("a", requires("b", "here", "gone", "elsewhere")), offer("b", requires("c")), offer("c", requires("a")), offer("elsewhere", {}, { problem: "No" })];
+    expect(missingOffers(entries[0], entries, [extension("here")]).map((entry) => entry.manifest.id)).toEqual(["c", "b"]);
+  });
+
+  it("names every installed dependency that has to be turned on, deepest first", () => {
+    const manifest = (id: string, ...ids: string[]) => ({ api: 1, id, name: id, version: "1.0.0", requires: ids.map((dependency) => ({ id: dependency })) });
+    const all = [extension("b", { manifest: manifest("b", "c", "a") }), extension("c"), extension("on", { enabled: true })];
+    expect(disabledDependencies([manifest("a", "new"), manifest("new", "b", "on", "gone")], all).map((info) => info.manifest.id)).toEqual(["c", "b"]);
+  });
+
+  it("finds extensions by every word and lists featured ones first", () => {
+    const entries = [offer("clock", { description: "Local time in profiles" }), offer("mcp", { name: "MCP Server" })];
+    expect(searchCatalog(entries, "TIME owner").map((entry) => entry.manifest.id)).toEqual(["clock"]);
+    expect(searchCatalog(entries, " ")).toHaveLength(2);
+    const all = [extension("alpha"), extension("star", { repo: "Owner/Star" })];
+    expect(sortInstalled(all, (repo) => repo === "Owner/Star").map((info) => info.manifest.id)).toEqual(["star", "alpha"]);
+    expect([downloadSize(200), downloadSize(18_000), downloadSize(3_440_000)]).toEqual(["1 KB", "18 KB", "3.4 MB"]);
+  });
+});

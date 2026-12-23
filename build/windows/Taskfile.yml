@@ -1,0 +1,61 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+tasks:
+  build:
+    summary: Builds the app for Windows on any system
+    deps:
+      - task: common:go:mod:tidy
+      - task: common:build:frontend
+        vars:
+          BUILD_FLAGS: '{{if eq OS "windows"}}-tags production{{else if eq OS "linux"}}-tags purego{{end}}'
+          DEV:
+            ref: .DEV
+      - task: common:generate:icons
+    cmds:
+      - go run ./build/fill {{.VERSION_NUMBER}} build/windows/info.json build/windows/info.gen.json
+      - defer: rm -f build/windows/info.gen.json wails_windows_{{.ARCH}}.syso
+      - task: resources
+        vars:
+          ARCH: '{{.ARCH}}'
+      - task: compile
+        vars:
+          ARCH: '{{.ARCH}}'
+          BUILD_FLAGS: '{{.BUILD_FLAGS}}'
+    vars:
+      ARCH: '{{.ARCH | default ARCH}}'
+      BUILD_FLAGS: '{{if eq .DEV "true"}}-buildvcs=false -gcflags=all="-l"{{else}}-tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui {{.VERSION_FLAG}}"{{end}}'
+
+  resources:
+    internal: true
+    dir: build
+    cmds:
+      - wails3 generate syso -arch {{.ARCH}} -icon windows/icon.ico -manifest windows/wails.exe.manifest -info windows/info.gen.json -out ../wails_windows_{{.ARCH}}.syso
+
+  compile:
+    internal: true
+    cmds:
+      - go build {{.BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe"
+    env:
+      GOOS: windows
+      CGO_ENABLED: '0'
+      GOARCH: '{{.ARCH}}'
+
+  package:
+    summary: Creates an installer
+    dir: build/windows/nsis
+    cmds:
+      - task: build
+        vars:
+          ARCH: '{{.ARCH}}'
+      - wails3 generate webview2bootstrapper -dir .
+      - makensis -DWAILS_INSTALL_SCOPE=user -DREQUEST_EXECUTION_LEVEL=user -DINFO_PRODUCTVERSION={{.VERSION_NUMBER}} -DARG_WAILS_{{.ARCH | upper}}_BINARY="../../../{{.BIN_DIR}}/{{.APP_NAME}}.exe" project.nsi
+    vars:
+      ARCH: '{{.ARCH | default ARCH}}'
+
+  run:
+    summary: Runs the built app
+    cmds:
+      - '{{.BIN_DIR}}/{{.APP_NAME}}.exe'

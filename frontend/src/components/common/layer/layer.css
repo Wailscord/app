@@ -1,0 +1,21 @@
+.layerContainer {
+  color: var(--text-default);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: var(--devtools-sidebar-width, 0);
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1002;
+}
+
+.layerContainer > .layer {
+  position: absolute;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+.layerContainer > .layer.disabledPointerEvents {
+  pointer-events: none;
+}
+.phone .layerContainer > .layer { max-width: 100vw; }

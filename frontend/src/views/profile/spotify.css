@@ -1,0 +1,20 @@
+.up-spotify .up-activityText { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.up-songLine button, .up-spotifyCover {
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.up-songLine button:is(:hover, :focus-visible) { text-decoration: underline; }
+.up-spotifyCover { flex: none; align-self: flex-start; line-height: 0; border-radius: 8px; }
+.up-spotifyCover:not(:disabled):hover { opacity: .85; }
+.up-spotifyCover:disabled { cursor: auto; }
+.up-spotify.modal .up-activityImage { width: 100px; height: 100px; }
+.up-spotify .ma-timeline { color: var(--text-subtle); margin-top: 2px; gap: 6px; }
+.up-spotify .ma-track { background: var(--background-mod-strong); }
+.up-spotify .ma-track > span { background: var(--text-strong); }
+.up-spotify .up-activityButtons { margin-top: 8px; }
+.up-spotifyButtons { display: flex; gap: 8px; }
+.up-spotifyButtons > :first-child { flex: 1; min-width: 0; }
+.up-spotifyButtons > :last-child { flex: none; }

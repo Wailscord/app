@@ -1,0 +1,46 @@
+.historySkeleton {
+  background: var(--background-gradient-chat, var(--background-base-lower));
+  contain: strict;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.messageSkeleton.wrapper {
+  box-sizing: border-box;
+  position: relative;
+  background: var(--background-gradient-chat, var(--background-base-lower));
+  contain: paint layout;
+  flex: 0 0 auto;
+  overflow: hidden;
+  padding-inline-end: 1rem;
+}
+.messageSkeleton.cozy { padding-inline-start: 4.5rem; }
+.messageSkeleton.compact { padding-block: 2px; min-height: 26px; }
+.messageSkeleton.compact .contents { display: flex; height: 22px; padding-inline-start: 5rem; }
+.messageSkeleton.cozy .content, .messageSkeleton.cozy .header {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  overflow: hidden;
+}
+.messageSkeleton.compact .header { margin-inline-end: 8px; }
+.messageSkeleton .blob {
+  background: var(--text-default);
+  border-radius: 8px;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 16px;
+  margin-top: 3px;
+}
+.messageSkeleton .avatar {
+  background: var(--text-default);
+  border-radius: 50%;
+  height: 40px;
+  width: 40px;
+  inset-inline-start: 16px;
+  top: 4px;
+  position: absolute;
+  opacity: 0.08;
+}
+.messageSkeleton.attachmentContainer { padding-block: 2px; }
+.messageSkeleton .attachment { background: var(--text-default); border-radius: 6px; margin-top: 2px; opacity: 0.03; }
+.messageSkeleton.compact .attachment { margin-inline-start: 5rem; }

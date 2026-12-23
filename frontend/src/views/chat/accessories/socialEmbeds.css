@@ -1,0 +1,21 @@
+.chatAccessories .roomLinkCard { display: flex; flex-flow: row wrap; gap: 16px; align-items: center; }
+.templateLinkCard .friendInviteIdentity svg { flex: none; color: var(--interactive-text-default); }
+.roomLinkAction { flex: 1; }
+.roomLinkAction button { white-space: nowrap; }
+.roomLinkTitle, .roomLinkGuild { display: flex; align-items: center; gap: 4px; max-width: 100%; }
+.roomLinkTitle { background: none; padding: 0; cursor: pointer; }
+.roomLinkTitle:enabled:hover { text-decoration: underline; color: var(--text-strong); }
+.roomLinkTitle:disabled { cursor: default; }
+.roomLinkTitle svg, .roomLinkGuild svg { flex: none; }
+.profileLinkCard { box-sizing: border-box; width: min(300px, 100%); border-radius: var(--radius-md); overflow: hidden; }
+.profileLinkCard .up-nameSection, .profileLinkCard .up-mutuals, .profileLinkCard [role="status"] { padding-inline: 16px; }
+.profileLinkCard .up-header, .profileLinkCard [role="status"] { margin-bottom: 8px; }
+.profileLinkCard .up-statusBubble { position: relative; inset: auto; margin: -8px 16px 0 105px; max-width: calc(100% - 121px); }
+.profileLinkCard .up-mutuals { margin-top: 8px; }
+.profileLinkCard footer { padding: 16px; }
+.profileLinkCard .profileLinkPrivate { height: 32px; background: var(--background-mod-subtle); }
+.profileLinkCard .profileLinkInfo { margin: 8px 16px 0; padding: 8px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.profileLinkGate { align-items: center; justify-content: center; min-height: 300px; gap: 8px; padding: 20px; text-align: center; overflow-wrap: anywhere; }
+.profileLinkGate button:first-of-type { margin-top: 8px; }
+.profileLinkGateAvatar { position: relative; margin-bottom: 8px; }
+.profileLinkGateAvatar > span { position: absolute; display: flex; padding: 4px; bottom: -8px; inset-inline-end: -8px; background: var(--background-mod-normal); border-radius: 50%; }

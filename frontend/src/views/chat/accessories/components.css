@@ -1,0 +1,28 @@
+.chatAccessories .messageComponents { display: flex; flex-direction: column; row-gap: 6px; width: 100%; }
+.chatAccessories .messageComponents.isComponentsV2 { align-items: stretch; max-width: min(600px, 100%); row-gap: 8px; width: fit-content; }
+.chatAccessories .componentActionRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.chatAccessories .componentButtonWrapper { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.chatAccessories .componentButton, .chatAccessories .componentButtonLink { min-height: 32px; }
+.chatAccessories .componentButton .buttonText { display: flex; align-items: center; gap: 8px; }
+.chatAccessories .componentButtonLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--button-secondary-background, var(--background-mod-subtle)); color: var(--text-strong); padding: 2px 16px; border-radius: 3px; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; box-sizing: border-box; }
+.chatAccessories .componentButtonLink:hover { background: var(--background-mod-normal); }
+.chatAccessories .componentButtonLink.disabled { opacity: .5; cursor: not-allowed; }
+.chatAccessories .componentSelectWrapper { width: 400px; max-width: 100%; }
+.chatAccessories .componentSelect { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; width: 100%; background: var(--input-background, var(--background-base-lowest)); color: var(--text-default); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 8px 12px; font-size: 14px; text-align: start; cursor: pointer; }
+.chatAccessories .componentSelect > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.componentSelectMenu { width: 400px; max-width: calc(100vw - 32px); padding: 4px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--background-surface-high); box-shadow: var(--shadow-medium); box-sizing: border-box; }
+.componentSelectOption { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 3px; width: 100%; background: transparent; color: var(--text-default); border: 0; cursor: pointer; font-size: 14px; line-height: 18px; text-align: start; }
+.componentSelectOption > span { flex: 1; }
+.componentSelectOption:hover { background: var(--background-mod-subtle); }
+.componentSelectOption[aria-selected="true"] { background: var(--background-mod-normal); }
+.componentOptionDescription { display: block; color: var(--text-muted); font-size: 12px; line-height: 16px; margin-top: 4px; }
+.chatAccessories .componentContainer { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 8px); display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 16px; }
+.chatAccessories .componentContainer.accented { border-inline-start-width: 4px; }
+.chatAccessories .componentSection { display: flex; align-items: flex-start; gap: 16px; }
+.chatAccessories .componentSectionText { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.chatAccessories .componentTextDisplay { min-width: 0; overflow-wrap: anywhere; }
+.chatAccessories .componentThumbnail { width: 85px; height: 85px; object-fit: cover; border-radius: 8px; display: block; }
+.chatAccessories .componentThumbnailButton { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.chatAccessories .componentSeparator { margin: 8px 0; border-top: 1px solid var(--border-subtle); }
+.chatAccessories .componentSeparator.noDivider { border: 0; }
+.chatAccessories .componentSeparator.large { margin: 16px 0; }

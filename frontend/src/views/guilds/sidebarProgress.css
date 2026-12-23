@@ -1,0 +1,15 @@
+.guideProgress { cursor: pointer; display: flex; flex-direction: column; gap: 4px; margin-inline-start: 8px; padding: 0 8px 8px; }
+.guideProgress-row { align-items: center; display: flex; justify-content: space-between; }
+.guideProgress-count { align-items: center; display: flex; gap: 2px; }
+.guideProgress-track { background: var(--background-mod-strong); border-radius: var(--radius-round); height: 4px; margin-top: 4px; overflow: hidden; }
+.guideProgress-track > span { background: linear-gradient(90deg, var(--green-300), var(--green-230)); border-radius: inherit; display: block; height: 100%; }
+.guideProgress-divider { background: var(--border-subtle); height: 1px; margin: 4px 0; }
+.boostProgress { cursor: pointer; display: block; margin-inline: 8px 0; padding: 4px 0 8px 8px; }
+.boostProgress-margin { margin-bottom: 4px; }
+.boostProgress-track { background: var(--background-mod-subtle); border-radius: var(--radius-round); display: block; height: 32px; position: relative; }
+.boostProgress-fill { background: linear-gradient(270deg, color-mix(in srgb, var(--guild-boosting-pink) 40%, transparent), color-mix(in srgb, var(--guild-boosting-pink) 10%, transparent)); border-radius: var(--radius-round); inset: 2px; position: absolute; }
+.boostProgress:hover .boostProgress-fill { background: linear-gradient(270deg, color-mix(in srgb, var(--guild-boosting-pink) 70%, transparent), color-mix(in srgb, var(--guild-boosting-pink) 25%, transparent)); }
+.boostProgress-low { border-end-end-radius: 0; border-start-end-radius: 0; }
+.boostProgress-text { align-items: center; white-space: nowrap; color: var(--text-default); display: flex; gap: 8px; inset: 0 8px; justify-content: space-between; position: absolute; }
+.boostProgress-count { align-items: center; display: flex; gap: 2px; opacity: .7; }
+.boostProgress:hover .boostProgress-count { opacity: 1; }

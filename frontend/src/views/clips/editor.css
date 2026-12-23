@@ -1,0 +1,50 @@
+.clipsEditorModal .modalHeader { position: absolute; inset-inline-end: 0; top: 0; z-index: 1; padding: 14px; }
+.clipsEditorModal .modalScroller, .clipsBrowserModal .modalScroller { padding-bottom: 0; }
+.clipWorkbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 23vw, 296px);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: min(81vh, 880px);
+  min-height: 400px;
+  color: var(--text-default);
+  font-variant-numeric: tabular-nums;
+}
+.clipWorkbench > header { grid-column: 1/-1; display: flex; align-items: center; gap: 8px; padding: 6px 16px 14px; padding-inline-end: 60px; flex-wrap: wrap; }
+.clipTitleField { flex: 1 1 100px; }
+.clipTitleField::placeholder { opacity: 1; color: var(--text-default); }
+.clipWorkbench[aria-busy=true] .clipTools { opacity: 0.6; }
+.clipTools, .clipPreview { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.clipTools { gap: 14px; padding: 16px; overflow: auto; overscroll-behavior: contain; background: var(--background-base-lower); }
+.clipTools > * { flex-shrink: 0; }
+.clipSetting { display: flex; gap: 5px; flex-direction: column; }
+.clipSetting:has(input[type=color]) { flex-direction: row; align-items: center; justify-content: space-between; }
+.clipSetting textarea { resize: vertical; min-height: 52px; }
+.clipSetting input[type=color] { padding: 0; border: 0; height: 25px; width: 44px; cursor: pointer; background: none; }
+.clipSetting input[type=range] { width: 100%; accent-color: var(--brand-500); }
+.clipPreview { background: var(--background-base-low); }
+.clipStage { flex: 1; display: flex; align-items: center; justify-content: center; background: black; min-height: 0; container-type: size; }
+.clipStage canvas { width: min(100cqw, 100cqh * var(--clip-aspect)); height: auto; cursor: pointer; }
+.clipStage canvas[data-move=true] { touch-action: none; cursor: crosshair; }
+.clipPlayback { display: flex; align-items: center; gap: 12px; padding: 8px 16px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.clipPlayback > :last-child { margin-inline-start: auto; }
+.clipTimeline { min-height: 74px; padding: 6px 20px 16px; max-height: 25vh; overflow-y: auto; overscroll-behavior: contain; }
+.clipFilm { height: 52px; position: relative; border-radius: 6px; }
+.clipFilm canvas, .clipFilm input { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; margin: 0; }
+.clipFilm input { opacity: 0; cursor: pointer; }
+.clipFilm .clipEdge { pointer-events: none; appearance: none; background: none; opacity: 1; border: none; }
+.clipEdge::-webkit-slider-thumb { appearance: none; width: 12px; height: 54px; cursor: ew-resize; pointer-events: auto; background: var(--brand-500); border: 1px solid white; border-radius: 5px; }
+.clipEdge::-moz-range-thumb { width: 12px; height: 54px; cursor: ew-resize; pointer-events: auto; background: var(--brand-500); border: 1px solid white; border-radius: 5px; }
+.clipFilm:has(input:focus-visible) { outline: 2px solid var(--focus-primary); outline-offset: 3px; }
+.clipRegion { position: absolute; inset-block: 0; border: 2px solid var(--brand-500); box-shadow: -2px 0 0 1px var(--brand-500), 2px 0 0 1px var(--brand-500); }
+.clipCursor { position: absolute; inset-block: -4px; background: white; width: 2px; box-shadow: 0 0 4px black; }
+.clipTicks { display: flex; justify-content: space-between; margin-block: 6px; color: var(--text-subtle); }
+.clipTimelineItem { display: flex; align-items: center; gap: 6px; min-width: 18px; height: 26px; border-radius: 5px; padding: 4px; margin-block: 3px; background: var(--background-mod-normal); color: var(--text-default); border: none; cursor: pointer; }
+.clipTimelineItem[aria-pressed=true] { background: var(--brand-500); color: white; }
+.clipTimelineItem svg { flex-shrink: 0; }
+.clipTimelineItem span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 670px) {
+  .clipWorkbench { grid-template-columns: 1fr; grid-template-rows: auto minmax(280px, 1fr) minmax(122px, 30%); }
+  .clipTools { padding-block: 10px; gap: 8px; }
+  .clipPlayback { gap: 4px; padding: 4px; }
+}
+.clipTextSizes { display: flex; gap: 8px; }

@@ -1,0 +1,74 @@
+.livingScene :is(.livingPlant, .livingDuck, .livingPad, .livingNote, .livingGhost) {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  transform: translate(-50%, -50%);
+}
+.livingScene :is(.livingPlant, .livingDuck, .livingPad) img { width: 100%; pointer-events: none; display: block; }
+.livingScene :is(.livingPlant, .livingDuck, .livingPad):enabled:is(:hover, :focus-visible) img { filter: brightness(1.1); }
+.livingScene .livingDuck { width: 4.8%; border-radius: 50%; }
+.livingScene .livingPad { width: 4%; }
+.livingScene :is(.livingDuck, .livingPad):enabled:active img { transform: scale(.95); }
+.livingScene .livingPlant { width: 6.25%; transform: none; aspect-ratio: 274 / 723; }
+.livingPlant img { position: absolute; bottom: 0; left: 0; }
+.livingLeaves { opacity: 0; }
+.livingLeaves.visible { opacity: 1; }
+.livingScene .livingNote, .livingScene .livingGhost { z-index: 200000; transform: translate(-50%, -50%) scale(.8); }
+.livingScene .livingNote:is(:hover, :focus-visible) { transform: translate(-50%, -50%); z-index: 200001; }
+.livingScene .livingGhost { pointer-events: none; z-index: 200004; }
+.livingPin { display: block; width: calc(var(--figure) * .5); filter: drop-shadow(0 4px 4px var(--opacity-black-60)); }
+.livingPlacement { position: absolute; inset: 0; cursor: grabbing; outline: 0; z-index: 200002; }
+.livingPlacement .livingGhost { left: -100%; top: -100%; }
+.livingInstructions {
+  position: absolute;
+  z-index: 200005;
+  top: var(--space-12);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-strong);
+  padding: 8px 12px;
+  width: max-content;
+  max-width: 90%;
+  pointer-events: none;
+}
+.livingPaper, .livingWriter, .livingInstructions {
+  background: var(--background-base-low);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.livingWriter { width: min(250px, 90vw); }
+.livingWriter .channelTextArea { border: 0; margin: 0; }
+.livingWriter .channelTextArea .scrollableContainer { max-height: min(40vh, 220px); background: transparent; }
+.livingPaper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  text-align: start;
+  padding: var(--space-12);
+  color: var(--text-default);
+  width: min(246px, 80vw);
+  max-height: min(60vh, 300px);
+}
+.livingAuthor { display: flex; align-items: center; gap: var(--space-8); }
+.livingAuthor > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.livingAuthor button {
+  display: grid;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  color: var(--interactive-icon-default);
+  cursor: pointer;
+}
+.livingAuthor button:disabled { cursor: not-allowed; }
+.livingAuthor button:enabled:hover { color: var(--interactive-icon-hover); }
+.livingNoteText { overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--text-muted); user-select: text; }
+@keyframes livingWater {
+  0%, 100% { transform: rotate(0); }
+  20%, 60% { transform: rotate(-6deg); }
+  40%, 80% { transform: rotate(5deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .livingPlant[data-wiggle=true] .livingLeaves { transform-origin: 53% 60%; animation: livingWater 1s ease-in-out; }
+  .livingLeaves { transition: opacity 1s; }
+  .livingNote { transition: transform .3s ease-in-out; }
+  .reduceMotion .livingPlant[data-wiggle=true] .livingLeaves, .reduceMotion .livingLeaves, .reduceMotion .livingNote { transition: none; animation: none; }
+}

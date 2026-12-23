@@ -1,0 +1,140 @@
+.connectingContainer {
+  align-items: center;
+  background: var(--background-gradient-lower, var(--background-base-lowest));
+  bottom: 0;
+  display: flex;
+  inset-inline: 0;
+  justify-content: center;
+  opacity: 1;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  transition: opacity var(--connecting-container-fade-duration, .2s) ease-out;
+  z-index: 3000;
+}
+.connectingContainer[data-fade=true] {
+  opacity: 0;
+  pointer-events: none;
+}
+.connectingContainer[data-fade=true] .connectingText {
+  opacity: 0;
+}
+.connectingSpinner {
+  filter: contrast(1.7);
+  height: 200px;
+  mix-blend-mode: screen;
+  opacity: 0;
+  width: 200px;
+}
+.theme-light .connectingSpinner {
+  filter: contrast(1.7) invert(1);
+  mix-blend-mode: multiply;
+}
+.connectingSpinner.ready {
+  opacity: 1;
+}
+.full-motion .connectingSpinner {
+  transition: opacity .15s ease-out, transform .15s ease-out;
+}
+.full-motion .connectingContainer[data-fade=true] .connectingSpinner {
+  opacity: 0;
+  transform: scale(.5);
+}
+.connectingContent {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.connectingText {
+  position: relative;
+  top: -20px;
+  transition: opacity .2s ease-out;
+}
+.connectingTipTitle {
+  color: var(--text-subtle);
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  margin-bottom: 8px;
+  max-width: 300px;
+  text-transform: none;
+}
+.connectingTip {
+  color: var(--text-default);
+  font-size: 16px;
+  line-height: 20px;
+  max-width: 300px;
+}
+.connectingRetry {
+  margin-top: 16px;
+}
+.connectingStatus {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  margin-top: 16px;
+}
+.connectingKeybind {
+  display: inline-flex;
+  margin-bottom: 0;
+  margin-inline-end: -2px;
+  transform: translateY(-1px);
+}
+.connectingProblems {
+  align-items: center;
+  bottom: 0;
+  color: var(--text-strong);
+  display: flex;
+  flex-direction: column;
+  inset-inline: 0;
+  padding-bottom: 32px;
+  position: absolute;
+  transform: translate3d(0, 100%, 0);
+}
+.full-motion .connectingProblems {
+  transition: transform .2s ease-out;
+}
+.connectingProblems.slideIn {
+  transform: translateZ(0);
+}
+.connectingProblemsText {
+  color: var(--text-default);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.connectingLinks {
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+}
+.connectingLinks:hover {
+  opacity: .8;
+}
+.connectingStatusLink {
+  margin-inline-start: 20px;
+}
+.connectingIcon {
+  color: var(--text-link);
+  display: inline-block;
+  height: auto;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+  width: 16px;
+}
+.connectingIncident {
+  color: var(--text-strong);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  margin-bottom: 10px;
+  max-width: 600px;
+}
+.connectingIncidentBody {
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  max-width: 600px;
+}

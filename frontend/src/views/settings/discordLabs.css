@@ -1,0 +1,4 @@
+.labsTitle { align-items: center; display: inline-flex; gap: 8px; }
+.labsFailed { align-items: flex-start; display: flex; flex-direction: column; gap: 8px; }
+.labsEmpty { align-items: center; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 12px; padding: 32px 24px; text-align: center; }
+.labsEmpty > .button { margin-top: 4px; }

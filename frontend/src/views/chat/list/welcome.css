@@ -1,0 +1,47 @@
+.channelWelcome.container {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 16px;
+  background: none;
+}
+.channelWelcome .header { font-weight: var(--font-weight-bold); margin: 8px 0; }
+.channelWelcome .description { color: var(--text-default); }
+.channelWelcome .emptyChannelIcon {
+  background-color: var(--background-mod-muted);
+  border-radius: 50%;
+  height: 68px;
+  margin-top: 16px;
+  width: 68px;
+}
+.channelWelcome .emptyChannelIconComponent { align-items: center; display: flex; justify-content: center; }
+.channelWelcome .username { margin-bottom: 16px; }
+.channelWelcome .mutuals { align-items: center; display: flex; gap: 16px; margin-top: 16px; }
+.channelWelcome .mutualGuilds, .channelWelcome .mutualFriends { align-items: center; appearance: none; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 8px; padding: 0; text-align: start; }
+.channelWelcome .mutualGuilds:hover, .channelWelcome .mutualFriends:hover { text-decoration: underline; }
+.channelWelcome .guildIcons { display: flex; }
+.channelWelcome .guildIcon { background: var(--background-base-lowest); border-radius: 50%; color: var(--text-strong); flex: 0 0 auto; font-size: 10px; height: 24px; line-height: 24px; overflow: hidden; text-align: center; width: 24px; }
+.channelWelcome .guildIcon + .guildIcon { margin-inline-start: -8px; }
+.channelWelcome .welcomeButtons { display: flex; gap: 8px; margin-top: 16px; }
+.channelWelcome.interviewWelcome { align-items: flex-start; max-width: 650px; gap: 16px; overflow-wrap: anywhere; }
+.interviewSummary { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 100%; padding: 16px; background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: 8px; }
+.interviewHeading { display: flex; flex-direction: column; gap: 4px; color: var(--text-strong); }
+.interviewGuild { display: flex; align-items: center; gap: 4px; }
+.channelAudience { display: flex; flex-wrap: wrap; margin-top: 16px; }
+.channelAudienceUsers { align-items: center; display: flex; gap: 2px; margin-block-end: 6px; margin-inline-end: 12px; }
+.channelAudienceName, .channelAudienceMore { margin-inline-start: 6px; }
+.channelAudienceRole { align-items: center; background: var(--background-mod-subtle); border: 0; border-radius: 4px; color: var(--text-default); display: inline-flex; font: inherit; font-size: 12px; font-weight: 500; gap: 5px; height: 24px; margin-block-end: 6px; margin-inline-end: 6px; padding: 0 8px; }
+.channelAudienceRole.last { margin-inline-end: 12px; }
+button.channelAudienceRole { cursor: pointer; }
+.channelAudienceDot { border-radius: 50%; height: 12px; width: 12px; }
+.channelWelcome .dmRequest { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.channelWelcome .dmRequest .welcomeButtons { margin-top: 0; }
+.channelWelcome .emptyRequest { font-style: italic; padding: 48px 16px 0; text-align: center; }
+.directGreeting { align-items: center; display: flex; flex-direction: column; gap: 24px; margin: 20px; width: 232px; }
+.directGreeting.compact { align-items: flex-start; gap: 0; margin: 20px 16px 0; width: fit-content; }
+.directGreetingButton { align-items: center; background: var(--background-base-lowest); border: 0; border-radius: 32px; color: var(--text-strong); cursor: pointer; display: flex; padding: 12px; }
+.directGreetingButton:hover { background: var(--background-mod-normal); }
+.directGreetingButton:disabled { cursor: not-allowed; opacity: .6; }
+.directGreetingButton > :last-child { margin-inline: 8px; }
+.directGreetingError { margin-top: 8px; }

@@ -1,0 +1,268 @@
+:where(button.fsb-tool, button.fsb-mode, button.fsb-sectionToggle, button.fsb-personMain,
+       button.fsb-openGame, button.fsb-channelName, button.fsb-requestsButton, button.fsb-request,
+       button.fsb-profileTarget, button.fsb-noteToggle) {
+  appearance: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.fsb-sidebar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  max-width: calc(100% - 8px);
+  position: relative;
+  overflow: hidden;
+  margin-inline-start: 8px;
+  border-block-start: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-start-start-radius: var(--radius-md);
+  color: var(--text-default);
+  background: var(--background-base-lowest);
+}
+.fsb-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: calc(var(--fsb-width) - 1px);
+}
+.fsb-resizeHandle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 6px;
+  z-index: 3;
+  cursor: ew-resize;
+  transition: background-color .2s ease;
+}
+.fsb-resizeHandle:is(:hover, :active, .fsb-dragging) { background-color: var(--background-mod-strong); }
+.fsb-sidebar:has(.fsb-dragging) { user-select: none; }
+.fsb-header, .fsb-tools, .fsb-mode, .fsb-actions, .fsb-person, .fsb-identity, .fsb-personMain,
+.fsb-requestActions, .fsb-request, .fsb-requestLabel, .fsb-requestsButton, .fsb-panelHeader, .fsb-eyebrow, .fsb-others {
+  display: flex;
+  align-items: center;
+}
+.fsb-header {
+  flex: none;
+  justify-content: space-between;
+  padding: 8px;
+  height: var(--custom-channel-header-height);
+  border-bottom: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+.fsb-mode, .fsb-tool {
+  box-sizing: border-box;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.fsb-mode { gap: 4px; padding: 6px 8px; white-space: nowrap; }
+.fsb-ghost { position: fixed; visibility: hidden; }
+.fsb-mode:hover, .fsb-tool:is(:hover, :active) { background-color: var(--background-mod-subtle); }
+.fsb-tool { display: grid; width: 32px; place-items: center; color: var(--icon-muted); }
+.fsb-tool:is(:hover, :active) { color: var(--icon-strong); }
+.fsb-header > .fsb-tool { flex: 1; }
+.fsb-compactControls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.fsb-options { display: flex; }
+.fsb-options .fsb-menu { width: 100%; min-width: 0; }
+
+.fsb-list { flex: 1 1 auto; min-height: 0; padding-bottom: 4px; }
+.fsb-section + .fsb-section::before {
+  display: block;
+  content: "";
+  height: var(--space-md);
+  margin-inline: 8px;
+  box-shadow: inset 0 1px 0 var(--border-subtle);
+}
+.fsb-sectionHeader { padding-block: var(--space-sm) var(--space-xxs); }
+.fsb-eyebrow { position: relative; height: 24px; padding-inline: 8px; gap: 8px; }
+.fsb-leading, .fsb-sendIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+.fsb-leading { color: var(--icon-muted); }
+.fsb-count { flex: none; margin-inline-start: -8px; white-space: nowrap; }
+.fsb-eyebrow > svg { flex: none; }
+.fsb-dpad { color: var(--icon-voice-connected); }
+.fsb-sidebar:is(:hover, :focus-within) .fsb-list:not(.fsb-static) .fsb-dpad path {
+  animation: fsb-pulse 3.3s var(--fsb-delay) infinite;
+}
+.fsb-dpad path:nth-child(1) { --fsb-delay: .9s; }
+.fsb-dpad path:nth-child(3) { --fsb-delay: 1.5s; }
+.fsb-dpad path:nth-child(2) { --fsb-delay: 2.1s; }
+.fsb-dpad path:nth-child(4) { --fsb-delay: 2.4s; }
+@keyframes fsb-pulse { 0%, 8%, 18%, 100% { opacity: 1; } 4%, 13% { opacity: .5; } }
+.fsb-status { width: 12px; height: 12px; box-sizing: border-box; border: 3px solid var(--icon-muted); border-radius: 50%; }
+.fsb-online { display: flex; position: relative; width: 16px; height: 16px; }
+.fsb-online svg { mask-image: radial-gradient(circle 5px at 13px 12px, transparent 90%, black 100%); }
+.fsb-online::after { position: absolute; content: ""; inset-inline-end: 0; bottom: 1px; width: 6px; height: 6px; border-radius: 50%; background: var(--status-positive); }
+.fsb-sectionToggle, .fsb-profileTarget { position: absolute; inset: 0; cursor: pointer; border-radius: var(--radius-sm); }
+.fsb-openGame, .fsb-channelName { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; }
+.fsb-openGame { position: relative; z-index: 1; color: var(--text-muted); font-weight: 500; font-size: .875rem; }
+.fsb-openGame > span + span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.fsb-openGame:hover, .fsb-channelName:hover { text-decoration: underline; }
+.fsb-gameIcon, .fsb-art { object-fit: cover; border-radius: var(--radius-xs); }
+.fsb-art { flex: none; }
+.fsb-sidebar[data-collapsed="true"] :is(.fsb-eyebrow, .fsb-others, .fsb-personMain, .fsb-requestsButton) { justify-content: center; }
+
+.fsb-person {
+  position: relative;
+  margin-block: 0;
+  border-block: 1px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs);
+  box-sizing: content-box;
+  height: 32px;
+  content-visibility: auto;
+}
+.fsb-person:is(.fsb-active, :hover, :focus-within), .fsb-requestsButton:is(:hover, :focus-visible),
+.fsb-incoming:is(:hover, :focus-within, :has([aria-expanded="true"])), .fsb-outgoing button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: var(--background-mod-subtle);
+}
+.fsb-personMain { flex: 1; min-width: 0; border-radius: inherit; text-align: start; }
+.fsb-personMain:not(:disabled) { cursor: pointer; }
+.fsb-personMain:not(:disabled)::after { content: ""; position: absolute; inset: 0; }
+.fsb-identity { flex: 1; gap: 8px; min-width: 0; position: relative; z-index: 1; }
+.fsb-sidebar[data-collapsed="true"] .fsb-identity { flex: none; }
+.fsb-offline { opacity: .3; }
+.fsb-description { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0; text-align: start; }
+.fsb-subtitle { display: flex; align-items: center; gap: 4px; white-space: nowrap; min-width: 0; }
+.fsb-subtitle > span { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
+.fsb-subtitle > svg { flex: none; }
+.fsb-subtitle .fsb-emoji { width: 12px; height: 12px; }
+.fsb-actions { flex: none; gap: 8px; width: 0; opacity: 0; overflow: hidden; position: relative; z-index: 1; }
+.fsb-person:is(.fsb-active, :hover, :focus-within) .fsb-actions:not(:empty) { margin-inline-start: 4px; width: auto; opacity: 1; overflow: visible; }
+.fsb-person:is(.fsb-active, :hover, :focus-within) .fsb-art { display: none; }
+
+.fsb-voiceGroup { position: relative; padding-block: var(--space-md); }
+.fsb-voiceGroup::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-xs);
+  inset-inline: -8px;
+  pointer-events: none;
+  border-inline-start: 1px solid color-mix(in srgb, var(--icon-voice-connected) 40%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--icon-voice-connected) 8%, transparent), transparent);
+}
+.fsb-voiceGroup > .fsb-eyebrow { margin-bottom: 4px; }
+.fsb-voiceGroup .fsb-join {
+  opacity: 0;
+  flex: none;
+  transition: opacity 80ms ease-out;
+  margin-inline-start: auto;
+  border-radius: var(--radius-xs);
+  height: 24px;
+  min-height: 24px;
+}
+.fsb-voiceGroup:is(:hover, :focus-within) .fsb-join, .fsb-voiceGroup .fsb-leave { opacity: 1; }
+.fsb-others { padding-block: 4px; gap: 4px; }
+.fsb-others i {
+  align-self: flex-start;
+  width: 15px;
+  height: 8px;
+  border-inline-start: 2px solid var(--border-strong);
+  border-block-end: 2px solid var(--border-strong);
+  border-end-start-radius: var(--radius-sm);
+  margin-inline: 23px 4px;
+}
+
+.fsb-requests { padding: 8px; flex: none; border-bottom: 1px solid var(--border-subtle); }
+.fsb-requestsButton, .fsb-request {
+  width: 100%;
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 8px;
+  position: relative;
+  border-radius: var(--radius-sm);
+  color: var(--icon-default);
+}
+.fsb-requestsButton, .fsb-outgoing button { cursor: pointer; }
+.fsb-requestsButton { height: 48px; }
+.fsb-requestsButton .fsb-description, .fsb-request .fsb-description { gap: 2px; }
+.fsb-requestsButton > svg, .fsb-request > svg { flex: none; margin-inline: 4px; }
+.fsb-pile { flex: none; display: block; position: relative; width: 32px; height: 32px; }
+.fsb-pile > :first-child:not(:only-child) { mask-image: radial-gradient(circle 12px at 22px 22px, transparent 98%, black); }
+.fsb-pile > :nth-child(2) { position: absolute; inset-inline-end: 0; bottom: 0; }
+.fsb-sidebar[data-collapsed="true"] .fsb-badge { position: absolute; inset-inline-end: 2px; bottom: 4px; box-shadow: 0 0 0 2px var(--background-base-lowest); }
+.fsb-panel, .fsb-searchPanel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-high);
+  outline: none;
+  width: 320px;
+  max-height: min(70vh, var(--reference-position-layer-max-height, 70vh));
+}
+.fsb-panelHeader { flex: none; justify-content: space-between; padding: var(--space-xs); border-bottom: 1px solid var(--border-subtle); }
+.fsb-panelHeader > :first-child { display: flex; align-items: center; min-height: 32px; padding-inline: var(--space-xs); }
+.fsb-panelBody { flex: 1 1 auto; min-height: 0; }
+.fsb-requestList, .fsb-outgoing { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 8px 8px; }
+.fsb-outgoing { border-top: 1px solid var(--border-subtle); }
+.fsb-sendIcon { width: 32px; height: 32px; }
+.fsb-hasNote { align-items: flex-start; }
+.fsb-requestLabel, .fsb-requestActions { gap: 4px; }
+.fsb-requestLabel i { flex: none; width: 2px; height: 2px; border-radius: 50%; background: var(--text-muted); }
+.fsb-requestLabel img { border-radius: 3px; }
+.fsb-profileTarget { z-index: 1; }
+.fsb-requestActions, .fsb-noteToggle { position: relative; z-index: 2; }
+.fsb-requestActions { flex: none; }
+.fsb-note { overflow-wrap: anywhere; min-width: 0; margin: 0; }
+.fsb-note svg { vertical-align: middle; margin-inline-end: 4px; }
+.fsb-noteToggle { color: var(--text-brand); cursor: pointer; font-weight: 500; }
+.fsb-noteToggle:hover { text-decoration: underline; }
+.fsb-addForm { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); padding-inline-end: var(--space-xs); }
+
+.fsb-searchPanel { min-width: 144px; padding-bottom: var(--space-xs); max-height: min(400px, var(--reference-position-layer-max-height, 400px)); }
+.fsb-header > .fsb-searchBox { flex: 1; min-width: 0; }
+.fsb-searchPanel > .fsb-searchBox { padding: var(--space-xs) var(--space-xs) 0; }
+.fsb-searchBox input { width: 100%; }
+.fsb-info { padding: var(--space-md) var(--space-xl) var(--space-xs); text-align: center; }
+.fsb-results { padding-bottom: var(--space-xs); padding-inline-start: var(--space-xs); min-height: 0; }
+.fsb-resultCount { margin-bottom: var(--space-xxs); padding: var(--space-xs) var(--space-xs) 0; }
+.fsb-searchResult { height: 36px; border: none; }
+.fsb-searchResult:not(:last-child), .fsb-results [role="list"] > div:not(:last-child) > .fsb-searchResult:last-child { margin-bottom: var(--space-xxs); }
+.fsb-searchResult:is(:hover, :focus-within) { background: var(--interactive-background-hover); }
+
+.fsb-empty { display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+.fsb-emptyArt { position: absolute; inset-inline: 0; top: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 8px; mask-image: linear-gradient(180deg, black, transparent); }
+.fsb-emptyRow { display: flex; align-items: center; padding: 8px; gap: 8px; }
+.fsb-emptyRow > * { background: var(--background-mod-muted); border-radius: var(--radius-round); flex: none; }
+.fsb-emptyRow i { width: 32px; height: 32px; }
+.fsb-emptyRow b { width: 120px; height: 16px; }
+.fsb-emptyRow:nth-child(4n+2) b { width: 80px; }
+.fsb-emptyRow:nth-child(4n+3) b { width: 96px; }
+.fsb-emptyRow:nth-child(4n) b { width: 144px; }
+.fsb-sidebar[data-collapsed="true"] .fsb-emptyRow b { display: none; }
+.fsb-sidebar[data-collapsed="true"] .fsb-emptyArt { align-items: center; }
+.fsb-emptyCopy {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px 80px;
+  text-align: center;
+  overflow-y: auto;
+}
+.fsb-emptyCopy > div { display: flex; flex-direction: column; gap: 4px; }

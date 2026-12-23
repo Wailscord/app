@@ -1,0 +1,12 @@
+.chatMessage .messageToolbar { position: absolute; top: -25px; inset-inline-end: 0; padding-inline: 32px 14px; opacity: 0; pointer-events: none; z-index: 2; -webkit-user-select: none; user-select: none; }
+.chatMessage .messageToolbar.isHeader:not(.isReply) { top: -16px; }
+.chatMessage:hover .messageToolbar, .chatMessage:focus-within .messageToolbar, .chatMessage .messageToolbar:focus-within { opacity: 1; pointer-events: auto; }
+.chatMessage .messageToolbar .buttonsInner { display: grid; grid-auto-flow: column; align-items: center; height: 32px; box-sizing: content-box; padding: 2px; border-radius: 8px; background: var(--background-surface-high); border: 1px solid var(--border-muted); box-shadow: var(--shadow-low); }
+.chatMessage .messageToolbar .buttonsInner:hover { border-color: var(--border-subtle); box-shadow: var(--shadow-medium); }
+.chatMessage .messageToolbar .button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; padding: 2px; border: 0; border-radius: 6px; background: transparent; color: var(--interactive-icon-default); cursor: pointer; }
+.chatMessage .messageToolbar .button:hover { background: var(--interactive-background-hover); color: var(--interactive-icon-hover); }
+.chatMessage .messageToolbar .button:disabled { opacity: .5; cursor: not-allowed; }
+.chatMessage .messageToolbar .button.dangerous { color: var(--icon-feedback-critical); }
+.chatMessage .messageToolbar .icon { width: 20px; height: 20px; transition: transform .1s; }
+.chatMessage .messageToolbar .button:hover .icon { transform: scale(1.1); }
+.chatMessage .messageToolbar .separator { position: static; opacity: 1; width: 1px; height: 24px; margin: 2px 4px; background: var(--border-muted); z-index: auto; }

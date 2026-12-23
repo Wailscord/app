@@ -1,0 +1,7 @@
+.assignmentTags, .assignmentTags button, .assignmentTarget { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.assignmentTags { flex-wrap: wrap; margin-bottom: 4px; }
+.assignmentTags button { background: var(--background-mod-normal); color: var(--text-default); border-radius: var(--radius-sm); padding: 4px 8px; max-width: 100%; overflow-wrap: anywhere; }
+.assignmentTags svg, .assignmentTarget svg { flex: none; }
+.selectDropdown .assignmentTarget[data-child=true] { padding-inline-start: 16px; }
+.assignmentDot { flex: 0 0 12px; height: 12px; border-radius: 50%; }
+.assignmentPicker .searchableSelect { margin-bottom: 4px; }

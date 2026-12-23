@@ -1,0 +1,83 @@
+[data-settings-category-key="account-info"] + .settingsStack .baseControlItemTrailingElement { max-width: 70%; overflow-wrap: anywhere; text-align: end; }
+.accountContact { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.accountContact > span { min-width: 0; unicode-bidi: isolate; direction: ltr; }
+.accountContact > button { flex-shrink: 0; }
+.accountDeviceGroup, .accountDeviceGroup > ul { display: flex; flex-direction: column; gap: var(--space-xl); }
+.accountDeviceGroup { padding-block: 8px; }
+.accountDeviceGroup > ul { list-style: none; margin: 0; padding: 0; }
+.accountDevice { display: flex; align-items: center; gap: var(--space-sm); }
+.accountDeviceIcon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; background: var(--background-mod-muted); border-radius: var(--radius-sm); }
+.accountDevice > div { display: flex; flex-direction: column; gap: var(--space-xxs); min-width: 0; overflow-wrap: anywhere; }
+.accountDeviceName { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.accountDeviceLogout { margin-inline-start: auto; color: var(--interactive-icon-default); background: transparent; padding: 4px; cursor: pointer; }
+.accountDeviceLogout:hover { color: var(--interactive-icon-hover); }
+.accountDevicesPrivacy { display: flex; margin: var(--space-24) auto 0; }
+.accountNotice {
+  display: flex;
+  gap: var(--space-12);
+  background: color-mix(in srgb, var(--background-feedback-warning) 12%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--space-12) var(--space-16);
+}
+.accountNotice.critical { background: color-mix(in srgb, var(--background-feedback-critical) 12%, transparent); }
+.accountNotice > svg { flex: none; }
+.accountNotice.accountAgeNotice { background: var(--background-feedback-mod-info); align-items: flex-start; }
+.accountNotice.accountAgeNotice > div { display: block; flex: 1; }
+.baseControlItemTrailingElement:has(.accountAgeValue, .standingSummary) { flex-shrink: 0; max-width: 47%; }
+.accountAgeValue { max-width: 290px; text-align: end; overflow-wrap: anywhere; }
+.accountAgeLink { appearance: none; color: var(--text-link); background: transparent; padding: 0; font: inherit; cursor: pointer; }
+.accountAgeLink:hover { text-decoration: underline; }
+.accountAgeEdit .baseControlItem { margin: 0; background: var(--background-mod-subtle); }
+.accountAgeEdit .baseControlItem + .baseControlItem { margin-top: 8px; }
+.accountNotice > div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.settingsProfilesLayout { align-items: flex-start; display: flex; gap: 24px; padding-top: 16px; }
+.settingsProfilesForm { display: flex; flex: 1; flex-direction: column; gap: 20px; min-width: 180px; }
+.settingsProfileActions {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding-block: 12px;
+  position: sticky; bottom: 0; z-index: 1; background: var(--background-base-low);
+}
+@container (min-width: 601px) {
+  .settingsProfilesLayout > .settingsProfilePreview { position: sticky; top: 16px; }
+}
+.settingsCollectible { border-top: 1px solid var(--border-subtle); padding-block-start: 14px; }
+.settingsNameStyleActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.settingsNameStyle svg { vertical-align: middle; }
+.profileTag-setting .selectFieldContainer { margin-top: 16px; }
+.profileTag-setting .selectButton { min-height: 46px; }
+.profileTag-choice { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
+.profileTag-choice > :first-child { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--background-mod-normal); }
+.profileTag-choice > :nth-child(2) { flex: 1; min-width: 0; }
+.singleSelectOption .profileTag-choice .guildTag-label { background: var(--background-surface-high); border: 1px solid var(--border-strong); padding: 4px 8px; }
+.settingsProfilePreview { display: flex; flex: 0 0 300px; flex-direction: column; gap: 16px; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.settingsProfileOuter.up-outer.user-profile-popout { max-height: none; max-width: 100%; overflow: hidden; }
+.settingsProfileImages { display: flex; flex-direction: column; gap: 12px; }
+.profileImageActions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.profileThemeTitle { align-items: center; display: inline-flex; gap: 6px; }
+.profileColorRow { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 8px; }
+.profileColorRow > .button { margin-top: 9px; }
+.profileColorSwatch { display: grid; gap: 4px; justify-items: center; }
+.profileColorSwatch > button { border: 1px solid var(--border-normal); border-radius: 4px; cursor: pointer; height: 50px; position: relative; width: 69px; }
+.profileColorSwatch > button:disabled { cursor: not-allowed; opacity: .3; }
+.profileColorSwatch svg { color: white; filter: drop-shadow(0 1px 2px #000); inset-inline-end: 4px; position: absolute; top: 4px; }
+.profileColorPicker { background: var(--background-base-low); border-radius: 4px; box-shadow: var(--shadow-border), var(--shadow-high); display: flex; flex-direction: column; gap: 16px; padding: 16px; width: 252px; }
+.profileColorSpectrum { background-image: linear-gradient(transparent, black), linear-gradient(to right, white, transparent); cursor: crosshair; height: 150px; position: relative; touch-action: none; }
+.profileColorSpectrum > span { border: 2px solid white; border-radius: 50%; box-shadow: 0 0 2px black; height: 10px; pointer-events: none; position: absolute; transform: translate(-50%, -50%); width: 10px; }
+.profileColorHue { appearance: none; background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red); border-radius: 2px; cursor: crosshair; direction: ltr; height: 8px; margin: 0 0 8px; }
+.profileColorHue::-webkit-slider-thumb { appearance: none; background: white; border-radius: 2px; box-shadow: 0 0 2px black; height: 16px; width: 8px; }
+.profileColorSuggestions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.profileColorSuggestions > button { border: 1px solid var(--primary-400); border-radius: 4px; cursor: pointer; height: 32px; width: 32px; }
+.settingsProfileBanner { mask-image: radial-gradient(circle 46px at 56px 101px, transparent 45px, black 46px); }
+.settingsPreviewEdit { position: relative; display: block; border-radius: 50%; }
+.settingsPreviewEdit > svg { position: absolute; inset: 30px; color: white; opacity: 0; pointer-events: none; }
+.settingsPreviewEdit:is(:hover, :focus-visible, [aria-expanded=true]) img { filter: brightness(.5); }
+.settingsPreviewEdit:is(:hover, :focus-visible, [aria-expanded=true]) > svg { opacity: 1; }
+.settingsPreviewBanner { position: absolute; inset: 0 0 auto; height: 105px; display: flex; align-items: center; justify-content: center; gap: 4px; background: rgb(0 0 0 / .5); color: white; opacity: 0; }
+.settingsPreviewBanner:is(:hover, :focus-visible) { opacity: 1; }
+.settingsProfileBody { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; }
+.settingsProfileBio { border-top: 1px solid var(--border-subtle); margin-top: 12px; padding-top: 12px; }
+@container (max-width: 600px) { .settingsProfilesLayout { flex-direction: column; } .settingsProfilePreview { flex-basis: auto; width: 300px; } .settingsProfilesForm { width: 100%; } }
+.phone .settingsPreviewEdit > svg { opacity: 1; }
+.phone .settingsProfilePreview { align-self: center; }
+.phone .profileColorHue { height: 16px; }
+.phone .profileColorHue::-webkit-slider-thumb { height: 28px; width: 16px; }
+.phone .accountDeviceLogout { padding: 10px; }

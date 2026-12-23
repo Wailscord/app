@@ -1,0 +1,41 @@
+.discoveryRecentGame,
+.discoveryRelatedGame {
+  display: flex;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-align: start;
+  cursor: pointer;
+}
+.discoveryRecentGame {
+  align-items: flex-end;
+  box-sizing: border-box;
+  gap: 16px;
+  padding: 16px;
+  width: 420px;
+  max-width: 100%;
+  min-height: 176px;
+  background: var(--background-surface-high);
+}
+.discoveryRecentGame:hover { background-color: var(--background-surface-higher); }
+.discoveryRecentCover,
+.discoveryRelatedCover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+.discoveryRecentCover { flex-shrink: 0; width: 108px; border-radius: var(--radius-sm); }
+.discoveryRecentDetails,
+.discoveryRecentDescription { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.discoveryRecentDetails { flex: 1; }
+.discoveryRecentUpdate { display: flex; align-items: center; gap: 8px; }
+.discoveryRecentUpdate img { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: var(--radius-xs); }
+.discoveryRecentUpdate > span { min-width: 0; overflow-wrap: anywhere; }
+.discoveryRelatedGame { flex-direction: column; gap: 8px; width: 168px; background: none; padding: 0; }
+.discoveryRelatedCover { width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-low); }
+.discoveryRelatedGame:hover .discoveryRelatedCover { box-shadow: var(--shadow-high); }
+.discoveryRelatedArt { border-radius: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .full-motion .discoveryRelatedArt { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .full-motion .discoveryRelatedGame:hover .discoveryRelatedArt { transform: scale(1.06); }
+}

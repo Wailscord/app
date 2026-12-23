@@ -1,0 +1,24 @@
+.profileShopBanner { position: relative; display: flex; align-items: center; gap: var(--space-16); min-height: 96px; margin-block: var(--space-16); padding: var(--space-16); overflow: hidden; border-radius: var(--radius-md); background: center / cover; }
+.profileShopBanner > img { height: 96px; margin-block: calc(-1 * var(--space-16)); align-self: flex-end; }
+.profileShopBanner > div { flex: 1; min-width: 0; }
+.profileShopBanner > .button { flex: none; }
+.profileNoServers { display: flex; flex-direction: column; align-items: center; gap: var(--space-16); padding: var(--space-32); text-align: center; }
+.profileNoServers > img { max-width: 240px; }
+.serverProfileGate { position: relative; }
+.serverProfileLocked { display: flex; flex-direction: column; gap: 20px; opacity: .3; filter: blur(2px); }
+.serverProfileOffer { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-24); border-radius: var(--radius-md); background: var(--background-surface-highest); box-shadow: var(--shadow-high); text-align: center; }
+.serverProfileOffer > img { width: 100%; max-width: 240px; }
+.tryNitro { display: flex; flex-direction: column; gap: var(--space-24); margin-block-start: var(--space-32); padding: var(--space-24); border-radius: var(--radius-md); background: var(--background-mod-subtle); container-type: inline-size; }
+.tryNitroLayout { display: flex; align-items: flex-start; gap: var(--space-24); }
+.tryNitroForm { display: flex; flex: 1; flex-direction: column; gap: 20px; min-width: 180px; }
+.tryNitroPreview { display: flex; flex: 0 0 300px; flex-direction: column; gap: var(--space-12); max-width: 100%; }
+.tryNitroTitle { display: flex; align-items: center; gap: var(--space-8); }
+.tryNitroPreset { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12); border-radius: var(--radius-sm); background: center / cover; color: var(--white-500); text-align: start; text-shadow: 0 1px 4px rgb(0 0 0 / 60%); }
+.profileNitroOffer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.profileNitroOffer[data-floating="true"] { position: sticky; bottom: var(--space-16); z-index: 2; margin-block-start: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--background-surface-highest); box-shadow: var(--shadow-high); }
+@container (max-width: 600px) { .tryNitroLayout { flex-direction: column-reverse; } .tryNitroForm { width: 100%; } }
+.phone .profileShopBanner { flex-wrap: wrap; }
+.phone .profileShopBanner > div { flex: 1 1 160px; }
+.phone .profileShopBanner > .button { flex: 1 1 100%; }
+.phone .tryNitro { padding: var(--space-16); }
+.phone .profileNitroOffer { flex-wrap: wrap; }

@@ -1,0 +1,96 @@
+.fp-steamGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: var(--space-24); place-items: stretch; }
+.fp-steamGrid .fp-discover { width: 100%; }
+.fp-steamGrid .fp-discover > svg:last-child { margin-inline: auto var(--space-16); }
+.fp-discoverIcon.fp-steamIcon { background: var(--background-mod-normal); }
+
+.fp-addHeader:has(+ .fp-steamInline) { border-bottom: 0; }
+.fp-steamInline { padding: var(--space-20) var(--space-32); }
+.fp-steamInline > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--background-base-lower);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.fp-steamInline > div > :nth-child(2) { flex: 1 1 auto; }
+
+.fp-steamState { display: flex; justify-content: center; }
+.fp-steamState > :not(.hiddenVisually) { margin-block: var(--space-12) var(--space-24); }
+.fp-steamIntro {
+  --eclipse: min(var(--space-96), 12dvh);
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--eclipse) * 1.625);
+  height: calc(var(--eclipse) * 1.25);
+}
+.fp-steamDiscord, .fp-steamMask { position: absolute; width: var(--eclipse); height: var(--eclipse); }
+.fp-steamDiscord {
+  display: grid;
+  place-items: center;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: calc(var(--eclipse) * .28846);
+}
+span.fp-steamDiscord { background: var(--brand-500); }
+.fp-steamMask {
+  inset-block-start: calc(var(--eclipse) * .25);
+  inset-inline-start: calc(var(--eclipse) * .625);
+  box-sizing: border-box;
+  padding: 6.25%;
+  color: var(--text-strong);
+  background: var(--background-surface-high);
+  border-radius: var(--radius-round);
+}
+.fp-steamDetails { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); text-align: center; }
+.fp-steamConsent { display: flex; flex-direction: column; gap: var(--space-12); }
+.fp-steamConsent > :first-child { overflow-wrap: anywhere; }
+
+.fp-steamFeedback:not(:empty) { margin-block: var(--space-12); }
+.fp-steamMatches { list-style: none; margin: 0; padding: 0; }
+.fp-steamMatch {
+  display: grid;
+  grid-template-columns: var(--space-40) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding-block: var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.fp-steamMatchStacked { grid-template-columns: minmax(0, 1fr) auto; }
+.fp-steamIdentity { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.fp-steamIdentity .fp-steamNames { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-8); }
+.fp-steamName { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.fp-steamName svg { flex: none; }
+.fp-steamStacked { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+.fp-steamPlatform { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.fp-steamPlatform .fp-steamNames, .fp-steamNamesSlot { flex: 1; min-width: 0; }
+.fp-steamAvatar { position: relative; flex: none; width: var(--space-40); height: var(--space-40); }
+.fp-steamMasked {
+  --badge-x: 85%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-round);
+  mask-image: radial-gradient(circle at var(--badge-x) 85%, transparent 25%, black calc(25% + 1px));
+}
+.fp-steamMasked:dir(rtl) { --badge-x: 15%; }
+.fp-steamBadge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 50%;
+  height: 50%;
+  inset-block-end: -10%;
+  inset-inline-end: -10%;
+  background: var(--background-surface-high);
+  border-radius: var(--radius-round);
+}
+
+@media (max-width: 360px) {
+  .fp-steamMatch { grid-template-columns: var(--space-40) minmax(0, 1fr); }
+  .fp-steamMatch > :last-child { grid-column: 2; justify-self: start; }
+  .fp-steamMatchStacked { grid-template-columns: minmax(0, 1fr); }
+  .fp-steamMatchStacked > :last-child { grid-column: auto; margin-inline-start: calc(var(--space-40) + var(--space-12)); }
+}

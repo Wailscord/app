@@ -1,0 +1,45 @@
+.componentPanels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.componentPanels:not(.componentContainer *) {
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--background-surface-high);
+}
+.custom-theme-background .componentPanels:not(.componentContainer *) { background: var(--background-mod-subtle); }
+.componentContainer .componentPanels:not(:last-child),
+.componentPanelItem:not(:last-child) {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-8);
+}
+.componentPanelItem + .componentPanelItem { padding-top: var(--space-8); }
+.componentPanelTrigger {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  width: 100%;
+  cursor: pointer;
+  scroll-margin-block: var(--space-16);
+}
+.componentPanelText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.componentPanelChevron { flex-shrink: 0; color: var(--icon-strong); }
+.componentPanelTrigger[aria-expanded="false"] .componentPanelChevron { transform: rotate(-90deg); }
+.full-motion .componentPanelChevron { transition: transform .2s ease-out; }
+.componentPanelBody[inert] { height: 0; overflow: clip; }
+.componentPanelContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+}

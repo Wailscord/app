@@ -1,0 +1,103 @@
+.chatMessage { --chat-avatar-size: 40px; --message-gutter: 16px; position: relative; flex: 0 0 auto; min-height: 22px; padding: 2px 48px 2px 72px; color: var(--text-default); font-size: var(--font-size, 16px); line-height: 1.375; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
+.chatMessage.cozy.groupStart { min-height: 44px; margin-top: var(--message-group-spacing, 16px); }
+.chatMessage.compact.groupStart { margin-top: var(--message-group-spacing, 0px); }
+.chatMessage:hover, .chatMessage:focus-within { background: var(--message-background-hover); border-radius: 0 4px 4px 0; }
+.chatMessage.mentioned { background: var(--message-mentioned-background-default); }
+.chatMessage.mentioned::before, .chatMessage.replying::before, .chatMessage.ephemeral::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--icon-feedback-warning); }
+.chatMessage.mentioned:hover { background: var(--message-mentioned-background-hover); }
+.chatMessage.replying { background: var(--message-highlight-background-default); }
+.chatMessage.replying::before, .chatMessage.ephemeral::before { background: var(--brand-500); }
+.chatMessage.ephemeral { background: var(--brand-05a, rgb(88 101 242 / 5%)); }
+.chatMessage.backgroundFlash { animation: chat-message-flash 1.5s ease-out; }
+@keyframes chat-message-flash { from { background: var(--message-highlight-background-default, rgb(88 101 242 / 20%)); } to { background: transparent; } }
+.chatMessage .contents { position: static; }
+.chatMessage .header { margin: 0; padding: 0; min-height: 1.375rem; color: var(--text-muted); line-height: 1.375rem; font-size: inherit; font-weight: inherit; white-space: break-spaces; }
+.chatMessage .headerText { margin-inline-end: 4px; }
+.chatMessage .headerText.hasRoleIcon { margin-inline-end: 0; }
+.chatMessage .username { display: inline; position: relative; color: var(--text-strong); font-size: 16px; line-height: 22px; font-weight: 500; vertical-align: baseline; }
+.chatMessage .username.clickable { cursor: pointer; }
+.chatMessage .roleDot { display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; border-radius: 50%; vertical-align: 0; }
+.chatMessage .username.clickable:hover { text-decoration: underline; }
+.chatMessage .username[data-username-has-gradient] { color: transparent !important; background-clip: text; -webkit-background-clip: text; background-size: 200% 100%; }
+.chatMessage .avatar { position: absolute; inset-inline-start: 16px; margin-top: 2px; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-user-select: none; user-select: none; z-index: 1; }
+.chatMessage .avatar:hover { filter: drop-shadow(var(--elevation-medium)); }
+.chatMessage .avatar:active { transform: translateY(1px); }
+.chatMessage .avatarDecoration { position: absolute; width: 48px; height: 48px; inset-inline-start: 12px; margin-top: -2px; z-index: 1; pointer-events: none; }
+.chatMessage .roleIcon { width: 20px; height: 20px; margin-inline-start: 4px; position: relative; top: 1px; vertical-align: top; }
+.chatMessage .botTag { position: relative; top: .1rem; }
+.chatMessage .botTagCozy { margin-inline-start: 4px; }
+.chatMessage .botTagCompact { margin-inline-end: 4px; }
+.chatMessage .timestamp { display: inline-block; height: 20px; font-size: 12px; line-height: 22px; font-weight: 500; color: var(--chat-text-muted); cursor: default; vertical-align: baseline; }
+.chatMessage .timestampInline { margin-inline-start: 4px; }
+.chatMessage .timestampGame { margin-inline: 4px 2px; vertical-align: middle; }
+.chatMessage .separator { display: inline-block; font-style: normal; opacity: 0; position: absolute; z-index: -1; }
+.chatMessage .timestamp.alt { position: absolute; inset-inline-start: 0; width: 56px; height: 22px; margin-inline: 0 4px; text-align: end; font-size: 11px; color: var(--text-muted); -webkit-user-select: none; user-select: none; }
+.chatMessage .timestampVisibleOnHover { opacity: 0; }
+.chatMessage:hover .timestampVisibleOnHover, .chatMessage:focus-within .timestampVisibleOnHover { opacity: 1; }
+.chatTimestampTooltip { max-width: none; white-space: nowrap; }
+.chatMessage .timestamp.isEdited { margin: 0; font-size: 10px; height: auto; }
+.chatMessage .edited { font-size: 10px; font-weight: 400; }
+.chatMessage .badgesContainer { display: inline-flex; color: var(--text-muted); margin-inline-start: 4px; vertical-align: middle; }
+.chatMessage .messageContent { position: relative; color: var(--text-default); text-indent: 0; }
+.chatMessage .messageContent:empty { display: none; }
+.chatMessage .messageContent.isSending { opacity: .5; }
+.chatMessage .messageContent.isFailed { color: var(--text-feedback-critical); }
+
+.guildOfficialMessage > .contents > .messageContent,
+.guildOfficialMessage.messagePreview > .messageContent,
+.guildOfficialMessage > .contents > .messageContent :is(h1,h2,h3,h4,h5,h6,small),
+.guildOfficialMessage.messagePreview > .messageContent :is(h1,h2,h3,h4,h5,h6,small) {
+  color: var(--custom-guild-official-message-text, var(--text-default));
+}
+.chatMessage.guildOfficialMessage { isolation: isolate; }
+.chatMessage.guildOfficialMessage:not(.mentioned, .replying, .backgroundFlash, :focus-within)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: var(--custom-guild-official-message);
+  mask: var(--official-message-mask) 0 0 / 100% 32px repeat-y;
+  opacity: var(--custom-guild-official-message-dither-opacity);
+}
+.mouse-mode.full-motion .chatMessage.guildOfficialMessage:hover::after { content: none; }
+.chatMessage.guildOfficialMessage:not(.mentioned, .replying, .backgroundFlash):focus-within,
+.mouse-mode.full-motion .chatMessage.guildOfficialMessage:not(.mentioned, .replying, .backgroundFlash):hover {
+  background: rgb(from var(--custom-guild-official-message) r g b / var(--custom-guild-official-message-alpha));
+}
+.chatMessage .ephemeralMessage { display: flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; line-height: 16px; margin-top: 4px; }
+.chatMessage .ephemeralMessage > svg { flex-shrink: 0; }
+.chatMessage .ephemeralReason p { margin: 0; }
+.chatMessage .ephemeralMessage button { background: none; padding: 0; color: var(--text-link); font: inherit; }
+.chatMessage .ephemeralMessage button:hover { text-decoration: underline; }
+.chatMessage .ephemeralMessage button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 2px; }
+.chatMessage .compact { font-size: inherit; }
+.chatMessage.compact { padding: 0 48px 0 80px; }
+.chatMessage.compact .contents { position: relative; margin-inline-start: -80px; padding-inline-start: 80px; text-indent: -64px; }
+.chatMessage.compact .header { display: inline; min-height: 0; }
+.chatMessage.compact .messageContent { display: inline; }
+.chatMessage.compact .timestamp { margin-inline: 0 4px; text-indent: 0; text-align: end; color: var(--text-muted); font-size: 11px; }
+.chatMessage.compact .latin24CompactTimeStamp { width: 49.6px; }
+.chatMessage.compact .latin12CompactTimeStamp { width: 36px; }
+.chatMessage.compact .asianCompactTimeStamp { width: 68px; }
+.chatMessage.compact .compactAvatar { position: relative; width: 1em; height: 1em; inset: auto; margin: 0 .25em 0 .1em; top: .18em; }
+.chatMessage.messagePreview { padding: 2px 16px 2px 56px; margin-top: 0; min-height: 44px; }
+.chatMessage.messagePreview.cozy .avatar { inset-inline-start: 8px; }
+.chatMessage.messagePreview.continuation { min-height: 22px; }
+.chatMessage.messagePreview .timestamp.alt { width: 48px; }
+.chatMessage.messagePreview.compact { padding-inline: 16px; min-height: 0; }
+.chatMessage.messagePreview .avatarDecoration { inset-inline-start: 4px; }
+.chatMessage.messagePreview:hover { background: transparent; }
+.messagePreview .chatAccessories .pollContainer, .messagePreview .chatAccessories .gridContainer { min-width: 0; }
+.messagePreview .chatAccessories .embed, .messagePreview .chatAccessories .embed .grid:not(.hasThumbnail) { grid-template-columns: minmax(0, 1fr); }
+.messagePreview .chatAccessories .hasThumbnail .embedFields { grid-column: 1 / -1; }
+.chatMessage.messagePreview .previewSummary { display: flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .chatMessage.backgroundFlash { animation: none; background: var(--message-highlight-background-default); } }
+.interactionStatus { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.interactionStatus > svg { flex-shrink: 0; }
+.publishReach { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--space-16); }
+
+.messageParts { display: contents; }
+
+.phone .chatMessage { padding-inline-end: 16px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.phone .chatMessage :is([contenteditable], input, textarea) { -webkit-user-select: text; user-select: text; }

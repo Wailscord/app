@@ -1,0 +1,37 @@
+.up-gamePreview {
+  display: flex;
+  justify-content: space-between;
+  background: var(--user-profile-overlay-background, var(--background-mod-subtle));
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  margin-inline: -12px;
+  margin-block-end: -12px;
+}
+.up-gamePreview.compact {
+  background: var(--background-mod-subtle);
+  margin-inline: -8px;
+  margin-block-end: -8px;
+}
+.up-gameStat {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.up-gameStat img { flex: none; width: 1lh; height: 1lh; object-fit: contain; }
+.up-gamePreview .up-gameStat { padding: 8px; }
+.up-gamePreview > button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 8px;
+  border-end-end-radius: inherit;
+  color: var(--interactive-text-default);
+  background: none;
+  cursor: pointer;
+}
+.up-gamePreview.compact > button { padding: 6px; }
+.up-gamePreview > button:is(:hover, :focus-visible) { background: var(--background-mod-subtle); }
+[dir=rtl] .up-gamePreview > button svg { transform: scaleX(-1); }

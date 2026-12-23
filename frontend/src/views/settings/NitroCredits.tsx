@@ -1,0 +1,104 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Button, Spinner, Text } from "@/components/common";
+import type { User } from "@/discord/types";
+import { t, tx } from "@/i18n";
+import { BoostGemIcon, NitroWheelIcon, UnknownGameIcon } from "@/icons";
+import { api } from "@/stores/actions/messages";
+import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
+import { squadRole } from "@/stores/actions/billing";
+import { getRelationship } from "@/stores/relationship";
+import { getUser, upsertUser, useCurrentUser, useUser } from "@/stores/user";
+import { displayName } from "@/utils/names";
+import { boostPlanIds } from "../guildSpace/boosts/policy";
+import { planItem, planName, tierNames, type NitroSubscription } from "../nitroSubscription/model";
+import { planMonths } from "../nitroSubscription/planMonths";
+import { openNitroPurchase } from "../nitroOrbs";
+import { helpLink } from "./DataUsage";
+import { hasFreePremium, onReverseTrial } from "./nitroCreditAccess";
+import { creditGroups, creditNote, loadNitroCredits, nextCredits, partialNitro, timeLeft, type CreditGroup, type NitroEntitlement, type PartialNitro } from "./nitroCreditData";
+import { Category } from "./ui";
+import "./nitroCredits.css";
+
+function CreditRow({ icon, title, note, value }: { icon?: ReactNode; title: string; note?: ReactNode; value?: ReactNode }) {
+  return <div className="nitroCredit">
+    {icon && <span className="nitroCreditIcon" aria-hidden>{icon}</span>}
+    <div><Text variant="body-md/semibold" color="text-strong">{title}</Text>{note && <Text variant="body-sm/normal">{note}</Text>}</div>
+    {value && <Text tag="span" variant="body-sm/semibold" color="text-strong" className="nitroCreditValue">{value}</Text>}
+  </div>;
+}
+
+function PartialCredit({ partial, renews, squad }: { partial: PartialNitro; renews?: string; squad: boolean }) {
+  const charging = !partial.active && partial.storedHours > 0;
+  const stored = charging ? timeLeft(partial.storedHours * 3_600_000) : t("B66Z+f");
+  const [now] = useState(Date.now);
+  const left = charging ? stored : timeLeft(partial.end - now);
+  return <Category title={t("Obre8v")} subtitle={tx("7Zi06b", { $link: helpLink, helpCenterLink: "26362805097623" })}>
+    <div className="nitroCredits">
+      <CreditRow icon={<NitroWheelIcon size="md" />} title={t("DFMPWS")} value={stored} />
+      {squad ? <CreditRow title={t("/S02sx")} note={t("OPJNST")} /> : charging ?
+        <CreditRow title={t("hT6i/0")} value={left} note={renews && tx("0Vwb/l", { activateDate: new Date(renews) })} /> :
+        <CreditRow title={t("3G0CTC")} value={left} note={partial.paused ? tx("MMvaIG", { resumeDate: new Date(partial.end) }) : undefined} />}
+    </div>
+  </Category>;
+}
+
+function MonthCredit({ group, note }: { group: CreditGroup; note?: string }) {
+  const { gifterId, planId, ids } = group;
+  const gifter = useUser(gifterId);
+  useEffect(() => {
+    if (!gifterId || getUser(gifterId)) return;
+    api<User>("GET", `/users/${gifterId}`).then((user) => { if (user.id === gifterId) upsertUser(user); }, () => {});
+  }, [gifterId]);
+  const username = gifter && displayName(gifter, null, getRelationship(gifter.id));
+  const detail = username ? note ? t("SDm5sW", { username, detail: note }) : t("Dvld9i", { username }) : note;
+  return <CreditRow icon={boostPlanIds[planId] ? <BoostGemIcon size="md" /> : <NitroWheelIcon size="md" />}
+    title={gifterId ? t("ydxNPG") : t("LzobT9", { planName: planName(planId) })} note={detail} value={t("ess/xl", { count: ids.length })} />;
+}
+
+function ClassicOffer() {
+  return <div className="nitroClassicOffer">
+    <Text>{t("VNr4+O")}</Text>
+    <Text variant="heading-md/semibold" color="text-strong">{t(tierNames.classic)}</Text>
+    <Text variant="body-md/medium">{t("R0GJL2")}</Text>
+    <Button variant="secondary" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("YScQSF")}</Button>
+  </div>;
+}
+
+const classicMonthly = "511651871736201216";
+
+function StoredMonths({ entitlements, subscription, partial, squad }: { entitlements: readonly NitroEntitlement[]; subscription?: NitroSubscription; partial: PartialNitro; squad: boolean }) {
+  const user = useCurrentUser();
+  const groups = creditGroups(entitlements);
+  const plan = subscription && planItem(subscription);
+  const next = nextCredits(entitlements, plan ? planMonths(plan.plan_id) ?? 0 : 0);
+  return <Category title={t("2GKrvn")} subtitle={t("Z5b2Gf")}>
+    {groups.length ? <div className="nitroCredits">{groups.map((group) => <MonthCredit key={group.key} group={group}
+      note={creditNote({ group, subscription, next, storedHours: partial.storedHours, squad, freePremium: hasFreePremium(user), planName: planName(group.planId) })} />)}</div> :
+      <div className="nitroCredits nitroCreditsEmpty"><UnknownGameIcon size="md" /><Text>{t("jy/hyj")}</Text></div>}
+    {!plan && groups.some((group) => group.planId === classicMonthly) && <ClassicOffer />}
+  </Category>;
+}
+
+export function useNitroCredits(session: PrivatePanelSession) {
+  const [entitlements, setEntitlements] = useState<NitroEntitlement[]>();
+  useEffect(() => {
+    let active = true;
+    void loadNitroCredits(session).then((rows) => { if (active) setEntitlements(rows); }, () => { if (active) setEntitlements([]); });
+    return () => { active = false; };
+  }, [session]);
+  return entitlements;
+}
+
+interface CreditSection { entitlements?: readonly NitroEntitlement[]; subscription?: NitroSubscription }
+
+export function NitroCredit({ entitlements = [], subscription }: CreditSection) {
+  const user = useCurrentUser(), partial = partialNitro(entitlements, subscription);
+  if (!(partial.active && !onReverseTrial(user)) && !partial.storedHours) return null;
+  return <PartialCredit partial={partial} renews={subscription?.current_period_end} squad={!!squadRole(user)} />;
+}
+
+export function SubscriptionCredit({ entitlements, subscription }: CreditSection) {
+  const user = useCurrentUser();
+  if (!entitlements) return <Spinner />;
+  return <StoredMonths entitlements={entitlements} subscription={subscription} partial={partialNitro(entitlements, subscription)} squad={!!squadRole(user)} />;
+}

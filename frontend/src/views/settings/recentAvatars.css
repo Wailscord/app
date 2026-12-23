@@ -1,0 +1,75 @@
+.recentAvatars, .recentAvatarsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.recentAvatarsHeader { gap: var(--space-4); }
+.recentAvatarsHeader h3 { margin: 0; }
+.recentAvatarsLoading, .recentAvatarsError {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  gap: var(--space-12);
+}
+.recentAvatarSlots, .recentAvatarList, .recentAvatarEmpty {
+  display: flex;
+  min-width: 0;
+  gap: var(--space-8);
+}
+.recentAvatarSlots { margin-block-start: var(--space-4); }
+.recentAvatarList { list-style: none; margin: 0; padding: 0; }
+.recentAvatarEmpty { color: var(--icon-muted); gap: var(--space-12); }
+.recentAvatarList li, .recentAvatarEmpty svg {
+  position: relative;
+  width: 56px;
+  height: auto;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+.recentAvatarButton, .recentAvatarPreview, .recentAvatarRemove {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--background-base-lowest);
+  color: var(--icon-muted);
+}
+.recentAvatarButton, .recentAvatarPreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.recentAvatarButton img, .recentAvatarPreview img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.recentAvatarButton:enabled, .recentAvatarRemove:enabled { cursor: pointer; }
+.recentAvatarButton:enabled:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--opacity-black-20);
+}
+.recentAvatarRemove {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  width: 28px;
+  height: 28px;
+  background: var(--control-overlay-secondary-background-default);
+  color: var(--control-overlay-secondary-text-default);
+  opacity: 0;
+}
+.recentAvatarList li:is(:hover, :focus-within) .recentAvatarRemove,
+.recentAvatarRemove:has(.spinner) { opacity: 1; }
+@media (hover: none) { .recentAvatarRemove { opacity: 1; } }
+.recentAvatarRemove:enabled:hover { background: var(--control-overlay-secondary-background-hover); }
+.full-motion .recentAvatarRemove svg { transition: transform .15s ease-in-out; }
+.full-motion .recentAvatarRemove:enabled:hover svg { transform: scale(1.125); }
+.full-motion .recentAvatarRemove:enabled:active svg { transform: scale(.875); }
+.recentAvatarPreview { width: 120px; margin: 0 auto var(--space-12); }

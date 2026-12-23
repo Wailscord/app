@@ -1,0 +1,70 @@
+.channelInvites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.channelInviteBar, .channelInvitePause, .channelInviter, .channelInviteSelections, .channelInviteAssigned, .channelInviteRole {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.channelInviteBar {
+  flex-wrap: wrap;
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.channelInviteBar > :last-child { margin-inline-start: auto; }
+.channelInvitePause { flex: 1 1 200px; }
+.channelInvitePause svg, .channelInviter > :first-child { flex: none; }
+.channelInviteSelections { flex-wrap: wrap; margin-top: var(--space-8); }
+.channelInviteScroll { overflow-x: auto; }
+.channelInviteTable {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 540px;
+  color: var(--text-default);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+.channelInviteTable th, .channelInviteTable td { text-align: start; padding-inline-end: var(--space-8); overflow-wrap: anywhere; }
+.channelInviteTable th { color: var(--text-strong); font-weight: 500; font-size: 16px; height: 28px; }
+.channelInviteTable th:first-child { width: 29%; }
+.channelInviteTable th:nth-child(2) { width: 22%; }
+.channelInviteTable th:nth-child(3) { width: 10%; }
+.channelInviteTable th:nth-child(4) { width: 18%; }
+.channelInviteTable th:last-child, .channelInviteTable td:last-child { width: 28px; padding: 0; }
+.groupInviteTable th { width: auto; }
+.channelInviteTable td { height: 62px; padding-block: var(--space-8); }
+.channelInviteTable td[colspan] { text-align: center; }
+.channelInviteTable td[colspan] > * { margin-inline: auto; }
+.channelInviteTable tbody tr + tr { border-top: 1px solid var(--border-subtle); }
+.channelInviteTable[data-paused="true"] td:not(:last-child) { opacity: .7; }
+.channelInviteTable td:last-child button:hover { color: var(--text-feedback-critical); }
+.channelInviteAssigned { gap: var(--space-4); }
+.channelInviteAssigned button, .channelInviteRole {
+  color: var(--text-strong);
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-xs);
+  padding: var(--space-4);
+  font-size: 12px;
+}
+.channelInviteAssigned button { cursor: pointer; }
+.channelInviteAssigned button:hover { background: var(--background-mod-normal); }
+.channelInviteRole { gap: var(--space-4); }
+.channelInviteRole > span { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.channelInviteRoles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-12);
+  max-width: 260px;
+  max-height: min(320px, var(--reference-position-layer-max-height, 320px));
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-high);
+}

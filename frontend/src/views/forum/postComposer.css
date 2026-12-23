@@ -1,0 +1,94 @@
+.forumContent { position: relative; min-height: 100%; }
+.postComposer { container-type: inline-size; margin-bottom: 16px; }
+.postForm { padding: 8px; color: var(--text-default); }
+.postTop, .postFormActions, .postBar, .postSlowmode, .postGuidelinesHeading, .postTagRow, .postMatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.postTop { padding-inline-start: 4px; }
+.postPrefix { flex: none; align-self: flex-start; display: grid; width: 24px; height: 32px; place-items: center; color: var(--icon-muted); }
+.postPrefix button, .postGuidelines button, .postSticker button { display: flex; padding: 0; background: none; border: 0; cursor: pointer; color: var(--interactive-text-default); }
+.postPrefix button:hover, .postGuidelines button:hover, .postSticker button:hover { color: var(--interactive-text-hover); }
+.postFields { flex: 1; min-width: 0; }
+.postTitle {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 0 0;
+  padding-inline-end: 12px;
+  outline: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.postForm:not(.postExpanded) .postPrefix { align-self: center; }
+.postForm:not(.postExpanded) .postTitle { height: 32px; overflow-x: auto; overflow-wrap: normal; white-space: pre; scrollbar-width: none; }
+.postTitle::placeholder, .postMessage .legacyTextArea::placeholder { color: var(--text-muted); }
+.postMessage { position: relative; min-width: 0; }
+.postEditor, .postBodyPreview { min-height: 80px; max-height: 50vh; overflow-y: auto; scrollbar-width: thin; }
+.postMessage .slateTextArea, .postMessage .placeholder { padding: 4px 0; font-size: 16px; line-height: var(--chat-markup-line-height); }
+.postMessage .slateTextArea { min-height: 80px; }
+.postMessage .legacyTextArea { background: transparent; color: inherit; border: 0; width: 100%; resize: none; field-sizing: content; font-family: inherit; }
+.postMessage .autocompleteAttached { inset: calc(100% + 4px) 0 auto; z-index: 6; }
+.postPreviewing { padding: 4px 8px; position: relative; margin-inline-end: 4px; margin-bottom: 12px; border: 1px solid var(--interactive-background-selected); border-radius: 8px; background: var(--background-base-low); }
+.postPreviewing .postTitle { font-size: 16px; }
+.postBodyPreview { overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.postPreviewLabel { display: block; color: var(--text-muted); text-align: end; }
+.postSticker { position: relative; width: fit-content; margin: 4px 0; }
+.postSticker button { position: absolute; inset-block-start: 0; inset-inline-end: -12px; }
+.postForm .postMediaSection { padding: 12px 4px 0; }
+.postForm .uploadFeedback { display: flex; color: var(--text-feedback-critical); gap: 8px; align-items: center; padding: 4px; }
+.postFormActions { flex-shrink: 0; justify-content: flex-end; }
+.postFormActions .characterCount { position: static; }
+.postFormActions .postIconButton { min-width: 32px; width: 32px; padding: 0; border-radius: 50%; }
+.postFormActions .postSubmit { --__button-min-width: 0; height: 40px; border-radius: 20px; }
+.postBar { justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.postBar .postFormActions { flex: 1; min-width: 0; flex-wrap: wrap; }
+.postSlowmode { font-variant-numeric: tabular-nums; color: var(--text-muted); gap: 4px; }
+.postExpressions .emojiButton { background: none; border: 0; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; }
+.postError { font-size: 14px; padding-top: 8px; color: var(--text-feedback-critical); overflow-wrap: anywhere; }
+.postForm > .postError { text-align: end; }
+.postTagRow { margin-block: 16px 12px; position: relative; min-width: 0; color: var(--interactive-text-default); }
+.postTagRow > svg { flex: none; }
+.postTagChips { display: flex; gap: 4px; }
+.postTagChips { flex: 1; overflow: hidden; min-width: 0; }
+.postTagChips .forumTag { flex: none; height: 24px; border: 0; cursor: pointer; }
+.postTagRow .postTagMore { height: 24px; position: absolute; inset-inline-end: 0; padding: 0 8px; }
+.postTagPicker { width: 250px; box-sizing: border-box; background: var(--modal-background); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px; }
+.postTagPicker-list { height: 280px; padding: 8px 0; overflow-y: auto; }
+.postTagPicker-option { padding: 8px; border-radius: 4px; color: var(--text-default); cursor: pointer; }
+.postTagPicker-active { background: var(--background-mod-subtle); }
+.postTagPicker-option[aria-selected=true] { background: var(--background-mod-normal); }
+.postTagChips .forumTag:disabled { opacity: .5; cursor: not-allowed; }
+.postTagChips .forumTag:enabled:hover { background: var(--background-mod-strong); }
+.postTagChips .forumTag[aria-pressed=true] { color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--brand-500); background: var(--background-mod-normal); }
+.postMatches { margin: 8px -8px -8px; min-height: 24px; padding: 4px 12px; flex-wrap: wrap; background: var(--background-mod-subtle); border-radius: 0 0 8px 8px; color: var(--text-muted); }
+.postMatches span { overflow-wrap: anywhere; }
+.postMatches span:not([role]) { margin-inline-start: auto; }
+.postMatches button { background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; color: var(--text-brand); padding-inline: 8px; }
+.postMatches kbd { display: inline-block; font: inherit; font-weight: 600; padding: 0 4px; border: 1px solid var(--border-strong); border-radius: 4px; }
+.postGuidelines { margin-top: 8px; padding: 16px; background: var(--background-base-low); border-radius: 8px; border: 1px solid var(--border-subtle); }
+.postGuidelinesHeading { color: var(--text-strong); }
+.postGuidelinesHeading button:last-child { margin-inline-start: auto; }
+.postGuidelinesContent { max-height: 220px; overflow-y: auto; white-space: pre-wrap; margin-top: 12px; overflow-wrap: anywhere; user-select: text; }
+@container (max-width: 480px) {
+  .postTop { flex-wrap: wrap; }
+  .postTop .postFields { min-width: min(140px, 65%); }
+  .postTop > :is(.postFormActions, .postThumbnail, .postMediaPicker) { margin-inline-start: auto; }
+  .postTitle { font-size: 16px; }
+}
+.postGuidelinesContent[data-clipped] { max-height: 220px; overflow: hidden; }
+.postGuidelinesAll { align-items: center; color: var(--text-brand); display: flex; gap: 4px; padding-top: 8px; }
+.postTagPicker-empty { padding: 16px; text-align: center; }

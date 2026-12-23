@@ -1,0 +1,37 @@
+.officialMessages, .officialScroll { flex: 1; min-height: 0; min-width: 0; width: 100%; }
+.officialMessages { display: flex; flex-direction: column; overflow: hidden; background: var(--background-gradient-chat, var(--background-base-lower)); border-top: 1px solid var(--app-frame-border); }
+.officialGrid { display: flex; flex-direction: column; gap: var(--space-16); isolation: isolate; padding: var(--space-16) var(--space-24) var(--space-24); }
+.officialCard { display: flex; box-sizing: border-box; cursor: pointer; height: 128px; overflow: hidden; padding: var(--space-16); position: relative; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background-color: var(--background-surface-high); color: var(--text-default); }
+.full-motion .officialCard { transition: background-color .2s, border-color .2s; }
+.officialCard:hover { background-color: var(--background-surface-higher); }
+.officialCard[aria-disabled] { cursor: default; }
+.officialCard > :only-child:not(.officialBody) { align-self: center; }
+.officialTint { background-image: linear-gradient(to right, color-mix(in srgb, var(--custom-guild-official-message) calc(var(--custom-guild-official-message-alpha) * 100%), transparent), transparent); }
+.officialBody, .officialContent { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.officialBody { gap: 10px; pointer-events: none; user-select: none; }
+.officialContent { gap: var(--space-12); overflow: hidden; }
+.officialContent .pollContainer { margin-top: var(--space-8); min-width: 0; }
+.officialHeader { display: flex; align-items: flex-start; gap: var(--space-8); pointer-events: auto; }
+.officialMeta { display: flex; flex-direction: column; min-width: 0; gap: 2px; overflow: hidden; }
+.officialByline, .officialAuthor, .officialChannel, .officialCount { display: flex; align-items: center; min-width: 0; gap: var(--space-4); white-space: nowrap; }
+.officialByline time, .officialChannel { color: var(--text-muted); font-size: 14px; line-height: 18px; }
+.officialAuthor { overflow: hidden; }
+.officialAuthor button { padding: 0; background: none; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-default); font-size: 16px; line-height: 20px; font-weight: 600; }
+.officialAuthor button:hover { color: var(--text-strong); text-decoration: underline; }
+.officialChannel { font-weight: 500; }
+.officialChannel > svg, .officialCount { flex-shrink: 0; }
+.officialChannel > span:first-of-type { overflow: hidden; text-overflow: ellipsis; position: relative; top: -1px; }
+.officialCount { font-weight: 400; font-size: 12px; line-height: 16px; }
+.officialCount::before { content: ""; width: 2px; height: 2px; border-radius: 50%; background-color: currentColor; }
+.officialDescription { flex-shrink: 0; color: var(--text-default); font-size: 16px; line-height: 20px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.officialTint .officialDescription, .officialTint .officialDescription :is(h1,h2,h3,h4,h5,h6,small) { color: var(--custom-guild-official-message-text, var(--text-default)); }
+.officialFade { mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); }
+.officialFile { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.officialFile img { width: 30px; height: 40px; }
+.officialFile div { min-width: 0; }
+.officialFile span { display: block; font-size: 16px; color: var(--text-link); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.officialFile small { color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.officialThumbnail { height: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-shrink: 0; margin-inline-start: var(--space-16); background: var(--background-base-lower); overflow: hidden; }
+.officialThumbnail :is(img,video) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.officialStatus { display: flex; gap: var(--space-12); align-items: center; padding: var(--space-16); justify-content: center; text-align: center; }
+.officialStatus:only-child { padding: var(--space-40) var(--space-20); }

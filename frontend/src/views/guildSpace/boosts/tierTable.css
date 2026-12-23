@@ -1,0 +1,10 @@
+.boostTiers { display: flex; flex-direction: column; gap: var(--space-32); min-width: 0; }
+.boostTiers > h2 { text-align: center; }
+.boostTiersScroll { overflow-x: auto; padding-top: 12px; }
+.boostTiers table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--background-base-low); border: 1px solid var(--border-subtle); border-radius: 16px; }
+.boostTiers :is(th, td) { padding: var(--space-12) var(--space-8); text-align: center; border-top: 1px solid var(--border-subtle); position: relative; }
+.boostTiers thead th { border-top: 0; vertical-align: middle; }
+.boostTiers :is(th, td):first-child { text-align: start; padding-inline-start: var(--space-16); }
+.boostTiers td > svg { display: block; margin: auto; }
+.boostTiers [data-recommended] { background: color-mix(in srgb, var(--guild-boosting-pink) 8%, transparent); }
+.boostTiersBadge { position: absolute; top: -10px; left: 50%; translate: -50%; padding: 2px 8px; border-radius: 8px; background: var(--brand-500); white-space: nowrap; }

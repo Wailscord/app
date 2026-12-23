@@ -1,0 +1,160 @@
+.accountSecurityModal .modalBodyInner,
+.accountSecurityForm,
+.accountActivated section {
+  display: flex;
+  flex-direction: column;
+}
+
+.accountSecurityModal .modalBodyInner,
+.accountSecurityForm {
+  gap: 16px;
+}
+
+#backupProof {
+  gap: 8px;
+}
+
+.accountSecurityInstructions,
+.accountSecurityResent {
+  margin-bottom: 20px;
+}
+
+.accountSecurityCard {
+  border: 1px solid var(--security-card-bg);
+  background: var(--security-card-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.accountSecurityResent {
+  --security-card-bg: var(--background-feedback-mod-positive);
+}
+
+.accountSecurityWarning {
+  --security-card-bg: var(--background-feedback-mod-warning);
+  margin-bottom: 4px;
+}
+
+.accountSecurityEnrollment section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.accountSecurityEnrollment section + section,
+.accountActivated section + section {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+
+.accountSecurityEnrollment section > :first-child {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 156px;
+}
+
+.accountSecurityEnrollment section > :last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.accountSecurityEnrollment form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: flex-start;
+}
+
+.accountSecurityQR {
+  background: white;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.accountSecurityEnrollment .accountSecurityManual {
+  margin-top: 20px;
+}
+
+.accountSecurityEnrollment .accountSecuritySecret {
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-family: var(--font-code);
+}
+
+.accountActivated section {
+  align-items: flex-start;
+}
+
+.accountActivated section > [data-text-variant] {
+  margin-bottom: 20px;
+}
+
+.settingsCategoryTitleRow:has(.accountSecurityHeader) {
+  flex-wrap: wrap;
+}
+
+.settingsCategoryTitleRow .accountSecurityHeader {
+  margin-inline-start: auto;
+}
+
+.accountSecurityKeys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0;
+  margin: 0;
+}
+
+.accountSecurityKeys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.accountSecurityActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.accountSecurityCodes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-md);
+}
+
+.accountSecurityCodes li,
+.accountSecurityCodes button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.accountSecurityLink,
+.accountSecurityCodes button {
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.accountSecurityCodes button {
+  color: inherit;
+}
+
+@media (max-width: 520px) {
+  .accountSecurityEnrollment section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .accountSecurityEnrollment section > :first-child {
+    flex-basis: auto;
+  }
+}

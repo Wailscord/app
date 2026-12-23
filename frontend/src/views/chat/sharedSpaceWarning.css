@@ -1,0 +1,13 @@
+.sharedSpaceWarning .illustratedModalHeader:before {
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-purple-end) 0, var(--expressive-gradient-purple-start) 100%);
+}
+.sharedSpaceWarning .modalScroller { overflow-x: hidden; overflow-y: auto; }
+.sharedSpaceWarning .modalBody { flex-shrink: 0; }
+.sharedSpaceWarning .modalActionBarTrailing > .button { flex: 1; }
+.spaceWarningRows { margin: var(--space-16) var(--custom-modal-padding) 0; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
+.spaceWarningRow { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); overflow-wrap: anywhere; }
+.spaceWarningRow + .spaceWarningRow { border-top: 1px solid var(--border-subtle); }
+.spaceWarningIcon { display: flex; position: relative; align-items: center; justify-content: center; flex: 0 0 32px; height: 32px; }
+.spaceWarningIcon > :not(:only-child) { position: absolute; }
+.spaceWarningIcon > :first-child:not(:only-child) { inset-inline-start: 0; top: 0; }
+.spaceWarningIcon > :nth-child(2) { inset-inline-end: 0; bottom: 0; box-shadow: 0 0 0 2px var(--background-base-low); border-radius: 50%; }

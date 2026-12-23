@@ -1,0 +1,87 @@
+.guildWhiteboardSlot{width:100%;height:100%;flex:1;min-height:0}
+.hubWhiteboard:has(.guildWhiteboardSlot){padding:0;gap:0}
+.guildWhiteboardActivity{z-index:10;width:100%;height:100%;background:var(--background-surface-high);overflow:hidden}
+.guildWhiteboardIframe{display:block;width:100%;height:100%;border:0}
+.activityLoading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.activityFrameControls{display:flex;align-items:center;gap:var(--space-4);position:absolute;right:8px;top:8px;opacity:0;transition:opacity .15s}
+.guildWhiteboardActivity:hover .activityFrameControls,.guildWhiteboardActivity:focus-within .activityFrameControls{opacity:1}
+.activityFrameError{position:absolute;inset:auto 0 0;padding:12px;background:var(--background-surface-high)}
+.activityInviteList{display:flex;flex-direction:column;max-height:min(44vh,360px);margin-top:var(--space-12);overflow:auto}
+.activityInviteList .defaultHeading{margin:var(--space-8) var(--space-4)}
+.activityInviteRow{display:flex;gap:var(--space-12);align-items:center;padding:var(--space-8);border-radius:var(--radius-sm)}
+.activityInviteRow:is(:hover,:focus-within){background:var(--background-mod-subtle)}
+.activityInviteDestination{min-width:0;flex:1}
+.activityInviteRow bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activityInviteRow>.button{flex:none}
+.activityInviteReview{display:flex;flex-direction:column;gap:var(--space-8);overflow-wrap:anywhere}
+.activitySharePreview{background:var(--background-base-lowest);padding:var(--space-12);border-radius:var(--radius-sm);overflow-wrap:anywhere;white-space:pre-wrap;max-height:22vh;overflow:auto;user-select:text}
+.activityShareNotice{margin:var(--space-8) 0}
+.activityForward .modalBody,.activityForward .modalBodyInner{display:flex;flex-direction:column;min-height:0}
+.activityForward .modalBodyInner>*{flex:none}
+.activityForward .modalBodyInner>.activityShareList{flex:0 1 auto;min-height:96px;margin-bottom:var(--space-8)}
+.activityForward .activitySharePicked{max-height:96px;overflow:auto}
+.activityContentHeading{display:flex;align-items:center;gap:var(--space-12);margin-bottom:var(--space-8);overflow-wrap:anywhere}
+.activityContentHeading>div{flex:1;min-width:0}
+.activityContentHeading img,.activityContentHeading video{width:96px;height:72px;object-fit:contain;background:var(--background-base-lowest);border-radius:var(--radius-sm)}
+.activityContentFiles{display:flex;gap:var(--space-4);overflow:auto;padding:var(--space-4) 0 var(--space-8)}
+.activityContentFiles button{flex:none;padding:var(--space-4) var(--space-8);background:var(--background-base-lowest);border-radius:var(--radius-sm);color:var(--text-default);font-size:13px}
+.activityContentFiles button[aria-pressed=true]{background:var(--background-mod-strong)}
+.activityContentFiles button:not(:disabled):hover{background:var(--background-mod-subtle)}
+.activityShareList{display:block;max-height:min(32vh,280px);overflow-wrap:anywhere}
+.activityShareList .checkboxOption{padding-block:var(--space-8)}
+.activityShareList .checkboxIndicator{inset-block-start:var(--space-8)}
+.activityShareList .checkboxOption:not([data-disabled]):hover{background:var(--background-mod-subtle)}
+.activitySharePicked{display:flex;flex-direction:column;gap:var(--space-4);margin-block:var(--space-8);overflow-wrap:anywhere}
+.mainActivityPrompt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-16)}
+.mainActivityLink{overflow-wrap:anywhere;max-width:100%}
+.mainActivityLink bdi{font-family:var(--font-code);white-space:pre-wrap}
+.appChannelDialogTag{display:inline-block;vertical-align:middle;border-radius:var(--radius-xs);background:var(--background-brand);color:var(--white);padding:2px 5px;font-size:11px;line-height:14px;font-weight:600}
+.appChannelDialog .modalHeaderTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appChannelDialogBody{margin-top:var(--space-8);white-space:pre-wrap;overflow-wrap:anywhere}
+.appChannelDialog .modalActionBar .button{width:max-content;height:auto;min-height:40px}
+.appChannelDialog .buttonText{text-align:center;white-space:normal;overflow-wrap:anywhere}
+.mainActivitySurface{position:fixed;inset:var(--custom-app-top-bar-height) 0 0;z-index:11;display:flex;flex-direction:column;outline:0;background:var(--background-base-low)}
+.mainActivityHeader{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);min-height:48px;padding:0 var(--space-16);border-bottom:1px solid var(--border-subtle)}
+.mainActivityHeader>.button{flex-shrink:0}
+.mainActivityHeader>:first-child{min-width:0;margin-inline-end:auto}
+.mainActivitySurface.floating{inset:auto 16px 88px auto;width:clamp(280px,28vw,384px);max-width:calc(100vw - 32px);max-height:calc(100vh - var(--custom-app-top-bar-height) - 112px);border-radius:var(--radius-md) var(--radius-md) 0 0;box-shadow:var(--legacy-elevation-high);border:1px solid var(--border-strong);overflow:hidden}
+.mainActivitySurface.floating.tall .mainActivitySlot{aspect-ratio:auto;height:410px}
+.mainActivitySurface.floating.dockLeft{left:16px;right:auto}
+.mainActivitySurface.floating.dockTop{top:calc(var(--custom-app-top-bar-height) + 16px);bottom:auto}
+.mainActivitySurface.floating .mainActivityHeader{gap:4px;padding-inline:12px 6px;min-height:40px;cursor:grab;user-select:none;touch-action:none}
+.mainActivitySurface.floating .mainActivityHeader:active{cursor:grabbing}
+.mainActivityReturn{display:flex;align-items:center;gap:4px;max-width:60%;min-height:32px;padding:0;background:transparent;color:var(--icon-strong);text-align:start}
+.mainActivityReturn>svg{flex:none}
+.mainActivityReturn:hover{text-decoration:underline}
+.mainActivityParticipants{display:flex;flex:none;align-items:center;margin-inline-start:24px}
+.mainActivityParticipants img{border-radius:50%}
+.mainActivityParticipants img+img{margin-inline-start:-6px;box-shadow:0 0 0 2px var(--background-base-low)}
+.mainActivitySurface.floating .mainActivityPoppedOut{position:fixed;inset:var(--custom-app-top-bar-height) 0 0;z-index:11;pointer-events:none}
+.mainActivitySlot{flex:0 1 auto;width:100%;aspect-ratio:16/9}
+.mainActivityHeader:has(.appChannelNotice:not(:empty))>:first-child{flex:none;max-width:25%}
+.appChannelNotice{display:flex;align-items:center;gap:var(--space-8);min-width:0;max-width:min(64%,640px);padding:2px var(--space-8);border-radius:var(--radius-sm);background:var(--background-surface-higher)}
+.appChannelNotice:empty{display:none}
+.appChannelNotice>svg{flex:none}
+.appChannelNotice>.scroller-thin{min-width:0;max-height:min(2lh,40px);overflow:auto;overflow-wrap:anywhere}
+.mainActivityUpdate{flex:none;background:var(--background-surface-high);border-bottom:1px solid var(--border-subtle)}
+.mainActivityUpdate button{display:flex;align-items:center;justify-content:center;gap:var(--space-12);width:100%;padding:var(--space-8) var(--space-12);background:transparent;text-align:start}
+.mainActivityUpdate button:is(:hover,:focus-visible){background:var(--background-mod-subtle)}
+.mainActivityUpdate button>span:last-child{display:flex;align-items:center;gap:var(--space-4);flex:none;color:var(--text-link);font-size:14px;font-weight:600}
+.mainActivitySlot{position:relative;display:grid;place-items:center;flex:1;min-height:0;background:var(--background-base-lowest)}
+.appChannelAnchor{position:absolute;width:0;height:0;pointer-events:none}
+.appChannelTrap{position:fixed;inset:0;pointer-events:auto}
+.menu.appChannelMenu{flex-direction:column}
+.appChannelMenu>header{flex:none;padding:var(--space-8) var(--space-16);border-bottom:1px solid var(--border-subtle);overflow-wrap:anywhere}
+.appChannelMenu>header>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appChannelMenu>.menu{animation:none;min-height:0;border:0;background:none;box-shadow:none}
+.appChannelMenu>.menu>.menuScroller{flex:1;min-width:0}
+.appChannelMenuLabel{display:flex;align-items:center;gap:var(--space-8)}
+.appChannelMenuLabel>svg{flex:none}
+.appChannelMenuLabel>bdi{overflow:hidden;text-overflow:ellipsis}
+.appChannelMenuLabel+.menuSubtext{overflow-wrap:anywhere}
+.appChannelCard:focus{outline:none}
+.activityImageChoice{display:block;max-width:100%;max-height:min(28vh,240px);object-fit:contain;border-radius:var(--radius-sm)}
+.activityMomentPreview{display:block;max-width:100%;max-height:min(28vh,240px);object-fit:contain;border-radius:var(--radius-sm);margin:0 auto var(--space-12)}
+.activityCommandPreview{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12);margin-bottom:var(--space-12);border-radius:var(--radius-sm);background:var(--background-base-lowest)}
+.activityCommandPreview img{max-width:100%;max-height:200px;height:auto;object-fit:contain;align-self:flex-start;border-radius:var(--radius-sm)}
+.activityCommandPreview>div{display:flex;flex-wrap:wrap;gap:var(--space-8)}

@@ -1,0 +1,41 @@
+.chatBanner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: 0 16px 16px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--background-base-lowest);
+  box-shadow: 0 8px 16px var(--elevation-high);
+}
+.chatBannerOutlined {
+  background: var(--chat-background-default);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+.chatBanner > svg, .chatBanner > img { flex: none; margin-inline-end: 8px; }
+.chatBannerText { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-width: 100px; overflow-wrap: anywhere; }
+.chatBannerTitle { color: var(--text-strong); font-size: 16px; font-weight: var(--font-weight-semibold); line-height: 20px; }
+.chatBannerSubtitle { color: var(--text-default); font-size: 14px; }
+.chatBannerActions { display: flex; flex: none; align-items: center; justify-content: flex-end; }
+.timeoutNotice {
+  position: absolute;
+  bottom: 84px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: min(408px, calc(100% - 32px));
+  box-sizing: border-box;
+  margin-inline-start: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow: var(--elevation-high), var(--elevation-stroke);
+}
+.timeoutNoticeIcon { display: flex; padding: 8px; border-radius: 8px; background: var(--background-base-low); }
+.timeoutNotice button { margin-top: 16px; }

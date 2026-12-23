@@ -1,0 +1,65 @@
+.dmSafetyBanner, .dmSafetySummary, .dmSafetyButtons, .dmSafetyRow, .dmSafetyTips li, .dmSafetyFeedback > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.dmSafetyBanner {
+  background: var(--background-surface-high);
+  border-radius: 6px;
+  box-shadow: var(--elevation-low);
+  margin: var(--space-16) var(--space-16) calc(var(--space-8) * -1);
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16);
+  z-index: 2;
+  flex-wrap: wrap;
+}
+.dmSafetyButtons { gap: var(--space-8); margin-inline-start: auto; }
+.dmSafetySummary { flex: 1 1 250px; min-width: 0; overflow-wrap: anywhere; }
+.dmSafetySummary img, .dmSafetyRow > svg, .dmSafetyRow > .button { flex: none; }
+.dmSafetyDismiss { display: flex; padding: 0; opacity: .5; background: none; color: var(--text-default); cursor: pointer; }
+.dmSafetyDismiss:hover { opacity: 1; }
+.dmSafetyAnnouncement { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+@media (max-width: 860px) {
+  .dmSafetyBanner { padding: var(--space-16); }
+  .dmSafetySummary { flex-basis: min-content; }
+  .dmSafetyDismiss { align-self: flex-start; }
+  .dmSafetyButtons { order: 4; width: 100%; }
+  .dmSafetyButtons > .button { flex: 1; }
+}
+.dmSafetyModal.modalContainer { width: min(440px, 100%); }
+.dmSafetyModal .modalActionBarTrailing { width: 100%; justify-content: space-between; }
+.dmSafetyModal .modalActionBarTrailing .button { color: var(--interactive-text-default); }
+.dmSafetyModal .modalHeaderTrailing, .dmSafetyTakeover .modalHeader { display: none; }
+.dmSafetyModal .modalHeaderTitle { text-align: center; font-size: 20px; }
+.dmSafetyTakeover .modalBodyInner { padding: var(--space-16) var(--space-32) var(--space-32); text-align: center; }
+.dmSafetyTakeover .dmSafetyArt { display: block; height: 140px; max-width: 100%; margin: 20px auto 24px; object-fit: contain; }
+.dmSafetyDescription { margin: var(--space-4) auto 0; max-width: 80%; overflow-wrap: anywhere; }
+.dmSafetyChoices, .dmSafetyAbout, .dmSafetyFeedback, .dmSafetyDetails { display: flex; flex-direction: column; }
+.dmSafetyChoices { gap: var(--space-16); margin-top: var(--space-32); }
+.dmSafetyAbout { gap: var(--space-16); text-align: center; }
+.dmSafetyAbout button:not(.button) { color: var(--text-link); background: none; padding: var(--space-4); cursor: pointer; }
+.dmSafetyAbout button:not(.button):hover { text-decoration: underline; }
+.dmSafetyGroup, .dmSafetyTips { background: var(--background-base-lower); border-radius: var(--radius-sm); }
+.dmSafetyGroup { padding-inline: var(--space-16); }
+.dmSafetyGroup + .dmSafetyGroup, .dmSafetyTakeover .dmSafetyTips { margin-top: var(--space-16); }
+.dmSafetyRow { padding-block: var(--space-16); text-align: start; }
+.dmSafetyRow + .dmSafetyRow { border-top: 1px solid var(--border-subtle); }
+.dmSafetyDetails { flex: 1; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+.dmSafetyTips { text-align: start; overflow: hidden; }
+.dmSafetyTips > :first-child { background: linear-gradient(270deg, var(--brand-700), var(--brand-500) 70%); padding: var(--space-16); color: var(--white); }
+.dmSafetyTips ol { padding: 0 var(--space-16) var(--space-16); }
+.dmSafetyTips li { margin-top: var(--space-16); gap: var(--space-8); }
+.dmSafetyNumber { display: grid; place-items: center; border-radius: 50%; min-width: 32px; height: 32px; font-size: 14px; font-weight: 600; color: var(--text-brand); background: var(--background-mod-subtle); }
+.dmMoreTips .modalScroller { overflow-x: hidden; overflow-y: auto; }
+.dmMoreTips .modalBody { flex-shrink: 0; }
+.dmMoreTips .modalBodyInner > :not(header) { margin-inline: var(--custom-modal-padding); }
+.dmMoreTips .modalBodyInner > :nth-child(2) { margin-bottom: var(--space-24); }
+.dmMoreTips .dmSafetyGroup, .dmContactDecision .dmSafetyGroup { margin-block: var(--space-4); }
+.dmSafetyFeedback { align-items: center; margin-block: var(--space-24); gap: var(--space-8); }
+.dmSafetyFeedback > div { gap: var(--space-8); }
+.dmSafetyFeedback button { display: flex; border-radius: 50%; background: var(--background-base-lower); border: 1px solid var(--border-subtle); padding: 6px; cursor: pointer; color: var(--interactive-text-default); }
+.dmSafetyFeedback button:hover { background: var(--background-mod-subtle); }
+.dmSafetyFeedback button[aria-pressed=true] { border-color: var(--text-brand); color: var(--text-brand); cursor: default; }
+.dmContactAvatar { position: relative; }
+.dmContactAvatar > svg { position: absolute; bottom: -3px; inset-inline-end: -4px; background: var(--background-surface-high); border-radius: 50%; padding: 2px; }
+.dmContactDecision .dmSafetyRow:first-child { padding-top: 0; }
+.dmContactDecision .dmSafetyGroup > .dmSafetyRow { padding-block: var(--space-16); }

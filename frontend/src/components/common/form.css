@@ -1,0 +1,51 @@
+.formTitle {
+  cursor: default;
+  flex: 1;
+  font-family: var(--font-primary);
+}
+.formTitle.h1 { font-size: 20px; line-height: 24px; }
+.formTitle.h1, .formTitle.h2 { font-weight: var(--font-weight-semibold); }
+.formTitle.h2 { font-size: 16px; line-height: 20px; }
+.formTitle.h3 { font-size: 16px; font-weight: var(--font-weight-medium); line-height: 24px; }
+.formTitle.h4 { font-size: 16px; font-weight: var(--font-weight-semibold); letter-spacing: .3px; line-height: 20px; }
+.formTitle.h5, .formTitle.legend {
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  margin-bottom: 8px;
+  text-transform: unset;
+}
+.formTitle.defaultMarginh4 { margin-bottom: 0; margin-top: 0; }
+.formTitle.defaultMarginh1, .formTitle.defaultMarginh2 { margin-bottom: 20px; }
+.formTitle.defaultMarginh3, .formTitle.defaultMarginh5, .formTitle.defaultMarginlabel, .formTitle.defaultMarginlegend { margin-bottom: 8px; }
+.formTitle.disabled { cursor: not-allowed; opacity: .5; }
+.formTitle .required { color: var(--text-feedback-critical); padding-inline-start: 4px; }
+.formTitle .errorMessage { font-size: 12px; font-style: italic; font-weight: var(--font-weight-medium); }
+.formTitle .errorSeparator { padding-inline: 4px; }
+.formTitle.defaultColor { color: var(--text-strong); }
+.formTitle.label, .formTitle.legend { color: var(--text-default); }
+.formTitle.label { display: block; }
+.formTitle.faded { opacity: .8; }
+.formTitle.error { color: var(--text-feedback-critical); }
+
+.formSection + .formSection {
+  margin-top: var(--space-24);
+}
+.formText {
+  line-height: 20px;
+}
+.formText.disabled {
+  opacity: .5;
+}
+.formItemDescription {
+  margin-bottom: var(--space-8);
+}
+.formItem.disabled {
+  cursor: not-allowed;
+}
+.formDivider {
+  border-top: 1px solid var(--border-subtle);
+  height: 1px;
+  width: 100%;
+}

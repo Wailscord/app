@@ -1,0 +1,71 @@
+.videoBackgrounds { min-width: 0; border: 0; margin: 0; padding: 0; }
+.videoBackgrounds > legend { padding: 0; }
+.videoBackgrounds [role=alert] { display: flex; align-items: center; gap: 12px; margin-block-start: 8px; }
+.videoBackgroundChoices {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+  margin-top: var(--space-16);
+  padding: 0 2px 4px;
+}
+.videoBackgroundChoice {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  background: transparent;
+  color: var(--white);
+  border-radius: 4px;
+  padding: 0;
+}
+.videoBackgroundChoice[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 4px;
+  border: 2px solid var(--brand-500);
+}
+.videoBackgroundNew { position: absolute; top: 4px; inset-inline-end: 4px; }
+.videoBackgroundInner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-700, #1e1f22);
+  border-radius: inherit;
+  isolation: isolate;
+  overflow: hidden;
+}
+.videoBackgroundChoice[data-variant=custom] .videoBackgroundInner {
+  background: linear-gradient(90deg, #7940a7, #a846a5, #cf568f);
+}
+.videoBackgroundChoice[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.videoBackgroundInner > :last-child:not(.videoBackgroundMedia) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.videoBackgroundBlur { position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; filter: blur(14px); z-index: -1; }
+.videoBackgroundMedia, .videoBackgroundMedia :is(video, img) { width: 100%; height: 100%; display: block; object-fit: cover; }
+.videoBackgroundPlay {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  background-color: rgb(0 0 0 / 40%);
+}
+.full-motion .videoBackgroundMedia :is(video, img) { transition: transform .2s ease-out; }
+.full-motion .videoBackgroundChoice:hover:not([aria-pressed=true]) :is(video, img) { transform: scale(1.05); }
+.videoBackgroundOffer { width: 100%; aspect-ratio: 6 / 4; object-fit: contain; }

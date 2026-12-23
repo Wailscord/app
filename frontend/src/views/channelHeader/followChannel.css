@@ -1,0 +1,12 @@
+.channelHeader .followChannelButton { flex-shrink: 0; margin-inline-end: var(--space-8); --wails-draggable: no-drag; }
+.channelHeader .children:has(.followChannelButton) .titleWrapper { flex-shrink: 1; min-width: 0; }
+.channelHeader .children:has(.followChannelButton) .title { display: block; text-overflow: ellipsis; }
+.followChannelForm, .followChannelField { display: flex; flex-direction: column; gap: var(--space-16); }
+.followChannelField { gap: var(--space-8); }
+.followChannelIdentity { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.followChannelGuild { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--background-surface-highest); font-size: 14px; }
+.followChannelOption { display: flex; align-items: center; gap: var(--space-8); overflow: hidden; min-width: 0; }
+.followChannelOption > svg { flex: 0 0 auto; color: var(--icon-subtle); }
+.followChannelOption > .followChannelGuild { width: 20px; height: 20px; font-size: 9px; border-radius: var(--radius-xs); }
+.followChannelName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.followChannelResult { display: flex; align-items: center; flex-direction: column; gap: var(--space-16); text-align: center; }

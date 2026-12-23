@@ -1,0 +1,375 @@
+@import "../../views/authentication/mfa.css";
+
+.characterBackground {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  overflow: auto;
+  padding: calc(var(--custom-app-top-bar-height, 0px) + 52px) 16px 16px;
+  position: absolute;
+}
+.loginArtwork {
+  height: 100%;
+  left: 0;
+  object-fit: cover;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  width: 100%;
+}
+.loginBrand {
+  align-items: baseline;
+  color: white;
+  display: flex;
+  font-size: 14px;
+  gap: 12px;
+  inset-inline-start: 32px;
+  position: absolute;
+  text-shadow: 0 1px 4px #0009;
+  top: calc(var(--custom-app-top-bar-height, 0px) + 12px);
+}
+.loginBrand strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+.authBox {
+  background-color: var(--modal-background);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--legacy-elevation-high);
+  box-sizing: border-box;
+  color: var(--text-muted);
+  flex: none;
+  font-size: 18px;
+  margin-block: auto;
+  max-width: 100%;
+  padding: var(--custom-auth-box-auth-box-padding, 32px);
+  position: relative;
+  width: 480px;
+}
+.authBox a {
+  color: var(--text-link);
+}
+.authBoxExpanded {
+  width: 784px;
+}
+@media (max-width: 830px) {
+  .authBoxExpanded {
+    max-width: 480px;
+  }
+  .authBoxExpanded .qrLogin {
+    display: none;
+  }
+}
+.centeringWrapper {
+  text-align: center;
+  width: 100%;
+}
+.authHorizontal {
+  align-items: center;
+  display: flex;
+  gap: 64px;
+}
+.mainLoginContainer {
+  flex: 1 1 auto;
+  text-align: center;
+  width: 100%;
+}
+.authTitle {
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: 8px;
+}
+.authBlock {
+  margin-top: 20px;
+  text-align: start;
+  width: 100%;
+}
+.authField {
+  margin-bottom: 20px;
+}
+.authField:last-of-type {
+  margin-bottom: 0;
+}
+.authLinkRow {
+  margin-bottom: 20px;
+  margin-top: 4px;
+}
+.authLinkButton {
+  background: none;
+  color: var(--text-link);
+  font-size: 14px;
+  line-height: 18px;
+  padding: 0;
+}
+.authLinkButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.authLinkButton:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.authSubmit {
+  margin-bottom: 8px;
+}
+.needAccount {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 16px;
+}
+.smallRegisterLink {
+  display: inline-block;
+  margin-inline-start: 4px;
+}
+.authError {
+  margin-top: 8px;
+}
+.authInlineLink {
+  background: none;
+  color: var(--text-link);
+  font: inherit;
+  padding: 0;
+}
+.authInlineLink:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.authHint {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+.authHint > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.authHint[data-show] {
+  grid-template-rows: 1fr;
+  margin-top: 8px;
+  opacity: 1;
+  visibility: visible;
+}
+.full-motion .authHint {
+  transition: grid-template-rows .25s ease, margin-top .25s ease, opacity .2s ease, visibility .25s;
+}
+.registerForm .authTitle {
+  text-align: center;
+}
+.authCheckbox, .authTerms {
+  margin-top: 8px;
+}
+.registerSubmit, .registerLogin, .recoveryText {
+  margin-top: 20px;
+}
+.underageGate .underageText, .phoneCodeText {
+  margin-bottom: 24px;
+}
+.recoveryText {
+  margin-bottom: 20px;
+}
+.recoveryRestore {
+  margin-top: 8px;
+}
+.phoneCodeCancel {
+  margin-top: 24px;
+}
+.codeInput {
+  display: flex;
+  justify-content: center;
+}
+.codeInputDigit {
+  background-color: var(--input-background-default);
+  border: 1px solid var(--input-border-default);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--text-strong);
+  font-size: 17px;
+  height: 48px;
+  margin-inline: var(--space-4);
+  text-align: center;
+  width: 48px;
+}
+.codeInputDigit:focus {
+  border-color: var(--brand-500);
+}
+.codeInputDigit:nth-child(3) {
+  margin-inline-end: 12px;
+}
+.resetPasswordImage {
+  margin-bottom: 20px;
+}
+.resetPasswordActions {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.phonePrefix {
+  background: none;
+  color: var(--text-default);
+  font: inherit;
+  padding: 0 8px 0 0;
+  white-space: nowrap;
+}
+.phoneCountries {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-high);
+  padding: 8px;
+  width: 280px;
+}
+.phoneCountryList {
+  margin-top: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.phoneCountryEmpty {
+  padding: 8px;
+  text-align: center;
+}
+.phoneCountry {
+  background: none;
+  border-radius: var(--radius-xs);
+  color: var(--text-default);
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px;
+  text-align: start;
+  width: 100%;
+}
+.phoneCountry:hover {
+  background: var(--interactive-background-hover);
+}
+.phoneCountryCode {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.tokenLogin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: center;
+  margin-top: 16px;
+  text-align: center;
+}
+.tokenLogin .authLinkButton {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.goBackButton {
+  margin-bottom: 16px;
+}
+
+.addAccountModal .authHorizontal {
+  gap: var(--space-32);
+}
+.addAccountModal .mainLoginContainer {
+  min-width: 0;
+}
+.addAccountModal .authBlock {
+  margin-top: 0;
+}
+.addAccountModal .authLinkRow {
+  margin-bottom: 0;
+}
+.addAccountModal .modalActionBarTrailing {
+  justify-content: space-between;
+  width: 100%;
+}
+@container modal-container (max-width: 575px) {
+  .addAccountModal .qrLogin {
+    display: none;
+  }
+}
+
+.qrLogin {
+  flex: 0 0 auto;
+  height: 344px;
+  overflow: hidden;
+  position: relative;
+  width: 240px;
+}
+.qrLoginInner {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  text-align: center;
+}
+.qrCodeContainer {
+  align-items: center;
+  background-color: #fff;
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  height: 176px;
+  justify-content: center;
+  margin-bottom: 32px;
+  padding: 8px;
+  position: relative;
+  width: 176px;
+}
+.qrCodeOverlay .spinner .item {
+  background-color: var(--brand-500);
+}
+.qrAvatar {
+  margin-bottom: 24px;
+}
+.startOverButton {
+  margin-top: 16px;
+}
+.qrPasskey {
+  margin-top: 8px;
+}
+
+
+.captchaGraphic {
+  display: block;
+  margin: 0 auto 16px;
+  max-height: 120px;
+}
+.captchaContainer {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  margin: 24px 0 8px;
+  min-height: 78px;
+  position: relative;
+}
+.captchaFrame {
+  width: 100%;
+}
+.captchaFrame:empty {
+  display: none;
+}
+.captchaFrame:not(:empty) + * {
+  position: absolute;
+}
+.captchaWidget {
+  border: none;
+  display: block;
+  height: 80px;
+  width: 100%;
+}
+.captchaFrameExpanded .captchaWidget {
+  height: clamp(320px, 65vh, 610px);
+}
+.captchaStep:has(.captchaFrameExpanded) .captchaGraphic {
+  display: none;
+}
+.phone .characterBackground { padding: 48px 8px 8px; }
+.phone .loginBrand { inset-inline: 16px; top: 12px; }
+.phone .authBox { max-width: 480px; padding: 24px 16px; width: 100%; }
+.phone .authLinkButton { min-height: 40px; }
+.phone .authLinkRow { margin-block: 0 8px; }
+.phone .codeInput { gap: 8px; }
+.phone .codeInputDigit { flex: 1 1 0; margin: 0; max-width: 48px; min-width: 0; padding: 0; }
+.phone .codeInputDigit:nth-child(3) { margin-inline-end: 8px; }
+.phone .phoneCountries { box-sizing: border-box; max-width: calc(100vw - 24px); }
+.phone .phoneCountry { min-height: 40px; }
+.linkLoginButtons { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-24); width: 100%; }

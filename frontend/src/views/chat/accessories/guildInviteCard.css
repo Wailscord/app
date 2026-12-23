@@ -1,0 +1,57 @@
+.guildInviteCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--background-surface-high);
+}
+.full-motion .guildInviteCard { transition: height .2s ease; }
+.guildInviteCard .community-art { height: 72px; background: var(--guild-profile-banner-background-default); }
+.guildInviteCard .community-icon { border: 3px solid var(--background-surface-high); }
+.guildInviteViewport { flex: 1 1 auto; min-height: 0; overflow: clip; }
+.guildInviteName {
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guildInviteName:hover { text-decoration: underline; }
+.guildInviteToggle.button { align-self: center; margin-bottom: var(--space-4); max-width: calc(100% - 32px); }
+.guildInviteCard.collapsed .guildInviteToggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: inherit;
+}
+.guildInviteCard.collapsed .guildInviteToggle:focus-visible { box-shadow: inset 0 0 0 4px var(--focus-primary); }
+.guildInviteFooter {
+  position: relative;
+  flex: none;
+  padding: 0 var(--space-16) var(--space-16);
+  background: var(--background-surface-high);
+}
+.guildInviteCard.collapsed .guildInviteFooter { padding-top: var(--space-8); }
+.guildInviteCard.collapsed .guildInviteFooter::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 48px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--background-surface-high));
+}

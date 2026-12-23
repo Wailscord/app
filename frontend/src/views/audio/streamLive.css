@@ -1,0 +1,51 @@
+.tileLive {
+  position: absolute;
+  top: var(--tile-inset);
+  inset-inline-end: var(--tile-inset);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.tileLive .tileStream { position: static; max-width: none; }
+.tileLive > .callProblem { pointer-events: auto; margin-inline-end: 8px; }
+.callProblem {
+  display: grid;
+  flex: none;
+  padding: 0;
+  background: none;
+  color: var(--status-warning-background, var(--icon-feedback-warning));
+  border-radius: var(--radius-round);
+}
+.callProblemText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 260px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--background-surface-highest);
+  color: var(--text-default);
+  box-shadow: var(--shadow-high);
+}
+.tileQuality {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  background: var(--primary-500);
+  color: var(--white);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.tileQuality[data-reduced=true] { color: var(--status-warning-background); }
+.streamTile { --tile-live: 60px; }
+.streamTile:has(.callProblem) { --tile-live: 88px; }
+@container tile (width >= 400px) {
+  .streamTile:is(:hover, :focus-within) .tileQuality { display: flex; }
+  .streamTile:is(:hover, :focus-within) .tileQuality + .tileStream { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .streamTile:is(:hover, :focus-within):has(.tileQuality) { --tile-live: 168px; }
+  .streamTile:is(:hover, :focus-within):has(.tileQuality):has(.callProblem) { --tile-live: 196px; }
+}
+.callWindowTile .tileLive { inset-inline: var(--tile-inset) auto; }

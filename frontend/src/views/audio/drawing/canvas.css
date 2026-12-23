@@ -1,0 +1,74 @@
+.drawingLayer, .drawingCanvas, .drawingMarkers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.drawingLayer {
+  overflow: hidden;
+  user-select: none;
+  direction: ltr;
+}
+.drawingCanvas {
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+.drawingLayer[data-active=true] { z-index: 2; }
+.drawingLayer[data-active=true] .drawingCanvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.drawingPencil {
+  position: absolute;
+  display: flex;
+  color: var(--text-overlay-light, white);
+  filter: drop-shadow(0 0 1px black);
+  transform: translate(-8.33%, -91.67%);
+}
+.drawingMarker {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  overflow: hidden;
+}
+.drawingMarker[data-emoji=false] {
+  border-radius: 50%;
+  border-width: 1.33px;
+  border-style: solid;
+}
+.drawingMarker > img { display: block; width: 100%; height: 100%; }
+.drawingMarker[data-pencil=true] { margin: 12px 0 0 12px; }
+.drawingMarker[data-kind="1"][data-emoji=true] { opacity: .66; }
+.drawingMarker[data-kind="3"] { animation: drawingFade 600ms linear 4400ms both; }
+.drawingLayer[data-reduced=false] .drawingMarker[data-kind="2"] {
+  animation: drawingBounce 300ms cubic-bezier(.33, 1, .67, 1);
+}
+@property --drawing-tick {
+  syntax: "<angle>";
+  initial-value: 0turn;
+  inherits: false;
+}
+.drawingLayer[data-reduced=false] .drawingMarker[data-kind="4"] {
+  transition: width 60ms linear, height 60ms linear;
+  animation: drawingShake 1s linear var(--offset) infinite;
+  rotate: calc(3deg * var(--pressure) * sin(var(--phase) + 10 * var(--drawing-tick)));
+  transform: translate(
+    calc(.6px * var(--pressure) * sin(var(--phase) + 13 * var(--drawing-tick))),
+    calc(.6px * var(--pressure) * cos(var(--phase) + 17 * var(--drawing-tick)))
+  );
+}
+@starting-style {
+  .drawingLayer[data-reduced=false] .drawingMarker[data-kind="4"] {
+    width: 16px;
+    height: 16px;
+  }
+}
+@keyframes drawingFade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes drawingBounce {
+  0%, 100% { scale: 1; }
+  35% { scale: 1.5; }
+  70% { scale: .9; }
+}
+@keyframes drawingShake { to { --drawing-tick: 1turn; } }

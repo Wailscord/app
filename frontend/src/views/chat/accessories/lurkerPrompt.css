@@ -1,0 +1,3 @@
+.lurkerPrompt { display: flex; align-items: flex-start; gap: 24px; max-width: 420px; padding: 16px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); cursor: default; }
+.lurkerPrompt > img { flex: none; width: 64px; height: 64px; }
+.lurkerPrompt footer { display: flex; align-items: center; gap: 24px; margin-top: 16px; }

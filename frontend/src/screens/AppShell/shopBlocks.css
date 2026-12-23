@@ -1,0 +1,114 @@
+.shopCountdown { display: flex; align-items: center; gap: 6px; width: fit-content; font: 600 20px/24px var(--font-primary); font-variant-numeric: tabular-nums; }
+.shopCountdown > span[aria-hidden] { padding: 4px 6px; border-radius: 4px; background: rgb(0 0 0 / 45%); color: #fff; }
+.shop-banner > .shopSale {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 32px;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 320px;
+  min-height: 0;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  text-align: center;
+}
+.shop-banner > .shopSale[data-side="start"] { inset-inline: 32px auto; top: auto; bottom: 24px; translate: none; }
+.shop-banner > .shopSale[data-style="LIGHT"] { background: rgb(255 255 255 / 85%); color: #000; }
+.shop-banner > .shopSale[data-style="GRADIENT_V1"] { background: linear-gradient(135deg, #5865f2, #b845c1); }
+.shop-banner > .shopSale[data-style="TRANSPARENT"] { background: none; }
+.shop-hero .shopSale button { margin-top: 0; }
+.shop-hero:has(> .shopSale[data-side="start"]) > div:first-of-type { padding-bottom: 200px; }
+@container shop (max-width: 800px) {
+  .shop-banner > .shopSale, .shop-banner > .shopSale[data-side="start"] { position: relative; inset: auto; translate: none; margin: 0 18px 18px; }
+  .shop-hero:has(> .shopSale[data-side="start"]) > div:first-of-type { padding-bottom: 18px; }
+}
+.shopTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+.shopTile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  aspect-ratio: 2;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--background-base-lowest);
+  color: #fff;
+  text-align: start;
+  cursor: pointer;
+}
+.shopTile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shopTile > span { position: relative; }
+.shopTile > .shopBadge { position: absolute; top: 16px; inset-inline-start: 16px; }
+.shopTileAction { padding: 6px 14px; border-radius: var(--radius-sm); background: #fff; color: #000; font-size: 14px; font-weight: 500; line-height: 20px; }
+.shopWideBanner, .shopHosting { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--background-base-lowest); }
+.shopWideBanner { min-height: 120px; }
+.shopWideBanner[data-orbs] { border-radius: var(--radius-xxl); }
+.shopWideArt { display: block; width: 100%; min-height: 120px; object-fit: cover; object-position: left center; }
+.shopWideHit { position: absolute; inset: 0; background: none; border-radius: inherit; cursor: pointer; }
+.shopWideText { position: absolute; top: 50%; inset-inline-start: 24px; translate: 0 -50%; display: flex; flex-direction: column; gap: 4px; max-width: min(400px, calc(100% - 80px)); pointer-events: none; }
+.shopWideText :is(a, button) { pointer-events: auto; }
+.shop-content .shopWideText h2, .shop-content .shopHosting h2 { margin: 0; }
+.shopWideAction { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 12px; }
+.shopWideAction img { width: auto; height: 36px; object-fit: contain; opacity: .9; }
+.shopBannerClose { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2; }
+.shopHosting { height: 196px; --shop-hosting: linear-gradient(90deg, #051120, #25355f 33.17%, #497cb1 66.35%, #aebfcb); background: var(--shop-hosting); }
+.shopHostingArt { position: absolute; inset-block: 0; inset-inline-start: 448px; width: auto; height: 100%; }
+.shopHosting::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--shop-hosting); mask-image: linear-gradient(90deg, #000 424px, transparent 496px); }
+.shopHosting > .shopWideHit { z-index: 1; }
+.shopHostingText { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; box-sizing: border-box; height: 100%; max-width: 456px; padding: 28px; color: rgb(255 255 255 / 64%); pointer-events: none; }
+.shopHostingText button { pointer-events: auto; }
+.shopImmersive { position: relative; display: flex; align-items: flex-end; min-height: 192px; }
+.shopImmersiveArt { position: absolute; inset: -24px -32px -200px; background: center top / cover; mask-image: linear-gradient(180deg, #000 20%, rgb(0 0 0 / 80%) 40%, rgb(0 0 0 / 40%) 60%, transparent); pointer-events: none; }
+.shopImmersiveText { position: relative; display: flex; flex-direction: column; gap: 8px; max-width: 500px; }
+.shopImmersiveText a { font-weight: 700; }
+.shopTimerBar {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-start: calc(50% + 156px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 32px;
+  border-radius: 48px;
+  background: var(--background-surface-high) top / cover;
+  color: var(--text-strong);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.shopTimerBar[data-visible="false"] { opacity: 0; visibility: hidden; translate: -50% 60px; }
+.shopFeed > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.shop-content .shopFeed h2 { margin: 0; }
+.shopFeed > header > :nth-last-child(4) { margin-inline-start: auto; }
+.shopFeedEnd { display: flex; flex-direction: column; align-items: center; gap: 24px; margin: 32px; }
+@media (prefers-reduced-motion: no-preference) {
+  .full-motion .shopTimerBar { transition: opacity .3s, translate .3s, visibility .3s; }
+}
+.shop-content .shopPartner { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 24px; overflow: hidden; border: 2px solid var(--border-normal); border-radius: var(--radius-lg); background-color: var(--background-base-lowest); box-shadow: var(--shadow-high); }
+.shopPartner[data-single] { flex-direction: row; align-items: center; }
+.shopPartner[data-single] .shopPartner-copy { flex: 0 1 478px; }
+.shopPartner[data-single] .shopPartner-items { flex: 1; }
+.shopPartner-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shopPartner-copy, .shopPartner-items { position: relative; min-width: 0; }
+.shopPartner-copy { display: flex; flex-direction: column; gap: 16px; }
+.shopPartner-copy h2 { margin: 0; }
+.shopPartner-logo { align-self: flex-start; height: 32px; object-fit: contain; }
+.shopPartner-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.shopPartner-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-round); background: var(--background-mod-subtle); color: #fff; }
+.shopPartner-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 340px)); gap: 24px; }
+.shop-hero > div > .shopBadge { margin-bottom: 12px; }
+.shop-banner > .shopBannerDays { position: absolute; top: 12px; inset-inline-start: 12px; padding: 2px 8px; min-height: 0; background: var(--background-base-lowest); }
+.shop-hero[data-collect] > div { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.shop-hero[data-collect] > div > .shopHeroCopy { flex: 1 1 320px; min-width: 0; }
+.shop-hero[data-collect] > div > .shopCollect:not(.is-condensed) { flex: 1 1 100%; color: var(--text-default); }
+.shopEligible { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+@container shop (max-width: 800px) { .shopPartner[data-single] { flex-direction: column; align-items: stretch; } }

@@ -1,0 +1,7 @@
+.familyDisable .modalActionBarTrailing { width: 100%; }
+.familyDisable .modalActionBarTrailing > button { flex: 1; }
+.familyNav_pending { align-items: center; display: flex; padding-inline-end: 8px; }
+@media (hover: hover) {
+  .familyNav:hover .familyNav_pending,
+  .familyNav:focus-within .familyNav_pending { display: none; }
+}

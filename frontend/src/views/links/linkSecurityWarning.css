@@ -1,0 +1,17 @@
+.linkSecurityWarningBody { padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm); }
+.linkSecurityWarningURL {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  justify-content: space-between;
+  max-height: 144px;
+  max-width: 498px;
+  min-width: min(408px, calc(100vw - 50px));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: var(--space-16);
+}
+.linkSecurityWarningActions { display: flex; flex-wrap: wrap; gap: var(--space-8); width: 100%; }
+.linkSecurityWarningActions > .button { flex: 1; }
+.linkSecurityWarningActionsStacked { flex-direction: column; }

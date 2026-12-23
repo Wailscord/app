@@ -1,0 +1,6 @@
+.boostUpsell { display: flex; align-items: center; gap: 16px; padding: 16px; margin-bottom: 23px; border-radius: 8px; color: var(--white); background: linear-gradient(90deg, var(--guild-boosting-blue-for-gradients) 0, var(--guild-boosting-purple-for-gradients) 100%); }
+.boostUpsell[data-plain] { color: var(--text-strong); background: var(--background-mod-subtle); }
+.boostUpsell > svg, .boostUpsell > .button { flex: none; }
+.boostUpsell > div { flex: 1; min-width: 0; }
+.boostPreviewBar { display: flex; align-items: center; gap: 8px; height: 44px; margin-bottom: 12px; padding-inline: 12px; border-radius: 8px; background: var(--background-base-lowest); }
+.boostPreviewBar > .button { margin-inline-start: auto; }

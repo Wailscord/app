@@ -1,0 +1,63 @@
+.scrim:has(+ .modalOuterContainer > .breathingBreak) {
+  backdrop-filter: blur(8px);
+}
+.breathingBreak.modalContainer {
+  background:
+    radial-gradient(ellipse at 10% 0, var(--expressive-gradient-blue-start), transparent 60%),
+    radial-gradient(ellipse at 90% 0, var(--expressive-gradient-blue-end), transparent 60%),
+    var(--background-surface-high);
+}
+.breathingBreak .modalHeader {
+  position: absolute;
+  inset: var(--custom-modal-padding-top) 0 auto;
+  pointer-events: none;
+  z-index: 1;
+}
+.breathingBreak .modalHeaderTrailing { pointer-events: auto; }
+.breathingBreak .modalBodyInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+.breathingBreak .modalActionBarTrailing { width: 100%; }
+.breathingBreak .modalActionBarTrailing .button { flex: 1 1 180px; }
+.breathingBreak .modalActionBarTrailing .buttonText { white-space: normal; }
+.breathingCycle {
+  width: min(216px, 35vh, 85%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-block: var(--space-8);
+  background: radial-gradient(circle, #82bbff70, transparent 70%);
+}
+.breathingBloom {
+  width: 95%;
+  aspect-ratio: 1;
+  position: relative;
+  animation: breathing-cycle 8s ease-in-out infinite paused;
+}
+.breathingCycle[data-playing="true"] .breathingBloom { animation-play-state: running; }
+.breathingBloom span {
+  position: absolute;
+  inset: 0 22%;
+  border-radius: 50%;
+  background: linear-gradient(165deg, #7a8fff9e, #8deaff80 50%, #af92ffb0);
+  box-shadow: inset 0 0 14px #dbffff80;
+}
+.breathingBloom span:nth-child(2) { transform: rotate(45deg); }
+.breathingBloom span:nth-child(3) { transform: rotate(90deg); }
+.breathingBloom span:nth-child(4) { transform: rotate(135deg); }
+.breathingBloom::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, #fff, #d5fff9 35%, #85caff 85%);
+  box-shadow: 0 0 26px #e4ffff;
+}
+@keyframes breathing-cycle {
+  0%, 100% { transform: scale(.64) rotate(-12deg); }
+  50% { transform: scale(1) rotate(12deg); }
+}

@@ -1,0 +1,26 @@
+.guildTag-label {
+  align-items: center;
+  background: var(--background-mod-strong);
+  box-sizing: content-box;
+  flex: none;
+  border-radius: 4px;
+  color: var(--text-default);
+  display: inline-flex;
+  gap: 2px;
+  line-height: 16px;
+  max-width: 70px;
+  padding: 0 4px;
+  -webkit-user-select: none;
+  user-select: none;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.guildTag-label > span { overflow: hidden; text-overflow: ellipsis; }
+.guildTag-trigger { background: none; padding: 0; cursor: pointer; border-radius: 4px; display: inline-flex; vertical-align: middle; }
+.guildTag-trigger:hover .guildTag-label { background: var(--background-mod-muted); }
+.guildTag-copy {
+  position: relative; font-size: 0; height: 1px; width: 1px; margin: -1px; line-height: 0; overflow: hidden;
+  -webkit-user-select: text; user-select: text; clip: rect(0, 0, 0, 0); white-space: normal;
+}
+.chatMessage .guildTag-trigger { margin-inline-start: 6px; }
+.phone .menuIconContainer:has(.guildTag-label) { width: auto; }

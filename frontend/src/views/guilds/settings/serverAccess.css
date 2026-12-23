@@ -1,0 +1,85 @@
+.serverAccess { position: relative; overflow-wrap: anywhere; }
+.serverAccessSections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.serverAccessSections > :not(:first-child, :nth-child(2)) {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-24);
+}
+.serverAccessSections a { color: var(--text-link); }
+.serverAccessSections a:hover { text-decoration: underline; }
+.serverAccessSections .baseSettingWrapper { min-height: 0; }
+.serverAccessModes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+}
+.serverAccessOption {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  align-items: flex-start;
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--background-mod-subtle);
+  color: var(--interactive-text-default);
+  cursor: pointer;
+}
+.serverAccessOption[data-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.serverAccessOption[data-disabled="false"]:hover { background: var(--background-mod-normal); }
+.serverAccessOption[data-active="true"] {
+  color: var(--interactive-text-active);
+  background: var(--background-mod-normal);
+  box-shadow: inset 0 0 0 2px var(--brand-500);
+}
+.serverAccessOption:has(:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+.serverAccessFields { display: flex; flex-direction: column; min-width: 0; gap: var(--space-12); }
+.serverAccessFields > .button { align-self: flex-start; }
+.serverAccessRules, .serverAccessQuestions { margin-top: var(--space-16); }
+.serverAccessRules > [data-text-variant] { margin-bottom: var(--space-8); }
+.serverAccessRules[inert] { opacity: .5; }
+.serverAccessRow, .serverAccessType, .serverAccessPills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.serverAccessPills { flex-wrap: wrap; }
+.serverAccessPills .button { border-radius: 100px; height: auto; min-height: 28px; white-space: normal; }
+.serverAccessQuestions .serverAccessRow {
+  background: var(--background-mod-subtle);
+  padding: var(--space-12) var(--space-8);
+  border-radius: var(--radius-sm);
+}
+.serverAccessGrow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.serverAccessType { gap: var(--space-4); margin-top: var(--space-4); }
+.serverAccessDrag {
+  cursor: grab;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-muted);
+  width: 24px;
+  min-height: 44px;
+}
+.serverAccessDrag > svg { position: absolute; pointer-events: none; }
+.serverAccessDrag .button { position: absolute; width: 22px; height: 22px; opacity: 0; pointer-events: none; }
+.serverAccessDrag .button:first-of-type { top: 0; }
+.serverAccessDrag .button:last-of-type { bottom: 0; }
+.serverAccessDrag:focus-within .button { opacity: 1; pointer-events: auto; }
+.serverAccessDrag:focus-within > svg { visibility: hidden; }
+.serverAccessRow[data-target] { box-shadow: 0 -2px var(--border-focus); }
+.serverAccessColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: var(--space-20); }
+.serverAccessColumns .discovery-profile, .serverAccessListing { width: 100%; max-height: none; align-self: start; }
+.serverAccessListing { border-radius: var(--radius-md); background: var(--background-surface-highest); overflow: hidden; padding-bottom: var(--space-16); }
+.serverAccessListing > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.serverAccessListing > :not(img) { margin: var(--space-12) var(--space-16) 0; }

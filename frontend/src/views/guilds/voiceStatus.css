@@ -1,0 +1,80 @@
+.voiceStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--channels-default);
+  --custom-emoji-size-emoji: 16px;
+}
+button.voiceStatus {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button.voiceStatus:is(:hover, :focus-visible) { color: var(--interactive-text-hover); }
+.voiceStatusSwap > button { display: none; }
+.ch_wrapper:is(:hover, :focus-within) .voiceStatusSwap > span { display: none; }
+.ch_wrapper:is(:hover, :focus-within) .voiceStatusSwap > button { display: flex; }
+.voiceStatus .ch_subtitle { font-size: 12px; line-height: 16px; }
+.voiceStatus .ch_subtitle strong { font-weight: var(--font-weight-bold); }
+.voiceStatus svg { flex: none; }
+.voiceStatusModal .modalHeaderTitle img {
+  display: block;
+  height: 80px;
+  max-width: 100%;
+  margin-bottom: var(--space-16);
+}
+.voiceStatusModal .channelTextArea { margin: 0; }
+.voiceStatusModal .scrollableContainer {
+  background: var(--input-background-default);
+  max-height: 80px;
+}
+.voiceStatusModal .placeholder { color: var(--input-placeholder-text-default); }
+.voiceStatusModal .characterCount { bottom: 6px; }
+.voiceLimit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  height: 20px;
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-md);
+  background: var(--background-base-low);
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.voiceLimit > span {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+}
+.voiceLimitCount {
+  width: 28px;
+  padding-inline: var(--space-4);
+}
+.voiceLimitVideo { width: 48px; }
+.voiceLimitVideo svg { margin-inline-end: var(--space-4); }
+.voiceLimitTotal {
+  position: relative;
+  width: 20px;
+  padding-inline: 2px 4px;
+  background: var(--background-mod-strong);
+}
+.voiceLimitTotal::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: -6px;
+  border-top: 20px solid transparent;
+  border-inline-end: 6px solid var(--background-mod-strong);
+}
+.voiceLimitLong { width: auto; }
+.voiceLimitVideo.voiceLimitLong { width: 56px; }
+.voiceLive .textBadge {
+  background: var(--badge-notification-background);
+  border-color: var(--badge-notification-border);
+  color: var(--badge-notification-text);
+}
+.voiceElapsed { font-family: var(--font-code); }

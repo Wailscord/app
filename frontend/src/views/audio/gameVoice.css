@@ -1,0 +1,22 @@
+.gameVoice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--background-surface-high);
+}
+.gameVoiceInfo { flex: 1; min-width: 0; }
+.gameVoiceLabel { display: flex; align-items: center; gap: var(--space-8); }
+.gameVoiceLabel > svg, .gameVoiceJoin { flex-shrink: 0; }
+.gameVoiceLabel > :last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gameVoicePeers { display: flex; margin-top: var(--space-8); margin-inline-start: calc(var(--space-20) + var(--space-8)); }
+.gameVoicePeer { display: flex; padding: 0; background: none; border-radius: 50%; cursor: pointer; }
+.gameVoicePeer + .gameVoicePeer { margin-inline-start: -6px; }
+.gameVoicePeer:hover, .gameVoicePeer:focus-visible { z-index: 1; }
+.gameVoiceMore { box-sizing: border-box; min-width: 24px; height: 24px; margin-inline-start: -6px; padding: 0 8px; border-radius: 12px; background: var(--background-base-lowest); color: var(--text-default); font-size: 12px; font-weight: var(--font-weight-semibold); line-height: 24px; text-align: center; }

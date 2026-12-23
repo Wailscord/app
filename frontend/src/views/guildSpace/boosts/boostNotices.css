@@ -1,0 +1,14 @@
+.boostNotices { display: grid; gap: 12px; }
+.boostNotices:not(:has(> :nth-child(2))) { display: none; }
+.boostLevelsNotice, .boostLosing { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-md); background: var(--background-surface-high); }
+.boostLosing { border: 1px solid var(--border-feedback-warning); }
+.boostFilmCard { position: relative; overflow: clip; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-surface-high); }
+.boostFilmCard > div:last-child:not([role]) { display: grid; gap: 4px; padding: 12px; }
+.boostFilmPreview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; cursor: pointer; }
+.boostFilmPreview > img { width: 100%; height: 100%; object-fit: cover; }
+.boostFilmPreview > span:first-of-type { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; width: 48px; height: 48px; border-radius: 50%; background: #0009; color: #fff; }
+.boostFilmPreview:focus-visible { outline: 2px solid var(--focus-primary); outline-offset: -2px; }
+.boostFilmTitle { position: absolute; inset: auto 12px 12px; color: #fff; }
+.boostFilmClose { position: absolute; inset: 8px 8px auto auto; z-index: 1; background: #0009; color: #fff; }
+.boostFilm { display: block; width: 100%; border-radius: var(--radius-md); aspect-ratio: 16 / 9; }
+.boostToggleLabel { display: inline-flex; align-items: center; gap: 4px; }

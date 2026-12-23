@@ -1,0 +1,4 @@
+.keyboardExplainer .modalBodyInner { display: grid; gap: 16px; }
+.keyboardExplainer ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.keyboardExplainer li { align-items: center; display: flex; gap: 12px; }
+.keyboardExplainer li > .keyCombo { flex: none; }

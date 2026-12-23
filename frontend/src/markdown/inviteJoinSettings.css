@@ -1,0 +1,7 @@
+.inviteJoinSettings { background: var(--background-mod-muted); border-radius: var(--radius-sm); text-align: start; width: 100%; }
+.inviteJoinHeader { align-items: center; cursor: pointer; display: flex; gap: 12px; padding: 12px; }
+.inviteJoinHeader > span { flex: 1; }
+.inviteJoinHeader svg { flex: none; }
+.inviteJoinOpen { transform: rotate(180deg); }
+.inviteJoinBody { border: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0 12px 12px; }
+.inviteJoinToggle { align-items: center; display: flex; gap: 12px; justify-content: space-between; }

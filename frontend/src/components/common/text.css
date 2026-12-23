@@ -1,0 +1,47 @@
+.defaultColor {
+  color: var(--text-default);
+}
+.lineClamp1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lineClamp2Plus {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.tabularNumbers {
+  font-variant-numeric: tabular-nums;
+}
+h1.defaultHeading,
+h2.defaultHeading,
+h3.defaultHeading,
+h4.defaultHeading,
+h5.defaultHeading,
+h6.defaultHeading {
+  margin: 0;
+}
+
+.wc-focus-ring:focus-visible {
+  box-shadow: 0 0 0 4px var(--focus-primary, #00b0f4);
+  outline: none;
+}
+
+.hiddenVisually {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

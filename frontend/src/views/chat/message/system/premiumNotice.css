@@ -1,0 +1,29 @@
+.chatMessage .systemMessageContainer:has(.nitroNotice, .anniversaryNotice) .iconContainer { height: 100%; }
+.chatMessage .systemMessageContent:has(.nitroNotice, .anniversaryNotice) { container-type: inline-size; }
+.nitroNotice, .anniversaryNotice, .anniversaryInfo, .anniversaryActions, .anniversaryYears, .nitroNoticeBadge { display: flex; align-items: center; }
+.nitroNotice { background: var(--background-mod-normal); margin-top: 12px; padding: 16px; border-radius: 8px; gap: 24px; overflow-wrap: anywhere; }
+.theme-light .nitroNotice { background: var(--background-base-low); }
+.nitroNoticeBadge { margin-top: 2px; gap: 4px; color: var(--premium-nitro-pink-light); }
+.nitroNotice .button.primary { background: linear-gradient(100deg, #8547c6, #ab3e95); color: white; }
+.nitroNotice .button.primary:hover { filter: brightness(1.1); }
+.anniversaryNotice { background: var(--background-mod-muted); border: 1px solid var(--border-subtle); border-radius: 12px; margin-block: 16px 8px; overflow: hidden; }
+.anniversaryInfo { flex: 1; min-width: 0; margin: 16px; gap: 12px; }
+.anniversaryAvatars { position: relative; flex-shrink: 0; }
+.anniversaryAvatars > :first-child { mask-image: radial-gradient(circle at 46px 47px, transparent 14px, black 15px); }
+.anniversaryAvatars > :last-child { position: absolute; bottom: -3px; inset-inline-end: -2px; background: var(--background-mod-muted); }
+.anniversaryCopy { padding-top: 6px; min-width: 0; }
+.anniversaryYears { gap: 4px; color: var(--text-subtle); }
+.anniversaryActions { gap: 16px; padding-inline-end: 16px; }
+.celebrationControls { display: flex; flex-direction: column; gap: 12px; }
+.celebrationControls .gifPicker { height: min(386px, 45vh); }
+.celebrationControls .gifHeader { padding-inline: 0; padding-top: 0; }
+.celebrationControls .gifTile:has(.gifSend[aria-pressed=true]) { outline: 3px solid var(--background-brand); }
+.celebrationControls .gifSend[aria-pressed=true]::after { content: ""; position: absolute; inset: 0; background: var(--background-brand); opacity: .22; }
+@container (max-width: 510px) {
+  .anniversaryNotice { flex-direction: column; align-items: stretch; }
+  .anniversaryActions { padding: 0 16px 16px; flex-wrap: wrap; gap: 8px; }
+}
+@container (max-width: 330px) {
+  .nitroNotice { flex-direction: column; align-items: start; gap: 10px; }
+  .anniversaryInfo { flex-wrap: wrap; }
+}

@@ -1,0 +1,25 @@
+.modalContainer.eventWizard { max-width: 480px; }
+.eventWizardSteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); margin-bottom: var(--space-24); }
+.eventWizardSteps > * { display: grid; gap: var(--space-8); cursor: pointer; }
+.eventWizardSteps > [aria-disabled=true] { cursor: not-allowed; }
+.eventWizardBar { height: 4px; border-radius: var(--radius-round); background: var(--background-mod-strong); }
+.eventWizardSteps .selected .eventWizardBar { background: var(--brand-500); }
+.eventWizardTitle { display: grid; gap: var(--space-4); text-align: center; }
+.eventWizardField { display: grid; gap: var(--space-4); }
+.eventWizardBack { margin-inline-end: auto; }
+.eventWizardNotice, .eventStageOffer { padding: var(--space-12); border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.eventWizardNotice { display: flex; align-items: center; gap: var(--space-8); }
+.eventWizardNotice[data-tone=warning] { background: var(--background-feedback-warning); }
+.eventWizardNotice svg { flex: none; }
+.eventWizardLink { padding: 0; background: none; color: var(--text-link); font: inherit; }
+.eventWizardLink:hover { text-decoration: underline; }
+.eventStageOffer { display: grid; gap: var(--space-8); }
+.eventStageIdeas { display: inline-flex; flex-wrap: wrap; gap: var(--space-4); vertical-align: middle; }
+.eventStageIdeas > span { padding: 2px 6px; border-radius: var(--radius-xs); background: var(--background-mod-strong); color: var(--text-strong); }
+.eventStageOfferActions { display: flex; gap: var(--space-8); }
+.eventWizardCover { padding: 0; border-radius: var(--radius-sm); background: none; }
+.eventWizardPreview { pointer-events: none; }
+.eventWizardPlace { display: inline-flex; align-items: center; gap: var(--space-4); }
+.eventWizardShare { display: grid; justify-items: center; gap: var(--space-12); text-align: center; }
+.eventWizardShare .inviteRow { width: 100%; }
+.eventWizardBadge { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: var(--brand-500); color: var(--white); }

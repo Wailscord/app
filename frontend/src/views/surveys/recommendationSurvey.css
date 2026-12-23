@@ -1,0 +1,14 @@
+.recommendation-card { position: fixed; z-index: 100; inset-inline-end: 24px; bottom: 24px; box-sizing: border-box; display: flex; flex-direction: column; width: 376px; border-radius: var(--radius-md); background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); }
+.recommendation-card[hidden] { display: none; }
+.recommendation-body { display: flex; flex-direction: column; gap: 16px; padding: 16px; overflow-wrap: anywhere; }
+.recommendation-body > header { display: flex; align-items: center; gap: 8px; }
+.recommendation-body > header > .button { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+.recommendation-scale, .recommendation-rows { display: flex; flex-direction: column; gap: 8px; }
+.recommendation-rows > div { display: flex; justify-content: center; gap: 8px; }
+.recommendation-card .recommendation-rows .button { box-sizing: border-box; flex: none; width: 48px; min-width: 48px; }
+.recommendation-card .recommendation-rows .button.hasText .buttonChildrenWrapper { padding-inline: 0; }
+.recommendation-thanks { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 8px; text-align: center; }
+.recommendation-thanks > span { display: flex; padding: 12px; border-radius: 50%; background: var(--background-feedback-mod-positive, rgb(35 165 90 / 15%)); color: var(--icon-feedback-positive); }
+.recommendation-card > footer { display: flex; justify-content: flex-end; padding: 16px; border-top: 1px solid var(--border-subtle); }
+.recommendation-card > footer > .button { min-width: 96px; }
+@media (max-width: 485px) { .recommendation-card { inset-inline: 16px; bottom: 16px; width: auto; } }

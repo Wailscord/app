@@ -1,0 +1,75 @@
+.chatAccessories .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 1px 0 6px; margin-bottom: -8px; }
+.chatAccessories .reaction { position: relative; border: 1px solid transparent; background: var(--reaction-background-default); border-radius: 8px; padding: 0; cursor: pointer; color: var(--text-default); overflow: hidden; }
+.chatAccessories .reaction:hover { border-color: var(--border-normal); background: var(--reaction-background-hover, var(--background-mod-subtle)); }
+.chatAccessories .reactionMe { background: var(--reaction-background-reacted-default); border-color: var(--reaction-border-reacted-default, var(--brand-500)); }
+.chatAccessories .reactionMe:hover { background: var(--reaction-background-reacted-hover, var(--reaction-background-reacted-default)); border-color: var(--reaction-border-reacted-default, var(--brand-500)); }
+.chatAccessories .reactionInner { display: flex; align-items: center; justify-content: center; padding: 2px 6px; position: relative; }
+.chatAccessories .reaction .emoji { display: block; width: 20px; height: 20px; margin: 2px 0; object-fit: contain; }
+.chatAccessories .reactionCount { margin-inline-start: 6px; font-size: 14px; line-height: 20px; font-weight: 600; min-width: 9px; text-align: center; color: var(--text-muted); }
+.chatAccessories .reactionMe .reactionCount { color: var(--text-brand); }
+.chatAccessories .reactionBtn { border: 1px solid transparent; border-radius: 8px; padding: 4px 6px; height: 30px; background: transparent; color: var(--interactive-text-default); cursor: pointer; opacity: 0; }
+.chatAccessories .reactions:hover .reactionBtn, .chatAccessories .reactionBtn:focus-visible { opacity: 1; }
+.chatAccessories .reactionBtn:hover { background: var(--background-mod-subtle); color: var(--interactive-text-hover); }
+.chatAccessories .burstReaction { background: color-mix(in srgb, var(--burst-color) 20%, transparent); }
+.chatAccessories .burstReaction .reactionCount { color: var(--burst-color); }
+.chatAccessories .burstGlow { position: absolute; width: 10px; height: 10px; left: 10px; top: 10px; border-radius: 50%; box-shadow: 0 0 16px 8px var(--burst-color); opacity: .35; }
+.chatAccessories .reaction[aria-disabled=true] { cursor: default; }
+.chatAccessories .burstReaction:has(.superReactionMotion) { overflow: visible; }
+.superReactionMotion { display: none; position: absolute; inset-inline-start: 6px; top: 2px; pointer-events: none; z-index: 1; }
+.superReactionMotion::before, .superReactionMotion::after {
+  border: 2px solid var(--burst-color);
+  border-radius: 50%;
+  content: "";
+  inset: 3px 1px;
+  position: absolute;
+  z-index: -1;
+}
+.superReactionMotion::after { border: 4px dotted var(--burst-color); }
+.burstReaction:hover .superReactionMotion, .superReactionMotion[data-play=true] {
+  display: block;
+  animation: reaction-pop .5s both;
+}
+.burstReaction:hover .superReactionMotion::before, .superReactionMotion[data-play=true]::before { animation: reaction-ring .5s ease-out both; }
+.burstReaction:hover .superReactionMotion::after, .superReactionMotion[data-play=true]::after { animation: reaction-ring .42s .08s ease-out both; }
+@keyframes reaction-pop {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  24% { opacity: 1; transform: scale(1.75) rotate(-17deg); }
+  55% { opacity: 1; transform: scale(1.2) rotate(15deg); }
+  80% { opacity: 1; transform: rotate(-6deg); }
+}
+@keyframes reaction-ring { from { opacity: .8; transform: scale(.5); } to { opacity: 0; transform: scale(3.1); } }
+.reactionTooltip {
+  background: var(--background-surface-high);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  color: var(--text-default);
+  max-width: min(288px, 85vw);
+  max-height: 75vh;
+  overflow: auto;
+  padding: 16px;
+}
+.reactionTooltip .reactionSummary, .superReactionPrompt > button, .reactionDetailButton {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: start;
+}
+.reactionTooltip .reactionSummary { align-items: center; display: flex; gap: 12px; hyphens: auto; overflow-wrap: anywhere; width: 100%; }
+.reactionTooltip .reactionSummary:disabled { cursor: default; }
+.reactionTooltip .reactionSummary .emoji { flex: none; height: 32px; width: 32px; object-fit: contain; }
+.reactionSummary:enabled:hover .reactionMore, .superReactionPrompt > button:hover, .reactionDetailButton:hover { text-decoration: underline; }
+.superReactionPrompt, .reactionEmojiDetails, .reactionDetailButton {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.superReactionPrompt, .reactionDetailButton { align-items: center; display: flex; gap: 5px; width: 100%; }
+.superReactionPrompt > div > button { margin-top: 8px; }
+.reactionDetailButton { color: var(--text-subtle); justify-content: space-between; }
+.reactionEmojiDetails .sourceEmojiSection { padding: 0; }
+.reactionEmojiDetails .sourcePackHeading { border: 0; margin-top: 0; padding-top: 0; }
+.reactionEmojiDetails .sourceGuild { padding-inline: 0; }
+.phone .chatAccessories .reactionBtn { opacity: 1; }

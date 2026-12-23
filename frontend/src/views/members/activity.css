@@ -1,0 +1,63 @@
+.as-container {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+.as-container.as-textXs {
+  --custom-activity-status-icon-size: 12px;
+  --custom-activity-status-emoji-size: 14px;
+}
+.as-container.as-textSm {
+  --custom-activity-status-icon-size: 14px;
+  --custom-activity-status-emoji-size: 16px;
+}
+.as-container:empty {
+  display: none;
+}
+.as-customStatusContent {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.as-activityContainer {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.as-icon {
+  flex-shrink: 0;
+  height: var(--custom-activity-status-icon-size);
+  width: var(--custom-activity-status-icon-size);
+}
+.as-truncated {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.as-textWithIconContainer {
+  max-width: 100%;
+  min-width: var(--custom-activity-status-icon-size);
+}
+.as-activityCounter {
+  flex-shrink: 0;
+}
+.as-emoji {
+  flex: 0 0 auto;
+  height: var(--custom-activity-status-emoji-size);
+  margin-inline-end: 0;
+  object-fit: contain;
+  width: var(--custom-activity-status-emoji-size);
+}
+.as-dot {
+  flex-shrink: 0;
+}
+.as-dot:first-child,
+.as-dot:last-child {
+  display: none;
+}
+.as-quest { flex: none; margin-inline-start: 4px; }

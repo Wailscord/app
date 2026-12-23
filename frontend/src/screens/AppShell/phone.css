@@ -1,0 +1,90 @@
+.phone { --custom-app-top-bar-height: 44px; }
+.phone .lay_base {
+  display: flex;
+  min-width: 0;
+  overflow: clip;
+}
+.phone .lay_content {
+  display: block;
+  overflow: clip;
+  position: relative;
+}
+.phone .lay_sidebar,
+.phone .lay_page {
+  inset: 0;
+  position: absolute;
+  transition: translate .2s ease-out, visibility 0s .2s;
+  width: 100%!important;
+}
+.phone .lay_sidebar {
+  --custom-app-panels-height: 0px!important;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / min-content minmax(0, 1fr);
+}
+.phone .lay_sidebar > * { grid-area: auto; }
+.phone .lay_sidebarList { padding-bottom: 0!important; width: auto; }
+.phone .lay_panels {
+  grid-column: 1 / -1;
+  margin: 0 var(--custom-panels-spacing) var(--custom-panels-spacing);
+  max-height: 60dvh;
+  position: relative;
+  inset: auto;
+  width: auto;
+}
+.phone .root_app { --custom-guild-sidebar-width: 100vw!important; }
+.phone :is(.lay_sidebar, .chatMessage) :is([draggable], a, img) { -webkit-user-drag: none; }
+.phone .lay_sidebar { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.phone .lay_sidebarResizeHandle,
+.phone .lay_sidebar::after { display: none; }
+.phone [data-pane="list"] .lay_page { translate: 100%; visibility: hidden; }
+.phone [data-pane="page"] .lay_sidebar { translate: -30%; visibility: hidden; }
+.phone[dir="rtl"] [data-pane="list"] .lay_page { translate: -100%; }
+.phone[dir="rtl"] [data-pane="page"] .lay_sidebar { translate: 30%; }
+.phone [data-pane="list"] .lay_sidebar,
+.phone [data-pane="page"] .lay_page { transition-delay: 0s; }
+.phone.reduce-motion .lay_sidebar,
+.phone.reduce-motion .lay_page { transition: none; }
+
+.phone .tbar_bar { padding-inline: 4px; }
+.phone .tbar_title { inset-inline: 56px; }
+.phone .ttl_title { min-width: 0; }
+.phone .ttl_title > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone .tbar_leading, .phone .tbar_trailing { flex: none; }
+.phone .tbar_bar button { display: grid; flex: none; min-height: 44px; min-width: 44px; padding: 0; place-items: center; }
+
+.phone .lay_page { overflow-x: hidden; }
+.phone :is(.forumMain, .hubMain) { overflow: clip; }
+.phone :is(.chatPage > .content, .forumMain, .hubMain, .voice-room-body) { position: relative; }
+.phone :is(.chatPage > .content > :not(.chat), .forumMain > :not(.forumScroller), .hubMain > :not(.hubScroller), .voice-room-body > .searchResultsPanel) {
+  background: var(--background-base-lower);
+  border: 0;
+  box-sizing: border-box;
+  height: auto;
+  inset: 0;
+  max-width: none;
+  position: absolute;
+  width: 100%!important;
+  z-index: 20;
+}
+.phone :is(.chatPage, .forumMain, .hubMain) .ml-membersWrap { width: 100%; }
+.phone .lay_page .ml-members { width: 100%; }
+.phone .lay_page .ml-member { margin-inline: 8px; max-width: none; }
+.phone .tbar_bar .tbtn_clickable { height: 44px; width: 44px; }
+.phone .tbar_bar .nci_title { display: flex; justify-content: center; margin: 0; padding-inline: 8px; }
+
+.phone .notice_notice { border-inline-start: 0; border-radius: 0; line-height: 20px; padding: 8px 44px 8px 12px; }
+.phone .notice_button { height: 32px; line-height: 30px; margin: 4px 4px 0; top: 0; vertical-align: middle; }
+.phone .notice_closeButton { height: 40px; width: 40px; }
+.phone .previewNotice { flex-wrap: wrap; gap: 8px; height: auto; padding: 8px; }
+.phone .previewNotice > :first-child { position: static; }
+
+.phone .layer:has(> .popoutAnimator > :is(.messagesPopoutWrap, .threadsBrowser, .nci_popout)) { inset: 52px 0 0!important; }
+.phone .popoutAnimator:has(> :is(.messagesPopoutWrap, .threadsBrowser, .nci_popout)) { height: 100%; }
+.phone .popoutAnimator > :is(.messagesPopoutWrap, .threadsBrowser, .nci_popout) {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  min-width: 0;
+  width: 100%;
+}

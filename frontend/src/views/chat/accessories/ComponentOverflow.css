@@ -1,0 +1,3 @@
+.componentOverflow { display: flex; flex-direction: column; gap: 4px; min-width: 32px; overflow-wrap: anywhere; }
+.componentOverflowMenu .menuLabel:has(> .emoji) { position: relative; padding-inline-start: 28px; line-height: 20px; }
+.componentOverflowMenu .menuLabel > .emoji { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); }

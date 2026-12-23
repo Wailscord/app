@@ -1,0 +1,22 @@
+.questHomeEntry { isolation: isolate; position: relative; }
+.questHomeEntryGradient { overflow: hidden; }
+.questHomeEntryOnboarding .dm_link, .questHomeEntryPromoted:has(:focus-visible) .dm_link, .questHomeEntryPromoted:hover .dm_link { color: var(--text-strong) !important; }
+.questHomeEntryOnboarding .dm_linkButtonIcon, .questHomeEntryPromoted:has(:focus-visible) .dm_linkButtonIcon, .questHomeEntryPromoted:hover .dm_linkButtonIcon { color: var(--icon-strong) !important; }
+.questHomeEntryOnboarding::after { background-image: linear-gradient(90deg, #394aff, #e901d9); border-radius: inherit; content: ""; position: absolute; inset: 1px 0; opacity: .16; transition: opacity .125s; z-index: 0; pointer-events: none; }
+.questHomeEntryOnboarding:focus-within::after, .questHomeEntryOnboarding:hover::after { opacity: .2; }
+.questHomeEntryBadge { position: relative; z-index: 2; }
+.questHomeEntryShine { background-image: linear-gradient(90deg, hsla(0, 0%, 100%, 0) 25%, hsla(0, 0%, 100%, .7) 50%, hsla(0, 0%, 100%, 0) 75%); height: 240px; width: 240px; inset-inline-end: calc(100% + 50px); transform-origin: 50%; transform: translateX(0px) translateY(-50%) rotate(45deg); z-index: 3; }
+.questHomeEntryGlow, .questHomeEntryShine { pointer-events: none; position: absolute; top: 50%; }
+.questHomeEntryGlow { background-image: radial-gradient(rgba(221, 0, 241, .5) 0, rgba(221, 0, 241, 0) 60%); height: 150px; inset-inline-end: 32px; transform: translate(50%, -50%); width: 150px; z-index: 1; opacity: 0; }
+.questHomeEntryGlow::after { background-image: radial-gradient(rgba(241, 0, 4, .2) 0, rgba(241, 0, 4, 0) 60%); content: ""; display: block; height: 100%; width: 100%; }
+.questHomeEntryHeroLink { isolation: isolate; }
+.questHomeEntryBackground { position: absolute; inset-block: 0; inset-inline-end: 0; height: 100%; width: auto; object-fit: contain; object-position: right; opacity: 0; transition: opacity .125s; z-index: -1; }
+.questHomeEntryPromoted:has(:focus-visible) .questHomeEntryBackground, .questHomeEntryPromoted:hover .questHomeEntryBackground { opacity: 1; }
+.questHomeEntryHoverGradient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: var(--radius-sm); }
+.questHomeEntryTooltip { max-width: 372px; }
+.questHomeEntryTooltip .tooltipContent { padding: 0; }
+.questHomeEntryRichTooltip { display: flex; align-items: center; box-sizing: border-box; gap: var(--space-16); max-width: 372px; padding: var(--space-16); }
+.questHomeEntryTooltipAsset { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 80px; }
+.questHomeEntryTooltipAsset > img { max-width: 100%; height: auto; }
+.questHomeEntryTooltipText { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.questHomeEntryRichTooltipNoAsset .questHomeEntryTooltipText { text-align: center; }

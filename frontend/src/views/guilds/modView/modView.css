@@ -1,0 +1,112 @@
+.modView.up-outer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  height: 100%;
+  min-height: 0;
+  margin-inline-start: 8px;
+  padding: 8px;
+  gap: 8px;
+  border-radius: 8px 0 0 8px;
+  background: var(--background-base-lowest);
+  overflow: hidden;
+  --custom-user-profile-banner-height: 0px;
+  --custom-user-profile-footer-height: 0px;
+}
+.modalContainer .modView.up-outer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+  z-index: 1;
+}
+@media (max-width: 1160px) {
+  .lay_page > .modView.up-outer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 5;
+    box-shadow: var(--shadow-high);
+  }
+}
+.modIdentity, .modCard {
+  flex: none;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-low);
+  overflow: hidden;
+}
+.modIdentity { display: flex; flex-direction: column; }
+.modName, .modName > div > div, .modActions, .modBar, .modLine, .modLog, .modChips {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.modName, .modActions button, .modCard {
+  background-color: color-mix(in oklab, var(--background-base-lower), transparent 20%);
+}
+.modName { padding: 12px 8px; }
+.modName > div:nth-child(2) { flex: 1; min-width: 0; }
+.modName > div:nth-child(2) > div > :first-child { min-width: 0; }
+.modActions { gap: 1px; margin-top: 1px; }
+.modActions button, .modLine, .modChip, .modEsc {
+  color: var(--interactive-text-default);
+  font: inherit;
+  border: none;
+  cursor: pointer;
+}
+.modActions button { flex: 1; display: grid; place-items: center; height: 52px; }
+.modActions svg { width: 24px; height: 24px; }
+.modActions button:disabled { cursor: not-allowed; background: var(--background-mod-subtle); color: var(--text-muted); opacity: .5; }
+.modBar { padding-inline: 8px 4px; min-height: 32px; flex: none; }
+.modBar > [data-text-variant] { flex: 1; }
+.modEsc { border: 1px solid var(--border-strong); border-radius: var(--radius-xs); font-size: 12px; background: transparent; padding: 2px 6px; }
+.modScroll { flex: 1; min-height: 0; padding-inline: 4px; overflow-wrap: anywhere; }
+.modGroup { padding-bottom: 16px; }
+.modGroup h3 { margin: 0; padding: 4px 8px 8px; font-size: 14px; font-weight: var(--font-weight-semibold); color: var(--text-strong); }
+.modLine {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  cursor: auto;
+  color: var(--text-default);
+  padding: 10px 12px;
+  min-height: 40px;
+  box-sizing: border-box;
+  width: 100%;
+  background: transparent;
+  text-align: start;
+}
+.modLine > span:first-of-type { flex: 1; min-width: 0; font-weight: var(--font-weight-semibold); }
+.modLine > svg { flex: none; }
+.modLine > span + span:last-child { max-width: 60%; text-align: end; }
+.modLine:disabled { opacity: 1; cursor: default; }
+.modCard > * + * { border-top: 1px solid var(--border-subtle); }
+button.modLine:enabled, summary.modLine { cursor: pointer; }
+button.modLine:enabled:hover, .modActions button:enabled:hover, .modEsc:hover, summary.modLine:hover, .modChip:hover {
+  color: var(--interactive-text-hover);
+  background: var(--interactive-background-selected);
+}
+.modChips { padding: 12px; gap: 4px; flex-wrap: wrap; }
+.modChip, .modGrant small { border-radius: var(--radius-xs); background: var(--background-mod-normal); padding: 4px 6px; font-size: 12px; font-weight: var(--font-weight-medium); }
+.modGrant small { color: var(--text-subtle); }
+.modGrant summary::-webkit-details-marker { display: none; }
+.modGrant[open] summary > svg { transform: rotate(180deg); }
+.modGrant > div, .modRoles .up-profileSection { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
+.modRoles .up-profileSection > :first-child { display: none; }
+.modView .up-role { gap: 4px; }
+.modView .up-roleDot { flex: none; }
+.modLog { flex-direction: column; align-items: stretch; margin-bottom: 8px; gap: 0; }
+.modLog > * { padding: 10px 12px; }
+.modLog > header { display: flex; align-items: center; gap: 4px; }
+.modLog time { margin-inline-start: auto; }
+.modLog > div > span { white-space: pre-line; overflow-wrap: anywhere; }
+.modLogActor { border: 0; padding: 0; margin-inline-end: 4px; background: none; color: var(--text-default); font: inherit; font-size: 14px; font-weight: var(--font-weight-medium); cursor: pointer; }
+.modLogActor:hover { text-decoration: underline; }
+.modLog .auditDetails { padding: 0; }
+.modLog .auditDetail { margin-inline-start: 0; }
+.modView > .inputContainer { flex: none; }
+.modView .searchResultsScroller { padding-inline: 8px; }

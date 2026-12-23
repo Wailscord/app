@@ -1,0 +1,14 @@
+.inviteRow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.inviteRow > :first-child {
+  flex: 1;
+}
+
+.inviteFooter {
+  margin-top: 8px;
+}
+

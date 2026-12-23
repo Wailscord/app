@@ -1,0 +1,112 @@
+.hubWidget{container-type:inline-size;min-width:0;background:var(--background-surface-high);border-radius:8px;overflow:clip;color:var(--text-default)}
+.hubWidgetHeader{min-height:50px;padding:8px 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--background-surface-higher)}
+.hubWidgetHeading,.hubWidgetActions{display:flex;align-items:center;gap:8px;min-width:0}
+.hubWidgetHeading{flex:1}
+.hubWidgetHeading h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubWidgetActions{flex-shrink:0}
+.hubWidgetBody{min-width:0}
+.hubWidgetDrag{border:0;background:transparent;color:var(--icon-subtle);cursor:grab;display:flex;align-items:center;padding:4px}
+.hubWidgetDrag:disabled{cursor:default;opacity:.5}
+.hubWidgetState{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;gap:12px;box-sizing:border-box}
+.hubEmptyIllustration{width:160px;max-height:120px;object-fit:contain}
+.hubWidgetLocked{min-height:352px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px}
+.hubWidgetLocked>svg{color:var(--guild-boosting-pink)}
+.hubWidgetForm{display:flex;flex-direction:column;gap:16px}
+.hubWidgetError{padding:12px 16px}
+.hubImageText{padding:16px;display:flex;flex-direction:column;gap:16px}
+.hubImageText>img{max-width:100%;max-height:380px;object-fit:contain;align-self:center;border-radius:4px}
+.hubImageTextBody{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.hubImagePicker{display:flex;align-items:center;gap:12px}
+.hubImagePicker label{cursor:pointer}
+.hubImagePicker input{position:absolute;width:1px;height:1px;opacity:0}
+.hubImagePicker label:focus-within{outline:2px solid var(--focus-primary);outline-offset:3px}
+.hubImagePicker>img{height:60px;max-width:120px;object-fit:contain}
+.hubRoleOptions{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.hubWhiteboard{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;box-sizing:border-box}
+.hubWhiteboard>img{width:200px;max-width:100%}
+.hubContribution{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;background:var(--background-surface-higher)}
+.hubContribution>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.hubWidgetState>.hubContribution{padding:0;background:transparent}
+.hubLeaderboardBadge{color:var(--text-brand);background:var(--background-mod-subtle);border-radius:4px;padding:4px 6px;white-space:nowrap}
+.hubLeaderboardScroll{max-height:460px;overflow:auto;padding:8px 16px}
+.hubLeaderboard.expanded .hubLeaderboardScroll{max-height:70vh}
+.hubUserRow{display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 0;box-sizing:border-box}
+.hubUserRow[data-self]{background:var(--background-mod-subtle);border-radius:6px}
+.hubIdentity{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:start;padding:4px;border:0;color:inherit;background:transparent;border-radius:4px;cursor:pointer}
+.hubIdentity:not(:disabled):hover,.hubMetric:hover,.hubGameIcon:hover{background:var(--background-mod-normal)}
+.hubIdentity:disabled{cursor:default}
+.hubIdentityText{display:flex;flex-direction:column;min-width:0;gap:4px}
+.hubIdentityText>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubRank{display:flex;justify-content:center;align-items:center;min-width:24px;color:var(--text-muted);font-size:12px}
+.hubRedacted{width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--icon-subtle)}
+.hubMetric{display:flex;flex-direction:column;gap:3px;align-items:flex-end;justify-content:center;background:transparent;color:var(--text-subtle);border:0;border-radius:4px;cursor:pointer;padding:6px;white-space:nowrap}
+.hubPlayedGames{display:flex;align-items:center;gap:3px}
+.hubGameIcon{display:flex;width:24px;height:24px;border:0;padding:0;border-radius:6px;background:var(--background-surface-higher);color:var(--icon-subtle);overflow:hidden}
+.hubGameIcon img{width:24px;height:24px;object-fit:cover}
+.hubGameOverflow{width:24px;height:24px;border:0;border-radius:6px;color:var(--text-subtle);background:var(--background-surface-higher);cursor:pointer;font-size:11px}
+.hubFloatingSelf{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;padding:4px 16px;background:var(--background-surface-higher);box-shadow:0 -4px 16px rgba(0,0,0,.2);z-index:1}
+.hubFloatingSelf.top{top:0}
+.hubFloatingSelf.bottom{bottom:0}
+.hubUpdated{text-align:center;padding:12px 16px}
+.hubLeaderboardSelf{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.hubLeaderboardSelf>.hubContribution{padding:0;background:transparent}
+.hubPodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;min-height:200px;margin-bottom:16px}
+.hubWinner{background:var(--background-mod-subtle);border-radius:12px 12px 4px 4px;padding:16px 8px;min-height:110px;text-align:center}
+.hubWinner .hubIdentity{flex-direction:column;text-align:center;align-items:center}
+.hubWinner .hubIdentityText{max-width:100%}
+.hubWinner.place1{min-height:160px;order:2;background:linear-gradient(180deg,var(--background-mod-subtle),rgba(255,176,111,.18))}
+.hubWinner.place2{order:1}
+.hubWinner.place3{order:3}
+.hubGameGrid{display:grid;grid-template-columns:repeat(var(--hub-game-columns,5),minmax(0,1fr));gap:12px;padding:16px}
+.hubGameGrid>div{min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hubGameCard{width:100%;min-width:0;border:0;background:transparent;text-align:start;display:flex;flex-direction:column;gap:8px;color:inherit;padding:0;border-radius:6px}
+.hubGameCard>img,.hubGameCard>svg{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:var(--background-surface-higher)}
+.hubGameCard>span{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}button.hubGameCard{cursor:pointer}button.hubGameCard:hover>img{filter:brightness(1.1)}
+.hubGameFooter{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px}
+.hubGameFooter>div{display:flex;gap:4px}
+.hubGameFooter .hubIdentityText{display:none}
+.hubGameFooter .hubIdentity{padding:0}
+.hubGameFooter .hubUserRow{min-height:24px;padding:0}
+.hubTabs{display:flex;gap:4px}
+.hubTabs button{background:transparent;color:var(--text-subtle);border:0;border-radius:4px;padding:6px 8px;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap}
+.hubTabs button[aria-selected=true]{color:var(--text-default);background:var(--background-mod-normal)}
+.hubTabs button:hover{background:var(--background-mod-subtle)}
+.hubMusicTabSelect{display:none}
+.hubMusicCarouselControls{display:flex;justify-content:flex-end;gap:4px;padding:8px 12px 0}
+.hubMusicCarousel{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 16px;scroll-snap-type:x proximity}
+.hubMusicCard{position:relative;flex:0 0 128px;min-width:0;scroll-snap-align:start}
+.hubMusicCardMain{border:0;padding:0;background:transparent;color:inherit;text-decoration:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:100%;text-align:start;border-radius:8px}
+.hubMusicCardMain>span:not(.hubMusicImage){display:block;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hubMusicCardMain[aria-pressed=true] .hubMusicImage{outline:2px solid var(--focus-primary);outline-offset:2px}
+.hubMusicImage{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;background:var(--background-surface-higher);border-radius:8px;overflow:hidden;color:var(--icon-subtle)}
+.hubMusicImage.artist{border-radius:50%}
+.hubMusicImage img{width:100%;height:100%;object-fit:cover}
+.hubMusicShare{position:absolute;top:8px;right:8px;background:var(--background-surface-high)}
+.hubMusicShare:hover{background:var(--background-surface-higher)}
+.hubSpotifyPlayer{position:relative;padding:0 16px 16px}
+.hubSpotifyPlayer iframe{display:block;border:0;border-radius:12px;width:100%;height:152px}
+.hubSpotifyPlayer>.spinner{position:absolute;top:48px;left:48%}
+.hubListenerScroll{max-height:400px;overflow:auto;padding:8px 16px}
+.hubListenerTracks{display:flex;gap:4px}
+.hubListenerTracks>a{width:40px;height:40px}
+.hubListeners>.button{margin:0 16px 12px}
+.hubSharePreview{display:flex;gap:12px;align-items:center}
+.hubSharePreview>img{width:64px;height:64px;border-radius:6px;object-fit:cover}
+.hubShareDestinations{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.hubWidget button:focus-visible,.hubWidget a:focus-visible{outline:2px solid var(--focus-primary);outline-offset:2px}
+@container (min-width:480px){.hubImageText{flex-direction:row;align-items:center}
+.hubImageText>img{max-width:40%}
+.hubImageTextBody{flex:1}}
+@container (max-width:479px){.hubWidgetHeader{flex-wrap:wrap;gap:4px 8px}
+.hubMusicTabList{display:none}
+.hubMusicTabSelect{display:block;max-width:140px}
+.hubPlayedGames{display:none}
+.hubMusicCard{flex-basis:104px}
+.hubListenerTracks>a{width:28px;height:28px}
+.hubUserRow{gap:4px}
+.hubContribution{gap:8px}
+.hubGameFooter .hubUserRow:nth-child(n+3){display:none}
+.hubLeaderboardBadge{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.hubMusicCarousel{scroll-behavior:auto}}
+.hubTrackArtist{display:block}
+.hubTrackLink{display:inline-flex;align-items:center;gap:4px}

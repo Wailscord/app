@@ -1,0 +1,44 @@
+.historyBar.barBase {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  inset-inline: 8px 16px;
+  min-height: 24px;
+  position: absolute;
+  z-index: 2;
+}
+.historyBar :is(button.barButtonMain, button.barButtonAlt) { appearance: none; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; }
+.historyBar .barButtonMain { display: block; flex: 1 1 auto; height: 100%; padding: 0; position: relative; text-align: start; }
+.historyBar .barButtonMain, .historyBar .span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historyBar.bottomBar {
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-normal);
+  border-radius: 16px;
+  bottom: 28px;
+  box-shadow: var(--shadow-medium);
+  box-sizing: border-box;
+  inset-inline: 0;
+  margin: 0 auto 8px;
+  min-height: 44px;
+  min-width: 284px;
+  padding: 8px 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  gap: 12px;
+}
+.historyBar.newMessagesBar {
+  background-color: var(--brand-500);
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--elevation-low);
+  color: var(--white);
+  height: 32px;
+  padding-inline: 16px;
+  top: 0;
+  z-index: 3;
+}
+.historyBar .barButtonAlt { align-items: center; border-radius: var(--radius-sm); display: flex; font-size: 12px; font-weight: var(--font-weight-semibold); overflow: hidden; padding: 4px 8px; position: relative; }
+.historyBar .barButtonAlt:hover { background-color: var(--control-secondary-background-hover); }
+.historyBar .buttonWrapper { display: flex; flex: 0 1 auto; overflow: hidden; }
+.historyBar .markAsReadText { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.historyBar .barButtonIcon { display: block; flex-shrink: 0; margin-inline-start: 8px; position: relative; top: -1px; }
+.historyBar.messagesErrorBar { background-color: var(--notice-background-critical); border-color: var(--border-feedback-critical); color: var(--notice-text-critical); padding: 4px 8px; }

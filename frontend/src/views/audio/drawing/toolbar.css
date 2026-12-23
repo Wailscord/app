@@ -1,0 +1,62 @@
+.drawingToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  position: absolute;
+  inset-inline-end: calc(var(--tile-inset) + 40px);
+  bottom: calc(var(--tile-inset) + 52px);
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+}
+.streamTile:has(.drawingLayer) { isolation: isolate; }
+.ownStreamTile .drawingToolbar { inset-inline-end: var(--tile-inset); }
+.streamTile:is(:hover, :focus-within) .drawingToolbar,
+.drawingToolbar[data-active=true] { opacity: 1; pointer-events: auto; }
+.streamTile:has(.streamZoom[data-expanded=true]) .drawingToolbar {
+  inset-inline-start: var(--tile-inset);
+  inset-inline-end: auto;
+}
+.streamTile:has(.drawingToolbar) .streamZoom[data-expanded=true] {
+  max-width: calc(100% - var(--tile-inset) * 2 - 40px);
+  min-width: min(164px, calc(100% - var(--tile-inset) * 2 - 40px));
+}
+.streamTile:has(.drawingChoices) .streamZoom[data-scaled=false] { visibility: hidden; }
+.streamTile:has(.drawingLayer) > :is(.streamControls, .streamZoom, .callTilePopout, .streamViewerStack, .streamViewerCount) { z-index: 3; }
+.drawingChoices, .drawingEntry { display: flex; align-items: center; gap: 4px; }
+.drawingChoices::after { content: ""; width: 1px; height: 18px; margin-inline: 3px; background: var(--white-500, #fff); opacity: .45; }
+:is(.drawingChoices, .drawingEntry) > button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--control-overlay-secondary-border-default);
+  background: var(--control-overlay-secondary-background-default);
+  color: var(--control-overlay-secondary-icon-default);
+  padding: 0;
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+}
+:is(.drawingChoices, .drawingEntry) > button:hover:not(:disabled) {
+  border-color: var(--control-overlay-secondary-border-hover);
+  background: var(--control-overlay-secondary-background-hover);
+}
+:is(.drawingChoices, .drawingEntry) > button[aria-pressed=true]:not(:hover) { background: white; color: var(--black); }
+.drawingEntry > button:disabled { pointer-events: none; opacity: .5; }
+.drawingEntry:has(:disabled) { cursor: not-allowed; }
+.drawingPen { display: grid; justify-items: center; gap: 1px; }
+.drawingPen > span { width: 18px; height: 3px; border-radius: 2px; box-shadow: 0 0 0 1px #8887; }
+.drawingColors > div:last-child { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+@container tile (width < 392px) {
+  .drawingToolbar { inset-inline-end: auto; inset-inline-start: var(--tile-inset); }
+}
+@container tile (height < 156px) {
+  .drawingToolbar { bottom: 50%; transform: translateY(50%); }
+}
+@container tile (height < 108px) or (width < 200px) {
+  .drawingToolbar { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .drawingToolbar { transition: opacity .16s ease; }
+  :root:not(.reduce-motion) .drawingChoices { animation: drawing-tools-in .16s ease-out; }
+}
+@keyframes drawing-tools-in { from { opacity: 0; transform: translateX(8px); } }

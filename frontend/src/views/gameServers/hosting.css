@@ -1,0 +1,111 @@
+.hostingShop { position: relative; flex: 1; min-height: 0; background: var(--background-base-lower); isolation: isolate; }
+.hostingBanner {
+  position: absolute; z-index: -1; top: 0; inset-inline: 0; height: 440px; pointer-events: none;
+  background-position: center; background-size: cover;
+  mask-image: linear-gradient(#000,rgba(0,0,0,.85) 30%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.15) 80%,transparent);
+}
+.hostingBanner::before, .hostingBanner::after { content: ""; position: absolute; inset: 0; }
+.hostingBanner::before { backdrop-filter: blur(28px); mask-image: linear-gradient(90deg,#000 35%,transparent 72%); }
+.hostingBanner::after {
+  background: linear-gradient(to right,color-mix(in oklab,var(--background-base-lower) 98%,transparent),
+    color-mix(in oklab,var(--background-base-lower) 90%,transparent) 45%,color-mix(in oklab,var(--background-base-lower) 65%,transparent) 75%,transparent);
+}
+.hostingUpsell, .hostingPerks, .hostingPerks span, .hostingPrice > span, .hostingView, .hostingTitle, .hostingControls,
+.hostingOwners > header, .hostingOwned footer, .hostingPanel, .hostingLabel, .hostingNotice, .hostingMetrics, .hostingOption,
+.hostingDiscount, .hostingProvider { display: flex; align-items: center; gap: 8px; }
+.hostingUpsell { justify-content: center; gap: 16px; padding: 10px 24px; background: linear-gradient(100deg,#7443cb,#a03791); }
+.hostingUpsell > :first-child { color: white; }
+.hostingHero, .hostingSection {
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box; gap: 24px;
+  width: 100%; max-width: 1144px; padding: 0 32px 64px; margin-inline: auto;
+}
+.hostingHero { padding-block: 80px; }
+.hostingHero > div:first-child { display: grid; gap: 4px; max-width: 500px; }
+.hostingPerks, .hostingOwners > header { flex-wrap: wrap; }
+.hostingPerks span { border: 1px solid var(--border-subtle); padding: 6px 12px; background: var(--background-mod-subtle); border-radius: 20px; font-size: 13px; font-weight: 500; }
+.hostingGrid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill,minmax(min(183px,100%),1fr)); }
+.hostingError { display: grid; justify-items: center; text-align: center; padding: 48px 24px; gap: 16px; }
+.hostingGame {
+  position: relative; display: flex; align-items: center; flex-direction: column; justify-content: flex-end; width: 100%; aspect-ratio: 183 / 235;
+  background: var(--background-base-low); padding: 8px; border: 0; border-radius: 8px; overflow: hidden; box-sizing: border-box; cursor: pointer;
+}
+.hostingGame.skeleton { background: var(--background-mod-muted); cursor: default; }
+.hostingGame::after, .hostingCover::after { position: absolute; content: ""; inset: 0; pointer-events: none; border-radius: inherit; }
+.hostingGame::after { border: 2px solid var(--border-subtle); }
+.hostingBackdrop { position: absolute; inset: -20%; width: 140%; height: 145%; pointer-events: none; filter: blur(22px); opacity: .15; object-fit: cover; }
+.hostingCover {
+  position: absolute; top: 39.79%; inset-inline-start: 50%; width: 57.38%; aspect-ratio: 105/140; transform: translate(-50%,-50%) rotate(4deg);
+  display: grid; place-items: center; background: var(--background-base-lower); border: 1px solid var(--opacity-white-12); border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.16); overflow: hidden;
+}
+.hostingCover img { width: 100%; height: 100%; object-fit: cover; }
+.hostingCover::after { background: linear-gradient(135deg,rgba(255,255,255,.55),transparent 30%); }
+.hostingGameInfo { position: relative; box-sizing: border-box; width: 100%; padding: 5px 6px; }
+.hostingPrice { display: grid; grid-template-rows: 1fr; padding-top: 4px; }
+.hostingPrice > span { min-height: 0; overflow: hidden; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.hostingPrice svg { color: var(--text-strong); }
+.hostingView { position: absolute; inset-inline: 8px; bottom: 8px; justify-content: center; height: 32px; border-radius: 8px; transform: translateY(130%); }
+.hostingView, .hostingPanel.resolve { background: var(--brand-500); color: white; font-size: 14px; font-weight: 600; }
+.hostingGame:is(:hover,:focus-visible) .hostingBackdrop { opacity: .4; }
+.hostingGame:is(:hover,:focus-visible) .hostingCover { transform: translate(-50%,-50%) translateY(-10px) scale(.92); box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.hostingGame:is(:hover,:focus-visible) .hostingGameInfo { transform: translateY(-48px); }
+.hostingGame:is(:hover,:focus-visible) .hostingPrice { grid-template-rows: 0fr; opacity: 0; padding-top: 0; }
+.hostingGame:is(:hover,:focus-visible) .hostingView { transform: translateY(0); }
+.hostingOwners { padding-bottom: 40px; gap: 12px; }
+.hostingOwners > header > :first-child { margin-inline-end: auto; }
+.hostingCarousel { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.hostingOwned, .hostingSpecs {
+  display: flex; flex-direction: column; position: relative; box-sizing: border-box; overflow: hidden; border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle); background: var(--background-surface-high); color: var(--text-default);
+}
+.hostingOwned { flex: 0 0 min(384px,100%); scroll-snap-align: start; }
+.hostingTitle { position: relative; gap: 12px; }
+.hostingOwned .hostingTitle { padding: 16px; }
+.hostingTitle > div:nth-child(2) { min-width: 0; flex: 1; }
+.hostingControls { align-self: flex-start; gap: 4px; }
+.hostingOwned .gameServerInfo { position: relative; padding: 0 16px 16px; grid-template-columns: 33% minmax(0,1fr); overflow-wrap: anywhere; }
+.hostingOwned .gameServerAddress > :first-child { min-width: 0; }
+.hostingStatus::before { content: ""; display: inline-block; height: 8px; width: 8px; margin-inline-end: 6px; border-radius: 50%; background: currentColor; }
+.hostingOwned footer { position: relative; margin-top: auto; padding: 16px; border-top: 1px solid var(--border-subtle); }
+.hostingOwned footer > * { flex: 1 1 0; min-width: 0; min-height: 40px; white-space: normal; }
+.hostingOwned footer .button.md.hasText .buttonChildrenWrapper { padding-inline: 8px; }
+.hostingOwned footer .buttonChildren { white-space: normal; font-size: 14px; }
+.hostingPanel { justify-content: center; border-radius: 8px; background: var(--background-mod-subtle); font-size: 14px; font-weight: 600; color: var(--text-strong); }
+.hostingPanel:hover { text-decoration: none; background: var(--background-mod-normal); }
+.hostingSetup .modalBodyInner, .hostingFields { display: flex; flex-direction: column; gap: 24px; }
+.hostingRow { display: flex; align-items: flex-start; gap: 24px; }
+.hostingFields { flex: 1 0 0; min-width: 0; gap: 16px; }
+.hostingLabel { gap: 4px; margin-bottom: 6px; }
+.hostingLabel span { display: inline-flex; color: var(--icon-muted); }
+.hostingOption { justify-content: space-between; min-width: 0; width: 100%; padding-inline-end: 8px; box-sizing: border-box; }
+.hostingOption small { color: var(--text-muted); font-size: 12px; }
+.hostingDiscount { margin-top: 8px; color: var(--text-link); }
+.hostingDiscount button { color: var(--text-link); background: none; font: inherit; padding: 0; cursor: pointer; }
+.hostingDiscount button:hover { text-decoration: underline; }
+.hostingNotice { padding: 12px; border-radius: 8px; background: var(--background-mod-subtle); }
+.hostingNotice svg { flex: none; }
+.hostingSpecs { width: 304px; max-width: 100%; gap: 12px; padding: 12px; background: var(--background-surface-highest); box-shadow: 0 12px 32px rgba(0,0,0,.24); }
+.hostingSpecs .gameServerTile { height: 93px; width: 70px; }
+.hostingMetrics { gap: 0; position: relative; border: 1px solid var(--border-subtle); border-radius: 8px; height: 50px; }
+.hostingMetrics > div { text-align: center; font-size: 14px; font-weight: 600; flex: 1; }
+.hostingMetrics > div + div { border-inline-start: 1px solid var(--border-subtle); }
+.hostingProvider { position: relative; justify-content: center; }
+.hostingProvider img { height: 16px; }
+.theme-light .hostingProvider img { filter: brightness(.2); }
+@container shop (max-width: 710px) {
+  .hostingHero { padding-block: 48px; }
+  .hostingHero, .hostingSection { padding-inline: 16px; }
+  .hostingBanner::after { background: color-mix(in oklab,var(--background-base-lower) 85%,transparent); }
+}
+@media (max-width: 680px) {
+  .hostingRow { flex-direction: column; }
+  .hostingFields, .hostingSpecs { width: 100%; }
+  .hostingFields { flex: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hostingPrice { transition: grid-template-rows .25s, opacity .25s, padding .25s; }
+  .hostingCover, .hostingView, .hostingGameInfo { transition: transform .25s; }
+  .hostingGame .hostingBackdrop { transition: opacity .25s; }
+  .hostingOwned.highlighted { animation: hostingHighlight 4s ease-in-out; }
+}
+@keyframes hostingHighlight { 20%, 65% { border-color: var(--brand-500); box-shadow: inset 0 0 24px color-mix(in srgb,var(--brand-500) 25%,transparent); } }

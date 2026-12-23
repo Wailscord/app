@@ -1,0 +1,23 @@
+.guildVerificationVoice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+  max-width: min(440px, calc(100vw - 32px));
+  padding: var(--space-16);
+  background: var(--background-surface-high);
+  color: var(--text-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.guildVerificationVoice img { flex: none; }
+.guildVerificationVoice > div { max-width: 320px; min-width: 0; }
+.guildVerificationActions:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+  margin-top: var(--space-16);
+}

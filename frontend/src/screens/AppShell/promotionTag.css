@@ -1,0 +1,12 @@
+.shopPromotionTag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--background-feedback-mod-positive);
+  color: var(--text-feedback-positive);
+}
+.shopPromotionTag[data-blue] { background: linear-gradient(90deg, rgba(67, 155, 249, .4) 22.321%, rgba(13, 51, 180, .4) 119.29%); color: var(--text-strong); }
+.shopPromotionTag > svg { flex: none; }
+.shopPromotionTag > :nth-child(3) { margin-inline-start: auto; white-space: nowrap; }

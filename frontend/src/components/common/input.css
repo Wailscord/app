@@ -1,0 +1,160 @@
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.inputContainer[data-full-width=true] {
+  flex: 1 1 auto;
+  width: 100%;
+}
+.inputContainer[data-full-width=true] .inputWrapper {
+  width: 100%;
+}
+.inputWrapper {
+  position: relative;
+  --custom-input-background-color: var(--input-background-default);
+  --custom-input-border-color: var(--input-border-default);
+  --custom-input-text-color: var(--input-text-default);
+  --custom-input-border-radius: var(--radius-sm);
+  --custom-input-hover-border-color: var(--input-border-hover);
+  --custom-input-focus-border-color: var(--input-border-active);
+  align-items: center;
+  background-color: var(--custom-input-background-color);
+  border: 1px solid var(--custom-input-border-color);
+  border-radius: var(--custom-input-border-radius);
+  box-sizing: border-box;
+  color: var(--custom-input-text-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  transition: border-color .1s ease;
+}
+.inputWrapper[data-read-only=true] {
+  --custom-input-border-color: var(--input-border-readonly);
+}
+.inputWrapper:not([data-read-only=true]):not([data-disabled=true]):not(:focus-within):hover {
+  --custom-input-border-color: var(--custom-input-hover-border-color);
+}
+.inputWrapper:not([data-read-only=true]):has(input:focus, textarea:focus) {
+  --custom-input-border-color: var(--custom-input-focus-border-color);
+  outline: 2px solid var(--custom-input-focus-border-color);
+  outline-offset: -2px;
+}
+.inputWrapper[data-error=true] {
+  --custom-input-border-color: var(--input-border-error-default);
+  --custom-input-text-color: var(--input-text-error-default);
+  --custom-input-background-color: var(--input-background-error-default);
+  --custom-input-hover-border-color: var(--input-border-error-default);
+  --custom-input-focus-border-color: var(--input-border-error-default);
+}
+.inputWrapper[data-error=true]:not([data-read-only=true], [data-disabled=true], :focus-within):hover {
+  outline: 2px solid var(--input-border-error-default);
+  outline-offset: -2px;
+}
+.inputWrapper[data-disabled=true] {
+  cursor: not-allowed;
+  opacity: .5;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.textInputContainer {
+  --custom-input-padding: 10px;
+  --custom-text-input-icon-spacing: var(--space-4);
+  min-height: var(--custom-text-input-height);
+}
+.textInputContainer.sm {
+  --custom-text-input-height: var(--control-item-height-sm);
+}
+.textInputContainer.md {
+  --custom-text-input-height: var(--control-input-height-md);
+}
+.textInputIcon {
+  align-items: center;
+  aspect-ratio: 1/1;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  height: calc(var(--custom-text-input-height) - var(--custom-text-input-icon-spacing)*2 - 2px);
+  justify-content: center;
+  color: var(--icon-strong);
+}
+.textInputIconButton.button {
+  border-radius: var(--radius-xs);
+  color: var(--icon-strong);
+  height: 100%;
+  width: 100%;
+}
+.textInputLeadingText {
+  padding-inline-start: var(--space-12);
+  color: var(--text-muted);
+}
+.hasLeading {
+  padding-inline-start: var(--custom-text-input-icon-spacing);
+}
+.hasLeading .textInput {
+  padding-inline-start: 0;
+}
+.hasLeadingText {
+  padding-inline-start: 0;
+}
+.hasLeadingText .textInput {
+  padding-inline-start: var(--space-4);
+}
+.hasTrailing {
+  padding-inline-end: var(--custom-text-input-icon-spacing);
+}
+.hasTrailing .textInput {
+  padding-inline-end: 0;
+}
+.textInput {
+  background-color: transparent;
+  border: none;
+  box-sizing: border-box;
+  color: inherit;
+  flex: 1;
+  font: inherit;
+  height: calc(var(--custom-text-input-height) - 2px);
+  min-width: 30%;
+  padding-inline: var(--space-12);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.textInput:disabled {
+  cursor: not-allowed;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.textInput::placeholder,
+.textArea::placeholder {
+  color: var(--input-placeholder-text-default);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.textAreaContainer {
+  align-items: stretch;
+}
+.textArea {
+  background-color: transparent;
+  border: none;
+  box-sizing: border-box;
+  color: inherit;
+  flex: 1;
+  font: inherit;
+  min-height: 44px;
+  padding: 10px var(--space-12);
+  resize: vertical;
+  -webkit-user-select: text;
+  user-select: text;
+  width: 100%;
+}
+.textAreaAutosize {
+  field-sizing: content;
+  resize: none;
+}
+.textAreaCount {
+  color: var(--text-subtle);
+}

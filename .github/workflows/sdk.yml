@@ -1,0 +1,25 @@
+name: SDK
+
+on:
+  push:
+    tags: ["sdk/v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#sdk/v}"
+          npm pack
+          gh release create "$GITHUB_REF_NAME" ./*.tgz --verify-tag --latest=false --title "Extension SDK ${GITHUB_REF_NAME#sdk/}" \
+            --notes "The Go package \`github.com/Wailscord/app/sdk\` and the types of \`@wailscord/api\` for extension frontends. See the [documentation](https://wailscord.github.io/app/)."
+        working-directory: frontend/extension-api
+        env:
+          GH_TOKEN: ${{ github.token }}

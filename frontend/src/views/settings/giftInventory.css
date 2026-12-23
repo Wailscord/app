@@ -1,0 +1,70 @@
+.inventoryRedeem, .inventoryCardForm, .inventoryGiftBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.inventoryRedeem { gap: 8px; }
+.inventoryRedeem > div:first-child { display: grid; gap: 4px; }
+.inventoryCodeRow { display: flex; align-items: flex-start; gap: 8px; }
+.inventoryCodeRow > div { flex: 1; min-width: 0; }
+.inventoryCodeRow .anchor { appearance: none; padding: 0; background: transparent; border: 0; font: inherit; cursor: pointer; }
+.inventoryCodeRow > button { flex: none; }
+.inventoryBlocked { display: flex; align-items: center; gap: 16px; }
+.inventoryBlocked > div { display: grid; gap: 8px; }
+.inventoryBlocked img { width: min(28%, 145px); }
+.inventoryGiftBody { text-align: center; align-items: center; overflow-wrap: anywhere; }
+.inventoryGiftDialog .modalHeaderTitle { overflow-wrap: anywhere; }
+.inventoryGiftStage { position: relative; display: grid; width: 100%; place-items: center; }
+.inventoryGiftStage canvas { display: block; max-width: 100%; }
+.inventoryGiftNote { display: grid; gap: 8px; width: 100%; }
+.inventoryGiftNote blockquote {
+  margin: 0;
+  padding: 14px 16px;
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+  border-radius: var(--radius-md);
+  background: var(--background-surface-high);
+}
+.inventoryGiftBurst { position: absolute; inset: -12px 0; pointer-events: none; overflow: hidden; }
+.inventoryGiftBurst > span { position: absolute; top: 50%; left: 50%; }
+.inventoryGiftBurst :is(i, img) { position: absolute; translate: -50% -50%; animation: inventoryGiftScatter 900ms ease-out both; }
+.inventoryGiftBurst i { width: 8px; height: 15px; border-radius: 2px; background: #ff76b3; }
+.inventoryGiftBurst > span:nth-child(2n) > * { animation-duration: 1150ms; }
+.inventoryGiftBurst > span:nth-child(2n) i { background: #48d5ca; }
+.inventoryGiftBurst > span:nth-child(3n) i { background: #ffd764; }
+@keyframes inventoryGiftScatter {
+  from { transform: translateY(-20px) rotate(-45deg); opacity: 0; }
+  18%, 65% { opacity: 1; }
+  to { transform: translateY(-132px) rotate(140deg); opacity: 0; }
+}
+.inventoryGiftBody .shop-art { width: 100%; height: 190px; position: relative; }
+.inventoryGiftArt {
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  width: 100%;
+  height: 144px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 70% 150%, #e35dba, transparent 70%), linear-gradient(130deg, #5752cc, #923fc2);
+}
+.inventoryWalletArt { width: 100%; max-height: 220px; object-fit: contain; }
+.inventoryGiftPlans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.inventoryGiftPlans .anchor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  background: linear-gradient(135deg, #6751ca, #ac367d);
+  border-radius: var(--radius-md);
+  color: white;
+}
+.inventoryGiftPlans .anchor:last-child { background: linear-gradient(135deg, #1874bd, #3050c6); }
+.inventoryGiftPlans .anchor > :last-child { margin-top: auto; }
+.inventoryGiftPlans svg { vertical-align: middle; }

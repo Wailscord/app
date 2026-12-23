@@ -1,0 +1,59 @@
+.chatMessage .systemMessageContainer:has(.squadInvite) {
+  border-inline-start: 2px solid var(--icon-strong);
+  margin-inline-end: clamp(0px, 100% - 400px, 40px);
+  padding-block: 12px;
+  padding-inline: clamp(4px, 100% - 150px, 16px);
+  color: var(--icon-strong);
+}
+.chatMessage .systemMessageContent:has(.squadInvite) { container-type: inline-size; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-strong); }
+.chatMessage .systemMessageContent:has(.squadInvite) a, .squadSettings { color: var(--text-link); }
+.squadSettings { background: none; padding: 0; border: 0; font: inherit; cursor: pointer; }
+.squadSettings:hover { text-decoration: underline; }
+.squadInvite {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 580px;
+  padding: 28px 24px;
+  margin-top: 16px;
+  border-radius: 16px;
+  background: var(--background-mod-subtle);
+  color: var(--text-subtle);
+  overflow-wrap: anywhere;
+}
+.squadInvite > img { flex: none; max-width: 100%; height: auto; }
+.squadInvite > div { min-width: 0; max-width: 100%; }
+.squadInvite h2, .squadReview h2 { font: 700 20px/24px var(--font-primary); color: var(--text-strong); margin: 4px 0; }
+.squadBeta { font-size: 12px; line-height: 16px; font-weight: 700; background: var(--background-brand); color: white; border-radius: 6px; padding: 1px 5px; }
+.squadInviteActions { margin-top: 24px; }
+.invalidTrial { display: block; max-width: 100%; object-fit: contain; }
+.nitroTrial { min-height: 200px; }
+.nitroTrial h2 { font-size: 16px; line-height: 20px; margin-block: 0 4px; }
+.nitroTrial .squadInviteActions { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+.nitroTrial .squadInviteActions > span { flex: 1 1 100px; }
+.button.primary.squadCTA { background: linear-gradient(110deg, #8547c6, #ab3e95); color: white; }
+.button.primary.squadCTA:hover { filter: brightness(1.12); }
+.button.secondary.squadLearn { width: max-content; min-height: 40px; padding: 8px 15px; font-size: 14px; font-weight: 500; text-decoration: none; }
+.squadActivated .modalActionBarTrailing { width: 100%; }
+.squadReview .modalHeader { position: absolute; inset: 0 0 auto; z-index: 1; }
+.squadReview .modalBodyInner, .squadActivated .modalBodyInner { text-align: center; overflow-wrap: anywhere; }
+.squadReviewHero { background: radial-gradient(ellipse at top, #fa5ebb80, #6558f433 60%, transparent 76%); margin: -8px calc(-1 * var(--custom-modal-padding)) 8px; padding-top: 20px; }
+.squadReview h2 { margin: 8px 0; font-size: 24px; line-height: 30px; }
+.squadReview p, .squadActivated p { font-size: 15px; line-height: 22px; color: var(--text-subtle); margin: 8px 12px 0; }
+.squadActivatedProfile { display: grid; place-items: center; }
+.squadActivatedProfile > * { grid-area: 1 / 1; }
+.squadActivatedProfile > img { width: 100%; }
+.squadActivatedProfile > div { display: flex; align-items: center; gap: 12px; padding: 8px 16px; width: 68%; border-radius: 12px; background: var(--background-surface-high); font-weight: 600; }
+@container (max-width: 426px) {
+  .squadInvite { flex-direction: column; align-items: start; gap: 12px; padding: 18px; }
+  .squadInvite > img { width: 104px; }
+  .squadInviteActions { margin-top: 16px; }
+}
+@container (max-width: 230px) {
+  .squadInvite { padding: 12px 8px; }
+  .squadInviteActions .button.md.hasText { width: 100%; min-width: 0; }
+  .squadInviteActions .button.md.hasText .buttonChildrenWrapper { padding-inline: 6px; }
+  .squadInviteActions .buttonChildren { white-space: normal; }
+}

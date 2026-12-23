@@ -1,0 +1,42 @@
+.roleSubscriptionsPage { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; background: var(--background-base-lower); color: var(--text-default); }
+.roleStoreHeader { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; box-shadow: var(--elevation-low); }
+.roleStoreHeader h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.roleStoreHeader svg { color: var(--icon-muted); }
+.roleStoreScroller { flex: 1; min-height: 0; overflow: auto; padding: 24px; }
+.roleStoreHero { max-width: 1060px; margin: 0 auto 32px; text-align: center; }
+.roleStoreCover { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; }
+.roleStoreGuildIcon { display: block; border-radius: 24px; margin: 16px auto; }
+.roleStoreHero h2 { font-size: 24px; line-height: 30px; font-weight: 600; margin: 16px auto; max-width: 660px; }
+.roleStoreHero p { max-width: 760px; margin: 16px auto; white-space: pre-wrap; }
+.roleTierGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 1060px; margin: 0 auto 24px; align-items: start; }
+.roleTier { border-radius: 8px; background: var(--background-surface-high); overflow: hidden; }
+.roleTierIntro { padding: 24px; text-align: center; display: flex; align-items: center; flex-direction: column; gap: 12px; }
+.roleTierIntro h3 { margin: 0; font-size: 16px; font-weight: 500; }
+.roleTierIntro p { margin: 0; font-size: 14px; color: var(--text-muted); }
+.roleTierImage { height: 100px; width: 100px; object-fit: cover; border-radius: 50%; }
+.roleTierPrice { font-size: 24px; font-weight: 600; line-height: 30px; }
+.roleTierDescription { line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.roleTierBenefits { padding: 0 24px 24px; }
+.roleBenefits + .roleBenefits { margin-top: 24px; }
+.roleBenefits h4 { font-size: 12px; line-height: 16px; font-weight: 600; margin: 0 0 12px; }
+.roleBenefit { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.roleBenefit strong, .roleBenefit a { font-size: 16px; font-weight: 500; }
+.roleBenefit a { color: var(--text-link); }
+.roleBenefit p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; white-space: pre-wrap; }
+.roleSubscriberBadge { display: inline-flex; gap: 8px; align-items: center; padding: 4px 8px; background: var(--background-mod-subtle); border-radius: 12px; font-size: 14px; }
+.roleTierEmojis { display: flex; flex-wrap: wrap; gap: 8px; }
+.roleTrial { background: var(--status-positive-background); color: var(--status-positive-text); padding: 8px 16px; text-align: center; font-weight: 600; }
+.roleTrialInfo { background: none; color: inherit; padding: 0; margin-inline-start: 4px; vertical-align: -2px; border-radius: 50%; }
+.roleSubscriptionNotice { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 1060px; margin: 0 auto 16px; padding: 16px; border-radius: 8px; background: var(--background-mod-subtle); }
+.roleSubscriptionNotice p { flex: 1; margin: 0; }
+.roleStoreError { color: var(--text-feedback-critical); margin-block: 16px; }
+.roleStoreError { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 485px) { .roleStoreScroller { padding: 16px; } .roleTierGrid { grid-template-columns: 1fr; } }
+.roleTierWelcome { display: flex; flex-direction: column; gap: 12px; }
+.subscriptionCheckout .roleTierWelcome p { margin: 0; }
+.subscriptionCheckout .roleTierWelcome ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.roleTierWelcome li, .roleTierWelcomeEmoji { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; background: var(--background-mod-subtle); }
+.roleTierWelcome li > div { flex: 1; min-width: 0; }
+.roleTierWelcome li button { padding: 0; border: 0; background: none; color: var(--text-strong); font: inherit; font-weight: 500; cursor: pointer; }
+.roleTierWelcome li button:hover { text-decoration: underline; }
+.roleTierWelcome li strong { color: var(--text-strong); font-weight: 500; }

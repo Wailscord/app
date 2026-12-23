@@ -1,0 +1,54 @@
+.chatAccessories .embed { border-radius: 4px; box-sizing: border-box; display: grid; max-width: max-content; position: relative; font-size: 14px; line-height: 18px; }
+.chatAccessories .embedFull { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-inline-start: 4px solid var(--border-normal); }
+.chatAccessories .inlineMediaEmbed { max-width: min(100%, 520px); }
+.chatAccessories .componentEmbedContainer { position: relative; max-width: 100%; }
+.embedSuppressButton { display: flex; position: absolute; inset-inline-end: -20px; top: -2px; padding: 2px; background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; opacity: 0; }
+:is(.embed, .componentEmbedContainer):is(:hover, :focus-within) .embedSuppressButton { opacity: 1; }
+.embedSuppressButton:hover { color: var(--interactive-text-hover); }
+.enable-forced-colors .embedSuppressButton { background: ButtonFace; border: 1px solid ButtonFace; color: ButtonText; opacity: 1; }
+.chatAccessories .gridContainer { max-width: 516px; }
+.chatAccessories .embed .grid { display: grid; grid-template-columns: auto; overflow: hidden; padding: 2px 16px 16px 12px; }
+.chatAccessories .embed .grid.hasThumbnail { grid-template-columns: minmax(0, 1fr) min-content; }
+.chatAccessories .embedMargin { margin-top: 8px; }
+.chatAccessories .embed a { text-decoration: none; }
+.chatAccessories .embed a:hover { text-decoration: underline; }
+.chatAccessories .embedProvider { grid-column: 1; font-size: 12px; line-height: 16px; }
+.chatAccessories .embedProvider a { color: var(--interactive-text-default); }
+.chatAccessories .embedAuthor { display: flex; align-items: center; grid-column: 1; }
+.chatAccessories .embedAuthorName { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; color: var(--text-strong); }
+.chatAccessories .embedAuthorIcon { border-radius: 50%; width: 24px; height: 24px; object-fit: contain; margin-inline-end: 8px; }
+.chatAccessories .embedTitle { grid-column: 1; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-strong); }
+.chatAccessories .embedTitleLink { color: var(--text-link); }
+.chatAccessories .embedDescription { grid-column: 1; white-space: pre-line; }
+.chatAccessories .embedFields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-column: 1; gap: 8px; margin-top: 8px; }
+.chatAccessories .embedField { min-width: 0; }
+.chatAccessories .embedFieldName { margin-bottom: 2px; color: var(--text-strong); font-weight: 600; }
+.chatAccessories .embedFieldValue { white-space: pre-line; }
+.chatAccessories .embedDescription, .chatAccessories .embedFieldValue { color: var(--text-default); }
+.chatAccessories .embedImage, .chatAccessories .embedThumbnail { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.chatAccessories .embedMedia { grid-column: 1; max-width: 100%; }
+.chatAccessories .hasThumbnail .embedMedia { grid-column: 1 / 3; }
+.chatAccessories .embedFull .embedMedia { margin-top: 16px; }
+.chatAccessories .embedAudio { min-width: 0; width: 400px; }
+.chatAccessories .embedAudio .wrapperAudio { background: none; border: 0; padding: 0; }
+.chatAccessories .embedAudio .audioControls { margin-top: 0; }
+.chatAccessories .embed img, .chatAccessories .embed video { max-width: 100%; object-fit: contain; }
+.chatAccessories .embedImage img, .chatAccessories .embedVideo img, .chatAccessories .embedVideo video, .chatAccessories .embedThumbnail img { display: block; border-radius: 4px; }
+.chatAccessories .embedThumbnail { grid-column: 2; grid-row: 1 / 8; justify-self: end; margin-inline-start: 16px; margin-top: 8px; }
+.chatAccessories .embedVideo { position: relative; display: flex; }
+.chatAccessories .embedVideo > :is(.videoWrapper, video, img), .chatAccessories .embedImage.embedMedia img { width: 100%; height: 100%; }
+.chatAccessories .embedVideoActions { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: #0004; color: white; cursor: pointer; }
+.chatAccessories .embedVideoActions svg { padding: 12px; box-sizing: content-box; border-radius: 50%; background: #0009; }
+.chatAccessories .embedIframe { border: 0; width: 100%; height: 100%; }
+.chatAccessories .embedImages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-width: 488px; }
+.chatAccessories .embedImages .embedImage { grid-column: auto; margin: 0; width: 100% !important; height: 100% !important; }
+.chatAccessories .embedImages .embedImage img { width: 100%; height: 100%; max-height: 300px; object-fit: cover; }
+.chatAccessories .embedFooter { display: flex; align-items: center; grid-column: 1; min-width: 0; }
+.chatAccessories .hasThumbnail .embedFooter { grid-column: 1 / 3; }
+.chatAccessories .embedFooterIcon { width: 20px; height: 20px; border-radius: 50%; margin-inline-end: 8px; object-fit: contain; }
+.chatAccessories .embedFooterText { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-default); }
+.chatAccessories .embedFooterSeparator { margin: 0 4px; }
+.chatAccessories .embed .emoji { width: 18px; height: 18px; }
+.chatAccessories .embedAuthor, .chatAccessories .embedDescription, .chatAccessories .embedFields, .chatAccessories .embedFooter, .chatAccessories .embedMedia, .chatAccessories .embedProvider, .chatAccessories .embedTitle { min-width: 0; overflow-wrap: anywhere; }
+.phone .chatAccessories .embed, .phone .chatAccessories .embed .grid:not(.hasThumbnail) { grid-template-columns: minmax(0, 1fr); }
+.phone .embedSuppressButton { inset-inline-end: 0; top: 0; padding: 12px; opacity: 1; z-index: 1; }

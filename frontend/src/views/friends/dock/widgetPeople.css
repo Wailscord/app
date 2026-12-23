@@ -1,0 +1,164 @@
+.wpeople {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+.wpeople > .inputContainer[data-full-width=true] {
+  flex: none;
+  margin-top: -1px;
+  margin-inline-end: -1px;
+}
+.wpeople .wpeople-search {
+  background: hsla(240, 4%, 61%, .04);
+  border: none;
+  border-radius: 0;
+  padding-inline: 12px;
+  --custom-input-padding: 0px;
+}
+.wpeople .wpeople-search:focus-within { background: hsla(240, 4%, 61%, .08); }
+.wpeople-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  border-top: 1px solid hsla(240, 4%, 61%, .035);
+  overscroll-behavior: contain;
+}
+.wpeople-content { position: relative; }
+.wpeople-item { position: absolute; inset-inline: 0; }
+.wpeople-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 300px;
+  text-align: center;
+  padding: 16px;
+}
+.wpeople-section {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  gap: var(--space-xxs);
+  padding-block: var(--space-lg) var(--space-xxs);
+  padding-inline: var(--space-md) var(--space-xxs);
+  background: none;
+  color: var(--channels-default);
+  cursor: pointer;
+  outline-offset: -2px;
+}
+.wpeople-section:is(:hover, :focus-visible) { color: var(--text-strong); }
+.wpeople-item[data-section=SUGGESTIONS] .wpeople-section { padding-inline-end: 32px; }
+.wpeople-remove {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  color: var(--channels-default);
+  cursor: pointer;
+}
+.wpeople-remove:hover { color: var(--text-strong); }
+.wpeople-section[draggable=true] { cursor: grab; }
+.wpeople-section[data-dragging] { opacity: .5; cursor: grabbing; }
+.wpeople-section[data-drop] { background: var(--interactive-background-hover); }
+.wpeople-section[data-drop=before] { box-shadow: inset 0 2px var(--text-brand); }
+.wpeople-section[data-drop=after] { box-shadow: inset 0 -2px var(--text-brand); }
+.wpeople-section > svg, .wpeople-voice > svg { flex: none; }
+.wpeople-section > span, .wpeople-label, .wpeople-guild, .wpeople-room {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wpeople-row {
+  position: relative;
+  box-sizing: border-box;
+  height: 50px;
+  margin-inline-start: 8px;
+  padding-top: 1px;
+  color: var(--channels-default);
+}
+.wpeople-row[data-unread]::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  inset-inline-start: -8px;
+  width: 4px;
+  height: 8px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--text-strong);
+}
+.wpeople-offline:not(:hover, :focus-within, :active) { opacity: .6; }
+.wpeople-inner {
+  display: flex;
+  position: relative;
+  align-items: center;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: 42px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--space-xxs) var(--space-xs);
+}
+.wpeople-inner:is(:hover, :focus-within) {
+  background: var(--interactive-background-hover);
+  color: var(--interactive-text-hover);
+}
+.wpeople-inner:active { background: var(--interactive-background-active); }
+.wpeople-recent { animation: wpeople-added .95s ease-out; }
+@keyframes wpeople-added {
+  from { background: color-mix(in srgb, var(--brand-500) 28%, transparent); }
+  to { background: transparent; }
+}
+.wpeople-open {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+.wpeople-open[aria-disabled=true] { cursor: default; }
+.wpeople-text {
+  min-width: 0;
+  flex: 1;
+  margin-inline-start: 12px;
+  white-space: nowrap;
+}
+.wpeople-name, .wpeople-actions, .wpeople-voice, .wpeople-game, .wpeople-star {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+}
+.wpeople-name { color: var(--text-default); min-width: 0; overflow: hidden; }
+.wpeople-name button, .wpeople-actions > :not(.wpeople-game) { position: relative; z-index: 2; }
+.wpeople-avatar, .wpeople-details { position: relative; z-index: 2; cursor: pointer; }
+.wpeople-details { overflow: hidden; margin-top: -2px; }
+.wpeople-details:empty { display: none; }
+.wpeople-guild { max-width: 100px; }
+.wpeople-voice > img { border-radius: 50%; }
+.wpeople-voice > div { min-width: 0; color: var(--text-status-online); margin-inline-start: 4px; }
+.wpeople-actions { flex: none; margin-inline-start: 8px; }
+.wpeople-actions:empty { display: none; }
+.wpeople-star, .wpeople-game {
+  justify-content: center;
+  flex: none;
+  height: 32px;
+  width: 32px;
+  color: var(--icon-default);
+}
+.wpeople-game img { border-radius: var(--radius-xs); object-fit: cover; }
+.wpeople-star { background: none; cursor: pointer; border-radius: var(--radius-sm); }
+.wpeople-star:hover { background: var(--interactive-background-hover); color: var(--icon-strong); }
+.wpeople-star[aria-pressed=true] { color: var(--icon-feedback-warning); }

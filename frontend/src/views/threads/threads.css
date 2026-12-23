@@ -1,0 +1,64 @@
+.threadsBrowser { color: var(--text-default); box-shadow: var(--shadow-border), var(--shadow-high); max-height: 80vh; max-width: 600px; min-height: 400px; min-width: 480px; width: 35vw; overflow: hidden; background: var(--background-surface-high); border-radius: 8px; display: flex; flex-direction: column; }
+.threadsBrowser > .header { display: flex; align-items: center; padding: 0 16px; height: 48px; min-height: 48px; border-bottom: 1px solid var(--border-subtle); gap: 8px; }
+.threadsBrowser .header .divider { width: 1px; height: 24px; background: var(--border-subtle); margin: 0 8px; }
+.threadsBrowser .header form { flex: 1; min-width: 0; }
+.threadsBrowser .header > button { margin-left: auto; }
+.threadsScroller { flex: 1; min-height: 0; padding: 0 16px 16px; }
+.threadsBrowser .sectionHeader { position: static; box-sizing: border-box; padding: 16px 8px 0; height: 32px; text-transform: uppercase; }
+.threadsScroller > section + section { padding-top: 32px; }
+.threadsScroller > section:first-child:not(:has(.sectionHeader)) { padding-top: 16px; }
+.threadRow {
+  box-sizing: border-box;
+  display: flex;
+  height: 72px;
+  margin-bottom: 8px;
+  padding: 15px;
+  background: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.threadRow:hover, .threadRow:focus-visible { background: var(--background-surface-highest); border-color: var(--border-normal); }
+.threadRowMain { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.threadRowMain > *, .threadAuthor, .threadSnippet { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.threadRowChannel { margin-inline-start: 8px; }
+.threadActivity, .threadParticipants { display: flex; align-items: center; }
+.threadAvatar { display: grid; place-items: center; background: var(--background-base-lowest); border-radius: 50%; width: 16px; height: 16px; flex-shrink: 0; margin-inline-end: 8px; }
+.threadAuthor { display: inline-block; vertical-align: bottom; max-width: 150px; flex-shrink: 0; font-weight: var(--font-weight-semibold); }
+.threadStarter { margin-inline-start: 4px; }
+.threadBullet { padding: 0 8px; color: var(--text-muted); }
+.threadSnippet .emoji { width: 18px; height: 18px; vertical-align: middle; }
+.threadMediaIcon { flex: none; margin-inline-start: 4px; }
+.threadLeadingIcon { flex: none; margin-inline-end: 4px; }
+.threadParticipants { flex: none; margin-inline-start: 16px; }
+.threadParticipants > * { height: 24px; width: 24px; border-radius: 50%; }
+.threadParticipants > :not(:last-child) { margin-inline-end: -4px; mask: radial-gradient(circle at 32px 12px, transparent 13px, black 14px); }
+.threadParticipants > span { display: grid; place-items: center; background: var(--background-base-lowest); font-size: 11px; }
+.threadsEmpty, .threadsLoading { min-height: 300px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-direction: column; text-align: center; }
+.threadsBrowser .threadsEmpty { overflow-wrap: anywhere; }
+.threadsFooter { padding: 16px 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.threadPanel { min-width: 320px; width: 480px; max-width: 55%; flex-shrink: 0; display: flex; flex-direction: column; background: var(--background-base-lower); border-left: 1px solid var(--border-subtle); height: 100%; }
+.threadHeader { box-sizing: border-box; color: var(--icon-muted); height: 49px; min-height: 49px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-subtle); }
+.threadTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.threadNotice { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; background: var(--background-mod-normal); }
+.threadNotice > :first-child { flex: 1; min-width: 0; }
+.threadPanel .threadNotice { padding: 12px 16px; }
+.threadCreate { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; padding: 16px; }
+.threadCreate-fields { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; }
+.threadCreate-fields > * { flex: none; }
+.threadCreate-fields > :first-child { margin-top: auto; }
+.threadCreate-icon { background: var(--background-mod-strong); border-radius: 50%; color: var(--text-strong); display: grid; height: 64px; place-items: center; width: 64px; }
+.channelTextArea.threadCreate-input { flex: none; margin-bottom: 0; }
+.channelTextArea.threadCreate-invalid { border-color: var(--border-feedback-critical); }
+.threadMembersEmpty { align-items: center; display: flex; flex-direction: column; gap: 8px; padding: 24px 16px; text-align: center; }
+.threadMembersPrivate { border-top: 1px solid var(--border-subtle); display: grid; gap: 4px; margin: 16px 8px; padding-top: 16px; }
+.threadMembersPrivate > :first-child { align-items: center; display: flex; gap: 4px; }
+.phone .threadsBrowser > .header { flex-wrap: wrap; height: auto; min-height: 56px; padding-block: 8px; }
+.phone .threadsBrowser .header .divider { display: none; }
+.phone .threadsBrowser .header form { flex: 1 0 100%; order: 1; }
+.phone .threadHeader { padding-inline-end: 4px; gap: 0; }
+.phone .threadHeader .threadTitle { margin-inline-start: 8px; }
+.phone .threadHeader .headerIconWrapper { width: 40px; height: 40px; }
+.phone .threadBullet { flex: none; padding-inline: 4px; }
+.phone .threadRow { padding: 12px; }
+.phone .threadAvatar { margin-inline-end: 4px; }

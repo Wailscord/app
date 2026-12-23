@@ -1,0 +1,71 @@
+.boostPerksList { display: flex; flex-direction: column; align-items: center; gap: var(--space-32); margin: var(--space-80) 0; width: 100%; }
+.boostPerksList > h2 { text-align: center; }
+.boostPerksList > div { display: flex; flex-wrap: wrap; gap: var(--space-24); width: 100%; }
+.boostPerksList > div > div {
+  display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12);
+  min-width: 140px; box-sizing: border-box; padding: var(--space-24); text-align: center;
+  background: var(--background-base-low); border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: var(--shadow-low);
+}
+.boostPerksList svg, .boostPerksList img { width: 48px; height: 48px; color: var(--icon-muted); }
+.boostFAQ { display: flex; flex-direction: column; gap: var(--space-32); }
+.boostFAQ > h2 { text-align: center; }
+.boostFAQ ul { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.boostFAQ li { background: var(--background-base-low); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: var(--shadow-low); }
+.boostFAQ li[data-open=true] { background: var(--background-surface-highest); border-color: var(--border-strong); }
+.boostFAQ button { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12); border: 0; border-radius: 8px; background: none; color: var(--text-muted); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; }
+.boostFAQ button:hover, .boostFAQ li[data-open=true] button { color: var(--text-default); }
+.boostFAQ button:focus-visible { outline: 2px solid var(--focus-primary); }
+.boostFAQ button > span { flex: 1; }
+.boostFAQ button > svg { flex: none; }
+.full-motion .boostFAQ button > svg { transition: transform .2s ease-in-out; }
+.boostFAQ li[data-open=true] button > svg { transform: rotate(180deg); }
+.boostFAQ li > div { padding: 0 var(--space-12) var(--space-12); }
+
+.boostServerPicker .modalBodyInner { padding-bottom: 16px; }
+.boostServerEmpty { padding: 16px; text-align: center; }
+.boostServerEmpty p { margin: 0; }
+.boostServerOption { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 6px; border: 0; border-radius: 4px; background: none; color: var(--text-default); cursor: pointer; font: inherit; text-align: start; }
+.boostServerOption:first-of-type { margin-top: 12px; }
+.boostServerOption:hover { background: var(--background-mod-normal); }
+.boostServerOption:focus-visible { outline: 2px solid var(--focus-primary); }
+.boostServerOption > span:nth-child(2) { display: flex; flex: 1; align-items: baseline; gap: 6px; min-width: 0; }
+.boostServerOption > span:nth-child(2) > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boostServerOption > span:nth-child(2) > :last-child { flex: none; }
+.boostServerOption > span:last-child { flex: none; padding: 6px 16px; border-radius: 4px; background: var(--brand-500); }
+.boostGuildIcon { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: 28%; background: var(--background-mod-normal); color: var(--text-default); font-size: 12px; }
+
+.boostQuantity { display: flex; align-items: center; gap: 16px; margin: 32px 0; }
+.boostApplyBody { display: flex; flex-direction: column; gap: 8px; padding: 8px var(--custom-modal-padding) 16px; }
+.boostServerCard { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 8px; background: var(--background-base-lower); }
+.boostServerCard[data-highlighted=true] { box-shadow: 0 0 0 2px var(--guild-boosting-pink); }
+.boostServerCard > div { min-width: 0; }
+.boostServerLevels { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.boostLevelPill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 4px; border-radius: 11px; background: var(--background-mod-normal); color: var(--text-default); font-size: 12px; line-height: 14px; }
+.boostPendingCancel { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 16px; border: 1px solid var(--icon-feedback-warning); border-radius: 4px; background: var(--background-feedback-mod-warning); }
+.boostPendingCancel > svg { flex: none; color: var(--text-feedback-warning); }
+.boostManageBody { padding-bottom: 16px; color: var(--text-default); font-size: 16px; line-height: 20px; }
+.boostManageBody p { margin: 0 0 16px; }
+.boostManageBody h3 { margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+.boostCanceledRow { color: var(--text-feedback-critical); }
+.boostRenewalRows { padding-top: 16px; border-top: 1px solid var(--border-normal); }
+.boostSavedArt { display: block; width: 234px; height: 128px; margin: 0 auto 24px; object-fit: contain; }
+.boostApply .illustratedModalImage .riveArtwork, .boostActivated .illustratedModalImage video { width: 100%; height: 100%; }
+.boostActivated .illustratedModalImage video { object-fit: contain; }
+.boostApply .modalActionBarTrailing > button, .boostActivated .modalActionBarTrailing > button { flex: 1; }
+.boostCelebration { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.boostCelebration > * { grid-area: 1 / 1; width: 1500px; max-width: none; }
+.boostCelebration > [hidden] { visibility: hidden; display: block; }
+
+.boostPlanSelect { display: flex; flex-direction: column; gap: 24px; padding-bottom: 8px; }
+.boostPlanSteps { display: flex; align-items: center; gap: 4px; margin-bottom: -16px; }
+.boostPlanCallout { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.boostPlanCallout > svg { flex: none; }
+.boostPlanRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.boostPlanRow > div:first-child:has(.stepper) { display: flex; align-items: center; gap: 16px; }
+.boostNitroUpsell .modalBodyInner > img { display: block; width: 100%; max-height: 280px; margin-bottom: 16px; object-fit: contain; }
+.boostNitroUpsell ul { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; padding: 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); list-style: none; }
+.boostNitroUpsell li { display: flex; align-items: center; gap: 12px; }
+.boostNitroUpsell li > svg { flex: none; }
+.boostNitroUpsell .modalActionBarTrailing { width: 100%; }
+.boostNitroUpsell .modalActionBarTrailing > span { flex: 1; }
+.boostCheckout h4 { margin: 0; font-size: 14px; font-weight: 600; }

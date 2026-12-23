@@ -1,0 +1,25 @@
+.conjureProjectActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.conjureProjectForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow-wrap: anywhere;
+}
+
+.conjureProjectCopy {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.conjureProjectCopy svg { vertical-align: text-bottom; }
+.conjureProjectCopy:hover { text-decoration: underline; }
+.conjureProjectCopy:disabled { opacity: .5; cursor: default; }

@@ -1,0 +1,54 @@
+.channelHeader { --__header-bar-background: var(--background-base-lower); height: 49px; padding: 8px; padding-inline-start: var(--custom-message-margin-horizontal, 16px); border-bottom: 1px solid var(--border-subtle); background: var(--background-gradient-lower, var(--__header-bar-background)); display: flex; flex: 0 0 auto; flex-direction: column; justify-content: center; min-width: 0; width: 100%; color: var(--text-default); font-size: 16px; line-height: 20px; box-sizing: border-box; position: relative; z-index: 2; }
+.channelHeader * { box-sizing: border-box; }
+.channelHeader .upperContainer { display: flex; flex: 1; min-height: 0; }
+.channelHeader .children { display: flex; align-items: center; flex: 1 1 0; min-width: 0; overflow: hidden; position: relative; }
+.channelHeader .children::after { content: ""; position: absolute; right: 0; top: 0; width: 8px; height: 100%; background: linear-gradient(to right, transparent, var(--__header-bar-background)); pointer-events: none; }
+.channelHeader .toolbar { display: flex; align-items: center; flex: 0 1 auto; gap: 8px; min-width: 0; max-width: 100%; padding-inline-start: 8px; }
+.channelHeader .iconWrapper, .headerIconWrapper { display: flex; flex-shrink: 0; width: 32px; height: 32px; align-items: center; justify-content: center; position: relative; margin: 0; }
+.channelHeader .channelIcon { width: auto; margin-inline: -1px 9px; }
+.channelHeader .icon { display: block; width: 20px; height: 20px; color: var(--channel-icon); }
+.headerIconWrapper.clickable .icon { color: var(--icon-muted); }
+.headerIconWrapper.clickable:hover .icon { color: var(--icon-subtle); }
+.headerIconWrapper.selected .icon { color: var(--icon-strong); }
+.headerIconWrapper.iconDisabled { opacity: .6; }
+.headerIconWrapper > .icon { --wails-draggable: no-drag; }
+.headerIconWrapper .iconBadge { position: absolute; width: 8px; height: 8px; border-radius: 8px; background: var(--background-brand); }
+.headerIconWrapper .iconBadgeBottom { margin-inline-end: -10px; margin-bottom: -6px; }
+.channelHeader .titleWrapper { flex: 0 0 auto; margin: 0 8px 0 0; }
+.channelHeader .title { color: var(--text-strong); margin: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.channelHeader .divider { width: 1px; height: 24px; flex: 0 0 auto; background: var(--border-subtle); margin: 0 4px; }
+.channelHeader .topic { flex: 1 1 auto; color: var(--text-muted); font-size: 14px; font-weight: 500; line-height: 18px; margin: 0 0 0 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channelHeader .topic .markup { display: inline; }
+.channelHeader .dmHeaderAvatar { margin-right: 8px; flex-shrink: 0; }
+.channelHeader .parentChannel { flex: 0 0 auto; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 16px; cursor: pointer; --wails-draggable: no-drag; }
+.channelHeader .parentChannel:is(:hover, :focus-visible) { color: var(--text-strong); text-decoration: underline; }
+.channelHeader .headerCaret { color: var(--icon-muted); margin: 0 8px; }
+.channelHeader .groupTitle { min-width: 0; max-width: 100%; }
+.channelHeader .groupEdit { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; --wails-draggable: no-drag; }
+.channelHeader .groupEditName { overflow: hidden; text-overflow: ellipsis; }
+.channelHeader .groupEdit img { border-radius: 50%; }
+.channelHeader .groupEdit img, .channelHeader .groupEdit svg { flex-shrink: 0; }
+.channelHeader .groupPencil { color: var(--icon-muted); }
+.channelHeader .groupEdit:is(:hover, :focus-visible) .groupPencil { color: var(--icon-strong); }
+.groupEditForm { display: flex; flex-direction: column; gap: var(--space-16); }
+.groupIconActions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); }
+.groupIconPreview { display: block; position: relative; border-radius: 50%; padding: 0; cursor: pointer; }
+.groupIconPreview img { width: 80px; height: 80px; border-radius: 50%; display: block; object-fit: cover; }
+.groupIconPreview svg { position: absolute; right: 0; top: 0; border-radius: 50%; background: var(--background-surface-highest); color: var(--icon-strong); padding: 5px; box-sizing: content-box; box-shadow: var(--shadow-low); }
+.linkedTopic { align-items: center; display: flex; gap: 8px; margin-top: 16px; }
+
+.channelHeader .linkedChannel { display: flex; flex: none; align-items: center; gap: 6px; min-width: 0; margin-inline-end: 8px; }
+.channelHeader .linkedChannel > img { border-radius: 4px; }
+
+.phone .channelHeader { padding-inline: 12px 4px; }
+.phone .channelHeader .children { flex: 1 1 64px; }
+.phone .channelHeader .toolbar { gap: 0; padding: 0; flex-shrink: 0; }
+.phone .channelHeader .toolbar .headerIconWrapper { width: 40px; height: 40px; }
+.phone .channelHeader :is(.titleWrapper, .linkedChannel) { flex: 0 1 auto; min-width: 0; }
+.phone .channelHeader :is(.title, .title > .clickable) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.phone .channelHeader .title > .clickable { line-height: 40px; }
+.phone .channelHeader .title > .groupEdit { display: flex; }
+.phone .channelHeader .linkedChannel > :is(.divider, .text) { display: none; }
+.headerMenuItem { gap: 8px; }
+.headerMenuItem > svg { flex: none; }
+.headerMenuItem > .iconBadge { width: 8px; height: 8px; border-radius: 50%; background: var(--background-brand); }

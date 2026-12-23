@@ -1,0 +1,140 @@
+.autocompleteAttached {
+  bottom: calc(100% + 8px);
+  inset-inline: var(--space-8) var(--space-16);
+  position: absolute;
+  z-index: 3;
+}
+
+.autocompleteBox {
+  background-color: var(--background-surface-high);
+  border-radius: 5px;
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.autocompleteScroller {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+
+.autocompleteRow {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  padding: 0 8px;
+}
+
+.autocompleteBox .base {
+  border-radius: 3px;
+  padding: 8px;
+}
+
+.autocompleteBox .clickable[role="option"] > .base {
+  cursor: pointer;
+}
+
+.autocompleteBox .clickable[role="option"] > .base:hover,
+.autocompleteBox .clickable[aria-selected="true"] > .base {
+  background-color: var(--interactive-background-hover);
+}
+
+.autocompleteBox .divider {
+  padding: 8px;
+}
+
+.autocompleteBox .divider::after {
+  background-color: var(--border-subtle);
+  content: "";
+  display: block;
+  height: 1px;
+  width: 100%;
+}
+
+.autocompleteBox .contentTitle {
+  color: var(--interactive-text-default);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  margin: 0;
+  padding: 4px 0;
+  text-transform: none;
+}
+
+.autocompleteBox .contentTitle strong {
+  color: var(--text-subtle);
+}
+
+.autocompleteRowContent {
+  align-items: center;
+  color: var(--interactive-text-default);
+  display: flex;
+  min-height: 16px;
+}
+
+.autocompleteRowContentPrimary {
+  flex: 0 1 auto;
+  min-width: 10ch;
+  overflow: hidden;
+}
+
+.autocompleteRowIcon {
+  flex: 0 0 auto;
+  margin-inline-end: 8px;
+}
+
+.autocompleteRowHeading {
+  color: var(--interactive-text-active);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.autocompleteRowHeading .commandPreviewOption {
+  background: var(--background-mod-normal);
+  border-radius: 4px;
+  color: var(--text-subtle);
+  font-size: 13px;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+}
+
+.autocompleteRowHeading .commandPreviewOption.required {
+  color: var(--text-default);
+  font-weight: var(--font-weight-semibold);
+}
+
+.autocompleteRowContentPrimary > .autocompleteRowContentSecondary { margin-inline-start: 0; text-align: start; }
+.autocompleteRowHeading .commandPreviewCount { margin-inline-start: 6px; }
+.autocompleteNote { padding: 8px 16px; }
+.autocompletePlaceholder { background: var(--background-mod-normal); border-radius: 4px; height: 16px; margin: 8px 16px; }
+.autocompletePlaceholder:nth-of-type(even) { width: 60%; }
+
+.autocompleteRowContentSecondary {
+  color: var(--interactive-text-default);
+  flex: 1 0 10ch;
+  margin-inline-start: var(--space-16);
+  min-width: 10ch;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.autocompleteBox .icon {
+  color: var(--interactive-text-default);
+  display: block;
+  height: 16px;
+  width: 16px;
+}
+
+.autocompleteBox .emojiImage {
+  display: block;
+  height: 20px;
+  object-fit: contain;
+  width: 20px;
+}
+.phone .autocompleteScroller { max-height: 40dvh!important; overscroll-behavior: contain; }

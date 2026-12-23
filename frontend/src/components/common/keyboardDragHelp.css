@@ -1,0 +1,35 @@
+@keyframes keyboard-drag-help-in {
+  from { opacity: 0; transform: translateY(80px); }
+}
+.keyboardDragHelp {
+  bottom: 0;
+  inset-inline: 0;
+  pointer-events: none;
+  position: fixed;
+  text-align: center;
+  z-index: 1000;
+}
+.keyboardDragHelp-panel {
+  align-items: center;
+  animation: keyboard-drag-help-in 250ms ease-out;
+  background-color: var(--background-surface-high);
+  border-radius: 8px;
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  display: inline-flex;
+  justify-content: center;
+  margin: auto auto 16px;
+  max-width: 90vw;
+  padding: 16px;
+}
+.reduce-motion .keyboardDragHelp-panel { animation: none; }
+.keyboardDragHelp-name { flex: 0 0 auto; margin-inline-end: 8px; }
+.keyboardDragHelp-key { flex: 0 0 auto; margin: 0 2px; }
+.keyboardDragHelp-separator {
+  background: currentColor;
+  border-radius: 50%;
+  color: var(--text-default);
+  flex: 0 0 auto;
+  height: 4px;
+  margin: 0 12px;
+  width: 4px;
+}

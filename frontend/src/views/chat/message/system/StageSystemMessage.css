@@ -1,0 +1,2 @@
+.chatMessage .stageSystemMessage { color: var(--text-strong); }
+.chatMessage .systemMessageContent > .events-card { max-width: 432px; margin-block-start: 4px; }

@@ -1,0 +1,77 @@
+.communityPage, .communityMain, .communityPreview, .communityScroll {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.communityPage { position: relative; container: community / inline-size; height: 100%; background: var(--background-base-lower); }
+.communityMain, .communityPreview, .communityScroll { flex-direction: column; }
+.communityPageHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 48px;
+  padding-inline: var(--space-16);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--icon-muted);
+}
+.communityPageHeader > svg { flex-shrink: 0; }
+.communityPageHeader h1, .communityPageHeader > .text { font-weight: 600; font-size: 16px; color: var(--text-strong); }
+.communityPageHeader h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.communityPreview { flex: 0 0 min(480px, 52%); background: var(--background-base-lower); border-inline-start: 1px solid var(--border-subtle); }
+.communityPreview .communityPageHeader > :nth-child(2) { flex: 1; min-width: 0; }
+.communityPreview .communityPageHeader > :last-child { margin-inline-start: 4px; }
+.communityMain { container: communitymain / inline-size; }
+.communityMain .communityTabs { flex: none; gap: 20px; padding: 8px 0 0; margin: 0 clamp(12px, 4%, 48px); overflow-x: auto; }
+.communityMain .communityTabs [role=tab] { white-space: nowrap; flex-shrink: 0; }
+.communityScroll > :is(.serverGuide, .channelBrowser), .communityCustomize {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 24px clamp(12px, 4%, 48px) 48px;
+}
+.communityScroll > .channelBrowser { padding-top: 0; }
+.communityCustomize { display: flex; justify-content: center; gap: 24px; }
+.communityCustomize > .channelsAndRoles { flex: 1; min-width: 0; max-width: 820px; }
+.guideHeader .community-art { height: clamp(110px, 21cqi, 240px); border-radius: var(--radius-md); margin-bottom: 40px; }
+.guideHeader .community-icon { height: 76px; width: 76px; bottom: -28px; border: 5px solid var(--background-base-lower); border-radius: 24px; font-size: 24px; }
+.guideHeader > :last-child { display: flex; align-items: center; gap: var(--space-8); margin-block-end: 24px; }
+.guideHeader h2 { font-size: 24px; line-height: 30px; color: var(--text-strong); font-weight: 650; }
+.guideHeader button { margin-inline-start: auto; }
+.serverGuide-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.serverGuide-row { min-height: 88px; border: 1px solid var(--border-subtle); background: var(--background-surface-high); }
+.serverGuide-welcome { padding: 20px; }
+.channelsAndRoles h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; color: var(--text-strong); }
+.channelsAndRoles > fieldset { margin-top: 24px; }
+.channelsAndRoles .channelsAndRoles-choice { min-height: 40px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); margin-top: 8px; }
+.channelsAndRoles .channelsAndRoles-choice:has(:checked) { border-color: var(--brand-500); background: var(--background-mod-subtle); }
+.communityChoose { width: 100%; min-height: 40px; display: flex; gap: 8px; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-normal); background: var(--background-base-lowest); color: var(--text-default); cursor: pointer; }
+.communityChoices { width: min(390px, 82vw); max-height: 320px; background: var(--background-surface-highest); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); padding: 12px; }
+.communityChoices label { padding: 8px; }
+.communityNoPrompts { display: grid; justify-items: center; gap: 12px; padding-block: 48px; }
+.communityChanges { display: flex; justify-content: end; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--border-subtle); }
+@container community (width < 790px) {
+  .communityPreview { position: absolute; inset: 0; z-index: 2; border-inline-start: none; }
+  .communityMain:has(+ .communityPreview) { visibility: hidden; }
+}
+@container communitymain (width < 510px) {
+  .communityMain .communityTabs { gap: var(--space-8); }
+  .channelBrowser-row { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .channelBrowser-toggle { flex-basis: 100%; padding: 0; }
+  .channelBrowser-row .channelBrowser-view { margin-inline-end: auto; }
+  .channelBrowser-search { flex-wrap: wrap; }
+}
+.communityLink { padding: 0; background: none; color: var(--text-link); cursor: pointer; }
+.communityLink:hover { text-decoration: underline; }
+.channelsAndRoles > hr { height: 1px; margin: 24px 0; border: 0; background: var(--border-subtle); }
+.communityProfile { position: sticky; top: 0; align-self: flex-start; display: none; }
+.communityProfile > div { width: 256px; box-sizing: content-box; margin-top: 16px; padding: 16px; border-radius: 8px; background: var(--background-base-low); }
+.communityProfile .avatar + .text { margin: 16px 0 4px; }
+.communityProfileBio { color: var(--text-muted); font-size: 14px; line-height: 18px; overflow-wrap: anywhere; }
+.communityProfile hr { height: 1px; margin: 16px 0; border: 0; background: var(--border-subtle); }
+.communityProfileRoles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.communityProfileRoles > span { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 4px; }
+.communityProfileRoles i { width: 12px; height: 12px; border-radius: 50%; background: var(--text-subtle); }
+@media (min-width: 1344px) { .communityProfile { display: block; } }

@@ -1,0 +1,4 @@
+.nitroAffinity { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.illustratedModal .nitroAffinity { padding: 8px var(--custom-modal-padding); }
+.nitroAffinity > div:first-child { display: flex; }
+.nitroAffinity .avatarWrapper + .avatarWrapper { margin-inline-start: -6px; }

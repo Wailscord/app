@@ -1,0 +1,58 @@
+.voicePanel button.voiceSoundboardButton[aria-expanded=true],
+.voiceSoundboard .gifHeader button[aria-expanded=true] {
+  color: var(--interactive-text-active);
+  background: var(--background-mod-strong);
+}
+.voicePanel button.voiceSoundboardButton[aria-disabled=true] { cursor: not-allowed; }
+.voiceSoundboard {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: min(464px, calc(100vw - 24px));
+  height: min(520px, calc(100vh - 24px), var(--reference-position-layer-max-height, 520px));
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+  overflow: hidden;
+}
+.voicePickerStack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: min(calc(100vh - 24px), var(--reference-position-layer-max-height, 100vh));
+}
+.voicePickerStack .voiceSoundboard { min-height: 0; }
+.voiceSoundboard[data-quick=true] { height: auto; width: min(494px, calc(100vw - 24px)); }
+.suggestedSounds { padding: 16px; overflow-y: auto; }
+.suggestedSounds header { display: flex; align-items: center; gap: 4px; color: var(--text-default); }
+.suggestedSounds header button { margin-inline-start: auto; background: transparent; padding: 0; color: var(--text-link); font: inherit; }
+.suggestedSounds header button:hover { text-decoration: underline; }
+.suggestedSounds .soundmojiGrid { padding-block: 12px 0; }
+.suggestedSounds .soundmojiLocked { margin-block-start: 12px; padding: 12px; }
+.suggestedSounds .soundmojiLocked > button:last-child { background: var(--background-base-lowest); color: var(--text-strong); padding-inline: 8px; text-decoration: none; }
+@media (max-width: 430px) {
+  .suggestedSounds .soundmojiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.voiceSoundboard .gifHeader { padding: var(--space-12); }
+.voiceSoundboard .soundmojiList { overscroll-behavior: contain; }
+.voiceSoundboard .soundInsert[aria-disabled=true] { cursor: not-allowed; }
+.voiceSoundboard .soundmojiGain { max-height: calc(100% - 60px); overflow: auto; }
+.entranceUpsell {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: start;
+  border-radius: var(--radius-md);
+  background: linear-gradient(110deg, var(--background-mod-subtle), color-mix(in srgb, var(--brand-500) 20%, transparent));
+  padding: var(--space-16);
+  margin-block: var(--space-8);
+}
+.entranceUpsell svg { margin-inline-end: var(--space-8); color: var(--brand-360); vertical-align: middle; }
+.voiceSoundboardButton { position: relative; }
+.voiceSoundboardDot { background: var(--background-feedback-notification); border-radius: 50%; height: 8px; inset-block-start: 4px; inset-inline-end: 4px; position: absolute; width: 8px; }
+
+.phone .layer:has(> .voicePickerStack) { inset: auto 0 0!important; }
+.phone .voicePickerStack { max-height: 75dvh; }
+.phone .voiceSoundboard, .phone .voiceSoundboard[data-quick=true] { width: 100%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-width: 1px 0 0; }
+.phone .voiceSoundboard { height: min(520px, 75dvh); }

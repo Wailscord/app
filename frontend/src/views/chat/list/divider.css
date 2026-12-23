@@ -1,0 +1,50 @@
+.messageDivider.divider {
+  align-items: center;
+  border-top: thin solid var(--border-subtle);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  height: 0;
+  justify-content: center;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  margin: 4px 14px 4px 16px;
+  --divider-color: var(--background-feedback-notification);
+}
+.messageDivider.divider.hasContent { margin-top: 24px; margin-bottom: 8px; }
+.messageDivider.divider.beforeGroup:not(.hasContent) { margin-top: 8px; margin-bottom: -1px; }
+.messageDivider.divider.isUnread { border-color: var(--divider-color); }
+.messageDivider > .content {
+  background: var(--background-gradient-chat, var(--background-base-lower));
+  border-radius: 8px;
+  color: var(--text-muted);
+  display: block;
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 13px;
+  margin-top: -1px;
+  padding: 2px 4px;
+}
+.messageDivider.isUnread > .content { color: var(--divider-color); }
+.messageDivider .endCap {
+  align-items: center;
+  border-radius: 0 4px 4px 0;
+  box-sizing: border-box;
+  color: var(--white);
+  display: flex;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  height: 13px;
+  inset-inline-end: 0;
+  justify-content: center;
+  line-height: 9px;
+  padding: 0 4px 0 1px;
+  position: absolute;
+  text-transform: uppercase;
+  top: -7px;
+}
+.messageDivider .unreadPill { background: var(--divider-color); }
+.messageDivider .unreadPillCap { display: block; height: 13px; inset-inline-start: -8px; position: absolute; top: 0; }
+.messageDivider .unreadPillCapStroke { color: var(--divider-color); fill: var(--divider-color); }

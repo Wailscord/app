@@ -1,0 +1,150 @@
+.tabBarHeader, .tabBarItem {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.tabBarHeader, .tabBarHeaderText, .tabBarItem {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabBarHeaderText {
+  overflow-x: clip;
+}
+.tabBarItem {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  position: relative;
+}
+.tabBarItemText {
+  display: contents;
+}
+.top .tabBarItemText, .topPill .tabBarItemText {
+  line-height: inherit;
+}
+.tabBarItem.brand, .tabBarItem.themed {
+  color: var(--text-subtle);
+}
+.tabBarItem.brand:hover, .tabBarItem.themed:hover,
+.tabBarItem.brand:active, .tabBarItem.themed:active {
+  color: var(--text-strong);
+}
+.tabBarSeparator {
+  background-color: var(--border-subtle);
+}
+.tabBarItem.selected, .tabBarItem.selected:hover {
+  color: var(--text-strong);
+  cursor: default;
+}
+.tabBarItem.disabled, .tabBarItem.disabled:hover {
+  color: var(--text-muted);
+  cursor: default;
+}
+.tabBar.side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.side .tabBarHeader {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 16px;
+  padding: var(--space-xs) var(--space-xs) var(--space-8);
+  text-transform: uppercase;
+}
+.side .tabBarItem {
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-4);
+  padding: var(--space-xs);
+}
+.side .tabBarSeparator {
+  height: 1px;
+  margin: var(--space-8) var(--space-xs);
+}
+.tabBar.top {
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: row;
+}
+.top .tabBarItem {
+  --selected-tab-item-color: var(--interactive-text-active);
+  border-bottom: none !important;
+  line-height: 14px;
+  margin-bottom: -1px;
+  padding-bottom: 16px;
+  position: relative;
+}
+.top .tabBarItem.selected::after, .top .tabBarItem:hover::after {
+  background: var(--selected-tab-item-color);
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+  content: "";
+  height: 2px;
+  left: 0;
+  margin-top: -2px;
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  z-index: 1;
+}
+.top .tabBarItem.selected {
+  color: var(--selected-tab-item-color);
+}
+.top .tabBarItem.brand {
+  --selected-tab-item-color: var(--text-brand);
+}
+.top .tabBarItem.brand:hover {
+  color: var(--text-strong);
+}
+.top .tabBarItem + .tabBarItem {
+  margin-left: var(--space-xl);
+}
+.top .tabBarItem.disabled {
+  cursor: not-allowed;
+}
+.top .tabBarItem.disabled:hover::after {
+  display: none;
+}
+.tabBar.topPill {
+  display: flex;
+  flex-direction: row;
+}
+.topPill .tabBarItem {
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin: 0 8px;
+  min-height: 32px;
+  padding: 4px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+.topPill .tabBarSeparator {
+  width: 1px;
+}
+.topPill .tabBarItem.disabled {
+  cursor: not-allowed;
+}
+.side .tabBarItem.themed:hover:not(.disabled), .topPill .tabBarItem.themed:hover:not(.disabled),
+.side .tabBarItem.brand:hover:not(.disabled), .topPill .tabBarItem.brand:hover:not(.disabled) {
+  background-color: var(--background-mod-subtle);
+}
+.side .tabBarItem.themed:active:not(.disabled), .topPill .tabBarItem.themed:active:not(.disabled),
+.side .tabBarItem.selected:not(.disabled), .topPill .tabBarItem.selected:not(.disabled),
+.side .tabBarItem.selected:hover:not(.disabled), .topPill .tabBarItem.selected:hover:not(.disabled) {
+  background-color: var(--background-mod-strong);
+}
+.side .tabBarItem.destructive:not(.disabled), .topPill .tabBarItem.destructive:not(.disabled) {
+  color: var(--text-feedback-critical);
+}
+.side .tabBarItem.destructive:hover:not(.disabled), .topPill .tabBarItem.destructive:hover:not(.disabled) {
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--text-feedback-critical);
+}
+.full-motion .tabBarItem {
+  transition: background-color .3s ease;
+}
+.phone .tabBar:is(.top, .topPill) { max-width: 100%; overflow: auto hidden; scrollbar-width: none; }
+.phone .top .tabBarItem { padding-top: 12px; }
+.phone .topPill .tabBarItem { min-height: 40px; }

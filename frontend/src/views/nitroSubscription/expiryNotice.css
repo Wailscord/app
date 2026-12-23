@@ -1,0 +1,4 @@
+.nitroExpiry { display: flex; align-items: flex-start; gap: 8px; margin: 8px; padding: 8px; border: 1px solid var(--border-feedback-warning); border-radius: 8px; background: linear-gradient(var(--background-feedback-warning), var(--background-feedback-warning)), var(--background-surface-high); }
+.nitroExpiry > div { flex: 1; min-width: 0; font-size: 12px; }
+.nitroExpiryClose { padding: 0; border: 0; background: none; color: var(--interactive-text-default); }
+.emojiPickerWrapper:has(> .nitroExpiry) > .nitroExpiry { position: absolute; z-index: 2; inset-inline: 0; bottom: 48px; box-shadow: var(--shadow-high); }

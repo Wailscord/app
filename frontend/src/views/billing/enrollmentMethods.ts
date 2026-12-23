@@ -1,0 +1,18 @@
+export const enrollmentMethods = [
+  { type: 1, gateway: 1, label: "ei5/p8" },
+  { type: 2, gateway: 2, label: "2dgEq+" },
+  { type: 5, gateway: 1, label: "u25uL0" },
+  { type: 7, gateway: 5, label: "e3APTT" },
+  { type: 8, gateway: 5, label: "PjehcF" },
+  { type: 9, gateway: 5, label: "T5davE" },
+  { type: 10, gateway: 5, label: "J0A1Vk" },
+  { type: 11, gateway: 2, label: "jYOezc" },
+  { type: 12, gateway: 5, label: "43J8JK" },
+  { type: 13, gateway: 5, label: "CSVexi" },
+  { type: 14, gateway: 1, label: "1ITkfq" },
+  { type: 15, gateway: 1, label: "5BSDU6" },
+  { type: 16, gateway: 1, label: "nSbwqC" },
+  { type: 17, gateway: 5, label: "+rbTmL" },
+  { type: 20, gateway: 1, label: "JG3WQU" },
+  { type: 99, gateway: 1, label: "azZaZa" },
+] as const;

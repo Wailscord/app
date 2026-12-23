@@ -1,0 +1,477 @@
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Nord;
+  font-style: normal;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/097b737553f77c92.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Nord;
+  font-style: italic;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/d7f3d9317a5ff964.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Discord Nord;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/f83f3e7b5185847e.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Discord Nord;
+  font-style: italic;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/404896f5b47121de.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Discord Nord;
+  font-style: italic;
+  font-weight: 900;
+  src: url("/dmedia/discord.com/assets/09aa0c6f7bc0b851.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Discord;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/4fde9afc66b16d4c.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: ABC Ginto Discord;
+  font-style: normal;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/272d1732b4e01ec5.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/66d715454104d24e.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: italic;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/dd24010f3cf7def7.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: normal;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/b272b33815319bae.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: italic;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/6a1346ad3821ff3c.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: normal;
+  font-weight: 600;
+  src: url("/dmedia/discord.com/assets/2df2c3ff74408972.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: italic;
+  font-weight: 600;
+  src: url("/dmedia/discord.com/assets/d5d789aeb6282532.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/189422196a4f8b53.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: italic;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/ce3b8055f5114434.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: normal;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/b2fdbe507d6ce9ef.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg sans;
+  font-style: italic;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/03dcf979852e8b8e.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg mono;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/249d0a057895c668.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: gg mono;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/45efa6936fdfb918.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/f72b5ce64feb2086.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: italic;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/7a6a566c2e88a35d.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/a4a3d323feb11add.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: italic;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/1a9d6f15e3bade15.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 600;
+  src: url("/dmedia/discord.com/assets/36e7b68ea0c05ae7.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: italic;
+  font-weight: 600;
+  src: url("/dmedia/discord.com/assets/7b652d8bbf885aea.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/cb2006dbced0e246.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: italic;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/e52f0cba712e2fb4.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/772df2968ca0cf92.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Noto Sans;
+  font-style: italic;
+  font-weight: 800;
+  src: url("/dmedia/discord.com/assets/19797abd0807f76b.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Source Code Pro;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/268aaee6b96a3789.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Source Code Pro;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/c76eb070f0fcec44.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Corinthia;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/b598312a5e479904.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Fraunces;
+  font-style: normal;
+  font-weight: 300 800;
+  src: url("/dmedia/discord.com/assets/943f151cdf1b637e.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Munro;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/b4099c935ba38494.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Delicious Handrawn;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/54ea0efe31f53f3c.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Sakura;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/33d4f12a85e1f736.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Jellybean;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/e6f5f44abb520735.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Medieval;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/52b541f86401a5b6.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Modern;
+  font-style: normal;
+  font-weight: 500;
+  src: url("/dmedia/discord.com/assets/c560709c3470bb66.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: "8Bit";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/69c735ca5c604de7.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Vampyre;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/8f20cb550d739cea.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Tempo;
+  font-style: normal;
+  font-weight: 600;
+  src: url("/dmedia/discord.com/assets/27b34a77ba5d693e.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Monkey Bars;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/45ef50dce38a931a.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Mainframe;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/4841dace333e9054.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Headbang;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/c00df4f25667809b.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Journal;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/aa59ae54ce7e540a.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: Pricedown;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/a7bafac436428e6c.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: AI Visual Identity Glyphs;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/f5f3aa7dcba172ed.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: block;
+  font-family: KaTeX_AMS;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/a79f1c3119cd700d.woff2") format("woff2"),url("/dmedia/discord.com/assets/1608a09b4aff30c2.woff") format("woff"),url("/dmedia/discord.com/assets/4aafdb685c2bf1c9.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Caligraphic;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/ec17d132645b2c86.woff2") format("woff2"),url("/dmedia/discord.com/assets/b67709187bb0654a.woff") format("woff"),url("/dmedia/discord.com/assets/cce5b8ecea35407a.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Caligraphic;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/55fac25845c12663.woff2") format("woff2"),url("/dmedia/discord.com/assets/dad44a7fc678e2ca.woff") format("woff"),url("/dmedia/discord.com/assets/07ef19e7b06429d4.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Fraktur;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/d42a5579b0283025.woff2") format("woff2"),url("/dmedia/discord.com/assets/9f256b8593ce632e.woff") format("woff"),url("/dmedia/discord.com/assets/b18f59e1d1359581.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Fraktur;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/d3c882a649b3f4fa.woff2") format("woff2"),url("/dmedia/discord.com/assets/7c1871215eef4da8.woff") format("woff"),url("/dmedia/discord.com/assets/ed38e79f5799ceca.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Main;
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/c3fb5ac22fd413f2.woff2") format("woff2"),url("/dmedia/discord.com/assets/d181c4650dd0c0fe.woff") format("woff"),url("/dmedia/discord.com/assets/b74a1a8b2c5d73c2.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Main;
+  font-style: italic;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/6f2bb1dff24614a5.woff2") format("woff2"),url("/dmedia/discord.com/assets/e3f82f9d2724733a.woff") format("woff"),url("/dmedia/discord.com/assets/70d8b0a530ab8484.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Main;
+  font-style: italic;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/8916142bec8821e7.woff2") format("woff2"),url("/dmedia/discord.com/assets/9024d815ba48fa55.woff") format("woff"),url("/dmedia/discord.com/assets/47373d1e512354bb.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Main;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/0462f03bdf9d9e26.woff2") format("woff2"),url("/dmedia/discord.com/assets/7f51fe034014000e.woff") format("woff"),url("/dmedia/discord.com/assets/b7f8fe9b5f78a977.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Math;
+  font-style: italic;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/572d331f69425f62.woff2") format("woff2"),url("/dmedia/discord.com/assets/f1035d8d5d945108.woff") format("woff"),url("/dmedia/discord.com/assets/a879cf8383e22737.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Math;
+  font-style: italic;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/f28c23acad0b6d75.woff2") format("woff2"),url("/dmedia/discord.com/assets/5295ba483ad9f51a.woff") format("woff"),url("/dmedia/discord.com/assets/939bc64440a13865.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: "KaTeX_SansSerif";
+  font-style: normal;
+  font-weight: 700;
+  src: url("/dmedia/discord.com/assets/8c5b5494b63adb73.woff2") format("woff2"),url("/dmedia/discord.com/assets/bf59d231c34de257.woff") format("woff"),url("/dmedia/discord.com/assets/94e1e8dc5ff5d517.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: "KaTeX_SansSerif";
+  font-style: italic;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/3b1e59b3ba055bda.woff2") format("woff2"),url("/dmedia/discord.com/assets/7c9bc82b17fa2586.woff") format("woff"),url("/dmedia/discord.com/assets/b4c20c84d8259773.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: "KaTeX_SansSerif";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/ba21ed5f8468b2b7.woff2") format("woff2"),url("/dmedia/discord.com/assets/740484788f643b19.woff") format("woff"),url("/dmedia/discord.com/assets/d4d7ba480428fe6e.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Script;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/03e9641d6f9e9223.woff2") format("woff2"),url("/dmedia/discord.com/assets/0750571032beef1a.woff") format("woff"),url("/dmedia/discord.com/assets/fe9cbbe1a0f37727.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Size1;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/eae34984b3dc1874.woff2") format("woff2"),url("/dmedia/discord.com/assets/e1e279cbdd2feecd.woff") format("woff"),url("/dmedia/discord.com/assets/fabc004aab10cb40.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Size2;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/5916a24fa3ab2b17.woff2") format("woff2"),url("/dmedia/discord.com/assets/577270225ea69a74.woff") format("woff"),url("/dmedia/discord.com/assets/d6b476ecd3949434.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Size3;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/b4230e7e83f57db8.woff2") format("woff2"),url("/dmedia/discord.com/assets/9acaf01c6476f53a.woff") format("woff"),url("/dmedia/discord.com/assets/a144ef5840bbd063.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Size4;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/10d95fd3a2a3c8c5.woff2") format("woff2"),url("/dmedia/discord.com/assets/7a996c9da2ec18e6.woff") format("woff"),url("/dmedia/discord.com/assets/fbccdabe0ae624b8.ttf") format("truetype");
+}
+@font-face {
+  font-display: block;
+  font-family: KaTeX_Typewriter;
+  font-style: normal;
+  font-weight: 400;
+  src: url("/dmedia/discord.com/assets/a8709e36220dee77.woff2") format("woff2"),url("/dmedia/discord.com/assets/6258592bdc9387b6.woff") format("woff"),url("/dmedia/discord.com/assets/d97aaf4a1ebf38b0.ttf") format("truetype");
+}

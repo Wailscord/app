@@ -1,0 +1,18 @@
+.nm-pillTarget { width: max-content; max-width: 100%; }
+.nm-pill {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-xl);
+  color: var(--white);
+  background: linear-gradient(90deg, rgb(155 29 165 / 84%), rgb(30 35 83 / 84%) 120%);
+}
+.nm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.nm-countdown { display: grid; gap: 10px; margin-bottom: 20px; }
+.nm-countdown > div:last-child { display: flex; gap: 20px; }
+.nm-countdown > div:last-child > div { position: relative; display: grid; justify-items: center; gap: 6px; }
+.nm-countdown > div:last-child > div + div::before { content: ":"; position: absolute; top: 6px; inset-inline-start: -12px; color: var(--text-strong); font-size: 18px; }
+.nm-countdown span { display: flex; gap: 2px; }
+.nm-countdown span > span { display: grid; place-items: center; width: 24px; height: 36px; border-radius: 6px; background: var(--background-mod-normal); }

@@ -1,0 +1,71 @@
+.updateGate {
+  align-items: center;
+  background-color: var(--background-base-low);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow-y: auto;
+  position: absolute;
+}
+.updateGateContent {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  margin-block: auto;
+  padding: calc(var(--custom-app-top-bar-height, 32px) + 16px) 16px 32px;
+  text-align: center;
+  width: 100%;
+}
+.updateGateIllustration {
+  margin-bottom: 24px;
+  max-height: 160px;
+  max-width: 100%;
+}
+@media (max-height: 640px) {
+  .updateGateIllustration { display: none; }
+}
+.updateGateTitle {
+  margin-bottom: 8px;
+}
+.updateGateSubtitle {
+  margin-bottom: 24px;
+}
+.updateGate .releaseVersions {
+  margin-bottom: 16px;
+}
+.updateGateNotice {
+  align-items: flex-start;
+  background-color: var(--background-feedback-mod-warning);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--icon-feedback-warning);
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  text-align: start;
+  width: 100%;
+}
+.updateGateNotice.critical {
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--text-feedback-critical);
+}
+.updateGateNoticeIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.updateGateError {
+  white-space: pre-line;
+  margin-top: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.updateGateButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 24px;
+}
+.phone .updateGateContent { padding-top: 16px; }

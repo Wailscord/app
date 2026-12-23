@@ -1,0 +1,270 @@
+.typingBase {
+  align-items: center;
+  color: var(--text-subtle);
+  display: flex;
+  font-size: 12px;
+  font-weight: 500;
+  height: 24px;
+  inset-inline: 0;
+  line-height: 16px;
+  overflow: visible;
+  padding-inline-start: var(--space-md);
+  pointer-events: all;
+  position: absolute;
+  resize: none;
+  top: -24px;
+}
+
+.typingBase strong {
+  color: var(--text-default);
+  font-weight: var(--font-weight-semibold);
+}
+
+.typingBase .typingDots {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  overflow: hidden;
+  padding-inline-start: 8px;
+  text-overflow: ellipsis;
+}
+
+.typingBase .typingText {
+  display: block;
+  margin-inline-start: calc(var(--space-md) + var(--space-8));
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+:is(.typingBase, .typingStyleRow) .dots {
+  align-items: center;
+  color: var(--text-default);
+  contain: layout paint;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  margin: -1px;
+  padding: 1px;
+}
+
+.typingBase .dots + .typingText {
+  margin-inline-start: var(--space-8);
+}
+
+:is(.typingBase, .typingStyleRow) .dot {
+  animation: typing-dot-pulse 1.2s steps(12) infinite;
+  background: currentColor;
+  border-radius: 50%;
+  height: 7px;
+  opacity: 0.32;
+  width: 7px;
+}
+
+:is(.typingBase, .typingStyleRow) .dot:first-child {
+  animation-delay: -1.2s;
+}
+
+:is(.typingBase, .typingStyleRow) .dot:nth-child(2) {
+  animation-delay: -1.05s;
+}
+
+:is(.typingBase, .typingStyleRow) .dot:nth-child(3) {
+  animation-delay: -0.9s;
+}
+
+@keyframes typing-dot-pulse {
+  0%,
+  50%,
+  to {
+    opacity: 0.32;
+    scale: 0.8;
+  }
+  25% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.reduce-motion :is(.typingBase, .typingStyleRow) .dot {
+  animation-duration: 2.4s;
+  animation-timing-function: steps(24);
+}
+
+.typingBase .typingMeasurement {
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.typingStyleTrigger {
+  align-items: center;
+  appearance: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 0 1 auto;
+  font: inherit;
+  min-width: 0;
+  padding: 0;
+}
+
+.typingBase .typingDots:has(.typingStyleGlyph) {
+  min-width: 0;
+  overflow: visible;
+  padding-inline-start: 0;
+}
+
+.typingBase .typingStyleGlyph {
+  justify-content: center;
+  width: var(--custom-message-avatar-size, 40px);
+}
+
+.typingBase .typingStyleGlyph + .typingText {
+  margin-inline-start: var(--custom-message-margin-horizontal, 16px);
+}
+
+.typingStyleRow,
+.typingStyleGlyph {
+  align-items: center;
+  display: flex;
+}
+
+.typingStyleRow {
+  gap: var(--space-24);
+  min-width: 0;
+  width: 100%;
+  --typing-emoji-size: 20px;
+}
+
+.typingStyleRow-md {
+  gap: var(--space-8);
+  --typing-emoji-size: 18px;
+}
+
+.typingStyleDescription {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.typingStyleDescription strong {
+  color: var(--text-default);
+  display: inline-block;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.typingStyleGlyph {
+  flex: 0 0 auto;
+  gap: var(--space-4);
+}
+
+.typingStyleEmoji {
+  display: block;
+  flex-shrink: 0;
+  font-size: var(--typing-emoji-size, 12px);
+  height: var(--typing-emoji-size, 12px);
+  line-height: 1;
+  object-fit: contain;
+  width: var(--typing-emoji-size, 12px);
+}
+
+.typingStyleGlyph .typingStyleEmoji {
+  animation-duration: 1.28s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.typingStyleGlyph[data-animation="1"] .typingStyleEmoji { animation-name: typing-pulse; }
+.typingStyleGlyph[data-animation="2"] .typingStyleEmoji { animation: typing-ring 1.6s linear infinite; }
+.typingStyleGlyph[data-animation="3"] .typingStyleEmoji { animation-name: typing-wave; }
+.typingStyleGlyph .typingStyleEmoji:nth-child(2) { animation-delay: 0.32s; }
+.typingStyleGlyph .typingStyleEmoji:nth-child(3) { animation-delay: 0.64s; }
+.stop-animation .typingStyleGlyph .typingStyleEmoji,
+.reduce-motion .typingStyleGlyph .typingStyleEmoji { animation: none; }
+
+@keyframes typing-pulse {
+  0%, 50%, to { transform: scale(1); }
+  25% { transform: scale(1.16); }
+}
+
+@keyframes typing-ring {
+  from { transform: translateY(-6.25%) rotate(0) translateY(6.25%) rotate(0); }
+  to { transform: translateY(-6.25%) rotate(1turn) translateY(6.25%) rotate(-1turn); }
+}
+
+@keyframes typing-wave {
+  0%, 50%, to { transform: translateY(0); }
+  25% { transform: translateY(-12%); }
+}
+
+.typingStylePopout {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  max-width: calc(100vw - var(--space-32));
+  padding: var(--space-16);
+  width: 300px;
+}
+
+.typingStylePopoutPreview { padding-block: var(--space-8); }
+.typingStylePopoutFooter { display: flex; flex-direction: column; gap: var(--space-12); }
+.typingStylePopoutTitle { align-items: flex-start; display: flex; gap: var(--space-4); min-width: 0; }
+.typingStylePopoutTitle > [id] { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+
+.cooldownWrapper {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+  overflow: hidden;
+  padding: 3px 8px;
+  padding-inline-end: 16px;
+  white-space: nowrap;
+}
+
+.cooldownText {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  transition: color 0.2s ease;
+}
+
+.slowModeIcon {
+  display: block;
+  margin-inline-start: 4px;
+}
+
+.typingAnnouncer {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  pointer-events: none;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.gameInviteTip { gap: 2px; z-index: 1; animation: gameInviteTip .1s .1s both; }
+.gameInviteTip img { transform: scaleY(-1); margin-inline: 24px 2px; }
+@keyframes gameInviteTip { from { opacity: 0; } }
+
+.timeHint { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px 8px 0 0; background: var(--background-surface-higher); }

@@ -1,0 +1,23 @@
+.discovery-profile {
+  display: flex;
+  flex-direction: column;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(80vh, var(--reference-position-layer-max-height, 80vh));
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--background-surface-highest);
+  box-shadow: var(--shadow-high);
+  overflow-wrap: anywhere;
+}
+.discovery-profileDetails h3, .discovery-profileError h3 { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--text-strong); }
+.discovery-profile .community-art { height: 120px; flex: none; margin-bottom: 44px; background: var(--guild-profile-banner-background-default); }
+.discovery-profile .community-icon { width: 70px; height: 70px; border: 3px solid var(--background-surface-highest); bottom: -36px; }
+.discovery-profile .community-counts { font-size: 14px; }
+.discovery-profileDetails, .discovery-profileError { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+.discovery-profileError, .discovery-profile > .spinner { padding: 16px; }
+.discovery-profileAction { padding: 0 16px 16px; }
+.discovery-profileGames, .discovery-traits, .discovery-traits > span { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.discovery-profileGames button { display: flex; cursor: pointer; }
+.discovery-profileGames img { border-radius: 6px; }
+.discovery-traits > span { background: var(--background-mod-subtle); border-radius: 6px; padding: 4px 8px; font-size: 14px; }

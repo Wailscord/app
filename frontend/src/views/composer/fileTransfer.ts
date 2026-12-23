@@ -1,0 +1,97 @@
+import type { Channel } from "@/discord/types";
+import { t } from "@/i18n";
+import { DiscordService, isMock } from "@/platform/native";
+import type { AttachmentFile, ChannelUpload } from "@/platform/types";
+import { getChannel, getCurrentUser } from "@/stores";
+import { codedLinkSession } from "@/stores/codedLinks";
+import { getGuild } from "@/stores/guild";
+import { useLurkingStore } from "@/stores/lurking";
+import { base64 } from "@/utils/mediaBytes";
+import { fileLimitMB, fileSelectionError } from "@/views/forum/files";
+import { toBase64 } from "./toBase64";
+
+const chunk = 1 << 20;
+type Source = { file: File; filename?: string; spoiler?: boolean; description?: string };
+type Options = { check(): void; signal: AbortSignal; advance?(bytes: number): void };
+type Send<T> = (files: AttachmentFile[], input: string | undefined, signal: AbortSignal) => Promise<T>;
+
+export function uploadAudience(channel: Channel): ChannelUpload["audience"] {
+  return { type: channel.type, guildId: channel.guild_id, recipientIds: channel.recipient_ids?.slice() ?? channel.recipients?.map(user => user.id) };
+}
+
+function metadata(item: Source): AttachmentFile {
+  return { name: item.filename?.trim() || item.file.name, contentType: item.file.type, spoiler: item.spoiler, description: item.description };
+}
+
+async function writeChunks(id: string, items: Source[], signal: AbortSignal, { check, advance }: Options) {
+  let offset = 0;
+  for (const { file } of items) {
+    for (let start = 0; start < file.size; start += chunk) {
+      signal.throwIfAborted();
+      const bytes = new Uint8Array(await file.slice(start, start + chunk).arrayBuffer());
+      signal.throwIfAborted();
+      check();
+      if (bytes.length !== Math.min(chunk, file.size - start)) throw new Error(t("AUIsQU"));
+      await DiscordService.writeAttachmentChunk(id, offset, base64(bytes), signal);
+      offset += bytes.length;
+      advance?.(offset);
+    }
+  }
+}
+
+export async function withAttachmentInput<T>(channelId: string, items: Source[], options: Options, send: Send<T>): Promise<T> {
+  const { signal, check } = options;
+  signal.throwIfAborted();
+  check();
+  const total = items.reduce((sum, item) => sum + item.file.size, 0);
+  if (total <= chunk) {
+    const files = await Promise.all(items.map(async item => ({ ...metadata(item), data: await toBase64(item.file) })));
+    signal.throwIfAborted();
+    check();
+    options.advance?.(total);
+    return send(files, undefined, signal);
+  }
+  if (isMock) return send(items.map(item => ({ ...metadata(item), local: item.file })), undefined, signal);
+  const account = getCurrentUser(), session = useLurkingStore.getState().sessionId;
+  if (!account || !session) throw new Error(t("IYKTTc"));
+  const id = await DiscordService.openAttachmentInput(account.id, session, channelId, total, signal);
+  const stop = new AbortController();
+  const active = AbortSignal.any([signal, stop.signal]);
+  try {
+    active.throwIfAborted();
+    check();
+    const files = items.map(item => ({ ...metadata(item), size: item.file.size }));
+    const [result] = await Promise.all([send(files, id, active), writeChunks(id, items, active, options)]);
+    return result;
+  } catch (error) {
+    stop.abort();
+    await DiscordService.cancelAttachmentInput(id).catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function uploadFiles(channel: Channel, items: Source[], kind: ChannelUpload["kind"], options: Options) {
+  const account = getCurrentUser();
+  const { sessionId } = useLurkingStore.getState();
+  if (!account || !sessionId) throw new Error(t("IYKTTc"));
+  const signal = AbortSignal.any([options.signal, codedLinkSession()]);
+  const audience = uploadAudience(channel);
+  const files = items.map(item => item.file);
+  const check = () => {
+    signal.throwIfAborted();
+    options.check();
+    const target = getChannel(channel.id);
+    const user = getCurrentUser();
+    const ids = target?.recipient_ids ?? target?.recipients?.map(u => u.id);
+    if (!target || user?.id !== account.id || useLurkingStore.getState().sessionId !== sessionId ||
+      target.type !== audience.type || target.guild_id !== audience.guildId || ids?.length !== audience.recipientIds?.length ||
+      ids?.some((id, i) => id !== audience.recipientIds?.[i])) throw new Error(t("IYKTTc"));
+    const issue = fileSelectionError(files, 0, fileLimitMB(user.premium_type, getGuild(channel.guild_id)));
+    if (issue) throw new Error(issue);
+  };
+  const result = await withAttachmentInput(channel.id, items, { check, signal, advance: options.advance }, (files, input, active) =>
+    DiscordService.uploadAttachments(channel.id, files, { kind, input, audience, account_id: account.id, session_id: sessionId }, active));
+  check();
+  if (result?.length !== items.length || result.some(a => !a?.uploaded_filename)) throw new Error(t("AUIsQU"));
+  return result;
+}

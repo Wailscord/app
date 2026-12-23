@@ -1,0 +1,32 @@
+.forumReactionSettings, .forumReactionControls, .forumPreviewBody, .forumPreviewFooter, .forumPreviewReaction { display: flex; }
+.forumReactionSettings { gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.forumReactionControls { flex: 1 1 208px; max-width: 284px; align-items: center; flex-wrap: wrap; gap: 12px; }
+.forumReactionControls .button.lookLink { min-width: 0; color: var(--text-feedback-critical); }
+.forumReactionControls .button.lookLink .buttonChildrenWrapper { padding-inline: 0; }
+.forumReactionPreview { flex: 1 1 160px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.forumPreviewBody { gap: 16px; }
+.forumPreviewLines { flex: 1; }
+.forumPreviewLines span, .forumPreviewMeta::before, .forumPreviewMeta::after {
+  display: block;
+  height: 8px;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-xs);
+}
+.forumPreviewLines span { margin-bottom: 8px; }
+.forumPreviewLines span:nth-child(2) { width: 80%; margin-bottom: 16px; }
+.forumPreviewLines span:nth-child(3) { width: 50%; }
+.forumPreviewLines span:nth-child(4) { width: 60%; margin-bottom: 16px; }
+.forumPreviewMedia { width: 64px; height: 64px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.forumPreviewFooter { align-items: center; gap: 8px; }
+.forumPreviewReaction {
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  color: var(--interactive-text-default);
+  background: var(--background-base-lower);
+  border-radius: var(--radius-sm);
+}
+.forumPreviewMeta { position: relative; width: 4px; height: 4px; border-radius: 50%; margin-inline: 32px; background: var(--background-mod-subtle); }
+.forumPreviewMeta::before, .forumPreviewMeta::after { content: ""; position: absolute; top: -2px; width: 24px; }
+.forumPreviewMeta::before { right: 12px; }
+.forumPreviewMeta::after { left: 12px; }

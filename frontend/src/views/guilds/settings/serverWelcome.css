@@ -1,0 +1,84 @@
+.serverWelcomeBanner {
+  margin: 0 0 16px;
+  padding: 16px;
+  background: rgb(250 166 26 / 10%);
+  border: 1px solid var(--status-warning);
+  border-radius: var(--radius-sm);
+}
+.serverWelcomeBanner > svg { display: inline-block; margin-inline-end: 4px; }
+.serverWelcomeBanner button { color: var(--text-link); font: inherit; cursor: pointer; background: none; padding: 0; border: 0; }
+.serverWelcomeBanner button:hover { text-decoration: underline; }
+.serverWelcomeStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 16px;
+  background: var(--background-base-lowest);
+  border-radius: 8px 8px 0 0;
+}
+.serverWelcomeStatus > svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 5px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  color: var(--interactive-text-default);
+  background: var(--background-mod-muted);
+}
+.serverWelcomeStatus > .serverWelcomeActive { background: var(--green-360); color: var(--white); padding: 4px; }
+.serverWelcomeStatus > div { flex: 1; }
+@media (max-width: 500px) {
+  .serverWelcomeStatus { flex-wrap: wrap; justify-content: end; }
+  .serverWelcomeStatus > div { flex-basis: calc(100% - 48px); }
+}
+.serverWelcomeCard { background: var(--background-base-lower); padding: 16px; border-radius: 0 0 8px 8px; }
+.serverWelcomeHeader, .serverWelcomePreview { display: flex; flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; }
+.serverWelcomeIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 16px;
+  overflow: hidden;
+  background: var(--background-base-lowest);
+  border-radius: var(--radius-lg);
+  color: var(--text-default);
+  font-size: 20px;
+}
+.serverWelcomePreview .serverWelcomeIcon { border-radius: 30%; }
+.serverWelcomeHeader strong, .serverWelcomePreview strong { color: var(--text-strong); }
+:is(.serverWelcomeHeader, .serverWelcomePreview) .guilds-guildBadge { margin-inline: 2px 4px; }
+.serverWelcomeHeader > :last-child { margin-top: 8px; width: 100%; max-width: 440px; }
+.serverWelcomeCard .serverWelcomeDivider { margin: 32px 0; }
+.serverWelcomeChannel, .serverWelcomeOption {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 12px 16px;
+  text-align: start;
+  background: var(--background-base-low);
+  color: var(--text-feedback-warning);
+  border-radius: var(--radius-xs);
+  cursor: move;
+}
+.theme-light .serverWelcomeChannel { color: var(--text-feedback-critical); }
+.serverWelcomeChannel.dragging { opacity: .5; }
+.serverWelcomeChannelText { display: flex; flex: 1; min-width: 0; flex-direction: column; margin-inline: 16px; overflow-wrap: anywhere; }
+.serverWelcomeChannelText svg { margin-inline-end: 2px; vertical-align: middle; }
+.serverWelcomePreview > div[data-text-variant] { margin-top: 8px; padding-inline: 8px; }
+.serverWelcomePreview > [data-text-variant="heading-xs/semibold"] { margin-top: 32px; align-self: flex-start; }
+.serverWelcomeOptions { width: 100%; margin-top: 8px; }
+.serverWelcomeOption {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-default);
+  background: var(--background-base-lower);
+}
+.serverWelcomeOption:hover { background: var(--background-mod-normal); }
+.serverWelcomeOption .serverWelcomeChannelText { margin-inline-start: 12px; }
+@media (forced-colors: active) {
+  .serverWelcomeChannel { border: 1px solid CanvasText; }
+}

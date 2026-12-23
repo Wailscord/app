@@ -1,0 +1,87 @@
+.inboxPopout.messagesPopoutWrap { width: 560px; min-width: 480px; max-width: 750px; max-height: 70vh; position: relative; }
+@media (max-height: 800px) { .inboxPopout.messagesPopoutWrap { max-height: 80vh; } }
+@media (max-height: 700px) { .inboxPopout.messagesPopoutWrap { max-height: 85vh; } }
+.inboxHeader { flex: none; padding: 16px 16px 0; }
+.inboxHeader .headerTitle { display: flex; align-items: center; gap: 8px; }
+.inboxIcon { color: var(--icon-strong); width: 20px; height: 20px; }
+.inboxTriggerIcon { display: flex; }
+.inboxTitle { flex: 1; }
+.inboxTabs { margin: 16px -16px 0; gap: var(--space-xs); }
+.inboxTabs.top > .tabBarItem { flex: 1; min-width: 0; padding: 0 8px 16px; text-align: center; line-height: 1.4; }
+.inboxTabs.top > .tabBarItem + .tabBarItem { margin-inline-start: 0; }
+.inboxFriendRequests {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--control-secondary-background-default);
+  border: 1px solid var(--control-secondary-border-default);
+  color: var(--control-secondary-text-default);
+  cursor: pointer;
+}
+.inboxFriendRequests:hover { background: var(--control-secondary-background-hover); color: var(--interactive-text-active); }
+.inboxReminderBadge:not(:empty) { position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--status-danger); font-size: 0; box-shadow: 0 0 0 2px var(--background-base-lowest); }
+.inboxScroller { flex: 1 1 auto; min-height: 0; padding: 16px 16px 0; }
+.inboxChannel, .scheduledCard {
+  background: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  overflow: clip;
+}
+.inboxChannel > header, .scheduledCard > header { position: sticky; top: -16px; z-index: 2; background: inherit; }
+.inboxChannelHeader, .scheduledStatus { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border-subtle); }
+.inboxChannelHeader:only-child { border-bottom: 0; }
+.inboxDestination { display: flex; align-items: center; flex: 1; min-width: 0; gap: 8px; cursor: pointer; }
+.inboxDestination > svg, .inboxDestination .avatarWrapper { flex: none; }
+.inboxGuildIcon { flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--background-base-lowest); font-size: 11px; }
+.inboxDestinationTitle { min-width: 0; overflow: hidden; }
+.inboxDestinationTitle > div:first-child { display: flex; align-items: center; gap: 4px; }
+.inboxDestinationTitle svg { flex: none; width: 16px; height: 16px; }
+.inboxDestinationTitle span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inboxDestinationTitle .numberBadge { flex: none; margin-inline-start: 4px; }
+.inboxDestination:hover .inboxDestinationTitle span:first-of-type { text-decoration: underline; }
+.inboxActions { display: flex; gap: 4px; flex: none; }
+.inboxCardBody, .scheduledBody { padding-block: 12px; overflow: hidden; overflow-wrap: anywhere; }
+.inboxDismissError { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px 8px; }
+.inboxPreviewRow { position: relative; }
+.inboxPreviewRow:hover, .inboxPreviewRow:focus-within { background: var(--message-background-hover); }
+.inboxPreviewRow .inboxJump { position: absolute; top: 4px; inset-inline-end: 8px; opacity: 0; pointer-events: none; }
+.inboxPreviewRow:hover .inboxJump, .inboxPreviewRow:focus-within .inboxJump { opacity: 1; pointer-events: auto; }
+.inboxEmpty, .inboxLoading { min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-direction: column; color: var(--icon-muted); }
+.inboxCaughtUp { flex: 1; min-height: 360px; padding-inline: 16px; gap: 8px; text-align: center; }
+.inboxEmptyIcon { margin-bottom: 8px; position: relative; }
+.inboxEmptyIcon > svg:first-child { padding: 22px; background: var(--background-base-low); border-radius: 50%; color: var(--text-muted); box-sizing: content-box; }
+.inboxEmptyIcon > svg:last-child { position: absolute; inset-inline-start: -10px; }
+.inboxFailed { align-items: center; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 360px; padding: 16px; text-align: center; }
+.inboxFailed > svg { background: var(--background-base-low); border-radius: 50%; box-sizing: content-box; color: var(--text-muted); margin-bottom: 8px; padding: 22px; }
+.inboxTutorial { display: flex; margin: 16px 0; padding: 16px; background: var(--background-base-lowest); border-radius: 8px; }
+.inboxTutorialIcon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline-end: 16px; border-radius: 50%; background: var(--background-base-low); color: var(--interactive-text-default); }
+.inboxTutorial .button { margin-top: 8px; }
+
+.scheduledStatus { gap: 4px; justify-content: center; background: var(--background-base-low); }
+.scheduledStatus > svg, .scheduledLimit > svg, .scheduledMissing > svg { flex: none; }
+.scheduledStatus .scheduledError { color: var(--text-feedback-critical); }
+.scheduledCard .scheduledMissing { border: none; }
+.scheduledMissing > svg { background: var(--background-base-lowest); padding: 4px; border-radius: var(--radius-sm); }
+.scheduledBody .messageEditor .scrollableContainer { max-height: 30vh; }
+.scheduledLimit button:not(.button) { color: var(--text-link); font: inherit; cursor: pointer; padding: 0; background: none; border: 0; }
+.scheduledLimit button:not(.button):hover { text-decoration: underline; }
+.scheduledCard .inboxLoading { min-height: 88px; }
+.scheduledLimit { flex: none; display: flex; align-items: center; gap: 8px; margin: 8px 16px 16px; padding: 12px; background: var(--background-base-lowest); border-radius: var(--radius-xs); }
+.scheduledLimit > div { flex: 1; min-width: 0; }
+.scheduledEmpty { min-height: 100%; padding: 16px; gap: 8px; text-align: center; text-wrap: pretty; }
+.scheduledEmpty > img { width: 140px; margin-bottom: 16px; }
+.scheduledDemo { align-self: stretch; margin-top: 24px; display: flex; flex-direction: column; pointer-events: none; }
+.scheduledDemoMenu { align-self: flex-start; background: var(--background-surface-highest); margin: 0 12px -5px; padding: 4px; border-radius: var(--radius-sm); box-shadow: var(--shadow-high); position: relative; }
+.scheduledDemoMenu > div, .scheduledDemoInput { display: flex; align-items: center; gap: 8px; }
+.scheduledDemoMenu > div { padding: 6px 8px; border-radius: var(--radius-xs); }
+.scheduledDemoMenu > div:last-child { background: var(--interactive-background-hover); }
+.scheduledDemoInput { background: var(--background-base-lower); padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.scheduledDemoInput > svg { background: var(--interactive-background-selected); padding: 4px; border-radius: var(--radius-sm); }
+.phone .inboxScroller { padding-inline: 8px; }
+.phone .inboxTabs.top > .tabBarItem { flex: 1 0 auto; }
+.phone .inboxPreviewRow .inboxJump { display: flex; position: static; width: fit-content; margin: 4px 12px 8px auto; opacity: 1; pointer-events: auto; }
+.phone .inboxActions .button { min-width: 40px; min-height: 40px; }

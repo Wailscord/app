@@ -1,0 +1,51 @@
+.nitroLossList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.nitroLossList > li { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.nitroLossList > li > div:first-child { display: flex; flex-direction: column; align-items: start; gap: 4px; }
+.nitroLossVisual { display: flex; align-items: center; justify-content: center; min-height: 72px; }
+.nitroLossVisual img { max-width: 100%; max-height: 72px; }
+.nitroLossVisual .nitroLossBadge { width: 64px; height: 64px; }
+.nitroLossProfile { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nitroLossProfile > div:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nitroLossEmoji { display: flex; gap: 12px; }
+.nitroLossEmoji img { width: 48px; height: 48px; object-fit: contain; }
+.nitroLossBoost { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.nitroLossBoost > span { display: flex; align-items: center; gap: 4px; }
+.nitroModalPink .illustratedModalHeader:before { background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-pink-end) 0, var(--expressive-gradient-nitro-pink-start) 100%); }
+.nitroModalGreen .illustratedModalHeader:before { background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-green-end) 0, var(--expressive-gradient-nitro-green-start) 100%); }
+.nitroModalBody { display: flex; flex-direction: column; gap: 16px; padding: 0 var(--custom-modal-padding, 24px) var(--custom-modal-padding-sm, 16px); }
+.nitroDialogStack { display: flex; flex-direction: column; gap: 16px; }
+.nitroOffer { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.nitroOffer img { width: 48px; height: 48px; flex: none; }
+.nitroCard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px; border-radius: var(--radius-md); color: var(--white); --text-default: var(--white); --text-strong: var(--white); }
+.nitroCard[data-tier="basic"] { background: linear-gradient(90deg, var(--premium-tier-0-blue), var(--premium-tier-0-purple)); }
+.nitroCard[data-tier="classic"] { background: linear-gradient(90deg, var(--premium-tier-1-blue), var(--premium-tier-1-purple)); }
+.nitroCard[data-tier="nitro"] { background: linear-gradient(90deg, var(--premium-tier-2-purple), var(--premium-tier-2-pink)); }
+.nitroCard[data-quiet] { background: var(--background-mod-strong); }
+.nitroCardText { display: flex; flex: 1 1 260px; flex-direction: column; gap: 4px; min-width: 0; }
+.nitroCardTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.nitroCardTitle > span { padding: 2px 8px; border-radius: var(--radius-round); color: var(--black); background: var(--white); }
+.nitroCardButtons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.nitroBoostRow, .nitroPending { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.nitroBoostRow > div, .nitroPending > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nitroMembership { display: flex; flex-direction: column; gap: 16px; }
+.nitroMembership [role="alert"], .nitroModalBody [role="alert"], .nitroDialogStack [role="alert"] { color: var(--text-feedback-critical); }
+@media (max-width: 560px) { .nitroLossList { grid-template-columns: 1fr; } }
+.nitroBilling { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.nitroBilling > div { display: flex; flex-direction: column; align-items: start; gap: 8px; min-width: 0; }
+.nitroPayment > * { max-width: 100%; }
+.nitroCurrency { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 720px) { .nitroBilling { grid-template-columns: 1fr; } }
+.nitroOfferBadge { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-inline-start: auto; padding: 2px 8px; border-radius: var(--radius-round); color: var(--white); background: linear-gradient(90deg, var(--premium-tier-2-purple), var(--premium-tier-2-pink)); }
+.nitroOfferBanner { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-md); color: var(--white); background: linear-gradient(90deg, var(--premium-tier-2-purple), var(--premium-tier-2-pink)); }
+.nitroOfferBanner[data-tier="basic"] { background: linear-gradient(90deg, var(--premium-tier-0-blue), var(--premium-tier-0-purple)); }
+.nitroOfferBanner > div { display: flex; align-items: center; gap: 8px; }
+.nitroOfferPill { padding: 2px 8px; border-radius: var(--radius-round); color: var(--black); background: var(--white); }
+.nitroOfferBanner a, .nitroOfferBanner button { color: inherit; text-decoration: underline; }
+.reverseTrial > img { align-self: center; width: 100%; max-width: 360px; height: auto; }
+.reverseTrial :is(h1, h2, p) { text-align: center; }
+.reverseTrialActions { display: flex; justify-content: center; gap: 8px; }
+.nitroCreditBanner { padding: 12px 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.dmtext_layout:has(.nitroOfferBadge) .dmtext_content { flex: 0 0 auto; }
+.nitroOfferBadge { min-width: 0; white-space: nowrap; }
+.nitroLossList li .button.lookLink, .nitroLossList li .button.lookLink .buttonChildrenWrapper { min-width: 0; min-height: 0; height: auto; padding: 0; margin: 0; }
+.nitroLossList + p, .nitroLossList + div { margin-top: 16px; }

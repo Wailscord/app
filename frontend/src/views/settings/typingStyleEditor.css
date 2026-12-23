@@ -1,0 +1,200 @@
+.typingStyleEditor,
+.typingStylePreviewSection,
+.typingStylePreview,
+.typingStyleChat,
+.typingStyleControlText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.typingStyleEditor {
+  container-type: inline-size;
+  gap: var(--space-32);
+}
+
+.typingStylePreviewSection {
+  gap: var(--space-12);
+}
+
+.typingStylePreview,
+.typingStyleChatInput,
+.typingStyleUpsell {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.typingStylePreview {
+  gap: var(--space-20);
+  padding: var(--space-24);
+}
+
+.typingStyleChat,
+.typingStyleControlText,
+.typingStyleControlTitle {
+  gap: var(--space-4);
+}
+
+.typingStyleIndicator,
+.typingStyleChatInput,
+.typingStyleMockInput,
+.typingStyleActions,
+.typingStyleUpsell,
+.typingStyleControl,
+.typingStyleControlTitle,
+.typingStyleSlot {
+  align-items: center;
+  display: flex;
+}
+
+.typingStyleIndicator {
+  min-height: var(--space-24);
+  min-width: 0;
+  padding-inline: var(--space-16);
+  user-select: none;
+}
+
+.typingStyleChatInput,
+.typingStyleControl,
+.typingStyleUpsell {
+  gap: var(--space-16);
+}
+
+.typingStyleChatInput {
+  background: var(--background-base-lowest);
+  min-height: calc(var(--space-48) + var(--space-8));
+  padding-inline: var(--space-12);
+}
+
+.typingStyleMockInput,
+.typingStyleControlText,
+.typingStyleUpsellText {
+  flex: 1;
+  min-width: 0;
+}
+
+.typingStyleMockInput {
+  color: var(--icon-muted);
+  gap: var(--space-24);
+  padding-inline-start: var(--space-6);
+  user-select: none;
+}
+
+.typingStyleMockInput svg,
+.typingStyleControlTitle svg,
+.typingStyleSlot svg {
+  flex-shrink: 0;
+}
+
+.typingStyleActions,
+.typingStyleControlInput {
+  flex-shrink: 0;
+  gap: var(--space-8);
+}
+
+.typingStyleUpsell {
+  isolation: isolate;
+  padding: var(--space-12);
+  position: relative;
+}
+
+.typingStyleUpsell::before {
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-pink-end), var(--expressive-gradient-nitro-pink-start));
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, black);
+  position: absolute;
+  z-index: -1;
+}
+
+.typingStyleUpsell .button.typingStyleNitro {
+  background-color: var(--control-expressive-background-default);
+  border-color: var(--control-expressive-border-default);
+  color: var(--control-expressive-text-default);
+}
+
+.typingStyleUpsell .button.typingStyleNitro:hover {
+  background-color: var(--control-expressive-background-hover);
+  border-color: var(--control-expressive-border-hover);
+  color: var(--control-expressive-text-hover);
+}
+
+.typingStyleUpsell .button.typingStyleNitro:active {
+  background-color: var(--control-expressive-background-active);
+  border-color: var(--control-expressive-border-active);
+  color: var(--control-expressive-text-active);
+}
+
+.typingStyleReset {
+  appearance: none;
+  background: none;
+  margin-inline-start: var(--space-4);
+  padding: 0;
+}
+
+.typingStyleControlInput {
+  display: flex;
+  justify-content: flex-end;
+  width: calc(3 * var(--space-80));
+}
+
+.typingStyleSlot {
+  background-color: var(--background-mod-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--icon-muted);
+  cursor: pointer;
+  height: var(--space-40);
+  justify-content: center;
+  width: var(--space-40);
+}
+
+.typingStyleSlot:hover {
+  background-color: var(--background-mod-subtle);
+  color: var(--icon-default);
+}
+
+.typingStyleSlot[aria-expanded="true"] {
+  background-color: var(--background-mod-subtle);
+  border-color: var(--background-brand);
+}
+
+.typingStyleSlot .typingStyleSlotImage {
+  height: var(--space-24);
+  object-fit: contain;
+  width: var(--space-24);
+}
+
+.typingStylePicker .emojiPicker {
+  max-height: var(--reference-position-layer-max-height, calc(100vh - 16px));
+  max-width: calc(100vw - 16px);
+}
+
+@container (max-width: 460px) {
+  .typingStyleControl,
+  .typingStyleUpsell {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  .typingStyleControlInput {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .typingStyleUpsell .typingStyleActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .typingStylePreview {
+    padding: var(--space-12);
+  }
+
+  .typingStyleMockInput {
+    gap: var(--space-8);
+    padding-inline-start: 0;
+  }
+}

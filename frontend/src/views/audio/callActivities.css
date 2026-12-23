@@ -1,0 +1,30 @@
+.callActivity { flex: 1; min-width: 0; overflow: hidden; padding: 0; border: 0; border-radius: 8px; background: var(--background-base-low); }
+.callActivity:disabled { cursor: not-allowed; opacity: 0.5; }
+.callShelf { box-sizing: border-box; width: 584px; max-width: calc(100vw - 16px); padding: 12px; border-radius: 16px; background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); }
+.callShelf > header { display: flex; align-items: center; gap: 4px; color: var(--interactive-text-active); }
+.callShelf .callActivity { flex: 0 1 104px; }
+.callShelf > header > button { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; padding: 0; border: 0; background: none; color: var(--interactive-text-active); }
+.callShelf > div { display: flex; height: 88px; gap: 16px; margin-top: 16px; }
+.callShelfBanner { display: block; width: 100%; margin-top: 16px; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--border-subtle); background: none; }
+.callShelfBanner > img { display: block; width: 100%; border-radius: 8px; }
+button:has(> .callActivityNews) { position: relative; }
+.callActivityNews { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--badge-notification-background); }
+.callExtraTile { position: relative; box-sizing: border-box; display: flex; flex: none; width: var(--call-tile-width); max-width: 100%; aspect-ratio: 16 / 9; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 16px; border-radius: 8px; background: var(--background-base-lower); color: var(--white); }
+.callInviteTile { gap: 16px; background: radial-gradient(110.79% 100% at 50% 100%, var(--background-base-lower) 60%, transparent 100%), linear-gradient(270deg, var(--background-tile-gradient-pink-end) 0, var(--background-tile-gradient-pink-start) 80%), var(--background-base-lower); }
+.callInviteTile > img { flex: 1; min-height: 0; max-height: 210px; }
+.callInviteTile > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.callTileHeading { flex: none; padding: 0 16px; text-align: center; white-space: pre-line; }
+.callTileActivities { display: grid; flex: none; width: 100%; grid-template-columns: repeat(3, minmax(0, 250px)); justify-content: center; gap: 16px; margin-block: 16px; }
+.callTileActivities[data-small] { gap: 8px; margin-top: 0; }
+.callTileActivities > .callActivity { aspect-ratio: 16 / 9; }
+.callTileLaunch { display: grid; width: 100%; height: 100%; border: 0; place-items: center; background: none; color: inherit; }
+.callTileClose { position: absolute; top: 8px; inset-inline-end: 8px; padding: 0; border: 0; background: none; color: var(--interactive-text-default); }
+.callTileClose:hover { color: var(--interactive-text-hover); }
+.callActivityTile { gap: 4px; background: var(--black); }
+.callActivityTile > :not(.callActivityArt) { position: relative; max-width: 100%; }
+.callActivityTile > .callActivityArt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.5); }
+.callActivityPlayers { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.callActivityName { font-weight: var(--font-weight-semibold); }
+.callActivityTile > .button { margin-top: 8px; }
+.callActivityTile[data-size="large"] > .text { font-size: 20px; line-height: 24px; }
+.callActivityTile[data-size="small"] { padding: 8px; }

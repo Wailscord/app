@@ -1,0 +1,51 @@
+.guildSettingsPane[data-page="audit"] { overflow-wrap: normal; }
+.auditPageHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-16); }
+.auditFilters { display: flex; flex: 0 1 480px; gap: var(--space-16); }
+.auditFilters > * { flex: 1 1 0; min-width: 0; }
+.auditDivider { margin: 20px 0; }
+.auditEmpty { margin: 40px auto 0; max-width: 300px; }
+.auditMore { margin-top: 20px; }
+.auditStreamer { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.auditStreamer img { max-width: 100%; object-fit: contain; }
+.auditOption { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.auditOption > svg, .auditOption > .avatarWrapper { flex: none; }
+.auditOption .auditDiscriminator { margin-inline-start: auto; }
+.auditDiscriminator { opacity: .6; }
+.auditList { display: flex; flex-direction: column; gap: var(--space-8); }
+.auditLog {
+  background: var(--card-background-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+}
+.auditLog strong, .auditMember strong { color: var(--text-strong); font-weight: var(--font-weight-medium); }
+.auditHeader { display: flex; align-items: center; width: 100%; padding: 10px; padding-inline-end: 20px; box-sizing: border-box; cursor: default; }
+.auditClickable { cursor: pointer; }
+.auditExpanded { background: var(--card-secondary-bg); border-radius: var(--radius-xs); }
+.auditIcon { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; filter: saturate(var(--saturation-factor, 1)); }
+.auditAvatar { flex: none; display: flex; border: 0; padding: 0; margin-inline-start: 10px; background: none; border-radius: 50%; cursor: pointer; }
+span.auditAvatar { cursor: inherit; }
+.auditSummary { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0 10px; }
+.auditTitleText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.auditUser { display: inline-flex; align-items: baseline; }
+.auditUser > :first-child { color: var(--text-strong); font-weight: var(--font-weight-medium); }
+.auditChevron { flex: none; transition: transform .2s ease; }
+.auditExpanded .auditChevron { transform: rotate(180deg); }
+.auditDetails { display: flex; flex-direction: column; padding: 0 8px 10px; user-select: text; }
+.auditDetail { display: flex; align-items: baseline; margin-top: 8px; margin-inline-start: 40px; }
+.auditDash { margin: 0 10px; }
+.auditChange { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.auditSentence { overflow-wrap: anywhere; }
+.auditSentence .forumTag { vertical-align: middle; }
+.auditSwatch { display: inline-block; position: relative; top: -1px; width: 10px; height: 10px; border-radius: 50%; }
+.auditColors { font-weight: var(--font-weight-medium); }
+.auditSubItem { margin: 4px 0; }
+.auditSubItem:last-child { margin-bottom: 0; }
+.auditAnswers { display: flex; flex-direction: column; align-items: baseline; gap: 8px; margin: 12px 0; }
+.auditItemTitle { display: flex; align-items: flex-end; gap: 8px; }
+.auditItemChanges { margin-inline-start: 40px; overflow: hidden; }
+.phone .auditTitleText { white-space: normal; }
+.phone .auditDetail { margin-inline-start: 8px; }

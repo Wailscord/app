@@ -1,0 +1,23 @@
+.friendsWidget {
+  display: flex; flex-direction: column; box-sizing: border-box; width: min(350px, calc(100vw - 16px)); height: 80vh;
+  overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-border), var(--shadow-high);
+  background: #121214; color: var(--text-default);
+}
+.friendsWidgetContent { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.friendsWidgetBanner { position: relative; flex: none; height: min(160px, 30vh); overflow: hidden; background-size: cover; background-position: center; }
+.friendsWidgetUser { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 12px; padding: 0 12px 16px; background: #131318; }
+.friendsWidgetUser::before { content: ""; position: absolute; bottom: calc(100% - 1px); inset-inline: 0; height: 80px; background: linear-gradient(transparent, #131318); pointer-events: none; }
+.friendsWidgetUser > * { position: relative; margin-top: -20px; flex-shrink: 0; }
+.friendsWidgetUser > .friendsWidgetIdentity { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.friendsWidgetName, .friendsWidgetSecondary, .friendsWidgetSecondary > span, .friendsWidgetTab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friendsWidgetSecondary { display: flex; align-items: center; gap: 4px; max-width: 216px; color: var(--text-subtle); }
+.friendsWidgetSecondary svg, .friendsWidgetDuration { flex: none; color: var(--green-360); }
+.friendsWidgetSecondary img { width: 14px; height: 14px; }
+.friendsWidgetDuration { font: 400 12px var(--font-code); font-variant-numeric: tabular-nums; }
+.friendsWidgetTabs { display: flex; flex: none; padding: 8px; gap: 4px; border-bottom: 1px solid rgb(152 152 165 / 4%); }
+.friendsWidgetTab { display: block; position: relative; flex: 1; min-width: 0; background: transparent; padding: 6px 12px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--text-muted); }
+.friendsWidgetTab:hover { background: var(--background-mod-strong); color: var(--interactive-text-hover); }
+.friendsWidgetTab[aria-selected=true] { background: var(--background-mod-subtle); color: var(--interactive-text-active); }
+.friendsWidgetDot { position: absolute; top: 0; inset-inline-end: 0; height: 6px; width: 6px; border-radius: 50%; background: var(--text-muted); pointer-events: none; }
+.friendsWidgetDot.pulsing { animation: friendsWidgetPulse 2s ease-in-out infinite; }
+@keyframes friendsWidgetPulse { 50% { opacity: .3; } }

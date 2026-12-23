@@ -1,0 +1,40 @@
+.smartWithHits { margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
+.smartAnswer { position: relative; isolation: isolate; }
+.smartAnswer.smartWithHits:not(.smartCollapsed) { padding-bottom: 48px; }
+.smartPreview { isolation: isolate; overflow: hidden; }
+.smartCollapsed .smartPreview { max-height: 180px; }
+.smartPreview > header { display: flex; align-items: center; min-height: 20px; margin-bottom: 8px; gap: 6px; }
+.smartPreview > header > :nth-child(2) { flex: 1; min-width: 0; }
+.smartAuthors { display: flex; align-items: center; flex-shrink: 0; }
+.smartAuthors .avatarWrapper:not(:last-child) { margin-inline-end: -6px; mask-image: radial-gradient(circle 12px at 24px 50%, transparent 100%, black 100%); }
+.smartAuthors > span { position: relative; display: flex; padding-inline: 4px; background: var(--background-surface-high); outline: 2px solid var(--background-base-lowest); border-radius: 20px; min-width: 20px; height: 20px; align-items: center; justify-content: center; }
+.smartAnswerText { margin-bottom: 20px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+.smartCitations { margin-top: 12px; }
+.smartCitations .searchResultGroup:last-child { margin-bottom: 0; }
+.smartAnswer:is(.smartCollapsed,.smartLoading)::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 8px; height: 72px; background: var(--background-gradient-lowest, var(--background-base-lowest));
+  mask-image: linear-gradient(transparent, black 80%); pointer-events: none;
+}
+.smartAnswer.smartLoading:not(.smartWithHits)::after { height: 200px; }
+.smartDisclosure {
+  display: grid; place-items: center; position: absolute; inset-inline: 0; margin-inline: auto; bottom: 8px; z-index: 1; width: 52px; height: 32px;
+  border: 1px solid var(--border-subtle); border-radius: 20px; color: var(--interactive-text-default); cursor: pointer;
+  background: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)), var(--background-base-lowest);
+}
+.smartDisclosure:hover { color: var(--text-strong); background: var(--background-surface-high); }
+.smartAnswerLoading { display: grid; gap: 16px; color: var(--text-subtle); min-height: 180px; }
+.smartAnswerLoading > div { display: grid; gap: 8px; opacity: .06; }
+.smartAnswerLoading > div span, .smartQuestionLoading { background: currentColor; border-radius: var(--radius-sm); height: 12px; max-width: 100%; }
+.smartAnswerLoading > div span + span { height: 64px; }
+.smartAnswerLoading > div:nth-of-type(even) span + span { height: 88px; }
+.smartSuggestions { display: flex; flex-direction: column; gap: 8px; min-height: calc(100% - 16px); }
+.smartSuggestions.smartWithHits { min-height: 180px; }
+.smartQuestions { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+.smartQuestions button { display: flex; gap: 8px; align-items: center; text-align: start; border: 0; border-radius: var(--radius-sm); padding: 4px 8px; margin-inline: -8px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.smartQuestions button:hover, .smartQuestions button:active { background: var(--background-mod-subtle); }
+.smartQuestions button svg { flex: none; }
+.smartQuestions button span { min-width: 0; overflow-wrap: anywhere; }
+.smartNoMatches { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding-block: 16px 40px; text-align: center; }
+.smartNoMatches > div { max-width: 280px; }
+.smartNoMatches img { filter: saturate(var(--saturation-factor, 1)); }
+.smartQuestionLoading { display: block; opacity: .06; height: 16px; width: min(240px, 85%); margin: 8px; }

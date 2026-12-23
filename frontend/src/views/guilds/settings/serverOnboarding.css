@@ -1,0 +1,68 @@
+.serverOnboarding { container-type: inline-size; }
+.obPage { outline: none; transition: opacity .2s ease-in-out; }
+.obPage[inert] { opacity: .4; pointer-events: none; transition: none; }
+.obPage > button:first-child, .obProgress { margin-bottom: 32px; }
+.obProgress { display: flex; gap: 8px; }
+.obProgress button {
+  display: flex; flex: 1; min-width: 0; align-items: start; gap: 8px; flex-direction: column; text-align: start;
+  appearance: none; background: none; border: 0; padding: 0; color: inherit; cursor: pointer;
+}
+.obProgress button::before { content: ""; width: 100%; height: 4px; background: var(--background-mod-muted); border-radius: var(--radius-sm); }
+.obProgress button:enabled:hover::before { background: var(--interactive-text-hover); }
+.obProgress [aria-current="step"]::before { background: var(--text-brand); }
+.obProgress button:disabled { opacity: 1; cursor: default; }
+.obProgress button > div { max-width: 100%; }
+.obLanding, .obIntroduction, .obLandingExample > div, .obEducation { display: flex; flex-direction: column; gap: 12px; }
+.obLanding { gap: 32px; }
+.obIntroduction { align-items: center; gap: 8px; text-align: center; }
+.obIntroduction img { max-width: 100%; object-fit: contain; margin-bottom: 8px; }
+.obIntroduction button { margin-top: 8px; }
+.obTestimonials, .obTestimonials blockquote > :last-child, .obReviewRow, .obActivation, .obReviewActions, .obReviewActions > [data-text-variant], .obFooter, .obSample {
+  display: flex; align-items: center; gap: 8px;
+}
+.obTestimonials { position: relative; border-block: 1px solid var(--border-subtle); padding-block: 24px; }
+.obTestimonials::before { content: "\201c"; align-self: flex-start; font-size: 32px; line-height: 1; color: var(--text-muted); }
+.obTestimonials blockquote { flex: 1; }
+.obTestimonials blockquote > :last-child { margin-top: 12px; }
+.obTestimonials strong { color: var(--interactive-text-default); }
+.obLandingExample { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.obLandingExample > div:first-child, .obOverview aside { background: var(--background-base-lower); padding: 16px; border-radius: var(--radius-sm); }
+.obLandingExample:nth-child(even) > div:first-child { order: 1; }
+.obSample { background: var(--background-mod-normal); padding: 8px 12px; border-radius: var(--radius-sm); gap: 12px; }
+.obSample[data-on="true"] { background: var(--background-base-lowest); }
+.obSample > svg:last-child { background: var(--brand-500); color: white; margin-inline-start: auto; border-radius: var(--radius-round); padding: 2px; }
+.obOverview > h2, .obOverview > h2 + div, .obOverview aside h3 { margin-bottom: 8px; }
+.obOverview aside { margin-top: 16px; }
+.obOverview aside ul { font-size: 14px; line-height: 20px; font-weight: var(--font-weight-medium); list-style: disc; padding-inline-start: 18px; }
+.obReviewPanel { margin-block: 24px 16px; background: var(--background-base-lower); border-radius: var(--radius-sm); overflow: hidden; }
+.obReviewPanel > .baseSettingWrapper, .obActivation { margin: 0; padding: 12px 16px; background: var(--background-base-lowest); }
+.obActivation, .obReviewRow { flex-wrap: wrap; gap: 12px; }
+.obReviewRow { margin: 0 16px; padding-block: 16px; }
+.obReviewRow + .obReviewRow { border-top: 1px solid var(--border-subtle); }
+.obReviewRow > svg { color: var(--interactive-text-default); flex-shrink: 0; }
+.obReviewRow > div:first-of-type, .obActivation > div:first-child { flex: 1 1 180px; }
+.obReviewActions { flex-wrap: wrap; margin-inline-start: auto; }
+.obReviewActions > [data-text-variant] { gap: 4px; }
+.obReviewActions > button { min-width: 80px; }
+.obFooter { width: 100%; flex-wrap: wrap; justify-content: end; }
+.obFooter > button:first-child { margin-inline-end: auto; }
+.obFooter > [role] { flex: 1 1 144px; }
+.obEducation {
+  background: var(--background-surface-high); position: absolute; bottom: calc(100% + 8px); inset-inline-start: 0;
+  width: min(400px, 100%); padding: 16px; border-radius: var(--radius-sm); box-shadow: var(--shadow-border), var(--shadow-high);
+  max-height: calc(100dvh - 180px); overflow: auto; align-items: flex-start;
+}
+.obEducation + .obFooter > button:first-child { visibility: hidden; }
+.obEditorNotice:has(.obEducation) { margin-top: 220px; }
+.obEditorNotice:has(.obEducation)::before { content: ""; position: absolute; bottom: calc(100% - 8px); inset-inline-start: 54px; border: 8px solid transparent; border-top-color: var(--background-surface-high); }
+.obNewMemberPreview .guildWelcome { height: min(70dvh, 720px); }
+.obNewMemberPreview .guildWelcomeScroll { padding: clamp(16px, 5vh, 40px); }
+@container (max-width: 510px) {
+  .obLandingExample { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .obLandingExample > div:first-child { order: 1; }
+  .obProgress { gap: 4px; }
+  .obProgress button { overflow-wrap: anywhere; }
+  .obTestimonials { flex-wrap: wrap; justify-content: end; }
+  .obTestimonials blockquote { flex-basis: calc(100% - 26px); }
+}
+@media (prefers-reduced-motion: reduce) { .obPage { transition: none; } }

@@ -1,0 +1,39 @@
+.discoveryCoachmarkGraphic:has(.emojiPackIllustration) { aspect-ratio: 3 / 2; }
+.emojiPackIllustration { object-fit: contain; }
+
+.emojiPackBanner {
+  align-items: center;
+  background: var(--background-surface-high);
+  border-bottom: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  color: var(--text-default);
+  display: flex;
+  inset-inline: 0;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-12);
+  position: absolute;
+  top: 0;
+}
+.emojiPackBanner::before {
+  background: linear-gradient(121.3deg, var(--illo-pink-40) 1.7%, var(--illo-blue-50) 87.8%);
+  content: "";
+  inset: 0;
+  mask-image: radial-gradient(ellipse 411% 145% at 50% 145%, transparent 60%, currentColor 100%);
+  opacity: .4;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.emojiPackBannerCopy { align-items: flex-start; display: flex; flex: 1; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.emojiPackBannerCopy > :first-child { align-items: center; display: flex; gap: var(--space-4); white-space: nowrap; }
+.emojiPackBanner > img { aspect-ratio: 3 / 2; margin-inline: var(--space-12) var(--space-24); max-width: 32%; object-fit: contain; width: var(--space-128); }
+.emojiPackBanner .emojiPackDismiss { inset-inline-end: var(--space-4); position: absolute; top: var(--space-6); }
+.emojiPackBrowseButton { background: none; color: var(--interactive-text-default); display: grid; height: 32px; margin-block-end: 8px; padding: 0; place-items: center; width: 32px; }
+.emojiPackBrowseButton:hover { background: var(--interactive-background-hover); border-radius: var(--radius-sm); color: var(--interactive-text-hover); }
+.emojiPackBrowseButton[data-new=true]::after { background: var(--background-brand); border-radius: 50%; content: ""; height: 7px; inset-inline-end: 0; position: absolute; top: 0; width: 7px; }
+.emojiPicker .emojiPackRemove { background: transparent; color: var(--text-subtle); flex: none; margin-inline-start: auto; }
+.emojiPicker .emojiPackRemove:hover { color: var(--text-default); text-decoration: underline; }
+.emojiPicker .emojiPackState { display: grid; gap: 12px; grid-column: 1 / -1; grid-row: 1 / -1; place-content: center; text-align: center; color: var(--text-subtle); }
+.emojiPicker .emojiPackWheel { flex-shrink: 0; margin-inline-end: var(--space-4); }
+@media (forced-colors: active) { .emojiPackBanner::before { display: none; } }

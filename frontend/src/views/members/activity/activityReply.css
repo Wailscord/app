@@ -1,0 +1,88 @@
+.activityReply {
+  position: relative;
+  min-width: 0;
+}
+.activityReplyRail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 16px;
+}
+.activityReplyIcon,
+.activityReplyEmoji,
+.activityReplyPicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--icon-strong);
+}
+.activityReplyIcon,
+.activityReplyEmoji {
+  background: none;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.activityReplyIcon:hover,
+.activityReplyIcon[aria-expanded=true] {
+  color: var(--interactive-text-hover);
+}
+.activityReplyEmoji,
+.activityReplyRail .activityReplyIcon {
+  transition: transform .15s ease-out;
+}
+.activityReplyEmoji:hover,
+.activityReplyRail .activityReplyIcon:hover {
+  transform: scale(1.14);
+}
+.reduce-motion .activityReplyEmoji,
+.reduce-motion .activityReplyRail .activityReplyIcon {
+  transition: none;
+  transform: none;
+}
+.activityReplyActions {
+  display: flex;
+  gap: 8px;
+}
+.activityReplyActions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.activityReplyInput {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.activityReplyInput .fieldContainer {
+  flex: 1;
+  min-width: 0;
+}
+.activityReplyInput .textInputContainer {
+  --custom-text-input-height: 36px;
+  flex-wrap: nowrap;
+}
+.activityReplyInput .textInputIcon {
+  margin-inline-end: var(--space-xs);
+}
+.activityReplyInput .activityReplyPicker {
+  padding-inline-end: var(--space-4);
+}
+.activityReplyError {
+  margin-top: 8px;
+  color: var(--text-feedback-critical);
+}
+.activityReplyStatus {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -80px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.activityReplyStatus .toast {
+  animation-delay: .2s;
+  animation-fill-mode: backwards;
+  pointer-events: none;
+}

@@ -1,0 +1,15 @@
+.verifyEmailForm { display: flex; flex-direction: column; gap: 20px; padding-bottom: 8px; }
+.agreements { display: flex; flex-direction: column; gap: 20px; }
+.agreementsText { text-align: center; }
+.agreementsLinks { background-color: var(--background-mod-muted); border-radius: var(--radius-sm); display: flex; flex-direction: column; list-style: none; padding: 4px var(--space-20); }
+.agreementsLinks > li { align-items: center; color: var(--text-link); display: flex; gap: var(--space-4); padding: var(--space-16) 0; }
+.agreementsLinks > li + li { border-top: 1px solid var(--border-subtle); }
+.requiredVerification { --wails-draggable: drag; align-items: center; background-color: var(--background-base-low); display: flex; flex-direction: column; gap: 16px; inset: 0; justify-content: center; position: fixed; z-index: 100; }
+.requiredVerification :is(button, a, iframe) { --wails-draggable: no-drag; }
+.requiredVerificationBody { align-items: center; display: flex; flex-direction: column; gap: 16px; max-width: calc(100% - 32px); width: 500px; }
+.requiredVerificationText { display: grid; gap: 4px; text-align: center; }
+.requiredVerificationFooter { display: grid; gap: 8px; text-align: center; }
+.requiredVerificationFooter > div { display: flex; gap: 16px; justify-content: center; }
+.illustratedModal .modalBodyInner > :is(.verifyEmailForm, .agreements) { padding-inline: var(--custom-modal-padding); }
+.illustratedModal .modalBody:has(.agreements) { overflow-x: hidden; overflow-y: auto; }
+.shell-layer[inert] { content-visibility: hidden; }

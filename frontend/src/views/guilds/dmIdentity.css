@@ -1,0 +1,41 @@
+.dmtext_nameAndDecorators > .dm_clanTag {
+  display: inline-flex;
+  flex: none;
+}
+.dmtext_nameAndDecorators > .dm_officialTag {
+  flex: none;
+  margin-inline-start: 4px;
+}
+.dmtext_name.styledName {
+  margin: -2px -4px;
+  padding: 2px 4px;
+  text-overflow: ellipsis;
+}
+.dmtext_name[data-font-only]:is([data-font="3"], [data-font="4"]) { opacity: .9; }
+.dm_interactive:not(:hover) .dmtext_name { --name-loops: 1; }
+
+.dm_nameplateArt {
+  --dm-art-color: var(--dm-art-dark, transparent);
+  --dm-art-strength: 20%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--dm-art-color) 8%, transparent) 20% 50%, color-mix(in srgb, var(--dm-art-color) var(--dm-art-strength), transparent));
+}
+.theme-light .dm_nameplateArt { --dm-art-color: var(--dm-art-light, transparent); }
+.dm_interactiveSelected > .dm_nameplateArt { --dm-art-strength: 50%; }
+.dm_nameplateArt > img {
+  position: absolute;
+  inset-inline-end: 0;
+  height: 100%;
+  width: auto;
+  opacity: .4;
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 30%) var(--dm-art-start, 50%), black calc(var(--dm-art-start, 50%) + 50px));
+}
+.dm_interactiveSelected > .dm_nameplateArt > img { opacity: .9; }
+.dm_nameplateArt[data-animate] > img { transition: opacity .3s ease; }
+@media (forced-colors: active) {
+  .dm_nameplateArt { display: none; }
+}

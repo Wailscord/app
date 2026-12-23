@@ -1,0 +1,27 @@
+.settingsBuildRow { align-items: baseline; display: flex; gap: 24px; justify-content: space-between; padding-block: 4px; }
+.settingsBuildRow > :first-child { flex: none; max-width: 50%; }
+.settingsBuildRow > :last-child { overflow-wrap: anywhere; text-align: right; -webkit-user-select: text; user-select: text; }
+.releaseProblems {
+  color: var(--text-feedback-critical);
+  font-size: 14px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.releaseVersions {
+  background-color: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  border-spacing: 16px 8px;
+  padding-block: 4px;
+  text-align: start;
+  width: 100%;
+}
+.releaseVersions th,
+.releaseVersions td {
+  padding: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}

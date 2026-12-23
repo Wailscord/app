@@ -1,0 +1,32 @@
+.verificationRoleCard {
+  background: var(--card-background-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-24);
+}
+.verificationRoleHeader, .verificationRoleTitle, .verificationRoleDetails, .verificationRoleLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.verificationRoleHeader { gap: var(--space-16); padding: var(--space-16); }
+.verificationRoleHeader > :is(img, button) { flex-shrink: 0; }
+.verificationRoleHeader > div { flex: 1; }
+.verificationRoleTitle { flex-wrap: wrap; }
+.verificationRoleDetails {
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-inline: var(--space-16);
+  padding-block: var(--space-12);
+}
+.verificationRoleDetails > [role=status] { margin-inline-start: auto; }
+.verificationRoleLabel > span:first-child { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.verificationRoleDetails .verificationRoleLabel {
+  max-width: 100%;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-8);
+}
+.verificationRolePicker .searchableSelect + * { margin-top: var(--space-12); }

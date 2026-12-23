@@ -1,0 +1,14 @@
+{
+  "name": "wailscord-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "reference": "node scripts/typescript.mjs && cd .. && go run ./docs/scripts/go",
+    "dev": "npm run reference && vitepress dev",
+    "build": "npm run reference && vitepress build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitepress": "1.6.4"
+  }
+}

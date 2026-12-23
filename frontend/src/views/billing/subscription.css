@@ -1,0 +1,6 @@
+.subscriptionCheckoutError { color: var(--text-feedback-critical); margin-block: 16px; }
+.subscriptionCheckout h3 { margin-block: 0 8px; overflow-wrap: anywhere; }
+.subscriptionCheckout p, .subscriptionCheckout li { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.subscriptionCheckout ul { padding-inline-start: 20px; list-style: disc; }
+.subscriptionCheckout .subscriptionLegal p { color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.subscriptionPaymentSource { display: flex; flex-direction: column; gap: 8px; margin-block: 16px; }

@@ -1,0 +1,20 @@
+.restrictedHoursContent { display: contents; }
+@keyframes fadeIn_pGS-85 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInContentFullMotion_pGS-85 { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+.background_pGS-85 { align-items: center; animation: fadeIn_pGS-85 3s cubic-bezier(.24,.27,.58,1) forwards; display: flex; flex-direction: column; height: 100vh; inset-inline-start: 0; isolation: isolate; justify-content: center; position: fixed; top: 0; width: 100vw; z-index: 1003; }
+.background_pGS-85:focus { outline: none; }
+.backgroundFill_pGS-85 { background-color: #000328; inset: 0; position: absolute; z-index: 0; }
+.assetLayers_pGS-85 { inset: 0; z-index: 1; }
+.assetLayers_pGS-85, .sunbeamGradient_pGS-85 { pointer-events: none; position: absolute; }
+.sunbeamGradient_pGS-85 { animation: fadeIn_pGS-85 1.5s linear 1.5s forwards; background-position: 100% 0; background-size: cover; background-repeat: no-repeat; height: 100%; inset-inline-start: 0; opacity: 0; top: 0; width: 100%; }
+.container_pGS-85 { align-items: center; display: flex; flex-direction: column; gap: 16px; position: relative; text-align: center; z-index: 2; }
+.fadeInContent_pGS-85 { animation: fadeIn_pGS-85 1s cubic-bezier(.1,.24,.32,1) 2s forwards; opacity: 0; }
+.full-motion .fadeInContent_pGS-85 { animation-name: fadeInContentFullMotion_pGS-85; }
+.riveIllustration_pGS-85 { height: min(470px,55vh); padding-block: 0; padding-inline: 27px 25.964px; width: min(523px,90vw); }
+.description_pGS-85, .footer_pGS-85 { margin: 0; text-align: center; }
+.footer_pGS-85 { bottom: var(--space-32); position: absolute; z-index: 2; }
+.restrictedHoursLogin { margin: 0; }
+.restrictedHoursLogin button { background: none; border: 0; color: var(--text-link); cursor: pointer; font: inherit; padding: 0; }
+.restrictedHoursLogin button:hover { text-decoration: underline; }
+.restrictedHoursLogin button:disabled { cursor: wait; }
+.background_pGS-85[data-reduced-motion="true"], .background_pGS-85[data-reduced-motion="true"] .fadeInContent_pGS-85, .background_pGS-85[data-reduced-motion="true"] .sunbeamGradient_pGS-85 { animation: none; opacity: 1; }

@@ -1,0 +1,21 @@
+.voiceSuggestEntry { display: flex; align-items: center; height: 32px; border-radius: var(--radius-sm); color: var(--channels-default); }
+.voiceSuggestEntry:hover { background: var(--background-mod-subtle); color: var(--interactive-text-hover); }
+.voiceSuggestInvite { flex: 1; display: flex; align-items: center; gap: var(--space-8); min-width: 0; height: 100%; padding: 0 var(--space-8); border-radius: var(--radius-sm); background: none; color: inherit; text-align: start; }
+.voiceSuggestSide { display: grid; place-items: center; width: 24px; height: 24px; margin-inline-end: 4px; border-radius: var(--radius-xs); background: none; color: inherit; }
+.voiceSuggestTimer { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--background-mod-normal); }
+.voiceSuggestTimer[data-running]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand-500) var(--voice-suggest-left), transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  animation: voice-suggest-timer 10s linear forwards;
+}
+@property --voice-suggest-left { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@keyframes voice-suggest-timer { to { --voice-suggest-left: 0%; } }
+.voiceSuggestions { width: 232px; padding: var(--space-8); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-surface-high); box-shadow: var(--shadow-high); }
+.voiceSuggestion { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: 36px; padding: 4px var(--space-8); border-radius: var(--radius-sm); background: none; color: var(--interactive-text-default); text-align: start; }
+.voiceSuggestion:hover { background: var(--background-mod-normal); color: var(--interactive-text-hover); }
+.voiceSuggestionName { flex: 1; min-width: 0; }
+.voiceSuggestionMore { display: grid; place-items: center; width: 24px; height: 24px; }

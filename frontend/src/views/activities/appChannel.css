@@ -1,0 +1,27 @@
+.appChannelPanel {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-24);
+  overflow: auto;
+  text-align: center;
+  color: var(--icon-muted);
+}
+.appChannelPanel > * { margin: auto; }
+.appChannelPrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  max-width: min(100%, 400px);
+  overflow-wrap: anywhere;
+}
+.appChannelPrompt .apps-icon { border-radius: var(--radius-lg); }
+.appChannel .channelHeader .apps-icon { border-radius: var(--radius-xs); }
+@container preview (width < 760px) {
+  .appChannelPanel:has(+ .voice-chat) { display: none; }
+}
+.appChannelChat > :not(.voice-chat) { display: none; }
+.appChannelChat > .voice-chat { grid-column: 1 / -1; grid-row: 1 / -1; width: auto; border: 0; }

@@ -1,0 +1,33 @@
+.chatAccessories .pollContainer { border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--background-surface-high); padding: 16px; min-width: 302px; width: 472px; max-width: 100%; box-sizing: border-box; }
+.chatAccessories .pollHeader .question { color: var(--text-strong); font-size: 16px; line-height: 20px; font-weight: 500; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.chatAccessories .pollHeader .prompt { font-size: 14px; line-height: 20px; color: var(--text-muted); margin-top: 4px; }
+.chatAccessories .answersContainer { display: grid; grid-auto-rows: 1fr; gap: 8px; margin: 8px 0 16px; padding: 0; list-style: none; }
+.chatAccessories .answer { display: grid; border: 0; padding: 0; background: transparent; color: var(--text-default); text-align: start; border-radius: 8px; }
+.chatAccessories button.answer { cursor: pointer; }
+.chatAccessories .answerInner { display: flex; gap: 8px; align-items: center; min-height: 50px; padding: 8px 16px; box-sizing: border-box; border-radius: 8px; background: var(--background-mod-muted); outline: 1px solid var(--border-subtle); position: relative; overflow: hidden; }
+.chatAccessories button.answer:hover .answerInner { background: var(--background-mod-subtle); outline-color: var(--border-normal); }
+.chatAccessories .answer.selected .answerInner { background: var(--background-mod-subtle); outline-color: var(--brand-500); }
+.chatAccessories .answerText { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 600; position: relative; overflow-wrap: anywhere; }
+.chatAccessories .answerInner > .emoji { position: relative; object-fit: contain; flex-shrink: 0; }
+.chatAccessories .pollSelection { width: 24px; height: 24px; border: 2px solid var(--interactive-text-default); display: grid; place-items: center; box-sizing: border-box; position: relative; flex-shrink: 0; }
+.chatAccessories .pollSelection.radio { border-radius: 50%; }
+.chatAccessories .pollSelection.checkbox { border-radius: 6px; width: 20px; height: 20px; }
+.chatAccessories .selected .pollSelection { background: var(--brand-500); border-color: var(--brand-500); color: var(--white); }
+.chatAccessories .votePercentageBar { position: absolute; inset: 0 auto 0 0; background: var(--background-mod-strong); border-radius: 8px; min-width: 0; transition: width .2s ease; }
+.chatAccessories .votedStyles .votePercentageBar { background: color-mix(in srgb, var(--brand-500) 25%, transparent); }
+.chatAccessories .votedStyles .answerInner { outline-color: var(--brand-500); }
+.chatAccessories .victorStyles .votePercentageBar { background: color-mix(in srgb, var(--text-feedback-positive) 20%, transparent); }
+.chatAccessories .victorStyles .answerInner { outline-color: var(--text-feedback-positive); }
+.chatAccessories .votesData { display: flex; align-items: center; gap: 8px; position: relative; }
+.chatAccessories .answerVotes { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-muted); }
+.chatAccessories .votePercentage { font-size: 16px; line-height: 20px; font-weight: 600; }
+.chatAccessories .pollMyVote { position: relative; flex-shrink: 0; display: flex; }
+.chatAccessories .pollTotal, .chatAccessories button.answerVotes { border: 0; padding: 0; background: transparent; color: var(--text-subtle); cursor: pointer; }
+.chatAccessories .pollTotal { font-size: 14px; font-weight: 500; line-height: 20px; }
+.chatAccessories .pollTotal:hover, .chatAccessories button.answerVotes:hover { color: var(--text-strong); text-decoration: underline; }
+.chatAccessories .pollBottomBar { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 16px; min-height: 32px; }
+.chatAccessories .pollExpiry { display: flex; align-items: center; margin-inline-end: auto; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.chatAccessories .pollBottomSeparator { width: 3px; height: 3px; border-radius: 50%; background: currentColor; margin: 0 6px; }
+.chatAccessories .pollActions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.chatAccessories .showResults { padding: 0; border: 0; color: var(--text-link); background: transparent; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chatAccessories .showResults:hover { text-decoration: underline; }

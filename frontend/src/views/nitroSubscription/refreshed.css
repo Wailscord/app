@@ -1,0 +1,13 @@
+.refreshedNitro { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); border-radius: var(--radius-md); background: linear-gradient(120deg, var(--background-surface-high), color-mix(in oklab, var(--premium-tier-2-purple) 30%, var(--background-surface-high))); }
+.refreshedNitro[data-quiet] { background: var(--background-mod-subtle); }
+.refreshedNitro > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.refreshedNitro > header > :last-child:not(:first-child) { margin-inline-start: auto; }
+.refreshedNitro > header svg { vertical-align: middle; }
+.refreshedNitroBadge { padding: 0 var(--space-8); border-radius: var(--radius-round); color: var(--white-500); background: var(--brand-500); }
+.refreshedNitro > header > .refreshedNitroBadge:last-child { margin-inline-start: 0; }
+.refreshedNitroBody { display: flex; align-items: center; gap: var(--space-24); }
+.refreshedNitroBody > div { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.refreshedNitroBody > img { flex: none; width: 160px; max-width: 35%; }
+.refreshedNitroBody svg { margin-inline-end: var(--space-8); vertical-align: middle; }
+.refreshedNitroButtons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.refreshedNitroButtons svg { margin: 0; }

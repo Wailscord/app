@@ -1,0 +1,270 @@
+.settingsPanelScroller {
+  height: 100%;
+  overflow-x: visible;
+  scroll-padding-top: 24px;
+  scrollbar-gutter: stable both-edges;
+}
+
+.settingsPanel {
+  box-sizing: border-box;
+  margin-block: var(--space-64) var(--space-64);
+  margin-inline: auto;
+  max-width: 696px;
+  min-width: 300px;
+  padding: 0 var(--space-16);
+  position: relative;
+}
+
+@media (max-width: 1080px) {
+  .settingsPanel {
+    margin-block: var(--space-80) var(--space-80);
+  }
+}
+
+.settingsPanel * {
+  box-sizing: border-box;
+}
+
+.settingsBottomMarker {
+  height: 1px;
+  translate: 0 -100%;
+}
+
+.settingsCategories {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.settingsDecoration {
+  margin-bottom: var(--space-48);
+}
+
+.settingsDivider {
+  border-top: thin solid var(--border-subtle);
+  height: 1px;
+  width: 100%;
+}
+
+.settingsCategoryDivider {
+  margin: calc(var(--space-xxl) + var(--space-xs)) 0;
+}
+
+.settingsCategoryDivider:not(.settingsStack + .settingsCategoryDivider),
+.settingsCategoryDivider:not(:has(~ .settingsStack)),
+.settingsFieldSet:has(> .settingsFieldSetBody:empty) {
+  display: none;
+}
+
+.settingsCategoryHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: var(--space-lg);
+}
+
+.settingsCategoryTitleRow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.settingsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.baseSettingWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: var(--space-xs);
+}
+
+.settingsSliderMarkers {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.settingsFieldSet {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.settingsFieldSetTitle {
+  padding: var(--space-xs) 0 0;
+}
+
+.settingsFieldSetTitle.withSubtitle {
+  padding-bottom: var(--space-xxs);
+}
+
+.settingsFieldSetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.baseControlItem {
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  gap: var(--space-12);
+  margin: 0 calc(var(--space-12) * -1);
+  min-height: 48px;
+  padding: var(--space-12);
+  transition: background-color .15s ease;
+}
+
+.baseControlItem.clickable {
+  outline: none;
+}
+
+.baseControlItem.clickable:hover {
+  background-color: var(--interactive-background-hover);
+  cursor: pointer;
+}
+
+.baseControlItem.clickable:focus-visible {
+  box-shadow: 0 0 0 2px var(--border-focus);
+}
+
+.baseControlItemLeadingElement,
+.baseControlItemTrailingElement {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.baseControlItemTrailingElement {
+  color: var(--icon-strong);
+}
+
+.baseControlItemTitle {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-8);
+}
+
+.baseControlItemContent {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: var(--space-4);
+  justify-content: center;
+  min-width: 0;
+}
+
+.settingsTrailingRow {
+  align-items: center;
+  display: flex;
+  gap: var(--space-md);
+  justify-content: flex-end;
+}
+
+.settingsIconDecoration {
+  align-items: center;
+  background: var(--background-mod-normal);
+  border-radius: var(--radius-sm);
+  color: var(--icon-strong);
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+
+.settingsCard {
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+}
+
+.settingsCardHeader {
+  background-color: var(--background-mod-muted);
+  border-bottom: 1px solid var(--border-muted);
+  padding-block: var(--space-sm);
+  padding-inline: var(--space-lg);
+}
+
+.settingsCardHeader.solo {
+  border-bottom: none;
+}
+
+.settingsCardBody {
+  background-color: var(--background-mod-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+}
+
+.settingsNotice {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-12) var(--space-16);
+}
+
+.settingsInlineNotice {
+  align-items: center;
+  background: var(--background-feedback-mod-info);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+}
+
+.settingsInlineNotice[data-type="warning"] {
+  background: var(--background-feedback-mod-warning);
+}
+
+.settingsInlineNotice > svg,
+.settingsInlineNotice > .button {
+  flex: none;
+}
+
+.settingsInlineNotice > :nth-child(2) {
+  flex: 1;
+}
+
+.settingsDecoration.sticky {
+  position: sticky;
+  top: var(--space-64);
+  z-index: 1;
+}
+
+.settingsDecoration.sticky::before {
+  background: var(--background-base-low);
+  content: "";
+  inset: calc(var(--space-64) * -1);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-64)), transparent calc(100% - var(--space-12)));
+  pointer-events: none;
+  position: absolute;
+}
+
+.settingsTitleBadge {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.settingsBadgedLabel {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-8);
+}
+.phone .settingsPanelScroller { scroll-padding-top: 12px; scrollbar-gutter: auto; }
+.phone .settingsPanel { margin-block: var(--space-24) var(--space-48); min-width: 0; }
+.phone .settingsCardBody, .phone .settingsCardHeader { padding-inline: var(--space-16); }
+.phone .settingsDecoration.sticky { top: 12px; }
+.phone .settingsDecoration.sticky::before { inset: calc(var(--space-24) * -1) calc(var(--space-16) * -1); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-24)), transparent calc(100% - var(--space-12))); }

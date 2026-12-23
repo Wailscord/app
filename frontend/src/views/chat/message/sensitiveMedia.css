@@ -1,0 +1,5 @@
+.hiddenMediaNotice { align-items: center; align-self: flex-start; color: var(--text-muted); cursor: pointer; display: flex; gap: 4px; justify-self: start; margin-top: 4px; }
+.hiddenMediaNotice:hover { text-decoration: underline; }
+.senderFalsePositive { margin-top: 8px; }
+.falsePositivePreview { display: flex; justify-content: center; }
+.falsePositivePreview > * { border-radius: 8px; max-height: 300px; max-width: 100%; object-fit: contain; }

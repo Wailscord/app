@@ -1,0 +1,69 @@
+.nitroGiftModal .modalHeaderTitle { font-size: 24px; }
+.nitroGiftBody, .giftOptions { display: flex; flex-direction: column; gap: 16px; color: var(--text-default); min-width: 0; font-size: 14px; }
+.nitroGiftBody p { margin: 0; color: var(--text-subtle); }
+.nitroGiftBody [role="alert"] { color: var(--text-feedback-critical); overflow-wrap: anywhere; }
+.nitroGiftTo { display: flex; align-items: center; gap: 8px; color: var(--text-strong); font-weight: 600; }
+.nitroGiftTo span, .nitroGiftTo small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nitroGiftTo small { font-size: 14px; font-weight: 400; color: var(--text-subtle); }
+.giftTiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding-top: 16px; }
+.giftTier { border-radius: 16px; display: flex; flex-direction: column; position: relative; color: white; padding: 18px; }
+.giftTier h3 { margin: 0 0 6px; color: inherit; font: italic 900 24px/1.1 var(--font-nitro); letter-spacing: -.5px; }
+.giftTier > .button { width: 100%; }
+.giftPremium { background: linear-gradient(145deg, #7148cc 5%, #b641ad 62%, #d54d93); }
+.giftPremium::before { content: ""; position: absolute; inset: 0; background: url(./art/2752cc3e62a7cfd5.svg) right 6px top 46px no-repeat, url(./art/fde6959de82ed00e.svg) right 64px top 12px / 56px auto no-repeat; pointer-events: none; }
+.giftPremium > img { position: absolute; inset: -18px 8px auto auto; width: min(32%, 98px); pointer-events: none; }
+.giftBasic { background: linear-gradient(145deg, #1478c0, #3e5bcb 65%, #5360d8); }
+.giftPopular { position: absolute; top: -12px; left: 18px; border-radius: 12px; max-width: 58%; padding: 4px 10px; font-weight: 700; font-size: 12px; color: #7434ad; background: white; }
+.giftPlanPrices { display: flex; flex-direction: column; min-height: 42px; line-height: 20px; font-size: 14px; }
+.giftPremium .giftPlanPrices { width: 70%; }
+.giftPlanPrices strong { font-size: 16px; }
+.giftTier ul { display: flex; flex-direction: column; flex: 1; padding: 12px 0 0; margin: 13px 0 18px; gap: 9px; list-style: none; border-top: 1px solid #ffffff50; }
+.giftTier li { display: flex; align-items: center; gap: 9px; font-weight: 500; line-height: 18px; }
+.giftTier li svg, .giftReviewHeading > span { flex: none; }
+.giftButtons { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.giftOptions { border: 0; margin: 0; padding: 0; gap: 12px; }
+.giftOptions > .button { align-self: flex-start; }
+.giftPlanList { display: grid; gap: 6px; }
+.giftPlanList label, .giftWrapList button { background: var(--background-surface-high); border: 1px solid var(--border-subtle); color: var(--text-default); border-radius: 10px; cursor: pointer; }
+.giftPlanList label { display: flex; align-items: center; padding: 11px 12px; gap: 10px; }
+.giftPlanList label:hover, .giftWrapList button:hover { background: var(--background-mod-subtle); }
+.giftPlanList label.chosen, .giftWrapList button[aria-pressed=true] { border-color: var(--brand-500); background: hsl(var(--brand-500-hsl) / .16); color: var(--text-strong); }
+.giftPlanList span { margin-inline-start: auto; }
+.giftPlanList input { margin: 0; width: 18px; height: 18px; accent-color: var(--brand-500); }
+.giftWrapList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.giftWrapList button { display: grid; place-items: center; padding: 0; overflow: hidden; aspect-ratio: 1.18; }
+.giftWrapList button > span { min-width: 0; min-height: 0; }
+.giftWrapList canvas { max-width: 100%; display: block; }
+.giftEffects, .giftReviewHeading { display: flex; gap: 10px; align-items: center; }
+.giftEffects { flex-wrap: wrap; }
+.giftEffects > * { flex: 1 1 175px; min-width: 0; }
+.giftEffects > .button { white-space: normal; }
+.giftSoundPicker { box-sizing: border-box; width: 380px; max-width: calc(100vw - 32px); max-height: 360px; overflow: auto; padding: 16px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); }
+.giftSoundPicker ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.giftSoundPicker li { display: flex; align-items: center; gap: 4px; padding-right: 4px; border-radius: 8px; background: var(--background-mod-subtle); }
+.giftSoundPicker li:hover, .giftSoundPicker li:focus-within { background: var(--background-mod-normal); }
+.giftSoundPicker li > button:first-child { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text-default); font: inherit; font-size: 12px; cursor: pointer; }
+.giftSoundPicker .emoji { flex: none; width: 16px; height: 16px; }
+.giftSoundName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.giftSoundAdd { display: none; align-items: center; margin-left: auto; color: var(--text-strong); }
+.giftSoundPicker li:hover .giftSoundAdd, .giftSoundPicker li:focus-within .giftSoundAdd { display: flex; }
+.nitroGiftBody .giftTerms { display: grid; gap: 12px; }
+.nitroGiftBody .giftTerms p { color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.giftReviewHeading { border-radius: 12px; padding: 0 12px; background: linear-gradient(125deg, #974cf035, #d43b8721); overflow-wrap: anywhere; }
+.giftReviewHeading strong { color: var(--text-strong); font-size: 18px; }
+.giftReviewHeading > div { min-width: 0; padding-block: 10px; }
+.giftReviewHeading blockquote { margin: 8px 0 0; white-space: pre-wrap; }
+.nitroGiftBody .gameCommerceGiftLink { overflow-wrap: anywhere; }
+.giftNoRecipient { display: flex; align-items: center; gap: 8px; }
+.giftRewards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.giftReward { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-mod-subtle); color: var(--text-default); text-align: start; cursor: pointer; }
+.giftReward.chosen { border-color: var(--brand-500); }
+.giftReward:disabled { opacity: .5; cursor: default; }
+.giftRewardArt { position: relative; display: flex; width: 100%; height: 110px; overflow: hidden; border-radius: var(--radius-sm); }
+.giftRewardArt > svg { position: absolute; inset: 0; margin: auto; }
+.giftRewardBanner, .giftSelectedReward { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.giftRewardBanner > img { width: 72px; height: 56px; object-fit: contain; }
+.giftSelectedReward .giftRewardArt { flex: none; width: 72px; height: 56px; }
+.giftRewardArt .shop-art { flex: none; width: calc(100% / .6); height: calc(110px / .6); min-height: 0; scale: .6; transform-origin: top left; }
+.giftSelectedReward .giftRewardArt .shop-art { width: 288px; height: 224px; scale: .25; }
+[dir="rtl"] .giftRewardArt .shop-art { transform-origin: top right; }

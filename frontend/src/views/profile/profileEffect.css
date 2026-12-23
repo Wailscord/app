@@ -1,0 +1,24 @@
+.profileEffects {
+  position: absolute;
+  inset: 0;
+  z-index: var(--custom-user-profile-middle-layer-z-index, 2);
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: opacity .6s ease-in-out;
+}
+.custom-user-profile-theme:is(.user-profile-embed, .user-profile-popout, .user-profile-sidebar.user-profile-sidebar-redesign) .profileEffects {
+  inset: var(--custom-user-profile-theme-padding, 0);
+}
+.profileEffects.hovered { opacity: .35; }
+.profileEffectsInner { position: absolute; inset: 0; }
+.user-profile-popout .profileEffectsInner { border-radius: var(--radius-sm); }
+.user-profile-modal-v2 .profileEffectsInner { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.custom-user-profile-theme:is(.user-profile-popout, .user-profile-sidebar.user-profile-sidebar-redesign) .profileEffectsInner { border-radius: 0; }
+.profileEffectsInner > img {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  border-radius: inherit;
+}

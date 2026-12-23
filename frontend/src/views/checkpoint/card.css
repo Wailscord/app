@@ -1,0 +1,157 @@
+.cp-card,
+.cp-card-legacy {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  color: #000;
+  text-align: start;
+  isolation: isolate;
+}
+
+.cp-card {
+  display: flex;
+  width: 200px;
+  min-height: 284px;
+  background-color: var(--cp-card-secondary);
+  background-position: center;
+  background-size: cover;
+  background-blend-mode: overlay;
+  container-type: inline-size;
+}
+
+.cp-card-both { width: 432px; }
+.cp-card-logo,
+.cp-card-wordmark,
+.cp-card-footer,
+.cp-card-launch {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background-color: var(--cp-card-primary);
+}
+
+.cp-card-logo {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 44px;
+  height: 44px;
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%);
+}
+
+.cp-card-wordmark {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 44px;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.cp-card-both .cp-card-wordmark { inset-inline-end: min(50% + 16px, 100% - 92px); }
+.cp-card-figure {
+  display: flex;
+  flex: 1 1 50%;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+
+.cp-card-action .cp-card-figure { padding-bottom: 28px; }
+.cp-card-art { flex: none; width: min(224px, 100% + 40px); }
+.cp-card-stats {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  list-style: none;
+}
+
+.cp-card .cp-card-stats { flex: 1 1 50%; padding: 56px 12px 44px; }
+.cp-card-both .cp-card-stats { align-self: center; gap: 14px; padding-block: 12px; padding-inline: 16px 24px; }
+.cp-card-both.cp-card-action .cp-card-stats { gap: 12px; padding: 12px 16px 52px; }
+@container (max-width: 299px) {
+  .cp-card-both .cp-card-stats,
+  .cp-card-both.cp-card-action .cp-card-stats { gap: 8px; }
+}
+
+.cp-card-stat { display: flex; align-items: center; gap: 8px; }
+.cp-card-stat > :first-child { flex: none; }
+.cp-card .cp-card-stat { height: 16px; padding-inline: 4px; background: var(--cp-card-tertiary); }
+.cp-card-stat > img,
+.cp-card-initial {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cp-card-initial {
+  display: grid;
+  place-items: center;
+  background-color: rgb(0 0 0 / 20%);
+  border: 1px solid #000;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.cp-card-footer {
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  height: 28px;
+  padding-inline: 12px 16px;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.cp-card-footer > div { font-size: 12px; line-height: 14px; white-space: nowrap; }
+.cp-card-launch {
+  box-sizing: border-box;
+  inset-block-end: 10px;
+  inset-inline-end: 10px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  border: 2px solid #000;
+  box-shadow: 2px 2px #000;
+  cursor: pointer;
+}
+
+.cp-card-launch:active { transform: translate(2px, 2px); box-shadow: none; }
+.cp-card-launch:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+.cp-card-launch:disabled { cursor: progress; }
+.cp-card-launch .spinner > .inner { width: 16px; height: 16px; }
+.cp-card-launch .spinningCircle .path { stroke: currentColor; }
+
+.cp-card-legacy { width: 380px; }
+.cp-card-legacy-body { display: flex; gap: 8px; padding: 8px; }
+.cp-card-persona {
+  box-sizing: content-box;
+  max-width: 42%;
+  height: 120px;
+  padding: 16px 8px;
+  object-fit: contain;
+  background-blend-mode: color-burn;
+  background-size: cover;
+}
+
+.cp-card-legacy .cp-card-stat > img { background: #000; border: 1px solid #000; }
+.cp-card-legacy .cp-card-legacy-title { padding: 8px; font-size: 16px; text-transform: uppercase; }
+.cp-card-power {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 8px 4px;
+  padding-inline: 8px 12px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.cp-card-meter { display: flex; gap: 2px; }

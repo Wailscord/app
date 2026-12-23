@@ -1,0 +1,378 @@
+import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MediaHTMLAttributes, type ReactNode, type Ref, type TouchEvent } from "react";
+import { useReducedMotion } from "@/components/common/useReducedMotion";
+import { Modal, Popout, Tooltip } from "@/components/common";
+import { ArrowAngleRightUpIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, FullscreenEnterIcon, MaximizeIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, RetryIcon, VoiceNormalIcon, WindowLaunchIcon } from "@/icons";
+import { AttachmentMessage, Download, openViewerMenu, useAttachment } from "./AttachmentActions";
+import { renderSpoilers, useChannel, useUserSetting } from "@/stores";
+import { useAccess } from "@/stores/channelAccess";
+import { canForward } from "../message/forwarding";
+import { openForwardMessage } from "../message/ForwardMessage";
+import { galleryKey, galleryThumbnail, galleryVideo, galleryWarning, mediaFilename, mediaForward, visibleGallery, type GalleryMedia } from "./gallery";
+import { playback } from "./playback";
+import { VoiceSeek } from "./VoiceSeek";
+import { cycleVoiceRate, useVoiceRate, voiceHistory } from "./voicePlayback";
+import { AttachmentFlags, hasFlag } from "../constants";
+import { ClipHeader } from "./ClipHeader";
+import { ViewerImage } from "./ViewerImage";
+import { t } from "@/i18n";
+import { contentLink } from "@/markdown/links";
+import { proxied } from "@/platform/native";
+import { formatFileSize } from "@/utils";
+import type { Attachment } from "@/discord/types";
+import "./media.css";
+
+const EMPTY_REVEALS = new Set<string>();
+
+export function useMediaGallery(items: readonly GalleryMedia[]) {
+  const showSpoilers = useUserSetting(renderSpoilers) === "ALWAYS";
+  const [revealed, setRevealed] = useState(EMPTY_REVEALS);
+  const [selected, setSelected] = useState<string | null>(null);
+  const gallery = selected == null ? null : visibleGallery(items, selected, showSpoilers, revealed);
+
+  function tile(index: number) {
+    const item = items[index];
+    const warning = galleryWarning(item, index, showSpoilers, revealed);
+    return {
+      warning,
+      activate: () => {
+        const key = galleryKey(item, index);
+        if (warning) setRevealed((previous) => new Set(previous).add(key));
+        else setSelected(key);
+      },
+    } as const;
+  }
+
+  return {
+    tile,
+    viewer: gallery && <MediaViewer item={gallery.visible[gallery.index].item} onClose={() => setSelected(null)}
+      gallery={gallery.visible.length > 1 ? {
+        index: gallery.index,
+        previews: gallery.visible.map(({ item }) => proxied(galleryThumbnail(item))),
+        onSelect: (index) => setSelected(gallery.visible[index].key),
+      } : undefined} />,
+  };
+}
+
+export function mediaTime(seconds: number): string {
+  const value = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
+  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`;
+}
+
+interface ViewerGallery {
+  index: number;
+  previews: readonly (string | undefined)[];
+  onSelect(index: number): void;
+  autoAdvance?: boolean;
+}
+
+interface ViewerProps {
+  item: GalleryMedia;
+  hideMediaOptions?: boolean;
+  gallery?: ViewerGallery;
+  onClose(): void;
+}
+
+function ViewerThumbnails({ index, previews, onSelect }: ViewerGallery) {
+  const active = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    active.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced ? "instant" : "smooth" });
+  }, [index, reduced]);
+  return <div className="mediaViewerThumbnails" onContextMenu={(event) => event.preventDefault()}>
+    {previews.map((src, i) => <button key={i} className="wc-focus-ring" ref={i === index ? active : undefined}
+      aria-current={i === index} aria-label={t(i === index ? "qv/U5V" : "zviMAG", { pageNumber: i + 1, totalPages: previews.length })}
+      onClick={() => onSelect(i)}>
+      {src ? <img src={src} alt="" loading="lazy" draggable={false} /> : <PlayIcon size="sm" aria-hidden />}
+    </button>)}
+  </div>;
+}
+
+function advance(gallery: ViewerGallery, step: number) {
+  const count = gallery.previews.length;
+  gallery.onSelect((gallery.index + step + count) % count);
+}
+
+const SWIPE = 48;
+
+function useSwipe(gallery?: ViewerGallery) {
+  const start = useRef<{ x: number; y: number }>(undefined);
+  if (!gallery) return;
+  return {
+    onTouchStart({ target, touches }: TouchEvent) {
+      const free = touches.length === 1 && target instanceof Element && !target.closest(".zoomed, input");
+      start.current = free ? { x: touches[0].clientX, y: touches[0].clientY } : undefined;
+    },
+    onTouchEnd({ changedTouches }: TouchEvent) {
+      if (!start.current) return;
+      const touch = changedTouches[0];
+      const x = touch.clientX - start.current.x;
+      const y = touch.clientY - start.current.y;
+      start.current = undefined;
+      if (Math.abs(x) > SWIPE && Math.abs(x) > 2 * Math.abs(y)) advance(gallery, x < 0 ? 1 : -1);
+    },
+  };
+}
+
+function ForwardMedia({ item, onClose }: ViewerProps) {
+  const scope = useContext(AttachmentMessage);
+  const channel = useChannel(scope?.message.channel_id);
+  const allowed = useAccess(() => !!scope?.open && canForward(scope.message));
+  if (!scope || !channel || !allowed) return null;
+  const only = mediaForward(scope.message, item);
+  if (!only) return null;
+  return <Tooltip text={t("I3ltXO")} position="bottom">
+    <button aria-label={t("I3ltXO")} onClick={() => {
+      onClose();
+      openForwardMessage(scope.message, channel, only);
+    }}><ArrowAngleRightUpIcon size="sm" /></button>
+  </Tooltip>;
+}
+
+export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: ViewerProps) {
+  const content = useRef<HTMLDivElement>(null);
+  const toggle = useRef<() => Promise<void>>(null);
+  const filename = mediaFilename(item);
+  const attachment = useAttachment(hideMediaOptions ? undefined : item);
+  const swipe = useSwipe(gallery);
+  const { target } = attachment;
+  const hidden = hideMediaOptions || attachment.hidden;
+  const video = galleryVideo(item, filename);
+  const label = filename || t(video ? "UPvOia" : "Z0i3Gp");
+  const description = item.description?.trim();
+  useEffect(() => {
+    const dialog = content.current?.closest<HTMLElement>(".chatMediaViewer");
+    if (!dialog) return;
+    const keydown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        !(target instanceof Element) || target.closest("[role=dialog]") !== dialog ||
+        target.closest("input, textarea, select, [contenteditable=true], [role=textbox], [role=slider]")) return;
+      if (event.key === " ") {
+        if (document.documentElement.classList.contains("keyboard-mode") &&
+          target.closest("button, a[href], summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio], [role=option]")) return;
+        if (toggle.current) {
+          event.preventDefault();
+          if (!event.repeat) void toggle.current();
+          return;
+        }
+      } else if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      if (!gallery) return;
+      event.preventDefault();
+      if (content.current?.contains(target)) dialog.focus({ preventScroll: true });
+      advance(gallery, event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1);
+    };
+    dialog.addEventListener("keydown", keydown);
+    return () => dialog.removeEventListener("keydown", keydown);
+  }, [gallery]);
+  function toolbar(zoom?: ReactNode) {
+    return <div className="mediaViewerBar">
+      <div className="mediaViewerCaption" aria-live="polite" aria-atomic="true">
+        <span>{gallery && `${gallery.index + 1} / ${gallery.previews.length}  `}{label}</span>
+        {description && <div className="mediaViewerDescription">{description}</div>}
+      </div>
+      {(zoom || !hidden) && <div className="mediaViewerActions">
+        {zoom}
+        {!hidden && <>
+          <ForwardMedia item={item} onClose={onClose} />
+          <Download item={item} target={target} viewer={video ? "video" : "image"} />
+          <Tooltip text={t("q5jLJB")} position="bottom"><a {...contentLink(item.url)} aria-label={t("q5jLJB")}><WindowLaunchIcon size="sm" /></a></Tooltip>
+          {target && <Tooltip text={t("x8Nn4M")} position="bottom"><button aria-label={t("x8Nn4M")} aria-haspopup="menu" onClick={(event) => openViewerMenu(event, target)}><MoreHorizontalIcon size="sm" /></button></Tooltip>}
+        </>}
+      </div>}
+    </div>;
+  }
+  const key = `${gallery?.index ?? 0}:${video ?? item.proxy_url ?? item.url}`;
+  return <Modal onClose={onClose} className="chatMediaViewer" size="dynamic" aria-label={t("AMTX3j")}>
+    <div className="mediaViewerFrame" ref={content} {...swipe} onContextMenu={(event) => {
+      event.stopPropagation();
+      if (target) openViewerMenu(event, target);
+      else if (hidden) event.preventDefault();
+    }}>
+      {video ? <>{toolbar()}<div className="mediaViewerCanvas"><VideoPlayer key={key} ref={toggle} src={video} label={description || label} autoPlay
+        onEnded={gallery?.autoAdvance ? () => advance(gallery, 1) : undefined}
+        clip={!item.videoSrc && item.id && item.filename && hasFlag(item.flags, AttachmentFlags.IS_CLIP) ? item : undefined} /></div></>
+        : <ViewerImage key={key} src={item.proxy_url ?? item.url} alt={description || label} toolbar={toolbar} />}
+    </div>
+    {gallery && <>
+      <button className="mediaViewerPrevious" onClick={() => advance(gallery, -1)} aria-label={t("vgfxaA")}><ArrowLargeLeftIcon /></button>
+      <button className="mediaViewerNext" onClick={() => advance(gallery, 1)} aria-label={t("XiOHRX")}><ArrowLargeRightIcon /></button>
+      <ViewerThumbnails {...gallery} />
+    </>}
+  </Modal>;
+}
+
+function usePlayback<T extends HTMLMediaElement>(failure: string, initialDuration = 0) {
+  const ref = useRef<T>(null);
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [duration, setDuration] = useState(initialDuration);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!playing || !element || element.paused || element.ended) return;
+    playback(element, true);
+    return () => playback(element, false);
+  }, [playing]);
+  const events: MediaHTMLAttributes<T> = {
+    onPlay: () => { setError(null); setPlaying(true); },
+    onPause: () => setPlaying(false),
+    onTimeUpdate: ({ currentTarget }) => setElapsed(currentTarget.currentTime),
+    onLoadedMetadata: ({ currentTarget }) => {
+      if (Number.isFinite(currentTarget.duration)) setDuration(currentTarget.duration);
+    },
+    onEnded: ({ currentTarget }) => {
+      setPlaying(false);
+      currentTarget.currentTime = 0;
+      setElapsed(0);
+    },
+    onError: () => { setPlaying(false); setError(failure); },
+  };
+  async function toggle() {
+    const element = ref.current;
+    if (!element) return;
+    if (!element.paused) { element.pause(); return; }
+    if (element.error) element.load();
+    try { await element.play(); }
+    catch (reason) {
+      if (reason instanceof DOMException && reason.name === "AbortError") return;
+      setPlaying(false);
+      setError(failure);
+    }
+  }
+  return { ref, events, playing, elapsed, duration, error, setError, toggle };
+}
+
+export function ExpandVideo({ onOpen }: { onOpen(): void }) {
+  return <Tooltip text={t("dcl9MQ")}><button className="videoOpenViewer" aria-label={t("dcl9MQ")} aria-haspopup="dialog" onClick={onOpen}><MaximizeIcon size="sm" /></button></Tooltip>;
+}
+
+export function VideoPlayer({ src, poster, autoPlay = false, preload = "metadata", onOpen, label, clip, showParticipants = true, ref, onEnded }: {
+  ref?: Ref<() => Promise<void>>; onEnded?(): void;
+  src: string; poster?: string; autoPlay?: boolean; preload?: "none" | "metadata"; onOpen?(): void; label?: string;
+  clip?: GalleryMedia; showParticipants?: boolean;
+}) {
+  const { ref: video, events, playing, elapsed, duration, error, setError, toggle } = usePlayback<HTMLVideoElement>(t("u7vKPs"));
+  useImperativeHandle(ref, () => toggle);
+  const [ended, setEnded] = useState(false);
+  return <div className={clip ? `videoWrapper clipPlayer${playing ? " playing" : ""}` : "videoWrapper"}>
+    <video ref={video} className="video" aria-label={label} src={proxied(src)} poster={proxied(poster)} autoPlay={autoPlay} playsInline preload={preload}
+      onClick={() => void toggle()} {...events} onPlay={(event) => { setEnded(false); events.onPlay?.(event); }} onEnded={(event) => { setEnded(true); events.onEnded?.(event); onEnded?.(); }} />
+    {clip && <ClipHeader clip={clip} showParticipants={showParticipants} />}
+    {!playing && <button className="playCenter" onClick={() => void toggle()} aria-label={t("R3aFPe")}><PlayIcon size="lg" /></button>}
+    {onOpen && <ExpandVideo onOpen={() => { video.current?.pause(); onOpen(); }} />}
+    <div className="videoControls">
+      <button onClick={() => void toggle()} aria-label={t(playing ? "fTMEUi" : ended ? "hsvh0i" : "R3aFPe")}>{playing ? <PauseIcon size="sm" /> : ended ? <RetryIcon size="sm" /> : <PlayIcon size="sm" />}</button>
+      <input type="range" aria-label={t("z2lxfe")} min={0} max={duration || 1} step={0.1} value={elapsed} disabled={!duration} onChange={(e) => { if (video.current) video.current.currentTime = Number(e.target.value); }} />
+      <span className="durationTimeDisplay">{mediaTime(elapsed)} / {mediaTime(duration)}</span>
+      <input className="volumeSlider" type="range" aria-label={t("xPHVBs")} min={0} max={1} step={0.05} defaultValue={1} onChange={(e) => { if (video.current) video.current.volume = Number(e.target.value); }} />
+      <button onClick={() => { void video.current?.requestFullscreen().catch((reason: unknown) => setError(String(reason))); }} aria-label={t("2nM3Pk")}><FullscreenEnterIcon size="sm" /></button>
+    </div>
+    {error && <span className="accessoryError" role="alert">{error}</span>}
+  </div>;
+}
+
+function Volume({ audio }: { audio: React.RefObject<HTMLAudioElement | null> }) {
+  return <Popout position="top" renderPopout={() => <div className="mediaVolumePopout">
+    <input type="range" min={0} max={1} step={0.05} defaultValue={audio.current?.volume ?? 1} aria-label={t("xPHVBs")}
+      onChange={e => { if (audio.current) audio.current.volume = Number(e.target.value); }} />
+  </div>}><button type="button" className="audioVolume" aria-label={t("xPHVBs")}><VoiceNormalIcon size="sm" /></button></Popout>;
+}
+
+interface VoiceProps { src?: string; seconds: number; waveform?: string; attachment?: Attachment }
+
+export function VoicePlayback({ src, seconds, waveform, attachment }: VoiceProps) {
+  const state = usePlayback<HTMLAudioElement>(t("gRHMh8"), seconds);
+  const { ref, duration, elapsed, playing, toggle } = state;
+  const { onContextMenu } = useAttachment(attachment);
+  const reduced = useReducedMotion();
+  const review = !attachment;
+  const speed = useVoiceRate(rate => review ? 1 : rate);
+  const history = useMemo(() => voiceHistory(attachment?.id, seconds), [attachment?.id, seconds]);
+  const label = t(playing ? "3XohGn" : "AlHqHT");
+  const remaining = mediaTime(Math.ceil(Math.max(0, duration - elapsed)));
+  useLayoutEffect(() => {
+    const audio = ref.current;
+    if (!audio) return;
+    if (history?.initial) audio.currentTime = history.initial;
+    return () => { audio.pause(); history?.save(audio.currentTime); };
+  }, [ref, history]);
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.defaultPlaybackRate = ref.current.playbackRate = speed;
+  }, [ref, speed]);
+  useEffect(() => {
+    const audio = ref.current;
+    if (!playing || !history || !audio) return;
+    const interval = setInterval(() => history.save(audio.currentTime), 1000);
+    return () => { clearInterval(interval); history.save(audio.currentTime); };
+  }, [history, playing, ref]);
+  const audio = <audio ref={ref} src={src} preload={review || history?.initial ? "metadata" : "none"} {...state.events} />;
+  const play = <button type="button" className={review ? "voiceBarButton" : "controlIcon"} onClick={() => void toggle()} aria-label={label}>
+    {playing ? <PauseIcon size={review ? "refresh_sm" : "sm"} /> : <PlayIcon size={review ? "refresh_sm" : "sm"} />}
+  </button>;
+  const timeline = <VoiceSeek samples={waveform} duration={duration} elapsed={elapsed} fluid={review}
+    position={t(elapsed ? "64/7yo" : "OTsUp3", { currentTime: mediaTime(elapsed), duration: mediaTime(Math.ceil(duration)) })}
+    pause={() => {
+      const audio = ref.current;
+      if (!audio || audio.paused) return false;
+      audio.pause();
+      return true;
+    }} resume={() => { if (ref.current?.paused && !ref.current.ended) void toggle(); }}
+    seek={seconds => {
+      if (!ref.current) return;
+      ref.current.currentTime = seconds;
+      if (ref.current.paused) history?.save(seconds);
+    }} />;
+  const error = state.error && <div className="accessoryError" role="alert">{state.error}</div>;
+  const time = <span className="voiceTime body-sm/normal">{remaining}</span>;
+  if (review) return <div className="voiceReview">
+    {audio}<Tooltip text={t(playing ? "ZcgDJX" : "RscU7I")} labelChild={false}>{play}</Tooltip>{timeline}{time}{error}
+  </div>;
+  const speedLabel = t("LgCPMt", { playbackRate: speed });
+  function preload() { if (ref.current?.preload === "none") ref.current.preload = "metadata"; }
+  return <div className={`voiceMessage${playing ? " playing" : ""}`} role="region" aria-label={t("c8U6xd")}
+    onContextMenu={onContextMenu} onMouseEnter={preload} onFocus={preload}>
+    {audio}<div className={reduced ? "voiceRipple reduced" : "voiceRipple"} />
+    <div className="audioControls">{play}{timeline}{time}
+      <Tooltip text={speedLabel} labelChild={false}><button type="button" className="playbackSpeed" aria-label={speedLabel} onClick={cycleVoiceRate}>
+        {String(speed).replace(/^0/, "")}X
+      </button></Tooltip>
+      <Volume audio={ref} />
+    </div>{error}
+  </div>;
+}
+
+type AudioProps =
+  | { attachment: Attachment; voice: boolean; src?: never; label?: never; link?: never }
+  | { src: string; label?: string; link?: { url: string }; attachment?: never; voice?: never };
+
+export function AudioPlayer(props: AudioProps) {
+  if (!props.voice) return <AudioTrack {...props} />;
+  const { attachment } = props;
+  return <VoicePlayback src={proxied(attachment.url)} attachment={attachment} seconds={attachment.duration_secs ?? 0} waveform={attachment.waveform} />;
+}
+
+function AudioTrack({ attachment, src, label, link }: AudioProps) {
+  const state = usePlayback<HTMLAudioElement>(t("gRHMh8"), attachment?.duration_secs);
+  const { ref: audio, toggle } = state;
+  const { hidden, target, onContextMenu } = useAttachment(attachment ?? link);
+  const playLabel = state.playing ? "ZcgDJX" : "RscU7I";
+  function preload() {
+    if (audio.current?.preload === "none") audio.current.preload = "metadata";
+  }
+  return <div className="wrapperAudio newMosaicStyle" onContextMenu={onContextMenu}
+    role={label ? "group" : undefined} aria-label={label} onMouseEnter={attachment ? undefined : preload} onFocus={attachment ? undefined : preload}>
+    <audio ref={audio} src={proxied(attachment ? attachment.url : src)} preload={attachment ? "metadata" : "none"} {...state.events} />
+    {attachment && <div className="audioMetadata">
+      <div className="metadataContent">
+        {hidden ? attachment.filename : <a {...contentLink(attachment.url)}>{attachment.filename}</a>}
+        <div className="metadataSize">{formatFileSize(attachment.size)}</div>
+      </div>
+      {!hidden && <Download item={attachment} target={target} />}
+    </div>}
+    <div className="audioControls"><button className="controlIcon" onClick={() => void toggle()} aria-label={t(playLabel)}>{state.playing ? <PauseIcon /> : <PlayIcon />}</button>
+      <input type="range" aria-label={t("z2lxfe")} min={0} max={state.duration || 1} value={state.elapsed} step={0.1} onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }} />
+      <span className="durationTimeDisplay">{mediaTime(Math.ceil(state.duration))}</span>
+      <Volume audio={audio} />
+    </div>{state.error && <div className="accessoryError" role="alert">{state.error}</div>}
+  </div>;
+}

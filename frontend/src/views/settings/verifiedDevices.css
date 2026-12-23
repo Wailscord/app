@@ -1,0 +1,4 @@
+.verifiedUser { display: grid; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.verifiedUserHeader, .verifiedDevice { display: flex; align-items: center; gap: var(--space-12); }
+.verifiedUserName { flex: 1; min-width: 0; }
+.verifiedDevice { padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }

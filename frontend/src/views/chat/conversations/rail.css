@@ -1,0 +1,215 @@
+.conversationRail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 16px;
+  z-index: 6;
+  pointer-events: none;
+  container: conversation-rail / size;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.conversationRail.railFocused { inset-inline-end: calc(min(32px, 8%) + 16px); }
+.conversationRailZone {
+  --panel-width: min(480px, 100cqw - 16px);
+  --step: min(14px, 15cqh);
+  --panel-height: min(188px, 100cqh);
+  --rail-bg: var(--background-gradient-chat, var(--background-base-lower));
+  --pill-bg: var(--background-base-low);
+  --preview-bg: var(--background-surface-high);
+  width: 24px;
+  max-width: 100%;
+  height: min(220px, 100%);
+  position: relative;
+  pointer-events: auto;
+}
+.railExpanded .conversationRailZone { width: 300px; --step: min(28px, 15cqh); }
+.railFocused .conversationRailZone {
+  --rail-bg: var(--background-surface-higher);
+  --pill-bg: var(--background-surface-highest);
+  --preview-bg: var(--background-surface-highest);
+}
+.custom-theme-background .conversationRailZone {
+  --preview-bg: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)), var(--background-gradient-chat, var(--background-surface-higher));
+  --pill-bg: var(--background-mod-subtle);
+}
+.custom-theme-background .railFocused .conversationRailZone {
+  --rail-bg: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)), var(--background-gradient-chat, var(--background-surface-higher));
+  --preview-bg: linear-gradient(var(--background-mod-normal), var(--background-mod-normal)), var(--background-gradient-chat, var(--background-surface-higher));
+  --pill-bg: var(--background-mod-normal);
+}
+.conversationRailMask {
+  position: absolute;
+  pointer-events: none;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(428px, 100cqh);
+  width: min(440px, 100cqw);
+  background: var(--rail-bg);
+  opacity: 0;
+  mask-image: linear-gradient(90deg, transparent, black 50%), linear-gradient(transparent, black 24%, black 76%, transparent);
+  mask-composite: intersect;
+}
+.railExpanded .conversationRailMask { opacity: 1; }
+.conversationRailList {
+  display: grid;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: 8px;
+  height: var(--panel-height);
+  width: max-content;
+  min-width: min(200px, var(--panel-width));
+  max-width: var(--panel-width);
+  align-items: center;
+  justify-items: end;
+  overflow: clip;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent 20%, black 43%, black 57%, transparent 80%);
+}
+.railExpanded .conversationRailList {
+  inset-inline-end: 16px;
+  pointer-events: auto;
+  mask-image: linear-gradient(transparent, black var(--fade-top, 0px), black calc(100% - var(--fade-bottom, 0px)), transparent);
+}
+.railFadeTop { --fade-top: var(--step); }
+.railFadeBottom { --fade-bottom: var(--step); }
+.conversationRailItem {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 100%;
+  transform: translateY(calc(var(--offset) * var(--step)));
+}
+.railExpanded .conversationRailItem { transform: translateY(calc(var(--offset) * var(--step) + var(--gap))); }
+.conversationRailItem[aria-hidden=true] { pointer-events: none; }
+.conversationRailItem.railHidden { opacity: 0; }
+.conversationRailItem button {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 0 24px 0 4px;
+  height: min(28px, 15cqh);
+  max-width: 100%;
+  color: var(--text-subtle);
+}
+.conversationRailItem button:focus-visible { outline: 2px solid var(--focus-primary); outline-offset: -2px; }
+.conversationRailItem button[aria-current] { color: var(--text-strong); }
+.conversationRailItem.railActive { z-index: 1; }
+.railActive button { color: var(--text-default); }
+.railMuted button { color: var(--text-muted); }
+.conversationRailItem button[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: -5px 0 -5px 2px;
+  background: var(--pill-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--shadow-low);
+  transform: translateX(8px) scale(.85);
+  transform-origin: right center;
+  opacity: 0;
+  z-index: -1;
+}
+.railExpanded button[aria-current]::before { opacity: 1; transform: none; }
+.railExpanded .railActive button[aria-current]::before { transform: translateX(-4px); }
+.railExpanded:not(.railFocused) .railActive button[aria-current]::before { background: var(--background-mod-normal); }
+.conversationRailTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(24px) scale(.5);
+  transform-origin: right center;
+}
+.conversationRailTitle::first-letter { text-transform: uppercase; }
+.railExpanded .conversationRailTitle { opacity: 1; transform: translateX(24px); }
+.railExpanded .railActive .conversationRailTitle { transform: none; }
+.railExpanded [aria-current] .conversationRailTitle { transform: translateX(11px); }
+.railExpanded .railActive [aria-current] .conversationRailTitle { transform: translateX(7px); }
+.conversationRailLine, .conversationRailItem button > svg { position: absolute; inset-inline-end: 0; }
+.conversationRailLine { height: 2px; border-radius: 1px; background: var(--text-muted); transform-origin: right; }
+.railExpanded .conversationRailLine { opacity: 0; transform: scaleX(3); }
+.conversationRailItem button > svg { opacity: 0; transform: translateX(4px); }
+.railExpanded .railActive button > svg { opacity: 1; transform: none; }
+
+.conversationPreview {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: calc(50% + 106px);
+  width: min(236px, 100cqw - 16px);
+  height: min(148px, 50cqh - 106px);
+  box-sizing: border-box;
+  pointer-events: none;
+  background: var(--preview-bg);
+  color: var(--text-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--shadow-medium);
+  overflow: hidden;
+}
+.conversationPreviewMask {
+  padding: 12px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(black 60%, transparent);
+}
+.conversationPreviewRow { display: flex; gap: 8px; align-items: flex-start; }
+.conversationPreviewRow + .conversationPreviewRow { margin-top: 12px; }
+.conversationPreviewRow .avatarWrapper { flex: none; }
+.conversationPreviewContent { flex: 1; min-width: 0; }
+.conversationPreviewAuthor { display: flex; align-items: center; gap: 4px; }
+.conversationPreviewAuthor > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conversationPreviewAuthor time { color: var(--text-muted); max-width: 62%; }
+.conversationPreviewContent .markup {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.conversationSpoiler { background: var(--background-mod-strong); border-radius: 4px; padding-inline: 4px; }
+.conversationLoadingAvatar, .conversationLoadingName, .conversationLoadingText {
+  background: var(--background-mod-strong);
+  display: block;
+  border-radius: 8px;
+}
+.conversationLoadingAvatar { border-radius: 50%; width: 32px; height: 32px; }
+.conversationLoadingName { height: 14px; margin: 3px 0 6px; }
+.conversationLoadingText { height: 12px; width: 80%; }
+.conversationPreviewRow:nth-child(odd) .conversationLoadingText { width: 60%; }
+
+@container conversation-rail (width < 320px) {
+  .conversationRailMask { mask-image: linear-gradient(transparent, black 20%, black 80%, transparent); }
+  .conversationPreviewMask { padding: 8px; }
+  .conversationPreviewAuthor time { display: none; }
+}
+@container conversation-rail (height < 400px) {
+  .conversationRailZone { --panel-width: min(480px, 53cqw - 16px); }
+  .conversationPreview {
+    bottom: 50%;
+    transform: translateY(50%);
+    inset-inline-end: calc(var(--panel-width) + 24px);
+    width: min(236px, 47cqw - 8px);
+    height: min(148px, 100cqh);
+  }
+}
+@container conversation-rail (height < 400px) and (width < 400px) {
+  .conversationPreviewMask { padding: 6px; }
+  .conversationPreviewRow .avatarWrapper, .conversationLoadingAvatar, .conversationPreviewAuthor time { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .full-motion .conversationRail { transition: inset-inline-end .3s cubic-bezier(.2, 0, 0, 1); }
+  .full-motion .conversationRailZone { transition: width .14s cubic-bezier(.2, 0, 0, 1); }
+  .full-motion .conversationRailList { transition: inset-inline-end .18s cubic-bezier(.2, 0, 0, 1); }
+  .full-motion .conversationRailMask { transition: opacity .18s ease; }
+  .full-motion .conversationRailItem { transition: transform var(--rail-position), opacity var(--rail-position); }
+  .full-motion .conversationRailItem button { transition: color .2s cubic-bezier(.4, 0, 0, 1); }
+  .full-motion .conversationRailItem :is(.conversationRailLine, .conversationRailTitle, button > svg),
+  .full-motion .conversationRailItem button[aria-current]::before { transition: transform var(--rail-label), opacity var(--rail-label); }
+}

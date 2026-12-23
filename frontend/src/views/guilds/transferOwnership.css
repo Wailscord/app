@@ -1,0 +1,9 @@
+.transferOwnership { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.transferOwnership > .button { align-self: flex-start; }
+.transferOwnershipName { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+.transferOwnershipName > img { border-radius: 50%; }
+.transferOwnershipAka { padding: 0 4px; border-radius: 4px; background: var(--background-mod-strong); color: var(--text-default); text-transform: uppercase; }
+.transferOwnershipFaces { display: flex; justify-content: center; padding: 16px 0; }
+.transferOwnershipFaces > :first-child { opacity: .5; }
+.transferOwnershipFaces > :last-child { margin-inline-start: -12px; }
+.transferOwnershipNote { padding: 12px; border-radius: 8px; background: var(--background-mod-normal); }

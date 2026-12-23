@@ -1,0 +1,43 @@
+.chatAccessories .spoilerContainer:has(> .collectibleEmbed) { width: min(100%, 512px); }
+.collectibleEmbed {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 512px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--background-base-low);
+  container-type: inline-size;
+}
+.collectibleLoading { align-items: center; justify-content: center; min-height: 240px; }
+.collectibleArtwork { position: relative; aspect-ratio: 516 / 259; overflow: hidden; background: var(--background-base-lower); }
+.collectiblePreview { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 8px; background: none; cursor: pointer; }
+.collectiblePreview .shop-art { height: 100%; min-height: 0; background: none; }
+.collectiblePreview .shop-art > .shop-profile { height: 88%; max-width: 52%; }
+.collectiblePreview .shop-art > .shop-decoration { width: min(29cqw, 144px); height: min(29cqw, 144px); }
+.collectibleUtilities { display: flex; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; align-items: center; gap: 8px; }
+.collectibleEmbed:not(:hover, :focus-within) .collectibleUtilities { opacity: 0; pointer-events: none; }
+.collectibleEmbed:is(:hover, :focus-within) .up-heartHover { opacity: 1; pointer-events: auto; }
+.collectibleInfo { display: flex; flex-direction: column; padding: 12px; border-top: 1px solid var(--border-subtle); gap: 4px; }
+.collectiblePrice, .collectibleVariants { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.collectiblePrice { justify-content: space-between; }
+.collectibleInfo .shop-purchase-actions { flex-wrap: nowrap; margin-top: 8px; }
+.collectibleInfo .shop-purchase-actions .button.fullWidth { flex: 1; min-width: 0; }
+@container (max-width: 345px) {
+  .collectibleInfo .shop-purchase-actions { flex-wrap: wrap; }
+  .collectibleInfo .shop-purchase-actions .button.fullWidth:first-child { flex-basis: 100%; }
+}
+@container (max-width: 220px) {
+  .collectibleInfo { padding: 6px; }
+  .collectibleInfo .collectibleVariants { max-width: 100%; min-width: 0; }
+  .collectibleInfo .shop-purchase-actions .button.fullWidth { flex-basis: 100%; }
+  .collectibleInfo .button.hasText .buttonChildrenWrapper { padding-inline: 3px; }
+  .collectibleInfo .buttonText { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  .collectibleArtwork { width: 100%; aspect-ratio: auto; height: 110px; }
+  .collectiblePreview { height: calc(100% - 44px); }
+  .collectibleUtilities { inset: auto 0 2px; gap: 2px; justify-content: center; }
+}
+.phone .collectibleEmbed .collectibleUtilities, .phone .collectibleEmbed .up-heartHover { opacity: 1; pointer-events: auto; }

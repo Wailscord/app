@@ -1,0 +1,77 @@
+.illustratedModal .modalHeader {
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: var(--custom-modal-padding-top);
+  z-index: 1;
+}
+.illustratedModal .modalHeaderMain { pointer-events: none; }
+.illustratedModal .modalHeaderTrailing { margin-top: calc(var(--custom-modal-padding-md) * -1); }
+.illustratedModal .modalHeaderTrailing .button { background: transparent; border-color: transparent; color: var(--icon-strong); }
+.illustratedModal .modalHeaderTrailing .button .buttonChildrenWrapper { min-height: 38px; min-width: 38px; }
+.illustratedModal .modalHeaderTrailing .icon { height: 20px; width: 20px; }
+.illustratedModal .modalHeaderTrailing .button:hover { color: var(--control-icon-only-icon-hover); }
+.illustratedModal .modalHeaderTrailing .button:active { color: var(--control-icon-only-icon-active); }
+.illustratedModal .modalHeaderTrailing .button:before {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  content: "";
+  height: 100%;
+  left: 0;
+  mix-blend-mode: plus-lighter;
+  position: absolute;
+  top: 0;
+  transition: background-color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
+  width: 100%;
+}
+.illustratedModal .modalHeaderTrailing .button:hover:before { background: var(--control-icon-only-background-hover); border-color: var(--border-subtle); }
+.illustratedModal .modalHeaderTrailing .button:active:before { background: var(--control-icon-only-background-active); border-color: var(--border-subtle); }
+.theme-light .illustratedModal .modalHeaderTrailing .button:before { mix-blend-mode: difference; }
+.illustratedModal .modalBody { overflow: visible; }
+.illustratedModal .modalBodyInner { padding: 0; }
+.illustratedModalHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  isolation: isolate;
+  padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm);
+  position: relative;
+  text-align: center;
+}
+.illustratedModalHeader:before {
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-blue-end) 0, var(--expressive-gradient-blue-start) 100%);
+  border-radius: var(--custom-border-radius) var(--custom-border-radius) 0 0;
+  bottom: 0;
+  content: "";
+  left: -1.5px;
+  mask-image: radial-gradient(100% 100% at 50% 100%, var(--transparent) 60%, #000 100%);
+  pointer-events: none;
+  position: absolute;
+  right: -1.5px;
+  top: calc((var(--custom-modal-padding-top) + 1.5px) * -1);
+  z-index: -1;
+}
+.illustratedModalGraphic { align-items: center; display: flex; justify-content: center; padding-bottom: calc(var(--space-24) - var(--space-8)); padding-top: calc(var(--space-24) - var(--space-4)); width: 100%; }
+.illustratedModalGraphicContainer { box-sizing: border-box; max-width: 288px; width: 100%; }
+.illustratedModalImage { align-items: center; aspect-ratio: 16/9; display: flex; justify-content: center; overflow: hidden; pointer-events: none; position: relative; width: 100%; }
+.illustratedModalImage img { max-height: 100%; max-width: 100%; position: absolute; }
+.illustratedModal .modalActionBarTrailing { width: 100%; }
+.illustratedModal .modalActionBarTrailing > .button { flex: 1; }
+@media (max-height: 720px) {
+  .illustratedModalImage { max-height: 15vh; }
+  @supports (max-height: 1dvh) { .illustratedModalImage { max-height: 15dvh; } }
+}
+@media (max-height: 430px) { .illustratedModalGraphic { display: none; } }
+@media (max-height: 550px) and (pointer: coarse), (max-width: 485px) {
+  .modalOuterContainer:has(> .illustratedModal) { height: 100dvh; padding: 0; }
+  .illustratedModal.modalContainer { --custom-border-radius: 0; --custom-modal-padding-top: var(--custom-modal-padding-sm); border: none; height: 100%; }
+  .illustratedModal .modalScroller { overflow-x: hidden; overflow-y: auto; }
+  .platform-linux .illustratedModal.modalContainer, .platform-osx .illustratedModal.modalContainer, .platform-win .illustratedModal.modalContainer { --custom-modal-padding-top: calc(var(--custom-app-top-bar-height) + var(--custom-modal-padding-sm)); }
+}
+@media (max-height: 550px) {
+  .illustratedModal .modalScroller { overflow-x: hidden; overflow-y: auto; }
+  .illustratedModal .modalBody { flex-shrink: 0; }
+  .illustratedModalHeader:before { left: 0; right: 0; top: calc(var(--custom-modal-padding-top) * -1); }
+}
+.phone .illustratedModal.modalContainer { --custom-modal-padding-top: var(--custom-modal-padding-sm); }

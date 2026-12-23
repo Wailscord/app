@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wailscord</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_calls">Active calls</string>
+    <string name="channel_connection">Background connection</string>
+    <string name="connected">Connected to Discord</string>
+    <string name="connected_detail">You get notifications while you use other apps</string>
+    <string name="connecting">Connecting to Discord</string>
+    <string name="connecting_detail">Notifications arrive once Wailscord is connected</string>
+    <string name="you">You</string>
+    <string name="reply">Reply</string>
+    <string name="mark_read">Mark as Read</string>
+    <string name="call_active">You\'re in a call</string>
+    <string name="webview_outdated">Wailscord needs a newer Android System WebView. Update it in the Play Store and open Wailscord again.</string>
+</resources>

@@ -1,0 +1,53 @@
+.linkedRoles-stack, .linkedRoles-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow-wrap: anywhere;
+}
+.linkedRoles-label { flex: 1; min-width: 0; gap: var(--space-4); }
+.linkedRoles-provider { display: flex; align-items: center; gap: var(--space-4); }
+.linkedRoles-provider > span { display: flex; color: var(--icon-subtle); }
+.linkedRoles-label > :empty { display: none; }
+.linkedRoles-stack [role="alert"], .linkedRoles-fail { color: var(--text-feedback-critical); }
+.linkedRoles-pass { color: var(--text-feedback-positive); }
+.linkedRoles-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--icon-subtle);
+  background: var(--background-base-lower);
+  text-align: left;
+}
+.linkedRoles-row svg { display: block; flex-shrink: 0; }
+button.linkedRoles-row:enabled { cursor: pointer; }
+button.linkedRoles-row:enabled:hover, button.linkedRoles-row:focus-visible { background: var(--background-mod-normal); }
+.linkedRoles-or { text-align: center; }
+.linkedRoles-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-link);
+  font: inherit;
+  cursor: pointer;
+}
+.linkedRoles-link:hover, .linkedRoles-link:focus-visible { text-decoration: underline; }
+.linkedRoles-label > .linkedRoles-link { font-size: 14px; }
+.linkedRoles-actions, .linkedRoles-previewHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.linkedRoles-previewHeading > span { display: flex; color: var(--icon-subtle); }
+.linkedRoles-preview {
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--background-base-lower);
+}
+
+.linkedRoles-official { display: inline-grid; margin-inline-start: 4px; color: var(--brand-500); vertical-align: middle; }
+.linkedRoles-official > svg { grid-area: 1 / 1; }

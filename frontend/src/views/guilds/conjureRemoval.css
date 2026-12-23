@@ -1,0 +1,16 @@
+.projectRemovalName { white-space: nowrap; }
+.projectRemovalItems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin: 8px 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-subtle);
+  transition: opacity .15s ease;
+}
+.projectRemovalItems[data-dimmed=true] { opacity: .5; }
+.projectRemovalItem { display: flex; align-items: center; gap: 8px; color: var(--text-subtle); }
+.projectRemovalItem > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+button.projectRemovalItem { padding: 0; background: none; border: 0; text-align: start; font: inherit; }
+button.projectRemovalItem:enabled { cursor: pointer; }

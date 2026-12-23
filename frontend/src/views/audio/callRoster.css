@@ -1,0 +1,192 @@
+.callRoster {
+  position: relative;
+  container: roster / size;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.callRosterEmpty {
+  align-items: center;
+  justify-content: safe center;
+  text-align: center;
+  color: var(--control-overlay-secondary-text-default);
+  overflow: auto;
+  gap: var(--space-12);
+}
+.compactCall .callRosterEmpty { color: var(--text-strong); }
+.callRosterEmpty > * { flex: none; }
+@container call (height < 240px) {
+  .callRosterEmpty { gap: var(--space-4); }
+  .callRosterEmpty > svg { display: none; }
+}
+.callTiles {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-content: safe center;
+  align-items: center;
+  justify-content: safe center;
+  overflow: hidden auto;
+}
+.callTile {
+  --tile-inset: 12px;
+  container: tile / size;
+  flex: none;
+  width: var(--call-tile-width);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--control-overlay-secondary-text-default);
+}
+.callTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .callTile::after { transition: box-shadow .1s ease-out; }
+}
+.callTile[data-speaking]::after { box-shadow: inset 0 0 0 3px var(--status-speaking); }
+.callTileSelect { position: absolute; inset: 0; width: 100%; background: none; border-radius: inherit; }
+.callTile:has(> .callTileSelect:focus-visible) { outline: 3px solid var(--focus-primary); outline-offset: -6px; }
+.callTile .avatarStack::after { box-shadow: none; }
+.callTile .avatarWrapper { pointer-events: none; }
+.callRingingTile { box-sizing: border-box; background: var(--background-surface-high); }
+.callRingingTile > .avatarWrapper {
+  opacity: .3;
+  animation: vu_outgoing-call-pulse var(--custom-call-avatar-outgoing-duration) infinite ease-out;
+}
+@media (prefers-reduced-motion: reduce) { .callRingingTile > .avatarWrapper { animation: none; } }
+.tileCamera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--black);
+  pointer-events: none;
+}
+video.tileCamera { transform: scaleX(-1); }
+.tileCamera[data-visible=false] { opacity: 0; }
+.tileLabel, .tileStream {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  gap: 4px;
+  background: var(--control-overlay-secondary-background-default);
+  bottom: var(--tile-inset);
+  inset-inline-start: var(--tile-inset);
+  max-width: calc(100% - 2 * var(--tile-inset));
+  box-sizing: border-box;
+}
+.tileStream {
+  top: var(--tile-inset);
+  bottom: auto;
+  inset-inline: auto var(--tile-inset);
+  text-transform: uppercase;
+  padding: 2px 6px;
+  background: var(--control-critical-primary-background-default);
+  border-radius: var(--radius-xs);
+}
+.tileLabels > .tileLabel { position: static; min-width: 0; max-width: 100%; pointer-events: none; }
+.tileLabels > .tileLabel > :not(.tileName) { pointer-events: auto; }
+.tileName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tileStatus, .tileLabel .participantLocalMute { display: flex; flex: none; color: inherit; }
+.tileStatus.serverMuted { color: var(--red-new-56); }
+.cameraBackgroundWarning { display: flex; flex: none; color: var(--status-warning-background); }
+@container tile (width <= 220px) or (height < 116px) {
+  .tileLabels, .tileActions { --tile-inset: 4px; }
+  .tileLabel, .tileStream { --tile-inset: 4px; padding: 2px 6px; border-radius: 4px; }
+  .tileLabel { font-size: 12px; line-height: 16px; }
+  .callTile > .avatarWrapper { transform: scale(.65); }
+}
+@container tile (height < 90px) {
+  .callTile > .avatarWrapper { transform: translateY(-8px) scale(.5); }
+  .callTile[data-focused=true] > .avatarWrapper { transform: scale(.65); }
+}
+@container tile (height < 68px) {
+  .callTile > .avatarWrapper { transform: translateY(-10px) scale(.25); }
+  .tileLabel, .tileLabels { --tile-inset: 2px; }
+  .tileLabel { padding: 1px 4px; }
+  .callTile[data-focused=true] :is(.tileLabels, .streamFocus ~ .tileLabel) {
+    inset-inline-start: 84px;
+    max-width: calc(50% - 112px);
+    bottom: auto;
+  }
+}
+.callRoster[data-mode=compact] .callTiles { gap: 16px; }
+.callRoster[data-mode=compact] .callTile {
+  width: 112px;
+  height: 116px;
+  aspect-ratio: auto;
+  background: none;
+  color: var(--text-strong);
+  padding-bottom: 20px;
+}
+.callRoster[data-mode=compact] .avatarWrapper { transform: none; }
+.callRoster[data-mode=compact] .tileLabels { inset-inline: 0; bottom: 0; justify-content: center; }
+.callRoster[data-mode=compact] .tileLabel { background: none; justify-content: center; inset-inline: 0; max-width: 100%; bottom: 0; }
+.callRoster[data-mode=compact] .callTile::after { box-shadow: none; }
+.callRoster[data-mode=compact] [data-speaking] .avatarWrapper {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--background-surface-high), 0 0 0 6px var(--status-speaking);
+}
+.callRoster[data-mode=focus] { justify-content: flex-end; }
+.callRoster[data-mode=focus] .callTiles {
+  --strip: 0px;
+  flex: 0 0 var(--strip);
+  flex-wrap: nowrap;
+  overflow: auto hidden;
+}
+.callRoster[data-strip=true] .callTiles { --strip: clamp(52px, 30cqh, 120px); }
+.callRoster[data-mode=focus] .callTile[data-focused=true] {
+  position: absolute;
+  inset: 0 0 var(--strip);
+  width: 100%;
+  aspect-ratio: auto;
+}
+.callRoster[data-mode=focus] .callTile[data-focused=false] {
+  height: calc(var(--strip) - 8px);
+  width: auto;
+}
+.callRoster[data-mode=focus][data-strip=false] .callTile[data-focused=false] { display: none; }
+.callFocusActions {
+  display: flex;
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--control-overlay-secondary-background-default);
+}
+.callFocusActions button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: none;
+  color: var(--control-overlay-secondary-icon-default);
+}
+.callFocusActions button:hover { background: var(--background-mod-strong); }
+@container roster (height < 144px) {
+  .callFocusActions { inset-block-start: 4px; inset-inline-start: 4px; }
+}
+.enable-forced-colors .callTile[data-speaking]::after { outline: 3px solid Highlight; outline-offset: -3px; }
+.callSpeakers { display: flex; align-items: center; gap: 4px; padding-inline: 4px; }
+.callSpeakerFace { display: grid; border-radius: 50%; box-shadow: 0 0 0 2px var(--icon-voice-connected, var(--icon-feedback-positive)); }
+.phone .callFocusActions button { width: 40px; height: 40px; }

@@ -1,0 +1,51 @@
+.guildRolePrompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: 3px;
+  background: var(--background-base-lower);
+}
+.guildRolePrompt svg { flex: none; width: 16px; height: 16px; }
+.guildRoleIconLevel {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline-start: var(--space-4);
+  padding: 1px 5px;
+  border-radius: var(--radius-lg);
+  background: var(--background-mod-normal);
+  color: var(--interactive-text-default);
+  font-size: 12px;
+}
+.guildRoleIconActions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-16); margin-top: var(--space-16); }
+.guildRoleIconPreview {
+  display: grid;
+  place-items: center;
+  min-width: 80px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  background: var(--background-base-lower);
+  color: var(--interactive-text-default);
+}
+.guildRoleIconPreview img { object-fit: contain; }
+.modalContainer.guildRoleIconPicker {
+  max-width: 424px;
+  background: var(--background-base-lower);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  overflow: hidden;
+}
+.guildRoleIconPicker .modalScroller, .guildRoleIconPicker .modalBodyInner { padding: 0; }
+.guildRoleIconPicker .modalBodyInner {
+  height: min(500px, 76vh);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.guildRoleIconPicker [role=tablist] { padding-block-start: var(--space-16); padding-inline-start: var(--space-16); }
+.guildRoleUpload { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.guildRoleUploadArt { display: grid; place-items: center; margin-bottom: 14px; }
+.guildRoleUploadArt > * { grid-area: 1 / 1; }
+.guildRoleUploadArt > svg { padding: var(--space-8); border-radius: var(--radius-sm); background: var(--background-base-lowest); }
+.guildRoleIconPicker [role=alert] { line-height: 20px; padding: 8px 32px; text-align: center; }
+.guildRoleIconPicker .spinner { place-self: center; }

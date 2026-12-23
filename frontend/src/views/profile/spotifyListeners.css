@@ -1,0 +1,11 @@
+.spotifyListeners { align-items: center; border-bottom: 1px solid var(--border-muted); display: flex; gap: 4px; padding: 8px; }
+.spotifyListenersTitle { flex: 1; min-width: 0; }
+.spotifyListener, .spotifyListenersMore { background: none; border: 0; border-radius: 50%; cursor: pointer; flex: none; height: 24px; padding: 0; width: 24px; }
+.spotifyListenersMore { background: var(--background-mod-strong); color: var(--text-strong); font: 600 10px/24px var(--font-primary); }
+.spotifyListenersHelp { background: none; border: 0; cursor: pointer; color: var(--interactive-icon-default); display: flex; padding: 6px; }
+.spotifyListenersHelp:hover { color: var(--interactive-icon-hover); }
+.spotifyListenersList { background: var(--background-surface-high); border-radius: 8px; box-shadow: var(--shadow-high); display: grid; gap: 8px; max-height: 320px; padding: 12px; width: 220px; }
+.spotifyListenerRow { align-items: center; display: flex; gap: 8px; padding: 4px 0; }
+.lay_sidebar[data-collapsed=true] .spotifyListeners { display: none; }
+.lay_sidebar:not([data-collapsed=true]):has(.spotifyListeners) { --spotify-height: 49px; }
+.lay_sidebar:not([data-collapsed=true]):has(.spotifyListeners):not(:has(.voicePanel)) { --custom-app-panels-height: calc(58px + var(--spotify-height)); }

@@ -1,0 +1,159 @@
+.up-wishlist { flex: 0 0 auto; margin-inline-start: -8px; padding-inline-start: 8px; }
+.up-wishHeader, .up-wishTitle { display: flex; align-items: center; gap: 8px; }
+.up-wishHeader { justify-content: space-between; }
+.up-wishlist .up-wishHeader { margin-bottom: 4px; }
+.up-wishGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 133px);
+  grid-auto-rows: max-content;
+  gap: 16px;
+  margin: 0;
+  padding: 12px 0;
+  list-style: none;
+}
+.up-wishPreview { gap: 8px; padding: 12px; }
+.user-profile-sidebar-redesign .up-wishPreview { padding: 8px; }
+.up-wishRow { display: flex; gap: max(0px, 50% - 117px); }
+.up-wishTitle button, .up-wishAll { background: none; border: 0; padding: 0; cursor: pointer; }
+.up-wishTitle button { color: var(--text-default); }
+.up-wishAll { color: var(--interactive-text-default); }
+.up-wishAll:hover { color: var(--interactive-text-hover); text-decoration: underline; }
+.up-wishCard {
+  --wish-inset: 8px;
+  --wish-icon: 24px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  overflow: hidden;
+  width: 133px;
+  height: 133px;
+  flex: none;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--background-surface-highest);
+  color: var(--text-default);
+  box-shadow: 0 0 16px rgb(0 0 0 / 8%);
+}
+.up-wishPreview .up-wishCard {
+  --wish-inset: 4px;
+  --wish-icon: 20px;
+  width: 78px;
+  height: 78px;
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-subtle);
+}
+.custom-user-profile-theme.theme-light .up-wishCard { background: var(--opacity-white-24); }
+.custom-user-profile-theme.theme-dark .up-wishCard { background: var(--background-mod-normal); }
+.up-wishCard::after, .up-wishApp::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--border-muted); pointer-events: none; }
+.up-wishCard:is(:hover, :focus-visible) { transform: scale(1.025); }
+.up-wishArt, .up-wishEffect, .up-wishBundle { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; height: 100%; isolation: isolate; }
+.up-wishCard > .up-wishArt { position: absolute; inset: 0; }
+.up-wishName { margin: 12px; overflow-wrap: anywhere; }
+.up-wishCard.is-owned:not(:hover, :focus-visible) .up-wishArt { opacity: .5; }
+.up-wishOwned { position: absolute; inset: 0; margin: auto; filter: drop-shadow(0 0 4px rgb(0 0 0 / 30%)); }
+.up-wishCardWrap { position: relative; display: flex; min-width: 0; }
+.giftWishlist .up-wishCardWrap { display: block; }
+.up-wishGift.up-wishGift { position: absolute; inset: auto 8px 8px; width: calc(100% - 16px); min-width: 0; opacity: 0; }
+.up-wishPreview .up-wishGift.up-wishGift { inset: auto 4px 4px; width: calc(100% - 8px); padding-inline: 6px; }
+.up-wishCardWrap:is(:hover, :focus-within) > .up-wishGift { opacity: 1; }
+.up-wishView {
+  position: absolute;
+  inset: auto 8px 8px;
+  padding: 5px 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--control-primary-background-default);
+  color: var(--control-primary-text-default);
+  border: 1px solid var(--control-primary-border-default);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+}
+.up-wishCard:is(:hover, :focus-visible) .up-wishOwned { opacity: 0; }
+.up-wishCard:is(:hover, :focus-visible) .up-wishView { opacity: 1; }
+.up-wishCard.is-owned:is(:hover, :focus-visible) .up-wishArt:has(> .up-wishDecoration, > .up-wishFrame) { transform: translateY(-14px); }
+.up-wishChip {
+  padding-inline: 8px;
+  text-transform: uppercase;
+  border-radius: var(--radius-round);
+  border: var(--badge-border-width, 1px) solid var(--badge-primary-border);
+  background: var(--badge-primary-background);
+  color: var(--badge-primary-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.mana-badge-refresh .up-wishChip { text-transform: none; }
+.up-wishApp, .up-wishDeadline, .up-wishDot { position: absolute; top: var(--wish-inset); inset-inline-start: var(--wish-inset); z-index: 1; }
+.up-wishDeadline { background: var(--badge-inverted-background); color: var(--badge-inverted-text); border-color: var(--badge-inverted-border); max-width: 75%; }
+.up-wishPreview .up-wishDeadline { padding: 1px 5px; border: 1px solid var(--border-subtle); color: var(--text-invert); }
+.up-wishDot { background: var(--badge-primary-background); width: 8px; height: 8px; border-radius: 50%; inset-inline: auto var(--wish-inset); }
+.up-wishApp { width: var(--wish-icon); height: var(--wish-icon); border-radius: 6px; box-shadow: var(--shadow-high); }
+.up-wishPreview .up-wishApp { top: 5px; inset-inline-start: 5px; }
+.up-wishApp::after { border-color: var(--border-normal); }
+.up-wishApp img { width: 100%; height: 100%; border-radius: inherit; }
+
+.up-wishNitro { width: 100%; height: 100%; }
+.up-wishNitro + svg { position: absolute; }
+.up-wishNitro[data-rive-state="ready"] + svg { display: none; }
+.up-wishGame, .up-wishBackground, .up-wishEffect img, .up-wishBundleImage, .up-wishPlateRow > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.up-wishBackground { transform: scale(1.05); }
+.up-wishGrid .up-wishCard:is(:hover, :focus-visible) .up-wishBackground { transform: none; }
+.up-wishGrid .up-wishCard:is(:hover, :focus-visible) .up-wishGame { transform: scale(1.05); }
+.up-wishDecoration { width: 80px; height: 80px; position: relative; }
+.up-wishAvatar { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.up-wishDecoration > img:not(.up-wishAvatar) { position: absolute; width: 120%; height: 120%; inset: -10%; }
+.up-wishPreview .up-wishArt > .up-wishDecoration { flex: none; transform: scale(.613); }
+.up-wishEffect { overflow: hidden; }
+.up-wishEffect img { object-position: top; }
+.up-wishPlate {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: calc(100% - 8px);
+  height: 100%;
+  mask-image: linear-gradient(transparent, black 30% 70%, transparent);
+}
+.up-wishPlateRow { position: absolute; inset-inline: -12.5%; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px; isolation: isolate; transform: scale(.8); }
+.up-wishPlateRow > img:first-child { z-index: -1; border-radius: var(--radius-sm); }
+.up-wishPlateRow b { font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.up-wishPlateRow .up-wishAvatar { width: 24px; height: 24px; }
+.up-wishPlateSample, .up-wishPlate::before, .up-wishPlate::after {
+  content: "";
+  height: 24px;
+  --sample: var(--background-mod-subtle);
+  background: radial-gradient(circle closest-side, var(--sample) 98%, transparent) left center / 24px 24px no-repeat,
+    linear-gradient(var(--sample), var(--sample)) 36px center / min(72px, 60%) 10px no-repeat;
+}
+.up-wishPlateSample { flex: 1; }
+.up-wishPlate::before, .up-wishPlate::after { position: absolute; inset-inline: 4px; top: calc(50% - 40px); transform: scale(.8); transform-origin: left center; }
+.up-wishPlate::after { top: calc(50% + 16px); }
+.up-wishPreview .up-wishPlate { transform: scale(.92); }
+.up-wishFrame { position: absolute; inset: 16px 24px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border-normal); }
+.up-wishPreview .up-wishFrame { inset: 8px 16px; }
+.up-wishFrame > img, .up-wishFrame > span { position: absolute; inset: 0; width: 100%; height: 100%; background: center / 100% auto no-repeat; }
+.up-wishFrame [data-layer="border"] { background-repeat: repeat-y; }
+.up-wishFrame [data-anchor="bottom"] { background-position: bottom; }
+.up-wishFrame [data-anchor="top"] { background-position: top; }
+.up-wishFrame [data-order="back"] { z-index: -1; }
+.up-wishBundleImage { object-position: bottom; }
+.up-wishGrid .up-wishCard:is(:hover, :focus-visible) .up-wishBundleImage { transform: scale(1.08); }
+.up-wishBundle { transform: scale(.8); }
+.up-wishBundle > .up-wishEffect { position: absolute; height: 80%; width: 69%; inset-inline-start: 6%; transform: rotate(-6deg); border-radius: var(--radius-sm); }
+.up-wishBundle > .up-wishDecoration { position: absolute; right: 6%; top: 22%; width: 60%; height: 60%; transform: rotate(6deg); filter: drop-shadow(0 2px 8px rgb(0 0 0 / 15%)); }
+.up-wishBundle:has(.up-wishPlate) .up-wishDecoration { top: 12%; width: 54%; height: 54%; }
+.up-wishBundle .up-wishPlate { position: absolute; bottom: 14%; width: 96%; height: 36px; mask: none; z-index: 1; }
+.up-wishBundle .up-wishPlate::before, .up-wishBundle .up-wishPlate::after { display: none; }
+.up-wishDetails { display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.up-wishDetails .up-wishArt { width: min(100%, 256px); height: auto; aspect-ratio: 1; align-self: center; overflow: hidden; border-radius: var(--radius-md); background-color: var(--background-surface-highest); }
+.up-wishDetails .up-wishArt > .up-wishDecoration { width: 60%; height: 60%; }
+.up-wishChoices { display: flex; gap: 8px; flex-wrap: wrap; }
+.full-motion .up-wishCard, .full-motion .up-wishArt { transition: transform .2s ease; }
+.full-motion :is(.up-wishOwned, .up-wishView, .up-wishGift) { transition: opacity .2s ease; }
+.full-motion .up-wishGame, .full-motion .up-wishBackground { transition: transform .5s; }
+.full-motion .up-wishBundleImage { transition: transform .3s ease-in-out; }

@@ -1,0 +1,41 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: frontend
+      - run: wails3 generate bindings -f '-tags purego' -clean=true -ts -i
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+
+  go:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, tags: purego }
+          - { os: macos-26, tags: "" }
+          - { os: windows-2025, tags: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: go vet -tags "${{ matrix.tags }}" ./...
+      - run: go test -tags "${{ matrix.tags }}" ./...
+      - run: go vet ./... && go test ./...
+        shell: bash
+        working-directory: sdk

@@ -1,0 +1,30 @@
+.familyLimits { border-top: 1px solid var(--border-subtle); }
+.familyLimitsHeader, .familyScheduleEnabled { align-items: center; display: flex; justify-content: space-between; }
+.familyLimitsHeader { background: none; cursor: pointer; padding: 12px 0 0; width: 100%; text-align: start; }
+.familyLimitsHeader > div, .familyScheduleRow > div:nth-child(2) { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.familyLimitsHeader > span { display: grid; place-items: center; width: 32px; height: 32px; color: var(--interactive-icon-default); background: var(--background-mod-subtle); border-radius: var(--radius-sm); }
+.familyLimitsHeader:hover > span { background: var(--background-mod-strong); color: var(--interactive-text-hover); }
+.familyLimitsHeader[aria-expanded=true] svg { transform: rotate(180deg); }
+.full-motion .familyLimitsHeader svg { transition: transform .2s ease; }
+.familyLimitRules { display: flex; flex-direction: column; gap: 16px; padding: 24px 0; }
+.familyScheduleRow { display: flex; gap: 12px; align-items: center; }
+.familyScheduleMoon { width: 48px; height: 48px; display: grid; place-items: center; background: hsla(229, 7%, 45%, .12); border-radius: 8px; color: var(--text-default); flex-shrink: 0; }
+.familyScheduleRow > div:nth-child(2) { flex: 1; }
+.familyScheduleFields { display: flex; flex-direction: column; gap: 24px; }
+.familyScheduleFields hr { margin: 0; border: 0; border-top: 1px solid var(--border-subtle); }
+.familyScheduleSummary { margin-top: 4px; }
+.familyTimes, .familyDays { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.familyTimes .searchableSelect { flex: 1; min-width: 0; }
+.familyDuration { white-space: nowrap; }
+.familyDuration > span { padding-inline: 3px; }
+.familyDays { flex-wrap: wrap; }
+.familyDays > button { display: grid; place-items: center; flex: 1 0 0; padding: 0; height: 40px; min-width: 44px; cursor: pointer; border-radius: var(--radius-sm); border: 1px solid var(--control-secondary-border-default); background: var(--control-secondary-background-default); color: var(--control-secondary-text-default); }
+.familyDays > button:hover { background-color: var(--control-secondary-background-hover); }
+.familyDays > button:active { background-color: var(--control-secondary-background-active); }
+.familyDays > button[aria-pressed=true] { background: var(--color-opacity-blurple-16, rgba(88, 101, 242, .16)); border-color: var(--border-focus); }
+.full-motion .familyDays > button { transition: background-color .2s ease; }
+.familyDayFilters > button { flex: none; padding-inline: 10px; height: 32px; border-radius: var(--radius-round); }
+.familyOverlap { background: var(--background-mod-subtle); border: 1px solid var(--text-feedback-warning); border-radius: var(--radius-sm); margin-top: 16px; padding: 12px; }
+.familyOverlap ul { list-style: disc; margin: 8px 0 0; padding-inline-start: 20px; color: var(--text-default); }
+.familyScheduleEditor .modalActionBarTrailing { width: 100%; }
+.familyScheduleEditor .modalActionBarTrailing > button { flex: 1; }

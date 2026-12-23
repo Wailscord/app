@@ -1,0 +1,38 @@
+.composerCreationForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.composerCreationForm .textArea {
+  max-height: 180px;
+  min-width: 0;
+}
+
+.composerPollField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.composerPollField .button {
+  align-self: flex-start;
+}
+
+.composerPollField .textInputContainer .button {
+  align-self: center;
+}
+
+.composerPollField .emoji {
+  height: 20px;
+  width: 20px;
+}
+
+.composerPollModal .modalActionBarTrailing {
+  align-items: center;
+  width: 100%;
+}
+
+.composerPollModal .checkboxOption {
+  margin-inline-end: auto;
+}

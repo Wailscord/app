@@ -1,0 +1,11 @@
+@keyframes popout-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popout-from-top { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes popout-from-bottom { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes popout-from-left { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@keyframes popout-from-right { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.popout-fade { animation: popout-fade .1s ease-out; }
+.popout-translate.popout-top { animation: popout-from-top .15s ease-out; }
+.popout-translate.popout-bottom { animation: popout-from-bottom .15s ease-out; }
+.popout-translate.popout-left { animation: popout-from-left .15s ease-out; }
+.popout-translate.popout-right { animation: popout-from-right .15s ease-out; }
+.reduce-motion .popoutAnimator { animation: popout-fade .1s ease-out; }

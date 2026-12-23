@@ -1,0 +1,52 @@
+.noticeBannerMotion {
+  --notice-slide: linear(0, .041 5%, .198 13%, .543 29%, .715 40%, .845 53%, .933 70%, 1);
+  display: grid;
+  width: 100%;
+  overflow: clip;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .6s var(--notice-slide);
+  @starting-style { grid-template-rows: 0fr; }
+}
+.noticeBannerMotion > div { min-height: 0; }
+.noticeBanner {
+  --notice-row: max(var(--space-32), 1lh);
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-4) var(--space-16);
+  box-sizing: border-box;
+  min-height: var(--space-48);
+  padding: calc(var(--space-8) - 1px) var(--space-48) var(--space-8);
+  border-block-start: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
+  color: var(--text-overlay-light);
+  background: var(--notice-banner);
+  transition: translate .6s var(--notice-slide);
+  @starting-style { translate: 0 -100%; }
+}
+.noticeBanner-critical { --notice-banner: var(--background-feedback-critical); }
+.noticeBanner-info { --notice-banner: var(--background-feedback-info); }
+.noticeBanner-connected { --notice-banner: var(--control-connected-background-default); }
+.noticeBanner-warning { --notice-banner: var(--background-feedback-warning); color: var(--text-overlay-dark); }
+.noticeBanner-warning .noticeBannerClose { --icon-strong: var(--icon-overlay-dark); --control-icon-only-icon-hover: var(--icon-overlay-dark); --control-icon-only-icon-active: var(--icon-overlay-dark); }
+.noticeBanner-nitro {
+  color: var(--global-banner-nitro-text);
+  background: linear-gradient(to right, var(--global-banner-nitro-start), var(--global-banner-nitro-middle) 50%, var(--global-banner-nitro-end)) border-box;
+}
+.theme-light .noticeBanner-nitro { background: linear-gradient(to right, var(--global-banner-nitro-start), var(--global-banner-nitro-middle) 51.9%, var(--global-banner-nitro-end)) border-box; }
+.noticeBannerMotion[data-closing=true] { pointer-events: none; grid-template-rows: 0fr; transition-duration: .4s; }
+.noticeBannerMotion[data-closing=true] .noticeBanner { translate: 0 -100%; transition-duration: .4s; }
+.reduce-motion .noticeBannerMotion, .reduce-motion .noticeBannerMotion .noticeBanner { transition-duration: 1ms; }
+.noticeBannerText { display: flex; gap: var(--space-8); min-width: 0; }
+.noticeBannerText > svg { flex: none; height: var(--notice-row); }
+.noticeBannerText > span { min-width: 0; text-align: center; text-wrap: pretty; padding-block: calc((var(--notice-row) - 1lh)/2); user-select: text; }
+.noticeBannerActions { display: flex; flex: none; align-items: center; gap: var(--space-8); height: var(--notice-row); }
+.noticeBanner button.noticeBannerClose { position: absolute; inset-block-start: calc(var(--space-8) - 1px); inset-inline-end: var(--space-8); }
+.noticeBanner a { color: currentColor; text-decoration: underline; }
+.noticeInlineLink { margin-inline-start: var(--space-8); color: currentColor; text-decoration: underline; user-select: text; }
+.notice_notice .noticeInlineLink { font-weight: var(--font-weight-semibold); }
+.notice_notice.backNotice { --custom-notice-background: var(--brand-600); --custom-notice-text: var(--white); padding: 8px; border-radius: 0; }
+.backNotice .notice_closeButton { height: 100%; }
+.notice_notice .noticeIcon { width: 24px; height: 24px; margin-inline-end: var(--space-8); vertical-align: middle; }
+@media (max-width: 740px) { .noticeBanner { flex-wrap: wrap; } }

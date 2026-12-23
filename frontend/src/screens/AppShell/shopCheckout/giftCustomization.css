@@ -1,0 +1,13 @@
+.shopGiftCustomization .modalBodyInner { display: flex; flex-direction: column; gap: 20px; }
+.shopGiftField, .shopGiftItem { display: flex; flex-direction: column; gap: 8px; }
+.shopGiftHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shopGiftLink { padding: 0; background: none; color: var(--text-link); font-size: 12px; font-weight: 500; line-height: 16px; cursor: pointer; }
+.shopGiftLink:hover { text-decoration: underline; }
+.shopGiftTile { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.shopGiftTile[data-invalid] { outline: 1px solid var(--text-feedback-critical); }
+.shopGiftArt { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: var(--radius-sm); }
+.shopGiftArt .shop-art { width: 224px; height: 224px; min-height: 0; scale: .25; transform-origin: top left; }
+[dir="rtl"] .shopGiftArt .shop-art { transform-origin: top right; }
+.shopGiftName { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.shopGiftPreview { width: 340px; padding: 8px; }
+.shopGiftView { align-self: flex-start; }

@@ -1,0 +1,49 @@
+.inviteHeader {
+  align-items: center;
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  width: 100%;
+}
+.inviteHeaderIcon {
+  border-radius: 16px;
+}
+.inviteHeaderTitle {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.inviteHeaderTitle img {
+  border-radius: var(--radius-sm);
+}
+.inviteHeaderEvent {
+  aspect-ratio: 5 / 2;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  width: 100%;
+}
+.invitePresenter {
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  text-align: start;
+}
+.invitePresenter > div {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+.invitePresenter img {
+  border-radius: 12px;
+}
+.launchHelp {
+  margin-top: 8px;
+  text-align: start;
+}

@@ -1,0 +1,19 @@
+name: Set up
+description: Installs Go, Node.js and the Wails command
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache-dependency-path: "**/go.sum"
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: "**/package-lock.json"
+    - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      shell: bash
+      env:
+        CGO_ENABLED: "0"

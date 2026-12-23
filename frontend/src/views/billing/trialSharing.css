@@ -1,0 +1,54 @@
+.trialSharing { container-type: inline-size; width: 100%; }
+.nitro-hero .trialSharing { width: min(800px, 100% - 32px); }
+.trialCard {
+  display: flex; align-items: center; gap: 32px; border-radius: var(--radius-lg);
+  padding: 16px 24px; border: 1px solid var(--border-subtle); background: var(--card-background-default);
+}
+.trialCard[data-layout=home] {
+  padding: 16px; border: 0; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--border-subtle);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-background-default) 60%, transparent), color-mix(in srgb, var(--card-background-default) 10%, transparent) 86.44%);
+}
+.trialCopy { display: flex; align-items: flex-start; flex-direction: column; flex: 1; min-width: 0; gap: 4px; text-align: start; overflow-wrap: anywhere; }
+.trialBeta { background: var(--background-brand); color: white; font: 700 12px/16px var(--font-primary); border-radius: 4px; padding: 0 4px; margin-bottom: 8px; }
+.trialWheel { width: 100px; height: 100px; flex: none; position: relative; display: grid; place-items: center; border-radius: 50%; }
+.trialWheel > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trialWheel video { position: absolute; width: 200px; height: 160px; object-fit: contain; pointer-events: none; }
+.trialWheel[data-full] { box-shadow: 0 0 1px #53ac66, 0 0 15px #53ac66; }
+.trialProgress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.trialProgress > span {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--background-mod-strong); color: var(--text-strong);
+  display: grid; place-items: center; font-weight: 500;
+}
+.trialProgress .avatarWrapper { border-radius: 50%; outline: 2px solid var(--background-surface-high); }
+.trialProgress .trialReward { display: flex; width: auto; height: auto; align-items: center; gap: 4px; background: none; padding-inline-start: 4px; }
+.trialCard[data-layout=expanded] { min-height: 292px; gap: 24px; padding-block: 24px 16px; padding-inline: 24px 48px; }
+.trialCard[data-layout=expanded][data-redeemed] { border-color: var(--premium-tier-2-pink-for-gradients-2); box-shadow: 0 0 25px 6px rgb(231 66 225 / .30); }
+.trialCard[data-layout=expanded] .trialWheel { width: 120px; height: 120px; color: var(--premium-tier-2-pink-for-gradients); }
+.trialCard[data-layout=expanded] .trialProgress { gap: 0; margin: 4px 0; }
+.trialCard[data-layout=expanded] .trialProgress > span,
+.trialProgress i { background: linear-gradient(90deg, rgb(180 115 245 / .30), rgb(226 146 170 / .30)); }
+.trialCard[data-layout=expanded] .trialProgress > span { width: 32px; height: 32px; font-size: 16px; font-weight: 600; }
+.trialProgress i { width: 24px; height: 4px; }
+.trialProgress i[data-fill]::before { content: ""; display: block; height: 100%; background: var(--premium-tier-2-purple-for-gradients); }
+.trialProgress i[data-fill=half]::before { width: 50%; border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.trialCard:not([data-layout=home]) .trialShareButton {
+  background: linear-gradient(101deg, var(--premium-tier-2-purple-for-gradients) 25%, var(--premium-tier-2-purple-for-gradients-2) 62%, var(--premium-tier-2-pink-for-gradients) 96%);
+  color: white;
+}
+.trialCard:not([data-layout=home]) .trialShareButton:hover { filter: brightness(1.08); }
+.trialCard[data-layout=expanded] .trialShareButton { width: 100%; margin-top: 12px; }
+.trialShareButton .buttonText { display: flex; align-items: center; gap: 4px; }
+@container (max-width: 540px) {
+  .trialCard[data-layout=home] { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .trialCard[data-layout=home] .trialWheel { display: none; }
+}
+@container (max-width: 520px) {
+  .trialCard:not([data-layout=home]) { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .trialCard:not([data-layout=home]) .trialWheel { width: 64px; height: 64px; }
+  .trialCard:not([data-layout=home]) .trialWheel > :last-child { width: 42px; height: auto; }
+  .trialCard:not([data-layout=home]) .trialCopy { flex-basis: calc(100% - 80px); }
+}
+@container (max-width: 360px) {
+  .trialCard:not([data-layout=home]) .trialWheel { display: none; }
+}

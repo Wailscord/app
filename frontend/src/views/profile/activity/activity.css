@@ -1,0 +1,19 @@
+.pa-section, .pa-cards { display: flex; flex-direction: column; gap: 8px; }
+.up-activityCard { position: relative; }
+.pa-recent > .pa-more { position: absolute; top: 12px; inset-inline-end: 12px; }
+.pa-more { display: flex; flex: none; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--interactive-text-default); cursor: pointer; }
+.pa-more:hover { color: var(--interactive-text-hover); }
+.pa-details { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.pa-recent .pa-details { margin-inline-end: 24px; }
+.pa-details .ma-badges { color: var(--text-default); }
+.pa-link { width: fit-content; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.pa-link:hover { text-decoration: underline; }
+.pa-loading { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.pa-loading > span { width: 135px; height: 12px; border-radius: var(--radius-sm); background: var(--background-mod-normal); }
+.pa-loading > span:first-child { width: 60px; height: 60px; border-radius: var(--radius-lg); }
+.pa-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: safe center; gap: 24px; }
+.pa-emptyText { display: flex; flex-direction: column; gap: 8px; max-width: 320px; text-align: center; }
+.pa-platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 324px; }
+.pa-platforms img, .pa-platforms svg { display: block; }
+.pa-buttons { display: flex; gap: 8px; }
+.pa-clearError { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }

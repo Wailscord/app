@@ -1,0 +1,60 @@
+.guildSecurityControls {
+  display: grid;
+  gap: var(--space-20);
+}
+.guildSecurityAction {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+.guildSecurityAction > div:first-child {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+}
+.guildIncidentNotice > img {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  vertical-align: middle;
+  margin-inline-end: 8px;
+}
+.guildIncidentNotice .notice_button svg {
+  vertical-align: middle;
+  margin-inline-end: 4px;
+}
+.memberIncident {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  max-height: 45%;
+  overflow: auto;
+  flex: none;
+  margin: var(--space-16) var(--space-20) 0;
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--background-base-low);
+  --incident-color: var(--text-feedback-critical);
+}
+.memberIncident[data-paused="true"] { --incident-color: var(--text-brand); }
+.memberIncident > svg { align-self: flex-start; color: var(--incident-color); }
+.memberIncidentText {
+  display: grid;
+  gap: var(--space-4);
+  flex: 1 1 320px;
+  overflow-wrap: anywhere;
+}
+.memberIncidentText > :first-child { color: var(--incident-color); }
+.memberIncidentButtons {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+@container (max-width: 470px) {
+  .memberIncident { margin-inline: var(--space-8); padding: var(--space-12); }
+  .memberIncident > svg { display: none; }
+}

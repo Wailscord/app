@@ -1,0 +1,33 @@
+.parentalConsentWarning {
+  overflow: hidden;
+}
+.parentalConsentWarning .modalHeader {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  padding: 0;
+  z-index: 1;
+}
+.parentalConsentWarning .modalBodyInner {
+  padding: 0;
+}
+.parentalConsentWarningGraphic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.parentalConsentWarningCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 24px 0;
+  text-align: center;
+}
+.parentalConsentWarningActions {
+  display: flex;
+  gap: 8px;
+  padding: 24px;
+}
+.parentalConsentWarningActions > button {
+  flex: 1;
+}

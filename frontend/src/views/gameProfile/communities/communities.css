@@ -1,0 +1,44 @@
+.game-communities { min-height: 0; flex: 1; z-index: 2; scroll-padding-top: calc(var(--custom-top-nav-height, 56px) + 4px); }
+.game-community-nav-spacer { flex: 0 0 var(--custom-top-nav-height, 56px); height: var(--custom-top-nav-height, 56px); }
+.game-community-section { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.game-community-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.game-community-heading h2 { margin: 0; font-size: 20px; font-weight: 500; color: var(--text-strong); }
+.game-community-controls, .game-community-controls [role="group"] { display: flex; align-items: center; gap: 8px; }
+.game-community-controls [aria-pressed="true"] { background: var(--interactive-background-selected); color: var(--interactive-text-active); }
+.game-community-results { gap: 12px; }
+.game-community-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.game-community-list { display: flex; flex-direction: column; }
+.game-community-card, .game-community-overview-card, .game-community-skeleton {
+  background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg, 12px); padding: 16px;
+}
+.game-community-card { width: 100%; height: 100%; text-align: start; color: var(--text-default); cursor: pointer; }
+.game-community-card:hover { background: var(--interactive-background-hover); }
+.game-community-card:focus-visible { outline: 2px solid var(--focus-primary); outline-offset: 2px; }
+.game-community-info { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.game-community-icon { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; border: 4px solid var(--background-surface-high); border-radius: var(--radius-md, 8px); box-sizing: border-box; }
+.game-community-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.game-community-copy h3 { display: flex; align-items: center; gap: 4px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 20px; font-weight: 600; }
+.game-community-copy p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 18px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.game-community-copy .community-counts { margin-top: 4px; flex-wrap: wrap; font-size: 12px; }
+.game-community-list .game-community-card { padding: 8px 16px 8px 8px; }
+.game-community-list .game-community-info { align-items: center; }
+.game-community-list .game-community-copy { flex: 1; }
+.game-community-list .game-community-copy p { max-width: 540px; }
+.game-community-overview { display: flex; flex-direction: column; gap: 8px; }
+.game-community-overview > .text { padding-inline: 8px; }
+.game-community-overview-card { display: flex; flex-direction: column; gap: 16px; }
+.game-community-skeleton { height: 132px; animation: game-community-pulse 1.5s ease-in-out infinite alternate; }
+.game-community-list .game-community-skeleton { height: 80px; }
+.game-community-error { display: flex; align-items: center; gap: 12px; }
+.game-community-preview-host { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+.game-community-preview-content { display: flex; flex: 1; min-height: 0; min-width: 0; }
+.game-community-preview-notice, .game-community-return { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 12px 16px; background: var(--background-surface-high); }
+.game-community-preview-notice > .text, .game-community-return > .text { flex: 1; }
+.game-community-preview-notice { background: var(--brand-500); color: white; }
+.game-community-return { margin: 8px 16px 16px; border-radius: 8px; }
+@keyframes game-community-pulse { from { opacity: .4; } to { opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .game-community-skeleton { animation: none; } }
+.game-community-preview-host:has(> .game-community-welcome) { position: relative; }
+.game-community-welcome { align-items: flex-start; background-color: var(--background-surface-high); border-radius: 8px; bottom: 80px; box-shadow: var(--shadow-high); display: flex; gap: 24px; inset-inline-start: 16px; padding: 16px; position: absolute; z-index: 10; }
+.game-community-welcome > div { display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+.game-community-welcome button { align-self: flex-start; margin-top: 8px; }

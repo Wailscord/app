@@ -1,0 +1,8 @@
+.chatMessage.automodMessage { background: var(--message-automod-background-default); }
+.chatMessage.automodMessage:hover { background: var(--message-automod-background-hover); }
+.chatMessage.automodMessage::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--text-feedback-critical); }
+.chatMessage.automodMessage .messageContent.isFailed { color: var(--text-default); }
+.autoModReason { align-items: center; display: flex; gap: 4px; margin-top: 8px; text-indent: 0; }
+.autoModReason > svg { color: var(--text-feedback-critical); flex-shrink: 0; }
+.autoModNotice .ephemeralMessage { margin-top: 0; text-indent: 0; }
+.autoModNotice.compact { margin-inline-start: -8px; }

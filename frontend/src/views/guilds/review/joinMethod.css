@@ -1,0 +1,15 @@
+.joinMethod, .joinMethod-inviter { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.joinMethod {
+  max-width: 100%;
+  box-sizing: border-box;
+  border: none;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--background-mod-subtle);
+  color: inherit;
+  font: inherit;
+}
+button.joinMethod { cursor: pointer; }
+.joinMethod > svg { flex: none; }
+.joinMethod-footer { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }

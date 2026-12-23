@@ -1,0 +1,111 @@
+.guildRoleStyles {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding-block: 4px var(--space-8);
+}
+.guildRoleStyles button {
+  display: flex;
+  flex: 0 0 142px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--space-8);
+  background: var(--background-base-low);
+  box-shadow: var(--shadow-low);
+}
+.guildRoleStyles button[aria-pressed=true] { border-color: var(--brand-500); background: var(--background-mod-subtle); }
+.guildRoleStyles button > span {
+  box-sizing: border-box;
+  padding: 6px;
+  width: 100%;
+  margin-block: -2px;
+  text-align: center;
+  color: var(--text-subtle);
+  background: var(--background-surface-higher);
+  font-size: 14px;
+  font-weight: 500;
+}
+.guildRoleStyles button[aria-pressed=true] > span { color: var(--interactive-text-active); background: var(--background-mod-subtle); }
+.guildRoleStyles button:disabled, .guildGradientPicker button:disabled { opacity: .3; cursor: not-allowed; }
+.guildStyleThumbnail {
+  position: relative;
+  padding: var(--space-8) var(--space-4);
+  background: var(--background-base-lowest);
+  text-align: start;
+  pointer-events: none;
+}
+.guildStyleThumbnail::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 40px;
+  background: linear-gradient(to right, transparent, var(--background-base-lowest));
+}
+.guildStyleThumbnail .chatMessage { width: 255px; padding-block: 0; margin: 0; }
+.guildRoleEditor .officialPreview { flex: none; }
+.guildRoleEditor .chatMessage .username[data-username-has-gradient], .guildStyleMagic {
+  position: relative;
+  isolation: isolate;
+  background-clip: text;
+  background-size: 100px auto;
+  -webkit-text-fill-color: transparent;
+}
+.guildRoleEditor .officialSample.theme-light .chatMessage .username[data-username-has-gradient],
+.theme-light .guildStyleThumbnail .username[data-username-has-gradient] { --role-preview-brightness: .85; }
+.guildStyleThumbnail .username[data-username-has-gradient]::after, .guildStyleMagic::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  background-clip: text;
+  content: attr(data-text) / "";
+  filter: blur(4px);
+  opacity: .7;
+}
+@keyframes guildRoleGradient { to { background-position: 100px center; } }
+@media (prefers-reduced-motion: no-preference) {
+  .guildStyleThumbnail .guildRoleMotion, .guildRoleEditor .officialSample:hover .guildRoleMotion,
+  .full-motion .guildStyleMagic { animation: guildRoleGradient 1.5s linear infinite; }
+}
+.guildStyleNotice { padding: 8px 16px; background: var(--background-mod-subtle); }
+.guildStyleUnlock, .guildStyleInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-subtle);
+  padding: var(--space-12);
+}
+.guildGradientPicker { display: flex; flex-wrap: wrap; gap: 10px; }
+.guildGradientPicker button { display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; }
+.guildGradientBar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-8);
+  width: 154px;
+  height: 50px;
+  border-radius: var(--radius-xs);
+}
+.guildGradientBar button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 2px rgba(0,0,0,.05), 0 0 13px rgba(0,0,0,.15);
+}
+.guildGradientPresets { display: grid; grid-template-columns: repeat(6, 40px); gap: 10px 8px; }
+.guildGradientPresets button { width: 40px; height: 20px; }
+.enable-forced-colors .guildGradientPicker button { border: 1px solid ButtonText; forced-color-adjust: none; }
+@container modal-container (max-width: 350px) {
+  .guildGradientPresets { grid-template-columns: repeat(4, 40px); }
+  .guildRoleEditor .officialPresets { grid-template-columns: repeat(5, 20px); }
+}
+.phone .guildGradientPresets button { height: 40px; }

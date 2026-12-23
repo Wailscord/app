@@ -1,0 +1,22 @@
+.backgroundQuestion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.backgroundQuestion ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.backgroundQuestion li + li {
+  margin-top: 4px;
+}
+
+.backgroundQuestionError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}

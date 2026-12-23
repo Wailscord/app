@@ -1,0 +1,83 @@
+.standingSummary { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.settingsIconDecoration.standingIcon { background: color-mix(in srgb, currentColor 12%, transparent); }
+.standingReport { container-type: inline-size; overflow-wrap: anywhere; }
+.standingHealth { display: flex; gap: 16px; padding: 8px 0 0 16px; margin-bottom: 32px; }
+.standingHealth > :first-child { flex: none; align-self: center; }
+.standingStatus { flex: 1; min-width: 0; }
+.standingStatus > h2 { margin-bottom: 8px; }
+.standingStatus strong, .standingItem strong, .standingDetail strong { font-weight: 600; }
+.standingScale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 24px 0 0;
+  padding: 0;
+  position: relative;
+  list-style: none;
+}
+.standingScale::before { content: ""; position: absolute; inset: 12px 10% auto; height: 4px; background: var(--background-mod-strong); }
+.standingScale li { display: flex; align-items: center; flex-direction: column; text-align: center; gap: 8px; }
+.standingMarker {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: var(--background-base-low);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+}
+.standingMarker > span { width: 16px; height: 16px; border-radius: 50%; background: var(--background-mod-strong); }
+.standingGroup { background: var(--background-base-lower); border-radius: var(--radius-md); margin-bottom: 8px; }
+.standingGroupToggle {
+  appearance: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  color: var(--interactive-text-default);
+  text-align: start;
+  padding: 8px;
+  width: 100%;
+}
+.standingGroupToggle > svg { flex: none; margin: 8px; }
+.standingGroupToggle[aria-expanded=true] > svg { transform: rotate(180deg); }
+.standingGroupIcon { display: grid; place-items: center; margin: 5px; background: var(--background-base-lowest); border-radius: var(--radius-xl); width: 40px; height: 40px; flex: none; }
+.standingGroupTitle { margin-inline: 10px auto; min-width: 0; }
+.standingItems, .standingItem, .standingEmpty, .standingSection { display: flex; flex-direction: column; gap: 8px; }
+.standingItems { align-items: center; padding: 8px; }
+.standingItem {
+  width: 100%;
+  border-radius: var(--radius-md);
+  text-align: start;
+  margin-top: 8px;
+  background: var(--background-mod-strong);
+  padding: 16px;
+}
+.standingItem[data-recent=true] { border: 1px solid var(--brand-500); }
+.standingTime { align-self: flex-start; background: var(--background-base-lowest); border-radius: var(--radius-md); padding: 3px 6px; }
+.standingItem[data-recent=true] .standingTime { background: var(--brand-500); color: white; }
+.standingMore { font-size: 13px; padding: 8px min(64px, 12%); background: var(--background-mod-subtle); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--text-default); }
+.standingEmpty { text-align: center; align-items: center; margin: 12px 0; }
+.standingEmpty > svg { box-sizing: content-box; background: var(--background-base-lowest); border-radius: 50%; color: var(--icon-default); padding: 12px; margin-bottom: 8px; }
+.standingDetail .modalBodyInner { display: flex; flex-direction: column; gap: 24px; }
+.standingDetail .modalHeaderTitle, .standingSection { overflow-wrap: anywhere; }
+.standingSection ul { list-style: disc; margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 20px; color: var(--text-default); }
+.standingSection li + li { margin-top: 4px; }
+.standingEvidence { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.standingEvidence > :first-child { flex-shrink: 0; }
+.standingMessage { flex: 1; min-width: 0; }
+.standingEvidenceText { white-space: pre-wrap; }
+.standingMessage img, .standingMessage video, .standingSpoiler { display: block; max-width: 100%; max-height: 279px; border-radius: var(--radius-md); margin-top: 8px; }
+.standingSpoiler { min-height: 44px; min-width: min(112px, 100%); background: var(--background-base-lowest); }
+.standingSpoiler span { display: inline-block; padding: 5px 10px; border-radius: 20px; text-transform: uppercase; font-weight: 600; color: var(--text-strong); background: var(--background-mod-strong); font-size: 12px; }
+.standingWindow, .standingPolicy { margin: 8px 0; background: var(--background-mod-subtle); border-radius: var(--radius-md); padding: 12px; }
+.standingSection .standingPolicy { display: flex; justify-content: space-between; align-items: center; text-align: start; color: var(--text-default); gap: 8px; font-size: 16px; }
+.standingPolicy svg { flex: none; }
+.standingLetUsKnow { appearance: none; background: transparent; padding: 0; color: var(--text-link); font: inherit; }
+.standingLetUsKnow:hover { text-decoration: underline; }
+.standingGroupToggle:hover, .standingPolicy:hover, .standingItem:hover, .standingMore:hover { background: var(--background-mod-normal); }
+.standingReport button, .standingSection button { cursor: pointer; }
+@container (width < 490px) {
+  .standingHealth { flex-direction: column; padding-inline-start: 0; }
+  .standingStatus { text-align: center; }
+  .standingScale li > div { max-width: 100%; font-size: 12px; }
+}

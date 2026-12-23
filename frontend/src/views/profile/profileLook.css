@@ -1,0 +1,13 @@
+.menuLayer:has(.profileLookMenu), .menuLayer:has(.profileLookRow) { z-index: 1003; }
+.profileLookLabel { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
+.profileLookRow { align-items: center; display: flex; gap: 10px; min-width: 196px; padding-block: 4px; }
+.profileLookRow > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.profileLookRow svg { vertical-align: middle; }
+.profileLookArt {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; position: relative;
+  background: var(--background-base-lower); border-radius: var(--radius-sm); overflow: hidden;
+  font: 600 18px/22px var(--font-primary);
+}
+.profileLookArt .shop-art { position: absolute; top: 0; left: 0; height: 144px; min-height: 0; width: 144px; transform-origin: top left; transform: scale(.27778); }
+.profileLookArt .shop-profile { height: 124px; }
+.profileLookMenu .menuGroupLabel { white-space: normal; }

@@ -1,0 +1,13 @@
+.up-statusExpanded { z-index: 5; }
+.up-statusExpanded .up-statusContent { -webkit-line-clamp: 8; }
+.user-profile-modal-v2 .up-statusExpanded .up-statusContent { display: block; -webkit-line-clamp: unset; }
+.up-statusRaised { z-index: 6; }
+.up-statusPrompt { font-style: italic; padding-inline-end: 1px; }
+.up-statusToggle { position: absolute; bottom: -12px; inset-inline-end: 8px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--custom-status-bubble-background); color: var(--text-default); cursor: pointer; }
+.up-statusToggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.up-statusToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.up-statusTools { position: absolute; top: -20px; inset-inline-end: min(8px, calc(50% - 60px)); display: flex; padding: 2px; border: 1px solid var(--border-muted); border-radius: var(--radius-sm); background: var(--background-surface-high); box-shadow: var(--shadow-low); opacity: 0; pointer-events: none; }
+.up-statusTools[data-visible="true"], .up-statusTools:focus-within { opacity: 1; pointer-events: auto; }
+.up-statusTools button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--interactive-text-default); cursor: pointer; }
+.up-statusTools button:hover { background: var(--interactive-background-hover); color: var(--interactive-text-hover); }
+.up-statusReply { box-sizing: border-box; width: 300px; padding: 16px; border-radius: 8px; background: var(--background-base-low); box-shadow: var(--shadow-border), var(--shadow-high); }

@@ -1,0 +1,22 @@
+.newMemberBadge, .roleIconBadge { padding: 0; background: none; vertical-align: top; }
+.newMemberBadge { position: relative; top: 1px; display: inline-block; width: calc(1rem + 4px); height: calc(1rem + 4px); margin-inline-start: .25rem; overflow: hidden; color: var(--text-feedback-positive); text-indent: 0; }
+.headerBadgePopout { box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; width: 288px; padding: 16px; border-radius: var(--radius-sm); background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); }
+.headerBadgeInfo { display: flex; align-items: start; gap: 16px; }
+.headerBadgeInfo > :first-child { flex-shrink: 0; }
+.headerBadgeInfo > div { min-width: 0; overflow-wrap: anywhere; }
+.headerBadgeInfo h2 { margin-bottom: 4px; }
+.communicationDisabled { margin-inline-end: 8px; color: var(--icon-feedback-critical); vertical-align: -1px; }
+.chatMessage.compact .communicationDisabled { margin-inline-end: 0; }
+.chatMessage .avatar.communicationDisabledOpacity { opacity: .5; }
+.linkedRoleBadge { position: relative; top: 1px; margin-inline-start: .25rem; padding: 2px 8px 2px 4px; border-radius: 12px; background: var(--background-mod-normal); text-indent: 0; vertical-align: top; }
+.linkedRoleBadgeContent, .linkedRoleProvider, .linkedRoleCheck { display: flex; align-items: center; }
+.linkedRoleBadgeIcon { display: grid; place-items: center; width: 16px; height: 16px; margin-inline-end: 4px; border-radius: 50%; background: var(--primary-300); color: #fff; }
+.linkedRoleBadgeName { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linkedRolePopout { min-width: 220px; max-width: 320px; overflow: hidden; border-radius: 4px; background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); }
+.linkedRolePopout > .spinner { margin: 16px auto; }
+.linkedRolePopoutHeader { padding: 10px; background: var(--background-base-lowest); }
+.linkedRoleChecks { display: grid; gap: 24px; padding: 12px; }
+.linkedRoleProvider { gap: 8px; }
+.linkedRoleCheck { gap: 8px; margin-top: 8px; padding-inline: 28px 20px; }
+.linkedRoleActions { display: grid; gap: 8px; padding: 8px; }
+.leaderboardBadge { display: inline-flex; flex: none; margin-inline-start: 4px; vertical-align: middle; cursor: pointer; }

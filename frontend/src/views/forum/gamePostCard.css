@@ -1,0 +1,120 @@
+.gamePostCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--background-base-low);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.forumPosts:not(.forumGallery) .gamePostCard { margin-bottom: var(--space-16); }
+.full-motion .gamePostCard { transition: box-shadow .2s ease-out, background .2s ease-out, border-color .2s ease-out; }
+.gamePostCard:hover {
+  background: var(--interactive-background-hover);
+  border-color: var(--interactive-background-hover);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.gamePostCard:active {
+  background: var(--interactive-background-active);
+  border-color: var(--interactive-background-active);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.gamePostFocus { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; }
+.gamePostCard[data-open] {
+  background: var(--interactive-background-selected);
+  border-color: var(--interactive-background-selected);
+  box-shadow: none;
+}
+.gamePostList {
+  background: var(--background-gradient-high, var(--background-base-low));
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.gamePostList:hover { background: var(--background-surface-high); border-color: var(--border-strong); box-shadow: var(--shadow-low); }
+.gamePostList:active { background: var(--interactive-background-active); box-shadow: var(--shadow-border), var(--shadow-high); }
+.gamePostList[data-open] { background: var(--background-surface-higher); border-color: var(--border-strong); box-shadow: var(--shadow-low); }
+.gamePostMain { display: flex; align-items: center; min-width: 0; gap: var(--space-24); }
+.gamePostContent { display: flex; flex: 1 1 0; flex-direction: column; align-self: stretch; min-width: 0; gap: var(--space-12); }
+.gamePostAccessory { flex: 0 1 48%; box-sizing: border-box; width: 320px; min-width: 0; max-width: 312px; }
+.gamePostThumbnail { flex: none; width: 72px; height: 72px; border-radius: var(--radius-sm); object-fit: cover; }
+.gamePostHeader, .gamePostControls, .gamePostParty, .gamePostTyping {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-8);
+}
+.gamePostHeader .avatarWrapper, .gamePostTime { flex: none; }
+.gamePostHeader > .lineClamp1 { min-width: 0; }
+.gamePostBody { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: var(--space-12); }
+.gamePostCard .restrictedPost { font-style: italic; }
+.gamePostCard .gamePostMessage {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 22px;
+  max-height: 66px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-overflow: ellipsis;
+  mask-image: linear-gradient(to bottom, black 54px, transparent 78px);
+}
+.gamePostList .gamePostMessage {
+  -webkit-line-clamp: 2;
+  max-height: none;
+  line-height: 1.25;
+  margin-block-start: -1px;
+  padding-block-start: 1px;
+  mask-image: none;
+}
+.gamePostList .gamePostMessage .emoji { width: 1lh; height: 1lh; }
+.gamePostCard .postTags {
+  position: static;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+.gamePostCard .forumTag[tabindex] { flex: none; }
+.gamePostBand {
+  margin-top: auto;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: var(--space-sm);
+}
+.gamePostMetadata { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); color: hsl(var(--white-hsl) / .7); }
+.gamePostParty { flex: 1; }
+.gamePostParty > .lineClamp1 { flex: none; max-width: 100%; }
+.gamePostPlayers { display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.gamePostPlayers > * { flex: none; border-radius: 50%; background: var(--opacity-black-32); }
+.gamePostPlayers > :not(:last-child) { margin-inline-end: -3px; mask: url(#svg-mask-voice-user-summary-item); }
+.gamePostMore { border-radius: 8px; padding-inline: 4px; font-size: 10px; line-height: 16px; font-weight: var(--font-weight-semibold); }
+.gamePostSlot { display: grid; place-items: center; width: 16px; height: 16px; }
+.gamePostSlot[data-empty] { opacity: .4; }
+.gamePostRuntime, .gamePostCount { flex: none; display: flex; align-items: center; gap: var(--space-4); }
+.gamePostControls { margin-top: auto; height: 24px; }
+.gamePostList .gamePostControls { margin-top: 0; height: auto; }
+.gamePostBullet { color: var(--border-subtle); }
+.gamePostControls .forumReaction { flex: none; margin-inline-start: auto; padding: 0; }
+.gamePostControls .reactionInner { padding: 0 6px; }
+.gamePostControls .emoji { width: 18px; height: 18px; }
+.gamePostTyping { overflow: hidden; }
+.gamePostTyping .gamePostPlayers { flex: none; }
+.gamePostCompact { display: none; }
+.gamePostResponsive { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.gamePostResponsive .gamePostRuntime { white-space: nowrap; }
+.forumPosts:has(.gamePostList) { container: lfg-list / inline-size; }
+@container lfg-list (max-width: 657px) {
+  .gamePostAccessory { flex-basis: 144px; }
+  .gamePostResponsive { height: 60px; justify-content: center; padding: var(--space-12); }
+  .gamePostResponsive .gamePostGame, .gamePostWide { display: none; }
+  .gamePostCompact { display: flex; justify-content: center; width: 100%; color: var(--text-overlay-light); }
+  .gamePostResponsive .gamePostMetadata { flex-direction: column; justify-content: center; gap: var(--space-4); min-width: 0; width: 100%; }
+  .gamePostResponsive .gamePostEnded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: center; }
+}

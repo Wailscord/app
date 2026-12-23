@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { name: macos, os: macos-26, task: "darwin:package" }
+          - { name: windows-amd64, os: ubuntu-24.04, task: "windows:package ARCH=amd64" }
+          - { name: windows-arm64, os: ubuntu-24.04, task: "windows:package ARCH=arm64" }
+          - { name: linux-amd64, os: ubuntu-24.04, task: "linux:package ARCH=amd64" }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, task: "linux:package ARCH=arm64" }
+          - { name: android-arm64, os: ubuntu-24.04, task: "android:package ARCH=arm64" }
+          - { name: android-amd64, os: ubuntu-24.04, task: "android:package ARCH=amd64" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - if: startsWith(matrix.name, 'windows')
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - if: startsWith(matrix.name, 'android')
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: startsWith(matrix.name, 'android')
+        run: |
+          test -n "$KEYSTORE" || exit 0
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      - run: wails3 task ${{ matrix.task }} VERSION="${VERSION#v}"
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: wailscord
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: bin/wailscord-*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - run: |
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$VERSION" release/* --verify-tag --notes-file .github/release-notes.md --generate-notes "${prerelease[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

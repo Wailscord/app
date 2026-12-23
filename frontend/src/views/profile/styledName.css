@@ -1,0 +1,114 @@
+.styledName {
+  font-synthesis: none;
+  min-width: 0;
+  max-width: 100%;
+  text-indent: 0;
+}
+.styledName[data-font="3"] { letter-spacing: .04em; }
+.styledName:is([data-font="6"], [data-font="10"]) { letter-spacing: .01em; }
+.styledName:is([data-font="7"], [data-font="8"]) { letter-spacing: .02em; }
+.styledName:is([data-font="12"], [data-font="14"]) { letter-spacing: .03em; }
+@supports (-webkit-hyphens: none) {
+  .styledName:is([data-font="3"], [data-font="7"]) { vertical-align: 1px; }
+}
+.styledName[data-effect] {
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+}
+.styledName-emoji {
+  position: relative;
+  z-index: 1;
+  -webkit-text-stroke-width: 0;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+.styledName:is([data-effect="2"], [data-effect="6"], [data-effect="7"]),
+.styledName-layer {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.styledName[data-effect="7"] { background-size: var(--name-cycle) 100%; }
+.styledName:is([data-effect="3"], [data-effect="4"], [data-effect="5"]) {
+  paint-order: stroke fill;
+  color: white;
+  -webkit-text-stroke: calc(var(--name-outline) + .04em) var(--name-stroke);
+}
+.styledName[data-effect="3"] {
+  --name-outline: 1px;
+  text-shadow: 0 0 calc(4px + .12em) var(--name-color);
+}
+.styledName-layer {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  text-overflow: inherit;
+  overflow: hidden;
+  -webkit-text-stroke-width: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+.styledName-layer::before { content: attr(data-name); }
+.styledName[data-effect="4"] { --name-outline: 1.6px; color: var(--name-stroke); }
+.styledName[data-effect="4"] .styledName-layer {
+  background-image: linear-gradient(white, var(--name-shine) 8%, var(--name-light) 15%, var(--name-color) 25%,
+    var(--name-shine) 45%, var(--name-color) 55%, white 75%, var(--name-shine) 83%, var(--name-light) 90%, var(--name-color));
+  background-size: 100% 400%;
+}
+.styledName[data-effect="5"] { --name-outline: 1.2px; }
+.styledName[data-effect="5"] .styledName-layer {
+  z-index: -1;
+  transform: translateY(.08em);
+  background-image: linear-gradient(to bottom left, var(--name-light) 6%, var(--name-color) 20% 50%, var(--name-light) 56%, var(--name-color) 70%);
+  background-size: 200% 200%;
+  background-position: 100% 0;
+}
+.styledName[data-effect="8"] { font-kerning: none; font-variant-ligatures: none; }
+.styledName .hiddenVisually { -webkit-user-select: none; user-select: none; }
+.up-displayName .styledName-word { display: inline-block; max-width: 100%; vertical-align: top; }
+.styledName[data-animate] { --name-timing: 4s cubic-bezier(.44,.29,.48,1) var(--name-loops, infinite) forwards; }
+.styledName[data-animate][data-effect="3"] { animation: name-neon 4s cubic-bezier(.24,.31,.36,.93) var(--name-loops, infinite) forwards; }
+.styledName[data-animate][data-effect="4"] .styledName-layer { animation: name-shine var(--name-timing); }
+.styledName[data-animate][data-effect="5"] { animation: name-pop var(--name-timing); }
+.styledName[data-animate][data-effect="5"] .styledName-layer { animation: name-shadow var(--name-timing); }
+.styledName[data-animate][data-effect="7"] { animation: name-prism 2s linear var(--name-loops, infinite) forwards; }
+.styledName-letter { display: inline-block; animation: name-gummy var(--name-timing); }
+@keyframes name-neon {
+  0%, 15%, 18%, 20%, 23%, 25%, 50%, 100% { color: white; }
+  16%, 22%, 28% { color: var(--name-flash); }
+}
+@keyframes name-shine {
+  0%, 5% { background-position: 50% 0; }
+  55%, 100% { background-position: 50% 100%; }
+}
+@keyframes name-pop {
+  18% { transform: translateY(-.05em); }
+  35% { transform: translateY(.08em); }
+  50%, 100% { transform: none; }
+}
+@keyframes name-shadow {
+  18% { transform: translateY(.13em); }
+  35% { transform: translateY(0); }
+  50%, 100% { transform: translateY(.08em); background-position: 0 100%; }
+}
+@keyframes name-prism { to { background-position-x: calc(-1 * var(--name-cycle)); } }
+@keyframes name-gummy {
+  7% { transform: scale(1.28, .72); }
+  14% { transform: scale(.82, 1.18); }
+  21% { transform: scale(1.1, .9); }
+  28% { transform: scale(.96, 1.04); }
+  35%, 100% { transform: none; }
+}
+@media (forced-colors: active) {
+  .styledName[data-effect], .styledName-letter {
+    animation: none !important;
+    background: none !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke-width: 0 !important;
+    text-shadow: none;
+  }
+  .styledName-layer { display: none; }
+}

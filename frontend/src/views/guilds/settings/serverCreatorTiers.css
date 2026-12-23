@@ -1,0 +1,96 @@
+.creatorTiers { container-type: inline-size; min-width: 0; }
+.creatorTierList, .creatorTierBody, .creatorTierSectionContent, .creatorTierStack, .creatorTierBenefits, .creatorTierPreview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--space-16);
+}
+.creatorTierList { margin-top: 16px; }
+.creatorTierCard { min-width: 0; background: var(--background-base-lower); border-radius: 12px; }
+.creatorTierHeader, .creatorTierInline, .creatorTierAdd, .creatorTierHeading, .creatorTierRow, .creatorTierBenefit, .creatorTierChoice,
+.creatorTierRole, .creatorTierSample { display: flex; align-items: center; min-width: 0; gap: 8px; overflow-wrap: anywhere; }
+.creatorTierHeader { gap: 16px; padding: 16px; flex-wrap: wrap; }
+.creatorTierHeader:has(+ .creatorTierBody) { border-bottom: 1px solid var(--border-subtle); }
+.creatorTierLabel { min-width: 0; flex: 1 1 96px; display: flex; flex-direction: column; gap: 2px; }
+.creatorTierInline { flex-wrap: wrap; }
+.creatorTierHeader > .creatorTierInline { margin-inline-start: auto; }
+.creatorTierStatus { border-radius: 4px; background: var(--background-mod-strong); color: var(--text-strong); padding: 2px 6px; font-size: 12px; font-weight: 600; }
+.creatorTierStatus[data-draft=true], .creatorTierNotice { background: var(--background-feedback-warning); color: var(--text-feedback-warning); }
+.creatorTierPicture, .creatorTierEmoji {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  padding: 0;
+  background: var(--background-base-lowest);
+  color: var(--text-subtle);
+  flex: none;
+  overflow: hidden;
+  object-fit: cover;
+}
+.creatorTierPicture img { width: 100%; height: 100%; object-fit: cover; }
+.creatorTierRow > .creatorTierPicture { width: 88px; height: 88px; }
+.creatorTierAdd, .creatorTierChoice, .creatorTierHeading, .creatorTierLink {
+  background: none;
+  font: inherit;
+  text-align: start;
+  padding: 0;
+  color: var(--interactive-text-active);
+}
+.creatorTierAdd, .creatorTierChoice { width: 100%; border-radius: 8px; padding: 12px 16px; background: var(--background-base-lower); }
+.creatorTierAdd { justify-content: center; font-weight: 500; min-height: 48px; }
+.creatorTierAdd:hover:not(:disabled), .creatorTierChoice:hover:not(:disabled), button.creatorTierPicture:hover:not(:disabled),
+.creatorTierEmoji:hover:not(:disabled) { background: var(--background-mod-normal); }
+.creatorTierAdd:disabled, .creatorTierChoice:disabled, button.creatorTierPicture:disabled, .creatorTierLink:disabled, .creatorTierEmoji:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.creatorTierBody { padding: 16px; }
+.creatorTierNotice { border-radius: 8px; padding: 12px; }
+.creatorTierHeading, .creatorTierRow { justify-content: space-between; width: 100%; gap: 12px; }
+.creatorTierRow { flex-wrap: wrap; }
+.creatorTierRow > :first-child { min-width: 0; flex: 1 1 150px; }
+.creatorTierHeading[aria-expanded=true] svg { transform: rotate(180deg); }
+.creatorTierHeading svg, .creatorTierChoice svg { flex: none; }
+.creatorTierSection { padding: 16px; border-radius: 8px; background: var(--background-base-low); }
+.creatorTierSectionContent { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); gap: 24px; }
+.creatorTierColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.creatorTierColumns > * { min-width: 0; }
+.creatorTierSample { padding: 16px; border-radius: 8px; background: var(--background-base-lowest); }
+.creatorTierBenefits { gap: 8px; margin-top: 8px; }
+.creatorTierBenefit { flex-wrap: wrap; padding: 10px 12px; border-radius: 8px; background: var(--background-base-lower); gap: 12px; }
+.creatorTierBenefit[draggable=true] { cursor: grab; }
+.creatorTierBenefit > .creatorTierInline { gap: 2px; margin-inline-start: auto; }
+.creatorTierChoice { justify-content: flex-start; gap: 12px; }
+.creatorTierChoice > :nth-child(2) { flex: 1; }
+.creatorTierChoice img { border-radius: 8px; }
+.creatorTierChoice[aria-pressed=true] { background: var(--background-mod-strong); color: var(--text-brand); }
+.creatorTierLink, .creatorTierStack a { color: var(--text-link); font-size: 14px; }
+.creatorTierLink:hover, .creatorTierStack a:hover { text-decoration: underline; }
+.creatorTierEmoji { background: var(--background-base-lowest); }
+.creatorTierStack, .creatorTierPreview { overflow-wrap: anywhere; }
+
+.creatorTierTemplates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr)); gap: 24px; }
+.creatorTierPreview { gap: 12px; padding: 20px; border-radius: 12px; background: var(--background-base-lower); }
+.creatorTierPreview .button:last-child { margin-top: auto; }
+.creatorTierRole { align-self: flex-start; border-radius: 16px; font-size: 13px; padding: 4px 10px; background: var(--background-mod-normal); color: var(--text-default); }
+.creatorTierRole i { width: 12px; height: 12px; border-radius: 50%; }
+@container (max-width: 460px) {
+  .creatorTierColumns { grid-template-columns: minmax(0, 1fr); }
+  .creatorTierHeader { gap: 8px; padding: 12px; }
+  .creatorTierBody, .creatorTierSection { padding: 12px; }
+  .creatorTierBody { gap: 12px; }
+  .creatorTierHeader > .creatorTierInline:has(.button + .button) { width: 100%; justify-content: flex-end; }
+  .creatorTierPicture { width: 40px; height: 40px; }
+  .creatorTierBenefit { padding: 8px; gap: 8px; }
+}
+.creatorTierColor { container-type: inline-size; }
+.creatorTierColorCompact { display: none; gap: 16px; }
+.creatorTierColorCompact > div { position: relative; text-align: center; }
+.creatorTierColorCompact > div > button:first-child { display: grid; width: 69px; height: 50px; place-items: center; border-radius: 4px; cursor: pointer; }
+.creatorTierColorCompact .creatorTierDropper { position: absolute; top: 5px; right: 5px; padding: 0; background: none; cursor: pointer; }
+@container (max-width: 439px) {
+  .creatorTierColorFull { display: none; }
+  .creatorTierColorCompact { display: flex; }
+}

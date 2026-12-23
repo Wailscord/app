@@ -1,0 +1,30 @@
+.stageJoinWarning .modalActionBarTrailing { width: 100%; }
+.stageJoinWarning .modalActionBarTrailing > .button { flex: 1; }
+.stageWarningUser, .stageWarningLine, .stageWarningNotice { display: flex; align-items: center; }
+.stageWarningUser { padding: var(--space-8); gap: var(--space-12); }
+.stageWarningIdentity { min-width: 0; overflow-wrap: anywhere; }
+.stageWarningLine { flex-wrap: wrap; gap: var(--space-4); }
+.stageWarningAvatar { position: relative; }
+.stageWarningMic {
+  position: absolute;
+  inset-inline-end: -2px;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--background-mod-strong);
+  color: var(--white);
+}
+.stageWarningNotice { gap: var(--space-4); margin-bottom: var(--space-24); }
+.stageWarningNotice > svg { flex: none; }
+.stageWarningNotice button { flex: none; font-size: 12px; font-weight: 600; color: var(--text-link); background: none; cursor: pointer; }
+.stageWarningNotice button:hover { text-decoration: underline; }
+.stageWarningPopout {
+  max-width: min(320px, 85vw);
+  max-height: min(300px, 60vh);
+  padding: var(--space-8);
+  border-radius: 4px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}

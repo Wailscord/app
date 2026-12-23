@@ -1,0 +1,106 @@
+.memberResults { width: 100%; min-width: 0; color: var(--text-default); container-type: inline-size; }
+.memberSearchHeader, .memberPages, .memberPages nav, .memberPageSize, .memberSearchStatus,
+.memberSignals, .memberResultRoles, .memberResultsTable th button, .memberArrivals {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.memberSearchHeader, .memberPages { padding: 8px 16px; flex-wrap: wrap; }
+.memberSearchHeader > :first-child { flex: 1; min-width: max-content; }
+.memberSearchHeader > .inputContainer { flex: 0 1 250px; min-width: 180px; }
+.memberSearchHeader > button { flex-shrink: 0; }
+.memberPages { border-top: 1px solid var(--border-subtle); }
+.memberPageSize .selectFieldContainer { width: 96px; }
+.memberPages nav { margin-inline-start: auto; gap: 2px; }
+.memberPages button, .memberFilterMenu > button {
+  color: var(--interactive-text-default);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+.memberPages nav button { min-width: 28px; min-height: 28px; display: grid; place-items: center; padding: 2px; }
+.memberPages nav button:disabled { opacity: .4; cursor: default; }
+.memberPages nav button:hover:not(:disabled), .memberFilterMenu > button:hover { background: var(--interactive-background-hover); }
+.memberPages nav button[aria-current], .memberFilterMenu > button[aria-pressed=true] {
+  background: var(--interactive-background-selected);
+  color: var(--interactive-text-active);
+}
+.memberArrivals { width: 100%; justify-content: space-between; background: var(--brand-500); color: var(--white); padding: 8px 12px; cursor: pointer; }
+.memberUpdating { display: flex; align-items: center; gap: 8px; margin: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.memberResultsScroll[data-updating] { opacity: .5; pointer-events: none; }
+.memberSelection { position: sticky; bottom: 16px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 8px; padding: 10px 12px; background: var(--background-surface-higher); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); }
+.memberSelection > :last-child { margin-inline-start: auto; }
+.memberResultsScroll { overflow-x: auto; padding: 0 8px; }
+.memberResultsTable { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; min-width: 650px; }
+.memberResultsTable:has(th:nth-child(7)) { min-width: 770px; }
+.memberResultsTable th, .memberResultsTable td {
+  box-sizing: border-box;
+  vertical-align: middle;
+  padding: 8px;
+  text-align: start;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+.memberResultsTable th { padding-block: 12px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted); }
+.memberResultsTable th:first-child, .memberResultsTable .memberSelect + th { width: 24%; }
+.memberResultsTable th.memberSelect { width: 40px; }
+.memberSelect > span { display: inline-flex; }
+.memberResultsTable th:nth-last-child(3) { width: 16%; }
+.memberResultsTable th:nth-last-child(2) { width: 11%; }
+.memberResultsTable th:last-child { width: 80px; }
+.memberRowActions { display: flex; justify-content: flex-end; }
+.memberResultsTable tbody tr[data-selected] td { background: var(--interactive-background-selected); }
+.memberResultsTable th button { background: transparent; padding: 0; color: inherit; gap: 4px; cursor: pointer; font: inherit; text-align: start; overflow-wrap: normal; }
+.memberResultsTable th button:hover { color: var(--interactive-text-active); }
+.memberResultsTable th button[data-active], .memberResultsTable td[data-sorted=true] { color: var(--text-brand); }
+.memberResultsTable th svg, .memberResultRoles > :last-child { flex-shrink: 0; }
+.memberResultsTable tbody tr { cursor: pointer; }
+.memberResultsTable tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
+.memberResultsTable tbody tr:hover td { background: var(--background-mod-subtle); }
+.memberResultsTable td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.memberResultsTable td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.memberResultName {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  gap: 0 8px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  padding: 0;
+}
+.memberResultName > :first-child { grid-row: span 2; }
+.memberResultRoles { gap: 4px; }
+.memberResultRoles > :nth-child(2) { min-width: 0; overflow: hidden; }
+.memberSignals { color: var(--text-muted); flex-wrap: wrap; gap: 4px; }
+.memberFilterMenu {
+  display: flex;
+  flex-direction: column;
+  background: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-high);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  gap: 4px;
+  width: 240px;
+  max-height: min(390px, var(--reference-position-layer-max-height, 60vh));
+  overflow: auto;
+}
+.memberFilterMenu > * { flex: none; }
+.memberFilterMenu > button { text-align: start; overflow-wrap: anywhere; }
+.memberFilterMenu form { display: flex; flex-direction: column; gap: 8px; }
+.memberFilterMenu .searchBar { margin-block-end: 4px; width: 100%; }
+.memberSearchStatus { justify-content: center; min-height: 160px; color: var(--text-muted); font-size: 14px; }
+@container (max-width: 670px) {
+  .memberPages, .memberSearchHeader { padding-inline: 4px; }
+  .memberSearchHeader > .inputContainer { order: 1; flex-basis: 100%; }
+  .memberPages nav { margin-inline: auto; }
+}
+.memberRoleButton { align-items: center; background: var(--background-mod-subtle); border: 0; border-radius: var(--radius-xs); color: var(--text-strong); cursor: pointer; display: inline-flex; flex: none; font-size: 12px; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; }
+.memberRoleButton:hover { background: var(--background-mod-normal); }

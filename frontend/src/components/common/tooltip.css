@@ -1,0 +1,150 @@
+@keyframes tooltip-in {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes tooltip-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.95); }
+}
+.reduce-motion .tooltip {
+  transform: none !important;
+}
+.tooltip {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  max-width: 190px;
+  position: relative;
+  will-change: opacity, transform;
+  word-wrap: break-word;
+  z-index: 1002;
+}
+.tooltipDisablePointerEvents, .tooltipPointer {
+  pointer-events: none;
+}
+.tooltipPointer {
+  border: 5px solid transparent;
+  border-top: 5px solid var(--tooltip-pointer-bg);
+  height: 0;
+  width: 0;
+}
+.tooltipContent {
+  overflow: hidden;
+  padding: 8px 12px;
+}
+.tooltipContentAllowOverflow {
+  overflow: visible;
+}
+.tooltipTop {
+  transform-origin: 50% 100%;
+}
+.tooltipTop .tooltipPointer {
+  margin-inline-start: -5px;
+  position: absolute;
+  top: 100%;
+}
+.tooltipBottom {
+  transform-origin: 50% 0;
+}
+.tooltipBottom .tooltipPointer {
+  border-top-width: 5px;
+  bottom: 100%;
+  margin-inline-start: -5px;
+  position: absolute;
+  transform: rotate(180deg);
+}
+.tooltipLeft {
+  transform-origin: 100% 50%;
+}
+.tooltipLeft .tooltipPointer {
+  border-right-width: 5px;
+  left: 100%;
+  margin-top: -5px;
+  position: absolute;
+  transform: rotate(-90deg);
+}
+.tooltipRight {
+  transform-origin: 0 50%;
+}
+.tooltipRight .tooltipPointer {
+  border-left-width: 5px;
+  margin-top: -5px;
+  position: absolute;
+  right: 100%;
+  transform: rotate(90deg);
+}
+.tooltipPrimary {
+  --tooltip-pointer-bg: var(--background-surface-high);
+  background-color: var(--background-surface-high);
+}
+.tooltipPrimary .tooltipPointer {
+  border-top-color: var(--background-surface-high);
+}
+.tooltipGrey {
+  --tooltip-pointer-bg: var(--primary-700);
+  background-color: var(--primary-700);
+  color: var(--white);
+}
+.tooltipGrey .tooltipPointer {
+  border-top-color: var(--primary-700);
+}
+.tooltipBrand {
+  --tooltip-pointer-bg: var(--brand-500);
+  background-color: var(--brand-500);
+  color: var(--white);
+}
+.tooltipBrand .tooltipPointer {
+  border-top-color: var(--brand-500);
+}
+.tooltipRed {
+  --tooltip-pointer-bg: var(--border-feedback-critical);
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--white);
+}
+.tooltipRed .tooltipPointer {
+  border-top-color: var(--border-feedback-critical);
+}
+.tooltipGreen {
+  --tooltip-pointer-bg: var(--green-360);
+  background-color: var(--green-360);
+  color: var(--white);
+}
+.tooltipGreen .tooltipPointer {
+  border-top-color: var(--green-360);
+}
+.tooltipPointer:not(.tooltipPointerBg) {
+  z-index: 1;
+}
+.tooltipTop .tooltipPointer:not(.tooltipPointerBg) {
+  margin-top: -1.5px;
+}
+.tooltipLeft .tooltipPointer:not(.tooltipPointerBg) {
+  margin-inline-start: -1.5px;
+}
+.tooltipRight .tooltipPointer:not(.tooltipPointerBg) {
+  margin-inline-end: -1.5px;
+}
+.tooltipBottom .tooltipPointer:not(.tooltipPointerBg) {
+  margin-bottom: -1.5px;
+}
+.tooltipPointer.tooltipPointerBg {
+  --border-width: 5px;
+  border-top-color: var(--border-subtle);
+  display: block;
+}
+.custom-theme-background .tooltipPointer {
+  display: none;
+}
+.custom-theme-background .tooltip {
+  border: 1px solid var(--border-strong);
+}
+.refresh-fast-follow-distinct-borders .tooltip {
+  border-color: var(--app-frame-border);
+}
+.tabTooltip { display: flex; align-items: center; gap: 8px; max-width: 240px; }
+.tabTooltip img { width: 48px; height: 48px; object-fit: contain; }

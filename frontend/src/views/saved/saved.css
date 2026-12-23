@@ -1,0 +1,25 @@
+.savedReminderFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-block-end: 8px;
+}
+.savedReminderFields input { min-width: 0; color-scheme: inherit; }
+.savedMissing svg { flex: none; color: var(--icon-muted); }
+.savedActions, .savedMissing { display: flex; align-items: center; gap: 4px; }
+.savedActions { flex: none; }
+.savedActions time { margin-inline-end: 4px; font-size: 12px; color: var(--text-subtle); }
+.savedActions .savedOverdue { color: var(--text-feedback-critical); }
+.savedMissing { color: var(--text-subtle); font-size: 14px; gap: 8px; }
+.savedEmpty { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 100%; padding: 16px; }
+.savedEmptyArt { margin-bottom: 24px; width: 140px; }
+.savedEmptyTitle { text-align: center; }
+.savedEmptyBody { margin-block: 8px 16px; text-align: center; text-wrap: pretty; }
+.savedDemo { align-self: stretch; background: var(--background-base-lowest); border: 1px solid var(--border-normal); border-radius: var(--radius-md); margin-block: 16px; padding-block: 8px; pointer-events: none; position: relative; }
+.savedDemoMessage { padding: 2px 16px 2px 72px; position: relative; }
+.savedDemoMessage > .avatarWrapper { inset-inline-start: 16px; position: absolute; top: 4px; }
+.savedDemoAuthor { align-items: baseline; display: flex; gap: 8px; }
+.savedDemoMenu { background: var(--background-surface-highest); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); inset-inline-start: 300px; margin-block-start: -7px; padding: 4px; position: absolute; z-index: 1; }
+.savedDemoMenu > div { align-items: center; border-radius: var(--radius-xs); color: var(--interactive-text-default); display: flex; gap: 8px; padding: 6px 8px; }
+.savedDemoMenu > [data-highlighted] { background: var(--interactive-background-hover); color: var(--interactive-text-hover); }
+.phone .savedDemoMenu { inset-inline: auto 8px; }

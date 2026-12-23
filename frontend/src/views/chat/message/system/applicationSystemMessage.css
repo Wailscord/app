@@ -1,0 +1,4 @@
+.applicationSystemTicket { display: block; height: 1rem; width: 1rem; }
+.applicationSystemName { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.applicationSystemName:hover { text-decoration: underline; }
+.applicationSystemName:focus-visible { outline: 2px solid var(--text-link); outline-offset: 2px; border-radius: 2px; }

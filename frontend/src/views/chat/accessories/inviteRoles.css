@@ -1,0 +1,2 @@
+.inviteRoles .up-role { min-width: 0; }
+.inviteRoles .up-roleDot { flex: none; margin-inline: var(--space-4); }

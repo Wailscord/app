@@ -1,0 +1,113 @@
+.consoleConnectionAuthorization.modalContainer {
+  width: 408px;
+  max-width: calc(100vw - 32px);
+}
+.consoleConnectionAuthorization .modalHeader {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+.nativeOAuthConsentModal .modalBody,
+.consoleConnectionAuthorization .modalBody {
+  overflow-anchor: none;
+}
+.consoleConnectionAuthorization .modalBodyInner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 24px;
+}
+.consoleConnectionAuthorization .modalActionBarTrailing {
+  width: 100%;
+}
+.consoleConnectionStep {
+  text-align: center;
+}
+.consoleConnectionArt {
+  align-self: center;
+  max-width: 100%;
+  object-fit: contain;
+}
+.consoleConnectionTitle {
+  text-align: center;
+  margin: 0;
+}
+.consoleConnectionBenefits,
+.consoleConnectionConsent,
+.consoleConnectionApplicationDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.consoleConnectionBenefits > div,
+.consoleConnectionScope {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.consoleConnectionBenefits > div > svg,
+.consoleConnectionScope > svg {
+  flex-shrink: 0;
+}
+.oauthIdentities {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.oauthIdentities .avatarWrapper {
+  border: 1px solid var(--border-subtle);
+}
+.oauthIdentityDots {
+  display: flex;
+  margin: 0 24px;
+}
+.oauthIdentityDots > span {
+  width: 4px;
+  height: 4px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--channel-icon);
+  opacity: .1;
+}
+.oauthConsentHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.oauthConsentHeader .botTag { margin-inline-start: 8px; vertical-align: middle; }
+.consoleConnectionApplicationDetails { padding-top: 16px; }
+.consoleConnectionApplicationDetails > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+.consoleConnectionApplicationDetails > * > svg { flex: 0 0 16px; width: 16px; height: 16px; }
+.consoleConnectionApplicationDetails a { color: var(--text-link); }
+.consoleConnectionXboxApp {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--background-mod-subtle);
+  border-radius: 8px;
+}
+.consoleConnectionXboxApp h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.consoleConnectionXboxApp > a {
+  flex-shrink: 0;
+}
+.oauthSocialLayer { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+.oauthSocialLayer a { color: var(--text-link); }
+.oauthSignedIn { display: flex; gap: 8px; }
+.oauthSignedIn > button { padding: 0; border: 0; background: none; color: var(--text-link); font: inherit; }
+.oauthSignedIn > button:hover { text-decoration: underline; }
+.oauthReturn { align-items: center; display: flex; flex-direction: column; gap: 16px; padding-block: 24px 8px; text-align: center; }
+.oauthReturn > img { border-radius: 20px; }

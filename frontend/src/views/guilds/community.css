@@ -1,0 +1,40 @@
+.community-badge { display: inline-flex; position: relative; flex-shrink: 0; width: 16px; height: 16px; align-items: center; justify-content: center; color: var(--brand-500); }
+.community-badge.verified { color: var(--icon-feedback-positive); }
+.community-badge > svg + svg { position: absolute; color: white; width: 10px; height: 10px; }
+.community-art {
+  position: relative;
+  height: 126px;
+  background: var(--background-base-lowest);
+  margin-bottom: 32px;
+}
+.community-art img.community-cover, .community-art .community-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+  border-radius: inherit;
+}
+.community-icon {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: -20px;
+  inset-inline-start: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--background-surface-highest);
+  color: var(--text-default);
+  overflow: hidden;
+  font-weight: 600;
+}
+.community-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.community-counts > div { display: flex; align-items: center; gap: 6px; }
+.community-counts > div::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.community-counts .community-online::before { background: var(--status-positive); }

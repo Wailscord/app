@@ -1,0 +1,86 @@
+.sharedThemeCard, .sharedThemePreview, .sharedThemeByline, .sharedThemeByline > *, .sharedThemeByline > * > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.sharedThemeCard {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 432px;
+  width: 100%;
+  padding: var(--space-12);
+  gap: var(--space-12);
+}
+.sharedThemePreview { flex: 2 1 auto; gap: var(--space-12); }
+.sharedThemeSwatch { border-radius: var(--radius-sm); flex: none; width: 60px; height: 60px; }
+.sharedThemeByline { align-items: flex-start; flex-direction: column; gap: var(--space-6); }
+.sharedThemeByline > * { gap: var(--space-6); max-width: 100%; flex-wrap: wrap; }
+.sharedThemeByline > * > span { gap: var(--space-4); overflow-wrap: anywhere; }
+.sharedThemeCard > button { flex-grow: 1; }
+.custom-client-theme {
+  --custom-background-gradient-chat-opacity-base-light: 0.95;
+  --custom-background-gradient-highest-opacity-base-light: 1;
+  --custom-theme-border-color-amount: 5%;
+}
+.customThemePanel, .customThemeBody, .customThemePanel section, .customThemeActions, .themeAmount {
+  display: flex;
+  flex-direction: column;
+}
+.customThemePanel {
+  background: var(--background-gradient-low, var(--background-base-low));
+  border-inline-start: 1px solid var(--border-muted);
+  box-sizing: border-box;
+  flex: none;
+  height: 100%;
+  width: 288px;
+  z-index: 1;
+}
+@media (max-width: 940px) {
+  .customThemePanel { position: absolute; inset-inline-end: 0; box-shadow: var(--shadow-high); max-width: 100%; }
+}
+.customThemeBody { flex: 1; overflow-y: auto; gap: 32px; padding: 16px 12px; }
+.customThemePanel section, .themeAmount { gap: 12px; }
+.customThemeHeading, .customThemePanel footer, .themeBaseModes, .themeColorStops, .themeAmount label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.customThemeHeading > button { margin-inline-start: auto; }
+.customThemeInvite { background: var(--background-mod-subtle); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 4px; margin: 0 12px; padding: 12px; }
+.customThemeInvite button { margin-top: 8px; }
+.themeBaseModes { border-radius: var(--radius-round); padding: 4px; background: var(--background-mod-subtle); }
+.themeBaseModes > button { border-radius: var(--radius-round); flex: 1; padding-inline: 4px; }
+.themeBaseModes > button[aria-pressed=true] { background-color: var(--background-mod-strong); color: var(--text-strong); }
+.themeColorStops { flex: none; border-radius: var(--radius-sm); height: 44px; padding: 0 12px; justify-content: space-between; }
+.themeColorStops > button {
+  border: 2px solid white;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 1px 3px #0006;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+}
+.themeColorStops > button[aria-pressed=true] { transform: scale(1.2); box-shadow: 0 0 0 1px black; }
+.themeColorControls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 4px; align-items: center; }
+.themeColorControls > .profileColorSpectrum, .themeColorControls > .profileColorHue { grid-column: 1 / -1; width: 100%; border-radius: var(--radius-xs); }
+.themeColorControls input[type=text] { text-transform: uppercase; }
+.themeAmount label { justify-content: space-between; }
+.themeAmount input[type=text] { background: var(--background-mod-subtle); border: 1px solid var(--border-subtle); color: inherit; border-radius: var(--radius-xs); padding: 4px 8px; width: 5ch; text-align: center; }
+.customThemeActions { gap: 8px; }
+.customThemePanel footer { border-top: 1px solid var(--border-subtle); gap: 8px; padding: 16px 20px; }
+.customThemePanel footer.themeUpsell { flex-direction: column; gap: 12px; }
+.phone .customThemePanel {
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  bottom: 0;
+  height: 60dvh;
+  inset-inline: 0;
+  position: fixed;
+  width: 100%;
+  z-index: 1000;
+}
+.phone .themeColorStops > button { height: 32px; width: 32px; }

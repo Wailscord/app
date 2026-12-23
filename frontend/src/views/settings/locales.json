@@ -1,0 +1,188 @@
+[
+  {
+    "code": "da",
+    "name": "Dansk",
+    "label": "HLhxpJ",
+    "flag": "923bad6dac42d2aa.png"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "label": "njcCQ9",
+    "flag": "0cdfd952a5fdb034.png"
+  },
+  {
+    "code": "en-GB",
+    "name": "English, UK",
+    "label": "JQvsG1",
+    "flag": "470ae26a5b688d9b.png"
+  },
+  {
+    "code": "en-US",
+    "name": "English, US",
+    "label": "+dXJII",
+    "flag": "a3a24dc7f81098cf.png"
+  },
+  {
+    "code": "es-ES",
+    "name": "Español",
+    "label": "WMHkIc",
+    "flag": "06ee56f5b41cac26.png"
+  },
+  {
+    "code": "es-419",
+    "name": "Español, LATAM",
+    "label": "A5Ya2j",
+    "flag": "e84a2ac73137b6f4.png"
+  },
+  {
+    "code": "fr",
+    "name": "Français",
+    "label": "V3Gri+",
+    "flag": "91468121eea0e245.png"
+  },
+  {
+    "code": "hr",
+    "name": "Hrvatski",
+    "label": "8pNn3m",
+    "flag": "9963f5726c51eba3.png"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "label": "Xez7g4",
+    "flag": "4a99d3f98a414def.png"
+  },
+  {
+    "code": "lt",
+    "name": "Lietuviškai",
+    "label": "lA3foU",
+    "flag": "262f16551cc7d1ac.png"
+  },
+  {
+    "code": "hu",
+    "name": "Magyar",
+    "label": "jIxDCy",
+    "flag": "de3ef0432e1b1feb.png"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "label": "+qeUHE",
+    "flag": "3629eb7368c61620.png"
+  },
+  {
+    "code": "no",
+    "name": "Norsk",
+    "label": "Z391qt",
+    "flag": "a17b9c34052e9941.png"
+  },
+  {
+    "code": "pl",
+    "name": "Polski",
+    "label": "z3z9Gt",
+    "flag": "06909f9fe15ac80d.png"
+  },
+  {
+    "code": "pt-BR",
+    "name": "Português do Brasil",
+    "label": "VQ5Xo9",
+    "flag": "80bc29d8282cca84.png"
+  },
+  {
+    "code": "ro",
+    "name": "Română",
+    "label": "GQQgEe",
+    "flag": "1ec7f6653e32793a.png"
+  },
+  {
+    "code": "fi",
+    "name": "Suomi",
+    "label": "r+l7BL",
+    "flag": "df336e41594fbe50.png"
+  },
+  {
+    "code": "sv-SE",
+    "name": "Svenska",
+    "label": "GblyLp",
+    "flag": "6e4382d8fdba7d89.png"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "label": "MMYAI6",
+    "flag": "8954d57f67f9c24b.png"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "label": "N4rhgZ",
+    "flag": "e39943b6ada93bf4.png"
+  },
+  {
+    "code": "cs",
+    "name": "Čeština",
+    "label": "JgDrx9",
+    "flag": "f950a34a4f3890db.png"
+  },
+  {
+    "code": "el",
+    "name": "Ελληνικά",
+    "label": "SAUePn",
+    "flag": "f379e36bfa7f982c.png"
+  },
+  {
+    "code": "bg",
+    "name": "български",
+    "label": "e4vZyo",
+    "flag": "5cbafc331d3abb31.png"
+  },
+  {
+    "code": "ru",
+    "name": "Русский",
+    "label": "+irF5O",
+    "flag": "e6c45ebabdae3967.png"
+  },
+  {
+    "code": "uk",
+    "name": "Українська",
+    "label": "6Et1LI",
+    "flag": "9947a07640ef8423.png"
+  },
+  {
+    "code": "hi",
+    "name": "हिंदी",
+    "label": "+jgm6u",
+    "flag": "0a88feb8653c0b0a.png"
+  },
+  {
+    "code": "th",
+    "name": "ไทย",
+    "label": "ohgCoZ",
+    "flag": "ec18f623417cfcda.png"
+  },
+  {
+    "code": "zh-CN",
+    "name": "中文",
+    "label": "MKOyIh",
+    "flag": "f79bb8e5bdb13eac.png"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "label": "fHulc+",
+    "flag": "143187ba920ece23.png"
+  },
+  {
+    "code": "zh-TW",
+    "name": "繁體中文",
+    "label": "QrErtr",
+    "flag": "2877967b53eb4312.png"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "label": "MmdVKR",
+    "flag": "b9268d0e9656ab10.png"
+  }
+]

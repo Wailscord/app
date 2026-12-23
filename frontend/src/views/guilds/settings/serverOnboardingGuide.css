@@ -1,0 +1,120 @@
+.onboardGuide {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  padding-bottom: 48px;
+  color: var(--text-default);
+}
+.onboardGuide > div:first-child { padding-inline-end: 32px; }
+.onboardGuide section + section { border-top: 1px solid var(--border-subtle); margin-top: 32px; padding-top: 32px; }
+.onboardGuide section > :first-child { margin-bottom: 8px; }
+.onboardGuideIntro { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 24px; }
+.onboardGuideIntro ul { margin-inline-start: 1em; list-style: disc; }
+.onboardGuide button:disabled, .onboardGuideForm button:disabled { cursor: not-allowed; }
+.onboardGuideSign {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 40px;
+  padding: 4px 16px 16px;
+  border-radius: var(--radius-md);
+  background: var(--background-base-lower);
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.onboardGuideSign .onboardGuideAvatar { position: absolute; inset-inline-start: 20px; top: -20px; border-radius: 50%; background: var(--background-base-low); }
+.onboardGuideSign .onboardGuideAuthor { display: flex; align-items: center; gap: 4px; padding-inline: 58px 32px; margin-bottom: 10px; }
+.onboardGuideSign .onboardGuideSignEdit {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 12px;
+  box-sizing: content-box;
+  color: white;
+  background: var(--brand-500);
+  border-radius: var(--radius-xs);
+  padding: 4px;
+  opacity: .5;
+}
+.onboardGuideSign:hover .onboardGuideSignEdit, .onboardGuideSign:focus-visible .onboardGuideSignEdit { opacity: 1; }
+.onboardGuideBadExample, .onboardGuideCard, .onboardGuideSuggestion, .onboardGuideAdd, .onboardGuideOption, .onboardGuideBannerButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.onboardGuideBadExample { padding: 8px 12px; margin: 8px 0 32px; border: 2px solid var(--border-subtle); border-radius: var(--radius-md); }
+.onboardGuideGlyph {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--interactive-text-default);
+  background: var(--background-base-lowest);
+}
+.onboardGuideBadExample .onboardGuideGlyph { color: var(--text-feedback-critical); background: var(--background-base-lower); }
+.onboardGuideRow { position: relative; }
+.onboardGuideRows { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.onboardGuideCard { gap: 16px; padding: 12px 16px; background: var(--background-base-lower); border-radius: var(--radius-md); }
+.onboardGuideCard.invalid { border: 2px solid var(--text-feedback-critical); margin-bottom: 4px; }
+.onboardGuideCard > img { border-radius: var(--radius-sm); object-fit: cover; }
+.onboardGuideLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.onboardGuideLabel > * + * { margin-top: 4px; }
+.onboardGuideDrag { position: absolute; inset-block: 0; inset-inline-start: 0; width: 16px; cursor: grab; color: var(--interactive-text-default); opacity: 0; }
+.onboardGuideRow:hover .onboardGuideDrag:enabled, .onboardGuideDrag:focus-visible { opacity: 1; }
+.onboardGuideRow.dropAfter::after, .onboardGuideRow.dropBefore::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--brand-500);
+  border-radius: 2px;
+}
+.onboardGuideRow.dropAfter::after { bottom: -6px; }
+.onboardGuideRow.dropBefore::before { top: -6px; }
+.onboardGuideAdd { justify-content: center; padding: 16px; border: 2px dashed var(--border-muted); border-radius: var(--radius-sm); color: var(--text-link); }
+.onboardGuideAdd:enabled:hover { background: var(--background-base-lower); }
+.onboardGuideAdd:enabled:active { background: var(--background-mod-normal); }
+.onboardGuideSuggestions { margin-inline-end: 8px; padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); }
+.onboardGuideSuggestions button.onboardGuideOption { gap: 4px; color: var(--text-brand); font-size: 12px; font-weight: 600; }
+.onboardGuideSuggestions > div:last-child { padding: 0 16px; margin-top: 4px; background: var(--background-base-lower); border-radius: var(--radius-sm); }
+.onboardGuideSuggestion { padding: 12px 0; overflow-wrap: anywhere; }
+.onboardGuideSuggestion + .onboardGuideSuggestion { border-top: 1px solid var(--border-subtle); }
+.onboardGuideSuggestion button { margin-inline-start: auto; }
+.onboardGuideBannerButtons { margin: 16px 0; flex-wrap: wrap; }
+.onboardGuideBanner, .onboardGuideThumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-normal);
+  color: var(--interactive-text-default);
+}
+.onboardGuideBanner { width: 100%; aspect-ratio: 4; }
+.onboardGuideThumbnail { width: 72px; height: 72px; }
+.onboardGuideBanner img { width: 100%; height: 100%; object-fit: cover; }
+.onboardGuideThumbnail img { border-radius: var(--radius-sm); object-fit: cover; }
+.onboardGuideThumbnail img + svg, .onboardGuideBanner img + svg {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  padding: 4px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--background-surface-high);
+}
+.onboardGuideExample { display: flex; align-items: center; flex-direction: column; padding-top: 8px; }
+.onboardGuideExample > button { width: 100%; margin-top: 10px; }
+.onboardGuideExample img { width: 100%; display: block; }
+.onboardGuideForm > div { display: flex; flex-direction: column; gap: 8px; }
+.onboardGuideForm > div + div { border-top: 1px solid var(--border-subtle); margin-top: 24px; padding-top: 24px; }
+.onboardGuideSplit { display: flex; justify-content: space-between; gap: 12px; }
+.onboardGuideRequired { color: var(--text-feedback-critical); }
+.onboardGuideRemove { margin-inline-end: auto; }
+@media (max-width: 980px) {
+  .onboardGuide { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .onboardGuide > div:first-child { padding-inline-end: 0; }
+  .onboardGuideExample { max-width: 360px; justify-self: center; }
+}

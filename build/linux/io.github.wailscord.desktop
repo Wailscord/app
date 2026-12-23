@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Wailscord
+GenericName=Internet Messenger
+Comment=Chat and talk on Discord with an unofficial client
+Exec=wailscord %u
+Icon=io.github.wailscord
+Terminal=false
+Categories=Network;InstantMessaging;
+Keywords=discord;chat;voice;
+MimeType=x-scheme-handler/wailscord;
+StartupWMClass=io.github.wailscord
+StartupNotify=true

@@ -1,0 +1,32 @@
+.serverGuide { overflow-wrap: anywhere; }
+.serverGuide-welcome, .serverGuide-row {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+}
+.serverGuide-welcome { background: var(--background-mod-subtle); white-space: pre-wrap; }
+.serverGuide-welcome .avatarWrapper, .serverGuide-row svg { flex-shrink: 0; }
+.serverGuideThumb { flex-shrink: 0; border-radius: var(--radius-xs); object-fit: cover; }
+.serverGuide-section:not(:first-child) { margin-top: var(--space-20); }
+.serverGuide-list {
+  margin-top: var(--space-8);
+  background: var(--background-base-lower);
+  border-radius: var(--radius-sm);
+}
+.serverGuide-row {
+  width: 100%;
+  align-items: center;
+  color: var(--icon-subtle);
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-block: var(--space-12);
+}
+.serverGuide-row[aria-current] { background: var(--background-mod-strong); box-shadow: inset 3px 0 var(--brand-500); }
+.serverGuide-row:hover, .serverGuide-row:focus-visible { background: var(--background-mod-normal); }
+.serverGuide-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.serverGuide-notice { text-align: center; padding: var(--space-16) 0; }
+.serverGuide-notice button { margin: var(--space-12) auto 0; }
+.serverGuide-done { color: var(--icon-feedback-positive); }

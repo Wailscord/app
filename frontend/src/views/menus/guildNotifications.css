@@ -1,0 +1,83 @@
+.guildNotifications .modalBodyInner > section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 30px;
+}
+.guildNotifications section + section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 20px;
+}
+.guildNotifications .baseSettingWrapper {
+  min-height: auto;
+  padding: 0;
+}
+.guildNotifications .guildAlertToggles { gap: 16px; }
+.guildAlertToggles .baseSettingWrapper + .baseSettingWrapper {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+}
+.guildAlertToggles a {
+  color: var(--text-link);
+  display: block;
+  margin-top: 4px;
+}
+.overrideName {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  text-align: start;
+}
+.overrideName svg { flex-shrink: 0; }
+.overrideName > div { min-width: 0; }
+.listBoxItem .overrideName { padding: 6px 10px; }
+.overrideTableScroller { overflow-x: auto; }
+.overrideTable {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  min-width: 440px;
+  table-layout: fixed;
+  text-align: center;
+  width: 100%;
+}
+.overrideTable thead th {
+  color: var(--text-default);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  vertical-align: middle;
+  width: 75px;
+}
+.overrideTable thead th:first-child {
+  padding-inline-start: 10px;
+  text-align: start;
+  width: auto;
+}
+.overrideTable thead th:last-child { width: 0; }
+.overrideTable tbody tr:hover { background: var(--background-mod-subtle); }
+.overrideTable tbody tr[data-highlight] { background: var(--background-mod-normal); }
+.overrideTable tbody th { padding: 10px; }
+.overrideTable td { vertical-align: middle; }
+.overrideTable td:not(:last-child) { border-inline-start: 1px solid var(--border-subtle); }
+.overrideTable td:nth-last-child(2) { background: var(--opacity-black-8); }
+.overrideTable td:last-child { position: relative; }
+.overrideTable td:only-child {
+  border: 1px dashed var(--border-normal);
+  border-radius: 3px;
+  height: 56px;
+  text-align: center;
+}
+.overrideTable .checkboxOption { justify-content: center; }
+.overrideTable td button {
+  inset-block-start: -10px;
+  inset-inline-end: 0;
+  max-width: none;
+  opacity: 0;
+  position: absolute;
+}
+.overrideTable tr:is(:hover, :focus-within) button { opacity: 1; }
+@media (hover: none) {
+  .overrideTable td button { opacity: 1; }
+}

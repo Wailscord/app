@@ -1,0 +1,11 @@
+.friendsDockChip {
+  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; height: 24px;
+  box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+  color: var(--text-subtle); background: transparent;
+}
+.friendsDockChip[aria-pressed=true], .friendsDockChip:hover { background: var(--control-secondary-background-default); border-color: var(--control-secondary-border-default); }
+.friendsDockChip:hover { background: var(--control-secondary-background-hover); }
+.friendsDockIcon { display: flex; position: relative; width: 16px; height: 16px; color: var(--icon-subtle); }
+.friendsDockChip:hover .friendsDockIcon { color: var(--icon-default); }
+.friendsDockIcon[data-online=true] svg { mask-image: radial-gradient(circle 5px at 13px 12px, transparent 4.5px, black 5px); }
+.friendsDockIcon[data-online=true]::after { position: absolute; content: ""; width: 6px; height: 6px; bottom: 1px; inset-inline-end: 0; border-radius: 50%; background: var(--status-positive); }

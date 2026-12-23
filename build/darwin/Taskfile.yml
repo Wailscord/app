@@ -1,0 +1,93 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+vars:
+  BUNDLE: '{{.BIN_DIR}}/Wailscord.app'
+  DEV_BUNDLE: '{{.BIN_DIR}}/Wailscord.dev.app'
+
+tasks:
+  build:
+    summary: Builds the app for macOS
+    deps:
+      - task: common:go:mod:tidy
+      - task: common:build:frontend
+        vars:
+          BUILD_FLAGS:
+            ref: .BUILD_FLAGS
+          DEV:
+            ref: .DEV
+      - task: common:generate:icons
+    cmds:
+      - wails3 tool prepare-macos-output --dir "{{.BIN_DIR}}"
+      - go build {{.BUILD_FLAGS}} -o "{{.OUTPUT}}"
+    vars:
+      BUILD_FLAGS: '{{if eq .DEV "true"}}{{if .EXTRA_TAGS}}-tags {{.EXTRA_TAGS}} {{end}}-buildvcs=false -gcflags=all="-l"{{else}}-tags production{{if .EXTRA_TAGS}},{{.EXTRA_TAGS}}{{end}} -trimpath -buildvcs=false -ldflags="-w -s {{.VERSION_FLAG}}"{{end}}'
+      OUTPUT: '{{.OUTPUT | default (printf "%s/%s" .BIN_DIR .APP_NAME)}}'
+    env:
+      GOOS: darwin
+      CGO_ENABLED: '1'
+      GOARCH: '{{.ARCH | default ARCH}}'
+      CGO_CFLAGS: "-mmacosx-version-min=12.0"
+      CGO_LDFLAGS: "-mmacosx-version-min=12.0"
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+
+  build:universal:
+    summary: Builds the app for Apple and Intel processors in one file
+    cmds:
+      - task: build
+        vars:
+          ARCH: amd64
+          OUTPUT: "{{.BIN_DIR}}/{{.APP_NAME}}-amd64"
+      - task: build
+        vars:
+          ARCH: arm64
+          OUTPUT: "{{.BIN_DIR}}/{{.APP_NAME}}-arm64"
+      - lipo -create -output "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.BIN_DIR}}/{{.APP_NAME}}-amd64" "{{.BIN_DIR}}/{{.APP_NAME}}-arm64"
+      - rm "{{.BIN_DIR}}/{{.APP_NAME}}-amd64" "{{.BIN_DIR}}/{{.APP_NAME}}-arm64"
+
+  bundle:
+    summary: Builds Wailscord.app for this Mac
+    cmds:
+      - task: build
+      - task: create:bundle
+        vars:
+          TARGET: '{{.BUNDLE}}'
+          PLIST: Info.plist
+
+  package:
+    summary: Creates a disk image for every Mac
+    cmds:
+      - task: build:universal
+      - task: create:bundle
+        vars:
+          TARGET: '{{.BUNDLE}}'
+          PLIST: Info.plist
+      - rm -rf "{{.BIN_DIR}}/dmg" && mkdir -p "{{.BIN_DIR}}/dmg"
+      - cp -R "{{.BUNDLE}}" "{{.BIN_DIR}}/dmg/"
+      - ln -s /Applications "{{.BIN_DIR}}/dmg/Applications"
+      - hdiutil create -quiet -volname Wailscord -srcfolder "{{.BIN_DIR}}/dmg" -format UDZO -ov "{{.BIN_DIR}}/{{.APP_NAME}}-macos.dmg"
+      - rm -rf "{{.BIN_DIR}}/dmg"
+
+  create:bundle:
+    internal: true
+    cmds:
+      - rm -rf -- "{{.TARGET}}"
+      - mkdir -p "{{.TARGET}}/Contents/MacOS" "{{.TARGET}}/Contents/Resources"
+      - cp build/darwin/icons.icns "{{.TARGET}}/Contents/Resources"
+      - if [ -f build/darwin/Assets.car ]; then cp build/darwin/Assets.car "{{.TARGET}}/Contents/Resources"; fi
+      - cp "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.TARGET}}/Contents/MacOS"
+      - go run ./build/fill {{.VERSION_NUMBER}} build/darwin/{{.PLIST}} "{{.TARGET}}/Contents/Info.plist"
+      - xattr -cr "{{.TARGET}}"
+      - codesign --force --deep --sign - "{{.TARGET}}"
+      - codesign --verify --deep --strict "{{.TARGET}}"
+
+  run:
+    summary: Runs the development build
+    cmds:
+      - task: create:bundle
+        vars:
+          TARGET: '{{.DEV_BUNDLE}}'
+          PLIST: Info.dev.plist
+      - '"{{.DEV_BUNDLE}}/Contents/MacOS/{{.APP_NAME}}"'

@@ -1,0 +1,52 @@
+.sharedActivity {
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+  gap: 12px;
+  padding: 8px;
+  margin: 4px 0 0;
+  width: 400px;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background-color: #000;
+  color: var(--content-inventory-overlay-text-secondary, #d6d6da);
+}
+.sharedActivityProvider { position: absolute; inset-inline-end: 8px; top: 8px; }
+.sharedActivityInfo { flex: 1; min-width: 0; overflow: hidden; }
+.sharedActivityInfo > div + div { margin-top: 2px; }
+.sharedActivityTitle { color: var(--content-inventory-overlay-text-primary, white); }
+.sharedActivityInfo > .ma-badges { margin-top: 4px; }
+.sharedActivityInfo button, .sharedActivityPeople button {
+  border: none;
+  padding: 0;
+  max-width: 100%;
+  background: none;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.sharedActivityInfo button:hover { text-decoration: underline; }
+.sharedActivityParticipants { display: flex; gap: 6px; align-items: center; width: calc(100% - 30px); }
+.sharedActivityParticipants > button { flex-shrink: 0; }
+.sharedActivityParticipants > span { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.sharedActivityPile { display: flex; }
+.sharedActivityPile img, .sharedActivityPeople img { border-radius: 50%; }
+.sharedActivityPile img + img { margin-inline-start: -4px; }
+.sharedActivityPeople {
+  width: 220px;
+  max-height: 240px;
+  padding: 6px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-medium);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+}
+.sharedActivityPeople button { width: 100%; padding: 6px; border-radius: var(--radius-xs); }
+.sharedActivityPeople button:hover { background: var(--background-mod-subtle); }
+.sharedActivityPeople img { vertical-align: middle; margin-inline-end: 8px; }

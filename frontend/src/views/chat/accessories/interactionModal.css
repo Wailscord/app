@@ -1,0 +1,36 @@
+.interactionForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.interactionNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-subtle);
+}
+.interactionNotice > svg { flex: none; color: var(--icon-default); }
+.interactionForm .componentSelect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: var(--space-8) var(--space-12);
+  width: 100%;
+  min-width: 0;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: start;
+  background: transparent;
+  cursor: pointer;
+}
+.interactionForm .componentSelect[data-placeholder="true"] { color: var(--input-placeholder-text-default); }
+.interactionForm .componentSelect > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.interactionForm .componentSelect > svg { flex: none; }
+.componentSelectOption:disabled { opacity: .5; cursor: not-allowed; }
+.keyboard-mode .componentSelectOption[data-active="true"] { outline: 2px solid var(--focus-primary); outline-offset: -2px; }

@@ -1,0 +1,12 @@
+.adoptTag { max-width: none; width: auto; }
+.adoptTag .modalHeader { inset-inline-end: 16px; padding: 0; position: absolute; top: 16px; z-index: 1; }
+.adoptTag .modalBody, .adoptTag .modalBodyInner { padding: 0; }
+.adoptTag .modalBodyInner { display: flex; flex-direction: row; }
+.adoptTag-main { display: flex; flex-direction: column; gap: var(--space-24); justify-content: center; padding: var(--space-24); width: 320px; }
+.adoptTag-heading { display: grid; gap: var(--space-4); }
+.adoptTag-server { align-items: center; background: var(--background-base-lowest); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 8px; min-width: 0; padding: var(--space-8); }
+.adoptTag-server > img, .adoptTag-acronym { border-radius: 8px; flex: none; height: 32px; width: 32px; }
+.adoptTag-acronym { align-items: center; background: var(--background-surface-high); display: flex; font-size: 12px; justify-content: center; overflow: hidden; }
+.adoptTag-tag { background: var(--background-surface-high); border: 1px solid var(--border-strong); border-radius: 4px; flex: none; margin-inline-start: auto; padding: 4px 8px; }
+.adoptTag-actions { display: flex; flex-direction: column; gap: var(--space-8); }
+.adoptTag-preview { align-items: center; background: var(--background-base-lower); display: flex; justify-content: center; padding: var(--space-24); padding-inline-end: 0; width: 340px; }

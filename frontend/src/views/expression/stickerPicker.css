@@ -1,0 +1,217 @@
+.stickerPicker {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 48px;
+  min-width: 0;
+  position: relative;
+}
+.stickerPicker button:not([class]), .stickerPicker :is(.stickerCategory,.stickerItem) {
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.stickerRailWrapper { display: flex; flex: 0 0 48px; min-height: 0; position: relative; }
+.stickerPickerBody {
+  position: relative;
+  background: var(--background-base-low);
+  display: flex;
+  min-height: 0;
+}
+.stickerRail {
+  align-items: center;
+  background: var(--background-base-lower);
+  display: flex;
+  flex: 0 0 48px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-block: 8px;
+}
+.stickerPicker .stickerCategory {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--interactive-text-default);
+  display: flex;
+  flex: 0 0 32px;
+  justify-content: center;
+  position: relative;
+  width: 32px;
+}
+.stickerCategory[data-separator=true] { margin-top: 17px; }
+.stickerCategory[data-separator=true]::before {
+  background: var(--border-subtle);
+  content: "";
+  height: 1px;
+  inset-inline: 0;
+  position: absolute;
+  top: -13px;
+}
+.stickerPicker .stickerCategory:is(:hover, [aria-pressed=true]) {
+  background-color: var(--background-mod-strong);
+  color: var(--interactive-text-active);
+}
+.stickerGuildInitials, .stickerCategory img, .stickerSectionHeader img {
+  border-radius: var(--radius-sm);
+}
+.stickerGuildInitials {
+  align-items: center;
+  background: var(--background-mod-normal);
+  display: inline-flex;
+  flex: none;
+  font-size: 10px;
+  font-weight: 600;
+  justify-content: center;
+  overflow: hidden;
+}
+.stickerList {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-top: 32px;
+}
+.stickerSection {
+  padding-inline-start: 8px;
+  scroll-margin-top: -32px;
+}
+.stickerSectionHeader {
+  align-items: center;
+  background: var(--background-base-low);
+  box-sizing: border-box;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  height: 32px;
+  margin-inline-start: -8px;
+  padding-inline: 8px;
+  position: sticky;
+  top: 0;
+  width: calc(100% + 8px);
+  z-index: 1;
+}
+.stickerSectionHeader > span:not(.stickerGuildInitials) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stickerSectionHeader:hover { color: var(--interactive-text-hover); }
+.stickerSection[data-nitro=true] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 40%, transparent),
+    color-mix(in srgb, var(--expressive-gradient-nitro-pink-end) 40%, transparent));
+}
+.stickerSection[data-nitro=true] .stickerSectionHeader {
+  background: var(--background-surface-high);
+  margin-bottom: 16px;
+}
+.stickerGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, 98px);
+  justify-content: space-between;
+  padding-bottom: 12px;
+}
+.stickerSection:first-child > .stickerGrid:first-child { padding-top: 8px; }
+.stickerPicker .stickerItem {
+  align-items: center;
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  height: 98px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1px;
+  position: relative;
+  width: 98px;
+}
+.stickerPicker .stickerItem:is(:focus-visible, :hover, [data-inspected=true]) { background-color: var(--interactive-background-selected); }
+.stickerItem:has(.stickerItemLock) > :first-child { opacity: .4; }
+.stickerItemLock {
+  color: var(--icon-strong);
+  display: grid;
+  inset: 0;
+  place-items: center;
+  position: absolute;
+}
+.stickerPicker .stickerCreate {
+  color: var(--interactive-text-active);
+  flex-direction: column;
+  font-size: 12px;
+  gap: 8px;
+}
+.stickerCreate > span {
+  background: linear-gradient(90deg, var(--guild-boosting-blue), var(--guild-boosting-purple));
+  border-radius: 50%;
+  color: var(--white);
+  display: grid;
+  height: 36px;
+  place-items: center;
+  width: 36px;
+}
+.stickerPrompt, .stickerList > [role=alert] {
+  align-items: center;
+  background: var(--background-base-lowest);
+  border-radius: 4px;
+  color: var(--interactive-text-default);
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.stickerInspector {
+  align-items: center;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-subtle);
+  display: flex;
+  font-size: 12px;
+  gap: 12px;
+  padding-inline: 16px;
+}
+.stickerSample { position: relative; }
+.stickerSample > span:last-child {
+  background: var(--background-surface-high);
+  border-radius: 50%;
+  bottom: -3px;
+  inset-inline-end: -4px;
+  padding: 1px;
+  position: absolute;
+}
+.stickerInspector > :last-child { min-width: 0; }
+.stickerInspector > div > :is(strong,div) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stickerInspector > div > strong { color: var(--text-strong); font-size: 16px; }
+.stickerEmptySearch {
+  align-items: center;
+  color: var(--text-subtle);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 16px;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+.stickerEmptySearch > div { max-width: 250px; }
+.stickerPicker .stickerEmptySearch button:not([class]) {
+  background: var(--background-surface-high);
+  border-radius: 8px;
+  color: var(--text-default);
+  font: inherit;
+  margin: 0 4px 8px;
+  padding: 4px 8px;
+}
+.stickerPicker .stickerEmptySearch button:not([class]):hover { background: var(--background-mod-strong); }
+.stickerEmptySearch strong { font-size: 22px; }
+@container (max-width: 360px) {
+  .stickerGrid { column-gap: 4px; grid-template-columns: repeat(auto-fill, 82px); }
+  .stickerPicker .stickerItem { height: 82px; width: 82px; }
+}
+.phone .stickerList .stickerGrid { padding-inline-end: 8px; }

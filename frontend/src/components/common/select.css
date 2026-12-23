@@ -1,0 +1,148 @@
+.selectFieldContainer {
+  align-self: flex-start;
+  max-width: 100%;
+}
+.selectFieldContainer.fullWidth {
+  align-self: unset;
+}
+.selectField {
+  align-items: stretch;
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+}
+.selectField:has(.selectClear) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.selectClear { display: grid; place-items: center; width: 24px; padding: 0; background: none; color: var(--icon-subtle); cursor: pointer; }
+.selectClear:enabled:hover { color: var(--icon-strong); }
+
+.selectField.isFocused {
+  outline: 2px solid var(--custom-input-focus-border-color);
+  outline-offset: -2px;
+}
+.selectButton {
+  align-items: center;
+  background-color: transparent;
+  box-sizing: border-box;
+  color: inherit;
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  min-height: calc(var(--select-option-height) - 2px);
+  overflow: hidden;
+  padding-inline-start: var(--space-4);
+  text-align: start;
+  width: 100%;
+}
+.searchableSelect { min-width: 0; }
+.searchableSelect input {
+  background: transparent;
+  border: none;
+  color: var(--text-strong);
+  font: inherit;
+  grid-area: 1 / 1 / 2 / 3;
+  min-height: calc(var(--select-option-height) - 2px);
+  min-width: 0;
+  outline: none;
+  padding-inline: var(--space-12) 36px;
+}
+.searchableSelect .selectChevron { grid-area: 1 / 2; }
+.searchableSelect .selectField:has(.selectClear) input { grid-column-end: 2; padding-inline-end: var(--space-4); }
+.searchableSelect .selectClear + .selectChevron { grid-column: 3; }
+.selectButton:disabled {
+  cursor: not-allowed;
+}
+.selectPlaceholder {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--input-placeholder-text-default);
+  display: inline-flex;
+  max-width: 100%;
+  padding-block: var(--space-xxs);
+  padding-inline: var(--space-8) var(--space-4);
+}
+.singleSelectOption {
+  flex-grow: 1;
+  padding-inline-start: var(--space-8);
+}
+.selectChevron {
+  align-items: center;
+  color: var(--icon-strong);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  padding-inline: 0 var(--space-4);
+  pointer-events: none;
+  width: 36px;
+}
+.selectChevronIcon {
+  display: block;
+  transform: rotateX(0deg);
+}
+.selectChevronIcon.isOpen {
+  transform: rotateX(180deg);
+}
+.full-motion .selectChevronIcon {
+  transition: transform .2s ease-out;
+}
+.selectDropdown {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px 0 var(--opacity-black-16);
+  box-sizing: border-box;
+  display: flex;
+  max-height: min(var(--reference-position-layer-max-height, 320px), 320px);
+  z-index: 10;
+}
+.listBox {
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-4);
+  width: 100%;
+}
+.listBoxHeading { padding: 8px 8px 4px; }
+.listBoxItem {
+  align-items: stretch;
+  background-color: transparent;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  color: var(--text-strong);
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  transition: background-color 50ms ease-in;
+}
+.listBoxItem[data-focus-visible=true]:not([aria-disabled=true]) {
+  background-color: var(--background-mod-normal);
+  transition: background-color .15s ease-out;
+}
+.listBoxItem[aria-disabled=true] {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.listBoxItemContent {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-grow: 1;
+  min-height: var(--select-option-height);
+  padding: calc(var(--space-xxs) - 1px) var(--space-4) calc(var(--space-xxs) - 1px) var(--space-8);
+}
+.listBoxItemLabel {
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+.listBoxSelectedIcon {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  min-width: 24px;
+  padding: var(--space-xxs) var(--space-4);
+}
+.selectEmpty { padding: 12px; }
+.phone .listBoxItemContent { min-height: 44px; }
+.phone .selectButton, .phone .searchableSelect input { min-height: 42px; }
+.phone .selectClear { width: 40px; }

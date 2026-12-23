@@ -1,0 +1,5 @@
+:root { --guild-badge-community: var(--white); --guild-badge-community-ink: var(--primary-500); }
+.theme-light { --guild-badge-community: var(--primary-500); --guild-badge-community-ink: var(--white); }
+.guildBadgeTooltip { display: flex; flex-direction: column; gap: 4px; }
+.guildBadgeBoosts { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px -4px -2px; padding: 4px 8px; border-radius: 4px; background: linear-gradient(90deg, #8547c6, #b845c1); }
+.guildBadgeBoosts > .text { display: inline-flex; align-items: center; gap: 4px; }

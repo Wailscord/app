@@ -1,0 +1,2 @@
+.custom-cursors { cursor: var(--custom-cursor) !important; }
+.custom-cursors :is(button, a, input, select, label, [role=button], [role=menuitem], [role=option], [role=listitem], [role=tab], [role=radio], [role=checkbox]) { cursor: var(--custom-cursor-pointer) !important; }

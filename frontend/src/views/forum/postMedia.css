@@ -1,0 +1,106 @@
+.postMediaSection { min-width: 0; color: var(--text-muted); }
+.postMediaPicker { position: relative; flex: none; width: 80px; height: 80px; }
+.postMediaStrip { min-width: 0; }
+.postMediaFiles, .postThumbnail > ul { list-style: none; margin: 0; padding: 0; }
+.postMediaFiles { display: flex; align-items: center; gap: 16px; }
+.postMediaStrip .postMediaFiles, .postMediaFiles.postMediaPopout {
+  box-sizing: border-box;
+  padding: 12px 4px 4px;
+  overflow: auto hidden;
+}
+.postMediaFiles.postMediaPopout {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: -12px;
+  top: -12px;
+  width: max-content;
+  max-width: min(540px, 100cqi);
+  padding-inline: 12px;
+  padding-bottom: 12px;
+  border-radius: var(--radius-md);
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  transform-origin: right center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .postMediaPopout { animation: postMediaOpen 120ms ease-out; }
+  @keyframes postMediaOpen { from { opacity: 0; transform: scale(.95); } }
+}
+.postMediaAdd, .postMediaCollapsed, .postThumbnailPicker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 80px;
+  height: 80px;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--background-mod-subtle);
+  color: var(--text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.postMediaAdd, .postThumbnailPicker:has(> svg) { border: 2px dashed var(--border-strong); }
+:is(.postMediaAdd, .postThumbnailPicker):enabled:hover { background: var(--interactive-background-hover); color: var(--text-default); }
+:is(.postMediaFiles, .postThumbnail) button:disabled { cursor: not-allowed; opacity: .6; }
+.postMediaBadge {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-end: 4px;
+  min-width: 18px;
+  line-height: 18px;
+  padding-inline: 3px;
+  border-radius: 10px;
+  color: var(--white);
+  background: var(--opacity-black-80);
+}
+:is(.postMediaFiles, .postThumbnail) .upload {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: var(--background-mod-subtle);
+}
+:is(.postMediaFiles, .postThumbnail) .mediaContainer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+:is(.postMediaFiles, .postThumbnail) .uploadMedia { width: 100%; height: 100%; object-fit: cover; }
+.postMediaFiles .uploadIcon { height: 100%; object-fit: contain; padding: 8px; box-sizing: border-box; }
+.postMediaFiles .uploadTags { bottom: 2px; }
+:is(.postMediaFiles, .postThumbnail) .actionBar { transform: translate(6px, -8px); }
+:is(.postMediaFiles, .postThumbnail) .miniPopover { height: 24px; }
+:is(.postMediaFiles, .postThumbnail) .popoverButton { height: 24px; min-width: 24px; }
+:is(.postMediaFiles, .postThumbnail) .actionBarIcon { width: 16px; height: 16px; }
+.postThumbnail { flex: none; width: 153px; height: 86px; }
+.postThumbnailMulti { width: 176px; height: 99px; }
+.postThumbnail > ul, .postThumbnail .upload, .postThumbnailPicker { width: 100%; height: 100%; }
+.postThumbnailPicker { overflow: hidden; }
+.postThumbnailMosaic { position: absolute; inset: 0; display: grid; gap: 4px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.postThumbnailMosaic:not([data-count="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.postThumbnailMosaic:is([data-count="3"], [data-count="4"]) { grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; }
+.postThumbnailMosaic[data-count="3"] > :first-child { grid-row: span 2; }
+.postThumbnailMosaic :is(.mediaContainer, .uploadMedia) { border-radius: 0; }
+.postThumbnailMosaic .uploadTags { display: none; }
+.postThumbnailChange {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--white);
+  background: var(--opacity-black-80);
+}

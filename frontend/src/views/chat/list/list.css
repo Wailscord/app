@@ -1,0 +1,36 @@
+.chatMessageList.messagesWrapper {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  z-index: 0;
+}
+.chatMessageList > .scroller { position: absolute; inset: 0; overflow-anchor: none; }
+.chatMessageList > .scroller:focus-visible,
+.chatMessageList .messageListItem > .chatMessage:focus-visible { outline: 2px solid var(--focus-primary, #00b0f4); outline-offset: -2px; }
+.chatMessageList > .scroller::-webkit-scrollbar-track { margin-bottom: 36px; }
+.chatMessageList > .scroller:not(:hover)::-webkit-scrollbar-thumb { background: transparent; }
+.chatMessageList .scrollerContent { align-items: stretch; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100%; overflow-anchor: none; }
+.chatMessageList .scrollerInner { list-style: none; margin: 0; padding: 0; min-height: 0; overflow: clip; }
+.chatMessageList .scrollerInner:focus { outline: none; }
+.chatMessageList .scrollerSpacer { display: block; flex: 0 0 auto; height: 40px; pointer-events: none; width: 1px; }
+.chatMessageList .scrollerSpacer.empty { height: 36px; }
+.chatMessageList .topBuffer { height: 16px; }
+.chatMessageList .messageListItem { list-style: none; position: relative; outline: none; }
+.chatMessageList .revealedGroup { background-color: var(--message-background-hover); display: flow-root; }
+.chatMessageList .restrictedMessages { -webkit-user-select: none; user-select: none; }
+.restrictedMessages .systemMessageContainer { color: var(--text-default); }
+.restrictedMessages .iconContainer { color: var(--text-muted); }
+.restrictedMessages .revealMessages { background: none; padding: 0; color: var(--text-muted); cursor: pointer; font: inherit; }
+.restrictedMessages:hover .revealMessages, .restrictedMessages .revealMessages:focus-visible { color: var(--text-link); }
+.restrictedMessages .revealMessages:hover { text-decoration: underline; }
+.restrictedMessages .revealMessages:focus-visible { outline: 2px solid var(--focus-primary); border-radius: var(--radius-xs); }
+.chatMessageList .chatGradientBase { bottom: 0; inset-inline: 0 16px; pointer-events: none; position: absolute; transition: background .5s ease-in-out; z-index: 1; }
+.chatMessageList .chatGradient { background: linear-gradient(to bottom, transparent, var(--background-base-lower)); height: 16px; }
+.chatMessageList .chatTypingGradientAtBottom { background: linear-gradient(to bottom, transparent, var(--background-base-lower) 8px, var(--background-base-lower) 100%); height: 32px; }
+.chatMessageList .chatTypingGradientNotAtBottom { background: linear-gradient(to bottom, transparent, var(--background-base-lower) 72px, var(--background-base-lower) 100%); height: 96px; }
+.messagesNavigationHelp { display: none; }
+.loadMoreMessages { background: none; border: 0; color: var(--text-link); cursor: pointer; font: inherit; font-size: 14px; margin: 8px auto; display: block; }
+.loadMoreMessages:hover { text-decoration: underline; }
+.loadMoreMessages[aria-disabled=true] { cursor: default; opacity: .5; text-decoration: none; }

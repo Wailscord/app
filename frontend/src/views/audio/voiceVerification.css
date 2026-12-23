@@ -1,0 +1,5 @@
+.voiceCode { display: grid; gap: var(--space-8); margin-bottom: var(--space-12); }
+.voiceCodeTitle { display: flex; align-items: center; gap: var(--space-4); min-height: 32px; }
+.voiceCodeBadge { display: flex; margin-inline-start: auto; }
+.voiceCodeOthers { margin-bottom: var(--space-12); padding: var(--space-8) var(--space-12); border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.callVerified { display: flex; flex: none; margin-inline-start: 8px; }

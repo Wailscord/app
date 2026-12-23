@@ -1,0 +1,84 @@
+.streamViewerStack, .streamViewerCount, .streamSpectator {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+.streamViewerStack { border-radius: 16px; }
+.screenShareControls button.streamViewerStack {
+  display: flex;
+  width: auto;
+  min-height: 28px;
+  padding-inline: 4px;
+  border-radius: 16px;
+}
+.lay_sidebar[data-collapsed=true] .screenShareControls:has(.streamViewerCount) .screenShareStatus { display: none; }
+.streamViewerStack .avatarWrapper:not(:first-child) {
+  margin-inline-start: -2px;
+  box-shadow: 0 0 0 2px var(--black);
+  border-radius: 50%;
+}
+.streamViewerStack > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 25px;
+  min-width: 25px;
+  margin-inline-start: -4px;
+  background: var(--primary-600);
+  color: var(--primary-300);
+  box-shadow: -1px 0 0 1px var(--black);
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+}
+.streamViewerCount { gap: 4px; color: var(--primary-300); }
+.streamViewerCount:hover { color: var(--white); }
+.streamTile > :is(.streamViewerCount, .streamViewerStack) {
+  position: absolute;
+  top: var(--tile-inset);
+  inset-inline-end: calc(var(--tile-inset) + var(--tile-live) - 4px);
+  color: var(--white);
+  border-radius: 16px;
+  background: var(--control-overlay-secondary-background-default);
+}
+.streamTile > .streamViewerCount { padding: 2px 6px; }
+.streamSpectators {
+  width: 200px;
+  max-height: 40vh;
+  box-sizing: border-box;
+  overflow: hidden auto;
+  padding: 8px 16px;
+  background: var(--background-surface-high);
+  color: var(--text-default);
+  border-radius: 4px;
+  box-shadow: var(--shadow-high);
+}
+.streamSpectators h3 { margin: 8px 0 12px; }
+.streamSpectator {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  border-radius: 4px;
+  padding: 4px 8px;
+  gap: 8px;
+}
+.streamSpectator:hover { background: var(--background-base-lowest); }
+.streamSpectator > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container tile (width <= 220px) or (height < 116px) {
+  .streamTile > :is(.streamViewerStack, .streamViewerCount) { --tile-inset: 4px; }
+}
+@container tile (width < 340px) {
+  .streamTile[data-watching=true]:has(.streamViewerCount) .tileLabel { max-width: calc(100% - 116px); }
+  .streamTile[data-watching=true]:has(.streamViewerStack) .tileLabel { display: none; }
+}
+@container tile (width < 264px) {
+  .streamTile > .streamViewerStack { display: none; }
+}
+@container tile (width < 180px) or (height < 90px) {
+  .streamTile > .streamViewerCount { inset-inline-end: 4px; }
+}
+@container tile (width < 124px) or (height < 60px) {
+  .streamTile > .streamViewerCount { display: none; }
+}

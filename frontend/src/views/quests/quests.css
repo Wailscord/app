@@ -1,0 +1,82 @@
+.quest-home { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; background: var(--background-base-lower); color: var(--text-default); }
+.quest-home-header { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 20px; flex-wrap: wrap; box-sizing: border-box; border-bottom: 1px solid var(--app-frame-border); }
+.quest-home-header h1 { font-size: 16px; font-weight: 600; }
+.quest-home-tools { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.quest-home-scroll { flex: 1; min-height: 0; }
+.quest-home-content { box-sizing: border-box; width: 100%; max-width: 1350px; margin: 0 auto; padding: 24px 20px; }
+.quest-hero { position: relative; isolation: isolate; box-sizing: border-box; overflow: hidden; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; padding: 32px; margin-bottom: 64px; border-radius: 16px; background: #0c1522; color: white; }
+.quest-hero:has(+ .quest-shelf) { margin-bottom: 16px; }
+.quest-hero > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.quest-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(12 21 34 / 0.8) 0, transparent 70%); }
+.quest-hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.quest-hero-top img { max-height: 48px; max-width: 200px; object-fit: contain; }
+.quest-hero-copy { max-width: 500px; margin-top: auto; }
+.quest-hero h2 { font-size: clamp(28px, 3vw, 44px); font-weight: 800; line-height: 1.1; margin: 0 0 16px; }
+.quest-hero h2 p { margin: 0; }
+.quest-hero-copy > p { line-height: 1.5; margin-bottom: 24px; }
+.quest-hero-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.quest-shelf, .quest-carousel { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: thin; scroll-padding-inline: 5px; padding: 5px; }
+.quest-shelf { margin-bottom: 64px; }
+.quest-shelf-tile { position: relative; display: flex; box-sizing: border-box; flex: none; width: 280px; height: 260px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 12px; text-align: start; background: var(--background-surface-high); cursor: pointer; }
+.quest-shelf-tile > .quest-ring { align-self: center; }
+.quest-shelf-intro { justify-content: flex-end; overflow: hidden; background: #0c1522; }
+.quest-shelf-intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.quest-shelf-intro > :last-child { position: relative; }
+.quest-shelf-pills, .quest-shelf-pills > span, .quest-shelf-meta { display: flex; max-width: 100%; align-items: center; gap: 4px; color: var(--icon-muted); }
+.quest-shelf-meta > :nth-child(3) { margin-inline-start: 4px; }
+.quest-heading, .quest-heading > div { display: flex; align-items: center; gap: 8px; }
+.quest-heading { justify-content: space-between; gap: 16px; }
+.quest-control-popout { box-sizing: border-box; display: flex; min-width: 220px; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); }
+.quest-control-popout fieldset { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 8px; border: 0; }
+.quest-control-popout fieldset + fieldset { padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.quest-control-popout legend { margin-bottom: 8px; padding: 0; }
+.quest-grid { display: grid; gap: 24px; margin-top: 24px; grid-template-columns: repeat(auto-fill, minmax(min(336px, 100%), 1fr)); }
+.quest-sections { display: flex; flex-direction: column; gap: 64px; padding-bottom: 80px; }
+.quest-carousel { margin-top: 11px; }
+.quest-carousel .quest-tile { flex: none; width: calc((1220px - 36px) / 3); }
+.quest-sections[data-wide=true] .quest-carousel .quest-tile { width: calc((1220px - 96px) / 3); }
+.quest-loading { display: flex; justify-content: center; padding: 64px; }
+.quest-empty { display: flex; max-width: 575px; margin: 0 auto; padding: 88px 24px; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.quest-trophies { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.quest-trophy { position: relative; width: 100%; max-width: 330px; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 16px; background: var(--background-surface-high); cursor: pointer; }
+.quest-trophy > .quest-reward-tile { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border-radius: 16px; transition: opacity 0.2s, filter 0.2s; }
+.quest-trophy-shade { position: absolute; inset: 50% 0 0; background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent); }
+.quest-trophy-logo { position: absolute; bottom: 20px; inset-inline: 0; display: flex; justify-content: center; transition: transform 0.2s; }
+.quest-trophy-logo .quest-branding-logo { height: auto; max-height: 45px; max-width: 140px; }
+.quest-trophy-details { position: absolute; bottom: 0; inset-inline: 0; display: flex; min-height: 64px; flex-direction: column; gap: 4px; padding: 0 16px 20px; text-wrap: pretty; text-align: center; transform: translateY(100%); transition: transform 0.2s; }
+.quest-trophy:is(:hover, :focus-visible) > .quest-reward-tile { filter: blur(8px); opacity: 0.8; }
+.quest-trophy:is(:hover, :focus-visible) > .quest-trophy-details { transform: none; }
+.quest-trophy:is(:hover, :focus-visible) > .quest-trophy-logo { transform: translateY(-80px); }
+.reduce-motion .quest-trophy > * { transition: none; }
+.quest-transcript { padding: 16px; background: var(--background-surface-high); border-radius: 8px; }
+.quest-transcript summary { cursor: pointer; font-weight: 600; }
+.quest-transcript > div { max-height: 220px; overflow: auto; margin-top: 16px; white-space: pre-wrap; line-height: 1.5; user-select: text; }
+.orb-wallet [role=alert] { color: var(--text-feedback-critical); }
+.orb-wallet { width: 340px; max-width: calc(100vw - 48px); color: var(--text-default); background: var(--background-surface-high); padding: 16px; border-radius: 16px; box-sizing: border-box; }
+.orb-wallet-balance { display: flex; align-items: center; gap: 16px; padding: 8px 0 20px; }
+.orb-wallet-balance > svg { width: 48px; height: 48px; }
+.orb-wallet-balance > div { display: flex; flex-direction: column; gap: 4px; }
+.orb-wallet-balance span { font-size: 12px; color: var(--text-muted); }
+.orb-wallet-balance strong { font-size: 40px; line-height: 1.1; font-weight: 700; }
+.orb-wallet-promotion { position: relative; padding: 16px; border-radius: 12px; background: var(--background-base-lower); margin-bottom: 16px; }
+.orb-wallet-promotion h3 { padding-right: 20px; font-weight: 600; margin-bottom: 12px; }
+.orb-wallet-promotion p { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
+.orb-promotion-close { position: absolute; right: 4px; top: 4px; }
+.orb-wallet-challenges { border-radius: 12px; background: var(--background-base-lower); padding: 12px; }
+.orb-wallet-challenges > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.orb-wallet-challenges h3 { font-size: 12px; color: var(--text-muted); }
+.orb-wallet-challenges ul { list-style: none; margin: 0; padding: 0; }
+.orb-wallet-challenges li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.orb-wallet-challenges li + li { border-top: 1px solid var(--border-normal); }
+.orb-challenge-marker { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; background: var(--background-surface-highest); flex-shrink: 0; }
+.orb-challenge-completed .orb-challenge-marker { width: 28px; height: 28px; margin: 6px; border-radius: 50%; outline: 3px solid var(--status-positive); outline-offset: 3px; }
+.orb-challenge-description { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.orb-challenge-description strong { font-size: 14px; font-weight: 500; }
+.orb-challenge-description span { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.orb-wallet-empty { padding: 16px 8px; text-align: center; }
+.orb-wallet-empty p { margin-top: 8px; color: var(--text-muted); font-size: 12px; }
+.orb-wallet footer { padding-top: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.orb-wallet footer > div { display: flex; gap: 8px; }
+.orb-wallet footer > div > button { flex: 1; }
+.orb-unread { display: inline-block; margin-left: 6px; height: 8px; width: 8px; background: var(--brand-500); border-radius: 50%; }
+@media (max-width: 900px) { .quest-hero { padding: 24px; } }

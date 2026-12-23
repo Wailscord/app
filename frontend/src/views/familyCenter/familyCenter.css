@@ -1,0 +1,241 @@
+.familyCenter { align-items: stretch; background: var(--background-base-lower); display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+.familyHeader { align-items: center; display: flex; flex-shrink: 0; gap: 24px; min-height: 48px; padding: 0 24px; border-bottom: 1px solid var(--border-muted); }
+.familyHeader .tabBar { flex: 1; }
+.familyTitle { align-items: center; display: flex; gap: 8px; color: var(--icon-muted); }
+.familyTitle::after { content: ""; height: 24px; width: 1px; background: var(--border-subtle); margin-inline-start: 8px; }
+.familyBadge { background: var(--status-danger); border-radius: 8px; color: white; font-size: 12px; margin-inline-start: 6px; padding: 1px 5px; }
+.familyInSettings { background: transparent; height: 100%; }
+.familyInSettings .familyHeader { align-items: stretch; border-color: var(--border-subtle); padding: 16px 24px 0; }
+.familyInSettings .tabBar.top > .tabBarItem { align-items: center; display: flex; padding-bottom: 14px; }
+.familyInSettings .familyContent { padding: 24px; }
+.familyGeneral { border: 0; min-width: 0; margin: 20px 0 0; padding: 0; }
+.familyGeneral > legend { margin-bottom: 12px; padding: 0; }
+.familyPreferences { display: flex; flex-direction: column; gap: 24px; }
+.familyPreferences > .baseSettingWrapper { min-height: 0; padding: 0; }
+.familyShortcutCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--background-base-lower);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  color: var(--text-strong);
+}
+.familyShortcutCard > :first-child { flex: 1; }
+.familyShortcutCard > svg { flex: none; }
+.familyScroller { flex: 1; min-height: 0; }
+.familyContent { display: flex; flex-direction: column; gap: 32px; max-width: 800px; min-width: 0; padding: 24px; }
+.familyLoading { align-items: center; display: flex; justify-content: center; min-height: calc(100vh - 100px); }
+.familySection { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.familySection > h2 { margin: 0; }
+.familyError { align-items: center; display: flex; flex-direction: column; gap: 16px; padding: 24px; text-align: center; }
+.familyUser { align-items: center; display: flex; gap: 12px; min-width: 0; flex: 1; background: none; padding: 0; text-align: start; cursor: pointer; }
+.familyUser > span { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.familyUser .familyName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.familyName > span { color: var(--text-muted); }
+.familyActions { align-items: center; display: flex; flex-shrink: 0; gap: 8px; }
+.familyConnectionRow { align-items: center; display: flex; box-sizing: border-box; gap: 16px; min-height: 64px; padding: 10px; }
+.familyConnectionRow:not(:last-child) { border-bottom: 1px solid var(--border-subtle); }
+.familyConnectionRow:is(:hover, :focus-within) { background: var(--interactive-background-hover); border-color: transparent; border-radius: var(--radius-md); }
+.familyRowAction { display: flex; align-items: center; justify-content: center; cursor: pointer; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid var(--border-subtle); color: var(--interactive-text-default); background: var(--background-surface-highest); }
+.familyRowAction:hover { color: var(--interactive-text-hover); }
+.familyRowAction:active { background: var(--interactive-background-active); color: var(--interactive-text-active); }
+.familyConnectionRow .familyActions { gap: 10px; }
+.familyEmptyLinks { padding: 32px; text-align: center; }
+.familyConnectionLimit { text-align: center; border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+.familySupport h2 { margin: 0 0 4px; }
+.familyConnectBanner, .familyLanding, .familyLandingFeatures > section, .familyEligibility {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+}
+.familyConnectBanner { flex-direction: column; gap: 24px; padding: 32px; }
+.familyConnectUpper { display: flex; align-items: flex-start; justify-content: space-between; }
+.familyConnectUpper > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.familyConnectUpper > img { max-width: 40%; }
+.familyConnectSteps { display: flex; flex-direction: column; gap: 16px; padding: 0; margin: 0; list-style: none; }
+.familyConnectSteps li { display: flex; gap: 8px; align-items: center; }
+.familyConnectSteps li > h2 { border-radius: var(--radius-round); background: var(--background-mod-subtle); border: 1px solid var(--border-muted); display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.familyDecision .modalHeader { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 1; }
+.familyDecision .modalBodyInner { padding-top: 24px; }
+.familyDecisionHeader { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 24px; }
+.familyDecisionHeader h2 { margin: 0; }
+.familyDecisionPair { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border-muted); border-radius: 100px; padding: 8px; background: var(--background-surface-higher); margin-bottom: 20px; }
+.familyDecisionLink { color: var(--interactive-text-default); transform: rotate(45deg); }
+.familyDecisionNotice { display: flex; flex-direction: column; gap: 4px; background: var(--background-base-lower); padding: 24px; border: 1px solid var(--border-muted); border-radius: var(--radius-sm); }
+.familyDecisionDisclaimer { margin: 24px 0 16px; }
+.familyDecision .modalActionBarTrailing { width: 100%; }
+.familyDecision .modalActionBarTrailing > button { flex: 1; }
+.familyDecision .familyError { margin: 0 24px 16px; }
+.familyDisconnect { gap: 8px; margin-bottom: 20px; }
+.familyDisconnect .familyDecisionPair { margin-bottom: 24px; }
+.familyDisconnectTerms { display: flex; flex-direction: column; gap: 16px; }
+.familyDisconnectTerms > [data-text-variant="body-sm/normal"] { margin-bottom: 16px; }
+.familyDisconnectWarning { background: var(--background-mod-subtle); padding: 12px; border-radius: var(--radius-sm); }
+@media (max-width: 899px) {
+  .familyConnectUpper { flex-direction: column; gap: 16px; align-items: center; }
+  .familyEmptyLinks { padding: 24px; }
+}
+.familyLanding { align-items: flex-start; justify-content: space-between; padding: 32px; }
+.familyLanding > div { max-width: 364px; min-width: 0; }
+.familyLanding > div > button { margin-top: 16px; }
+.familyLanding > img { align-self: center; margin-inline-start: 16px; max-width: 40%; }
+.familyLanding h2.defaultHeading, .familyLandingFeatures h2.defaultHeading { margin-bottom: 6px; text-wrap: balance; }
+.familyLandingFeatures { display: flex; gap: 10px; margin-top: 12px; }
+.familyLandingFeatures > section { flex-direction: column; align-items: flex-start; padding: 20px; min-width: 0; }
+.familyFeatureIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+  margin-inline-end: 12px;
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  color: var(--text-strong);
+}
+@media (max-width: 899px) {
+  .familyLanding > img { margin-top: 32px; }
+  .familyLanding .familyInviteButtons { justify-content: center; }
+  .familyLandingFeatures { flex-direction: column; }
+  .familyLandingFeatures > section { flex-direction: row; align-items: center; }
+}
+@media (max-width: 484px) {
+  .familyLanding { flex-direction: column; align-items: center; padding: 24px; text-align: center; }
+  .familyLanding > img { max-width: 100%; }
+}
+.familyDisclosure { container: familyDisclosure / inline-size; display: flex; flex-direction: column; gap: 24px; }
+.familyDisclosureHeading { display: flex; flex-direction: column; gap: 4px; padding-inline: 4px; }
+.familyDisclosureGroup { background: var(--background-surface-higher); border-radius: var(--radius-md); overflow: hidden; }
+.familyDisclosureRow { display: flex; align-items: center; padding: 12px; position: relative; }
+.familyDisclosureRow > svg { flex: none; margin-inline-end: 8px; }
+.familyDisclosureRow > div { display: flex; flex-direction: column; gap: 4px; max-width: 500px; }
+.familyDisclosureRow:not(:last-child)::after { content: ""; position: absolute; inset: auto 0 0; inset-inline-start: 40px; height: 1px; background: var(--border-subtle); }
+@container familyDisclosure (min-width: 480px) {
+  .familyDisclosureRow > svg { margin-inline: 12px 16px; }
+  .familyDisclosureRow:not(:last-child)::after { inset-inline-start: 60px; }
+}
+.familyGuardianRequest .modalHeader, .familyGuardianNotice .modalHeader, .familyGuardianLoading .modalHeader {
+  position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 1;
+}
+.familyGuardianLoading .modalBodyInner > div { display: flex; align-items: center; justify-content: center; min-height: 160px; }
+.familyGuardianIdentity { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 8px 24px; }
+.familyGuardianIdentity > h2, .familyGuardianNotice h2 { margin: 0; }
+.familyGuardianIdentity > h2 + h2 { margin-top: 4px; }
+.familyGuardianIdentity > :last-child { padding-inline: min(40px, 8%); margin-top: 8px; }
+.familyGuardianFallback { margin: 16px 0; text-align: center; }
+.familyGuardianPair { display: flex; align-items: center; padding: 8px; margin-bottom: 24px; background: var(--background-surface-higher); border-radius: var(--radius-round); }
+.familyGuardianPair > span { display: flex; margin-inline: 12px; }
+.familyGuardianPair > span > i { height: 4px; width: 4px; margin-inline: 2px; border-radius: var(--radius-round); background: var(--icon-muted); }
+.familyGuardianRequest .modalBody, .familyGuardianRequest .modalBodyInner { display: flex; flex-direction: column; min-height: 0; }
+.familyGuardianRequest .modalBodyInner > :first-child { flex: none; }
+.familyGuardianRequest .familyDisclosure { overflow-y: auto; min-height: 144px; scrollbar-width: thin; }
+.familyGuardianRequest .familySection { flex: none; }
+.familyGuardianRequest .modalActionBarTrailing { justify-content: space-between; width: 100%; }
+.familyGuardianNotice .modalBodyInner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 24px; }
+.familyGuardianNotice img { display: block; width: min(100%, 288px); aspect-ratio: 16 / 9; margin-bottom: 16px; object-fit: contain; }
+.familyGuardianRetry { background: none; color: var(--text-link); cursor: pointer; border: 0; padding: 0; font: inherit; }
+.familyGuardianRetry:hover { text-decoration: underline; }
+.familyContent:has(> .familyEligibility:only-child) { box-sizing: border-box; min-height: 100%; margin-inline: auto; justify-content: center; }
+.familyEligibility {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  text-align: center;
+  text-wrap: balance;
+}
+.familyEligibilityWide { margin: 0; max-width: none; }
+.familyEligibility > div { display: flex; flex-direction: column; gap: 8px; }
+.familyEligibility > .familyEligibilityActions { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.familyNotice { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: var(--radius-sm); }
+.familyInfo { background: var(--background-feedback-mod-info); border: 1px solid var(--inlinenotice-border-info); color: var(--icon-feedback-info); }
+.familyWarning { background: var(--background-feedback-mod-warning); border: 1px solid var(--inlinenotice-border-warning); color: var(--icon-feedback-warning); }
+.familyNotice > svg { flex: none; margin-top: 1px; }
+.familyNotice > div { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.familyNotice > button { margin-inline-start: 4px; }
+.familyNotice a, .familyConfirmAge { color: currentColor; text-decoration: underline; }
+.familyConfirmAge { background: none; border: 0; cursor: pointer; display: inline; font: inherit; padding: 0; }
+.familyControl { align-items: center; box-sizing: border-box; display: flex; justify-content: space-between; gap: 32px; min-height: 48px; padding: 12px 0; }
+.familyControl > div:first-child { min-width: 0; }
+.familyControlIntro { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.familyGuardianContact { padding-top: 0; }
+.familyParentalControls > .familyControl + .familyControl { border-top: 1px solid var(--border-subtle); }
+.familyBack { align-items: center; align-self: flex-start; background: none; border: 0; cursor: pointer; display: flex; gap: 4px; padding: 0; }
+.familyControlHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.familyControlHeader > .familyControlIntro { flex: 1; }
+.familyControlHeader > .selectFieldContainer { flex: 1; min-width: 0; }
+.familyControlHeader .familyAuditAccount { max-width: 100%; }
+.familyControlGroup + .familyControlGroup { border-top: 1px solid var(--border-subtle); margin-top: 32px; padding-top: 32px; }
+.familyGroupedSettings, .familySingleSettings { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
+.familyGroupedSettings { gap: 16px; }
+.familyControlGroups { container-type: inline-size; }
+@container (max-width: 486px) {
+  .familyControlGroups .sensitiveMediaFilters { grid-template-columns: 1fr; gap: 8px; }
+}
+.familyControl > .switchContainer { flex-shrink: 0; }
+.familySpending, .familySubscriptions { border-top: 1px solid var(--border-subtle); }
+.familySpending > div, .familySubscriptions > div { display: flex; flex-direction: column; gap: 4px; }
+.familyCapFields { display: flex; flex-direction: column; gap: 8px; }
+.familyCapDialog .modalActionBarTrailing { width: 100%; }
+.familyCapDialog .modalActionBarTrailing > button { flex: 1; }
+.familyCapWarning {
+  --input-background-default: var(--background-feedback-mod-warning);
+  --input-border-default: var(--icon-feedback-warning);
+  --input-border-active: var(--icon-feedback-warning);
+  --input-border-hover: var(--icon-feedback-warning);
+}
+.familyCapSpend { display: flex; gap: 6px; align-items: flex-start; }
+.familyCapSpend > svg { flex: none; }
+:is(.familyBirthday, .familyManualReview, .familyVerification) .modalActionBarTrailing { width: 100%; }
+:is(.familyBirthday, .familyManualReview, .familyVerification) .modalActionBarTrailing > button { flex: 1; }
+:is(.familyBirthday, .familyManualReview) .modalBodyInner:empty { padding: 0; }
+.familyVerification iframe { border: 0; display: block; min-height: 560px; width: 100%; }
+.familyVerificationPicker .modalHeader { position: absolute; inset: 0 0 auto auto; z-index: 1; }
+.familyVerificationPicker .modalBodyInner { padding-top: 0; }
+.familyVerificationBrowser .modalBodyInner { display: flex; flex-direction: column; gap: var(--space-16); }
+.familyVerificationDestination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; padding: var(--space-12); background: var(--background-mod-subtle); border-radius: var(--radius-md); }
+.familyVerificationHeader { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; margin: -8px -24px 0; text-align: center; isolation: isolate; position: relative; }
+.familyVerificationHeader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-blue-end), var(--expressive-gradient-blue-start));
+  mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, black 100%);
+}
+.familyVerificationHeader h2 { margin: 0; }
+.familyVerificationArt { display: block; width: min(100%, 288px); aspect-ratio: 21 / 9; object-fit: contain; margin: 20px 0 16px; }
+@media (max-height: 720px) { .familyVerificationArt { max-height: 15dvh; } }
+@media (max-height: 430px) { .familyVerificationArt { display: none; } }
+.familyVerificationError { display: flex; align-items: center; gap: 12px; background: var(--background-mod-subtle); padding: 12px; border-radius: var(--radius-md); }
+.familyVerificationWarning { display: flex; align-items: flex-start; gap: var(--space-8); border-radius: var(--radius-sm); padding: var(--space-12); margin-bottom: var(--space-12); background: var(--background-feedback-mod-warning); }
+.familyVerificationWarning > svg { flex: none; }
+.familyMethods { display: flex; flex-direction: column; gap: 8px; }
+.familyMethod { appearance: none; background: transparent; display: flex; gap: 12px; align-items: flex-start; padding: 12px; text-align: start; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer; }
+.familyMethod:disabled { cursor: default; }
+.familyMethod:enabled:hover { background-color: var(--background-mod-subtle); }
+.familyMethodIcon { display: grid; place-items: center; background-color: var(--background-surface-highest); color: var(--text-strong); border-radius: var(--radius-sm); flex: 0 0 40px; height: 40px; }
+.familyMethod:enabled:hover .familyMethodIcon { background-color: var(--background-mod-muted); }
+.familyMethodDetails { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.familyMethodDetails > :nth-child(2) { margin-top: 2px; }
+.familyMethodDetails > :nth-child(3) { margin-top: 4px; }
+.familyMethod > :last-child { flex-shrink: 0; align-self: center; color: var(--icon-subtle); }
+.familyMethodFooter { margin-top: var(--space-24); text-align: center; }
+@media (min-width: 900px) {
+  .familyContent { padding: 40px; }
+}
+@media (max-width: 650px) {
+  .familyHeader { align-items: flex-start; flex-direction: column; gap: 8px; padding-top: 12px; }
+  .familyConnectUpper > img { max-width: 70%; }
+  .familyControl { gap: 16px; }
+}

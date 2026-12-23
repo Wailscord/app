@@ -1,0 +1,4 @@
+.events-sparkles { display: flex; }
+.events-sparkles > img { width: 12px; height: 12px; }
+.events-sparkles > img:first-child { align-self: flex-end; }
+.events-sparkles > img:last-child { align-self: flex-start; }

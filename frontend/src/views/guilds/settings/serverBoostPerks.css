@@ -1,0 +1,82 @@
+.serverBoostPerks {
+  container-type: inline-size;
+  min-width: 0;
+}
+.serverPerkColumns, .serverPerkVanity { padding-block: 24px; }
+.serverPerkColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 32px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.serverPerkColumns > div, .serverPerkVanity { min-width: 0; }
+.serverPerkColumns .settingsToggle { margin: 0; }
+.serverPerkProgress { width: 100%; max-width: 312px; justify-self: center; }
+.serverBoostPerks h3, .serverPerkBadge, .serverPerkInviteCard > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.serverBoostPerks h3 { flex-wrap: wrap; margin-bottom: 8px; }
+.serverPerkBadge {
+  display: inline-flex;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  color: var(--text-subtle);
+  border-radius: var(--radius-xs);
+}
+.serverPerkBadge svg { color: var(--guild-boosting-pink); }
+button.serverPerkBadge { background: var(--background-mod-subtle); padding: 2px 6px; }
+button.serverPerkBadge svg { color: currentColor; }
+button.serverPerkBadge:not(:disabled):hover { background: var(--background-mod-normal); }
+.serverPerkColumns [data-text-variant] + div[data-text-variant] { margin-top: 8px; }
+.serverPerkColumns > div:first-child > button, .serverPerkVanity > button { margin-top: 16px; }
+.serverBoostPerks .serverPerkUnlock {
+  background: linear-gradient(110deg, var(--guild-boosting-blue-for-gradients), var(--guild-boosting-purple-for-gradients));
+  color: white;
+}
+.serverBoostPerks .serverPerkUnlock:hover:not(:disabled) { filter: brightness(1.1); }
+.serverPerkImage, .serverPerkPrivate { display: grid; justify-items: center; gap: 8px; }
+.serverPerkImage > button:first-child {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  color: var(--interactive-icon-default);
+  background: var(--background-mod-normal);
+}
+.serverPerkImage > button:first-child:disabled { cursor: not-allowed; }
+.serverPerkImage img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; border-radius: inherit; }
+.serverPerkImage svg {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -4px;
+  box-sizing: content-box;
+  padding: 9px;
+  background: var(--background-base-lowest);
+  border-radius: 50%;
+  box-shadow: var(--shadow-low);
+}
+.serverPerkImage > button:first-child:not(:disabled):hover { background: var(--background-mod-strong); color: var(--text-strong); }
+.serverPerkInviteCard {
+  background: var(--background-base-lower);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  margin-block: 16px;
+}
+.serverPerkInviteCard > div:first-child { justify-content: space-between; }
+.serverPerkInviteCard > button { justify-self: start; }
+.serverPerkVanity { overflow-wrap: anywhere; scroll-margin-block: 24px; }
+.serverPerkPrivate img { width: min(288px, 100%); aspect-ratio: 16 / 9; object-fit: contain; }
+@container (max-width: 540px) {
+  .serverPerkColumns { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .serverPerkImage { width: min(100%, 312px); justify-self: center; }
+}

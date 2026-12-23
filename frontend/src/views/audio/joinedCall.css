@@ -1,0 +1,235 @@
+.joinedCall {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 16px 16px 12px;
+  gap: 12px;
+  background: var(--black);
+  container: call / size;
+}
+.privateCall { flex: none; height: 50%; }
+.compactCall { background: var(--background-surface-high); height: 240px; }
+.callStatus {
+  color: var(--text-feedback-warning);
+  flex: none;
+  align-self: center;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.callResize {
+  position: absolute;
+  z-index: 2;
+  height: 8px;
+  inset-inline: 0;
+  bottom: -4px;
+  cursor: row-resize;
+  touch-action: none;
+}
+.callResize:is(:hover, :focus-visible, :active)::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-block-start: 3px;
+  background: var(--brand-500);
+}
+.callAppToolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  color: var(--control-overlay-secondary-text-default);
+}
+.callAppToolbar > :first-child { min-width: 0; }
+.callAppToolbar:has(.appChannelNotice:not(:empty)) > :first-child { flex: none; max-width: 25%; margin-inline-end: auto; }
+@container call (width < 380px) {
+  .callAppToolbar { flex-wrap: wrap; }
+  .callAppToolbar:has(.appChannelNotice:not(:empty)) > :first-child { max-width: calc(100% - 88px); }
+  .callAppToolbar .appChannelNotice { order: 2; max-width: 100%; }
+}
+.callAppToolbar button {
+  order: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--control-overlay-secondary-icon-default);
+  background: transparent;
+}
+.callAppToolbar button:is(:hover, :focus-visible) { background: var(--background-mod-strong); }
+.callAppPane:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--background-base-low);
+  border-radius: var(--radius-md);
+}
+.callAppPane .appChannelPanel { flex: 1; }
+@container call (height < 350px) {
+  .callAppPane .appChannelPanel { padding: var(--space-8); }
+  .callAppPane .appChannelPrompt { gap: var(--space-8); }
+  .callAppPane .apps-icon { display: none; }
+}
+.callTray {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: var(--tray-gap, 12px);
+  overflow: auto hidden;
+}
+.joinedCall:not(.privateCall) .callTray, .joinedCall[data-expanded=true] .callTray { anchor-name: --call-tray; }
+body:has(.joinedCall:not(.privateCall), .joinedCall[data-expanded=true]) .toastContainer {
+  bottom: 88px;
+  bottom: min(22vh, calc(anchor(--call-tray top, 76px) + 12px));
+}
+.callTrayStart, .callTrayEnd, .callAudioControls {
+  display: flex;
+  align-items: center;
+  gap: var(--tray-gap, 8px);
+}
+.callTrayEnd { justify-content: flex-end; }
+.callClips {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-round);
+  color: var(--text-strong);
+  background: var(--background-mod-strong);
+}
+@container call (width < 900px) {
+  .callClips { margin-inline: 0; padding: 6px; }
+  .callClips > span { display: none; }
+}
+.callAudioControls {
+  padding: 4px;
+  border: 1px solid var(--border-muted);
+  background: var(--background-surface-high);
+  border-radius: 12px;
+}
+.callTray :is(button, a) {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tray-button, 40px);
+  height: var(--tray-button, 40px);
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--interactive-icon-default);
+}
+.joinedCall:not(.compactCall) :is(.callTrayStart, .callTrayEnd) :is(a, button) { color: var(--control-overlay-secondary-icon-default); }
+.callTray .abtn_audioButtonParent .abtn_buttonChevron { width: 16px; height: auto; }
+.callTray :is(button, a):is(:hover, :focus-visible, [aria-expanded=true]) { background: var(--background-mod-strong); }
+.callTray button.callClips {
+  display: flex;
+  width: auto;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-round);
+  background: var(--background-mod-normal);
+  color: var(--text-strong);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.callClips .clipsExcluded { color: var(--text-muted); }
+.clipsNotice {
+  max-width: 208px;
+  padding-block-end: 8px;
+  color: var(--text-strong);
+}
+.clipsNotice::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--brand-500);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  transform-origin: left;
+  animation: clips-countdown 6s linear forwards;
+}
+@keyframes clips-countdown { to { transform: scaleX(0); } }
+.reduce-motion .clipsNotice::after { animation: none; }
+.callTray button.pbtn_redGlow { color: var(--icon-feedback-critical); }
+.callTray button[aria-disabled=true] { cursor: not-allowed; opacity: .5; }
+.callTray button.callHangup { background: var(--control-critical-primary-background-default); color: var(--control-critical-primary-icon-default); }
+.callTray button.callHangup:hover { background: var(--control-critical-primary-background-hover); }
+.callSplit { display: inline-flex; gap: 1px; }
+.callSplit:has(> .callSplitMenu, > .callHangupMenu) > button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.callTray .callSplit > button:is(.callSplitMenu, .callHangupMenu) { width: 20px; border-start-start-radius: 0; border-end-start-radius: 0; }
+.callTray .wc-focus-ring:focus-visible { outline-offset: -2px; }
+.callAudioControls .screenShareStatus { max-width: 94px; box-sizing: border-box; }
+@container call (width < 768px) or (height < 180px) {
+  .callTray { --tray-gap: 4px; --tray-button: 32px; }
+}
+@container call (width < 960px) {
+  .callTray:has(.streamViewerStack) { --tray-gap: 4px; --tray-button: 32px; }
+}
+@container call (width < 800px) {
+  .callTray:has(.streamViewerStack) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .callAudioControls:has(.streamViewerStack) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+}
+@container call (width < 900px) {
+  .callTray button.callClips { padding: 0 4px; }
+}
+@container call (width < 612px) {
+  .callTray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .callAudioControls {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .callAudioControls > * { flex: none; }
+}
+@container call (width < 436px) {
+  .callAudioControls .screenShareControls { order: 1; }
+  .callAudioControls .screenShareStatus svg { display: none; }
+}
+.lay_content:has(.joinedCall[data-expanded=true]) > .lay_sidebar { display: none; }
+.privateCall[data-expanded=true] { flex: 1; height: auto; }
+.voice-room-main:has(.joinedCall) { container-type: size; }
+@container preview (width < 760px) {
+  .joinedCall[data-expanded=false]:has(+ .voice-chat) {
+    grid-row: 1;
+    height: min(45cqh, 340px);
+    padding: 8px;
+    gap: 4px;
+  }
+}
+
+.phone .joinedCall { padding: 8px; }
+.phone .callTray { --tray-button: 44px; --tray-gap: 4px; overflow: visible; }
+.phone .callTray .abtn_audioButtonParent .abtn_buttonChevron { width: 20px; }
+.phone .callTray .callSplit > button:is(.callSplitMenu, .callHangupMenu) { width: 28px; }
+.phone .callAudioControls > .callSettings { display: none; }
+@media (max-height: 600px) {
+  .phone .joinedCall[data-expanded=false]:has(+ .voice-chat) { container-type: inline-size; height: auto; }
+  .phone .joinedCall[data-expanded=false]:has(+ .voice-chat) > .callRoster { display: none; }
+}
+.phone .callWindowButton { display: none; }
+.phone .callResize { height: 24px; bottom: -12px; }

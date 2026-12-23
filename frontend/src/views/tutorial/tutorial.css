@@ -1,0 +1,8 @@
+.tutorialTip { height: 36px; position: fixed; width: 36px; z-index: 999; }
+.tutorialMarker { background: var(--tutorial-outer) center / 36px no-repeat; border-radius: 50%; height: 36px; position: relative; width: 36px; }
+.tutorialMarker::before { background: var(--tutorial-inner) center / 30px no-repeat; content: ""; inset: 0; position: absolute; }
+.tutorialMarker.important::after { background: var(--tutorial-mark) center top / 9px 22px no-repeat, var(--tutorial-dot) center bottom / 8px no-repeat; content: ""; height: 32px; inset-inline-start: 14px; position: absolute; top: -10px; width: 9px; }
+.full-motion .tutorialMarker { animation: tutorial-pulse 1.5s ease-in-out infinite; }
+.tutorialPopout { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-high); display: flex; flex-direction: column; gap: 12px; padding: 16px; width: 280px; }
+.tutorialPopout > img { align-self: center; max-width: 100%; }
+@keyframes tutorial-pulse { 50% { opacity: .5; } }

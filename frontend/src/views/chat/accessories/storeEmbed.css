@@ -1,0 +1,5 @@
+.storeEmbed { display: grid; gap: 8px; max-width: 400px; padding: 16px; }
+.storeEmbed-art { position: relative; }
+.storeEmbed-art img { display: block; width: 100%; border-radius: 4px; }
+.storeEmbed-art span { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; padding: 2px 8px; border-radius: 4px; background: var(--background-surface-high); }
+.storeEmbed-actions { display: flex; align-items: center; gap: 12px; }

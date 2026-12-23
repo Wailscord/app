@@ -1,0 +1,74 @@
+.forwardMessageModal .modalBodyInner,
+.forwardPicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.forwardResults {
+  height: clamp(144px, calc(100vh - 402px), 336px);
+  margin-inline: -8px;
+  padding-inline-end: 4px;
+}
+.forwardRow {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--interactive-text-default);
+  text-align: start;
+  cursor: pointer;
+}
+.forwardRow:enabled:is(:hover, :focus-visible) { background: var(--background-mod-subtle); }
+.forwardRow:disabled { opacity: .55; cursor: not-allowed; }
+.forwardName, .forwardPreviewContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.forwardChannelIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.forwardEmpty { padding: 16px 24px; text-align: center; }
+.forwardPreview {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding-inline-start: 16px;
+  position: relative;
+}
+.forwardPreview::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  height: 100%;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--border-strong);
+}
+.forwardPreviewText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 20px;
+  max-height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+.forwardSummary { display: flex; gap: 6px; align-items: center; color: var(--text-muted); }
+.forwardPreview > img { border-radius: var(--radius-sm); object-fit: cover; }
+.forwardMessageModal .modalActionBarTrailing { width: 100%; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+.forwardMessageModal .channelTextArea { flex: 1; min-width: 0; margin: 0; --custom-channel-textarea-text-area-height: 38px; }
+.forwardMessageModal .scrollableContainer { max-height: 88px; }
+.forwardMessageModal .channelTextArea .inner { padding-inline-start: 16px; }
+.forwardFailures { display: flex; flex-direction: column; gap: var(--space-8); }

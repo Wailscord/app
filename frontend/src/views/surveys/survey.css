@@ -1,0 +1,41 @@
+.survey-page, .survey-tasks { display: flex; flex-direction: column; gap: 24px; max-width: 720px; }
+.survey-question, .survey-questionHeader, .survey-choice, .survey-task, .survey-scale, .survey-zone, .survey-progress { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.survey-question { outline: none; }
+.survey-text { white-space: pre-wrap; }
+.survey-required { margin-inline-start: 4px; color: var(--text-feedback-critical); }
+.survey-radios { display: flex; flex-direction: column; gap: 12px; }
+.survey-choiceText { margin-inline-start: 32px; }
+.survey-radio { position: relative; display: inline-flex; align-items: center; gap: 12px; border-radius: var(--radius-sm); color: var(--text-default); cursor: pointer; vertical-align: middle; }
+.survey-radio:has(:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.survey-status { display: flex; justify-content: center; padding: 16px 0; }
+.survey-progress > [role="progressbar"] { height: 4px; overflow: hidden; border-radius: var(--radius-round); background: var(--background-mod-normal); }
+.survey-progress > [role="progressbar"] > span { display: block; height: 100%; background: var(--brand-500); }
+.survey-scale { container-type: inline-size; }
+.survey-points { display: flex; gap: 4px; }
+.survey-scaleLabels { display: flex; justify-content: space-between; gap: 16px; }
+.survey-pill { position: relative; flex: 0 1 auto; align-self: flex-start; min-width: 40px; }
+.survey-points .survey-pill { width: 72px; flex-shrink: 1; min-width: 0; }
+
+.survey-pill > input, .survey-concept > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.survey-pill > label { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 8px; border: 1px solid var(--border-normal); border-radius: var(--radius-sm); background: var(--background-mod-subtle); color: var(--text-default); text-align: center; }
+.survey-points .survey-pill > label { padding: 0; }
+.survey-pill > input:checked + label { border-color: var(--brand-500); background: var(--brand-500); color: var(--white); }
+:is(.survey-pill, .survey-concept) > input:focus-visible + label { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.survey-tableWrap { overflow-x: auto; }
+.survey-table { width: 100%; border-collapse: collapse; }
+.survey-table :is(td, th) { padding: 8px; border-bottom: 1px solid var(--border-subtle); color: var(--text-default); text-align: center; }
+.survey-table th[scope="row"]:not(.survey-center) { text-align: start; }
+.survey-table [data-error] > * { background: var(--background-mod-subtle); }
+.survey-zone { margin: -5px; padding: 4px; border: 1px dashed transparent; border-radius: var(--radius-sm); }
+.survey-zone[data-active] { border-color: var(--border-strong); }
+.survey-zone[data-refused] { border-color: var(--border-feedback-critical); cursor: not-allowed; }
+.survey-rank { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.survey-rank > li { position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--background-mod-subtle); color: var(--text-default); cursor: grab; }
+.survey-rank > li > span { flex: 1; min-width: 0; }
+.survey-rank > li[data-dragging] { opacity: .5; }
+.survey-rank > li[data-over]::before { content: ""; position: absolute; top: -4px; inset-inline: 0; height: 2px; border-radius: 1px; background: var(--brand-500); }
+.survey-concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.survey-concept { position: relative; }
+.survey-concept > label { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 12px; border: 1px solid var(--border-normal); border-radius: var(--radius-md); background: var(--background-base-low); color: var(--text-default); }
+.survey-concept > input:checked + label { border-color: var(--brand-500); box-shadow: 0 0 0 1px var(--brand-500); }
+.survey-concept img { width: 100%; max-height: 96px; object-fit: contain; }

@@ -1,0 +1,105 @@
+import { useState, type MouseEvent } from "react";
+import type { Channel, StickerItem } from "@/discord/types";
+import { cx, openContextMenu } from "@/components/common";
+import { t } from "@/i18n";
+import { Slot } from "@/extensions/Slot";
+import type { AttachmentContext } from "@/extensions/api";
+import type { Gif } from "@/views/expression/gifs";
+import { usePhone } from "@/platform/phone";
+import { displayCompactAvatars, useCurrentUser, useMember, useUserSetting, type ClientMessage } from "@/stores";
+import { useUIState } from "@/views/uiState";
+import { MessageContextMenu } from "../MessageContextMenu";
+import { MessageAccessories } from "../accessories";
+import { AttachmentMessage } from "../accessories/AttachmentActions";
+import { hasFlag, isSystemMessage, MessageFlags } from "../constants";
+import { useAutoModNotices } from "@/stores/autoModNotices";
+import { EphemeralNotice } from "./EphemeralNotice";
+import { MessageContent } from "./MessageContent";
+import { useMessageMarkup } from "./markup";
+import { canMarkMessageUnread, markMessageUnread } from "./actions";
+import { messageAction } from "./dialogs";
+import { trackShiftKey } from "./keyboard";
+import { EditedMarker, MessageAvatar, MessageHeader, MessageTimestamp } from "./Header";
+import { InteractionHeader, ReplyLine } from "./Reply";
+import { Toolbar } from "./Toolbar";
+import { highlightsMention } from "./presentation";
+import type { useOfficialMessages } from "./official";
+import { SystemMessage } from "./system/SystemMessage";
+import { displayName } from "@/utils/names";
+import { LABEL_COMMA } from "./MessageLabels";
+import "./message.css";
+
+export interface MessageProps {
+  message: ClientMessage;
+  channel: Channel;
+  guildId?: string | null;
+  groupStart: boolean;
+  compact: boolean;
+  highlighted?: boolean;
+  isEditing?: boolean;
+  pinnedGamePost?: boolean;
+  official?: ReturnType<typeof useOfficialMessages>;
+}
+
+export function Message({ message, channel, guildId = channel.guild_id, groupStart, compact, highlighted, isEditing, official, pinnedGamePost }: MessageProps) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const phone = usePhone();
+  const me = useCurrentUser();
+  const member = useMember(guildId, me?.id);
+  const replying = useUIState((state) => state.replies[channel.id]?.messageId === message.id);
+  const showCompactAvatars = useUserSetting(() => compact && displayCompactAvatars());
+  const refused = useAutoModNotices((s) => s[message.id] != null);
+  const system = isSystemMessage(message.type);
+  const markup = useMessageMarkup(message, channel, system || isEditing);
+  const ephemeral = hasFlag(message.flags, MessageFlags.EPHEMERAL);
+  const reply = message.type === 19;
+  const header = compact || groupStart || reply;
+  const ctx = { message, channel, guildId: guildId ?? undefined };
+  const author = useMember(guildId, message.author.id);
+  const labels = system ? undefined : [`message-username-${message.id}`, LABEL_COMMA, message.content && `message-content-${message.id}`, `message-accessories-${message.id}`,
+    LABEL_COMMA, `message-timestamp-${message.id}`].filter(Boolean).join(" ");
+  const contextMenu = (event: MouseEvent, sticker?: StickerItem, attachment?: AttachmentContext, gif?: Gif) => {
+    const link = !attachment && event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-content-link]")?.href : undefined;
+    const emoji = event.target instanceof HTMLImageElement && event.target.dataset.type === "emoji" && event.target.dataset.id
+      ? { id: event.target.dataset.id, animated: /animated(=|%3D)true/.test(event.target.src) } : undefined;
+    openContextMenu(event, (close) => <MessageContextMenu message={message} channelId={channel.id} link={link} sticker={sticker} attachment={attachment} gif={gif} emoji={emoji} onClose={close} />);
+  };
+  return <div className={cx("chatMessage message wrapper", compact ? "compact" : "cozy cozyMessage", groupStart && "groupStart", system && "systemMessage",
+    highlightsMention(message, me?.id, member) && "mentioned", ephemeral && "ephemeral", replying && "replying", reply && "hasReply", refused && "automodMessage",
+    message.thread != null && "hasThread", highlighted && "backgroundFlash", isEditing && "editing", official?.style && "guildOfficialMessage")}
+    style={official?.style} aria-description={official && t("GzDTxY")}
+    role="article" aria-roledescription={t("BAB0yK")} aria-labelledby={labels} tabIndex={-1} data-message-id={message.id}
+    onMouseEnter={(event) => { trackShiftKey(event); setHovered(true); }} onMouseLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+    onClick={(event) => {
+      if (!event.altKey || event.defaultPrevented || isEditing || !canMarkMessageUnread(message)) return;
+      const target = event.target;
+      if (!(target instanceof Element) || !event.currentTarget.contains(target) ||
+          target.closest('a, button, input, video, audio, [role="button"], [role="link"], [role="switch"], .messageToolbar')) return;
+      event.preventDefault();
+      void messageAction(markMessageUnread(channel, message.id));
+    }}
+    onContextMenu={contextMenu}>
+    {!system && reply && <ReplyLine message={message} channel={channel} compact={compact} />}
+    {!system && <InteractionHeader message={message} channel={channel} />}
+    <div className="contents">
+      {system ? <SystemMessage message={message} channel={channel} compact={compact} /> : <>
+        {(compact ? showCompactAvatars : header) && <MessageAvatar message={message} channel={channel} guildId={guildId} animate={hovered} compact={compact} />}
+        {header ? <MessageHeader message={message} channel={channel} guildId={guildId} compact={compact} active={hovered || focused} /> : <><span hidden id={`message-username-${message.id}`}>{displayName(message.author, author)}</span><MessageTimestamp message={message} alternate /></>}
+        <MessageContent message={message} channel={channel} guildId={guildId} compact={compact} animate={hovered} isEditing={isEditing} markup={markup} />
+      </>}
+    </div>
+    <AttachmentMessage value={{ message, open: (event, target) => contextMenu(event, undefined, target),
+      openGif: (event, gif) => contextMenu(event, undefined, undefined, gif) }}>
+      <div id={`message-accessories-${message.id}`} className="messageParts"><MessageAccessories message={message} channel={channel} compact={compact} onStickerMenu={contextMenu} isEditing={isEditing} pinnedGamePost={pinnedGamePost}
+        spoilerEmbeds={markup.spoilerEmbeds} gameIds={markup.gameIds} questIds={markup.questIds} shopLinks={markup.shopLinks} serverShopLinks={markup.serverShopLinks}
+        gameServers={markup.gameServers} gifts={markup.gifts} appLinks={markup.appLinks} inviteLinks={markup.inviteLinks}
+        socialLinks={markup.socialLinks} collectibleLinks={markup.collectibleLinks} /></div>
+    </AttachmentMessage>
+    {!system && !isEditing && message.content === "" && !compact && <EditedMarker message={message} />}
+    <Slot name="message.accessories" props={ctx} />
+    {ephemeral && <EphemeralNotice message={message} />}
+    {!isEditing && !phone && (hovered || focused) && <Toolbar message={message} channel={channel} isHeader={header} hasReply={reply} />}
+  </div>;
+}

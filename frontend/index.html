@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wailscord</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "/extension-api/react.js",
+          "react/jsx-runtime": "/extension-api/jsx-runtime.js",
+          "@wailscord/api": "/extension-api/client.js",
+          "@wailscord/api/icons": "/extension-api/icons.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-mount"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

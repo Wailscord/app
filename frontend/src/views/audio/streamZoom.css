@@ -1,0 +1,89 @@
+.streamZoom {
+  position: absolute;
+  inset-inline-end: var(--tile-inset);
+  bottom: calc(var(--tile-inset) + 52px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  max-width: calc(100% - var(--tile-inset) * 2);
+  box-sizing: border-box;
+}
+.streamZoom[data-expanded=true] {
+  min-width: min(164px, calc(100% - var(--tile-inset) * 2));
+  background: var(--background-scrim);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: -4px;
+}
+.streamZoomRow { display: flex; align-items: center; gap: 8px; width: 100%; }
+.streamZoomRow button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  background: var(--control-overlay-secondary-background-default);
+  border: 1px solid var(--control-overlay-secondary-border-default);
+  color: var(--control-overlay-secondary-icon-default);
+  border-radius: var(--radius-sm);
+}
+.streamZoomRow button:hover:not(:disabled) {
+  background: var(--control-overlay-secondary-background-hover);
+  border-color: var(--control-overlay-secondary-border-hover);
+}
+.streamZoomRow button:disabled { opacity: .5; cursor: not-allowed; }
+.streamZoomLevel { flex: 1; position: relative; min-width: 0; }
+.streamZoomLevel .sliderInput { min-width: 0; }
+.streamZoomLevel:is(:hover, :focus-within)::after {
+  position: absolute;
+  content: attr(data-label);
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+  background: var(--background-surface-higher);
+  color: var(--text-strong);
+  font-size: 13px;
+}
+.streamMinimap {
+  overflow: hidden;
+  border-radius: 8px;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  max-width: 100%;
+}
+.streamMinimap canvas { display: block; max-width: 100%; max-height: min(120px, 100cqh - 158px); }
+.streamMinimap span {
+  box-sizing: border-box;
+  position: absolute;
+  background: var(--opacity-blurple-16);
+  border: 2px solid var(--opacity-blurple-64);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.streamMinimap:active, .streamZoom[data-dragging=true] ~ .streamFocus { cursor: grabbing; }
+.streamZoom[data-scaled=true] ~ .streamFocus { touch-action: none; }
+.streamZoom[data-scaled=true][data-dragging=false] ~ .streamFocus { cursor: grab; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) .streamTile:has(.streamZoom[data-dragging=false][data-moving=false]):not(:has(.streamMinimap:active)) .tileCamera {
+    transition: transform .15s ease-out;
+  }
+  :root:not(.reduce-motion) .streamZoom[data-dragging=false][data-moving=false] .streamMinimap:not(:active) span {
+    transition: top .1s ease-out, left .1s ease-out, width .1s ease-out, height .1s ease-out;
+  }
+}
+@container tile (height < 212px) {
+  .streamMinimap { display: none; }
+}
+@container tile (height < 156px) {
+  .streamZoom { bottom: 50%; transform: translateY(50%); inset-inline-end: 4px; }
+}
+@container tile (height < 108px) or (width < 180px) {
+  .streamZoom { display: none; }
+}

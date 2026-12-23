@@ -1,0 +1,5 @@
+.voiceUsers { align-items: center; box-sizing: border-box; display: flex; gap: 4px; margin-inline: -3px -7px; max-height: 80px; min-height: 24px; overflow: hidden auto; padding-inline-start: 4px; }
+.voiceUsers[data-open=true] { flex-wrap: wrap; margin-bottom: 4px; }
+.voiceUser { background: none; border: 0; border-radius: 50%; cursor: pointer; flex: none; height: 24px; overflow: hidden; padding: 0; position: relative; width: 24px; }
+.voiceUserStatus { align-items: center; background: var(--opacity-black-28); color: var(--white); display: flex; inset: 0; justify-content: center; position: absolute; }
+.voiceUserStatus[data-server=true] { color: var(--red-400); }

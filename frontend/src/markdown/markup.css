@@ -1,0 +1,68 @@
+.markup {
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.chatMessage .messageContent.markup { line-height: var(--chat-markup-line-height); }
+.markup a { color: var(--text-link); text-decoration: var(--link-decoration); word-break: break-word; }
+.markup a:hover { text-decoration: underline; }
+.markup strong { font-weight: var(--font-weight-bold); }
+.markup em { font-style: italic; }
+.markup :is(pre, blockquote) { max-width: 90%; box-sizing: border-box; }
+.markup pre { margin-top: 6px; border-radius: 4px; white-space: pre-wrap; }
+.markup blockquote { color: var(--text-subtle); padding-inline: 12px 8px; text-indent: 0; }
+.markup blockquote pre { max-width: 100%; }
+.markup .blockquoteContainer { display: flex; margin-block: var(--space-4); }
+.markup .blockquoteDivider { flex: 0 0 4px; background: var(--spine-default); border-radius: 4px; }
+.markup small { display: block; font-size: .875rem; line-height: 1.20313rem; color: var(--text-subtle); }
+.markup code {
+  background: var(--background-code);
+  border: 1px solid var(--border-normal);
+  border-radius: 4px;
+  font-family: var(--font-code);
+  font-size: .875rem;
+  line-height: 1.125rem;
+  text-indent: 0;
+  white-space: pre-wrap;
+}
+.markup code.inline { font-size: 85%; margin: -.2em 0; padding: 0 .2em; }
+.markup .hljs { display: block; overflow-x: auto; padding: .5em; }
+.markup li { margin-bottom: 4px; white-space: break-spaces; }
+.markup :is(ul, ol) { margin-block: 4px 0; margin-inline: 16px 0; list-style: outside disc; }
+.markup ol { list-style-type: decimal; margin-inline-start: calc(.4em + var(--totalCharacters, 2) * .6em); }
+.markup :is(ul, ol) ul { list-style-type: circle; }
+.markup :is(h1, h2, h3) { color: var(--text-strong); font-weight: var(--font-weight-semibold); line-height: 1.375em; margin: 16px 0 8px; }
+.markup h1 { font-size: 1.5rem; }
+.markup h2 { font-size: 1.25rem; }
+.markup h3 { font-size: 1rem; }
+.markup :is(h1, h2):first-child { margin-top: 8px; }
+.markup h3:first-child { margin-top: 4px; }
+.mention.wrapper, .channelMention.wrapper {
+  font: inherit;
+  vertical-align: baseline;
+  background-color: var(--mention-background);
+  color: var(--mention-foreground);
+  font-weight: var(--font-weight-medium);
+  border-radius: 3px;
+  padding: 0 2px;
+  text-decoration: none;
+}
+:is(.mention, .channelMention).wrapper.interactive:hover { background-color: var(--brand-500); color: var(--white); }
+.gameMention .gameMentionIcon { border-radius: 3px; height: 1em; margin-inline-end: 3px; vertical-align: -.16em; width: 1em; }
+.mention.roleMention { filter: saturate(var(--saturation-factor, 1)); }
+.channelMention > svg { width: 1em; height: 1em; vertical-align: -.16em; margin-inline-end: 2px; }
+.markup .contentTimestamp { background: var(--background-mod-normal); padding: 0 2px; border-radius: 3px; }
+.spoilerContent { background: var(--spoiler-revealed-background); border-radius: 3px; }
+.spoilerContent.hidden { cursor: pointer; background: var(--spoiler-hidden-background); user-select: none; -webkit-user-select: none; }
+.spoilerContent.hidden:hover { background: var(--spoiler-hidden-background-hover); }
+.spoilerContent.hidden > .spoilerInnerContainer { opacity: 0; pointer-events: none; }
+.contentLinkPrompt, .contentInvite { display: flex; flex-direction: column; gap: 12px; }
+.contentLinkTarget { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; padding: 12px; border-radius: var(--radius-sm); background: var(--background-base-lower); color: var(--text-subtle); max-height: 30vh; overflow-y: auto; }
+.contentLinkTarget strong { font-weight: var(--font-weight-semibold); color: var(--text-strong); }
+.contentInvite { align-items: center; text-align: center; overflow-wrap: anywhere; }
+.contentInvite img { border-radius: 50%; }
+.contentInviteLimit { align-items: center; background: var(--background-mod-muted); border-radius: var(--radius-sm); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 16px; text-align: start; width: 100%; }
+.contentInviteCounts { display: flex; gap: 16px; font-size: 14px; color: var(--text-subtle); }
+.contentInviteCounts span::before { content: ""; display: inline-block; border-radius: 50%; background: var(--text-muted); width: 10px; height: 10px; margin-inline-end: 6px; }
+.contentInviteCounts span:first-child:not(:only-child)::before { background: var(--status-positive); }

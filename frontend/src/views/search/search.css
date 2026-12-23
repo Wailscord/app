@@ -1,0 +1,127 @@
+.channelSearch { margin: 0 8px; width: 144px; flex: 0 1 auto; transition: width .25s ease; }
+.channelSearch.open { width: 240px; }
+.channelSearch > .searchBar { display: flex; align-items: center; height: 24px; padding: 0 4px; background: var(--input-background-default); border-radius: 4px; border: 1px solid var(--input-border-default); min-width: 0; }
+.channelSearch input { width: 100%; min-width: 0; padding: 0 2px; background: transparent; border: none; outline: none; font-size: 14px; line-height: 20px; color: var(--text-default); }
+.channelSearch input::placeholder { color: var(--text-muted); }
+.channelSearch .searchIcon { display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--icon-muted); flex-shrink: 0; }
+.searchAutocomplete { width: min(384px, calc(100vw - 32px)); max-height: min(var(--reference-position-layer-max-height, 420px), 420px); display: flex; flex-direction: column; border-radius: 8px; box-shadow: var(--shadow-border), var(--shadow-high); background: var(--background-surface-high); padding: 8px; }
+.searchAutocomplete [role="listbox"] { overflow-y: auto; min-height: 0; }
+.searchAutocomplete .searchOption > :first-child { flex-shrink: 0; }
+.dmSearchScope.topPill { gap: 4px; }
+.dmSearchScope.topPill .tabBarItem { justify-content: center; flex: 1; margin: 0; font-size: 14px; }
+.searchOptionHeading { padding: 8px; text-transform: uppercase; }
+.searchHistoryHeading { display: flex; padding-inline-end: 8px; align-items: center; justify-content: space-between; }
+.searchClearHistory { display: flex; color: var(--text-subtle); }
+.searchClearHistory:hover, .searchClearHistory:focus-visible { color: var(--text-strong); }
+.searchHistoryLabel { font-weight: var(--font-weight-semibold); line-height: 22px; }
+.searchHistoryLabel .searchHistoryFilter, .searchHistoryLabel .searchHistoryAnswer {
+  display: inline-flex; gap: 4px; align-items: center; vertical-align: middle; padding: 3px 6px; background: var(--background-mod-strong); line-height: 16px;
+}
+.searchHistoryLabel .searchHistoryFilter { border-radius: var(--radius-xs) 0 0 var(--radius-xs); padding-inline-end: 2px; }
+.searchHistoryAnswer { border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+.searchOption { display: flex; gap: 8px; align-items: center; padding: 8px; min-height: 32px; border-radius: 4px; color: var(--text-strong); font-size: 14px; }
+.searchOption.selected { background: var(--interactive-background-hover); }
+.searchOption span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.searchOptionDescription { color: var(--text-muted); margin-inline-start: auto; font-size: 12px; }
+.searchResultsPanel { width: 418px; min-width: 300px; max-width: 50%; display: flex; flex-direction: column; border-left: 1px solid var(--border-subtle); background: var(--background-base-lowest); height: 100%; flex-shrink: 0; }
+.searchResultsHeader { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); }
+.searchCount { flex: 1 1 max-content; }
+.searchProgress { display: flex; gap: 8px; align-items: center; }
+.searchProgress .spinner .inner.spinningCircle, .searchProgress .spinner { width: 16px; height: 16px; }
+.searchActions { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; flex-wrap: wrap; }
+.searchClose { display: flex; color: var(--icon-muted); }
+.searchResultsScroller { flex: 1; min-height: 0; padding: 16px 8px 8px 16px; }
+.searchResultGroup { margin-bottom: 24px; }
+.searchResultGroup .highlight { background: hsl(var(--yellow-300-hsl) / .3); }
+.searchResultGroup > ul { list-style: none; margin: 0; padding: 0; }
+.searchResultGroup > .channelName { display: flex; align-items: center; min-width: 0; margin-bottom: 8px; }
+.searchResultGroup .channelDestination, .searchResultGroup .parentChannelName { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.searchResultGroup .channelDestination { flex: 1; color: var(--text-strong); }
+.searchResultGroup .parentChannelName { max-width: min(240px, 52%); margin-inline-start: 4px; color: var(--text-default); }
+.searchResultGroup .channelName [role="button"] { cursor: pointer; }
+.searchResultGroup .channelName [role="button"]:hover > :last-child { text-decoration: underline; }
+.searchResultGroup .channelDestination > svg { flex: none; width: 16px; height: 16px; }
+.searchResultGroup .parentChannelName > svg { flex: none; width: 12px; height: 12px; }
+.searchResult {
+  background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; position: relative;
+  margin-bottom: 8px; padding-block: 6px; cursor: pointer;
+}
+.searchResult:focus-visible, .searchRestrictedResults:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.searchResult .jumpButton {
+  display: none; position: absolute; top: 8px; inset-inline-end: 8px; height: 24px; padding: 4px; border: 0;
+  background: var(--background-base-lowest); color: var(--text-default); border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: var(--font-weight-medium);
+}
+.searchResult:hover .jumpButton, .searchResult:focus-within .jumpButton { display: block; }
+.searchResult .jumpButton:hover { color: var(--interactive-text-hover); }
+.searchRestrictedResults {
+  display: flex; align-items: center; padding: 6px 18px; border: 1px solid var(--background-base-lowest); border-radius: 3px;
+  background: var(--background-mod-normal); color: var(--text-muted); cursor: pointer; font-size: 14px; line-height: 18px;
+}
+.searchRestrictedResults svg { flex: none; margin-inline-end: 20px; }
+.searchRestrictedResults:hover { color: var(--text-default); }
+.searchStatus { display: flex; min-height: 300px; align-items: center; justify-content: center; gap: 16px; flex-direction: column; color: var(--text-muted); }
+.searchPageWarning { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; border-radius: var(--radius-sm); background: var(--background-mod-normal); padding: 12px; }
+.searchPageWarning svg { flex-shrink: 0; color: var(--text-feedback-warning); }
+.searchPagination { flex: none; container-type: inline-size; border-top: 1px solid var(--border-subtle); box-shadow: var(--shadow-medium); padding-inline: 16px; z-index: 2; }
+.searchPagination nav { display: flex; align-items: center; justify-content: center; padding-block: 4px; }
+.searchPagination button, .searchPagination input {
+  display: flex; align-items: center; justify-content: center; gap: 4px; margin: 4px; min-width: 28px; height: 28px; padding: 6px;
+  border-radius: 14px; color: var(--text-strong); font-size: 14px; font-weight: var(--font-weight-semibold);
+}
+.searchPagination button { appearance: none; border: 0; background: transparent; cursor: pointer; }
+.searchPagination button:enabled:hover { background-color: var(--background-mod-normal); }
+.searchPagination button[aria-current="page"], .searchPagination button[aria-current="page"]:enabled:hover { background-color: var(--brand-500); color: var(--white); }
+.searchPagination .searchPageEnd { padding-inline: 8px; border-radius: var(--radius-xs); }
+.searchPagination .searchPageEnd svg { width: 1em; height: 1em; flex-shrink: 0; }
+.searchPagination button:disabled { opacity: .5; cursor: default; }
+.searchPagination input { width: 50px; border-radius: var(--radius-xs); background: var(--input-background-default); text-align: center; }
+.searchPagination input::-webkit-inner-spin-button { appearance: none; }
+@container (max-width: 371px) {
+  .searchPageEnd span { display: none; }
+  .searchPagination button, .searchPagination input { margin-inline: 2px; padding-inline: 4px; }
+}
+
+.searchFiltersModal .modalActionBarTrailing { width: 100%; justify-content: flex-end; }
+.searchFiltersModal .searchClearFilters { margin-inline-end: auto; }
+.searchLimit { flex-basis: 100%; }
+.searchFilterSection { padding-block-end: 20px; }
+.searchFilterSection:first-child { padding-block-start: 12px; }
+.searchFilterSection:last-child { padding-block-end: 12px; }
+.searchFilterSection > :nth-child(2) { margin-block-end: 8px; }
+.searchFilterControl { display: flex; align-items: center; padding: 4px 12px; gap: 8px; color: var(--icon-muted); }
+.searchFilterControl.isFocused { outline: 2px solid var(--custom-input-focus-border-color); outline-offset: -2px; }
+.searchFilterChips { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.searchFilterChips input { flex: 1 1 64px; min-width: 0; height: 30px; border: 0; outline: 0; background: transparent; color: var(--text-strong); font-size: 16px; }
+.searchFilterChips input:read-only { cursor: pointer; }
+.searchFilterChips input::placeholder { color: var(--input-placeholder-text-default); }
+.searchChip { display: flex; align-items: center; gap: 4px; border-radius: var(--radius-xs); background: var(--background-mod-strong); color: var(--text-strong); padding: 4px 6px; max-width: 100%; font-size: 14px; }
+.searchChip span, .searchChoice span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.searchChip svg, .searchChoice svg { flex-shrink: 0; }
+.searchChip:hover { background: var(--interactive-background-hover); }
+.listBoxItem.searchChoice { align-items: center; gap: 8px; padding-inline: 8px; min-height: var(--select-option-height); }
+.searchFilterDate { display: grid; align-items: center; gap: 8px; grid-template-columns: 120px minmax(0, 1fr) 40px; margin-bottom: 12px; }
+.searchFilterDate:last-child { margin-bottom: 0; }
+.searchFilterRemove { display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.searchFilterRemove:hover { color: var(--control-critical-primary-background-hover); }
+.searchHint { margin-top: 16px; }
+.searchHint svg { color: var(--text-feedback-info); }
+.searchHintLink { background: none; border: 0; padding: 0; font: inherit; color: var(--text-link); cursor: pointer; }
+.searchHintLink:hover { text-decoration: underline; }
+
+.phone .channelSearch { position: relative; margin: 0; width: 40px; transition: none; }
+.phone .channelSearch > .searchBar { height: 40px; }
+.phone .channelSearch .searchIcon { width: 40px; height: 40px; }
+.phone .channelSearch:not(.open) > .searchBar { justify-content: center; padding: 0; border-color: transparent; background: transparent; }
+.phone .channelSearch:not(.open) input { position: absolute; inset: 0; opacity: 0; z-index: 1; }
+.phone .channelSearch:not(.open) .searchIcon svg { width: 20px; height: 20px; }
+.phone .channelSearch.open { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; width: auto; padding: 4px 8px 4px 4px; background: var(--background-base-lower); z-index: 1; }
+.phone .channelSearch.open > .searchBar { flex: 1; padding-inline: 8px 0; }
+.phone .channelSearch.open input { font-size: 16px; }
+.phone .channelSearch .searchBack { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--icon-subtle); }
+.phone .searchAutocomplete { box-sizing: border-box; width: calc(100vw - 24px); max-height: var(--reference-position-layer-max-height); }
+.phone .searchOption, .phone .searchHistoryHeading { min-height: 44px; }
+.phone .searchClearHistory { display: grid; place-items: center; width: 40px; height: 40px; }
+.phone .searchResult .jumpButton { display: none; }
+.phone .searchResultsHeader { padding-inline: 12px 4px; }
+.phone .searchClose { justify-content: center; align-items: center; width: 40px; height: 40px; }
+.phone .searchPagination button, .phone .searchPagination input { min-width: 36px; height: 40px; margin-inline: 1px; }

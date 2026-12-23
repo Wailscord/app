@@ -1,0 +1,19 @@
+.moreThreads {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-high);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 400px;
+  min-width: 272px;
+  padding: var(--space-8);
+}
+.moreThreads-title { padding: var(--space-xs) var(--space-xs) 2px; }
+.moreThreads-row { align-items: center; border-radius: 4px; color: var(--text-default); cursor: pointer; display: flex; gap: var(--space-xs); padding: 8px var(--space-xs); }
+.moreThreads-row:hover { background: var(--background-mod-normal); color: var(--text-strong); }
+.moreThreads-row > svg, .moreThreads-row > :first-child { flex: none; }
+.moreThreads-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.threadBrowserModal .modalHeader { display: none; }
+.threadBrowserModal .modalBodyInner { padding: 0; }

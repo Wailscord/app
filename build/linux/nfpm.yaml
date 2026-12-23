@@ -1,0 +1,57 @@
+name: "wailscord"
+arch: ${GOARCH}
+platform: "linux"
+version: "${VERSION}"
+release: "1"
+section: "net"
+priority: "optional"
+maintainer: "Wailscord contributors <wailscord@users.noreply.github.com>"
+description: "Unofficial Discord desktop client with extensions"
+vendor: "Wailscord"
+homepage: "https://github.com/Wailscord/app"
+license: "MIT"
+
+contents:
+  - src: "./bin/wailscord"
+    dst: "/usr/bin/wailscord"
+    file_info:
+      mode: 0755
+  - src: "./build/linux/icon.png"
+    dst: "/usr/share/icons/hicolor/512x512/apps/io.github.wailscord.png"
+    file_info:
+      mode: 0644
+  - src: "./build/linux/io.github.wailscord.desktop"
+    dst: "/usr/share/applications/io.github.wailscord.desktop"
+    file_info:
+      mode: 0644
+
+depends:
+  - libgtk-4-1
+  - libwebkitgtk-6.0-4
+  - gstreamer1.0-plugins-good
+  - xdg-utils
+recommends:
+  - gstreamer1.0-plugins-bad
+  - gstreamer1.0-libav
+
+overrides:
+  rpm:
+    depends:
+      - libgtk-4.so.1()(64bit)
+      - libwebkitgtk-6.0.so.4()(64bit)
+      - gstreamer1-plugins-good
+      - xdg-utils
+    recommends:
+      - gstreamer1-plugins-bad-free
+  archlinux:
+    depends:
+      - gtk4
+      - webkitgtk-6.0
+      - gst-plugins-good
+      - xdg-utils
+    recommends:
+      - gst-plugins-bad
+      - gst-libav
+
+scripts:
+  postinstall: "./build/linux/postinstall.sh"

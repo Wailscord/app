@@ -1,0 +1,134 @@
+.gameProfileModal.modalContainer {
+  --game-profile-viewport-padding: calc(40px + var(--custom-app-top-bar-height, 0px));
+  background: var(--background-base-lower);
+  box-sizing: border-box;
+  container: modal-container / inline-size;
+  height: calc(100dvh - var(--game-profile-viewport-padding) * 2);
+  max-height: none;
+  max-width: 1400px;
+  overflow: hidden;
+  width: calc(100vw - var(--game-profile-viewport-padding) * 2);
+}
+.gameProfileModal > .modalScroller { height: 100%; min-height: 0; }
+.gameProfileModal .modalHeader {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 12px;
+  z-index: 4;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.gameProfileModal .modalBody { padding: 0; min-height: 0; overflow: hidden; }
+.gameProfileModal .modalBodyInner { display: flex; height: 100%; min-height: 0; padding: 0; }
+.gameProfileSurface {
+  --custom-spacing: 12px;
+  --custom-compact-bar-height: 56px;
+  --custom-top-nav-height: 57px;
+  --custom-top-nav-background: color-mix(in oklab, transparent 20%, var(--background-base-lower));
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.gameProfileNavigation {
+  align-items: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: var(--custom-top-nav-background);
+  border-bottom: 1px solid var(--border-normal);
+  box-sizing: border-box;
+  display: flex;
+  height: var(--custom-top-nav-height);
+  inset-inline: 0 8px;
+  padding-inline: 24px 56px;
+  position: absolute;
+  top: 0;
+  z-index: 3;
+}
+.gameProfileDock { display: flex; align-items: center; flex-shrink: 0; margin-inline-end: 16px; width: 24px; }
+.gameProfileDock img { width: 24px; height: 24px; object-fit: cover; border-radius: var(--radius-xs); }
+.gameProfileTabs.tabBar { align-items: center; border: 0; flex: 1; gap: 32px; height: 100%; min-width: 0; }
+.gameProfileTabs.top .tabBarItem { align-items: center; display: flex; height: 100%; line-height: 20px; margin: 0; overflow: visible; padding: 0; }
+.gameProfileTabs.top .tabBarItem + .tabBarItem { margin: 0; }
+.gameProfileTabs.top .tabBarItem.brand { --selected-tab-item-color: var(--icon-strong); }
+.gameProfileTabs.top .tabBarItem::after { border-radius: 0; }
+.gameProfileTabs.top .tabBarItem:hover:not(.selected)::after { background: var(--brand-500); }
+.gameProfilePanel { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+.gameProfileBackdrop { position: absolute; inset: 0; pointer-events: none; }
+.gameProfileBackgroundArt { position: absolute; top: 0; inset-inline: 0; width: 100%; height: 500px; object-fit: cover; mask-image: linear-gradient(183deg, black, rgb(0 0 0 / 55%) 50px, transparent 325px); }
+.gameProfileBackgroundGradient { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 0, var(--background-base-lower) 200px); }
+.gameProfileOverviewScroll { flex: 1; height: 100%; min-height: 0; min-width: 0; overflow: auto; position: relative; scroll-padding-top: calc(var(--custom-top-nav-height) + 4px); z-index: 2; }
+.gameProfileTopSpacer { height: var(--custom-top-nav-height); }
+.gameProfileIdentity { display: flex; gap: 12px; margin-bottom: 12px; padding: 24px 24px 0; position: relative; }
+.gameProfileIdentity h1 { font-size: 32px; font-weight: 600; line-height: 40px; margin: 0; }
+.gameProfileDetails { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
+.gameProfileHeroCover { display: flex; align-items: center; justify-content: center; flex-shrink: 0; aspect-ratio: 3 / 4; height: 114px; border-radius: var(--radius-sm); background: var(--background-surface-high); overflow: hidden; }
+.gameProfileHeroCover img, .gameProfileInlineCover img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.gameProfileInlineCover { display: none; }
+.gameProfileOverviewColumns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); padding: 0 16px 24px 24px; }
+.gameProfileOverviewMain, .gameProfileOverviewAside { display: flex; flex-direction: column; min-width: 0; gap: 24px; }
+.gameProfileOverviewAside { padding-inline-start: 24px; }
+.gameProfileCloudPlay { display: flex; flex-direction: column; margin-bottom: 16px; }
+.gameProfileDescription { color: var(--text-default); }
+.gameProfileMedia { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.gameProfileMedia img, .gameProfileMedia video { width: 100%; min-width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: 8px; scroll-snap-align: start; }
+.gameProfileLinks { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gameProfileLinks a { display: flex; color: var(--text-subtle); }
+.gameProfileLinks a:hover { color: var(--text-strong); }
+.gameProfileMetadata dl { margin: 8px 0; display: flex; flex-direction: column; gap: 12px; }
+.gameProfileMetadata dl > div { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+.gameProfileMetadata dd { margin: 0; overflow-wrap: anywhere; }
+.gameProfileHeaderActions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; margin-inline-start: 16px; }
+.gameProfileSection { display: flex; flex-direction: column; gap: 8px; }
+.gameProfileStores { display: flex; flex-direction: column; gap: 8px; }
+.gameProfileLinkCard { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.gameProfileLinkCard > img { border-radius: var(--radius-sm); }
+.gameProfileReviews { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
+.gameProfileReview { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; height: 56px; padding: 0 12px; border: 0; background: none; text-align: start; cursor: pointer; }
+.gameProfileReview + .gameProfileReview { border-top: 1px solid var(--background-mod-subtle); }
+.gameProfileReview:hover { background: var(--background-surface-higher); }
+.gameProfileReviewName, .gameProfileReviewRating { display: flex; align-items: center; gap: 4px; }
+.gameProfileReviewName { color: var(--icon-strong); }
+.gameProfileReview:hover .gameProfileReviewLabel { text-decoration: underline; }
+.gameProfileReviewLabel[data-tone=none] { color: var(--text-subtle); }
+.gameProfileReviewLabel[data-tone=positive] { color: var(--steam-review-text-positive); }
+.gameProfileReviewLabel[data-tone=mixed] { color: var(--steam-review-text-mixed); }
+.gameProfileReviewLabel[data-tone=negative] { color: var(--steam-review-text-negative); }
+.gameProfileCriticScores { display: flex; align-items: center; gap: 12px; }
+.gameProfileCritic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--background-surface-higher); }
+.gameProfileCriticScore { background: #2e2e2e; }
+.gameProfileCriticScore > * { grid-area: 1 / 1; }
+.gameProfileSimilar { display: block; width: 84px; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; box-shadow: var(--shadow-low); overflow: hidden; cursor: pointer; }
+.gameProfileAnnouncement { position: relative; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: 320px; max-width: 100%; height: 100%; max-height: 328px; padding: 12px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; color: var(--text-muted); font: inherit; text-align: start; cursor: pointer; }
+.gameProfileAnnouncement:hover { background: var(--background-surface-higher); }
+.gameProfileAnnouncement > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); flex-shrink: 0; }
+.gameProfileAnnouncementBody { flex: 1; min-height: 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to top, transparent, #000 12px); }
+.gameProfileAnnouncementEmbed { display: flex; align-items: center; gap: 4px; min-width: 0; padding-inline-start: 8px; border-inline-start: 4px solid var(--border-subtle); }
+.gameProfileAnnouncementMeta { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.gameProfileAnnouncementMeta > span { display: flex; align-items: center; gap: 4px; }
+.gameProfilePollAnswers { display: flex; flex-direction: column; gap: 4px; }
+.gameProfilePollAnswers > * { padding: 8px 12px; background: var(--background-base-lowest); border-radius: var(--radius-sm); }
+@container modal-container (width < 800px) {
+  .gameProfileOverviewColumns { display: flex; flex-direction: column; gap: 24px; padding-inline: 24px; }
+  .gameProfileOverviewAside { padding-inline-start: 0; }
+  .gameProfileCloudPlay { display: none; }
+  .gameProfileHeroCover { display: none; }
+  .gameProfileDescriptionRow { display: flex; gap: 24px; }
+  .gameProfileDescriptionRow .gameProfileDescription { flex: 1; min-width: 0; }
+  .gameProfileInlineCover { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 117px; height: 156px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+}
+@media (max-width: 800px) {
+  .gameProfileModal.modalContainer { border: 0; border-radius: 0; height: 100dvh; width: 100vw; }
+  .gameProfileTabs.tabBar { gap: 16px; }
+}
+.phone .modalOuterContainer:has(> .gameProfileModal) { padding: 0; }
+.phone .gameProfileSurface { --custom-top-nav-height: 104px; }
+.phone .gameProfileNavigation { align-content: stretch; flex-wrap: wrap; padding-inline: 16px; }
+.phone .gameProfileHeaderActions { margin-inline-end: 44px; margin-inline-start: auto; }
+.phone .gameProfileTabs.tabBar { flex: 1 0 100%; height: 48px; order: 1; }
+.phone .gameProfileOverviewColumns { padding-inline: 16px; }

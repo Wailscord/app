@@ -1,0 +1,47 @@
+.forumGuide-form { display: grid; gap: 16px; }
+.forumGuide-roles { display: grid; gap: 8px; max-height: 200px; overflow-y: auto; }
+.forumGuide-tags { margin-top: 0; }
+.forumGuide { background: var(--background-base-low); border-radius: var(--radius-md); margin: 0 0 16px; padding: 16px; }
+.forumGuide-header { align-items: center; display: flex; gap: 8px; }
+.forumGuide-count { flex: 1; }
+.forumGuide-private { align-items: center; display: flex; gap: 4px; }
+.forumGuide-button { color: var(--interactive-text-default); display: flex; padding: 4px; }
+.forumGuide-button:hover { color: var(--interactive-text-hover); }
+.forumGuide-steps { display: grid; gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+.forumGuide-step { align-items: center; background: var(--background-base-lower); border-radius: var(--radius-sm); cursor: pointer; display: flex; gap: 16px; padding: 12px 16px; }
+.forumGuide-step:hover { background: var(--background-mod-normal); }
+.forumGuide-state { display: grid; flex: none; place-items: center; width: 20px; }
+.forumGuide-circle, .forumGuide-check { border-radius: 50%; height: 20px; width: 20px; }
+.forumGuide-circle { background: var(--background-mod-strong); }
+.forumGuide-check { background: var(--status-positive); color: var(--white); display: grid; place-items: center; }
+.forumGuide-text { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.forumGuide-done .forumGuide-text > :not(.forumGuide-pills) { opacity: .5; }
+.forumGuide-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.forumGuide-pills > span { align-items: center; background: var(--background-base-lowest); border-radius: var(--radius-xs); display: flex; gap: 6px; padding: 4px 6px; }
+.forumGuide-pills i { border-radius: 50%; height: 8px; width: 8px; }
+.forumGuide-link { color: var(--text-link); cursor: pointer; }
+.forumGuide-link:hover { text-decoration: underline; }
+.modQueue-title { align-items: center; display: flex; flex: 1; gap: 8px; text-align: start; }
+.modQueue-body { display: flex; gap: 16px; margin-top: 16px; }
+.modQueue-body > div { display: grid; flex: 1; gap: 12px; }
+.modQueue-body > img { flex: none; }
+.modQueue-body ol { list-style: decimal; }
+.modQueue-body ul { list-style: disc; }
+.modQueue-body ol, .modQueue-body ul { display: grid; gap: 4px; margin: 0; padding-inline-start: 20px; }
+.mediaGuide { background: var(--background-base-low); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+.mediaGuide-header { align-items: center; background: var(--background-base-lower); display: flex; gap: 8px; justify-content: flex-end; padding: 14px 24px; }
+.mediaGuide-row { align-items: center; display: flex; gap: 24px; padding: 24px; }
+.mediaGuide-row > * { flex: 1; min-width: 0; }
+.mediaGuide-row > article { display: grid; gap: 12px; justify-items: start; }
+.mediaGuide-videos, .mediaGuide-images { background: var(--background-base-lower); border-radius: 12px; display: flex; gap: 12px; padding: 24px; }
+.mediaGuide-videos > figure { background: var(--background-base-low); border-radius: 12px; flex: 1; margin: 0; min-width: 0; padding: 12px; }
+.mediaGuide-videos video { border-radius: 8px; width: 100%; }
+.mediaGuide-counts { align-items: center; display: flex; gap: 4px; }
+.mediaGuide-counts > span { margin-inline-start: auto; }
+.mediaGuide-images > img { border-radius: 4px; min-width: 0; width: 50%; }
+.mediaGuide-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.mediaGuide-tags > span { background: var(--background-mod-strong); border-radius: 6px; padding: 6px 10px; }
+.mediaGuide-link { align-items: center; display: flex; gap: 4px; }
+.mediaGuide-pill { background: var(--background-mod-strong); border-radius: 50px; padding: 2px 8px; }
+@media (max-width: 1000px) { .mediaGuide-row { flex-direction: column; } }
+.mediaGuide-author { align-items: baseline; display: flex; gap: 4px; }

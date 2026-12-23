@@ -1,0 +1,29 @@
+.appPermissionList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  container-type: inline-size;
+}
+.appPermissionList-directory {
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--background-base-lower);
+}
+.appPermissionList-bot { margin-top: 16px; }
+.appPermissionList > ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.appPermissionList li { display: flex; gap: 8px; overflow-wrap: anywhere; }
+.appPermissionList li > svg { flex: none; }
+@container (width < 380px) {
+  .appPermissionList > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 240px) {
+  .appPermissionList > ul { grid-template-columns: minmax(0, 1fr); }
+}

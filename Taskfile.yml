@@ -1,0 +1,47 @@
+version: '3'
+
+vars:
+  APP_NAME: wailscord
+  BIN_DIR: bin
+  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
+  GOOS: '{{.GOOS | default OS}}'
+  VERSION: '{{.VERSION | default "0.0.0-dev"}}'
+  VERSION_NUMBER: '{{index (splitList "-" .VERSION) 0}}'
+  VERSION_FLAG: '-X github.com/Wailscord/app/internal/version.Version={{.VERSION}}'
+
+includes:
+  common: ./build/Taskfile.yml
+  windows: ./build/windows/Taskfile.yml
+  darwin: ./build/darwin/Taskfile.yml
+  linux: ./build/linux/Taskfile.yml
+  android: ./build/android/Taskfile.yml
+
+tasks:
+  build:
+    summary: Builds the app
+    cmds:
+      - task: "{{.GOOS}}:build"
+
+  package:
+    summary: Builds the files a release offers
+    cmds:
+      - task: "{{.GOOS}}:package"
+
+  run:
+    summary: Runs the built app
+    cmds:
+      - task: "{{.GOOS}}:run"
+
+  dev:
+    summary: Runs the app and reloads it on changes
+    cmds:
+      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+
+  check:
+    summary: Runs every check
+    cmds:
+      - task: common:build:frontend
+      - go vet ./...
+      - go test ./...
+      - cd sdk && go vet ./... && go test ./...
+      - cd frontend && npm test

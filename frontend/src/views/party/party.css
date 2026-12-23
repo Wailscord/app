@@ -1,0 +1,36 @@
+.partyCombo { opacity: 0; pointer-events: none; position: absolute; right: 16px; rotate: 6deg; text-align: center; top: -90px; transform: translateY(100%); transition: opacity .2s, transform .2s; z-index: 2; }
+.partyCombo[data-shown=true] { opacity: 1; transform: none; }
+.partyComboValue { -webkit-text-stroke: 3px var(--background-base-lowest); color: var(--white); font-size: 50px; line-height: 32px; paint-order: stroke fill; }
+.partyComboPlate { background: var(--background-base-lowest); border-radius: 5px; margin-top: 8px; padding: 8px 12px; position: relative; }
+.partyComboName { color: inherit; text-transform: uppercase; }
+.partyComboSquare { height: 8px; position: absolute; rotate: 45deg; top: calc(50% - 4px); width: 8px; }
+.partyComboSquare.partyLeft { left: -4px; }
+.partyComboSquare.partyRight { right: -4px; }
+.partyComboFlair { position: absolute; top: calc(50% - 12px); }
+.partyComboFlair.partyLeft { left: -16px; transform: scaleX(-1); }
+.partyComboFlair.partyRight { right: -16px; }
+.partyComboTip { background: var(--background-base-lowest); border-radius: 3px; bottom: -6px; color: var(--text-muted); font-size: 10px; left: 50%; line-height: 12px; padding: 0 4px; position: absolute; translate: -50% 0; white-space: nowrap; }
+.partyMessageScore { animation: partyScore 2s ease-out both; pointer-events: none; position: absolute; right: 8px; top: -150px; z-index: 2; }
+.partyMessageScore > * { -webkit-text-stroke: 2px var(--brand-700); color: var(--white); font-size: 28px; line-height: 32px; paint-order: stroke fill; }
+@keyframes partyScore { from { opacity: 0; translate: 0 100%; } 20%, 80% { opacity: 1; translate: none; } to { opacity: 0; translate: 0 -20%; } }
+.reduce-motion .partyMessageScore { animation: none; }
+.partyAchievements { display: grid; gap: 8px; }
+.partyAchievement { align-items: center; background: var(--background-mod-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; padding: 12px; position: relative; }
+.partyAchievement[role=button] { cursor: pointer; }
+.partyTrophy { align-items: center; background: var(--background-base-lowest); border-radius: 50%; display: flex; flex: none; height: 40px; justify-content: center; position: relative; width: 40px; }
+.partyTrophyCorner { bottom: -1px; line-height: 0; position: absolute; right: -1px; }
+.partyAchievementDate { position: absolute; right: 12px; top: 12px; }
+.partyToast { background: var(--background-surface-highest); box-shadow: var(--shadow-high); min-width: 260px; pointer-events: auto; }
+.partyEnable { height: 100vh; inset: 0; pointer-events: none; position: fixed; width: 100vw; z-index: 1; }
+.partyIcon { height: 20px; width: 20px; }
+.partyCannon { cursor: pointer; height: 196px; pointer-events: auto; position: fixed; width: 196px; }
+.partyCannon[data-corner^=top] { top: 0; }
+.partyCannon[data-corner^=bottom] { bottom: 0; }
+.partyCannon[data-corner$=Left] { left: 0; }
+.partyCannon[data-corner$=Right] { right: 0; }
+.partyCannonArt { height: 100%; width: 100%; }
+.partyLeaf { background: #61d5b2; border: 0; cursor: pointer; height: 45px; padding: 0; pointer-events: auto; position: fixed; width: 45px; }
+.partyCannon[data-corner=topLeft] .partyCannonArt { transform: scale(-1); }
+.partyCannon[data-corner=topRight] .partyCannonArt { transform: scaleY(-1); }
+.partyCannon[data-corner=bottomLeft] .partyCannonArt { transform: scaleX(-1); }
+.partyGem { display: flex; }

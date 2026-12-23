@@ -1,0 +1,23 @@
+.serverBoosts { display: flex; flex-direction: column; gap: var(--space-32); min-width: 0; }
+.serverBoosts .boostPerksList { margin: 0; }
+.serverBoostHero { display: flex; flex-direction: column; gap: var(--space-8); }
+.serverBoostSection { display: flex; flex-direction: column; gap: var(--space-12); }
+.serverBoostCard { background: var(--background-mod-subtle); border-radius: var(--radius-lg); }
+.serverBoostCard > header, .serverBoostNitro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-16); }
+.serverBoostNitro { border-radius: var(--radius-lg); background: color-mix(in srgb, var(--guild-boosting-pink) 14%, var(--background-surface-high)); }
+.serverBoostGuild { display: flex; align-items: center; flex: 1 1 220px; gap: var(--space-12); min-width: 0; }
+.serverBoostGuild > div { min-width: 0; }
+.serverBoostMeta { display: flex; align-items: center; gap: var(--space-4); }
+.serverBoostMeta > svg { flex: none; }
+.serverBoostTag { margin-inline-start: var(--space-8); }
+.serverBoostCard > ul { list-style: none; margin: 0; padding: 0 var(--space-16) var(--space-8); }
+.serverBoostRow { display: flex; align-items: center; gap: var(--space-12); min-height: 48px; border-top: 1px solid var(--border-subtle); }
+.serverBoostRow > :nth-child(2) { flex: 1; min-width: 0; }
+.serverBoostStatus { margin-inline-start: var(--space-12); }
+.serverBoostStatus[data-kind="info"] { color: var(--text-feedback-info); }
+.serverBoostStatus[data-kind="warning"] { color: var(--text-feedback-warning); }
+.serverBoostGem { position: relative; flex: none; }
+.serverBoostGem > img { display: block; width: 24px; height: 24px; object-fit: contain; }
+.serverBoostGuild > .serverBoostGem > img { width: 40px; height: 40px; }
+.serverBoostGem > span { position: absolute; bottom: -4px; inset-inline-end: -4px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--brand-500); color: white; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+.serverBoostUnavailable { padding: var(--space-12); border-radius: var(--radius-sm); background: var(--background-mod-normal); text-align: center; }

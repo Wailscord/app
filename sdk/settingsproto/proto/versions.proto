@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package discord_protos.discord_users.v1;
+
+option go_package = "github.com/Wailscord/app/internal/discord/settingsproto";
+
+message Versions {
+  uint32 client_version = 1;
+  uint32 server_version = 2;
+  uint32 data_version = 3;
+}

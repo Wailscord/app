@@ -1,0 +1,14 @@
+.shopAmount { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.shopAmount > svg, .shopAmount > [role="img"] { flex: none; display: inline-flex; }
+.shopAmountDisabled { opacity: .5; }
+.shopAmountSaving { font-weight: 500; }
+.shopStruck { color: var(--text-muted); font-weight: 500; text-decoration: line-through; }
+.textBadge.shopBadge {
+  border-color: var(--badge-inverted-border);
+  background-color: var(--badge-inverted-background);
+  color: var(--badge-inverted-text);
+}
+.shopCardBadge { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; display: flex; max-width: calc(100% - 64px); }
+.shopNitroPrice { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.shopNitroPrice > [role="img"] { display: inline-flex; flex: none; }
+.shopTextButton { display: inline; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

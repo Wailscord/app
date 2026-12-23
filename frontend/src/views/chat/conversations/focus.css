@@ -1,0 +1,124 @@
+.conversationBanner {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 12px;
+  padding-inline-end: 4px;
+  height: 40px;
+  box-sizing: border-box;
+  position: relative;
+  background: var(--background-surface-higher);
+  border-radius: 8px 8px 0 0;
+}
+.conversationTitle {
+  color: var(--text-strong);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-inline-end: 8px;
+}
+.conversationBanner button {
+  background: none;
+  color: var(--control-icon-only-icon-default, var(--interactive-text-default));
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: none;
+  padding: 0;
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+}
+.conversationBanner button:hover, .conversationBanner button:focus-visible { color: var(--control-icon-only-icon-hover, var(--text-strong)); }
+.conversationInline {
+  margin-top: 1rem;
+  margin-inline-start: 4px;
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  padding-inline-end: 32px;
+}
+.conversationInline::after {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  top: 100%;
+  height: 32px;
+  background: linear-gradient(var(--background-surface-higher), transparent);
+  pointer-events: none;
+}
+.conversationBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--background-gradient-chat, var(--background-base-lower));
+  opacity: .9;
+}
+.conversationFocus {
+  container: conversation-focus / inline-size;
+  position: absolute;
+  z-index: 5;
+  inset: 32px min(32px, 8%) 0;
+  box-sizing: border-box;
+  padding: 4px 4px 0;
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  background: var(--background-surface-higher);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  overflow: hidden;
+}
+.custom-theme-background .conversationFocus {
+  background: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)), var(--background-gradient-chat, var(--background-base-lower));
+  background-attachment: fixed;
+}
+.custom-theme-background .conversationBanner { background: transparent; }
+.conversationBody { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+.conversationScroll { flex: 1; min-height: 0; overscroll-behavior: contain; }
+.conversationScroll:focus-visible { outline: 2px solid var(--focus-primary); outline-offset: -2px; }
+.conversationContents { padding-bottom: 32px; }
+.conversationContents ol { list-style: none; padding: 0; margin: 0; }
+.conversationMessage { position: relative; }
+.conversationMessage.startsGroup { padding-top: var(--message-group-spacing, 16px); }
+.conversationMessage .chatMessage.messagePreview { padding-inline-end: 32px; }
+.conversationMessage .chatMessage.messagePreview.cozy { padding-inline-start: 66px; }
+.conversationMessage .chatMessage.messagePreview.cozy .avatar { inset-inline-start: 10px; }
+.conversationMessage .chatMessage.messagePreview.cozy .avatarDecoration { inset-inline-start: 6px; }
+.conversationMessage .chatMessage.messagePreview:hover { background: var(--message-background-hover); }
+.conversationJump {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: 36px;
+  background: var(--background-surface-highest);
+  color: var(--text-strong);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.conversationMessage.startsGroup .conversationJump { top: 4px; }
+.conversationMessage:is(:hover, :focus-within) .conversationJump { opacity: 1; pointer-events: auto; }
+.conversationStatus { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 12px; color: var(--text-muted); }
+.conversationStatus button { background: none; border: 0; padding: 4px; color: var(--text-link); cursor: pointer; }
+.conversationFadeTop, .conversationFadeBottom { position: absolute; pointer-events: none; inset-inline: 0 12px; z-index: 1; }
+.conversationFadeTop { opacity: var(--conversation-scroll, 0); height: 56px; top: 0; background: linear-gradient(var(--background-surface-higher), transparent); }
+.conversationFadeBottom { height: min(102px, 32%); bottom: 0; background: linear-gradient(transparent, var(--background-surface-higher) 80%); }
+.conversationScroll:not(.moreBelow) ~ .conversationFadeBottom { display: none; }
+.chat:has(> .chatMessageList > .conversationFocus) .typingBase.inTextChannel { display: none; }
+@container conversation-focus (width < 300px) {
+  .conversationBanner { padding-inline-start: 6px; padding-inline-end: 0; }
+  .conversationBanner button { width: 30px; }
+  .conversationTitle { margin-inline-end: 2px; }
+  .conversationMessage .chatMessage.messagePreview.cozy { padding-inline-start: 8px; padding-inline-end: 24px; }
+  .conversationMessage .chatMessage.cozy :is(.avatar, .avatarDecoration, .timestamp.alt) { display: none; }
+}
+.full-motion .conversationFocus { animation: conversationFocusIn .29s cubic-bezier(.2, 0, 0, 1); }
+.full-motion .conversationBackdrop { animation: conversationBackdropIn .3s cubic-bezier(.2, 0, 0, 1); }
+@keyframes conversationFocusIn { from { opacity: 0; transform: translateY(12px); } }
+@keyframes conversationBackdropIn { from { opacity: 0; } }
+.phone .conversationMessage .conversationJump { opacity: 1; pointer-events: auto; }

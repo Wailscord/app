@@ -1,0 +1,136 @@
+{
+  "v": 9,
+  "_trace": ["[\"gateway-prd-us-east1-b-abcd\",{\"micros\":1}]"],
+  "session_id": "8c1b2c4e5f6a7b8c9d0e1f2a3b4c5d6e",
+  "session_type": "normal",
+  "static_client_session_id": "7f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f",
+  "auth_session_id_hash": "aGFzaA==",
+  "analytics_token": "token.analytics",
+  "resume_gateway_url": "wss://gateway-us-east1-b.discord.gg",
+  "country_code": "SK",
+  "api_code_version": 1,
+  "auth": {"authenticator_types": []},
+  "geo_ordered_rtc_regions": ["frankfurt", "rotterdam"],
+  "explicit_content_scan_version": 4,
+  "tutorial": null,
+  "consents": {"personalization": {"consented": false}},
+  "connected_accounts": [],
+  "experiments": [],
+  "guild_experiments": [],
+  "friend_suggestion_count": 0,
+  "sessions": [{"session_id": "8c1b2c4e5f6a7b8c9d0e1f2a3b4c5d6e", "status": "online", "activities": [], "client_info": {"client": "desktop", "os": "macos", "version": 0}, "active": true}],
+  "notification_settings": {"flags": 16},
+  "user_settings_proto": "__SETTINGS__",
+  "user": {
+    "id": "100", "username": "me", "discriminator": "0", "global_name": "Me", "avatar": null,
+    "email": "me@example.com", "verified": true, "mfa_enabled": false, "phone": null,
+    "flags": 0, "public_flags": 0, "premium_type": 0, "bot": false, "nsfw_allowed": true,
+    "locale": "en-US", "bio": ""
+  },
+  "users": [
+    {"id": "200", "username": "alice", "discriminator": "0", "global_name": "Alice", "avatar": "a1b2c3", "public_flags": 64},
+    {"id": "300", "username": "bob", "discriminator": "0", "global_name": null, "avatar": null, "public_flags": 0},
+    {"id": "400", "username": "helperbot", "discriminator": "1234", "global_name": null, "avatar": null, "bot": true, "public_flags": 65536},
+    {"id": "500", "username": "carol", "discriminator": "0", "global_name": "Carol", "avatar": null},
+    {"id": "600", "username": "dave", "discriminator": "0", "global_name": "Dave", "avatar": null}
+  ],
+  "guilds": [
+    {
+      "id": "1000",
+      "data_mode": "full",
+      "version": 1734000000000,
+      "joined_at": "2024-03-01T10:00:00.000000+00:00",
+      "member_count": 6,
+      "large": false,
+      "lazy": true,
+      "premium_subscription_count": 2,
+      "has_threads_subscription": false,
+      "properties": {
+        "id": "1000", "name": "Test Guild", "icon": "abcdef", "description": null, "splash": null,
+        "banner": null, "owner_id": "200", "application_id": null, "afk_channel_id": null,
+        "afk_timeout": 300, "system_channel_id": "2001", "system_channel_flags": 0,
+        "verification_level": 1, "explicit_content_filter": 2, "default_message_notifications": 1,
+        "mfa_level": 0, "nsfw_level": 0, "nsfw": false, "features": ["COMMUNITY", "NEWS"],
+        "vanity_url_code": null, "premium_tier": 1, "premium_progress_bar_enabled": false,
+        "preferred_locale": "en-US", "rules_channel_id": null, "public_updates_channel_id": null,
+        "max_members": 500000, "max_video_channel_users": 25, "max_stage_video_channel_users": 50,
+        "hub_type": null, "latest_onboarding_question_id": null, "incidents_data": null
+      },
+      "roles": [
+        {"id": "1000", "name": "@everyone", "color": 0, "hoist": false, "icon": null, "unicode_emoji": null, "position": 0, "permissions": "68608", "managed": false, "mentionable": false, "flags": 0},
+        {"id": "1001", "name": "Mod", "color": 3447003, "hoist": true, "icon": null, "unicode_emoji": null, "position": 2, "permissions": "8194", "managed": false, "mentionable": true, "flags": 0},
+        {"id": "1002", "name": "Admin", "color": 15158332, "hoist": true, "icon": null, "unicode_emoji": null, "position": 3, "permissions": "8", "managed": false, "mentionable": false, "flags": 0}
+      ],
+      "channels": [
+        {"id": "2004", "type": 2, "name": "Voice", "position": 3, "parent_id": "2000", "bitrate": 64000, "user_limit": 0, "rtc_region": null, "permission_overwrites": [], "flags": 0},
+        {"id": "2000", "type": 4, "name": "Text Channels", "position": 0, "parent_id": null, "permission_overwrites": [], "flags": 0},
+        {"id": "2001", "type": 0, "name": "general", "position": 0, "parent_id": "2000", "topic": "hello", "nsfw": false, "last_message_id": "2001", "rate_limit_per_user": 0, "permission_overwrites": [], "flags": 0, "x_unmodelled": {"keep": true}},
+        {"id": "2002", "type": 0, "name": "mods", "position": 1, "parent_id": "2000", "topic": null, "nsfw": false, "last_message_id": null, "rate_limit_per_user": 0, "flags": 0,
+         "permission_overwrites": [
+           {"id": "1000", "type": 0, "allow": "0", "deny": "1024"},
+           {"id": "1001", "type": 0, "allow": "1024", "deny": "0"}
+         ]},
+        {"id": "2003", "type": 5, "name": "announcements", "position": 2, "parent_id": "2000", "topic": null, "nsfw": false, "last_message_id": null, "rate_limit_per_user": 0, "flags": 0,
+         "permission_overwrites": [
+           {"id": "1000", "type": 0, "allow": "0", "deny": "2048"},
+           {"id": "300", "type": 1, "allow": "2048", "deny": "0"}
+         ]}
+      ],
+      "threads": [
+        {"id": "3000", "type": 11, "guild_id": "1000", "parent_id": "2001", "owner_id": "200", "name": "a thread", "last_message_id": "3005", "message_count": 5, "member_count": 2, "rate_limit_per_user": 0, "flags": 0, "total_message_sent": 5,
+         "thread_metadata": {"archived": false, "auto_archive_duration": 1440, "archive_timestamp": "2024-12-01T00:00:00.000000+00:00", "locked": false, "create_timestamp": "2024-12-01T00:00:00.000000+00:00"},
+         "member": {"join_timestamp": "2024-12-01T00:00:01.000000+00:00", "flags": 1, "muted": false, "mute_config": null}}
+      ],
+      "emojis": [{"id": "4000", "name": "pog", "roles": [], "require_colons": true, "managed": false, "animated": false, "available": true}],
+      "stickers": [{"id": "4100", "name": "wave", "tags": "wave", "type": 2, "format_type": 1, "description": "hi", "asset": "", "available": true, "guild_id": "1000"}],
+      "guild_scheduled_events": [],
+      "stage_instances": [],
+      "activity_instances": [],
+      "voice_states": [{"user_id": "300", "channel_id": "2004", "session_id": "s300", "deaf": false, "mute": false, "self_deaf": false, "self_mute": true, "self_video": false, "suppress": false, "request_to_speak_timestamp": null}]
+    },
+    {"id": "1100", "unavailable": true}
+  ],
+  "merged_members": [
+    [
+      {"user_id": "100", "roles": [], "joined_at": "2024-03-01T10:00:00.000000+00:00", "nick": null, "avatar": null, "deaf": false, "mute": false, "pending": false, "flags": 0, "premium_since": null, "communication_disabled_until": null},
+      {"user_id": "200", "roles": ["1002"], "joined_at": "2023-01-01T00:00:00.000000+00:00", "nick": "Owner", "avatar": null, "deaf": false, "mute": false, "pending": false, "flags": 0, "premium_since": null},
+      {"user_id": "300", "roles": ["1001"], "joined_at": "2023-06-01T00:00:00.000000+00:00", "nick": null, "avatar": null, "deaf": false, "mute": false, "pending": false, "flags": 0, "premium_since": "2024-01-01T00:00:00.000000+00:00"},
+      {"user_id": "500", "roles": [], "joined_at": "2023-07-01T00:00:00.000000+00:00", "nick": null, "avatar": null, "deaf": false, "mute": false, "pending": false, "flags": 0, "communication_disabled_until": "2999-01-01T00:00:00.000000+00:00"},
+      {"user_id": "600", "roles": ["1002"], "joined_at": "2023-08-01T00:00:00.000000+00:00", "nick": null, "avatar": null, "deaf": false, "mute": false, "pending": false, "flags": 0, "communication_disabled_until": "2999-01-01T00:00:00.000000+00:00"}
+    ],
+    []
+  ],
+  "merged_presences": {
+    "friends": [
+      {"user_id": "200", "status": "online", "client_status": {"desktop": "online"}, "activities": [{"type": 4, "name": "Custom Status", "state": "busy", "created_at": 1734000000000}]}
+    ],
+    "guilds": [
+      [{"user_id": "300", "status": "idle", "client_status": {"web": "idle"}, "activities": [], "broadcast": null}],
+      []
+    ]
+  },
+  "private_channels": [
+    {"id": "5000", "type": 1, "recipient_ids": ["400"], "last_message_id": "5005", "flags": 0, "is_spam": false},
+    {"id": "5001", "type": 3, "recipient_ids": ["200", "300"], "name": "group", "icon": null, "owner_id": "200", "last_message_id": "5009", "flags": 0}
+  ],
+  "relationships": [
+    {"id": "200", "type": 1, "user_id": "200", "nickname": null, "since": "2023-01-02T00:00:00.000000+00:00", "is_spam_request": false, "user_ignored": false}
+  ],
+  "read_state": {
+    "entries": [
+      {"id": "2001", "last_message_id": "2001", "mention_count": 0, "last_pin_timestamp": "1970-01-01T00:00:00+00:00", "flags": 0, "last_viewed": 3000},
+      {"id": "1000", "read_state_type": 1, "badge_count": 0, "last_acked_id": "0"}
+    ],
+    "partial": false,
+    "version": 7
+  },
+  "user_guild_settings": {
+    "entries": [
+      {"guild_id": "1000", "suppress_everyone": true, "suppress_roles": false, "muted": false, "mute_config": null, "message_notifications": 1, "flags": 0, "mobile_push": true, "mute_scheduled_events": false, "hide_muted_channels": false, "notify_highlights": 0, "version": 3,
+       "channel_overrides": [{"channel_id": "2004", "muted": true, "mute_config": null, "message_notifications": 3, "collapsed": false, "flags": 0}]},
+      {"guild_id": null, "suppress_everyone": false, "suppress_roles": false, "muted": false, "mute_config": null, "message_notifications": 0, "flags": 0, "mobile_push": true, "mute_scheduled_events": false, "hide_muted_channels": false, "notify_highlights": 0, "version": 1, "channel_overrides": []}
+    ],
+    "partial": false,
+    "version": 3
+  }
+}

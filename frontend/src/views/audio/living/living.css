@@ -1,0 +1,153 @@
+.livingVisit {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--black);
+}
+.livingVisit .voice-room-actions { padding: var(--space-12); }
+@container preview (width < 760px) {
+  .livingVisit:has(+ .voice-chat) { grid-row: 1; height: clamp(150px, 30vh, 300px); }
+}
+.livingRoom {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  container: living / size;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--black);
+}
+.livingRoom > .callRoster { height: 100%; max-width: 100%; }
+.livingScene {
+  position: relative;
+  isolation: isolate;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  container-type: inline-size;
+  background: #211c35;
+  flex: none;
+}
+.livingBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.livingRoom > .livingBackground { object-fit: cover; filter: brightness(.63); }
+.livingScene button, .livingOptions button, .livingPostures button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.livingScene button:disabled { cursor: default; }
+.livingSeat, .livingOccupant { position: absolute; transform: translate(-50%, -50%); }
+.livingSeat button {
+  display: grid;
+  width: clamp(18px, 7.5cqw, calc(var(--figure) * 1.2));
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+}
+.livingSeat button::before {
+  content: "";
+  box-sizing: border-box;
+  background: rgb(255 255 255 / 28%);
+  border: 1px solid rgb(255 255 255 / 48%);
+  box-shadow: 0 0 12px 3px rgb(255 255 255 / 16%);
+  border-radius: inherit;
+  width: 50%;
+  aspect-ratio: 1;
+}
+.livingSeat button:is(:hover, :focus-visible):enabled::before { background: white; transform: scale(1.15); }
+.livingOccupant { width: var(--figure); height: var(--figure); }
+.livingOccupant[data-dim=true]:not(:hover,:focus-within) { filter: brightness(.72); }
+.livingOccupant:is(:hover,:focus-within) { z-index: 100000 !important; }
+.livingPerson, .livingFace { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; }
+.livingPerson { box-shadow: 0 2px 6px rgb(0 0 0 / 40%); }
+.livingPerson[data-speaking] { outline: 3px solid var(--status-speaking); }
+.livingFace { overflow: hidden; }
+.livingFace .tileCamera { object-fit: cover; }
+.livingPosture { position: absolute; width: 120%; height: 120%; inset: -10%; pointer-events: none; }
+.livingPosture.afk { top: -20%; }
+.livingBadge, .livingPerson .participantLocalMute {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: auto -3% -3% auto;
+  background: var(--background-base-lowest);
+  color: var(--white);
+  border-radius: 50%;
+  width: 36%;
+  aspect-ratio: 1;
+}
+.livingPerson .participantLocalMute { left: 0; right: auto; }
+.livingPostures {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  min-width: 148px;
+  color: var(--text-default);
+  border-radius: 12px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-high);
+}
+.livingPostures button { display: flex; padding: 8px; align-items: center; gap: 8px; border-radius: 6px; }
+.livingPostures button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--background-mod-strong); color: var(--text-strong); }
+.livingPostures button span { margin-inline-start: auto; }
+.livingOptions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8); }
+.livingOptions button { overflow: hidden; border: 2px solid transparent; border-radius: 10px; padding: 4px 4px 8px; }
+.livingOptions img { display: block; width: 100%; aspect-ratio: 4384 / 3400; object-fit: cover; margin-bottom: var(--space-8); border-radius: 6px; }
+.livingOptions button:hover { background: var(--background-mod-subtle); }
+.livingOptions button.selected { border-color: var(--brand-500); color: var(--text-strong); }
+.livingTV { position: absolute; color: white; isolation: isolate; }
+.livingTV:has(.livingShow) { background: #181929; }
+.livingShow { position: absolute; inset: 0; display: grid; place-items: center; }
+.livingShow .livingStreamArt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.livingOwner { width: 32%; border-radius: 50%; aspect-ratio: 1; }
+.livingShow span, .livingTV .livingNext {
+  display: none;
+  position: absolute;
+  padding: 4px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 74%);
+  font-size: clamp(9px, 1.25cqw, 14px);
+  pointer-events: none;
+}
+.livingTV .livingNext { display: grid; right: 5%; top: 45%; pointer-events: auto; }
+.livingTV:is(:hover,:focus-within) .livingShow span { display: block; }
+.livingTV:is(:hover,:focus-within) { background: var(--brand-500); }
+@media (prefers-reduced-motion: no-preference) {
+  .livingOccupant { transition: top .3s ease, left .3s ease; }
+  .livingSeat button::before { transition: transform .12s, background-color .12s; }
+  .reduceMotion .livingOccupant, .reduceMotion .livingSeat button::before { transition: none; }
+}
+.livingSharing { display: flex; align-items: center; gap: 8px; }
+.livingSharing > img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.livingSharing > img.wide { width: 128px; height: 72px; border-radius: var(--radius-sm); }
+.livingSharing > span { display: grid; min-width: 0; }
+.livingSharing > span > :last-child { display: flex; align-items: center; gap: 4px; }
+.livingOccupant .livingWatch {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: 260px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--background-surface-high);
+  color: var(--text-default);
+  transform: translateX(-50%);
+}

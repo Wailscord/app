@@ -1,0 +1,171 @@
+.guildPickerSection { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.guildPickerSection + .guildPickerSection { margin-top: var(--space-32); }
+.guildPickerRow { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+.guildPickerRow .selectFieldContainer { flex: 1 1 170px; min-width: 0; }
+.guildSettings {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  outline: none;
+  color: var(--text-default);
+  container: server-settings / inline-size;
+}
+.guildSettings, .guildSettings * { box-sizing: border-box; }
+.guildSettingsShell {
+  display: flex;
+  height: 100%;
+  background: var(--background-base-lowest);
+}
+.guildSettingsSidebar {
+  display: flex;
+  justify-content: flex-end;
+  flex: 1 0 var(--custom-standard-sidebar-view-sidebar-total-width);
+  overflow: hidden auto;
+}
+.guildSettingsNav {
+  align-self: flex-start;
+  width: var(--custom-standard-sidebar-view-sidebar-total-width);
+  padding: 60px var(--custom-standard-sidebar-view-sidebar-content-scrollbar-padding) 60px var(--custom-standard-sidebar-view-standard-padding);
+}
+.guildNavItem { display: flex; align-items: center; gap: var(--space-xs); width: 100%; min-width: 0; }
+.guildNavItem > svg { flex: none; }
+.guildNavItem > span, .guildSettingsNav .tabBarHeaderText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.guildSettingsContent {
+  display: flex;
+  align-items: start;
+  flex: 1 1 800px;
+  min-width: 0;
+  overflow: hidden auto;
+  background: var(--background-base-low);
+  scroll-padding: 32px 0 84px;
+}
+.guildSettingsPane {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 740px;
+  padding: 60px 40px 80px;
+  overflow-wrap: anywhere;
+}
+.guildSettingsPane:is([data-page="profile"], [data-page="members"], [data-page="invites"]) { max-width: none; }
+.guildSettingsTools {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: sticky;
+  z-index: 1;
+  top: 60px;
+  margin-top: 60px;
+  margin-inline-end: 21px;
+  color: var(--interactive-text-default);
+  gap: 6px;
+}
+.guildSettingsTools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.guildSettingsTools .guildSettingsMenu { display: none; }
+.guildSettingsTools button:hover { color: var(--interactive-text-hover); background: var(--interactive-background-hover); }
+.guildSettingsTools button:active { color: var(--interactive-text-active); background: var(--interactive-background-active); transform: translateY(1px); }
+.serverEditorNotice {
+  position: sticky;
+  bottom: 20px;
+  z-index: 2;
+  background: var(--background-surface-higher, var(--background-base-lowest));
+  box-shadow: var(--shadow-medium);
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px;
+  margin-top: 24px;
+  border-radius: var(--radius-sm);
+}
+.serverEditorNotice > [data-text-variant] { flex: 1 1 120px; }
+@container server-settings (max-width: 850px) {
+  .guildSettingsSidebar { flex-basis: 210px; }
+  .guildSettingsNav { width: 100%; padding-inline-start: 10px; }
+  .guildSettingsPane { padding-inline: 20px; }
+  .guildSettingsTools { margin-inline-end: 8px; }
+}
+@container server-settings (max-width: 710px) {
+  .guildSettingsShell { --toolbar-height: calc(var(--custom-app-top-bar-height) + 46px); padding-top: var(--toolbar-height); }
+  .guildSettingsShell[data-nav-open="false"] { background: var(--background-base-low); }
+  .guildSettingsSidebar { display: none; }
+  .guildSettingsShell[data-nav-open="true"] .guildSettingsSidebar { display: flex; position: absolute; inset: var(--toolbar-height) 0 0; z-index: 3; background: var(--background-base-lowest); }
+  .guildSettingsNav, .guildSettingsPane { padding: 10px 16px 32px; }
+  .guildSettingsShell[data-nav-open="true"] .guildSettingsPane { visibility: hidden; }
+  .guildSettingsTools { position: fixed; top: var(--custom-app-top-bar-height); inset-inline-end: 16px; flex-direction: row; margin: 0; z-index: 4; }
+  .guildSettingsTools .guildSettingsMenu { display: grid; border: 0; }
+  .guildSettingsTools span { display: none; }
+  .guildSettingsContent { scroll-padding-top: 10px; }
+}
+.guildSettingsTabs { margin-top: var(--space-12); flex-wrap: wrap; max-height: 28dvh; overflow-y: auto; scrollbar-width: thin; }
+.guildSafetyLink { background: none; border: 0; padding: 0; font: inherit; text-align: start; }
+.guildDiscoveryExplanation a, .guildSafetyLink { color: var(--text-link); cursor: pointer; }
+.guildDiscoveryExplanation a:hover, .guildSafetyLink:hover { text-decoration: underline; }
+.guildSettingsTabs.topPill .tabBarItem { margin: 0; padding-inline: var(--space-12); }
+.guildSettingsOverview { display: flex; flex-direction: column; gap: var(--space-20); }
+.guildSettingsFilter, .guildSettingsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.guildSettingsName, .guildSettingsMember { flex: 1; min-width: 0; }
+.guildSettingsMember { display: flex; flex-direction: column; gap: var(--space-4); }
+.guildSettingsOverview .baseSettingWrapper { min-height: 0; }
+.guildSettingsFilter { margin-bottom: var(--space-12); }
+.guildInviteActions { flex-wrap: wrap; gap: var(--space-8); }
+.guildInviteActions .guildSettingsName { min-width: min-content; }
+.guildInvitePause { display: flex; align-items: center; gap: var(--space-4); }
+.guildInvitePause svg { flex: none; }
+.guildSettingsList[data-invites-paused="true"] .guildSettingsRow { opacity: .8; }
+.guildSettingsList { margin-top: var(--space-8); }
+.guildSettingsRow {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: start;
+  padding: var(--space-12) var(--space-8);
+  overflow-wrap: anywhere;
+}
+.guildSettingsRow:enabled { cursor: pointer; }
+.guildSettingsRow:hover, .guildSettingsRow:focus-visible { background: var(--background-mod-muted); }
+.guildSettingsRow:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.guildSettingsRoleColor { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.guildSettingsTrailing { margin-inline-start: auto; max-width: 50%; }
+.guildNavItem > .guildNavStatus { flex: none; margin-inline-start: auto; }
+.guildMembersMoved { padding: 40px 0; text-align: center; }
+.phone .guildSettingsShell { --toolbar-height: 48px; }
+.phone .guildSettingsPane { padding: 16px 16px 32px; }
+.phone .guildSettingsNav { padding: 8px 12px 32px; }
+.phone .guildSettingsNav .tabBarItem { min-height: 44px; display: flex; align-items: center; }
+.phone .guildSettingsNav .tabBarItemText { display: block; flex: 1; min-width: 0; }
+.phone .guildSettingsNav .tabBarItem.selected:not(:active) { background: none; color: var(--text-subtle); }
+.phone .guildSettingsTabs { flex-wrap: nowrap; max-height: none; }
+.phone .guildSettingsTrailing { max-width: 100%; }
+.phone .serverEditorNotice { bottom: 8px; }
+.guildSettingsHeader {
+  align-items: center;
+  background: inherit;
+  border-bottom: 1px solid var(--border-muted);
+  display: flex;
+  height: var(--toolbar-height);
+  inset: 0 0 auto;
+  position: fixed;
+  z-index: 4;
+}
+.guildSettingsHeader h2 { flex: 1; min-width: 0; }
+.guildSettingsHeader h2:first-child { padding-inline-start: 16px; }
+.guildSettingsHeader button { background: none; color: var(--interactive-text-default); display: grid; height: 48px; place-items: center; width: 48px; }
+.phone .guildSettings { isolation: isolate; }
+.phone .guildInviteActions .guildSettingsName { flex: 1 1 100%; }

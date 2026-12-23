@@ -1,0 +1,134 @@
+.layerContainer > .expressionPickerLayer {
+  pointer-events: none;
+  width: max-content;
+}
+
+.expressionPickerLayer .positionContainer {
+  height: 486px;
+  max-height: calc(100vh - var(--space-24));
+  position: relative;
+}
+
+.expressionPickerLayer .positionContainer[data-emoji-only=true] { height: 396px; }
+
+.expressionPickerLayer .drawerSizingWrapper {
+  height: 100%;
+  inset-inline-end: 0;
+  pointer-events: auto;
+  position: absolute;
+}
+
+.pickerResizeHandle {
+  cursor: ew-resize;
+  height: 100%;
+  inset-inline-start: -2px;
+  position: absolute;
+  top: 0;
+  touch-action: none;
+  width: 4px;
+  z-index: 2;
+}
+
+@media (forced-colors: active) {
+  .pickerResizeHandle { background-color: ButtonText; }
+}
+
+.expressionPickerLayer .contentWrapper {
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  display: grid;
+  grid-row-gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 30px minmax(0, 1fr);
+  height: 100%;
+  padding-top: 16px;
+  position: relative;
+}
+
+.expressionPickerLayer [data-emoji-only=true] .contentWrapper,
+.expressionPickerLayer .contentWrapper:has(.emojiPackBrowser, .emojiPackState) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.expressionPickerLayer .contentWrapper:has(.emojiPackBrowser, .emojiPackState) {
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.expressionPickerLayer .contentWrapper:has(.emojiPackBrowser, .emojiPackState) .expressionNav { display: none; }
+
+.expressionNav {
+  overflow-x: auto;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.expressionNav .navList {
+  display: flex;
+}
+
+.expressionNav .navItem {
+  flex: 0 0 auto;
+}
+
+.expressionNav .navItem + .navItem {
+  margin-inline-start: 8px;
+}
+
+.expressionNav .navButton {
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-default);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 14px;
+  padding: 8px 12px;
+  transition: background-color 0.1s ease-in-out, color 0.1s ease-in-out;
+}
+
+.expressionNav .navButton:hover {
+  background-color: var(--control-secondary-background-hover);
+  color: var(--interactive-text-hover);
+}
+
+.expressionNav .navButton:active {
+  background-color: var(--control-secondary-background-active);
+  color: var(--interactive-text-active);
+}
+
+.expressionNav .navButtonActive {
+  background-color: var(--background-mod-normal);
+  color: var(--text-strong);
+}
+
+.expressionNav .navButtonActive:hover {
+  background-color: var(--background-mod-strong);
+  color: var(--interactive-text-active);
+}
+
+.gifHeader {
+  align-items: center;
+  gap: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  padding: var(--custom-gif-picker-gutter-size);
+}
+
+.gifHeader > .searchBar {
+  flex: 1;
+  min-width: 0;
+}
+
+.noResults {
+  color: var(--text-muted);
+  padding: 32px 0;
+  text-align: center;
+}
+
+.phone .layerContainer > .pickerSheet { bottom: 0; left: 0; right: 0; height: min(520px, 65dvh); width: auto; pointer-events: auto; }
+.phone .pickerSheet .contentWrapper { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-width: 1px 0 0; grid-template-rows: 40px minmax(0, 1fr); padding-top: 8px; }
+.phone .expressionNav .navButton { min-height: 40px; }

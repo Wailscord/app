@@ -1,0 +1,74 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+vars:
+  PACKAGE_IMAGE: wailscord-appimage
+
+tasks:
+  build:
+    summary: Builds the app for Linux on any system
+    deps:
+      - task: common:go:mod:tidy
+      - task: common:build:frontend
+        vars:
+          BUILD_FLAGS: '{{if eq OS "linux"}}-tags purego{{end}}'
+          DEV:
+            ref: .DEV
+      - task: common:generate:icons
+    cmds:
+      - task: compile
+        vars:
+          ARCH: '{{.ARCH}}'
+          DEV: '{{.DEV}}'
+
+  compile:
+    internal: true
+    cmds:
+      - go build {{.BUILD_FLAGS}} -o "{{.OUTPUT}}" .
+    vars:
+      TAGS: 'purego{{if .EXTRA_TAGS}},{{.EXTRA_TAGS}}{{end}}'
+      BUILD_FLAGS: '{{if eq .DEV "true"}}-tags {{.TAGS}} -buildvcs=false -gcflags=all="-l"{{else}}-tags production,{{.TAGS}} -trimpath -buildvcs=false -ldflags="-w -s {{.VERSION_FLAG}}"{{end}}'
+      OUTPUT: '{{.OUTPUT | default (printf "%s/%s" .BIN_DIR .APP_NAME)}}'
+    env:
+      GOOS: linux
+      GOARCH: '{{.ARCH | default ARCH}}'
+      CGO_ENABLED: '0'
+
+  package:
+    summary: Creates the AppImage, deb, rpm and Arch packages
+    cmds:
+      - task: build
+        vars:
+          ARCH: '{{.ARCH}}'
+      - for: [deb, rpm, archlinux]
+        cmd: wails3 tool package -name "{{.APP_NAME}}-linux-{{.ARCH | default ARCH}}" -format {{.ITEM}} -config ./build/linux/nfpm.yaml -out "{{.ROOT_DIR}}/{{.BIN_DIR}}"
+      - task: appimage
+        vars:
+          ARCH: '{{.ARCH}}'
+    env:
+      GOARCH: '{{.ARCH | default ARCH}}'
+      VERSION: '{{.VERSION}}'
+
+  appimage:
+    summary: Creates the AppImage in a container of the target architecture
+    preconditions:
+      - sh: docker info > /dev/null 2>&1
+        msg: "The AppImage is assembled in a container. Please start Docker."
+    cmds:
+      - task: compile
+        vars:
+          ARCH: '{{.ARCH}}'
+          EXTRA_TAGS: appimage
+          OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}.appimage'
+      - docker build --platform linux/{{.TARGET}} -t {{.PACKAGE_IMAGE}}:{{.TARGET}} build/linux/appimage
+      - docker run --rm --platform linux/{{.TARGET}} -v "{{.ROOT_DIR}}:/app" {{.PACKAGE_IMAGE}}:{{.TARGET}} build/linux/appimage/build.sh {{.TARGET}}
+      - rm "{{.BIN_DIR}}/{{.APP_NAME}}.appimage"
+    vars:
+      TARGET: '{{.ARCH | default ARCH}}'
+
+  run:
+    summary: Runs the built app
+    cmds:
+      - '{{.BIN_DIR}}/{{.APP_NAME}}'

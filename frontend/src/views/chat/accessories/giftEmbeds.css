@@ -1,0 +1,35 @@
+.chatGifts { width: 100%; min-width: 0; container-type: inline-size; display: grid; gap: 4px; }
+.chatGiftCard {
+  display: flex; flex-direction: column; width: min(240px, 100%); min-height: 300px; box-sizing: border-box;
+  padding: 4px; position: relative; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+  overflow: hidden; background: var(--background-surface-high); color: var(--text-strong); transition: background-color .2s ease;
+}
+.chatGiftCard:hover { background: var(--background-surface-higher); }
+.chatGiftDescription { flex: 1; display: flex; flex-direction: column; padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+.chatGiftDescription h3 { margin: 0; color: var(--text-strong); font-size: 18px; font-weight: var(--font-weight-semibold); line-height: 1.2; }
+.chatGiftInspect, .chatGiftLink { color: inherit; padding: 0; text-align: start; font: inherit; background: none; border: 0; cursor: pointer; }
+.chatGiftInspect::before { content: ""; position: absolute; inset: 0; }
+.chatGiftLink { color: var(--text-link); position: relative; }
+.chatGiftLink:hover { text-decoration: underline; }
+.chatGiftBody { font-size: 15px; line-height: 1.3; color: var(--text-default); flex: 1 1 auto; margin-top: 8px; }
+.chatGiftBody [role=alert] { color: var(--text-feedback-critical); margin-top: 4px; }
+.chatGiftExpiry, .chatGiftCount { color: var(--text-muted); margin-top: 4px; font-size: 12px; }
+.chatGiftActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; position: relative; }
+.chatGiftMedia { position: relative; display: grid; place-items: center; min-height: 128px; color: var(--text-muted); overflow: hidden; }
+.chatGiftCover, .chatGiftWrap { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
+.chatGiftIcon { height: 84px; width: 84px; object-fit: contain; }
+.chatGiftWrap { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; box-sizing: border-box; }
+.chatGiftWrap > :first-child { width: 174px !important; height: 174px !important; }
+.chatGiftWrap.seasonal { background: linear-gradient(103deg, #26569e, #3584d5 46%, #5dbace); padding: 0; }
+.chatGiftWrap.seasonal > :first-child { position: absolute; bottom: -18px; inset-inline-end: -8px; width: 140px !important; height: 140px !important; }
+.chatGiftSkeleton > div { background: var(--background-base-lowest); height: 128px; }
+.chatGiftSkeleton > div + div { margin: 16px 12px; height: 18px; background: var(--background-mod-subtle); }
+@container (width > 660px) {
+  .chatGiftCard { flex-direction: row-reverse; min-height: 173px; width: 660px; }
+  .chatGiftMedia, .chatGiftSkeleton > div:first-child { flex: 0 0 305px; height: auto; }
+  .chatGiftSkeleton > div + div { flex: 1; }
+  .chatGiftWrap { padding-bottom: 24px; }
+  .chatGiftWrap > :first-child { width: 234px !important; height: 234px !important; }
+  .chatGiftWrap.seasonal > :first-child { bottom: -24px; width: 180px !important; height: 180px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .chatGiftCard { transition: none; } }

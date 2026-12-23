@@ -1,0 +1,43 @@
+.up-myWishlist { position:relative; display:flex; flex-direction:column; }
+.up-myWishlist.is-empty { flex:1 0 auto; justify-content:center; gap:32px; }
+.up-wishActions { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+.up-wishPrivacy { display:flex; align-items:center; gap:4px; padding:8px; margin-bottom:16px; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); color:var(--text-subtle); }
+.up-wishPrivacy svg { flex:none; }
+.up-wishEmpty { display:flex; flex-direction:column; align-items:center; gap:24px; text-align:center; }
+.up-wishEmpty>div:first-child { width:min(328px,100%); display:flex; flex-direction:column; gap:4px; }
+.up-wishEditable { position:relative; }
+.up-wishEditable .up-heart,.up-wishHandle { position:absolute; top:8px; z-index:1; }
+.up-wishEditable .up-heart { inset-inline-end:8px; }
+.up-wishHandle {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  inset-inline-start:8px;
+  cursor:grab;
+  background:var(--control-overlay-secondary-background-default);
+  color:var(--white);
+  border:1px solid var(--border-muted);
+  border-radius:6px;
+  width:24px;
+  height:24px;
+  padding:0;
+  backdrop-filter:blur(10px);
+  opacity:0;
+}
+.up-wishHandle:hover { background:var(--control-overlay-secondary-background-hover); }
+.up-wishHandle:active,.up-wishHandle[aria-pressed=true] { cursor:grabbing; }
+.up-wishEditable:is(:hover,:focus-within) :is(.up-heartHover,.up-wishHandle) { opacity:1; pointer-events:auto; }
+.up-wishEditable:is(:hover,:focus-within) .up-wishDeadline { visibility:hidden; }
+.up-wishEditable.is-dragging .up-wishCard { opacity:.15; }
+.up-wishEditable:is(.is-before,.is-after)::after { content:""; position:absolute; inset-block:0; width:4px; border-radius:4px; background:var(--icon-strong); }
+.up-wishEditable.is-before::after { inset-inline-start:-10px; }
+.up-wishEditable.is-after::after { inset-inline-end:-10px; }
+.up-wishLive { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.up-wishSuggested { margin-top:12px; }
+.is-empty .up-wishSuggested { margin:0 auto; max-width:100%; width:408px; }
+.up-wishSuggested .up-wishGrid { grid-template-columns:repeat(auto-fill,90px); }
+.up-wishSuggested .up-wishCard { width:90px; height:90px; }
+.up-wishSuggestAdd { position:absolute; inset:0; display:grid; place-items:center; background:rgb(0 0 0 / 72%); color:var(--white); }
+.up-wishDismiss { border:0; background:none; padding:0; display:flex; cursor:pointer; color:var(--interactive-text-default); }
+.up-wishDismiss:hover { color:var(--interactive-text-hover); }
+.phone .up-wishEditable :is(.up-heartHover, .up-wishHandle) { opacity: 1; pointer-events: auto; }

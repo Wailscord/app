@@ -1,0 +1,145 @@
+@keyframes modal-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes modal-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.9); } }
+@keyframes modal-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.reduce-motion .modalContainer { transform: none !important; }
+.scrim {
+  background-color: var(--background-scrim);
+  bottom: 0;
+  left: 0;
+  pointer-events: auto;
+  position: fixed;
+  right: var(--devtools-sidebar-width, 0);
+  top: 0;
+  transform: translateZ(0);
+}
+.modalOuterContainer {
+  align-items: center;
+  box-sizing: border-box;
+  container: modal-container / inline-size;
+  display: flex;
+  height: 100vh;
+  justify-content: center;
+  left: 0;
+  padding: calc(var(--custom-app-top-bar-height) + var(--space-24)) var(--space-24);
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  width: calc(100vw - var(--devtools-sidebar-width, 0px));
+}
+.modalContainer {
+  --custom-border-radius: var(--radius-md);
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--custom-border-radius);
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  outline: none;
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+}
+.modalScroller {
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--custom-modal-padding-bottom);
+  padding-top: var(--custom-modal-padding-top);
+}
+.padding-size-sm {
+  --custom-modal-padding: var(--space-24);
+  --custom-modal-padding-sm: var(--space-8);
+  --custom-modal-padding-md: var(--space-16);
+  --custom-modal-padding-top: var(--custom-modal-padding-sm);
+  --custom-modal-padding-bottom: var(--custom-modal-padding-md);
+}
+.padding-size-lg {
+  --custom-modal-padding: var(--space-32);
+  --custom-modal-padding-sm: var(--space-16);
+  --custom-modal-padding-md: var(--space-16);
+  --custom-modal-padding-top: calc(var(--space-24) - var(--custom-modal-padding-md));
+  --custom-modal-padding-bottom: var(--custom-modal-padding-md);
+}
+.modalContainer.size-sm { max-height: min(720px, 100%); max-width: 400px; }
+.modalContainer.size-md { max-height: min(800px, 100%); max-width: 480px; }
+.modalContainer.size-lg { max-width: 680px; }
+.modalContainer.size-xl { max-width: 960px; }
+.modalContainer.size-xxl { max-width: 1280px; }
+.modalSection {
+  box-sizing: border-box;
+  flex-grow: 0;
+  flex-shrink: 0;
+  padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm);
+}
+.modalHeaderLayout {
+  align-items: stretch;
+  display: flex;
+}
+.modalHeaderMain {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 1;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.modalHeaderTitle, .modalHeaderSubtitle {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.modalHeaderTrailing {
+  align-items: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  margin-right: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
+  margin-top: calc(var(--custom-modal-padding-md) * -1 + var(--space-8));
+  padding-left: var(--space-12);
+}
+.modalBody {
+  box-sizing: border-box;
+  flex-grow: 0;
+  flex-shrink: 1;
+  min-height: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.modalBodyInner {
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  padding: var(--space-8) var(--custom-modal-padding);
+  word-break: break-word;
+}
+.modalFooter {
+  overflow-wrap: break-word;
+  padding-bottom: 0;
+}
+.modalActionBar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--custom-modal-padding) var(--space-8);
+}
+.modalActionBarTrailing {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-left: auto;
+  max-width: 100%;
+}
+.exiting .focus-rings-ring {
+  visibility: hidden;
+}
+.phone .modalOuterContainer { height: 100dvh; padding: var(--space-8); }
+.phone .modalContainer {
+  --custom-modal-padding: var(--space-16);
+}
+.phone .modalActionBar { gap: var(--space-8); }
+.phone .modalActionBarTrailing { flex-shrink: 1; justify-content: flex-end; min-width: 0; }

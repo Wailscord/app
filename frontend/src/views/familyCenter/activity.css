@@ -1,0 +1,95 @@
+.familyActivityCard { min-width: 0; max-width: 800px; }
+.familyActivityTop { align-items: center; display: flex; margin-bottom: var(--space-12); }
+.familyActivityTop svg { display: block; color: var(--text-default); margin-inline: var(--space-4); }
+.familyActivityTop button, .familyActivityMore {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.familyActivityBox { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.familyActivityAccount { display: flex; padding: var(--space-12); border-bottom: 1px solid var(--border-muted); }
+.familyActivityAccount .selectFieldContainer { min-width: min(240px, 100%); }
+.familyAuditAccount { display: flex; align-items: center; gap: var(--space-12); white-space: nowrap; overflow: hidden; min-width: 0; }
+.familyAuditAccount > span:last-child { display: flex; flex-direction: column; overflow-x: auto; scrollbar-width: none; }
+.familyActivityOverview { display: flex; flex-direction: column; gap: var(--space-32); padding: var(--space-32); overflow-wrap: anywhere; }
+.familyCounters { display: grid; gap: 8px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.familyCounters > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--background-surface-highest);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-md);
+  padding: 10px 20px 12px;
+  grid-column: span 6;
+}
+.familyCounters > div:first-child { grid-column: 1 / span 12; }
+@media (min-width: 900px) {
+  .familyCounters > div:nth-child(-n+3) { grid-column: span 4; }
+  .familyCounters > div:nth-child(n+4) { grid-column: span 3; }
+}
+.familyTopInteractions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.familyTopInteractions > section { flex: 1; margin-bottom: var(--space-8); }
+.familyTopInteractions > section > div:last-child { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
+.familyActivityTarget { width: fit-content; }
+.familyActionSection { margin-bottom: var(--space-8); }
+.familyActionSection > :nth-child(-n+2) { margin-bottom: var(--space-4); }
+.familyActivityRow { align-items: center; display: flex; gap: 10px; min-width: 0; }
+.familyActivityRows > .familyActivityRow { padding-block: var(--space-12); border-bottom: 1px solid var(--border-subtle); }
+.familyActivityRows > .familyActivityRow:last-child { border-bottom: 0; padding-bottom: 0; }
+.familyGuildAcronym {
+  background: var(--primary-600);
+  color: var(--white);
+  border-radius: var(--radius-md);
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+.familyGuildName { display: flex; align-items: center; gap: var(--space-4); }
+.familyGuildBadge { display: grid; place-items: center; }
+.familyGuildBadge svg { grid-area: 1 / 1; }
+.familyProductRow { gap: var(--space-12); }
+.familyProductIcon, .familyProductFrame { height: 40px; width: 40px; flex-shrink: 0; display: grid; place-items: center; }
+.familyProductIcon { background: var(--background-mod-normal); border-radius: 4px; }
+.familyProductNameplate { object-fit: cover; object-position: right; }
+.familyProductFrame img { width: 26px; height: 40px; grid-area: 1 / 1; }
+.familyActivityMore {
+  background: var(--background-mod-muted);
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+  padding-block: var(--space-4);
+  width: 30%;
+  min-width: min-content;
+}
+.familyActivityMore:disabled { cursor: not-allowed; opacity: .6; }
+.familyEmpty { text-align: center; align-self: center; margin-top: var(--space-32); }
+.familyEmpty img { width: 243px; max-width: 100%; }
+.familyActivityGuide { display: flex; flex-direction: column; gap: var(--space-8); }
+.familyActivityGuide > div {
+  background: var(--background-base-lower);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+.familyActivityGuide > div > span {
+  display: grid;
+  place-items: center;
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-brand);
+  border-radius: 50%;
+  height: 35px;
+  width: 35px;
+  flex-shrink: 0;
+}

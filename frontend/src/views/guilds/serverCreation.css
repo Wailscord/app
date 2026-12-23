@@ -1,0 +1,73 @@
+.guilds-iconInput { flex-direction: column; align-items: center; gap: 4px; }
+.createServerIcon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background: transparent;
+  border-radius: 50%;
+  border: 2px dashed var(--text-muted);
+  color: var(--text-default);
+  text-transform: uppercase;
+}
+.createServerIcon:has(img) { border: 0; }
+.createServerIcon img { border-radius: inherit; }
+.createServerIcon:enabled:hover { background: var(--background-mod-normal); color: var(--text-strong); }
+.createServerPlus {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: white;
+  background: var(--brand-500);
+  border-radius: 50%;
+}
+.guildTemplateSettings, .guildTemplateForm { display: flex; flex-direction: column; gap: 16px; }
+.guildTemplateSettings p + p { margin-top: 8px; }
+.guildTemplateContents { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+.guildTemplateContents > div { flex: 1 1 224px; }
+.guildTemplateContents [data-text-variant] { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.guildTemplateContents svg { flex: none; }
+.guildTemplateActions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.guildTemplateActions > button:nth-last-child(3) { margin-inline-end: auto; }
+.templatePreview .modalScroller { padding-top: 0; }
+.templatePreview .modalBodyInner { padding: 0; }
+.templatePreview .modalHeader { position: absolute; inset: 12px 12px auto auto; z-index: 1; padding: 0; }
+.templatePreview .modalHeaderTrailing { margin: 0; padding: 0; }
+.templateLayout { display: flex; min-height: 0; max-height: min(506px, calc(100dvh - 160px)); }
+.templateInfo, .templateSetup { box-sizing: border-box; flex: 0 0 50%; min-width: 0; overflow: auto; overflow-wrap: anywhere; }
+.templateInfo {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  scrollbar-gutter: stable both-edges;
+  background: var(--background-base-lower);
+}
+.templateSummary { margin-block: auto; padding: 32px; }
+.templateSummary img { max-width: 100%; max-height: 200px; }
+.templateUsage svg { vertical-align: middle; margin-inline-end: 4px; background: var(--brand-500); color: white; border-radius: 50%; }
+.templateSummary h2, .templateSummary .templateUsage { margin-top: 16px; }
+.templateSummary .templateDescription { margin-top: 8px; white-space: pre-wrap; }
+.templateUsage { background: var(--background-mod-normal); border-radius: 24px; padding: 8px 16px; display: inline-block; }
+.templateSetup { background: var(--background-base-low); padding: 32px 16px 16px; }
+.templateSetup > h2 { text-align: center; margin-bottom: 24px; }
+.templateSetup .guilds-iconInput { margin: 32px 0 16px; }
+.templateSetup .guilds-serverForm { gap: 8px; }
+.templateSetup .templateStructure { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.templateChannels, .templateRoles { background: var(--background-base-lower); border-radius: 8px; margin-block: 8px; }
+.templateChannels { padding: 16px; }
+.templateStructure > [data-text-variant] + h3 { margin-top: 16px; }
+.templateChannel { display: flex; align-items: center; color: var(--channels-default); height: 30px; gap: 8px; }
+.templateChannel svg { flex: none; width: 20px; height: 20px; }
+.templateChannel.category { gap: 1px; margin-inline-start: -13px; }
+.templateChannel.category svg { width: 14px; height: 14px; }
+.templateChannel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.templateRoles { display: flex; gap: 8px; padding: 8px; flex-wrap: wrap; }
+.templateRoles li { display: flex; align-items: center; gap: 6px; border-radius: 6px; padding: 4px 8px; background: var(--background-mod-normal); }
+.templateRoles li::before { content: ""; width: 12px; height: 12px; flex: none; border-radius: 50%; background-color: currentColor; }

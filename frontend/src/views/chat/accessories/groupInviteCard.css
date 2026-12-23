@@ -1,0 +1,52 @@
+.chatAccessories .spoilerContainer:has(> .groupInviteCard) { width: 100%; }
+.groupInviteCard {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  container-type: inline-size;
+  gap: var(--space-12);
+  width: 100%;
+  max-width: 432px;
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--background-surface-high);
+}
+.groupInviteRow { display: flex; align-items: center; gap: var(--space-12); }
+.groupInviteRow img, .groupInviteMember img { flex: none; display: block; border-radius: 50%; object-fit: cover; }
+.groupInviteInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.groupInviteInfo > *, .groupInviteTitle > span { display: block; max-width: 100%; }
+.groupInviteIcon, .groupInviteTitle, .groupInviteCount {
+  cursor: pointer;
+  text-align: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.groupInviteIcon { flex: none; border-radius: 50%; }
+.groupInviteCount { color: var(--text-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.groupInviteCount:hover, .groupInviteTitle:hover { text-decoration: underline; }
+.groupInviteAvatars { display: flex; align-items: center; flex: none; }
+.groupInviteAvatars > :not(:first-child) { margin-inline-start: -8px; box-shadow: 0 0 0 2px var(--background-surface-high); }
+.groupInviteAvatars > span {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  min-width: 32px;
+  padding-inline: 4px;
+  border-radius: 16px;
+  background: var(--background-surface-highest);
+  color: var(--text-default);
+}
+@container (max-width: 250px) { .groupInviteAvatars { display: none; } }
+.groupInviteList {
+  width: min(236px, calc(100vw - 32px));
+  max-height: min(320px, 60vh);
+  padding: var(--space-8);
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-medium);
+}
+.groupInviteMember { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4); }
+.groupInviteMember > div { min-width: 0; }

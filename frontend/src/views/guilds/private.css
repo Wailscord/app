@@ -1,0 +1,427 @@
+html .pc_tabBadge {
+  background-color: var(--background-feedback-notification);
+}
+.pc_downloadProgressCircle {
+  height: 24px;
+  margin-inline-start: 8px;
+  opacity: 1;
+  transition: opacity .2s ease;
+  width: 24px;
+}
+.pc_hideGameUpdateProgressIndicator {
+  opacity: 0;
+  pointer-events: none;
+}
+.pc_privateChannels {
+  background: var(--background-gradient-high,var(--background-base-lowest));
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.pc_sectionDivider {
+  background-color: var(--border-subtle);
+  border: 0;
+  box-shadow: border-box;
+  height: 1px;
+  margin: var(--space-12) var(--space-8);
+  width: 100%;
+}
+.pc_searchBar {
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: none;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  height: var(--custom-channel-header-height);
+  padding: 0 var(--space-xs);
+  position: relative;
+  z-index: 2;
+}
+.pc_searchBar .pc_searchBarComponent {
+  background-color: var(--input-background-default);
+  border: 1px solid var(--input-border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  height: auto;
+  line-height: unset;
+  overflow: hidden;
+  padding: 10px 12px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+.custom-client-theme .pc_searchBar {
+  border-bottom: 1px solid var(--app-frame-border);
+}
+.pc_searchBarComponent {
+  background: var(--background-gradient-high,var(--background-base-lowest));
+}
+.pc_familyCenterLinkButton {
+  padding-inline-end: 0!important;
+}
+.pc_friendsButtonContainer {
+  position: relative;
+}
+.refresh-fast-follow-distinct-borders .pc_searchBar {
+  border-bottom-color: var(--app-frame-border);
+}
+.refresh-fast-follow-distinct-borders .pc_sectionDivider {
+  background-color: var(--app-frame-border);
+}
+.pc_familyCenterButtonContainer {
+  align-items: center;
+  display: flex;
+  height: var(--size-24);
+  position: relative;
+}
+.pc_familyCenterPendingBadge {
+  align-items: center;
+  display: flex;
+  padding-inline-end: var(--space-8);
+}
+@media (hover:hover) {
+  .pc_familyCenterChannel:focus-within .pc_familyCenterPendingBadge,
+.pc_familyCenterChannel:hover .pc_familyCenterPendingBadge {
+    display: none;
+  }
+}
+.pc_directMessagesButton {
+  border-radius: var(--radius-sm);
+}
+.pc_directMessagesButton:hover {
+  background-color: var(--background-mod-subtle);
+}
+.pc_preAlphaText {
+  color: var(--text-brand);
+  font-size: var(--size-12);
+  font-weight: var(--font-weight-semibold);
+  margin-inline-start: var(--space-8);
+}
+.dm_channel {
+  margin-inline-start: 8px;
+  max-width: var(--custom-guild-sidebar-width);
+  position: relative;
+}
+.dm_channel.dm_fullWidth {
+  max-width: 100%;
+}
+.dm_unreadPill {
+  background-color: var(--interactive-text-active);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  height: 8px;
+  inset-inline-start: -8px;
+  margin-top: -4px;
+  position: absolute;
+  top: 50%;
+  width: 4px;
+}
+.dm_unreadPill.dm_muted {
+  opacity: .3;
+}
+.dm_interactive {
+  align-items: stretch;
+  box-sizing: border-box;
+  color: var(--text-muted);
+  display: flex;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+.dm_overflowTooltip {
+  max-width: 350px;
+  width: auto;
+}
+.dm_clanTag {
+  margin-inline-start: 4px;
+}
+.dm_clanTagMuted {
+  opacity: .3;
+}
+.dm_interactiveSelected {
+  color: var(--interactive-text-active);
+}
+.dm_link {
+  align-items: center;
+  border-radius: inherit;
+  color: inherit;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 0;
+  padding-inline: var(--space-xs) 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  -webkit-user-drag: none;
+  z-index: 1;
+}
+.dm_linkButton {
+  padding-inline-end: 0;
+}
+.dm_linkButtonIcon {
+  color: var(--icon-muted);
+  height: 20px;
+  width: 20px;
+}
+.dm_closeButton {
+  box-sizing: border-box;
+  display: none;
+  height: 24px;
+  margin-inline-end: calc(var(--space-xs) - var(--space-4));
+  opacity: .7;
+  padding: calc(var(--space-4) - 1px);
+  width: 24px;
+}
+.dm_closeButton.dm_closeButtonForceShow {
+  display: block;
+}
+.dm_closeButton.dm_closeButtonPlated {
+  opacity: unset;
+}
+.dm_closeButton .dm_innerCloseButton {
+  border-radius: 50%;
+  padding: 1px;
+}
+.dm_closeButton .dm_innerCloseButtonPlated {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background-color: var(--custom-nameplate-neutral);
+  opacity: .9;
+}
+.dm_closeButton.dm_closeButtonForceShow,
+.dm_closeButton:focus,
+.dm_closeButton:hover {
+  opacity: 1;
+}
+.dm_closeButton.dm_closeButtonForceShow .dm_innerCloseButtonPlated,
+.dm_closeButton:focus .dm_innerCloseButtonPlated,
+.dm_closeButton:hover .dm_innerCloseButtonPlated {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background-color: var(--custom-nameplate-neutral-hovered);
+}
+.dm_closeIconPlated {
+  color: hsla(0,0%,100%,.9);
+}
+.theme-light .dm_closeIconPlated {
+  color: rgba(0,0,0,.9);
+}
+.dm_iconsContainer {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  padding-inline-start: var(--space-4);
+  z-index: 1;
+}
+.dm_iconsContainer.dm_nameplated {
+  min-width: 32px;
+}
+.dm_callDurationPlated {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background-color: var(--opacity-black-44);
+  border-radius: var(--radius-sm);
+  padding: calc(var(--space-4)/2) var(--space-4);
+}
+.dm_favoriteIcon {
+  margin: 0;
+  padding-inline-end: var(--space-xs);
+}
+.dm_closeIcon,
+.dm_favoriteIcon {
+  display: block;
+  height: 16px;
+  width: 16px;
+}
+.dm_subtext {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm_callDuration {
+  margin-inline-end: var(--space-xs);
+  color: var(--text-feedback-positive);
+  font-variant-numeric: tabular-nums;
+}
+.theme-light .dm_callDurationPlated {
+  background-color: var(--opacity-white-44);
+}
+.dm_dm .dm_link {
+  z-index: 1;
+}
+.dmtext_muted .as-icon {
+  opacity: .3;
+}
+.dm_decorator {
+  margin-inline-start: 4px;
+}
+@media (hover:hover) {
+  .dm_channel:focus-within .dm_callDuration,
+.dm_channel:focus-within .dm_favoriteIcon,
+.dm_channel:hover .dm_callDuration,
+.dm_channel:hover .dm_favoriteIcon {
+    display: none;
+  }
+  .dm_channel:focus-within .dm_closeButton,
+.dm_channel:hover .dm_closeButton {
+    display: flex;
+  }
+}
+.dm_interactive:hover {
+  background: var(--interactive-background-hover);
+}
+.dm_interactive:active,
+.dm_interactiveSelected {
+  background: var(--interactive-background-selected);
+  color: var(--text-default);
+}
+.dm_interactive:active .dm_linkButtonIcon,
+.dm_interactiveSelected .dm_linkButtonIcon {
+  color: var(--icon-strong);
+}
+.dm_channel:not(.dm_dm) {
+  height: auto;
+}
+.dm_channel:not(.dm_dm) .dm_link {
+  padding-block: var(--space-8) var(--space-8);
+  padding-inline: var(--space-xs) var(--space-16);
+}
+.dm_channel:not(.dm_dm) .dm_avatarWithText {
+  height: unset;
+  padding: 1px 0;
+}
+.dm_waveButton {
+  margin-inline-end: 5px;
+}
+.dm_channelNameFade {
+  -webkit-mask-image: linear-gradient(90deg,#000 0,#000 calc(100% - 16px),transparent);
+  mask-image: linear-gradient(90deg,#000 0,#000 calc(100% - 16px),transparent);
+}
+.dm_channelNameFade:dir(rtl) {
+  -webkit-mask-image: linear-gradient(270deg,#000 0,#000 calc(100% - 16px),transparent);
+  mask-image: linear-gradient(270deg,#000 0,#000 calc(100% - 16px),transparent);
+}
+.dm_tabHoverGradient {
+  inset-inline-start: 0;
+  overflow: hidden;
+  top: 0;
+}
+.dm_tabBackgroundImage,
+.dm_tabHoverGradient {
+  border-radius: var(--radius-sm);
+  bottom: 0;
+  inset-inline-end: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+.dm_tabBackgroundImage {
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to right,transparent 35%,68%,var(--background-surface-higher) 85%);
+  mask-image: linear-gradient(to right,transparent 35%,68%,var(--background-surface-higher) 85%);
+  max-width: 100%;
+  -o-object-fit: cover;
+  object-fit: cover;
+  -o-object-position: bottom right;
+  object-position: bottom right;
+}
+.dm_tabBackgroundImage:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left,transparent 35%,68%,var(--background-surface-higher) 85%);
+  mask-image: linear-gradient(to left,transparent 35%,68%,var(--background-surface-higher) 85%);
+  -o-object-position: bottom left;
+  object-position: bottom left;
+}
+.dmtext_muted .dmtext_avatar {
+  opacity: .3;
+}
+.dmtext_muted {
+  color: var(--text-muted);
+}
+.dmtext_highlighted {
+  color: var(--text-strong);
+}
+.dmtext_layout {
+  border-radius: 4px;
+  height: 42px;
+  min-width: 0;
+  padding: 0;
+}
+.dmtext_avatar,
+.dmtext_layout {
+  align-items: center;
+  display: flex;
+}
+.dmtext_avatar {
+  flex: 0 0 auto;
+  height: unset;
+  justify-content: center;
+  margin-inline-end: 12px;
+  width: unset;
+}
+.dmtext_content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dmtext_content,
+.dmtext_name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dmtext_name {
+  flex: 0 1 auto;
+}
+.dmtext_highlighted .dmtext_name {
+  font-weight: var(--font-weight-semibold-1x-light-theme,500);
+}
+.dmtext_nameAndDecorators {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+}
+.dmtext_subText {
+  margin-top: -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dmtext_subText:empty {
+  display: none;
+}
+.density-cozy .dmtext_layout {
+  height: 48px;
+}
+.density-default .dmtext_layout {
+  height: 42px;
+}
+.density-compact .dmtext_layout {
+  height: 38px;
+}
+.dmtext_withDisplayNameStyles {
+  overflow: visible;
+}
+.dmtext_withDisplayNameStyles .dmtext_name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+.phone .dm_channel .dm_closeButton { display: none; }

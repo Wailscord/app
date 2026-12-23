@@ -1,0 +1,9 @@
+.invoiceRows { display: flex; flex-direction: column; gap: 12px; margin-block: 16px; color: var(--text-default); font-size: 16px; line-height: 20px; }
+.invoiceRows > div { display: flex; justify-content: space-between; gap: 16px; }
+.invoiceRows dt { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.invoiceRows dt > b { font-weight: 600; }
+.invoiceRows dt > span { display: inline-flex; border-radius: 50%; }
+.invoiceRows dt > span:focus-visible { outline: 2px solid var(--focus-primary); }
+.invoiceRows dd { margin: 0; flex: none; text-align: end; }
+.invoiceRows dd > small { display: block; font-size: 12px; line-height: 16px; }
+.invoiceRows dd[data-saving], .invoiceSaving { color: var(--text-feedback-positive); }

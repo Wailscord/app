@@ -1,0 +1,134 @@
+@keyframes radio-dot-in {
+  0% { transform: scale(0); }
+  40% { transform: scale(1.2); }
+  75%, to { transform: scale(1); }
+}
+@keyframes radio-fill-in {
+  0% { opacity: 0; transform: scale(0); }
+  1% { opacity: 1; }
+  35% { transform: scale(.33); }
+  40% { transform: scale(1.15); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes radio-dot-out {
+  0% { opacity: 1; transform: scale(1); }
+  40% { transform: scale(1); }
+  99% { opacity: 1; }
+  to { opacity: 0; transform: scale(0); }
+}
+@keyframes radio-fill-out {
+  0% { opacity: 1; transform: scale(1); }
+  99% { opacity: 1; }
+  to { opacity: 0; transform: scale(0); }
+}
+.radioIndicator, .innerDotRadio, .outerRadioBase, .outerRadioFill {
+  fill: none;
+  overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.radioIndicator, .standaloneRadioIndicator {
+  background: transparent;
+  border-radius: var(--radius-lg);
+  box-sizing: border-box;
+  display: block;
+  image-rendering: crisp-edges;
+}
+.radioGroupOption {
+  --custom-radio-size: 20px;
+  --custom-radio-icon-size: 20px;
+  --custom-radio-text-start: calc(var(--custom-radio-size) + var(--space-12));
+  --custom-radio-icon-offset: calc(var(--custom-radio-icon-size) + var(--space-4));
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: block;
+  min-height: var(--custom-radio-size);
+  padding-inline-start: var(--custom-radio-text-start);
+  position: relative;
+}
+.radioGroupOption.withLeadingIcon {
+  padding-inline-start: calc(var(--custom-radio-text-start) + var(--custom-radio-icon-offset));
+}
+.radioGroupOption > .radioIndicator {
+  height: var(--custom-radio-size);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  position: absolute;
+  width: var(--custom-radio-size);
+}
+.outerRadioBase {
+  fill: var(--radio-background-default);
+  stroke: var(--radio-border-default);
+  stroke-width: 2;
+}
+.radioGroupOption[data-selected] .outerRadioBase,
+.standaloneRadioIndicator[data-selected=true] .outerRadioBase {
+  fill: var(--radio-background-selected-default);
+  stroke: var(--radio-border-selected-default);
+}
+.radioGroupOption[data-selected] .outerRadioFill,
+.standaloneRadioIndicator[data-selected=true] .outerRadioFill {
+  fill: var(--radio-background-selected-default);
+  stroke: var(--radio-border-selected-default);
+  stroke-width: 2;
+}
+.radioGroupOption[data-selected] .innerDotRadio,
+.standaloneRadioIndicator[data-selected=true] .innerDotRadio {
+  fill: var(--radio-thumb-background-active);
+  opacity: 1;
+}
+.animateIn .outerRadioFill {
+  animation: radio-fill-in 225ms cubic-bezier(.33, 0, .67, 1) forwards;
+}
+.animateIn .innerDotRadio {
+  animation: radio-dot-in 333ms cubic-bezier(.26, .21, .67, 1) forwards;
+}
+.animateOut .outerRadioFill {
+  animation: radio-fill-out .16s cubic-bezier(.33, 0, .67, 1) both;
+}
+.animateOut .innerDotRadio {
+  animation: radio-dot-out .25s cubic-bezier(.33, 0, .25, 1) both;
+  fill: var(--radio-thumb-background-active);
+}
+.radioGroupOption:not([data-disabled]):hover {
+  cursor: pointer;
+}
+.radioGroupOption:not([data-selected]):not([data-disabled]):hover .outerRadioBase {
+  fill: var(--radio-background-hover);
+  stroke: var(--radio-border-hover);
+}
+.radioGroupOption[data-selected]:not([data-disabled]):hover .outerRadioBase,
+.radioGroupOption[data-selected]:not([data-disabled]):hover .outerRadioFill {
+  fill: var(--radio-background-selected-hover);
+  stroke: var(--radio-border-selected-hover);
+}
+.radioGroupOption[data-disabled], .standaloneRadioIndicator[data-disabled=true] {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.radioGroupOption:has(input:focus-visible) .radioIndicator {
+  box-shadow: 0 0 0 4px var(--focus-primary, #00b0f4);
+}
+.radioGroup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-8) 0 var(--space-4);
+}
+.radioItemIcon {
+  color: var(--icon-strong);
+  height: var(--custom-radio-icon-size);
+  inset-block-start: 0;
+  inset-inline-start: var(--custom-radio-text-start);
+  position: absolute;
+  width: var(--custom-radio-icon-size);
+}
+.radioDescription {
+  margin-block-start: var(--space-4);
+}
+.withLeadingIcon .radioDescription {
+  margin-inline-start: calc(var(--custom-radio-icon-offset) * -1);
+}
+.phone .radioGroupOption::after { content: ""; inset: -8px 0; position: absolute; }

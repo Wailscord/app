@@ -1,0 +1,78 @@
+.modalContainer.keyboardShortcuts {
+  --custom-modal-padding: 40px;
+  --custom-modal-padding-top: 4px;
+  --custom-modal-padding-bottom: 0px;
+  width: 80vw;
+  max-width: 950px;
+  min-width: min(800px, 100%);
+  max-height: min(80vh, 100%);
+  overflow: hidden;
+  background: var(--background-base-lower);
+  border: none;
+  border-radius: 4px;
+}
+.keyboardShortcuts .modalHeader {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--opacity-black-8);
+}
+.keyboardShortcuts .modalHeaderMain { padding-inline-end: 240px; }
+.keyboardShortcuts .modalHeaderTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  font-size: 26px;
+  line-height: 34px;
+}
+.keyboardShortcuts .modalHeaderSubtitle { color: var(--text-default); font-size: 16px; line-height: 20px; }
+.keyboardShortcuts .modalBody { position: static; }
+.keyboardShortcuts .modalBodyInner { padding: 0 16px 0 0; }
+.keyboardShortcuts section {
+  margin-inline-start: 16px;
+  padding: 24px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.keyboardShortcuts section:last-child { border-bottom: none; }
+.combos-hint { margin: 8px 0; }
+.combos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), max-content));
+  gap: 24px;
+  margin-top: 8px;
+  padding: 8px 0;
+}
+.combos-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--background-mod-muted);
+  border-radius: 8px;
+  break-inside: avoid;
+}
+.combos-item > :last-child { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.combos-item .keyCombo { margin-bottom: 8px; }
+.combos-arrows {
+  position: absolute;
+  inset-inline-end: 44px;
+  top: 22px;
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+}
+.combos-arrows button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  color: var(--text-strong);
+  border-radius: 8px;
+}
+.combos-arrows button:has(svg) { background: var(--background-mod-muted); box-shadow: inset 0 -4px 0 var(--background-mod-muted); }
+.combos-arrows img { align-self: start; width: 50px; }
+@container modal-container (max-width: 720px) {
+  .keyboardShortcuts .modalHeaderMain { padding-inline-end: 0; }
+  .combos-arrows { position: static; justify-content: center; margin-top: 12px; }
+}

@@ -1,0 +1,56 @@
+.groupCleanup-controls, .groupCleanup-row, .groupCleanup-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.groupCleanup-controls {
+  justify-content: space-between;
+  padding: 0 var(--space-4) var(--space-8);
+}
+.groupCleanup-controls button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-link);
+  cursor: pointer;
+  padding: var(--space-4);
+}
+.groupCleanup-controls .groupCleanup-sort { color: var(--interactive-text-default); }
+.groupCleanup-controls button:hover { text-decoration: underline; }
+.groupCleanup-list, .groupCleanup-empty { height: min(480px, 52vh); }
+.groupCleanup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+.groupCleanup-row {
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.groupCleanup-row[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.groupCleanup-row[aria-disabled=false]:hover { background-color: var(--background-mod-subtle); }
+.groupCleanup-list:focus-visible .groupCleanup-row[data-active=true] { outline: 2px solid var(--focus-primary); outline-offset: -2px; }
+.groupCleanup-label { flex: 1; min-width: 0; }
+.groupCleanup-check {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--checkbox-border-default);
+  background: var(--checkbox-background-default);
+  border-radius: var(--radius-xs);
+}
+.groupCleanup-row[aria-selected=true] .groupCleanup-check {
+  background: var(--checkbox-background-selected-default);
+  border-color: var(--checkbox-background-selected-default);
+  color: var(--checkbox-icon-active);
+}

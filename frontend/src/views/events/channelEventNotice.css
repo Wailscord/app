@@ -1,0 +1,18 @@
+.eventNotices { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); flex: none; }
+.eventNotice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 400px;
+  max-width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--opacity-black-52);
+}
+.eventNotice:hover { background: var(--opacity-black-64); }
+.eventNoticeOpen { display: flex; align-items: center; flex: 1; min-width: 0; cursor: pointer; }
+.eventNoticeIcon { display: flex; flex: none; padding: 6px; border-radius: 50%; color: var(--white); background: var(--green-360); }
+.eventNoticeText { flex: 1; min-width: 0; margin-inline: 16px 8px; overflow-wrap: anywhere; }
+.eventNoticeCount { margin-inline-start: 12px; }
+.stageWaiting .eventNotices { margin-top: 24px; }

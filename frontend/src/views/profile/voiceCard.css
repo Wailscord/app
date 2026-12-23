@@ -1,0 +1,26 @@
+.vc-cluster { position: relative; flex-shrink: 0; box-sizing: border-box; width: 60px; height: 60px; border: 1px solid var(--border-subtle); border-radius: 8px; background: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)), var(--card-background-default); }
+.vc-cluster > div { position: absolute; border-radius: 50%; box-shadow: var(--shadow-high); }
+.vc-cluster img { display: block; width: 100%; height: 100%; border-radius: inherit; outline: 2px solid var(--background-surface-highest); }
+.vc-cluster span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: inherit; background: var(--background-surface-highest); }
+.vc-details { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.vc-channel { overflow: hidden; word-break: break-all; }
+.vc-channel svg { position: relative; top: 1px; margin-inline-end: 4px; }
+.vc-link, .vc-status { max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.vc-link:hover, .vc-status:hover { text-decoration: underline; }
+.vc-status { display: flex; align-items: center; gap: 4px; width: fit-content; color: var(--text-subtle); font-size: 12px; line-height: 16px; }
+.vc-status > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-status > svg { flex-shrink: 0; }
+.vc-status.set:not(:hover, :focus-visible) > svg { visibility: hidden; }
+.vc-hint { display: flex; }
+.vc-people { display: flex; align-items: center; gap: 2px; }
+.vc-stream { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: var(--background-base-lowest); color: var(--text-default); cursor: pointer; }
+.vc-stream:disabled { cursor: not-allowed; }
+.vc-stream > img { width: 100%; height: 100%; object-fit: contain; }
+.vc-stream > span { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vc-stream > strong { position: absolute; padding: 7px 16px; border-radius: 8px; background: var(--opacity-black-60); color: var(--text-overlay-light); opacity: 0; }
+.vc-stream:is(:hover, :focus-visible) > strong { opacity: 1; }
+.user-profile-modal-v2 .vc-cluster { width: 100px; height: 100px; }
+.user-profile-modal-v2 .vc-cluster img { outline-width: 3px; }
+.user-profile-modal-v2 .vc-stream { flex-shrink: 0; width: 100px; height: 100px; aspect-ratio: auto; }
+.user-profile-modal-v2 .vc-details > button:not(.vc-status) { align-self: flex-start; }
+@media (prefers-reduced-motion: no-preference) { .vc-stream > strong { transition: opacity .1s ease; } }

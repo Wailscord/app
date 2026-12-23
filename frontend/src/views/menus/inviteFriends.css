@@ -1,0 +1,12 @@
+.inviteTargets { height: 240px; margin: var(--space-8) 0 var(--space-16); }
+.inviteTarget { display: flex; align-items: center; gap: var(--space-12); min-height: 48px; padding: 0 var(--space-8); border-radius: var(--radius-sm); }
+.inviteTarget:hover, .inviteTarget:focus-within { background: var(--background-mod-subtle); }
+.inviteTarget[data-member] { opacity: .6; }
+.inviteTargetName { flex: 1; min-width: 0; }
+.inviteSection { display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: 24px; padding: 0 var(--space-8); background: none; color: var(--text-muted); }
+.inviteSection[aria-expanded=false] svg { transform: rotate(-90deg); }
+section + section > .inviteSection { margin-top: var(--space-12); }
+.inviteDestination { display: inline-flex; align-items: center; gap: 2px; font-weight: var(--font-weight-medium); }
+.inviteRestricted { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-8); }
+.inviteForever { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-12); }
+.inviteFriends .inviteRow { margin-bottom: var(--space-8); }

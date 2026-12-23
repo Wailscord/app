@@ -1,0 +1,11 @@
+.forumTags { display: flex; flex-wrap: wrap; gap: 8px; }
+.forumTags > button { border-radius: 16px; }
+.editForumTags [data-drop-target] { outline: 2px solid var(--border-focus); }
+.removeForumTag { margin-inline-end: auto; }
+.postTags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.forumTag { display: inline-flex; align-items: center; min-width: 0; border-radius: 12px; padding: 2px 8px; background: var(--background-mod-subtle); color: var(--text-default); font-size: 12px; line-height: 16px; font-weight: 600; }
+.forumTagLabel { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.forumTagLabel > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.forumTagLabel .emoji { display: block; width: 16px; height: 16px; margin: 0; }
+.forumPost .postTags { flex-wrap: nowrap; max-width: 100%; }
+.forumPost .forumTag[tabindex] { flex-shrink: 0; }

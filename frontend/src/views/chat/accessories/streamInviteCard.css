@@ -1,0 +1,11 @@
+.streamInviteRow,.streamInviteIdentity{display:flex;align-items:center;gap:16px;min-width:0}
+.streamInviteRow{flex-wrap:wrap}
+.streamInviteIdentity{flex:1000 0 auto;max-width:100%}
+.streamInviteIdentity>div,.streamInviteInfo{min-width:0;flex:1}
+.streamInviteIdentity>div>:first-child{margin-bottom:2px}
+.streamInviteGuildIcon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;overflow:hidden;background:var(--background-mod-subtle);font-size:16px;color:var(--text-default)}
+.streamInviteGuildIcon img{width:100%;height:100%;object-fit:cover}
+.streamInviteInfo svg,.streamInviteIdentity svg{vertical-align:middle}
+.streamInviteCard>button{flex:none}
+.streamInviteGuestInfo{display:inline-flex;vertical-align:middle;margin-inline-start:4px;color:var(--text-subtle)}
+.chatAccessories .spoilerContainer:has(> .voiceInviteContainer){width:100%}

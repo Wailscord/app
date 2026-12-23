@@ -1,0 +1,16 @@
+.clipBar, .clipRecap { position: relative; padding: 8px; border-bottom: 1px solid var(--border-muted); }
+.clipBar > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.clipBarTiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.clipBarTile { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--radius-xs); background: var(--background-mod-strong); cursor: pointer; }
+.clipBarTile canvas { width: 100%; height: 100%; object-fit: cover; }
+.clipBarMore { position: absolute; inset: 0; display: grid; place-items: center; color: var(--white); background: rgb(0 0 0 / 60%); }
+.clipRecap { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.clipRecapClose { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; z-index: 4; }
+.clipRecapStack { position: relative; width: 128px; height: 84px; margin-bottom: 4px; cursor: pointer; }
+.clipRecapStack canvas { position: absolute; top: 6px; left: 8px; width: 112px; height: 63px; object-fit: cover; border-radius: var(--radius-sm); background: var(--background-mod-strong); box-shadow: var(--shadow-low); transition: transform 150ms; }
+.clipRecapStack canvas:nth-child(1) { z-index: 3; }
+.clipRecapStack canvas:nth-child(2) { z-index: 2; transform: rotate(6deg) translateY(8px); }
+.clipRecapStack canvas:nth-child(3) { z-index: 1; transform: rotate(-8deg) translateY(8px); }
+.clipRecapStack:hover canvas:nth-child(1) { transform: translateY(-6px); }
+.lay_sidebar[data-collapsed=true] :is(.clipBar, .clipRecap) { display: none; }
+@media (prefers-reduced-motion: reduce) { .clipRecapStack canvas { transition: none; } }

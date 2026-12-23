@@ -1,0 +1,101 @@
+.chatAccessories .nonVisualMediaItemContainer:has(.textFile) { width: min(100%, max(302px, 50vw)); }
+.textFile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(100%, 50vw);
+  min-width: min(302px, 100%);
+  width: 100%;
+}
+.textFileBody {
+  background-color: var(--background-base-lower);
+  box-sizing: border-box;
+  color: var(--text-default);
+  min-width: 0;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.textFile > .textFileBody {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  max-height: 500px;
+  min-height: 118px;
+}
+.textFile > .textFileBody[data-collapsed] { max-height: 126px; }
+.textFileBody > .previewMarkdown { padding: 16px; }
+.textFileBody > .previewMarkdownNotice { padding: 0 16px 16px; }
+.textFileBody > pre { margin: 0; min-width: 0; white-space: pre; }
+.textFileBody > pre > code {
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
+  display: block;
+  font: .875rem/1rem var(--font-code);
+  margin: 8px 8px 0;
+  min-height: 100px;
+  padding: 8px;
+  tab-size: 4;
+  white-space: pre;
+}
+.textFileBody[data-wrap] > pre > code { overflow-wrap: break-word; white-space: pre-wrap; }
+.textFileFooter {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--text-default);
+  display: flex;
+  gap: var(--space-8);
+  min-width: 0;
+  width: 100%;
+}
+.textFile > .textFileFooter {
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0 0 8px 8px;
+  border-top: 0;
+  padding: var(--space-12);
+}
+.textFileName { flex: 1; min-width: 0; padding-inline-end: var(--space-8); }
+.textFileName > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.textFileName > span { color: var(--text-subtle); }
+.textFileFooter .fileTool {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-xs);
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 4px;
+}
+.textFileFooter .fileTool:hover, .textFileFooter .fileTool[aria-expanded=true] { color: var(--interactive-text-hover); }
+.fileLanguagePicker {
+  background-color: var(--background-surface-high);
+  border-radius: 4px;
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  box-sizing: border-box;
+  color: var(--text-default);
+  font-size: .875rem;
+  padding: 8px 8px 4px;
+  width: 176px;
+}
+.fileLanguagePicker [role=listbox] {
+  max-height: min(164px, calc(var(--reference-position-layer-max-height, 360px) - 56px));
+  overflow-y: auto;
+  padding-top: 4px;
+}
+.fileLanguagePicker [role=option], .fileLanguagePicker [role=status] { border-radius: 4px; display: block; line-height: 20px; padding: 6px 8px; }
+.fileLanguagePicker [role=option] { cursor: pointer; }
+.fileLanguagePicker [role=option][aria-selected=true] { color: var(--text-strong); font-weight: 600; }
+.fileLanguagePicker [role=option]:hover, .fileLanguagePicker [role=option][data-active] { background: var(--background-mod-normal); }
+.textFileDialog .modalHeader { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 1; }
+.textFileDialog .modalHeaderTrailing { margin: 0; }
+.textFileDialog .modalScroller { height: 100%; }
+.textFileDialog .modalBody { height: 78dvh; overflow: hidden; }
+.textFileDialog .modalBodyInner { height: 100%; padding: 0; }
+.textFileDialog .textFileBody { height: 100%; padding-inline-end: 36px; }
+.textFileDialog .textFileBody > pre > code { background-color: var(--background-surface-high); }
+.textFileDialog .modalActionBarTrailing { flex: 1; }
+.textFileDialog .modalFooter { padding: 0; }
+.textFileDialog .textFileFooter { border-top: 1px solid var(--border-subtle); padding: var(--custom-modal-padding-md) var(--custom-modal-padding-md) 0; }

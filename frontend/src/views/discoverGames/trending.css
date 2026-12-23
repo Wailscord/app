@@ -1,0 +1,36 @@
+.gameShelf-featured { display: flex; flex-direction: column; padding: 32px 0 24px; gap: 48px; }
+.gameShelf-trend, .gamesTrending-title { appearance: none; padding: 0; border: 0; background: none; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+.gameShelf-trend { display: flex; flex-direction: column; gap: 8px; width: 180px; }
+.gameShelf-trendImage { position: relative; width: 100%; aspect-ratio: 3/4; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-low); }
+.gameShelf-trendOverlay {
+  display: flex; flex-direction: column; justify-content: space-between; position: absolute; inset: 0; padding: 12px; pointer-events: none; opacity: 0;
+  background: radial-gradient(80% 45% at 0 0, rgb(0 0 0 / 85%), transparent), linear-gradient(transparent 48%, rgb(0 0 0 / 45%) 70%, #000);
+}
+.gameShelf-trend:is(:hover, :focus-visible) .gameShelf-trendOverlay { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .full-motion .gameShelf-trendOverlay { transition: opacity .2s cubic-bezier(.4, 0, .2, 1); }
+  .full-motion .gameShelf-trend .discoveryCover { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .full-motion .gameShelf-trend:hover .discoveryCover { transform: scale(1.06); }
+}
+.gameShelf-friends { display: flex; align-items: flex-end; gap: 16px; border-radius: var(--radius-md); flex: none; width: 420px; max-width: 100%; box-sizing: border-box; padding: 16px; }
+.gameShelf-friends span { background: var(--background-mod-normal); }
+.gameShelf-friends > :first-child { width: 108px; aspect-ratio: 3/4; border-radius: var(--radius-sm); }
+.gameShelf-friends > :last-child { width: 54%; height: 32px; border-radius: var(--radius-round); position: relative; }
+.gameShelf-friends > :last-child::before { content: ""; position: absolute; bottom: 40px; background: inherit; width: 75%; height: 24px; border-radius: var(--radius-xs); }
+.gamesTrending { display: flex; flex-direction: column; gap: 16px; padding: 32px 0 48px; }
+.gamesTrending header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 32px; }
+.gamesTrending [role=region] { background: var(--card-background-default); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.gamesTrending [role=region]:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.gamesTrending table { width: 100%; min-width: 960px; border-collapse: collapse; table-layout: fixed; }
+.gamesTrending th, .gamesTrending td { padding: 12px 16px; text-align: start; vertical-align: middle; }
+.gamesTrending th:first-child, .gamesTrending td:first-child { text-align: center; }
+.gamesTrending tbody tr { border-top: 1px solid var(--border-subtle); }
+.gamesTrending-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gamesTrending-thumb { display: block; width: 36px; aspect-ratio: 3 / 4; flex: none; border-radius: var(--radius-xs); overflow: hidden; }
+.gamesTrending-title { min-width: 0; max-width: 100%; }
+.gamesTrending-title:hover { text-decoration: underline; }
+.gamesTrending-icon { width: 32px; height: 32px; border-radius: var(--radius-md); }
+.gamesTrending-server { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+.gamesTrending-server > div:first-child { display: flex; align-items: center; gap: 4px; }
+.gamesTrending-loading { height: 16px; margin-block: 16px; max-width: 100%; }
+.gamesTrending [role=status] { padding-block: 24px; }

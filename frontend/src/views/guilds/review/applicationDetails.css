@@ -1,0 +1,161 @@
+.applicationDetails {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(max(400px, 25vw), 100% - 8px);
+  height: 100%;
+  min-height: 0;
+  margin-inline-start: 8px;
+  background: var(--background-base-lower);
+  overflow-wrap: anywhere;
+}
+.applicationDetails-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 8px 1px;
+}
+.applicationDetails-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-low);
+}
+.applicationDetails-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+}
+.applicationDetails-names { flex: 1; min-width: 0; }
+.applicationDetails-displayName { display: flex; align-items: center; gap: 8px; }
+.applicationDetails-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  max-width: 70px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--background-mod-strong);
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.applicationDetails-close {
+  display: flex;
+  padding: 4px;
+  background: transparent;
+  color: var(--text-default);
+  border-radius: var(--radius-xs);
+}
+.applicationDetails-close:hover { color: var(--interactive-text-active); }
+.applicationDecisions-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.applicationDecisions-full { display: flex; border-radius: var(--radius-sm); }
+.applicationDetails-actions {
+  display: flex;
+  gap: 1px;
+  margin-top: 1px;
+  border-top: 1px solid var(--border-subtle);
+}
+.applicationDetails-actions .applicationDecisions-full,
+.applicationDetails-action { flex: 1; min-width: 0; }
+.applicationDetails-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--interactive-text-default);
+  overflow-wrap: anywhere;
+}
+.applicationDetails-action:disabled { cursor: default; opacity: .8; pointer-events: none; }
+.applicationDetails-action:not(:disabled):hover,
+button.applicationDetails-row:hover {
+  background: var(--interactive-background-hover);
+  color: var(--interactive-text-active);
+}
+.applicationDetails-action:focus-visible,
+.applicationDetails-row:focus-visible,
+.applicationDetails-actions .applicationDecisions-full:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--focus-primary, #00b0f4);
+}
+.applicationDetails-status,
+.applicationDetails-info,
+.applicationAnswers-terms {
+  display: flex;
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.applicationDetails-status {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 16px 16px;
+  padding: 12px;
+}
+.applicationDetails-statusInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: calc(100% - 44px);
+  white-space: pre-wrap;
+}
+.applicationDetails-actioned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.applicationDetails-dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--text-muted);
+}
+.applicationDetails-open { margin-inline-start: auto; max-width: 100%; }
+@container (max-width: 420px) {
+  .applicationDetails-open { flex-basis: 100%; margin-inline-start: 0; }
+}
+@container (max-width: 320px) {
+  .applicationDetails-action { padding-inline: 4px; }
+  .applicationDetails-actioned { flex-direction: column; align-items: start; gap: 4px; }
+  .applicationDetails-dot { display: none; }
+}
+.applicationDetails-responses { padding: 16px 16px 20px; }
+.applicationAnswers { min-width: 0; overflow-wrap: anywhere; }
+.applicationAnswers:empty { display: none; }
+.applicationAnswers-terms {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--interactive-text-default);
+}
+.applicationAnswers-terms > div { flex: 1; }
+.applicationAnswers-question:not(:last-child) { margin-bottom: 24px; }
+.applicationAnswers-question > label { display: block; margin-bottom: 12px; white-space: pre-wrap; }
+.applicationDetails-label { margin: 20px 0 8px; }
+.applicationDetails-info { flex-direction: column; overflow: hidden; }
+.applicationDetails-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: transparent;
+  text-align: start;
+}
+.applicationDetails-row:not(:last-child) { border-bottom: 1px solid var(--border-subtle); }
+.applicationDetails-row > span:last-child { text-align: end; }

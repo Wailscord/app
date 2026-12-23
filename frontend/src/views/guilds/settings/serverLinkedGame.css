@@ -1,0 +1,94 @@
+.serverLinkedGame {
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.serverLinkedGame hr {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+}
+.linkedGameHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-4);
+}
+.linkedGameLoader, .linkedGameUnlinked { margin-top: var(--space-48); }
+.linkedGameUnlinked, .linkedGameManagement, .linkedGameSteps, .linkedGameSection,
+.linkedGameChoices, .linkedGameField, .linkedGameDetails, .linkedGameChannels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.linkedGameUnlinked { gap: var(--space-48); }
+.linkedGameManagement { margin-top: var(--space-24); }
+.linkedGameManagement, .linkedGameSteps { gap: var(--space-24); }
+.linkedGameSection { gap: var(--space-16); }
+.linkedGameChoices, .linkedGameField { gap: var(--space-8); }
+.linkedGameDetails { flex: 1; gap: var(--space-4); }
+.linkedGameSelection, .linkedGameIdentity, .linkedGameSectionLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  border: none;
+  text-align: start;
+  color: var(--icon-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-12);
+  background: var(--background-mod-subtle);
+}
+.linkedGameSelection {
+  margin-top: var(--space-12);
+  background: var(--background-mod-muted);
+}
+.linkedGameSelection > [data-text-variant] { flex: 1; }
+.linkedGameIdentity img, .linkedGameSelection img { border-radius: var(--space-4); object-fit: cover; }
+.linkedGameIdentity > :is(img, svg), .linkedGameSectionLink > svg { flex: none; }
+.linkedGameSectionLink { cursor: pointer; background: none; padding: 0; }
+button.linkedGameIdentity { border: 1px solid transparent; cursor: pointer; }
+button.linkedGameIdentity:disabled { opacity: .5; cursor: not-allowed; }
+button.linkedGameIdentity[aria-pressed=true] {
+  background-color: var(--background-mod-strong);
+  border-color: var(--border-strong);
+}
+.linkedGameMeta, .linkedGameCards, .linkedGameRoles { display: flex; flex-wrap: wrap; }
+.linkedGameMeta { gap: var(--space-4) var(--space-12); }
+.linkedGameMeta > span, .linkedGameChannel, .linkedGameNew {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  vertical-align: bottom;
+}
+.linkedGameNew { justify-content: space-between; width: 100%; }
+.linkedGameCards, .linkedGameRoles, .linkedGameChannels { list-style: none; padding: 0; margin: 0; }
+.linkedGameCards { gap: var(--space-16); margin-top: var(--space-12); }
+.linkedGameCards > li {
+  flex: 0 1 209px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  min-height: 220px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background-color: var(--background-mod-muted);
+}
+.linkedGameCards img { max-width: 100%; height: auto; }
+.linkedGameRoles { gap: var(--space-8); }
+.linkedGameRoles .up-role { min-width: 0; }
+.linkedGameRoles .up-roleDot { flex: none; margin-inline: var(--space-4); }
+.linkedGameChannels {
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background-color: var(--background-mod-muted);
+  border-radius: var(--radius-sm);
+}
+.linkedGameChannels > li + li { border-top: 1px solid var(--border-subtle); padding-top: var(--space-12); }
+.linkedGameStepLabel { margin-bottom: var(--space-16); }
+.linkedGameStepLabel progress { width: 100%; accent-color: var(--brand-500); height: var(--space-8); }

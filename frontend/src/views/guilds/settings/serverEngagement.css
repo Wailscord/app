@@ -1,0 +1,76 @@
+.serverEngagement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.serverEngagement .engagementSection,
+.serverEngagement .engagementLabel,
+.engagementHubMessages:not([hidden]),
+.engagementPrivacy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.serverEngagement .engagementSection + .engagementSection,
+.engagementEmbed {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-24);
+}
+.serverEngagement .engagementLabel { gap: var(--space-4); }
+.engagementLabel > .selectFieldContainer,
+.engagementCopy p + p { margin-top: var(--space-4); }
+.engagementLabel a { color: var(--text-link); }
+.engagementLabel a:hover { text-decoration: underline; }
+.engagementExpand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: start;
+  color: var(--icon-strong);
+  cursor: pointer;
+  gap: var(--space-12);
+}
+.engagementExpand > svg { flex: none; }
+.engagementExpand .engagementLabel > span:first-child,
+.engagementChannel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.engagementHubMessages { padding: var(--space-24) 0 0 var(--space-8); }
+.engagementColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.engagementSystemChannel { align-items: center; }
+.engagementChannel > svg { flex: none; color: var(--icon-subtle); }
+.engagementChannel > span,
+.engagementChannel > span > span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.engagementChannel > span { line-height: 18px; }
+.engagementPrivacy { align-items: center; }
+.engagementPrivacy img { max-width: 100%; object-fit: contain; }
+.engagementEmbed img { width: 100%; align-self: center; }
+.engagementCopy { min-width: 0; }
+.engagementCopy .textInput { text-overflow: ellipsis; }
+@container (max-width: 480px) {
+  .engagementColumns { grid-template-columns: minmax(0, 1fr); }
+  .engagementSystemChannel { gap: var(--space-8); }
+  .engagementEmbed img { max-width: 300px; justify-self: center; }
+}

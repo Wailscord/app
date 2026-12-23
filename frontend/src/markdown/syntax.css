@@ -1,0 +1,19 @@
+:is(.syntax-k, .syntax-kd, .syntax-ke, .syntax-kf, .syntax-ki, .syntax-km, .syntax-kp, .syntax-kr, .syntax-ky) { color: var(--text-code-keyword); }
+:is(.syntax-cn, .syntax-kc, .syntax-l, .syntax-n) { color: var(--text-code-number); }
+:is(.syntax-co, .syntax-v) { color: var(--text-code-variable); }
+:is(.syntax-ko, .syntax-o) { color: var(--text-code-operator); }
+:is(.syntax-cr, .syntax-cs, .syntax-dd, .syntax-f, .syntax-fc, .syntax-fd, .syntax-fm, .syntax-kt, .syntax-t, .syntax-tb, .syntax-te, .syntax-tf, .syntax-tg, .syntax-tl, .syntax-tq, .syntax-tr, .syntax-tt, .syntax-pr, .syntax-vm, .syntax-vp) { color: var(--text-code-title); }
+:is(.syntax-tu, .syntax-tx) { color: var(--text-code-title); text-decoration: underline; }
+:is(.syntax-fb, .syntax-vb) { color: var(--text-code-builtin); }
+:is(.syntax-m, .syntax-ns) { color: var(--text-code-namespace); }
+:is(.syntax-cd, .syntax-ch, .syntax-s, .syntax-sc, .syntax-sp, .syntax-ss, .syntax-st) { color: var(--text-code-string); }
+:is(.syntax-tt, .syntax-st) { font-weight: 700; }
+.syntax-rx { color: var(--text-code-regexp); }
+.syntax-se { color: var(--text-code-escape); }
+:is(.syntax-c, .syntax-dr) { color: var(--text-code-comment); }
+.syntax-em { color: var(--text-code); font-style: italic; }
+:is(.syntax-at, .syntax-da, .syntax-td) { color: var(--text-code-decorator); }
+:is(.syntax-eb, .syntax-er, .syntax-in) { color: var(--text-code-error); }
+:is(.syntax-cb, .syntax-ex, .syntax-p, .syntax-pb, .syntax-pd, .syntax-pp, .syntax-ps, .syntax-rp) { color: var(--text-code); }
+.language-diff .syntax-s { color: var(--text-code-addition); background-color: var(--background-code-addition); }
+.language-diff .syntax-k { color: var(--text-code-deletion); background-color: var(--background-code-deletion); }

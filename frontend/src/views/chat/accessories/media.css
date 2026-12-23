@@ -1,0 +1,125 @@
+.modalContainer.chatMediaViewer {
+  position: absolute; inset: 36px 24px; width: auto; max-width: none; max-height: none; background: transparent; box-shadow: none; border: 0;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-rows: 40px minmax(0, 1fr) 40px; gap: 12px; pointer-events: none;
+}
+.chatMediaViewer .modalScroller, .chatMediaViewer .modalBody, .chatMediaViewer .modalBodyInner, .mediaViewerFrame { display: contents; }
+.chatMediaViewer .modalHeader { position: absolute; inset-inline-end: 0; top: 0; padding: 0; z-index: 2; pointer-events: auto; }
+.chatMediaViewer .modalHeaderTrailing { margin: 0; padding: 0; }
+.mediaVolumePopout { padding: 8px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: var(--shadow-medium); }
+.mediaVolumePopout input { accent-color: var(--brand-500); width: 100px; }
+.mediaViewerCanvas { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.chatMediaViewer:has(.mediaViewerThumbnails) .mediaViewerCanvas { grid-column: 2; }
+.mediaViewerCanvas .videoWrapper { width: 100%; height: 100%; pointer-events: auto; }
+.mediaViewerImage { border: 0; padding: 0; background: transparent; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; }
+.mediaViewerImage img { display: block; max-width: 100%; max-height: 100%; pointer-events: auto; cursor: zoom-in; touch-action: none; user-select: none; }
+.mediaViewerCanvas.zoomed img { cursor: zoom-out; }
+.mediaViewerPrevious, .mediaViewerNext, .chatMediaViewer .modalHeaderTrailing button { width: 40px; height: 40px; border: 0; border-radius: 50%; color: white; background: #0008; display: grid; place-items: center; cursor: pointer; pointer-events: auto; }
+.mediaViewerPrevious, .mediaViewerNext { grid-row: 2; place-self: center; z-index: 1; }
+.mediaViewerPrevious { grid-column: 1; }
+.mediaViewerNext { grid-column: 3; }
+.mediaViewerThumbnails { grid-area: 3 / 2; place-self: start center; z-index: 1; pointer-events: auto; display: flex; gap: 2px; translate: 0 -4px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.mediaViewerThumbnails button { flex: 0 0 40px; height: 40px; margin: 4px 0; position: relative; scroll-margin-inline: 20px; padding: 0; border: 0; border-radius: 2px; background: var(--background-base-low); color: var(--white); cursor: pointer; }
+.mediaViewerThumbnails button:first-child { margin-inline-start: 8px; border-radius: 8px 2px 2px 8px; }
+.mediaViewerThumbnails button:last-child { margin-inline-end: 8px; border-radius: 2px 8px 8px 2px; }
+.mediaViewerThumbnails img { display: block; width: 40px; height: 40px; object-fit: cover; border-radius: inherit; }
+.mediaViewerThumbnails [aria-current=false]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: .5; transition: opacity .2s ease-in-out; }
+.mediaViewerThumbnails [aria-current=false]:hover::after { opacity: .15; }
+.mediaViewerBar { grid-area: 1 / 1 / 2 / -1; z-index: 1; display: flex; align-items: center; gap: 12px; padding-inline-end: 52px; font-size: 14px; line-height: 20px; color: var(--white); }
+.mediaViewerCaption { flex: 1; min-width: 0; }
+.mediaViewerCaption span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mediaViewerDescription { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 60px; overflow: auto; pointer-events: auto; }
+.mediaViewerActions { display: flex; gap: 4px; padding: 3px; border-radius: var(--radius-md); background: var(--background-surface-highest); border: 1px solid var(--border-muted); pointer-events: auto; }
+.mediaViewerActions :is(a, button) { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 4px; color: var(--interactive-text-default); }
+.mediaViewerActions button, .chatAccessories button.downloadButton { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.mediaViewerActions :is(a, button):hover { background: var(--background-mod-muted); color: var(--interactive-text-hover); }
+.mediaViewerActions, .mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails { transition: opacity .15s ease-out; }
+.mouse-mode .chatMediaViewer:has(.zoomed) :is(.mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails, .mediaViewerActions:not(:focus-within)) { opacity: 0; pointer-events: none; }
+.mouse-mode .chatMediaViewer:has(.zoomed) .mediaViewerDescription { pointer-events: none; }
+.videoWrapper { background: #000; border-radius: 8px; overflow: hidden; position: relative; max-width: 100%; min-width: 0; container-type: inline-size; }
+.videoWrapper .video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.clipHeader { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-12); padding: 12px 12px 30px; color: white; pointer-events: none; user-select: none; }
+.clipHeader::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #070709, rgba(7,7,9,.8) 30%, transparent); transition: opacity .2s ease; }
+.clipHeader:has(~ .videoOpenViewer) { padding-inline-end: 48px; }
+.clipInfo { position: relative; display: flex; flex-direction: column; min-width: 0; gap: 4px; flex: 1; }
+.clipTitleRow, .clipMeta { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.clipIcon { display: flex; flex: none; pointer-events: auto; }
+.clipTitle, .clipGame, .clipParticipantRow span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clipMeta, .clipTitle { transition: opacity .2s ease; }
+.clipMeta { opacity: .7; }
+.clipMeta img { border-radius: 4px; flex: none; }
+.clipMeta time { flex: none; white-space: nowrap; }
+.clipPlayer.playing:not(:hover, :focus-within) .clipHeader::before { opacity: .5; }
+.clipPlayer.playing:not(:hover, :focus-within) :is(.clipMeta, .clipTitle) { opacity: 0; }
+.clipParticipants { position: relative; display: flex; align-items: center; pointer-events: auto; }
+.clipParticipant, .clipParticipantRow { display: flex; align-items: center; cursor: pointer; color: inherit; background: none; border: 0; padding: 0; }
+.clipParticipant { position: relative; border-radius: 50%; }
+.clipParticipant:not(:last-child) { margin-inline-end: -6px; }
+.clipParticipantCount { min-width: 24px; height: 24px; justify-content: center; background: var(--background-surface-high); color: var(--text-strong); }
+.clipParticipantList { width: 236px; max-height: 260px; padding: 8px; border-radius: var(--radius-md); background: var(--background-surface-high); color: var(--text-default); box-shadow: var(--shadow-medium); }
+.clipParticipantRow { width: 100%; padding: 6px 8px; gap: 8px; border-radius: var(--radius-sm); }
+.clipParticipantRow:hover, .clipParticipantRow:focus-visible { background: var(--background-mod-normal); }
+@container (width < 250px) { .clipTitle, .clipMeta { display: none; } }
+@container (width < 180px) { .clipParticipants { display: none; } }
+.videoOpenViewer { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 30px; height: 30px; background: #000a; border: 0; border-radius: 6px; color: white; cursor: pointer; z-index: 1; }
+.videoOpenViewer:hover, .videoOpenViewer:focus-visible { background: #000e; }
+.videoWrapper .accessoryError { position: absolute; top: 8px; inset-inline: 8px 46px; width: fit-content; padding: 4px 8px; background: #000b; color: var(--white); border-radius: 4px; pointer-events: none; }
+.clipPlayer .accessoryError { top: auto; bottom: 40px; }
+.videoWrapper .playCenter { position: absolute; inset: 0; margin: auto; height: 48px; width: 48px; padding: 8px; display: grid; place-items: center; background: #0009; border: 0; border-radius: 50%; color: white; cursor: pointer; }
+.videoControls { align-items: center; display: flex; gap: 4px; background: #0009; position: absolute; bottom: 0; inset-inline: 0; height: 36px; padding: 0 4px; opacity: 0; transition: opacity .15s; }
+.videoWrapper:hover .videoControls, .videoWrapper:focus-within .videoControls { opacity: 1; }
+.videoControls button, .audioControls button { background: none; border: 0; padding: 4px; cursor: pointer; color: var(--white); flex: 0 0 auto; display: grid; place-items: center; }
+.videoControls input, .audioControls input { flex: 1; min-width: 20px; height: 4px; accent-color: var(--white); cursor: pointer; }
+.videoControls .volumeSlider { width: 50px; flex: 0 1 50px; }
+@container (width < 220px) { .videoControls .durationTimeDisplay { display: none; } }
+@container (width < 135px) {
+  .videoOpenViewer ~ .videoControls, .clipHeader { display: none; }
+  .videoWrapper .videoOpenViewer { top: 2px; inset-inline-end: 2px; width: 24px; height: 24px; }
+  .videoWrapper .playCenter { width: 32px; height: 32px; padding: 0; }
+}
+.durationTimeDisplay { font-family: var(--font-code); font-size: 12px; line-height: 12px; white-space: nowrap; color: var(--white); }
+.wrapperAudio { background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; width: 432px; max-width: 100%; box-sizing: border-box; }
+.audioMetadata { display: flex; align-items: flex-start; font-size: 14px; line-height: 20px; }
+.audioMetadata > a { color: var(--interactive-text-default); }
+.audioMetadata .metadataContent { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.audioMetadata .metadataSize { color: var(--text-muted); font-size: 12px; }
+.audioControls { display: flex; align-items: center; width: 100%; gap: 8px; background: #0006; border-radius: 4px; margin-top: 4px; }
+.voiceMessage { position: relative; background: var(--background-mod-subtle); border-radius: 24px; box-sizing: border-box; padding: 12px; width: fit-content; max-width: 100%; }
+.voiceMessage .audioControls { position: relative; background: none; margin: 0; gap: 12px; }
+.voiceMessage .controlIcon { border-radius: 50%; background: linear-gradient(151.11deg, var(--brand-460) 16.55%, var(--brand-560) 104.36%); color: var(--white); width: 32px; height: 32px; margin: -4px 0 -4px -4px; }
+.voiceMessage .controlIcon:active { transform: scale(.875); }
+.voiceMessage .audioVolume, .voiceMessage .voiceTime { color: var(--interactive-text-default); }
+.voiceMessage.playing .controlIcon { background: var(--white); color: var(--brand-500); }
+.voiceMessage.playing .audioVolume, .voiceMessage.playing .voiceTime { color: var(--white); }
+.voiceRipple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; border: 1px solid var(--border-subtle); pointer-events: none; }
+.voiceRipple::before { content: ""; position: absolute; top: 50%; left: 24px; width: 0; aspect-ratio: 1; background: var(--brand-530); transform: translate(-50%, -50%); transition: width .2s ease-in-out; border-radius: 50%; }
+.voiceMessage.playing .voiceRipple::before { width: 200%; }
+.voiceRipple.reduced::before { transition: none; }
+.voiceMessage .playbackSpeed { color: var(--interactive-text-default); background: var(--background-mod-subtle); width: 32px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.voiceMessage.playing .playbackSpeed { background: var(--interactive-background-active); color: var(--brand-200); }
+.voiceMessage .playbackSpeed:hover { background: var(--interactive-background-hover); color: var(--interactive-text-active); }
+.voiceTime { font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; color: var(--text-default); }
+.voiceSeek { height: 32px; min-width: 0; display: flex; align-items: center; gap: 4px; cursor: pointer; touch-action: none; user-select: none; overflow: hidden; }
+.voiceSeek span { background: var(--interactive-text-default); border-radius: 1px; flex: 0 0 2px; transition: background-color .2s; }
+.voiceSeek [data-played=true] { background: var(--interactive-text-active); }
+.voiceSeek [data-played=false] { background: var(--background-mod-muted); }
+.voiceMessage.playing .voiceSeek span { background: var(--white); }
+.voiceMessage.playing .voiceSeek [data-played=false] { background: var(--brand-430); }
+.voiceSeekEnter span { animation: voiceBarIn .1s cubic-bezier(.175,.885,.32,1.275) backwards; }
+@keyframes voiceBarIn { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .voiceRipple::before, .voiceSeek span { transition: none; } }
+.accessoryError { color: var(--text-feedback-critical); font-size: 12px; line-height: 16px; }
+
+.phone .modalContainer.chatMediaViewer { inset: 0; grid-template-columns: 48px minmax(0, 1fr) 48px; grid-template-rows: auto minmax(0, 1fr) 56px; gap: 0; width: auto; max-width: none; border-radius: 0; }
+.phone .chatMediaViewer .modalHeader { inset-inline-end: 8px; top: 8px; }
+.phone .chatMediaViewer .mediaViewerCanvas { grid-column: 1 / -1; }
+.phone .chatMediaViewer .mediaViewerImage img { max-height: 100%; }
+.phone .mediaViewerBar { flex-wrap: wrap; gap: 8px; padding: 8px; }
+.phone .mediaViewerCaption { box-sizing: border-box; flex: 1 0 100%; order: 1; padding-inline: 8px; }
+.phone .mediaViewerActions { max-width: calc(100% - 52px); padding: 0; }
+.phone .mediaViewerActions :is(a, button) { width: 40px; height: 40px; }
+.phone :is(.mediaViewerPrevious, .mediaViewerNext) { grid-row: 3; }
+.phone .videoWrapper .videoOpenViewer { width: 40px; height: 40px; }
+.phone .videoControls { height: 44px; }
+.phone .videoControls button, .phone .audioControls button { min-width: 36px; min-height: 40px; }
+.phone .videoControls .volumeSlider { display: none; }
+.phone .voiceMessage .controlIcon { min-width: 40px; width: 40px; height: 40px; }

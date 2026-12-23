@@ -1,0 +1,57 @@
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundlePackageType</key>
+            <string>APPL</string>
+        <key>CFBundleName</key>
+            <string>Wailscord</string>
+        <key>CFBundleExecutable</key>
+            <string>wailscord</string>
+        <key>CFBundleIdentifier</key>
+            <string>io.github.wailscord</string>
+        <key>CFBundleURLTypes</key>
+        <array>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>io.github.wailscord</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>wailscord</string>
+                </array>
+            </dict>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>io.github.wailscord.discord</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>discord</string>
+                </array>
+            </dict>
+        </array>
+        <key>CFBundleVersion</key>
+            <string>0.0.0</string>
+        <key>CFBundleGetInfoString</key>
+            <string>Unofficial Discord client</string>
+        <key>CFBundleShortVersionString</key>
+            <string>0.0.0</string>
+        <key>CFBundleIconFile</key>
+            <string>icons</string>
+        <key>CFBundleIconName</key>
+            <string>appicon</string>
+        <key>LSMinimumSystemVersion</key>
+            <string>12.0.0</string>
+        <key>NSMicrophoneUsageDescription</key>
+            <string>Use your microphone for voice calls and voice messages. You can also test it in Settings.</string>
+        <key>NSCameraUsageDescription</key>
+            <string>Preview your camera or share video when you turn it on in a call.</string>
+        <key>NSHighResolutionCapable</key>
+            <string>true</string>
+        <key>NSHumanReadableCopyright</key>
+            <string>© 2026, Wailscord</string>
+        <key>NSAppTransportSecurity</key>
+        <dict>
+            <key>NSAllowsLocalNetworking</key>
+            <true/>
+        </dict>
+    </dict>
+</plist>

@@ -1,0 +1,21 @@
+.roleMembership { overflow: hidden; border-radius: var(--radius-md); background: var(--background-mod-subtle); overflow-wrap: anywhere; }
+.roleMembershipHeader { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-16); border: 0; background: none; color: var(--icon-default); text-align: start; }
+.roleMembershipHeader:hover { background: var(--interactive-background-hover); }
+.roleMembershipHeader > span:not(.settingsServerIcon) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.roleMembershipHeader > svg { flex: none; transition: rotate .15s; }
+.roleMembershipHeader > .roleMembershipOpen { rotate: 180deg; }
+.roleMembershipTier { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.roleMembershipBadge { padding: 0 var(--space-8); border-radius: var(--radius-round); font-size: 12px; font-weight: 600; line-height: 18px; color: var(--text-strong); background: var(--background-mod-strong); }
+.roleMembershipBadge[data-tone="critical"] { color: var(--white-500); background: var(--status-danger); }
+.roleMembershipBadge[data-tone="brand"] { color: var(--white-500); background: var(--brand-500); }
+.roleMembershipBadge[data-tone="warning"] { color: var(--black-500); background: var(--status-warning); }
+.roleMembershipBody { display: flex; flex-direction: column; gap: var(--space-24); padding: 0 var(--space-16) var(--space-16); }
+.roleMembershipBody > dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-16); margin: 0; }
+.roleMembershipBody dt { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.roleMembershipBody dd { margin: var(--space-4) 0 0; color: var(--text-strong); font-size: 20px; font-weight: 600; }
+.roleMembershipHint { display: inline-flex; }
+.roleMembershipPayment, .roleMembershipManage { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-8); }
+.roleMembershipPayment > div:not([role]) { display: flex; align-items: center; gap: var(--space-8); }
+.roleMembershipPayment .button { flex: none; }
+.roleMembershipManage > .button { align-self: start; }
+.roleMembershipBack { align-self: start; }

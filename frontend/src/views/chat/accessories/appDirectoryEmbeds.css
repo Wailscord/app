@@ -1,0 +1,162 @@
+.appDirectoryEmbed, .appEmbedPending, .appEmbedRestricted {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 343px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.appDirectoryEmbed { container-type: inline-size; color: var(--white); }
+.chatAccessories .spoilerContainer:has(> .appDirectoryEmbed, > .appEmbedPending, > .appEmbedRestricted) { width: 100%; }
+.appEmbedBanner, .appEmbedContent {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: start;
+}
+button.appEmbedBanner, button.appEmbedContent { cursor: pointer; }
+.appEmbedBanner { position: relative; aspect-ratio: 17 / 6; }
+.appEmbedBanner.activity { aspect-ratio: 16 / 9; }
+.appEmbedBanner > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gameInviteCompact { max-width: 350px; padding: 12px; }
+.gameInviteCompact .appEmbedHeader { padding: 0 0 4px; }
+.gameInviteCompact .appEmbedBody { padding: 0; }
+.gameInviteCompact .appEmbedContent { align-items: center; gap: 8px; }
+.gameInviteCompact .appEmbedIcon { display: block; border-radius: var(--radius-sm); }
+.gameInviteCompact .appEmbedCategory { margin-top: 0; }
+.gameInvite .appEmbedCount { flex-wrap: wrap; }
+.spotifyInvite .appEmbedName { white-space: pre-line; }
+.spotifyInvite svg.appEmbedIcon { background: none; outline: none; }
+.gameInviteParty { display: flex; align-items: center; gap: 2px; }
+.gameInviteParty img, .gameInviteSlot { border-radius: 50%; background: var(--opacity-black-32); }
+.gameInviteSlot { width: 16px; height: 16px; display: grid; place-items: center; }
+.gameInviteSlot.empty { opacity: .4; }
+.appEmbedHeader { padding: 8px 12px; color: var(--app-message-embed-secondary-text); }
+.appEmbedBody { display: flex; flex-direction: column; padding: 12px; gap: 12px; }
+.appEmbedContent { gap: 12px; }
+button.appEmbedContent:hover .appEmbedName { text-decoration: underline; }
+.appEmbedIcon {
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 64%);
+  outline: 1px solid rgb(0 0 0 / 20%);
+  outline-offset: -1px;
+}
+@container (max-width: 270px) { .appEmbedIcon { display: none; } }
+.appEmbedInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.appEmbedCategory, .appEmbedCount { color: var(--app-message-embed-secondary-text); }
+.appEmbedCategory { margin-top: 2px; }
+.appEmbedCategory span + span::before { content: "\2219"; padding: 0 3px; }
+.appEmbedCount { display: flex; align-items: center; gap: 4px; padding-top: 4px; }
+.appInviteDestination {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 4px;
+  max-width: var(--custom-embedded-application-invite-image-width-large);
+  margin-top: var(--custom-app-message-embed-base-info-top);
+}
+.appInviteDestination.ended { max-width: var(--custom-embedded-application-invite-image-width-small); }
+.appInviteDestination svg { flex: none; color: var(--text-muted); margin-inline-end: 2px; }
+.appInviteDestination > span { min-width: 0; }
+.appInviteCounts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 160px;
+  padding-inline-end: 16px;
+  margin-top: var(--custom-app-message-embed-base-info-gap);
+}
+.appInviteCounts > span {
+  color: var(--interactive-text-default);
+  margin-inline-end: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.appInviteCounts > span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: var(--primary-400);
+}
+.appInviteCounts .online::before { background: var(--green-360); }
+.appEmbedPlayers { display: flex; align-items: center; flex: none; }
+.appEmbedPlayers img { border-radius: 50%; }
+.appEmbedPlayers img:not(:last-child) { margin-inline-end: -3px; mask: url(#svg-mask-voice-user-summary-item); }
+.appEmbedMore {
+  display: grid;
+  place-content: center;
+  height: 16px;
+  min-width: 16px;
+  padding-inline: 2px;
+  background: var(--background-surface-highest);
+  color: var(--text-default);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+}
+.appEmbedPresence { display: flex; gap: 12px; margin-top: 2px; color: var(--app-message-embed-secondary-text); }
+.appEmbedPresence > span { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.appEmbedPresence > span:last-child { min-width: 0; }
+.appEmbedPresence svg { flex: none; }
+.appEmbedDetail { text-overflow: ellipsis; overflow: hidden; }
+.appEmbedRestricted, .appEmbedPending { display: flex; flex-direction: column; }
+.appEmbedRestricted {
+  max-width: 350px;
+  padding: 12px;
+  gap: 4px;
+  background: var(--background-surface-highest);
+  border: 1px solid var(--border-normal);
+}
+.appEmbedPending {
+  max-width: 432px;
+  padding: 16px;
+  gap: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--background-surface-high);
+  user-select: none;
+}
+.appEmbedPending:not(.inviteInvalid) > :first-child { font-weight: var(--font-weight-bold); }
+.appEmbedPending.inviteInvalid { border-radius: var(--radius-md); }
+.friendInviteBody, .friendInviteIdentity { display: flex; align-items: center; gap: 16px; }
+.friendInviteBody { flex-wrap: wrap; }
+.friendInviteIdentity { flex: 1000 0 auto; max-width: 100%; padding: 0; border: 0; background: none; text-align: start; }
+.friendInviteIdentity img { border-radius: 50%; flex: none; }
+.friendInviteIdentity > span { min-width: 0; }
+.friendInviteIdentity > span > :first-child { margin-bottom: 2px; }
+button.friendInviteIdentity { cursor: pointer; }
+button.friendInviteIdentity:hover > span > :first-child { text-decoration: underline; }
+.inviteInvalid .appEmbedInvalid > div > :first-child { margin-bottom: 4px; }
+.appEmbedInvalid { display: flex; gap: 16px; align-items: center; }
+.appEmbedInvalid > span {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--icon-feedback-critical);
+  background: var(--opacity-red-12);
+  border: 1px solid var(--opacity-red-12);
+}
+.appEmbedInvalid > div { min-width: 0; }
+.appEmbedSkeleton { display: grid; grid-template-columns: 50px minmax(0, 1fr) 66px; align-items: center; gap: 10px; }
+.appEmbedSkeleton span {
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--background-mod-subtle), var(--background-mod-strong), var(--background-mod-subtle)) 0 0 / 200% 100%;
+}
+.full-motion .appEmbedSkeleton span { animation: appEmbedLoading 4s ease-in-out infinite; }
+.appEmbedSkeleton span:nth-child(2) { border-radius: 0; clip-path: polygon(0 6px, 65% 6px, 65% 26px, 0 26px, 0 30px, 100% 30px, 100% 46px, 0 46px); }
+.appEmbedSkeleton span:last-child { height: 38px; border-radius: 3px; }
+@keyframes appEmbedLoading { to { background-position: -200% 0; } }
+.gameInvitePlatforms { display: flex; align-items: center; justify-content: center; gap: 4px; }

@@ -1,0 +1,8 @@
+.chatMessage .messageEditor { margin-top: 4px; }
+.chatMessage .messageEditor .channelTextArea { margin: 0; }
+.chatMessage .messageEditor .operations { padding: 7px 0; color: var(--text-muted); font-size: 12px; line-height: 16px; }
+.messageEditor .operations button { padding: 0; color: var(--text-link); background: none; border: 0; font: inherit; cursor: pointer; }
+.messageEditor .operations button:hover { text-decoration: underline; }
+.messageEditor .operations button:disabled { opacity: .5; cursor: default; }
+.chatMessage .editError { color: var(--text-feedback-critical); font-size: 12px; }
+.chatMessage.compact .messageEditor { text-indent: 0; }

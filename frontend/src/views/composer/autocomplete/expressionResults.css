@@ -1,0 +1,76 @@
+.expressionResults {
+  display: contents;
+}
+
+.expressionResults .autocompleteScroller {
+  max-height: min(490px, 50vh);
+}
+
+.gifCommandSpinner {
+  padding-top: 8px;
+}
+
+.channelTextArea .gifCommandSpinner > .inner {
+  padding: 0;
+}
+
+.gifCommandScroller {
+  position: relative;
+}
+
+.gifCommandStrip {
+  display: flex;
+  margin-bottom: -4px;
+  overflow-x: auto;
+  padding: 0 8px;
+}
+
+.gifCommandStrip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.gifCommandStrip::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--primary-800-hsl) / 0.6);
+  border-radius: 2px;
+  cursor: move;
+}
+
+.no-webkit-scrollbar .gifCommandStrip {
+  scrollbar-width: thin;
+}
+
+.gifCommandStrip .autocompleteRow {
+  background: none;
+  flex: none;
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.gifCommandStrip .base {
+  display: block;
+}
+
+.gifCommandStrip .gif {
+  height: 150px;
+  width: auto;
+}
+
+.gifCommandScroller > .button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease;
+  z-index: 1;
+}
+
+.gifCommandScroller > .button:disabled {
+  opacity: 0;
+}
+
+.gifScrollStart {
+  inset-inline-start: var(--space-8);
+}
+
+.gifScrollEnd {
+  inset-inline-end: var(--space-8);
+}

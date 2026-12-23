@@ -1,0 +1,9 @@
+{
+  "$schema": "https://wailscord.github.io/app/manifest.schema.json",
+  "api": 1,
+  "id": "message-length",
+  "name": "Message Length",
+  "version": "1.0.0",
+  "description": "Counts the characters of a message, including Markdown.",
+  "frontend": "frontend.mjs"
+}

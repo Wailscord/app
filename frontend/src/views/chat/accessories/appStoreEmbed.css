@@ -1,0 +1,35 @@
+.appStoreEmbed {
+  width: min(601px, 100%);
+  min-width: 0;
+  padding: 16px;
+  container-type: inline-size;
+  box-sizing: border-box;
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.appStoreEmbed > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 8px;
+  color: var(--text-muted);
+}
+.appStoreEmbed > header button { margin-inline-start: auto; }
+.appStoreEmbed > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.appStoreEmbedInfo { display: flex; flex: 10 10 160px; min-width: 0; max-width: 100%; gap: 16px; }
+.appStoreEmbedInfo > button { border: none; padding: 0; background: none; color: inherit; cursor: pointer; align-self: flex-start; }
+.appStoreEmbedInfo .apps-icon { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.appStoreEmbedInfo > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow-wrap: anywhere; }
+.appStoreEmbed > div > button { width: 124px; align-self: center; }
+.appStoreEmbedActions { display: flex; align-items: center; gap: 8px; flex: 1 1 max-content; max-width: 100%; }
+.appStoreEmbedActions button { flex: 1 1 auto; width: max-content; min-width: 0; }
+.appStoreEmbedActions .buttonChildren { white-space: normal; text-wrap: balance; }
+.appStoreEmbedActions .buttonText { text-align: center; overflow-wrap: anywhere; }
+@container (max-width: 400px) {
+  .appStoreEmbed > div { flex-direction: column; flex-wrap: nowrap; }
+  .appStoreEmbedInfo { flex-basis: auto; }
+  .appStoreEmbed > div > button, .appStoreEmbedActions button { width: 100%; }
+  .appStoreEmbedActions { flex-direction: column-reverse; flex-basis: auto; }
+}

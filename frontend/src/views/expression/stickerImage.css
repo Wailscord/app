@@ -1,0 +1,10 @@
+.stickerError {
+  align-items: center;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+}

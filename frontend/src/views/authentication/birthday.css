@@ -1,0 +1,8 @@
+.birthdayFields { display: flex; justify-content: space-between; margin-bottom: 4px; width: 100%; }
+.birthdayFields > div { width: 30%; }
+.birthdayFields > .birthday-day { min-width: calc(2ch + 70px); }
+.birthdayFields > .birthday-month { width: 35%; }
+.birthdayFields > .birthday-year { min-width: calc(4ch + 70px); }
+.illustratedModal .modalBodyInner > .fieldContainer { padding: 8px var(--custom-modal-padding); }
+.phone .birthdayFields .selectChevron { width: 24px; }
+.phone .birthdayFields :is(.selectPlaceholder, .singleSelectOption) { padding-inline: 4px 0; }

@@ -1,0 +1,5 @@
+.trialTip { position: relative; width: 240px; overflow: hidden; border-radius: var(--radius-sm); background: linear-gradient(140deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)), var(--background-surface-high); box-shadow: var(--shadow-high); color: var(--white); }
+.trialTip > img { display: block; width: 100%; }
+.trialTip > div { display: grid; gap: 8px; padding: 12px; padding-inline-end: 40px; }
+.trialTip > .button { position: absolute; top: 8px; inset-inline-end: 8px; color: inherit; }
+.trialTipNitro { display: flex; align-items: center; gap: 4px; }

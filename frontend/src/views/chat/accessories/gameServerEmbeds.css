@@ -1,0 +1,38 @@
+.gameServerCard {
+  display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box;
+  position: relative; isolation: isolate; overflow: hidden; width: min(100%, 432px); min-height: 72px;
+  padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  background: var(--background-surface-high); color: var(--text-default); overflow-wrap: anywhere;
+}
+.gameServerBackdrop { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(28px); opacity: .14; }
+.gameServerCard > header { display: flex; align-items: center; gap: var(--space-16); }
+.gameServerCard > header > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.gameServerTile {
+  flex: none; position: relative; width: 53px; height: 70px; border: 1px solid var(--opacity-white-12);
+  border-radius: 8px; box-sizing: border-box; box-shadow: 0 3px 4px rgba(0,0,0,.06); overflow: hidden;
+  display: grid; place-items: center; padding: 4px; background: var(--background-base-lower); text-align: center;
+  font-size: 12px; font-weight: var(--font-weight-semibold); color: var(--text-muted);
+}
+.gameServerTile img, .gameServerTile::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gameServerTile::after { content: ""; background: linear-gradient(149.6deg,var(--opacity-white-20),transparent 35.29%); box-shadow: inset 0 0 13.2px rgba(255,255,255,.06); }
+.gameServerShop { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: var(--background-mod-subtle); border-radius: var(--radius-sm); }
+.gameServerShop:hover { background: var(--background-mod-normal); }
+.gameServerInfo { display: grid; gap: var(--space-8) var(--space-16); grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+.gameServerInfo > div { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.gameServerAddress { display: flex; align-items: center; gap: var(--space-6); min-width: 0; user-select: text; direction: ltr; }
+.gameServerAddress > button { display: inline-flex; flex: none; background: none; border: 0; color: var(--interactive-text-default); border-radius: var(--radius-sm); padding: 0; }
+.gameServerAddress > button:hover { color: var(--interactive-text-active); }
+.gameServerReveal { font-size: 14px; align-self: flex-start; color: var(--text-link); background: none; text-align: start; padding: 0; }
+.gameServerReveal:hover { text-decoration: underline; }
+.gameServerCard button { cursor: pointer; }
+.serverConnectionTerms [role=alert] { margin-top: var(--space-12); color: var(--text-feedback-critical); }
+.serverInstructions .modalHeader { position: absolute; inset-inline-end: 0; z-index: 1; }
+.serverInstructions .modalBodyInner { display: flex; flex-direction: column; gap: var(--space-24); }
+.serverInstructionHero { display: flex; flex-direction: column; gap: var(--space-8); align-items: center; text-align: center; padding: 24px; overflow-wrap: anywhere; background: radial-gradient(ellipse at 50% 0,rgba(117,84,255,.35),transparent 70%); }
+.serverInstructionHero img { width: 72px; height: 96px; border-radius: 8px; object-fit: cover; }
+.serverInstructionsList { display: flex; flex-direction: column; gap: var(--space-8); }
+.serverInstructionsList li { display: flex; gap: var(--space-8); padding: var(--space-8); background: var(--background-mod-muted); border-radius: var(--radius-sm); align-items: center; }
+.serverInstructionsList li > span:first-child { white-space: nowrap; padding: 6px 10px; font-size: 12px; font-weight: var(--font-weight-medium); color: var(--text-muted); letter-spacing: .02em; background: var(--background-mod-subtle); border: 1px solid var(--border-muted); border-radius: var(--radius-sm); }
+.serverInstructionsCopy { display: flex; gap: var(--space-12); align-items: center; }
+.serverInstructionsCopy > code { user-select: text; direction: ltr; flex: 1; min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--border-subtle); background: var(--background-base-lower); border-radius: var(--radius-sm); padding: var(--space-12) var(--space-16); transition: border-color .5s ease; }
+.serverInstructionsCopy > code.copied { border-color: var(--status-positive); }

@@ -1,0 +1,39 @@
+.up-heart {
+  display:flex;
+  flex:none;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--border-muted);
+  border-radius:var(--radius-sm);
+  color:var(--icon-strong);
+  background:var(--control-overlay-secondary-background-default);
+  backdrop-filter:blur(10px);
+  padding:0;
+  transition:background-color .15s ease-out,color 50ms ease-in;
+}
+.up-heart-xs { width:24px; height:24px; border-radius:6px; }
+.up-heart-sm { width:32px; height:32px; }
+.up-heart-md { width:40px; height:40px; }
+.up-heart:hover { background:var(--control-overlay-secondary-background-hover); }
+.up-heart:active { background:var(--control-overlay-secondary-background-active); }
+.up-heart-overlay-secondary { color:var(--white); }
+.theme-light .up-heart-default { background:hsl(var(--primary-100-hsl)/.66); border-color:var(--border-subtle); }
+.theme-light .up-heart-default:hover { background:hsl(var(--primary-100-hsl)); }
+.theme-light .up-heart-default:active { background:hsl(var(--primary-100-hsl)/.52); }
+.up-heart-secondary { background:var(--control-secondary-background-default); border-color:var(--control-secondary-border-default); }
+.up-heart-secondary:hover { background:var(--control-secondary-background-hover); }
+.up-heart-secondary:active { background:var(--control-secondary-background-active); }
+.up-heart[aria-pressed=true],.up-heartAdded { color:#ec1060; transition:color .15s ease-out; }
+.up-heart[aria-disabled=true][aria-busy=false] { color:var(--icon-subtle); cursor:not-allowed; filter:brightness(110%); }
+.up-heart[aria-disabled=true][aria-busy=false] svg { opacity:.5; }
+.up-heart[aria-busy=true] { cursor:progress; }
+.up-heartHover:not(:focus-visible) { opacity:0; pointer-events:none; }
+.up-heartMotion:hover[aria-disabled=false]>svg { transform:scale(1.1); }
+.up-heartPulse,.up-heartSeason { position:absolute; pointer-events:none; color:var(--white); display:flex; }
+.up-heartPulse { animation:upHeartPulse .4s cubic-bezier(.67,0,.26,1) forwards; }
+.up-heartSeason { width:64px; height:64px; animation:upHeartSeason 2.042s forwards; }
+@keyframes upHeartPulse { 0% { transform:scale(0); } 50% { transform:scale(1.4); } 100% { transform:scale(.92); opacity:0; } }
+@keyframes upHeartSeason { 0%,95% { opacity:1; } 100% { opacity:0; } }
+.up-firstWish { display:flex; position:relative; align-items:center; justify-content:center; height:190px; border-radius:var(--radius-md); background:var(--background-mod-subtle); overflow:hidden; }
+.up-firstWish img { max-width:100%; max-height:100%; object-fit:contain; }

@@ -1,0 +1,77 @@
+.chatAccessories { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); align-items: start; justify-items: start; row-gap: 4px; padding-top: 2px; position: relative; min-width: 0; max-width: 100%; }
+.chatAccessories:empty { display: none; }
+.chatAccessories .requestMedia { display: flex; flex-direction: column; width: 100%; color: var(--text-muted); font-size: 14px; line-height: 18px; }
+.requestMedia .requestAttachment, .requestMedia .requestMediaHint { display: flex; align-items: center; margin-top: var(--space-8); }
+.requestMedia .requestAttachment { flex-direction: column; justify-content: center; gap: var(--space-8); border-radius: var(--radius-md); background: var(--background-mod-subtle); width: 100%; max-width: 384px; height: 225px; font-weight: var(--font-weight-medium); }
+.requestMedia .requestMediaHint { gap: var(--space-4); margin-bottom: var(--space-4); }
+.chatAccessories .threadRoleMentionFailure { color: var(--text-feedback-critical); font-size: 12px; line-height: 16px; }
+.chatAccessories .ageVerificationCTA { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.safetyNotice { display: flex; flex-direction: column; min-width: 0; max-width: 100%; background: var(--card-background-default); border-radius: var(--radius-sm); text-align: start; color: var(--text-default); overflow-wrap: anywhere; }
+.safetyNotice.safetyPolicy { background: var(--background-base-lower); padding: 0; }
+.safetyNoticeContent { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-12); }
+.safetyNoticeHeader { display: flex; align-items: center; gap: var(--space-4); }
+.safetyNoticeHeader > svg { flex: 0 0 14px; height: 14px; }
+.safetyNoticeTime { margin-block-start: var(--space-4); }
+.safetyNoticeBody { margin-block-start: var(--space-8); white-space: pre-line; }
+.safetyNoticeFooter { display: flex; flex-wrap: wrap; align-items: center; background: var(--background-mod-normal); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.safetyNoticeFooter:hover { background: var(--control-secondary-background-hover); }
+.safetyNoticeFooter[data-danger] { justify-content: center; background: var(--control-critical-primary-background-default); color: var(--control-critical-primary-text-default); }
+.safetyNoticeFooter[data-danger]:hover { background: var(--control-critical-primary-background-hover); }
+.safetyNoticeFooter :is(button, a) { margin-inline: var(--space-8); padding: var(--space-8) 0; background: none; font: inherit; font-weight: var(--font-weight-medium); color: inherit; cursor: pointer; }
+.safetyNoticeFooter button:hover { text-decoration: underline; }
+.safetyPolicy .safetyNoticeFooter { align-self: stretch; justify-content: flex-start; padding: var(--space-8) var(--space-12); }
+.safetyPolicy .safetyNoticeFooter > span { background: var(--control-secondary-background-default); color: var(--control-secondary-text-default); padding: var(--space-8) var(--space-12); border-radius: var(--radius-sm); font-size: 14px; font-weight: var(--font-weight-medium); }
+.chatAccessories.compactAccessories { padding-top: 4px; }
+.chatAccessories .stickerAccessories { display: flex; flex-wrap: wrap; gap: 8px; }
+.stickerTooltip { align-items: center; display: flex; flex-direction: column; text-align: center; }
+.stickerTooltip svg { margin-inline-end: 2px; vertical-align: text-bottom; }
+.chatAccessories .stickerAsset { object-fit: contain; display: block; }
+.chatAccessories .stickerAsset:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 4px; }
+.chatAccessories .forwardedMessage { position: relative; padding-inline-start: 16px; min-width: 0; max-width: 100%; }
+.chatAccessories .forwardedMessage::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; border-radius: 2px; background: var(--border-subtle); }
+.chatAccessories .forwardedHeader { color: var(--text-muted); font-size: 14px; line-height: 18px; font-weight: var(--font-weight-semibold); font-style: italic; display: flex; align-items: center; gap: 4px; margin: 2px 0 4px; }
+.reportedMessage { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 4px; }
+.reportedBy { align-items: center; display: flex; gap: 8px; }
+.reportedBy .reportedByName { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; }
+.reportedBy .reportedByName:hover, .reportedAuthor:hover { text-decoration: underline; }
+.reportedAuthor { align-items: center; align-self: flex-start; background: none; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 12px; padding: 0; }
+.chatAccessories .forwardedContent { min-width: 0; }
+.chatAccessories .forwardedMessage:has(.requestMedia) { justify-self: stretch; }
+.forwardedOrigin { display: flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 0; margin-top: 4px; border-radius: 4px; background: none; color: var(--text-muted); cursor: pointer; }
+.forwardedOrigin:enabled:hover { background: var(--interactive-background-hover); }
+.forwardedOrigin:enabled:hover span { color: var(--interactive-text-hover); }
+.forwardedOrigin:disabled { cursor: progress; }
+.forwardedOrigin span { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.forwardedOrigin img { border-radius: 4px; }
+.forwardedOrigin img, .forwardedOrigin svg { flex: none; }
+
+.gameProfileEmbed {
+  --banner-color: var(--background-surface-high);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 300px;
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-12);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--banner-color);
+  color: var(--text-strong);
+  cursor: pointer;
+  text-align: start;
+}
+.gameProfileEmbed:hover { --banner-color: var(--background-surface-higher); }
+.gameEmbedBanner, .gameProfileEmbed::before { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gameEmbedBanner { object-fit: cover; z-index: -1; }
+.gameProfileEmbed:has(.gameEmbedBanner)::before {
+  content: "";
+  background: linear-gradient(to right, var(--banner-color) 50%, color-mix(in oklab, var(--banner-color) 60%, transparent));
+}
+.gameEmbedIcon, .gameEmbedContent { position: relative; }
+.gameEmbedIcon { border-radius: var(--radius-sm); flex: none; width: 40px; height: 40px; object-fit: cover; }
+.gameEmbedIcon.fallback { display: grid; place-items: center; color: var(--text-muted); border: 1px solid var(--border-subtle); }
+.gameEmbedContent { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.gameEmbedRank { display: flex; align-items: center; align-self: flex-start; gap: 4px; background: var(--background-mod-normal); padding: 0 4px; border-radius: var(--radius-xs); }

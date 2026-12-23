@@ -1,0 +1,133 @@
+.gifPicker {
+  background: var(--background-base-lower);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  white-space: normal;
+  width: 100%;
+}
+.gifPicker .gifHeader {
+  background: var(--background-surface-high);
+  flex-shrink: 0;
+  gap: var(--space-8);
+}
+.gifPicker .backButton {
+  align-items: center;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  padding: 0;
+}
+.gifPicker .backButton:hover { color: var(--interactive-text-hover); }
+.gifPicker .backButton:dir(rtl) { transform: scaleX(-1); }
+.gifPicker .searchHeader {
+  color: var(--text-default);
+  flex: 0 0 auto;
+  max-width: 40%;
+  margin-inline-start: var(--space-8);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gifPicker .searchHeader + .searchBar { flex: 1 1 0; min-width: 0; margin-inline-start: var(--space-16); width: auto; }
+.gifManage { display: flex; justify-content: flex-end; padding: var(--space-8) var(--space-16); }
+.gifContent {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+  scroll-padding: 12px;
+}
+.gifPicker > .spinner { margin: auto; }
+.gifGrid {
+  display: grid;
+  gap: 12px;
+  grid-auto-rows: 110px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(188px, (100% - 60px) / 6)), 1fr));
+}
+.gifFolders {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(188px, (100% - 84px) / 8)), 1fr));
+  margin-bottom: 16px;
+}
+.gifSectionTitle { align-content: center; color: var(--text-default); height: 32px; }
+.gifResults { position: relative; }
+.gifResults .gifTile { position: absolute; }
+.gifPicker .gifTile:hover, .gifPicker .gifTile:focus-within { outline: 2px solid var(--background-brand); }
+.gifSend { background: none; cursor: pointer; display: block; height: 100%; padding: 0; width: 100%; }
+.gifTile {
+  background-color: var(--background-base-lowest);
+  border-radius: 5px;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+}
+.gifPicker .gifTile .gif { display: block; height: 100%; object-fit: cover; width: 100%; }
+.categoryFade {
+  align-items: center;
+  background-color: var(--background-scrim);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+  transition: backdrop-filter .15s ease-out;
+}
+.gifTile .categoryFadeBlurple { background-color: color-mix(in srgb, var(--background-brand), transparent 20%); }
+.gifTile:is(:hover, :focus-visible) .categoryFade { backdrop-filter: brightness(60%) blur(4px); }
+.categoryText {
+  align-items: center;
+  color: var(--white);
+  display: flex;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 4px;
+  line-height: 16px;
+  min-width: 0;
+  padding: 0 8px;
+  text-align: center;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.6);
+}
+.gifFolders .categoryName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gifEmpty {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+}
+.gifContent > .gifEmpty { box-sizing: border-box; height: 100%; }
+.gifRelated { padding-block: 32px; text-align: center; }
+.gifRelated > div { color: var(--text-feedback-warning); margin-bottom: 8px; }
+.gifRelated button { margin: 4px; }
+.gifEmptyFavorites { display: grid; grid-auto-rows: 172px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gifEmptyHint {
+  align-items: center;
+  background: var(--background-mod-muted);
+  border-radius: 5px;
+  color: var(--text-default);
+  display: flex;
+  font-size: 15px;
+  justify-content: center;
+  line-height: 1.6;
+  margin: 6px;
+  padding: 20px;
+  position: relative;
+  text-align: center;
+}
+.gifEmptyHint span { max-width: 180px; }
+.gifEmptyHint svg { color: var(--text-feedback-warning); inset-inline-end: 6px; position: absolute; top: 6px; }
+@container (max-width: 480px) {
+  .gifEmptyFavorites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

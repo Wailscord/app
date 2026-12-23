@@ -1,0 +1,86 @@
+.modalContainer.messageReportModal {
+  --custom-modal-padding-bottom: var(--space-24);
+  max-width: 440px;
+  max-height: min(70vh, 100%);
+  min-height: min(240px, 70vh);
+}
+.messageReportModal .modalScroller { flex: 1; }
+.messageReportModal .modalBody { flex: 1 1 auto; }
+.messageReportModal .modalActionBarTrailing { width: 100%; }
+.messageReportModal .modalActionBarTrailing > .button { flex: 1; }
+.messageReportPage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.reportPageAnchor { position: absolute; top: -8px; outline: none; }
+.messageReportPreview {
+  max-height: 100px;
+  overflow: auto;
+  margin-top: var(--space-8);
+  padding: 14px 16px 14px 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.messageReportPreview .chatMessage { margin-block: 0; }
+.channelReportCard, .channelReportName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.channelReportCard {
+  margin-top: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.channelReportCard[data-stage="true"] { flex-direction: column; align-items: stretch; border-radius: 8px; overflow-wrap: anywhere; }
+.channelReportIcon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 30%;
+  overflow: hidden;
+  background: var(--background-base-lowest);
+  font-size: 12px;
+}
+.channelReportIcon img { width: 100%; height: 100%; }
+.channelReportName .channelReportIcon { width: 16px; height: 16px; font-size: 8px; }
+.channelReportCard[data-stage="false"] > div { min-width: 0; }
+.channelReportCard[data-stage="false"] .channelReportName { gap: var(--space-4); margin-bottom: 2px; }
+.channelReportName svg { flex: none; color: var(--icon-default); }
+.channelReportCard[data-stage="false"] > div > :last-child, .channelReportName > :last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messageReportOptions { border-radius: var(--radius-md); overflow: hidden; }
+.messageReportOptions button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 20px 16px;
+  border: none;
+  text-align: start;
+  cursor: pointer;
+  color: var(--interactive-text-default);
+  background: var(--background-mod-subtle);
+}
+.messageReportOptions button + button { border-block-start: 1px solid var(--border-muted); }
+.messageReportOptions button:hover { background: var(--background-mod-normal); }
+.messageReportOptions button:active { background: var(--background-mod-strong); }
+.messageReportOptions button:focus-visible { outline-offset: -2px; }
+.messageReportOptions button:disabled { opacity: .5; cursor: not-allowed; }
+.messageReportOptions svg { flex: none; }
+.messageReportCategories ul { margin: 8px 0 0; padding-inline-start: 20px; list-style: disc; }
+.messageReportCategories li::marker { color: var(--text-subtle); }
+.messageReportError { margin-top: 16px; }
+.reportSuccessArt { width: min(288px, 100%); aspect-ratio: 16 / 9; margin: 0 auto; object-fit: contain; }
+.reportShared { margin-inline: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-muted); }

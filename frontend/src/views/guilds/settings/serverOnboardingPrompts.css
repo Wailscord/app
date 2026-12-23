@@ -1,0 +1,113 @@
+.obPromptEditor { min-width: 0; container-type: inline-size; }
+.obPromptEditor .defaultHeading { margin-bottom: 8px; }
+.obPromptEditor hr, .obPromptForm hr { width: 100%; margin: 0; height: 1px; border: 0; background: var(--border-subtle); }
+.obPromptBrowser hr { margin-block: 24px; }
+.obPromptEditor button:not(.button):disabled, .obPromptRow:disabled { opacity: .5; cursor: not-allowed; }
+.obPromptLink, .obPromptCollapse, .obPromptDismiss, .obPromptAdd, .obPromptAnswer, .obPromptCategory, .obPromptProgress {
+  color: var(--interactive-text-default);
+  background: none;
+  padding: 0;
+  text-align: start;
+}
+.obPromptLink { color: var(--text-link); font: inherit; }
+.obPromptLink:hover, .obPromptDismiss:hover { text-decoration: underline; }
+.obPromptLinks, .obPromptNote, .obPromptControls, .obPromptBetween, .obPromptProgress, .obPromptPreviewChannel, .obPromptPreviewCategory,
+.obPromptCategory, .obPromptRow, .obPromptChannelInfo > div:first-child, .obPromptAdd, .obPromptAnswer, .obPromptDismiss,
+.obPromptEmoji, .obPromptNotice, .obPromptPills, .obPromptPills span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.obPromptLinks { flex-wrap: wrap; margin-top: 8px; }
+.obPromptLinks button::before { content: ""; display: inline-block; vertical-align: middle; width: 4px; height: 4px; border-radius: 50%; margin-inline-end: 8px; background: var(--background-mod-subtle); }
+.obPromptBrowser .obPromptLinks button::before { display: none; }
+.obPromptEditor svg, .obPromptRow .checkboxOption, .obPromptNotice svg { flex: none; }
+.obPromptColumns { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.obPromptBrowser { flex: 1 1 280px; min-width: 0; position: relative; }
+.obPromptBrowser > .defaultHeading { padding-inline-end: 32px; }
+.obPromptBrowser .obPromptLinks { margin-bottom: 16px; }
+.obPromptBetween, .obPromptCategory, .obPromptRow { justify-content: space-between; }
+.obPromptBetween, .obPromptLoose { margin-bottom: 8px; }
+.obPromptBetween .checkboxOption, .obPromptControls .checkboxOption { flex: 0 1 auto; }
+.obPromptDismiss { gap: 4px; flex: none; color: var(--text-brand); }
+.obPromptCategory { width: 100%; padding: 24px 16px 8px 0; }
+.obPromptRows { border-radius: 8px; overflow: hidden; background: var(--background-base-lower); }
+.obPromptRow { box-sizing: border-box; position: relative; padding: 12px 16px; min-height: 60px; color: var(--text-default); background: none; width: 100%; text-align: start; }
+.obPromptRow > span { flex: 1; }
+.obPromptRow:not(:disabled, [aria-disabled=true]) { cursor: pointer; }
+.obPromptRow:not(:disabled, [aria-disabled=true]):hover { background: var(--background-mod-normal); }
+.obPromptRow + .obPromptRow::before { content: ""; position: absolute; inset: 0 16px auto; height: 1px; background: var(--border-subtle); }
+.obPromptChannelInfo { min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.obPromptChannelInfo .body-xs\/medium { flex: none; }
+.obPromptPreview { flex: 0 1 240px; min-width: 0; padding-bottom: 16px; border-radius: 12px 12px 8px 8px; background: var(--background-base-lower); color: var(--text-muted); overflow: hidden; }
+.obPromptCounts { padding: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
+.obPromptCounts > span + span { margin-inline-start: 8px; }
+.obPromptNote { align-items: flex-start; }
+.obPromptCounts .obPromptNote { margin-top: 12px; }
+.obPromptEmpty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; text-align: center; }
+.obPromptEmpty svg { box-sizing: content-box; padding: 8px; background: var(--background-base-lowest); border-radius: 50%; }
+.obPromptPreviewCategory { margin-top: 16px; padding: 0 16px 0 4px; gap: 2px; }
+.obPromptPreviewChannel { min-height: 28px; margin-top: 4px; padding: 0 18px; }
+.obPromptChattable { margin-inline-start: auto; flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--text-brand); }
+.obPromptCoverage { margin-top: 24px; background: var(--background-base-lowest); border-radius: var(--radius-sm); overflow: hidden; }
+.obPromptProgress { width: 100%; padding: 12px 16px; }
+.obPromptMeter { background: var(--background-mod-normal); height: 8px; flex: 0 0 min(120px, 30%); margin-inline-start: auto; border-radius: 4px; overflow: hidden; }
+.obPromptMeter span { display: block; height: 100%; }
+.obPromptCoverageDetails { padding: 12px 16px; background: var(--background-base-lower); }
+.obPromptPills { flex-wrap: wrap; gap: 4px; margin: 8px 0 16px; }
+.obPromptPills span { padding: 2px 4px; border-radius: 2px; background: var(--background-mod-subtle); gap: 4px; }
+
+.obPromptForm, .obPromptStack, .obPromptList, .obPromptAnswerCopy, .obPromptExplainer { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
+.obPromptStack { gap: 8px; }
+.obPromptList { margin-top: 24px; }
+.obPromptBrowser .obPromptList { margin-top: 16px; gap: 8px; }
+.obPromptSeparator { position: relative; }
+.obPromptSeparator hr { margin: 20px 0; }
+.obPromptSeparator:empty { display: none; }
+.obPromptAdd, .obPromptAnswer { position: relative; border: 2px solid var(--border-subtle); border-radius: var(--radius-md); }
+.obPromptAdd:hover, .obPromptAnswer:hover { border-color: var(--border-muted); }
+.obPromptAdd { width: 100%; padding: 16px; justify-content: center; color: var(--text-brand); }
+.obPromptAdd, .obPromptAnswer.add { border-style: dashed; }
+.obPromptCard { position: relative; padding: 16px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.obPromptCard .fieldLabelContainer { padding-inline-end: 20px; }
+.obPromptCollapse { position: absolute; inset: 12px 12px auto auto; z-index: 1; }
+.obPromptHandle, .obPromptGrip { position: absolute; opacity: 0; cursor: move; color: var(--interactive-text-default); }
+.obPromptHandle { inset: 0 36px auto; height: 24px; display: flex; align-items: center; justify-content: center; }
+.obPromptHandle svg { transform: rotate(90deg); }
+.obPromptHandle svg, .obPromptGrip { pointer-events: none; }
+.obPromptExamples { margin-bottom: 24px; }
+.obPromptExamples button { padding: 4px 8px; margin: 4px 8px 0 0; background: var(--background-base-lowest); color: var(--text-muted); border-radius: var(--radius-md); text-align: start; }
+.obPromptExamples button:hover { color: var(--interactive-text-active); }
+.obPromptAnswers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.obPromptBrowser .obPromptAnswers { grid-template-columns: minmax(0, 1fr); }
+.obPromptAnswer { padding: 12px 16px; gap: 12px; }
+.obPromptAnswer.invalid { border-color: var(--border-feedback-critical); }
+.obPromptGrip { inset-inline-start: 0; }
+.obPromptImage { flex: 0 0 24px; }
+.obPromptAnswerCopy { gap: 4px; overflow-wrap: anywhere; }
+.obPromptControls { flex-wrap: wrap; margin-top: 24px; gap: 12px 24px; }
+.obPromptCard:has(.obPromptCollapse[aria-expanded=false]) .obPromptControls { margin-top: 0; position: absolute; inset-inline-end: 12px; bottom: 8px; }
+.obPromptCard:has(.obPromptCollapse[aria-expanded=false]) { padding-inline-end: 48px; }
+.obPromptControls .obPromptDelete { opacity: 0; margin-inline-start: auto; }
+.obPromptCard:is(:hover, :focus-within) :is(.obPromptHandle, .obPromptDelete), .obPromptAnswer:is(:hover, :focus-visible) .obPromptGrip { opacity: 1; }
+.obPromptList [data-drop]::after { content: ""; position: absolute; height: 2px; inset-inline: 0; background: var(--brand-500); border-radius: 2px; z-index: 1; }
+.obPromptList [data-drop=before]::after { top: -5px; }
+.obPromptList [data-drop=after]::after { bottom: -5px; }
+.obPromptAnswer[data-drop]::after { inset-block: 0; height: auto; width: 2px; background: var(--icon-strong); }
+.obPromptAnswer[data-drop=before]::after { inset-inline: -5px auto; }
+.obPromptAnswer[data-drop=after]::after { inset-inline: auto -5px; }
+
+.obPromptAnswerModal .modalActionBarTrailing { width: 100%; justify-content: flex-end; }
+.obPromptAnswerModal .obPromptRemove { color: var(--text-feedback-critical); margin-inline-end: auto; }
+.obPromptEmoji button:not(.button) { padding: 6px; border-radius: var(--radius-sm); color: var(--interactive-text-default); background: var(--background-base-lowest); }
+.obPromptNotice { padding: 8px; background: hsl(var(--yellow-300-hsl) / .1); border-radius: var(--radius-xs); border: 1px solid var(--status-warning-background); }
+.obPromptExplainer { gap: 24px; }
+.obPromptExplainer > div { display: flex; gap: 16px; }
+.obPromptExplainer img { box-sizing: content-box; padding: 8px; background: var(--background-base-lowest); border-radius: 50%; }
+.modalBody .obPromptRows { margin-bottom: 8px; }
+.modalBody .obPromptRow { min-height: 56px; }
+@container (max-width: 540px) {
+  .obPromptPreview { flex-basis: 100%; }
+  .obPromptAnswers { grid-template-columns: minmax(0, 1fr); }
+}

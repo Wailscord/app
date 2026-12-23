@@ -1,0 +1,55 @@
+.messageReportFollowUps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.messageReportFollowUps > h3 {
+  margin: 0;
+}
+
+.messageReportFollowUpRows {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.messageReportFollowUpRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-inline: var(--space-16);
+  padding-block: var(--space-16);
+}
+
+.messageReportFollowUpRow + .messageReportFollowUpRow {
+  border-top: 1px solid var(--border-muted);
+}
+
+.messageReportFollowUpCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.messageReportFollowUpRow > button {
+  flex: none;
+}
+
+.messageReportRecommendedSettings {
+  margin-bottom: var(--space-16);
+}
+
+.messageReportRecommendedSettings .messageReportFollowUpRows {
+  border: none;
+  border-radius: var(--space-8);
+}
+
+.messageReportRecommendedSettings > button {
+  align-self: flex-start;
+  padding: 0;
+}

@@ -1,0 +1,14 @@
+.relatedEmoji, .relatedEmojiChoose { display: flex; align-items: center; min-width: 0; }
+.relatedEmoji { width: 100%; background: var(--background-base-lowest); border-radius: var(--radius-sm); }
+.relatedEmojiChoose {
+  flex: 1;
+  min-height: 40px;
+  padding-inline: var(--space-12);
+  gap: var(--space-8);
+  color: var(--text-subtle);
+  background: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.relatedEmojiChoose:focus-visible { outline: 2px solid var(--border-focus); }
+.relatedEmojiChoose > :first-child { flex: none; }

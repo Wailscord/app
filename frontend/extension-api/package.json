@@ -1,0 +1,15 @@
+{
+  "name": "@wailscord/api",
+  "version": "1.0.0",
+  "description": "Types for the frontends of Wailscord extensions",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Wailscord/app.git", "directory": "frontend/extension-api" },
+  "homepage": "https://wailscord.github.io/app/",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./icons": { "types": "./icons.d.ts", "default": "./index.js" }
+  },
+  "files": ["*.d.ts", "index.js", "README.md"],
+  "peerDependencies": { "@types/react": "^19.0.0" }
+}

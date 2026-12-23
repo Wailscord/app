@@ -1,0 +1,161 @@
+.lay_sidebar:has(.voicePanel) {
+  --voice-panel-height: calc(56px + var(--media-height, 0px) + var(--voice-users-height, 0px));
+  --voice-account-height: 56px;
+  --custom-app-panels-height: calc(2px + var(--voice-account-height) + var(--voice-panel-height) + var(--share-height, 0px) + var(--voice-role-height, 0px) + var(--stream-request-height, 0px) + var(--device-prompt-height, 0px) + var(--spotify-height, 0px));
+}
+.lay_sidebar:has(.voiceMediaActions) { --media-height: 42px; }
+.lay_sidebar:not([data-collapsed=true]):has(.voiceUsers) { --voice-users-height: 28px; }
+.lay_sidebar:not([data-collapsed=true]):has(.voiceUsers[data-open=true]) { --voice-users-height: 84px; }
+.lay_sidebar[data-collapsed=true] .voiceUsers { display: none; }
+.voiceIntro { background: var(--background-surface-highest); border-radius: 8px; box-shadow: var(--shadow-high); color: var(--text-default); display: grid; gap: 8px; padding: 16px; width: 260px; }
+.lay_sidebar:has(.voiceRoleWarning) { --voice-role-height: 132px; }
+.lay_sidebar:has(.streamRequestPrompt) { --stream-request-height: 120px; }
+.streamRequestPrompt { display: grid; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-muted); }
+.streamRequestPrompt > div:first-child { display: flex; justify-content: space-between; align-items: center; }
+.streamRequestPrompt > div:first-child button { display: flex; padding: 2px; background: transparent; color: var(--interactive-icon-default); cursor: pointer; }
+.streamRequestPrompt > div:first-child button:hover { color: var(--interactive-icon-hover); }
+.streamRequestPrompt > button { overflow: hidden; white-space: nowrap; }
+.lay_sidebar[data-collapsed=true] .streamRequestPrompt { display: none; }
+.lay_sidebar[data-collapsed=true]:has(.streamRequestPrompt) { --stream-request-height: 0px; }
+.lay_sidebar:not([data-collapsed=true]):has(.devicePrompt) { --device-prompt-height: 100px; }
+.lay_sidebar:not([data-collapsed=true]):has(.devicePrompt .deviceSelect) { --device-prompt-height: 144px; }
+.lay_sidebar[data-collapsed=true] .devicePrompt { display: none; }
+.devicePrompt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 12px; }
+.devicePromptHeader, .devicePromptButtons { display: flex; align-items: center; gap: 8px; }
+.devicePromptHeader { justify-content: space-between; overflow-wrap: anywhere; }
+.devicePromptHeader button { display: flex; background: transparent; padding: 2px; color: var(--interactive-icon-default); cursor: pointer; }
+.devicePromptHeader button:hover { color: var(--interactive-icon-hover); }
+.devicePromptButtons > button { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.devicePromptTime { position: absolute; inset: auto 0 0; height: 2px; background: var(--background-brand); transform-origin: left; }
+.deviceDialog .modalActionBarTrailing { width: 100%; align-items: center; justify-content: flex-end; }
+.deviceDialogIgnore { flex: 1 1 120px; padding: 0; margin-right: auto; color: var(--text-link); background: transparent; text-align: left; max-width: 100%; overflow-wrap: anywhere; cursor: pointer; }
+.deviceDialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-8); }
+.deviceDialogIgnore:hover { text-decoration: underline; }
+.voiceRoleWarning { padding: 8px; border-bottom: 1px solid var(--border-muted); }
+.voiceRoleWarning button { margin-top: 8px; }
+.voiceSwitchDialog .modalActionBarTrailing { width: 100%; align-items: center; }
+.voiceSwitchActions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.lay_sidebar:has(.lay_panels > .screenShareControls) { --share-height: 48px; }
+.lay_panels:has(.voicePanel) {
+  max-height: calc(100% - 2 * var(--custom-panels-spacing));
+  overflow: auto;
+}
+.lay_panels > .screenShareControls {
+  height: var(--share-height);
+  padding: 0 var(--space-8);
+  gap: var(--space-8);
+}
+.lay_panels .screenShareStatus { margin-inline-end: auto; }
+.lay_sidebar[data-collapsed=true]:has(.lay_panels > .screenShareControls) { --share-height: 64px; }
+.lay_sidebar[data-collapsed=true]:has(.lay_panels > .screenShareControls :is(.screenShareAudio, .screenClipControl)) { --share-height: 100px; }
+.lay_sidebar[data-collapsed=true]:has(.lay_panels > .screenShareControls .screenShareAudio):has(.screenClipControl) { --share-height: 136px; }
+.lay_sidebar[data-collapsed=true] .lay_panels > .screenShareControls {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.lay_sidebar[data-collapsed=true] .screenShareStatus { margin-inline-end: 0; }
+.lay_sidebar[data-collapsed=true] .screenShareStatus span { display: none; }
+.lay_sidebar:has(.voicePanel) .lay_sidebarList { padding-bottom: calc(var(--custom-app-panels-height) + 16px); }
+.voicePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: var(--voice-panel-height);
+  box-sizing: border-box;
+  padding: 6px calc(var(--custom-guild-list-padding) - var(--custom-panels-spacing) + 4px) 12px;
+  border-bottom: 1px solid var(--border-muted);
+}
+.voiceConnectionRow { display: flex; align-items: center; gap: var(--space-8); }
+.voiceMediaActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.voiceMediaActions button.pbtn_button {
+  align-items: center;
+  display: flex;
+  font: var(--font-weight-medium) 14px/18px var(--font-primary);
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  color: var(--control-secondary-text-default);
+  background: var(--control-secondary-background-default);
+  border: 1px solid var(--border-muted);
+}
+.voiceMediaActions button.pbtn_button:hover { background: var(--control-secondary-background-hover); }
+.voiceMediaActions button.pbtn_button[aria-disabled=true] { opacity: .3; cursor: not-allowed; }
+.voiceMediaActions button.pbtn_button svg { width: 20px; height: 20px; }
+.voiceMediaActions button:is(.callCamera[aria-pressed=true], .screenShareStop) {
+  background: var(--opacity-green-12);
+  border-color: var(--opacity-green-12);
+  color: var(--green-new-30);
+}
+.voiceMediaActions button:is(.callCamera[aria-pressed=true], .screenShareStop):hover { background: var(--opacity-green-24); }
+.voicePanelSummary { flex: 1; min-width: 0; }
+.voicePanelSummary button {
+  display: block;
+  max-width: 100%;
+  background: transparent;
+  text-align: start;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+.voicePanelLocation svg { display: none; }
+.voiceConnectionStatus[data-phase] { color: var(--text-feedback-warning); }
+.voiceConnectionStatus:is([data-step=noRoute], [data-step=disconnected]) { color: var(--text-feedback-critical); }
+.voiceConnectionStatus[data-phase=connected] { color: var(--text-feedback-positive); }
+.voiceConnectionStatus[data-quality=unknown] svg { color: var(--text-muted); }
+.voiceConnectionStatus[data-quality=average] svg { color: var(--text-feedback-warning); }
+.voiceConnectionStatus[data-quality=bad] svg { color: var(--text-feedback-critical); }
+.voiceConnectionStatus .voiceStatusLabels { display: grid; min-width: 0; }
+.voiceStatusLabels span { grid-area: 1 / 1; }
+.voiceConnectionStatus:not(:hover, :focus-visible) .voiceStatusLabels span:last-child,
+.voiceConnectionStatus:is(:hover, :focus-visible) .voiceStatusLabels span:first-child { opacity: 0; }
+.voicePanel .voiceConnectionStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.voicePanel .voiceConnectionStatus svg, .voicePanel button.voiceDisconnect { flex: none; }
+.voiceStatusLabels span, .voicePanelName { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.voicePanelName { font-size: 12px; line-height: 16px; color: var(--text-subtle); }
+.voicePanelLocation:enabled:hover .voicePanelName { text-decoration: underline; }
+.voicePanelRestriction { display: flex; color: var(--icon-feedback-critical); }
+.voicePanel button.voiceTalkControl[data-warning=true] { color: var(--text-feedback-warning); }
+.voicePanel button.voiceTalkControl[data-active=true] { color: var(--text-feedback-positive); background: var(--background-feedback-mod-positive); }
+.voicePanel button.voiceDisconnect:hover { color: var(--icon-feedback-critical); background: var(--opacity-red-12); }
+.callTray button.callCamera[aria-pressed=true] {
+  background: var(--background-feedback-mod-positive);
+  color: var(--text-feedback-positive);
+}
+.lay_sidebar[data-collapsed=true]:has(.voicePanel) {
+  --voice-panel-height: calc(104px + var(--talk-height, 0px) + var(--media-height, 0px) + var(--soundboard-height, 0px));
+  --voice-account-height: 128px;
+}
+.lay_sidebar[data-collapsed=true]:has(.voiceTalkControl) { --talk-height: 32px; }
+.lay_sidebar[data-collapsed=true]:has(.voiceMediaActions) { --media-height: 72px; }
+.lay_sidebar[data-collapsed=true]:has(.voiceSoundboardButton) { --soundboard-height: 36px; }
+.lay_sidebar[data-collapsed=true] .voicePanel { gap: var(--space-4); padding: var(--space-8); }
+.lay_sidebar[data-collapsed=true] .voiceConnectionRow { flex-direction: column; gap: 0; }
+.lay_sidebar[data-collapsed=true] .voiceMediaActions { grid-template-columns: 32px; justify-content: center; gap: var(--space-4); }
+.lay_sidebar[data-collapsed=true] .voicePanelSummary button { padding: var(--space-4) var(--space-8); }
+.lay_sidebar[data-collapsed=true] .voicePanelLocation svg { display: block; color: var(--text-subtle); }
+.lay_sidebar[data-collapsed=true] .voicePanel .voiceConnectionStatus span,
+.lay_sidebar[data-collapsed=true] .voicePanelName,
+.lay_sidebar[data-collapsed=true] .voicePanelRestriction { display: none; }
+.lay_sidebar[data-collapsed=true] .voicePanel + .acct_container {
+  height: var(--voice-account-height);
+  flex-direction: column-reverse;
+}
+.lay_sidebar[data-collapsed=true] .voicePanel + .acct_container .acct_buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.lay_sidebar[data-collapsed=true] .acct_buttons > :not(.abtn_audioButtonParent),
+.lay_sidebar[data-collapsed=true] .abtn_buttonChevron { display: none; }
+.lay_sidebar[data-collapsed=true] .abtn_audioButtonWithMenu { border-radius: var(--radius-sm); }

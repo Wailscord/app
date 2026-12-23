@@ -1,0 +1,22 @@
+.callFocusActions .callGiftButton { display: flex; align-items: center; gap: 4px; width: auto; padding-inline: 8px; font-size: 14px; color: var(--text-strong); }
+.callGiftPanel { display: flex; flex-direction: column; gap: 12px; width: 396px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 16px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); }
+.callGiftItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: min(420px, 50vh); overflow-y: auto; }
+.callGiftPanel:has(.callStats) { padding-top: 0; }
+.callGiftButton > img { width: 16px; height: 16px; border-radius: var(--radius-xs); }
+.callStats { display: grid; gap: 12px; margin-inline: -16px; padding: 16px; border-bottom: 1px solid var(--border-normal); }
+.callStatsNotice { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 12px; border-radius: var(--radius-sm); background: var(--background-surface-highest); }
+.callStatsNotice > svg { flex: none; }
+.callStatsNotice > button { display: grid; flex: none; padding: 2px; background: none; color: var(--interactive-icon-default); }
+.callStatsLink { padding: 0; background: none; color: var(--text-link); font: inherit; }
+.callStatsLink:hover { text-decoration: underline; }
+.tileActions { position: absolute; bottom: var(--tile-inset); inset-inline-end: var(--tile-inset); display: flex; gap: 4px; }
+.callTile:not(:hover, :focus-within) .tileGift[data-open=false] { opacity: 0; }
+.tileLabels { position: absolute; bottom: var(--tile-inset); inset-inline: var(--tile-inset); display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
+.tileLabels:has(+ .tileActions .tileGift) { margin-inline-end: 40px; }
+.tileLabels > * { pointer-events: auto; }
+.tileGame { display: flex; align-items: center; gap: 4px; min-width: 32px; padding: 6px 8px; border-radius: 8px; background: var(--control-overlay-secondary-background-default); color: var(--control-overlay-secondary-text-default); }
+.tileGame:hover { background: var(--control-overlay-secondary-background-hover); color: var(--control-overlay-secondary-text-hover); }
+.tileGame > img { flex: none; width: 20px; height: 20px; border-radius: var(--radius-xs); }
+@container tile (width <= 320px) { .tileGame > .tileName { display: none; } .tileGame { flex: none; padding: 6px; } }
+@container tile (width <= 220px) or (height < 116px) { .tileGame { padding: 0; min-width: 0; } }
+.callGiftItems > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

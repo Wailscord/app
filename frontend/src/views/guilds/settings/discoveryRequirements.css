@@ -1,0 +1,17 @@
+.guildDiscoveryRequirements { padding: var(--space-16); border-radius: var(--radius-md); background: var(--background-surface-high); }
+.guildDiscoveryStatus, .guildDiscoveryCheck { display: flex; align-items: flex-start; gap: var(--space-12); overflow-wrap: anywhere; }
+.guildDiscoveryStatus { align-items: center; padding-bottom: var(--space-8); }
+.guildDiscoveryStatus img, .guildDiscoveryCheck > svg { flex: none; }
+.guildDiscoveryCheck { padding-block: var(--space-12); }
+.guildDiscoveryCheck + .guildDiscoveryCheck { border-top: 1px solid var(--border-subtle); }
+.guildDiscoveryCheck:last-child { padding-bottom: 0; }
+.guildDiscoveryExplanation, .guildDiscoveryMetric { color: var(--text-muted); font-size: 14px; line-height: 18px; }
+.guildDiscoveryExplanation { margin-top: var(--space-4); }
+.guildDiscoveryCritical { color: var(--text-feedback-critical); }
+.guildDiscoveryMetric { display: flex; flex-direction: column; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--border-subtle); }
+.guildDiscoveryMetric progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; }
+.guildDiscoveryMetric progress::-webkit-progress-bar { background-color: var(--background-mod-strong); }
+.guildDiscoveryMetric progress::-webkit-progress-value { background: var(--text-feedback-warning); }
+.guildDiscoveryMetric progress.critical::-webkit-progress-value { background: var(--text-feedback-critical); }
+.guildDiscoveryNumbers { display: flex; justify-content: space-between; gap: var(--space-8); color: var(--text-default); font-size: 12px; line-height: 16px; }
+.guildDiscoveryNumbers > :last-child { text-align: end; }

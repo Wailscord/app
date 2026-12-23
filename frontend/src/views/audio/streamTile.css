@@ -1,0 +1,124 @@
+.streamTile { background: var(--background-surface-high); }
+.streamTile[data-watching=true] { background: var(--black); }
+.streamFocus {
+  position: absolute;
+  inset: 0;
+  background: none;
+  border-radius: inherit;
+}
+.streamFocus:focus-visible { outline: 3px solid var(--focus-primary, #00b0f4); outline-offset: -6px; }
+.streamTile :is(.tileLabel, .tileStream) { pointer-events: none; }
+.streamTile .tileLabel svg { flex: none; }
+.streamStatus, .streamControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.streamStatus { position: relative; }
+.streamNotice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 4px;
+  color: var(--text-strong);
+  text-align: center;
+  overflow: auto;
+  max-height: calc(100% - 64px);
+  box-sizing: border-box;
+}
+.streamNotice .button { margin-top: var(--space-8); flex: none; }
+.streamErrorCode { color: var(--text-subtle); text-align: center; user-select: text; }
+@container tile (width < 400px) {
+  .streamNotice .streamHelp { display: none; }
+}
+@container tile (height < 180px) {
+  .streamNotice { max-height: 100%; gap: 0; font-size: 13px; }
+  .streamNotice .button { margin-top: 4px; }
+  .streamTile:has(.streamNotice) :is(.tileLabel, .tileStream) { display: none; }
+  .streamTile[data-watching=true] .streamNotice { margin-bottom: 40px; max-height: calc(100% - 40px); }
+}
+.streamControls { position: relative; max-width: calc(100% - 8px); }
+.streamControls .watchShort { display: none; }
+@container tile (width < 195px) {
+  .streamControls .watchLong { display: none; }
+  .streamControls .watchShort { display: inline; }
+}
+@container tile (width < 152px) {
+  .streamTile[data-watching=false] .streamControls:has(.button + .button) .buttonText { display: none; }
+  .streamTile[data-watching=false] .streamControls:has(.button + .button) .button { --__button-min-width: 32px; width: 32px; }
+}
+.streamTile[data-watching=true] .streamControls {
+  position: absolute;
+  bottom: var(--tile-inset);
+  inset-inline-end: var(--tile-inset);
+  padding: 4px 8px 4px 4px;
+  border-radius: 8px;
+  background: var(--control-overlay-secondary-background-default);
+  box-sizing: border-box;
+}
+.streamTile[data-watching=true] .tileLabel { max-width: calc(100% - 400px); }
+.streamTile[data-watching=true] .button { max-width: 172px; }
+.ownStreamTile[data-watching=true] .tileLabel { max-width: calc(100% - 216px); }
+.ownStreamTile .callPictureMessage { position: relative; pointer-events: none; justify-items: center; }
+.ownStreamTile .callPictureMessage .button { pointer-events: auto; }
+@container tile (width < 340px) or (height < 132px) {
+  .ownStreamTile .callPictureMessage { font-size: 12px; max-width: 74%; line-height: 15px; }
+  .ownStreamTile .callPictureMessage small { display: none; }
+  .ownStreamTile[data-watching=true] .callPictureMessage { max-width: calc(100% - 128px); }
+}
+@container tile (width < 195px) or (height < 95px) {
+  .ownStreamTile .callPictureMessage { font-size: 0; gap: 0; }
+  .ownStreamTile .callPictureMessage .button { font-size: 12px; }
+}
+.streamControls button:not(.button) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  padding: 0;
+  color: var(--control-overlay-secondary-icon-default);
+  background: none;
+}
+.streamControls button:not(.button):hover { background: var(--background-mod-strong); }
+.streamControls .slider { width: 84px; min-width: 0; }
+.streamControls .sliderInput { min-width: 0; }
+.streamVolume { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+@container tile (width < 540px) {
+  .streamTile[data-watching=true] .tileLabel { max-width: calc(100% - 270px); }
+  .streamTile[data-watching=true] .button { --__button-min-width: 32px; width: 32px; }
+  .streamTile[data-watching=true] .button .buttonChildrenWrapper { padding: 0; }
+  .streamTile[data-watching=true] .buttonText { display: none; }
+}
+@container tile (width < 340px) {
+  .streamTile[data-watching=true] .tileLabel { top: 4px; bottom: auto; max-width: calc(100% - 72px); }
+  .streamTile[data-watching=true][data-focused=true] .tileLabel { inset-inline-start: 84px; max-width: calc(100% - 144px); }
+}
+@container tile (width < 340px) or (height < 116px) {
+  .streamTile[data-watching=true] .streamControls { --tile-inset: 4px; gap: 4px; }
+  .streamVolume { display: none; }
+}
+@container tile (height < 116px) {
+  .streamTile[data-watching=true] .tileLabel, .streamStatus > span:not(.spinner) { display: none; }
+  .streamStatus { bottom: 12px; }
+}
+@container tile (width < 180px) or (height < 90px) {
+  .streamControls .button.hasText .buttonChildrenWrapper { padding: 0 4px; }
+  .streamTile[data-watching=false] .streamControls { position: absolute; bottom: 4px; }
+  .streamTile[data-watching=false] .tileLabel { top: 4px; bottom: auto; max-width: calc(100% - 56px); }
+  .streamTile[data-focused=true] .tileLabel { display: none; }
+  .streamTile[data-watching=true] .tileStream { display: none; }
+  .streamStatus { bottom: 22px; }
+}
+@container tile (width < 124px) or (height < 60px) {
+  .streamControls .button { --__button-min-width: 32px; width: 32px; }
+  .streamControls .buttonText, .streamControls .slider, .streamControls button:not(.button), .streamTile .tileStream { display: none; }
+  .streamTile .streamControls { inset-inline-end: 4px; }
+  .streamTile[data-watching=true] .streamControls { padding: 0; }
+  .streamStatus { bottom: auto; inset-inline-end: 18px; }
+  .streamTile[data-watching=false] .tileLabel { top: auto; max-width: calc(100% - 44px); }
+  .streamTile .tileLabel svg { display: none; }
+}

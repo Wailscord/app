@@ -1,0 +1,13 @@
+.qrCodeOverlay {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+.qrCode { display: block; }
+.qrCodeLogo {
+  height: 40px;
+  image-rendering: crisp-edges;
+  width: 40px;
+}

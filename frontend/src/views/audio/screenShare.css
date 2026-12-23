@@ -1,0 +1,63 @@
+.screenShareOptions { color: var(--text-subtle); }
+.screenQualityTitle { color: var(--text-default); margin-bottom: var(--space-8); }
+.screenQualityFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+.screenQualityFields .selectFieldContainer { margin-top: var(--space-4); }
+.screenQualityLocked { display: flex; align-items: center; gap: var(--space-8); }
+.screenShareOption {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-default);
+  margin: var(--space-16) 0 var(--space-4);
+}
+.screenShareOption > label:first-child { flex: 1; cursor: pointer; }
+.screenShareControls button.screenShareAudio[aria-pressed=false] { color: var(--icon-feedback-critical); }
+.screenSharePreview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 45vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--black);
+}
+.screenShareDetails, .screenShareDetails span, .screenShareControls, .screenShareStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.screenShareDetails {
+  margin-top: var(--space-12);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--text-subtle);
+}
+.screenShareControls { min-width: 0; max-width: 100%; }
+.screenShareControls button, .screenShareStatus svg { flex: none; }
+.screenShareStatus span { overflow: hidden; text-overflow: ellipsis; }
+.screenShareStatus {
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  color: var(--text-feedback-warning);
+}
+.screenShareStatus[data-live=true] {
+  background: var(--badge-critical-background);
+  color: var(--badge-critical-text);
+  text-transform: uppercase;
+}
+.screenShareControls button.screenShareStop {
+  color: var(--control-critical-primary-icon-default);
+  background: var(--control-critical-primary-background-default);
+}
+.screenShareControls button.screenShareStop:is(:hover, :focus-visible) {
+  background: var(--control-critical-primary-background-hover);
+}
+.captureEmpty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center; }

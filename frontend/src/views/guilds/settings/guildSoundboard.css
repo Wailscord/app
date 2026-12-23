@@ -1,0 +1,81 @@
+.guildSoundHelp { margin: 8px 0 16px; }
+.guildSoundboard > [role="alert"] { margin-bottom: 12px; }
+.guildSoundRetry, .guildSoundSlots, .guildSoundEmpty, .guildSoundRow, .guildSoundName, .guildSoundUploader, .guildSoundActions,
+.soundForm, .soundTransport, .soundPreviewPlayer { display: flex; align-items: center; }
+.guildSoundRetry { gap: var(--space-12); }
+.guildSoundboard .guildSoundSlots { margin-block: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); gap: 4px; }
+.guildSoundSlots svg { color: var(--guild-boosting-pink); }
+.guildSoundEmpty { margin-top: 40px; flex-direction: column; gap: 8px; color: var(--icon-muted); }
+.guildSoundEmpty > :last-child { margin-top: 32px; }
+.guildSoundTable {
+  display: grid;
+  column-gap: 8px;
+  grid-template-columns: 60px minmax(0, 1fr) min(200px, 40%) 68px;
+}
+.guildSoundRow {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-height: 60px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.guildSoundEmoji { color: var(--icon-muted); }
+.guildSoundUploader, .guildSoundName {
+  min-width: 0;
+  align-self: stretch;
+  gap: var(--space-4);
+  cursor: pointer;
+  text-align: start;
+  color: var(--text-default);
+  background: none;
+}
+.guildSoundUploader > :first-child { flex-shrink: 0; }
+.guildSoundName > svg { margin-inline-start: 4px; flex-shrink: 0; width: 16px; height: 16px; }
+.guildSoundActions { grid-column: -2; gap: var(--space-4); }
+.guildSoundName > svg, .guildSoundActions { opacity: 0; transition: opacity .2s ease; }
+.guildSoundRow:is(:hover, :focus-within) :is(.guildSoundName > svg, .guildSoundActions), .guildSoundRow[data-active] .guildSoundName > svg { opacity: 1; }
+.guildSoundRow button:focus-visible { outline: 2px solid var(--border-focus); border-radius: var(--radius-sm); }
+@media (hover: none) { .guildSoundRow :is(.guildSoundActions, .guildSoundName > svg) { opacity: 1; } }
+.soundForm { align-items: stretch; flex-direction: column; gap: var(--space-16); }
+.soundForm input[readonly]:not(:disabled) { cursor: pointer; }
+.soundDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.soundPreview { display: grid; gap: var(--space-8); }
+.soundPreviewPlayer { padding: 12px 24px 12px 8px; gap: 20px; border-radius: var(--radius-sm); background: var(--background-base-lowest); }
+.soundTransport { flex-direction: column; min-width: 52px; }
+.soundWave { position: relative; flex: 1; height: 72px; color: var(--icon-strong); }
+.soundWave svg { position: absolute; width: 100%; height: 100%; }
+.soundRegion { position: absolute; inset-block: 0; background-color: var(--background-mod-strong); }
+.soundWave input {
+  --grip: 6px;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--grip) / -2);
+  width: calc(100% + var(--grip));
+  height: 100%;
+  cursor: ew-resize;
+}
+.soundWave .soundHandle { --grip: 16px; pointer-events: none; }
+.soundWave .soundHandle-start { transform: translateX(-8px); }
+.soundWave .soundHandle-end { transform: translateX(8px); }
+.soundWave input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--grip);
+  height: 72px;
+  background: var(--interactive-text-active);
+  border-radius: 100px;
+  pointer-events: auto;
+}
+.soundHandle::-webkit-slider-thumb { background-image: linear-gradient(var(--background-mod-normal), var(--background-mod-normal)); background-size: 4px 20px; background-repeat: no-repeat; background-position: center; }
+.soundWave input::-moz-range-thumb { width: var(--grip); height: 72px; background: var(--interactive-text-active); border-radius: 100px; pointer-events: auto; }
+.soundWave input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--border-focus); }
+.soundWave input:focus-visible::-moz-range-thumb { outline: 2px solid var(--border-focus); }
+.guildSoundLevel { display: flex; padding: 0; background: none; color: inherit; cursor: pointer; }
+.soundServer { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+.soundServer > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soundServerSlots { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }

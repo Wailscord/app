@@ -1,0 +1,219 @@
+.manageGiftedSubscriptions {
+  margin-inline-start: auto;
+}
+
+.purchasedGiftSections,
+.purchasedGiftSection,
+.purchasedGiftList,
+.purchasedGiftsEmpty {
+  display: flex;
+  flex-direction: column;
+}
+
+.purchasedGiftSections { gap: var(--space-32); }
+.purchasedGiftSection { gap: 12px; }
+.purchasedGiftList { gap: var(--space-lg); }
+
+.purchasedGiftLoading,
+.purchasedGiftRetry {
+  align-items: center;
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.purchasedGiftsEmpty {
+  align-items: center;
+  padding-block: var(--space-40);
+  text-align: center;
+}
+
+.purchasedGiftsEmpty h3 {
+  color: var(--text-default);
+  font-size: 24px;
+  line-height: 1.17;
+}
+
+.purchasedGiftsEmpty p {
+  color: var(--text-muted);
+  line-height: 1.25;
+  margin-top: 8px;
+}
+
+.purchasedGiftCard {
+  border-radius: 5px;
+  color: var(--text-strong);
+  overflow: hidden;
+}
+
+.purchasedGiftHeader {
+  align-items: center;
+  background-color: var(--background-base-lowest);
+  color: var(--text-strong);
+  display: flex;
+  font-size: 16px;
+  padding: 20px;
+  position: relative;
+  text-align: start;
+  width: 100%;
+}
+
+.purchasedGiftHeader:hover { background-color: var(--interactive-background-hover); }
+button.purchasedGiftHeader { cursor: pointer; }
+button.purchasedGiftHeader:focus-visible { outline-offset: -3px; }
+
+.purchasedGiftHeader > :not(.purchasedGiftSplash, .purchasedGiftHeaderText) {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.purchasedGiftSplash {
+  border-radius: 5px;
+  filter: grayscale(100%);
+  height: 100%;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  mask: radial-gradient(100% 100% at top left, rgb(255 255 255 / 60%), transparent);
+  object-fit: cover;
+  object-position: 50% 40%;
+  opacity: .3;
+  pointer-events: none;
+  position: absolute;
+  width: 300px;
+}
+
+.purchasedGiftGame {
+  background-size: cover;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.purchasedGiftBox { color: var(--text-brand); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .purchasedGiftHeader:hover .purchasedGiftBox { animation: purchasedGiftOpen .65s ease-in-out; }
+}
+
+@keyframes purchasedGiftOpen {
+  25% { transform: rotate(-8deg); }
+  55% { transform: rotate(6deg) translateY(-2px); }
+  80% { transform: rotate(-3deg); }
+}
+
+.purchasedGiftHeaderText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  line-height: 19px;
+  margin-inline: 20px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+
+.purchasedGiftSubtitle,
+.purchasedGiftDetail {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.purchasedGiftSubtitle {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-weight: var(--font-weight-semibold);
+  gap: 4px;
+}
+
+.purchasedGiftSubtitle:has(img) { margin-top: 2px; }
+.purchasedGiftDetail { color: var(--primary-300); }
+.purchasedGiftBody { background-color: var(--background-mod-normal); }
+
+.purchasedGiftBody :is(.purchasedGiftLoading, .purchasedGiftRetry) {
+  margin-top: 0;
+  padding: 20px;
+}
+
+.purchasedGiftRow {
+  border-bottom: 1px solid transparent;
+  margin: 0 20px;
+  padding: 20px 0 19px;
+}
+
+.theme-dark .purchasedGiftRow { border-color: hsl(var(--primary-500-hsl) / .6); }
+.purchasedGiftRow:last-child { border-bottom: none; }
+
+.purchasedGiftGenerate {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding-block: 22px;
+}
+
+.purchasedGiftCode {
+  align-items: center;
+  background-color: var(--input-background-default);
+  border: 1px solid var(--input-border-default);
+  border-radius: var(--radius-sm);
+  display: flex;
+  height: 40px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color .2s ease-in-out;
+}
+
+.purchasedGiftCode:focus-within { border-color: var(--input-border-active); }
+.purchasedGiftCode[data-mode="error"] {
+  background-color: var(--background-feedback-mod-critical);
+  border-color: var(--text-feedback-critical);
+}
+
+.purchasedGiftCode[data-mode="success"] {
+  background-color: var(--background-feedback-mod-positive);
+  border-color: var(--text-feedback-positive);
+}
+
+.purchasedGiftCode input {
+  background-color: transparent;
+  border: none;
+  color: var(--text-default);
+  cursor: text;
+  flex: 1 1 auto;
+  font-size: 16px;
+  line-height: 20px;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 10px;
+  padding-inline: 10px 0;
+  text-overflow: ellipsis;
+  user-select: text;
+  white-space: nowrap;
+}
+
+.purchasedGiftCode .button {
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+  margin-inline-end: 4px;
+  padding: 2px 20px;
+}
+
+.purchasedGiftCode .button .buttonChildrenWrapper {
+  min-height: 24px;
+  padding: 0;
+}
+
+.purchasedGiftLink {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--text-link);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.purchasedGiftLink:hover { text-decoration: underline; }
+.purchasedGiftLink:disabled { cursor: not-allowed; opacity: .5; }

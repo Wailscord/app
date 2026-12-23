@@ -1,0 +1,104 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+vars:
+  APP_ID: io.github.wailscord
+  MIN_SDK: '26'
+  HOST_ARCH: '{{ARCH}}'
+  SDK_ROOT:
+    sh: 'echo "${ANDROID_HOME:-$([ -d "$HOME/Library/Android/sdk" ] && echo "$HOME/Library/Android/sdk" || echo "$HOME/Android/Sdk")}"'
+  ADB: '{{.SDK_ROOT}}/platform-tools/adb'
+
+tasks:
+  build:
+    summary: Builds a debug APK for the emulator
+    cmds:
+      - task: compile
+        vars:
+          ARCH: '{{.ARCH | default .HOST_ARCH}}'
+          BUILD_FLAGS: '-tags android,debug -buildvcs=false -gcflags=all="-l"'
+      - task: assemble
+        vars:
+          VARIANT: debug
+
+  package:
+    summary: Builds the APK of a release for phones, or with ARCH=amd64 for emulators and Chromebooks
+    cmds:
+      - task: compile
+        vars:
+          ARCH: '{{.ARCH}}'
+          BUILD_FLAGS: '-tags production,android -trimpath -buildvcs=false -ldflags="-w -s {{.VERSION_FLAG}}"'
+      - task: assemble
+        vars:
+          VARIANT: release
+          OUTPUT: '{{.APP_NAME}}-android-{{.ARCH}}.apk'
+    vars:
+      ARCH: '{{.ARCH | default "arm64"}}'
+
+  compile:
+    internal: true
+    deps:
+      - task: common:go:mod:tidy
+      - task: overlay
+      - task: common:build:frontend
+        vars:
+          BUILD_FLAGS: '{{if eq OS "linux"}}-tags purego{{end}}'
+    preconditions:
+      - sh: test -d "{{.NDK}}"
+        msg: "The Android NDK is missing. Install it with sdkmanager, or set ANDROID_NDK_HOME."
+    cmds:
+      - rm -rf build/android/app/src/main/jniLibs
+      - go build -buildmode=c-shared -overlay build/android/overlay.json {{.BUILD_FLAGS}} -o build/android/app/src/main/jniLibs/{{.ABI}}/libwails.so
+    vars:
+      NDK:
+        sh: 'echo "${ANDROID_NDK_HOME:-$(ls -d "{{.SDK_ROOT}}"/ndk/* 2>/dev/null | sort -V | tail -1)}"'
+      ABI: '{{if eq .ARCH "arm64"}}arm64-v8a{{else}}x86_64{{end}}'
+      TRIPLE: '{{if eq .ARCH "arm64"}}aarch64{{else}}x86_64{{end}}-linux-android{{.MIN_SDK}}'
+    env:
+      GOOS: android
+      GOARCH: '{{.ARCH}}'
+      CGO_ENABLED: '1'
+      CGO_LDFLAGS: '-Wl,-z,max-page-size=16384'
+      CC: '{{.NDK}}/toolchains/llvm/prebuilt/{{OS}}-x86_64/bin/{{.TRIPLE}}-clang'
+      CXX: '{{.NDK}}/toolchains/llvm/prebuilt/{{OS}}-x86_64/bin/{{.TRIPLE}}-clang++'
+
+  assemble:
+    internal: true
+    dir: build/android
+    cmds:
+      - ./gradlew assemble{{.VARIANT | title}}
+      - mkdir -p "{{.ROOT_DIR}}/{{.BIN_DIR}}"
+      - cp app/build/outputs/apk/{{.VARIANT}}/app-{{.VARIANT}}.apk "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.OUTPUT}}"
+    vars:
+      OUTPUT: '{{.OUTPUT | default (printf "%s.apk" .APP_NAME)}}'
+    env:
+      WAILSCORD_VERSION: '{{.VERSION_NUMBER}}'
+
+  overlay:
+    internal: true
+    sources:
+      - build/config.yml
+    generates:
+      - build/android/overlay.json
+      - build/android/gen/main_android.gen.go
+    cmds:
+      - wails3 android overlay:gen -out build/android/overlay.json -config build/config.yml
+
+  install:
+    summary: Installs the built APK on the connected device and starts it
+    cmds:
+      - '"{{.ADB}}" install -r "{{.BIN_DIR}}/{{.APP_NAME}}.apk"'
+      - '"{{.ADB}}" shell am start -n {{.APP_ID}}/com.wails.app.MainActivity'
+
+  run:
+    summary: Builds, installs and starts a debug build
+    cmds:
+      - task: build
+      - task: install
+
+  logs:
+    summary: Follows the app's log
+    cmds:
+      - '"{{.ADB}}" logcat -v time | grep -E "(Wails|{{.APP_NAME}})"'

@@ -1,0 +1,37 @@
+.profileImageSelection .modalBodyInner { display: flex; flex-direction: column; gap: 24px; }
+.profileImageSources { display: flex; flex-direction: column; gap: 8px; }
+.profileImagePerk { display: inline-flex; align-items: center; gap: 4px; }
+.profileImageOptions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.profileImageOption {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--background-mod-normal);
+  border-radius: var(--radius-sm);
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  isolation: isolate;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+  position: relative;
+  text-align: center;
+  width: 100%;
+}
+.profileImageOption > span { display: flex; align-items: center; gap: 4px; }
+.profileImageOption:hover { color: var(--interactive-text-hover); background: var(--background-mod-strong); }
+.profileImageOption:disabled { opacity: .6; cursor: default; }
+.profileGifOption, .profileGifOption:hover { background: linear-gradient(125deg,#4830a5,#9f417b); color: white; }
+.profileGifMontage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; inset: 0; position: absolute; z-index: -1; }
+.profileGifMontage > div { background-position: center; background-size: cover; }
+.profileGifMontage::after { position: absolute; inset: 0; content: ""; background: #0008; }
+.profileGifBrowser .gifPicker { background: none; height: clamp(240px, 60vh, 480px); }
+.profileGifBrowser .gifHeader { background: none; padding-inline: 0; }
+.profileGifBrowser[aria-busy="true"] { opacity: .5; }
+.profileImageOffer img { display: block; margin-inline: auto; }
+.profileOfferAvatar { width: 160px; border-radius: 50%; }
+.profileOfferBanner { width: 100%; border-radius: var(--radius-sm); }
+.profilePreviewNotice { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; background: var(--background-mod-subtle); }
+.profilePreviewNotice > .button { margin-inline-start: auto; }

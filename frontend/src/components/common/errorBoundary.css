@@ -1,0 +1,4 @@
+.crashScreen { align-items: center; background: var(--background-base-lower); color: var(--text-default); display: flex; flex-direction: column; height: 100vh; justify-content: center; text-align: center; }
+.crashScreen img { margin-bottom: 40px; }
+.crashScreen h2 { color: var(--text-strong); font-size: 24px; font-weight: var(--font-weight-semibold); margin-bottom: 16px; }
+.crashScreen p { color: var(--text-muted); font-size: 16px; margin-bottom: 20px; max-width: 440px; }

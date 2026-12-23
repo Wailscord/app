@@ -1,0 +1,17 @@
+.gameStarter {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 50%;
+  border-bottom: 6px solid var(--border-subtle);
+}
+.gameStarterScroll { min-height: 0; }
+.gameStarterScroll > ol { margin: 0; padding: 0; list-style: none; }
+.gameStarter .chatMessage.groupStart { margin-top: 16px; }
+.gameStarterDetails { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin: 16px; }
+.gameStarterDetails:empty { display: none; }
+.gameStarterDetails .postTags { gap: 8px; margin: 0; flex-wrap: wrap; }
+.gameStarterDetails .gameInvite { max-width: 100%; margin: 0; }
+.gameStarter .postActions { position: static; margin: 0; padding: 16px; border-top: 1px solid var(--border-subtle); background: transparent; }
+.gameStarterVoice { margin: 0 16px; padding: 16px 0; border-top: 1px solid var(--border-subtle); }
+.gameStarterDetails:empty + .postActions { margin-top: 16px; }

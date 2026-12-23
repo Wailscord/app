@@ -1,0 +1,56 @@
+.avatarWrapper {
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+.avatarPointer {
+  cursor: pointer;
+}
+.avatarMask {
+  display: block;
+  pointer-events: none;
+  position: relative;
+  width: auto;
+}
+.avatarSvg {
+  contain: paint;
+  position: absolute;
+}
+.avatarStack {
+  display: grid;
+  height: 100%;
+  width: 100%;
+}
+.avatarImage {
+  border-radius: 50%;
+  display: block;
+  grid-area: 1/1;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  width: 100%;
+}
+.avatarImage::before {
+  background-color: var(--background-mod-subtle);
+  content: "";
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.avatarDecoration {
+  contain: paint;
+  left: -10%;
+  pointer-events: none;
+  position: absolute;
+  top: -10%;
+}
+.avatarDecorationImage {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.avatarWrapper:focus-visible {
+  box-shadow: 0 0 0 4px var(--focus-primary, #00b0f4);
+  outline: none;
+}

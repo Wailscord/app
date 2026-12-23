@@ -1,0 +1,62 @@
+.voiceDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: min(300px, 100vw - 24px);
+  max-height: min(100vh - 24px, var(--reference-position-layer-max-height, 100vh));
+  padding: var(--space-16);
+  box-sizing: border-box;
+  overflow: auto;
+  color: var(--text-default);
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-high);
+  text-align: start;
+}
+.voiceDetails > * { flex-shrink: 0; }
+.voiceDetails .top .tabBarItem { padding-bottom: var(--space-8); }
+.voiceDetailsStats { font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+.voiceDetailsStats strong { font-weight: var(--font-weight-semibold); }
+.voiceDetailsSecure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-feedback-positive);
+  background: var(--background-feedback-mod-positive);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-8);
+}
+.voiceDetailsGraph {
+  align-self: center;
+  width: min(258px, 100%);
+  background: var(--background-base-lower);
+  font-size: 11px;
+  fill: var(--text-default);
+}
+.voiceDetailsGraph path { fill: none; stroke: var(--background-mod-muted); }
+.voiceDetailsGraph path.voicePingTrace { stroke: var(--brand-500); stroke-width: 1.5; }
+.voiceDetailsGraph circle { fill: var(--brand-500); }
+.voiceDetails hr { border: none; border-top: 1px solid var(--border-subtle); margin: 0; }
+.voicePrivacyCode, .voicePrivacyPending {
+  border-radius: var(--radius-sm);
+  background: var(--background-base-lower);
+  text-align: center;
+}
+.voiceDetails .voicePrivacyCopy { width: 100%; }
+.voicePrivacyPending { display: grid; place-items: center; min-height: 104px; }
+.voicePrivacyCode {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-16) var(--space-8);
+  padding: var(--space-12);
+  position: relative;
+}
+.voicePrivacyCode::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline: var(--space-12);
+  height: 1px;
+  background: var(--border-subtle);
+}

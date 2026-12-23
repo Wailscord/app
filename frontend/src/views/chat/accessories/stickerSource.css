@@ -1,0 +1,27 @@
+.sourceStickerList {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.sourceStickerArt { flex: 0 0 48px; }
+.sourceStickerLearn {
+  padding: 0;
+  background: none;
+  color: var(--text-link);
+  font: inherit;
+  cursor: pointer;
+}
+.sourceStickerLearn:hover { text-decoration: underline; }
+.stickerSourcePopout .sourceGuildMore { display: flex; align-items: center; gap: 4px; }
+.stickerSourcePopout .sourceGuildMore[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.sourceStickerGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  row-gap: 8px;
+  padding: 8px 0 4px;
+}
+.sourceStickerGrid:has(> span:hover) > span:not(:hover) { opacity: .5; }
+.sourceStickerGrid > span:hover { transform: scale(2); z-index: 1; }

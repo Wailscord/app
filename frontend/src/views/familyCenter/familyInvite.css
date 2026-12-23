@@ -1,0 +1,65 @@
+.familyInviteButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.familyInviteModal .modalHeaderMain {
+  padding-inline: var(--space-24);
+  text-align: center;
+}
+.familyInviteModal .modalHeaderTrailing { position: absolute; right: 24px; }
+.familyInviteModal .modalHeaderSubtitle { color: var(--text-muted); }
+@media (max-height: 700px) {
+  .familyInviteModal .modalHeader { padding-block-start: var(--space-8); }
+  .familyInviteModal .modalHeaderTrailing { margin-top: 0; }
+  .familyInviteModal .modalBodyInner { padding-block: 0; }
+}
+.familyInviteModal .modalBodyInner,
+.familyInviteCard,
+.familyInviteCard > div:first-child {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+}
+.familyInviteLoading { padding-block: 40px; }
+.familyInviteContent {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: 100%;
+}
+.familyInviteCard {
+  background: var(--background-base-low);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-lg);
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24) var(--space-24);
+  text-align: center;
+}
+.familyInviteCard > div:first-child { gap: var(--space-4); }
+.familyInviteQR {
+  background: white;
+  border-radius: var(--radius-xs);
+  padding: var(--space-8);
+  position: relative;
+}
+.familyInviteDivider,
+.familyInviteLink { display: flex; align-items: center; gap: var(--space-8); width: 100%; }
+.familyInviteDivider::before,
+.familyInviteDivider::after { content: ""; flex: 1; background: var(--border-subtle); height: 1px; }
+.familyInviteLink input {
+  background: var(--background-base-low);
+  color: var(--text-muted);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-sm);
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  padding: var(--space-8) var(--space-16);
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

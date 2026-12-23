@@ -1,0 +1,24 @@
+.shopCollect {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 120px;
+  padding: 16px 24px;
+  box-sizing: border-box;
+  border: 2px solid var(--border-normal);
+  border-radius: var(--radius-lg);
+  background: var(--background-base-lowest) center / cover no-repeat border-box;
+  box-shadow: var(--shadow-high);
+}
+.shopCollect.is-condensed { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.shopCollect-ring { position: relative; flex: none; width: 120px; height: 120px; }
+.shopCollect-ring svg { position: absolute; inset: 0; fill: none; stroke-width: 6px; }
+.shopCollect-ring circle { transform: rotate(-90deg); transform-origin: center; }
+.shopCollect-art { flex: none; width: 120px; height: 120px; object-fit: contain; }
+.shopCollect-ring .shopCollect-art { padding: 12px; box-sizing: border-box; }
+.shopCollect-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.shopCollect-pills, .shopCollect-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shopCollect-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-round); background: var(--background-mod-normal); color: var(--text-default); }
+.shopCollect-pill i { width: 7px; height: 7px; border-radius: 50%; }
+.shop-hero > div > .shopCollect button { margin-top: 0; }
+@container shop (max-width: 800px) { .shopCollect:not(.is-condensed) { flex-wrap: wrap; } }

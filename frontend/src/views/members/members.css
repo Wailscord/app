@@ -1,0 +1,44 @@
+.ml-containerOuter { background:var(--background-gradient-chat,var(--custom-channel-members-bg,var(--background-base-lower)));border-inline-start:1px solid var(--border-subtle);display:flex;flex-direction:column;height:100%;min-height:0; }
+.ml-membersWrap { display:flex;height:100%;max-height:100%;min-width:var(--custom-member-list-width,264px);position:relative; }
+.ml-members { background:var(--background-gradient-chat,var(--custom-channel-members-bg,var(--background-base-lower)));flex:0 0 auto;height:100%;padding:0 0 10px;width:var(--custom-member-list-width,264px); }
+.ml-membersGroup { box-sizing:border-box;color:var(--channels-default);margin:0;padding:20px 4px 4px 16px;height:42px;text-overflow:ellipsis;white-space:nowrap; }
+.ml-membersGroupHeader { display:flex;flex-direction:row; }
+.ml-membersGroupName { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.ml-roleIcon { height:16px;width:16px;margin-inline-end:4px;vertical-align:top; }
+.ml-nameAndDecorators .ml-roleIcon { flex:none;margin-inline:4px 0;object-fit:contain; }
+.ml-member { background:var(--background-gradient-chat,var(--custom-channel-members-bg,var(--background-base-lower)));margin-inline-start:8px;max-width:calc(var(--custom-member-list-width,264px) - 16px);position:relative; }
+.ml-container { border-radius:var(--radius-sm);box-sizing:border-box;color:var(--channels-default);display:block;padding:1px 0;transition:none; }
+.ml-childContainer { border-radius:inherit;padding-inline:var(--space-xs) 8px; }
+.ml-layout { align-items:center;border-radius:inherit;display:flex;flex:0 1 auto;height:42px;max-width:100%;min-width:0;position:relative;width:fit-content;z-index:1; }
+.ml-memberInner { box-sizing:border-box;padding:4px 0; }
+.ml-clickable:hover { color:var(--interactive-text-hover); }
+.ml-clickable:hover .ml-childContainer { background-color:var(--interactive-background-hover);cursor:pointer; }
+.ml-clickable:active .ml-childContainer { background-color:var(--interactive-background-active); }
+.ml-selected .ml-childContainer { background-color:var(--interactive-background-selected); }
+.ml-selected { color:var(--interactive-text-active); }
+.ml-avatar { align-items:center;display:flex;flex:0 0 auto;height:32px;justify-content:center;margin-inline-end:12px;width:32px; }
+.ml-content { flex:1 1 auto;min-width:0;text-overflow:ellipsis;white-space:nowrap; }
+.ml-name { display:flex;flex:0 1 auto;min-width:0; }
+.ml-username { align-items:center;display:flex;flex:0 1 auto;margin-inline-end:auto;max-width:100%;min-width:0; }
+.ml-roleColorDot { width:12px;height:12px;margin-inline-end:6px;border-radius:50%;flex-shrink:0; }
+.ml-nameText { font-size:16px;line-height:20px;font-weight:var(--font-weight-medium);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.ml-nameAndDecorators { align-items:center;display:flex;justify-content:flex-start; }
+.ml-subText { margin-top:-2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.ml-subText:empty { display:none; }
+.ml-offline { opacity:.3; }
+.ml-offline:hover { opacity:1; }
+.ml-ownerIcon,.ml-premiumIcon { flex:0 0 auto;flex-shrink:0;height:14px;position:relative;width:14px; }
+.ml-lost { text-decoration:line-through; }
+.ml-ownerIcon { color:var(--text-feedback-warning);margin-inline-start:4px; }
+.ml-premiumIcon { margin-inline-start:3px;top:1px; }
+.ml-botTag { flex:0 0 auto;margin-inline-start:4px; }
+@keyframes ml-placeholderPulse { 0%,to { opacity:.5; } 50% { opacity:1; } }
+.ml-memberGroupsPlaceholder { animation:ml-placeholderPulse 3s ease-in-out infinite;background-color:var(--background-base-low);border-radius:8px;height:12px;width:40%; }
+.ml-placeholder { box-sizing:border-box;cursor:pointer;overflow:hidden;align-items:center;display:flex;height:44px;padding:4px 8px;gap:12px; }
+.ml-placeholderAnimated { animation:ml-placeholderPulse 3s ease-in-out infinite; }
+.ml-placeholderAvatar,.ml-placeholderUsername { background-color:var(--background-base-low); }
+.ml-placeholderAvatar { border-radius:50%;height:32px;width:32px;flex-shrink:0; }
+.ml-placeholderUsername { border-radius:8px;height:14px; }
+@media (prefers-reduced-motion:reduce) { .ml-memberGroupsPlaceholder,.ml-placeholderAnimated { animation:none; } }
+
+.ml-invite { padding: 8px; }

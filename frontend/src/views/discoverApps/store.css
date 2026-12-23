@@ -1,0 +1,81 @@
+.apps-store, .apps-store section, .apps-product, .apps-planBody, .apps-benefits, .apps-itemBody, .apps-productInfo {
+  display: flex;
+  flex-direction: column;
+}
+.apps-store { gap: 32px; color: var(--text-default); overflow-wrap: anywhere; }
+.apps-storeStandalone { gap: 40px; padding: 16px 0; }
+.apps-store section { gap: 16px; }
+.apps-storeTitle, .apps-storeSectionTitle, .apps-productButtons, .apps-productTag, .apps-itemAction, .apps-storeHeading, .apps-storeHeading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.apps-storeTitle .apps-icon { border-radius: 50%; }
+button.apps-storeTitle { color: inherit; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+button.apps-storeTitle:hover { text-decoration: underline; }
+.apps-storeTerms { text-align: center; }
+.gameCommerceAppName { font-size: 14px; font-weight: 500; color: var(--text-subtle); overflow-wrap: anywhere; }
+.apps-storeHeading, .apps-productHero { position: relative; overflow: hidden; background: var(--background-base-lowest); isolation: isolate; }
+.apps-storeHeading { height: 200px; gap: 24px; padding: 16px; box-sizing: border-box; border-radius: var(--radius-sm); }
+.apps-storeHeading > div:not(.apps-storeBanner, .apps-storeBackground) { gap: 16px; flex: 0 1 304px; }
+.apps-storeHeading .apps-icon { flex-shrink: 0; border-radius: var(--radius-md); }
+.apps-storeBanner { flex: 1; height: 100%; background: center / cover; border-radius: var(--radius-sm); }
+.apps-storeBackground, .apps-productHero > div {
+  position: absolute;
+  z-index: -1;
+  inset: -10%;
+  background: center / cover;
+  filter: blur(4px);
+  opacity: .2;
+}
+.theme-light :is(.apps-storeBackground, .apps-productHero > div) { opacity: .7; }
+.apps-products { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
+.apps-storeStandalone .apps-products { grid-template-columns: repeat(auto-fill, min(287px, 100%)); gap: 16px; }
+.apps-product {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--card-background-default, var(--background-surface-high));
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.apps-product:hover, .apps-product:focus-within { box-shadow: var(--shadow-high); transform: translateY(-4px); }
+.apps-productTitle { cursor: pointer; border: 0; padding: 0; color: inherit; background: none; font: inherit; text-align: inherit; overflow-wrap: anywhere; }
+.apps-productTitle::after { content: ""; position: absolute; inset: 0; }
+.apps-product .button { position: relative; z-index: 1; width: max-content; }
+.apps-product .buttonChildren { white-space: normal; text-wrap: balance; }
+.apps-product .buttonText { text-align: center; overflow-wrap: anywhere; }
+.apps-productSummary { max-height: 36px; }
+.apps-planBody { padding: 16px; align-items: center; gap: 16px; text-align: center; }
+.apps-planImage, .apps-itemImage { display: grid; place-items: center; overflow: hidden; }
+.apps-planImage { width: 80px; height: 80px; background: var(--brand-500); color: var(--icon-strong); border-radius: var(--radius-md); }
+.apps-planImage img, .apps-itemImage img, .apps-benefit img { width: 100%; height: 100%; object-fit: cover; }
+.apps-planImage img, .apps-itemImage img { min-width: 0; min-height: 0; }
+.apps-itemImage { height: 187px; background: var(--brand-400); }
+.apps-itemBody { gap: 10px; padding: 16px; }
+.apps-itemBody .apps-productSummary { height: 36px; }
+.apps-itemAction { flex-wrap: wrap; margin-top: auto; padding: 16px; border-top: 1px solid var(--border-subtle); }
+.apps-itemAction .button { margin-inline-start: auto; }
+.apps-benefits { align-items: flex-start; gap: 12px; }
+.apps-plan .apps-benefits { background: var(--background-base-lower); padding: 16px; flex: 1; }
+.apps-benefit { display: flex; gap: 16px; width: 100%; }
+.apps-benefit > span { flex: 0 0 24px; height: 24px; font-size: 24px; line-height: 24px; }
+.apps-productModal .modalBodyInner { padding: 0; }
+.apps-productModal .modalActionBarTrailing { width: 100%; align-items: center; justify-content: space-between; }
+.apps-productButtons { flex-wrap: wrap; margin-inline-start: auto; }
+.apps-subscriptionGuild { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.apps-serverSubscribed { display: flex; align-items: center; gap: 5px; }
+.apps-subscriptionGuild > img, .apps-serverSubscribed > img { border-radius: 50%; }
+.apps-subscriptionGuild > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apps-productDetail { background: var(--background-base-lower); padding-bottom: 24px; }
+.apps-productHero { display: flex; align-items: center; justify-content: center; height: 260px; margin-bottom: 24px; }
+.apps-productHero > div { opacity: .1; }
+.apps-productHero > img { max-width: 59.5%; max-height: 85%; border-radius: 8px; box-shadow: var(--shadow-high); }
+.apps-productInfo { padding: 0 16px; gap: 8px; }
+.apps-productTag { align-self: flex-start; background: var(--background-base-lowest); border-radius: 12px; padding: 2px 8px; gap: 4px; }
+.apps-productDescription { white-space: break-spaces; }
+.apps-productInfo .apps-benefits { gap: 16px; margin-top: 8px; border-top: 1px solid var(--interactive-background-selected); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .apps-product:hover, .apps-product:focus-within { transition: none; transform: none; }
+}

@@ -1,0 +1,14 @@
+.customStatusModal .modalActionBarTrailing { width: 100%; justify-content: space-between; }
+.customStatusPreview { display: flex; justify-content: center; margin: 8px 0 36px; }
+.customStatusPreview > div { width: 300px; min-height: 0; }
+.customStatusName { padding: 8px 16px 16px; }
+.customStatusInput { display: flex; align-items: center; margin-top: 4px; border: 1px solid var(--input-border-default); border-radius: var(--radius-sm); background: var(--input-background-default); }
+.customStatusInput:focus-within { border-color: var(--border-focus); }
+.customStatusInput > input { flex: 1; min-width: 0; height: 44px; padding: 0 4px; border: 0; outline: 0; background: none; color: var(--text-default); font: inherit; font-size: 16px; }
+.customStatusInput > input::placeholder { color: var(--text-muted); }
+.customStatusEmoji, .customStatusReset { display: flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 44px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--interactive-text-default); cursor: pointer; }
+.customStatusEmoji .emoji { width: 24px; height: 24px; }
+.customStatusReset { width: 40px; opacity: 0.6; }
+.customStatusReset:is(:hover, :focus-visible) { opacity: 1; }
+.customStatusClear { display: flex; align-items: center; gap: 4px; padding: 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-default); cursor: pointer; }
+.customStatusClear:hover { background: var(--interactive-background-hover); }

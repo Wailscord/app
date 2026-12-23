@@ -1,0 +1,11 @@
+.chatAccessories .threadAccessory { align-self: start; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: 4px; cursor: pointer; display: block; justify-self: start; margin-top: 8px; max-width: min(100%, 480px); min-width: 0; padding: 8px; }
+.threadAccessoryTop { display: flex; }
+.threadAccessoryName { margin-inline-end: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.threadAccessoryCount { flex-shrink: 0; }
+.threadAccessory:hover .threadAccessoryCount { text-decoration: underline; }
+.threadAccessoryBottom { align-items: center; display: flex; margin-top: 2px; }
+.threadAccessorySnippet { align-items: center; display: flex; min-width: 0; overflow: hidden; white-space: nowrap; }
+.threadAccessoryTime { color: var(--text-muted); flex-shrink: 0; margin-inline-start: 8px; }
+.chatMessage.cozy.hasThread::after { border: solid var(--border-subtle); border-end-start-radius: 8px; border-width: 0 0 2px 2px; bottom: 29px; content: ""; inset-inline-start: 35px; position: absolute; top: 48px; width: 32px; }
+.chatMessage.cozy.hasThread.systemMessage::after { top: 28px; }
+.chatMessage.cozy.hasThread.hasReply::after { top: 70px; }

@@ -1,0 +1,102 @@
+.callPicturePlane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  overflow: hidden;
+}
+.callPicture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  border-radius: 8px;
+  box-shadow: var(--shadow-high);
+  color: var(--white);
+  -webkit-app-region: no-drag;
+}
+.callPictureContent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--primary-800, #1e1f22);
+  cursor: grab;
+}
+.callPictureContent img { -webkit-user-drag: none; }
+.callPicture[data-moving=true] .callPictureContent { cursor: grabbing; }
+.callPicturePreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--black);
+  pointer-events: none;
+}
+.callPictureMessage {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.callPictureMessage small { font-size: 12px; font-weight: 400; }
+.callPictureControls {
+  position: absolute;
+  inset: 0;
+  padding: 8px;
+  background: linear-gradient(var(--black), transparent 30%, transparent 60%, var(--black));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.callPictureControls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.callPictureTitle {
+  border-bottom: 1px solid transparent;
+  max-width: 100%;
+  align-self: flex-start;
+  line-height: 20px;
+}
+.callPictureTitle svg { color: var(--primary-300); flex: none; margin-inline-end: 2px; }
+.callPictureTitle:hover svg { color: inherit; }
+.callPictureTitle:hover { border-color: currentColor; }
+.callPictureTitle span, .callPictureName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.callPictureName { margin-inline: 8px auto; }
+.callPictureActions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.callPictureActions button { flex: 0 0 28px; height: 28px; border-radius: 50%; }
+.callPictureActions button:hover { background: rgb(255 255 255 / .2); }
+.callPictureActions .streamViewerCount { pointer-events: auto; }
+.callPictureContent[data-idle=true]:not(:focus-within) {
+  .callPictureControls { opacity: 0; }
+  .callPictureTitle { transform: translateY(-8px); }
+  .callPictureActions { transform: translateY(8px); }
+  .callPictureControls :is(button, .streamViewerCount) { pointer-events: none; }
+}
+.callPictureResize { position: absolute; width: 20px; height: 20px; touch-action: none; cursor: nesw-resize; }
+[data-corner^="bottom"] > .callPictureResize { top: -7px; }
+[data-corner^="top"] > .callPictureResize { bottom: -7px; }
+[data-corner$="left"] > .callPictureResize { right: -7px; }
+[data-corner$="right"] > .callPictureResize { left: -7px; }
+:is([data-corner="top-left"], [data-corner="bottom-right"]) > .callPictureResize { cursor: nwse-resize; }
+.full-motion {
+  .callPicture:not([data-moving=true]) { transition: transform .24s ease-out, width .2s ease-in-out; }
+  .callPictureControls { transition: opacity .2s ease-in-out; }
+  .callPictureTitle, .callPictureActions { transition: transform .2s ease-in-out; }
+}
+.phone .callPictureActions { gap: 4px; }
+.phone .callPictureActions button { flex-basis: 40px; height: 40px; }

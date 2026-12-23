@@ -1,0 +1,9 @@
+.modalContainer.tenureModal { background: linear-gradient(204.56deg, #251045 -7.15%, #301d42 20.93%, #24415c 60.11%, #1a1440 98.95%); }
+.tenureContent { display: flex; flex-direction: column; align-items: center; padding-block: 8px 24px; text-align: center; }
+.tenureTitle { margin-bottom: 16px; text-wrap: balance; }
+.tenureList { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 24px 0; padding: 24px 12px; list-style: none; }
+.tenureBadge { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 115px; box-sizing: border-box; }
+.tenureBadge img { width: auto; height: 75px; margin-bottom: 6px; pointer-events: none; }
+.tenureBadge.tenureCurrent { margin: -12px; padding: 12px; border-radius: var(--radius-md); background: var(--background-mod-strong); }
+.tenureLink { padding: 0; border: 0; background: none; color: var(--text-link); font: inherit; cursor: pointer; }
+.tenureLink:hover { text-decoration: underline; }

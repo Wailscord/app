@@ -1,0 +1,20 @@
+.expressionUpsell {
+  align-items: center;
+  background: linear-gradient(140deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)), var(--background-surface-high);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 16px;
+  inset: 0;
+  justify-content: center;
+  padding: 56px;
+  position: absolute;
+  text-align: center;
+  z-index: 101;
+}
+.expressionUpsell strong { font-size: 22px; }
+.expressionUpsell p { font-size: 16px; line-height: 1.4; margin: 0; }
+.expressionUpsellClose { background: none; border: 0; color: inherit; cursor: pointer; display: grid; inset-inline-end: 16px; padding: 0; position: absolute; top: 16px; }

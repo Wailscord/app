@@ -1,0 +1,66 @@
+.callWindow, .callWindow body, .callWindowMount { width: 100%; height: 100%; overflow: hidden; background: var(--black); }
+.callWindow body { margin: 0; min-width: 0; min-height: 0; }
+.callWindowMount { display: flex; flex-direction: column; }
+.callWindow .joinedCall, .callWindow .stageRoom { flex: 1; height: auto; width: 100%; min-width: 0; min-height: 0; }
+.callWindow .joinedCall { padding: 8px; gap: 8px; }
+.callWindow .callTray { --tray-gap: 4px; }
+.callWindow .stageFooter { padding: 8px; }
+.callWindow .callWindowButton, .stageFooter .callWindowButton, .callTilePopout {
+  background: transparent;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--interactive-icon-default);
+}
+.callWindowButton:is(:hover, :focus-visible), .callTilePopout:is(:hover, :focus-visible) { background: var(--background-mod-strong); }
+.callWindowButton[aria-pressed=true] { color: var(--white); background: var(--brand-500); }
+.callWindowButton[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.callWindowNotice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  gap: 12px;
+  background: var(--black);
+  color: var(--text-strong);
+  border-radius: 8px;
+}
+.callWindowNotice:hover { color: var(--white); }
+.callWindowTile { position: relative; flex: 1; min-height: 0; color: var(--white); }
+.callWindowTile .callTile { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.callWindowTile .streamTile > :is(.streamViewerStack, .streamViewerCount) { inset-inline-end: 120px; }
+.callWindowTile .streamTile[data-watching=true]:has(.streamViewerCount) .tileLabel { max-width: calc(100% - 260px); }
+@container tile (width < 380px) {
+  .callWindowTile .streamTile[data-watching=true] .tileLabel { display: none; }
+}
+.callWindowActions {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: flex;
+  background: var(--control-overlay-secondary-background-default);
+  padding: 2px;
+  border-radius: 8px;
+}
+.callWindowTile :is(.callWindowActions, .tileLabel, .streamControls, .streamZoom) { transition: opacity .16s; }
+.callWindowTile[data-idle=true]:not(:focus-within) :is(.callWindowActions, .streamTile[data-watching=true] .streamControls, .tileLabel, .streamZoom:not(:hover)) {
+  opacity: 0;
+  pointer-events: none;
+}
+.reduce-motion .callWindowTile :is(.callWindowActions, .tileLabel, .streamControls, .streamZoom) { transition: none; }
+.callTilePopout { position: absolute; top: var(--tile-inset); inset-inline-end: calc(var(--tile-inset) + var(--tile-live, 60px)); background: var(--control-overlay-secondary-background-default); }
+@container tile (width >= 254px) and (height >= 132px) {
+  .streamTile:has(.callTilePopout) > :is(.streamViewerStack, .streamViewerCount) { inset-inline-end: calc(var(--tile-inset) + var(--tile-live, 60px) + 44px); }
+}
+.callTile:not(:hover, :focus-within) .callTilePopout { opacity: 0; }
+@container tile (width < 254px) or (height < 132px) { .callTilePopout { display: none; } }
+@media (height < 260px) {
+  .callWindow .callTray { position: absolute; inset: auto 4px 4px; }
+  .callWindow .joinedCall:not(:hover, :focus-within) .callTray { visibility: hidden; }
+}

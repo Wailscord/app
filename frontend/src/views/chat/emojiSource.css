@@ -1,0 +1,64 @@
+.messageEmojiTrigger {
+  display: inline-flex;
+  vertical-align: bottom;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  cursor: pointer;
+}
+.messageEmojiTrigger:hover, .messageEmojiTrigger[aria-expanded="true"] { background: var(--background-mod-subtle); }
+.emojiSourcePopout {
+  box-sizing: border-box;
+  width: 288px;
+  max-width: calc(100vw - 32px);
+  max-height: min(calc(100vh - 32px), var(--reference-position-layer-max-height, 100vh));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-md);
+  color: var(--text-default);
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.emojiSourcePopout.packEmojiPopout { width: 320px; }
+.emojiSourcePopout > .spinner { display: flex; justify-content: center; padding: 24px; }
+.sourceEmojiSection, .sourceGuild { padding: 16px; }
+.sourceEmojiIdentity, .sourceGuildIdentity, .sourcePackHeading { display: flex; align-items: center; gap: 8px; }
+.sourceEmojiIdentity { gap: 12px; }
+.sourceEmojiIdentity > img { flex: none; margin-top: 4px; }
+.sourceEmojiIdentity > div, .sourceGuildIdentity > div { min-width: 0; }
+.sourcePackHeading {
+  margin: 16px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+.sourcePackHeading > svg, .sourcePackHeading .textBadge { flex: none; }
+.sourcePackHeading .textBadge { margin-inline-start: auto; }
+.sourceEmojiPreview { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
+.sourceEmojiPreview img { width: 32px; height: 32px; object-fit: contain; }
+.emojiSourcePopout .sourceEmojiAction { margin-top: 16px; }
+.sourceGuild { background: var(--background-base-lower); }
+.sourceGuildIdentity, .sourceGuild .sourceEmojiPreview { margin-top: 8px; }
+.sourceGuildIdentity > :is(img, span) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-subtle);
+  font-size: 12px;
+}
+.sourceGuildOnline { margin-inline-end: 8px; }
+.sourceGuild .sourceEmojiPreview { justify-content: start; gap: 8px; }
+.sourceGuildMore {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  color: var(--interactive-text-default);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.sourceGuildMore:hover { color: var(--interactive-text-active); }

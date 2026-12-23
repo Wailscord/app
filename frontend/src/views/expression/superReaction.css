@@ -1,0 +1,36 @@
+.emojiPickerWrapper.isBurstReactionPicker { box-shadow: 0 0 0 2px var(--background-brand); }
+.emojiPickerWrapper.isBurstReactionPicker::before { box-shadow: 0 0 100px var(--background-brand); content: ""; inset: 0; opacity: .5; pointer-events: none; position: absolute; }
+.emojiPickerHeader .superReactionToggle {
+  align-items: center;
+  background: var(--background-base-lowest);
+  border: none;
+  border-radius: var(--radius-lg);
+  color: var(--text-default);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  padding: 6px;
+  transition: background .25s ease-out;
+}
+.emojiPickerHeader .superReactionToggle[aria-pressed=true] { background: var(--brand-500); color: white; }
+.superReactionToggle > svg { transition: transform 375ms cubic-bezier(.21, .94, .59, 1.24); }
+.superReactionToggle[aria-pressed=true] > svg { transform: rotate(360deg); }
+.superReactionHint { align-items: center; display: flex; gap: 4px; max-width: 275px; }
+.superReactionHint strong { display: block; }
+.superReactionOffer {
+  background: var(--background-surface-high);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: 20px 16px 16px;
+  position: relative;
+  text-align: center;
+  width: 268px;
+}
+.superReactionOffer > video { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); object-fit: cover; width: 100%; }
+.superReactionOffer .superReactionClose { inset-inline-end: 4px; position: absolute; top: 4px; }
+.superReactionOffer > :is(h1,h2,h3) { margin: 0 var(--space-12); }
+.superReactionToggle[data-reduced-motion=true], .superReactionToggle[data-reduced-motion=true] > svg { transition: none; }

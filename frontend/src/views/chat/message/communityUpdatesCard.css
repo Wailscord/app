@@ -1,0 +1,4 @@
+.communityUpdatesCard { box-sizing: border-box; width: 240px; padding: 24px 16px; border-radius: 8px; background: var(--background-base-lower); box-shadow: var(--shadow-high); text-align: center; }
+.communityUpdatesCard > img { width: 100px; height: 100px; border-radius: 16px; }
+.communityUpdatesCard > header { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+.communityUpdatesCard > .text { margin-top: 8px; }

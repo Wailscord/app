@@ -1,0 +1,19 @@
+.messagesPopoutWrap { color: var(--text-default); border-radius: 8px; box-shadow: var(--shadow-border), var(--shadow-high); box-sizing: border-box; display: flex; flex-direction: column; max-height: 80vh; min-height: 200px; overflow: hidden; width: 420px; background: var(--background-surface-high); }
+.pinsPopout > .header { border-bottom: 1px solid var(--border-subtle); padding: 16px; }
+.pinsPopout .titleContainer { display: flex; align-items: center; gap: 8px; }
+.messagesPopout { padding: 8px 0 0 8px; flex: 1; min-height: 0; }
+.messageGroupWrapper { background: var(--background-surface-higher); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin: 0 4px 8px 0; overflow: hidden; position: relative; }
+.messageGroupWrapper .messageGroupCozy { padding: 16px 0; margin-inline-start: -4px; }
+.messagesPopoutWrap .actionButtons { display: none; position: absolute; top: 8px; right: 8px; gap: 8px; }
+.messagesPopoutWrap .messageGroupWrapper:hover .actionButtons, .messagesPopoutWrap .messageGroupWrapper:focus-within .actionButtons { display: flex; }
+.pinsPopout .loadingPlaceholder { margin: 100px auto; display: flex; justify-content: center; }
+.pinsPopout .pinsNoAccess { margin: auto; padding: 16px; }
+.pinsPopout .pinsError { padding: 16px 16px 8px; text-align: center; }
+.pinsPopout .emptyPlaceholder { display: flex; flex-direction: column; align-items: center; margin: 8px 0 32px; }
+.pinsPopout .image { width: 100px; height: 100px; background: center / 94px 100px no-repeat; }
+.pinsPopout .body { margin-top: 20px; text-align: center; white-space: pre; }
+.pinsPopout .footer { padding: 16px; text-align: center; background: var(--background-mod-subtle); }
+.pinsPopout .hasMore { display: flex; padding: 0 16px 16px; margin-top: 8px; }
+.phone .messagesPopoutWrap .actionButtons { display: flex; position: static; justify-content: flex-end; padding: 0 12px 12px; }
+.phone .messagesPopout { padding-inline: 8px; }
+.phone .messageGroupWrapper { margin-inline-end: 0; }

@@ -1,0 +1,120 @@
+@keyframes checkbox-dot-grow {
+  0% { opacity: 1; transform: scale(1); }
+  25% { opacity: 1; transform: scale(3); }
+  26% { opacity: 0; }
+  to { opacity: 0; }
+}
+@keyframes checkbox-dot-shrink {
+  0% { opacity: 0; transform: scale(2); }
+  25% { opacity: 0; transform: scale(2); }
+  26% { opacity: 1; transform: scale(2); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes checkbox-check-draw {
+  0% { opacity: 0; transform: scale(.7); }
+  25% { opacity: 0; transform: scale(.7); }
+  26% { opacity: 1; transform: scale(.7); }
+  75% { transform: scale(1.1); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes checkbox-check-undraw {
+  0% { opacity: 1; transform: scale(1); }
+  25% { opacity: 1; transform: scale(.7); }
+  26% { opacity: 0; transform: scale(.7); }
+  to { opacity: 0; }
+}
+.checkboxOption {
+  --custom-checkbox-size: 20px;
+  --custom-checkbox-gap: var(--space-12);
+  --custom-checkbox-text-start: calc(var(--custom-checkbox-size) + var(--custom-checkbox-gap));
+  align-items: start;
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--custom-checkbox-gap);
+  max-width: 100%;
+  position: relative;
+}
+.checkboxOption.spacing {
+  flex: 1 1 auto;
+}
+.checkboxOption.labeled {
+  display: block;
+  min-height: var(--custom-checkbox-size);
+  padding-inline-start: var(--custom-checkbox-text-start);
+}
+.checkboxIndicator {
+  align-items: center;
+  background-color: var(--checkbox-background-default);
+  border: 1px solid var(--checkbox-border-default);
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  height: var(--custom-checkbox-size);
+  justify-content: center;
+  position: relative;
+  width: var(--custom-checkbox-size);
+}
+.labeled .checkboxIndicator {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  position: absolute;
+}
+.checkboxCheckStroke {
+  opacity: 0;
+}
+.checkboxCheckStroke, .checkboxCheckmark {
+  color: var(--checkbox-icon-active);
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  width: 100%;
+}
+.checkboxDot {
+  opacity: 0;
+  transform-origin: 10px 10px;
+}
+.checkboxOption[data-selected] .checkboxIndicator {
+  background-color: var(--checkbox-background-selected-default);
+  border-color: var(--checkbox-border-selected-default);
+}
+.checkboxOption[data-selected] .checkboxCheckStroke {
+  opacity: 1;
+}
+.animateIn .checkboxDot {
+  animation: checkbox-dot-grow .3s cubic-bezier(.65, 0, .83, .83) forwards;
+}
+.animateIn .checkboxCheckStroke {
+  animation: checkbox-check-draw .3s cubic-bezier(.65, 0, .83, .83) both;
+}
+.animateOut .checkboxDot {
+  animation: checkbox-dot-shrink .12s cubic-bezier(.65, 0, .83, .84) backwards;
+}
+.animateOut .checkboxCheckStroke {
+  animation: checkbox-check-undraw .12s cubic-bezier(.65, 0, .83, .84) backwards;
+}
+.checkboxOption:not([data-disabled]):hover {
+  cursor: pointer;
+}
+.checkboxOption:not([data-selected]):hover:not([data-disabled]) .checkboxIndicator {
+  background-color: var(--checkbox-background-hover);
+  border-color: var(--checkbox-border-hover);
+}
+.checkboxOption[data-selected]:hover:not([data-disabled]) .checkboxIndicator {
+  background-color: var(--checkbox-background-selected-hover);
+  border-color: var(--checkbox-border-selected-hover);
+}
+.checkboxOption[data-disabled] {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.checkboxOption:has(input:focus-visible) .checkboxIndicator {
+  box-shadow: 0 0 0 4px var(--focus-primary, #00b0f4);
+}
+.checkboxDescription {
+  margin-block-start: var(--space-4);
+}
+.phone .checkboxOption::after { content: ""; inset: -8px 0; position: absolute; }

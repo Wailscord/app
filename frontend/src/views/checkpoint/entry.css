@@ -1,0 +1,19 @@
+.cp-entry, .cp-entry.acp-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: auto;
+  white-space: normal;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: start;
+}
+.cp-entry.up-overlay { padding: 10px; }
+.cp-entry.up-overlay:hover { background-color: var(--background-mod-subtle); }
+.cp-entry small { display: block; color: var(--text-muted); font: 500 12px/16px var(--font-primary); }
+.cp-entry .cp-icon { display: flex; padding: 6px; border-radius: 50%; background: var(--background-mod-strong); }
+.cp-rail.gic_wrapper { display: grid; place-items: center; background: linear-gradient(145deg, #076771, #12c6d6); }
+.cp-rail.gic_wrapper:hover { background: #0c9ba7; }

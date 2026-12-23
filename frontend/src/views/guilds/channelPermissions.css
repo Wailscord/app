@@ -1,0 +1,131 @@
+.channelPerm,
+.channelPerm-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  color: var(--text-default);
+}
+.channelPerm-card,
+.channelPerm-note {
+  padding: var(--space-16);
+  border-radius: 12px;
+  background: var(--background-surface-high);
+  overflow-wrap: anywhere;
+}
+.channelPerm-bar,
+.channelPerm-accessRow,
+.channelPerm-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.channelPerm-bar { width: 100%; text-align: start; color: var(--text-default); }
+.channelPerm-card > .channelPerm-bar:first-child { margin-bottom: 6px; }
+.channelPerm-bar > :last-child { margin-inline-start: auto; flex-shrink: 0; }
+.channelPerm-bar > svg,
+.channelPerm-name > :first-child { flex-shrink: 0; }
+.channelPerm-add { margin-top: 20px; }
+.channelPerm-accessList { max-height: 320px; overflow-y: auto; }
+.channelPerm-accessList > h2 {
+  border-top: 1px solid var(--border-subtle);
+  margin: 14px 0 6px;
+  padding-top: 12px;
+}
+.channelPerm-accessRow { min-height: 40px; font-size: 14px; }
+.channelPerm-name { flex: 1; }
+.channelPerm-name > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.channelPerm-name > :nth-child(2) { min-width: 32px; }
+.channelPerm-note {
+  padding: 12px;
+  background: var(--background-mod-subtle);
+  gap: 12px;
+}
+.channelPerm-note > svg { color: var(--text-feedback-warning); }
+.channelPerm-card .channelPerm-note { margin-top: 12px; }
+.channelPerm-advanced {
+  background: none;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.channelPerm-advanced[aria-expanded=true] svg { transform: rotate(180deg); }
+.channelPerm-targets > button { padding: 4px 8px; background: none; }
+.channelPerm-targets > .anchor { padding: 10px 8px; font-size: 13px; }
+.channelPerm-picker { gap: 10px; }
+.channelPerm-popout {
+  width: min(320px, 85vw);
+  background: var(--background-surface-high);
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: var(--shadow-high);
+  color: var(--text-default);
+  font-size: 14px;
+}
+.channelPerm-choices { max-height: min(310px, 40vh); }
+.channelPerm-popout .channelPerm-choices { margin-top: 8px; max-height: min(248px, 40vh); }
+.channelPerm-choices h2 { margin: 10px 8px 4px; }
+.channelPerm-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.channelPerm-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-24);
+  font-size: 14px;
+  line-height: 20px;
+}
+.channelPerm-targets {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: max(180px, 100vh - 260px);
+}
+.channelPerm-list { overflow-y: auto; }
+.channelPerm-layout h3 { margin: 18px 0 6px; }
+.channelPerm-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  color: var(--text-subtle);
+  background: transparent;
+  border-radius: 6px;
+  text-align: start;
+  font-size: inherit;
+}
+.channelPerm-list button > svg { flex-shrink: 0; }
+.channelPerm-list button:enabled:hover, .channelPerm-switch label:has(input:enabled:not(:checked)):hover { background: var(--interactive-background-hover); }
+.channelPerm-list button[aria-pressed=true] { background: var(--background-mod-subtle); color: var(--text-strong); font-weight: 600; }
+.channelPerm-list button:disabled, .channelPerm-switch[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.channelPerm-fields { min-width: 0; }
+.channelPerm-fields > .channelPerm-note { margin-bottom: 10px; }
+.channelPerm-fields > .button { margin-top: 16px; }
+.channelPerm-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding-block: 8px; }
+.channelPerm-row > :first-child { overflow-wrap: anywhere; }
+.channelPerm-warning { display: flex; align-items: center; gap: 4px; margin: 8px 0 4px; }
+.channelPerm-warning svg { flex-shrink: 0; }
+.channelPerm-switch { display: flex; background: var(--background-mod-subtle); border-radius: 6px; }
+.channelPerm-switch label { display: grid; place-items: center; width: 36px; height: 30px; border-radius: 5px; cursor: pointer; color: var(--text-subtle); position: relative; }
+.channelPerm-switch label:has(input:disabled) { cursor: not-allowed; }
+.channelPerm-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; scroll-margin-block: 48px; }
+.channelPerm-switch [data-choice=deny] { color: var(--text-feedback-critical); }
+.channelPerm-switch [data-choice=allow] { color: var(--text-feedback-positive); }
+.channelPerm-switch [data-choice=deny]:has(:checked) { background: var(--control-critical-primary-background-default); color: var(--control-critical-primary-text-default); }
+.channelPerm-switch [data-choice=neutral]:has(:checked) { background: var(--control-secondary-background-active); color: var(--text-strong); }
+.channelPerm-switch [data-choice=allow]:has(:checked) { background: var(--control-connected-background-default); color: var(--control-connected-text-default); }
+.channelPerm-list button:focus-visible, .channelPerm-switch label:has(:focus-visible) { outline: 2px solid var(--focus-primary, #00b0f4); outline-offset: -2px; }
+@media (max-width: 850px) {
+  .channelPerm-layout { grid-template-columns: 1fr; gap: 12px; }
+  .channelPerm-targets { position: static; max-height: 170px; }
+  .channelPerm-add { flex-wrap: wrap; }
+}
+.channelPerm-link { padding: 0; border: none; background: none; color: var(--text-link); font: inherit; cursor: pointer; }
+.channelPerm-link:hover, .channelPerm-link:focus-visible { text-decoration: underline; }
+.phone .channelPerm-note.channelPerm-bar > :last-child { flex-shrink: 1; margin-inline-start: 0; min-width: 0; }
+.phone .channelPerm-switch label { height: 40px; width: 40px; }
+.phone .channelPerm-targets { max-height: 220px; }
+.phone .channelPerm-list button { min-height: 40px; }

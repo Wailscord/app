@@ -1,0 +1,24 @@
+.moderationForm { display: flex; flex-direction: column; gap: var(--space-24); }
+.moderationForm:has(.timeoutDurations) { gap: var(--space-16); }
+.moderationForm > div, .moderationField { display: flex; flex-direction: column; gap: var(--space-8); }
+.moderationError { background: var(--background-feedback-critical); border-radius: var(--radius-sm); padding: var(--space-8); }
+.moderationOther { max-height: 150px; overflow: hidden; transition: max-height .3s ease-in-out, visibility .3s; }
+.moderationHidden { max-height: 0; visibility: hidden; }
+.timeoutDurations { display: flex; }
+.timeoutDurations button {
+  flex: 1 1 auto;
+  min-width: 36px;
+  padding: 6px 0;
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-inline-start-width: 0;
+  color: var(--text-default);
+  cursor: pointer;
+}
+.timeoutDurations button:first-child { border-inline-start-width: 1px; border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
+.timeoutDurations button:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+.timeoutDurations button[aria-pressed="true"] { background: var(--brand-500); color: var(--white); }
+.timeoutCountdown { color: var(--text-strong); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.memberNickname { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.memberNickname > .button { align-self: flex-start; }
+.memberNicknameNote { padding: 12px; border: 1px solid var(--border-feedback-warning, var(--status-warning)); border-radius: 8px; background: var(--background-feedback-warning, var(--background-mod-normal)); }

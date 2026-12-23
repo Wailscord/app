@@ -1,0 +1,119 @@
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { SearchBar, Spinner, useEscapeLayer } from "@/components/common";
+import { AnalyticsIcon, ArrowSmallLeftIcon, ClockIcon, StarIcon } from "@/icons";
+import { t } from "@/i18n";
+import { isPhone } from "@/platform/phone";
+import { validGif } from "@/utils/gif";
+import { GifMedia, GifResults, navigateGifs } from "./GifGrid";
+import { GifSearchResults } from "./GifPicker";
+import { frequentGifs } from "./frequentGifs";
+import { savedGifs, type Gif, type GifFavorites } from "./gifs";
+import { useGifSearch, useGifTopics } from "./gifSearch";
+import { PickerSection, useCollapsedSections } from "./PickerSection";
+import { usePickerQuery } from "./PickerSearch";
+import { usePickerSettings } from "./pickerSettings";
+import "./gifPicker.css";
+import "./pickerRedesign.css";
+
+const empty: GifFavorites = {};
+
+export function GifThumbnails({ gifs }: { gifs: Gif[] }) {
+  return gifs.slice(0, 3).map((gif) => <GifMedia key={gif.url} src={gif.src} format={gif.format} />);
+}
+
+interface Results {
+  favorites: GifFavorites;
+  select(gif: Gif, insert: boolean): void;
+}
+
+function FrontPage({ favorites, select }: Results) {
+  const { collapsed, setOpen } = useCollapsedSections("gifPickerCollapsedSections");
+  const saved = useMemo(() => savedGifs(favorites, ""), [favorites]);
+  const [frequent] = useState(() => frequentGifs());
+  const trending = useGifSearch("", "trending");
+  const section = (id: string, name: string, icon: ReactNode, gifs: Gif[]) => {
+    const open = !collapsed.includes(id);
+    return gifs.length > 0 && <PickerSection id={id} name={name} icon={icon} open={open} onToggle={() => setOpen(id, !open)}
+      preview={<GifThumbnails gifs={gifs} />}>
+      <GifResults gifs={gifs} favorites={favorites} select={select} />
+    </PickerSection>;
+  };
+  return <div className="gifContent gifFront scroller-base scroller-thin">
+    {section("gif-favorites", t("y3LQCG"), <StarIcon size="xs" color="currentColor" />, saved)}
+    {section("gif-frequent", t("+cGVV6"), <ClockIcon size="xs" color="currentColor" />, frequent)}
+    {!trending.failed && <PickerSection id="gif-trending" name={t("H6zNFz")} icon={<AnalyticsIcon size="xs" color="currentColor" />}>
+      {trending.data ? <GifResults gifs={trending.data} favorites={favorites} select={select} /> : <Spinner />}
+    </PickerSection>}
+  </div>;
+}
+
+function CategoryStrip({ selected, onSelect }: { selected?: string; onSelect(name: string): void }) {
+  const categories = useGifTopics(true).data?.categories;
+  if (!categories?.length) return null;
+  return <div className="gifCategoryBar">
+    <div className="gifCategoryScroller scroller-base scroller-none">
+      {categories.map(({ name, src }) => <button type="button" key={name} className="gifCategoryTile" aria-label={name}
+        aria-pressed={name === selected} onClick={() => onSelect(name)}>
+        <GifMedia src={src} />
+        <span className="gifCategoryLabel body-sm/semibold">{name}</span>
+      </button>)}
+    </div>
+  </div>;
+}
+
+interface Props {
+  onSelect(gif: Gif, insert: boolean, search?: string): void;
+  placeholder?: string;
+  results?: ReactNode;
+  onResultsKeyDown?(event: KeyboardEvent<HTMLDivElement>): void;
+}
+
+export function GifFrontPicker({ onSelect, placeholder, results, onResultsKeyDown }: Props) {
+  const [query, setQuery] = usePickerQuery();
+  const [category, setCategory] = useState<string>();
+  const [suggested, setSuggested] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const { favoriteGifs: favorites = empty } = usePickerSettings();
+  const term = query.trim();
+  const focus = () => requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  function change(next: string) {
+    setCategory(undefined);
+    setSuggested(false);
+    setQuery(next);
+  }
+  function home() {
+    change("");
+    focus();
+  }
+  function suggest(next: string) {
+    change(next);
+    setSuggested(true);
+    focus();
+  }
+  useEscapeLayer(home, !!term || !!category);
+  function select(gif: Gif, insert: boolean) {
+    if (validGif(gif.url)) onSelect(gif, insert, term || category || undefined);
+  }
+  function content() {
+    if (term) return results ?? <GifSearchResults term={term} instant={suggested} favorites={favorites} select={select} suggest={suggest} />;
+    return <div className="gifFrontPage">
+      {category ? <>
+        <button type="button" className="pickerSectionHeader gifCategoryBack" aria-label={`${t("13/7kX")}, ${category}`} onClick={home}>
+          <ArrowSmallLeftIcon size="xs" color="currentColor" /><span className="body-sm/semibold">{category}</span>
+        </button>
+        <GifSearchResults key={category} term={category} instant favorites={favorites} select={select} suggest={suggest} />
+      </> : <FrontPage favorites={favorites} select={select} />}
+      <CategoryStrip selected={category} onSelect={(name) => {
+        setCategory(name === category ? undefined : name);
+        focus();
+      }} />
+    </div>;
+  }
+  return <div className="gifPicker" id="gif-picker-tab-panel" role="tabpanel" onKeyDown={term && results ? onResultsKeyDown : navigateGifs}>
+    <div className="gifHeader">
+      <SearchBar inputRef={input} query={query} onChange={change} onClear={home}
+        placeholder={placeholder ?? t("T1Frnm")} size="md" autoFocus={!isPhone()} />
+    </div>
+    {content()}
+  </div>;
+}

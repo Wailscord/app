@@ -1,0 +1,64 @@
+.forumView { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; height: 100%; background: var(--background-base-lower); }
+.forumMain { display: flex; flex: 1; min-height: 0; }
+.forumScroller { flex: 1; min-width: 0; padding: 24px 16px; }
+.forumContent { max-width: 1000px; margin: 0 auto; }
+.forumView .mainCard { background: var(--background-gradient-high, var(--background-base-low)); border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 8px); }
+.forumFilters { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.forumSort { flex-shrink: 0; }
+.forumSort .buttonText { display: flex; align-items: center; gap: 8px; }
+.forumFilterDivider { width: 1px; align-self: stretch; background: var(--border-subtle); }
+.forumPost { box-sizing: border-box; display: flex; align-items: start; padding: 12px 10px; min-height: 102px; cursor: pointer; margin-bottom: 16px; color: var(--text-default); overflow: hidden; }
+.forumPost:hover { background: var(--background-surface-high); border-color: var(--border-strong); box-shadow: var(--shadow-low); }
+.forumPost:active { background: var(--interactive-background-active); }
+.postAuthor { display: inline; cursor: pointer; }
+.postAuthor:hover { text-decoration: underline; }
+.forumPost .left { flex: 1; min-width: 0; }
+.forumPost .body { padding-bottom: 8px; min-width: 0; }
+.forumPost .header { display: flex; padding-bottom: 6px; }
+.forumPost .headerText { display: flex; align-items: center; gap: 8px; max-height: 48px; overflow: hidden; }
+.forumPost .postTitleText { line-height: 24px; }
+.forumPost .message { display: flex; align-items: center; height: 18px; max-height: 18px; overflow: hidden; }
+.forumPost .messageContent { margin-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--text-muted); }
+.forumPost .messageContent .markup { display: inline; }
+.forumPost .restrictedPost { font-style: italic; }
+.forumPost .message > .restrictedPost:not(:first-child) { margin-left: 4px; }
+.forumPost .footer { display: flex; align-items: center; gap: 8px; height: 24px; }
+.forumPost .bodyMedia { width: 72px; height: 72px; margin-left: 12px; flex-shrink: 0; border-radius: 4px; overflow: hidden; }
+.forumPost .bodyMedia img { width: 100%; height: 100%; object-fit: cover; }
+.forumPost .lastActivity { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+.forumPost .forumReaction { padding: 0; }
+.forumPost .forumReaction .reactionInner { padding: 0 6px; }
+.forumPost .forumReaction .emoji { width: 18px; height: 18px; }
+.forumPost .forumReaction .reaction[aria-disabled=true] { cursor: default; }
+.forumEmpty, .forumLoading { display: flex; min-height: 200px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--text-muted); }
+.forumGallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(358px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
+.forumGallery .forumPost { flex-direction: column; min-width: 0; margin: 0; padding: 12px; }
+.forumGallery .galleryHeader { width: 100%; margin-bottom: 10px; }
+.forumGallery .galleryAuthor { display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; }
+.forumGallery .headerText { margin-top: 4px; }
+.forumGallery .postTitleText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.forumGallery .galleryBody { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-sm); }
+.forumGallery[data-media] .galleryBody { aspect-ratio: 16 / 9; }
+.forumGallery .galleryBody > img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.forumGallery .galleryText { position: absolute; inset: 0; padding: 12px; background: var(--background-base-low); border: 1px solid var(--border-subtle); border-radius: inherit; mask-image: linear-gradient(black 50%, transparent 95%); }
+.forumGallery .messageContent { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+.forumGallery .postTags { position: absolute; bottom: 0; inset-inline-start: 10px; max-width: calc(100% - 20px); overflow: hidden; white-space: nowrap; }
+.forumGallery .forumTag { background: var(--background-surface-high); }
+.forumGallery .footer { width: 100%; margin-top: 12px; }
+.forumGallery .forumReaction { margin-inline-start: auto; }
+.forumTagRow { flex: 0 1 auto; flex-wrap: wrap; height: 32px; min-width: 0; overflow: hidden; }
+.forumTagPopout { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); display: grid; gap: 12px; justify-items: start; max-width: 360px; padding: 12px; }
+.forumTagPopout-header { align-items: center; display: flex; gap: 8px; }
+.forumTagPopout > .forumTags { flex-wrap: wrap; max-height: 320px; overflow-y: auto; }
+.forumTagCount { background: var(--brand-500); border-radius: 8px; color: var(--white); min-width: 16px; padding: 0 4px; text-align: center; }
+.forumNewPosts { background: var(--background-mod-subtle); border-radius: var(--radius-sm); cursor: pointer; margin-bottom: 16px; padding: 8px; text-align: center; }
+.forumNewPosts:hover { background: var(--background-mod-normal); }
+.forumFirstPost { align-items: center; display: flex; flex-direction: column; gap: 4px; padding: 40px 16px; text-align: center; }
+.forumFirstPost > .button { margin-top: 12px; }
+.postObscured { align-items: center; background: var(--background-mod-strong); color: var(--icon-muted); display: flex; height: 100%; justify-content: center; min-height: 72px; width: 100%; }
+.phone .forumScroller { padding: 12px 8px; }
+.phone .forumPost { margin-bottom: 8px; }
+.phone .forumPost .message { min-width: 0; white-space: nowrap; }
+.phone .forumPost .headerText { max-height: none; flex-wrap: wrap; gap: 4px 8px; }
+.phone .forumFilters { gap: 8px; }
+.phone .forumTagRow, .phone .forumFilters .button { height: 40px; }

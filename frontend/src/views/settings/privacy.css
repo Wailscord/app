@@ -1,0 +1,151 @@
+.privacyServerLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.privacyServerLabel > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.privacyServerIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-strong);
+  font-size: 10px;
+}
+
+.privacyServerIcon:has(svg) {
+  background: var(--brand-500);
+}
+
+.privacyExceptions {
+  margin-block: var(--space-xs);
+}
+
+.settingsRestrictedCard {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.settingsRestrictedCard + .settingsRestrictedCard {
+  margin-top: var(--space-16);
+}
+
+.settingsRestrictedCard > header,
+.settingsRestrictedUser {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+
+.settingsRestrictedCard > header {
+  background: var(--background-mod-subtle);
+}
+
+.settingsRestrictedCard > header > .settingsIconDecoration {
+  flex: none;
+}
+
+.settingsRestrictedUser > div:not(.avatar) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settingsRestrictedUser + .settingsRestrictedUser {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settingsRestrictedMore {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  cursor: pointer;
+  padding: var(--space-12);
+  width: 100%;
+}
+
+.settingsRestrictedMore:hover {
+  background: var(--interactive-background-hover);
+}
+
+.familyManagedNotice {
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-strong);
+}
+
+.sensitiveMediaFilters {
+  display: grid;
+  grid-template-columns: fit-content(36%) minmax(0, 1fr);
+  gap: var(--space-48);
+}
+
+.sensitiveMediaFilters > .tabBar {
+  align-self: start;
+  min-width: 0;
+  gap: var(--space-16);
+  margin-top: var(--space-12);
+}
+
+.sensitiveMediaFilters .tabBarItem {
+  margin-bottom: 0;
+  padding-bottom: var(--space-12);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-radius: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sensitiveMediaFilters .tabBarItem.selected {
+  border-inline-start: 2px solid var(--text-brand);
+  margin-inline-start: -1px;
+  color: var(--text-brand);
+}
+
+.sensitiveMediaPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sensitiveMediaRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-block: var(--space-4);
+  min-height: 48px;
+}
+
+.sensitiveMediaOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.sensitiveMediaSelect {
+  min-width: 140px;
+}
+
+.sensitiveMediaSelect .selectField {
+  border: none;
+  background: transparent;
+}
+
+@media (max-width: 486px) {
+  .sensitiveMediaFilters {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+}

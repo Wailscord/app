@@ -1,0 +1,86 @@
+.mfaHeader {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+  text-align: start;
+}
+.mfaContent {
+  text-align: start;
+}
+.mfaListItem {
+  align-items: center;
+  background-color: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.mfaListItem:hover {
+  background-color: var(--background-mod-normal);
+}
+.mfaListItemArrow {
+  color: var(--icon-subtle);
+}
+.mfaError {
+  margin-top: 8px;
+}
+.mfaPasskey {
+  display: grid;
+  gap: 12px;
+}
+.mfaPasskey a {
+  justify-self: start;
+  font-size: 14px;
+}
+.mfaSMSField {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mfaSMSField > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.mfaSmsNotice, .mfaWarning p {
+  margin: 0 0 12px;
+}
+.mfaFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.mfaWarningActions .button {
+  height: auto;
+  min-height: 38px;
+}
+.mfaWarningActions .buttonChildren {
+  padding-block: 8px;
+  text-align: center;
+  white-space: normal;
+}
+.mfaBackLink {
+  margin-top: 16px;
+  text-align: center;
+}
+.mfaLinkButton {
+  background: none;
+  color: var(--text-link);
+  font-size: 14px;
+  line-height: 18px;
+  padding: 0;
+}
+.mfaLinkButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.mfaLinkButton:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
