@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 import { captureFocus, closeTopLayer } from "@/components/common/layer/Layer";
-import { ownsSwipe, startsAtEdge, swipeAxis, swipeCompletes, swipeVelocity, type TouchSample } from "@/platform/swipe";
+import { ownsSwipe, swipeAxis, swipeCompletes, swipeVelocity, type TouchSample } from "@/platform/swipe";
 import { getSideOpener, showPane, usePanes } from "@/router/panes";
 
 const SETTLE_MS = 200;
@@ -86,7 +86,7 @@ function selectsText(): boolean {
 }
 
 export function installSwipePanes(content: HTMLElement): () => void {
-  let start: { x: number; y: number; target: Element } | undefined;
+  let start: { x: number; y: number; target: Element; held?: boolean } | undefined;
   let drag: { by: Drag; origin: number; sign: number; progress: number; samples: TouchSample[] } | undefined;
   let settling = false;
 
@@ -100,16 +100,17 @@ export function installSwipePanes(content: HTMLElement): () => void {
   function begin({ touches, target }: TouchEvent) {
     if (touches.length !== 1) return void finish(false);
     const [{ clientX: x, clientY: y }] = touches;
-    if (settling || !(target instanceof Element) || startsAtEdge(x, window.innerWidth)) return;
+    if (settling || !(target instanceof Element)) return;
     start = { x, y, target };
   }
   function lock(event: TouchEvent, x: number, y: number) {
     if (!start) return;
+    start.held ??= !selectsText() && !ownsSwipe(start.target, content);
+    if (!start.held || !event.cancelable) return void (start = undefined);
     const axis = swipeAxis(x - start.x, y - start.y);
-    if (!axis) return;
-    const { target } = start;
+    if (!axis) return event.preventDefault();
     const sign = Math.sign(x - start.x);
-    const by = axis === "x" && event.cancelable && !selectsText() && !ownsSwipe(target, content) ? pickDrag(content, sign !== direction()) : undefined;
+    const by = axis === "x" ? pickDrag(content, sign !== direction()) : undefined;
     if (by) drag = { by, origin: x, sign, progress: 0, samples: [] };
     else start = undefined;
   }

@@ -1,5 +1,4 @@
-const SLOP = 10;
-const EDGE = 24;
+const SLOP = 6;
 const FLICK = 0.3;
 const DISTANCE = 0.35;
 const RECENT_MS = 100;
@@ -9,10 +8,6 @@ export interface TouchSample { x: number; time: number }
 export function swipeAxis(x: number, y: number): "x" | "y" | undefined {
   if (Math.hypot(x, y) < SLOP) return;
   return Math.abs(x) > 1.5 * Math.abs(y) ? "x" : "y";
-}
-
-export function startsAtEdge(x: number, width: number): boolean {
-  return x < EDGE || x > width - EDGE;
 }
 
 export function swipeVelocity(samples: readonly TouchSample[], now: number): number {

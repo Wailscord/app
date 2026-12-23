@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ownsSwipe, startsAtEdge, swipeAxis, swipeCompletes, swipeVelocity } from "./swipe";
+import { ownsSwipe, swipeAxis, swipeCompletes, swipeVelocity } from "./swipe";
 
 interface FakeElement { style?: { overflowX?: string; touchAction?: string }; scrollWidth?: number; matches?: boolean; parent?: Element }
 
@@ -11,16 +11,10 @@ beforeEach(() => vi.stubGlobal("getComputedStyle", (target: { style?: object }) 
 afterEach(() => vi.unstubAllGlobals());
 
 it("waits for the finger to leave the slop, then lets vertical and diagonal movement scroll", () => {
-  expect(swipeAxis(6, 6)).toBeUndefined();
+  expect(swipeAxis(4, 4)).toBeUndefined();
   expect(swipeAxis(-14, 3)).toBe("x");
   expect(swipeAxis(3, 14)).toBe("y");
   expect(swipeAxis(12, 11)).toBe("y");
-});
-
-it("leaves both screen edges to the system", () => {
-  expect(startsAtEdge(10, 390)).toBe(true);
-  expect(startsAtEdge(385, 390)).toBe(true);
-  expect(startsAtEdge(60, 390)).toBe(false);
 });
 
 it("completes by distance, and a flick decides in either direction", () => {
