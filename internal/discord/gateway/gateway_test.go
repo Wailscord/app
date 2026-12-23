@@ -493,6 +493,24 @@ func TestHelloTimeout(t *testing.T) {
 	})
 }
 
+func TestStopWhileDialing(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		conn := New(Options{Token: "tok", Dial: func(ctx context.Context, _ string) (Socket, error) {
+			<-ctx.Done()
+			var none *fakeSocket
+			return none, ctx.Err()
+		}})
+		ctx, cancel := context.WithCancel(t.Context())
+		done := make(chan error, 1)
+		go func() { done <- conn.Run(ctx) }()
+		synctest.Wait()
+		cancel()
+		if err := <-done; !errors.Is(err, context.Canceled) {
+			t.Errorf("Run() = %v; want context.Canceled", err)
+		}
+	})
+}
+
 func TestAuthenticationFailedIsFatal(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		h := start(t, Options{})

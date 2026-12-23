@@ -552,7 +552,7 @@ func (l *loop) cleanup(code int, doClose bool) {
 		l.readers.Add(1)
 		go func(ch <-chan dialResult) {
 			defer l.readers.Done()
-			if r := <-ch; r.sock != nil {
+			if r := <-ch; r.err == nil {
 				_ = r.sock.Close(closeNoStatus, "")
 			}
 		}(l.dialC)
