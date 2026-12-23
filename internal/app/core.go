@@ -70,6 +70,8 @@ type Core struct {
 	gameRPC atomic.Pointer[gameRPCServer]
 	desktop desktop
 
+	push *pushRegistration
+
 	activityJoins activityJoins
 	preferencesMu sync.Mutex
 	hidden        atomic.Bool
@@ -106,7 +108,6 @@ func NewCore(o Options) *Core {
 		event, ok := e.Payload.(session.ConnectionEvent)
 		if ok {
 			c.setCallConnected(event.State == "ready" || event.State == "resumed")
-			c.hostConnection(event)
 		}
 		if ok && event.State == "logged-out" {
 			c.mu.Lock()

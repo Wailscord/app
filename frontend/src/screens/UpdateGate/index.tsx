@@ -4,6 +4,7 @@ import { WarningIcon } from "@/icons";
 import { AppService, proxied } from "@/platform/native";
 import { needsReleaseWarning, recordRelease, requiredUpdateMessage } from "@/views/settings/runtime";
 import { ReleaseVersions } from "@/views/settings/ReleaseVersions";
+import { isAndroid } from "@/platform/phone";
 import type { BootInfo, UpdateStatus } from "@/platform/types";
 import "./updategate.css";
 
@@ -21,7 +22,7 @@ function GateHeading({ status, current }: { status: UpdateStatus; current: boole
     status.archiveChanges?.length ? "Installed Discord files differ" :
     status.runtimeChanges ? "Installed Discord runtime differs" :
     status.hostRepacked ? "Discord replaced the desktop package" :
-    status.moduleChanges?.length ? "Discord updated its desktop modules" : host ? "Discord updated its desktop client" :
+    status.moduleChanges?.length ? "Discord updated its desktop modules" : host ? `Discord updated its ${isAndroid ? "Android app" : "desktop client"}` :
     status.localWebRepacked ? "Check the Discord web client" : "Discord updated its web client";
   const subtitle = unknown ? "Wailscord couldn't finish checking Discord. Try again before signing in." :
     current ? "Wailscord found no changes that require confirmation." :

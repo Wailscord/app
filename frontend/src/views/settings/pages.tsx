@@ -23,7 +23,7 @@ import { LanguagePage, SystemPage, VoicePage } from "./Other";
 import { GamesPage } from "./GamesPage";
 import { WailscordPage, wailscordPage } from "./WailscordPage";
 import { startupCategory } from "./StartupSettings";
-import { backgroundTerms } from "./BackgroundConnection";
+import { notificationAccessTerms } from "./NotificationAccess";
 import { isAndroid } from "@/platform/phone";
 import { ClipsPage } from "@/views/clips/ClipsPage";
 import { PartyIcon, PartyModePage } from "@/views/party/PartyModePage";
@@ -66,7 +66,7 @@ function notificationCategories(showDowntime: boolean): SettingsCategory[] {
   const overview = titles("/0WCll", "xSmFQG", "FSNIvs", "NjOMvh", "sQQgFj", "k51K1+", "G8NPz6", "xBLMhQ", "Wxj9Hp");
   if (showDowntime) overview.push(t("onrAy7"), t("z9h8Ym"));
   return [
-    { id: "notifications-overview", label: t("/dp6yY"), controls: overview, terms: [...titles("hi4dSk"), ...(isAndroid ? backgroundTerms : [])] },
+    { id: "notifications-overview", label: t("/dp6yY"), controls: overview, terms: [...titles("hi4dSk"), ...(isAndroid ? notificationAccessTerms : [])] },
     { id: "sounds", label: t("LweOYy"), terms: titles("MMy+lm", "fgSHf8"), controls: soundTitles(false) },
     { id: "badges", label: t("l6w3Vj"), controls: titles("VH8AIJ", "6qM+lz") },
     { id: "email", label: t("w/qqKK"), controls: titles("B75+xe", "sxn7lR", "EkxXhe", "jNrkrM", "E8g1l8", "Ra9Pwk"), terms: ["email", "unsubscribe"] },
@@ -193,7 +193,7 @@ export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSecti
     ] },
     { label: "Wailscord", pages: [
       { id: wailscordPage.id, label: wailscordPage.title, icon: SettingsIcon, component: WailscordPage,
-        terms: ["login link", "one-time login", "discord://", ...(isAndroid ? [...backgroundTerms, "notifications"] : ["game detection", "automatic games"])] },
+        terms: ["login link", "one-time login", "discord://", ...(isAndroid ? notificationAccessTerms : ["game detection", "automatic games"])] },
       { id: "wailscord-extensions", label: "Extensions", icon: PuzzlePieceIcon, component: ExtensionsPage },
       { id: "wailscord-updates", label: "Updates", icon: RefreshIcon, component: UpdatesPage },
     ] },

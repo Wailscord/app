@@ -54,8 +54,13 @@ func run() error {
 		return err
 	}
 	checking := updates.Options{InstallID: installID(dataDir, logger), Logger: logger}
-	if runtime.GOOS != "darwin" {
-		host := sess.Identity().Host()
+	switch host := sess.Identity().Host(); {
+	case sess.Identity().Mobile():
+		if checking.VersionCode, err = identity.Pinned.VersionCode(); err != nil {
+			return err
+		}
+		checking.Platform, checking.SkipInstalled = "android", true
+	case runtime.GOOS != "darwin":
 		checking.Platform, checking.Arch, checking.PlatformVersion, checking.SkipInstalled = "osx", host.Arch, host.OSVersion, true
 	}
 	checker := updates.New(sess.HTTP(), pinnedTarget(), checking)
@@ -166,6 +171,9 @@ func desktopApp(core *app.Core, dataDir string, background application.RGBA) *ap
 
 func pinnedTarget() updates.Target {
 	p := identity.Pinned
+	if runtime.GOOS == "android" {
+		return updates.Target{HostVersion: p.HostVersion}
+	}
 	t := updates.Target{
 		HostVersion: p.HostVersion, WebBuildNumber: p.ClientBuildNumber, WebVersionHash: p.WebVersionHash,
 	}

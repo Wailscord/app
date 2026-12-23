@@ -97,3 +97,15 @@ func TestEventsKeepTheOrderOfPackets(t *testing.T) {
 		t.Error("a new document was not counted")
 	}
 }
+
+func TestForegroundChangesKeepTheirOrder(t *testing.T) {
+	var got []bool
+	Listen(Events{Active: func(active bool) { got = append(got, active) }})
+	t.Cleanup(func() { events = nil })
+	for i := range 6 {
+		receive([]byte(fmt.Sprintf(`{"type":"active","active":%t}`, i%2 == 0)))
+	}
+	if fmt.Sprint(got) != "[true false true false true false]" {
+		t.Errorf("foreground changes = %v", got)
+	}
+}

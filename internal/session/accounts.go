@@ -33,7 +33,8 @@ type SavedAccount struct {
 
 type savedLogin struct {
 	SavedAccount
-	Token string `json:"token,omitempty"`
+	Token    string `json:"token,omitempty"`
+	PushSync string `json:"pushSync,omitempty"`
 }
 
 type accountBook struct {
@@ -196,6 +197,7 @@ func (s *Session) PrepareAccount(ctx context.Context, current, target, token str
 
 func (b *accountBook) selectLogin(login savedLogin) error {
 	if i := b.index(login.ID); i >= 0 {
+		login.PushSync = b.Users[i].PushSync
 		b.Users[i] = login
 	} else if len(b.Users) >= accountLimit {
 		return errAccountLimit
@@ -216,7 +218,7 @@ func (s *Session) SaveAccount(current string, login LoginChoice) error {
 	if !login.stored || login.account.ID == "" || login.Token == "" {
 		return errLoginExpired
 	}
-	if err := b.selectLogin(savedLogin{login.account, login.Token}); err != nil {
+	if err := b.selectLogin(savedLogin{SavedAccount: login.account, Token: login.Token}); err != nil {
 		return err
 	}
 	return s.writeAccounts(b)
@@ -243,7 +245,7 @@ func (s *Session) rememberLogin(me types.User, previous, token string) error {
 		return nil
 	}
 	account := SavedAccount{ID: id, Username: me.Username, Discriminator: me.Discriminator, Avatar: me.Avatar}
-	if err := b.selectLogin(savedLogin{account, token}); err != nil {
+	if err := b.selectLogin(savedLogin{SavedAccount: account, Token: token}); err != nil {
 		return err
 	}
 	return s.writeAccounts(b)
@@ -310,7 +312,7 @@ func (s *Session) RemoveAccount(ctx context.Context, current, target string) err
 		s.EndLogin(false)
 	}
 	if token != "" {
-		if err := s.rest.WithHeader("Authorization", token).Logout(ctx); err != nil {
+		if err := s.rest.WithHeader("Authorization", token).Logout(ctx, s.pushDevice()); err != nil {
 			return fmt.Errorf("removed locally but Discord sign-out failed: %w", err)
 		}
 	}

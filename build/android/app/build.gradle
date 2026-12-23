@@ -3,6 +3,9 @@ plugins {
 }
 
 def appVersion = System.getenv('WAILSCORD_VERSION') ?: '0.0.1'
+def firebaseKey = System.getenv('FIREBASE_API_KEY')
+if (!firebaseKey) throw new GradleException('Set FIREBASE_API_KEY to the Firebase API key of the Discord app. Push notifications need it.')
+def discordVersion = (file('../../../internal/discord/identity/build.go').text =~ /HostVersion:\s+"(\d+)\.(\d+)",\s+ReleaseChannel:\s+"googleRelease"/)[0]
 
 android {
     namespace = 'com.wails.app'
@@ -10,6 +13,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 
     defaultConfig {
@@ -18,6 +22,8 @@ android {
         targetSdk = 36
         versionCode = Math.max(1, appVersion.tokenize('.').inject(0) { code, part -> code * 1000 + part.toInteger() })
         versionName = appVersion
+        resValue 'string', 'google_api_key', firebaseKey
+        buildConfigField 'int', 'DISCORD_VERSION', "${discordVersion[1].toInteger() * 1000 + discordVersion[2].toInteger()}"
 
         ndk {
             abiFilters 'arm64-v8a', 'x86_64'
@@ -46,6 +52,7 @@ android {
         }
         debug {
             debuggable = true
+            applicationIdSuffix = ".debug"
         }
     }
 
@@ -70,4 +77,8 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

@@ -59,8 +59,8 @@ func (c *Client) putSignedUpload(ctx context.Context, raw, contentType string, d
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	fields := browserHeaders(c.id, headerSpec{kind: kindXHR, method: http.MethodPut, url: u, author: []field{{"Content-Type", contentType}}})
-	resp, err := c.sendRaw(ctx, http.MethodPut, u, fields, data)
+	fields := c.transport.headers(headerSpec{kind: kindXHR, method: http.MethodPut, url: u, author: []field{{"Content-Type", contentType}}})
+	resp, err := c.transport.roundTrip(ctx, http.MethodPut, u, fields, data)
 	if err != nil {
 		return errSignedUpload
 	}

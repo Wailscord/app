@@ -30,8 +30,6 @@ const (
 	TopicDesktopIdle       = "desktop.idle"
 )
 
-const connectReason = "AppSkeleton"
-
 var ErrNotLoggedIn = errors.New("not logged in")
 
 type ConnectionEvent struct {
@@ -78,6 +76,7 @@ type Session struct {
 	done               <-chan struct{}
 	token              string
 	savedToken         string
+	pushToken          string
 	userID             string
 	loginGeneration    uint64
 	premiumClips       context.Context
@@ -225,7 +224,7 @@ func (s *Session) identifyProperties(fast bool) json.RawMessage {
 	if fast {
 		props, s.identifyInstallation = s.id.IdentifyProperties()
 	} else {
-		props, s.identifyInstallation = s.id.GatewayIdentifyProperties(connectReason)
+		props, s.identifyInstallation = s.id.GatewayIdentifyProperties()
 	}
 	return props
 }
@@ -252,6 +251,7 @@ func (s *Session) Start(login LoginChoice, coldStart bool) error {
 	invalidReady := false
 	opts := gateway.Options{
 		Token:          token,
+		Mobile:         s.id.Mobile(),
 		PropertiesFunc: func() json.RawMessage { return s.identifyProperties(false) },
 		Dial: func(ctx context.Context, url string) (gateway.Socket, error) {
 			return s.http.DialWebSocket(ctx, url)

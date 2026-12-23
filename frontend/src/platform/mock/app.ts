@@ -54,6 +54,7 @@ function sendSelection(method: "SendClips" | "SendCheckpoint", args: unknown[]) 
 const BUILD = {
   hostVersion: "0.0.429",
   releaseChannel: "stable",
+  appVersion: "0.1.0",
   electronVersion: "44.13.2",
   chromeVersion: "152.0.7977.169",
   clientBuildNumber: 700444,
@@ -75,12 +76,12 @@ let challenge: NonNullable<LoginResult["mfa"]> | undefined;
 let ticketGeneration = 0;
 let failNextText = false;
 let preferences: Preferences = {
-  background: false, backgroundAsked: false, detectGames: false, loginLinks: false, minimizeToTray: true, openAtLogin: false, startMinimized: false,
+  detectGames: false, loginLinks: false, minimizeToTray: true, openAtLogin: false, startMinimized: false,
 };
 
 function hostStatus(): HostStatus {
   const host = new URLSearchParams(mockQuery).get("host");
-  return { tray: host !== "no-tray", notifications: host !== "blocked", batteryExempt: host === "exempt", restricted: host === "restricted" };
+  return { tray: host !== "no-tray", notifications: host !== "blocked" };
 }
 let switching = false;
 let connectionGeneration = 0;
@@ -478,7 +479,7 @@ export function appCall(method: string, args: unknown[]): unknown {
       }
       return undefined;
     case "GameCandidates": case "RegisteredGames": return registeredGamesCall(method, args);
-    case "SetCallTray": case "SetTrayLabels": case "OpenHostSettings": case "ClearNotifications": return undefined;
+    case "SetCallTray": case "SetTrayLabels": case "OpenNotificationSettings": case "SetPushSettings": case "ClearNotifications": return undefined;
     case "HostStatus": return hostStatus();
     case "AllowNotifications": return hostStatus().notifications;
     case "NotifiedChannels": return {};

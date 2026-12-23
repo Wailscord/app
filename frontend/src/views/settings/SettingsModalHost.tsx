@@ -3,7 +3,7 @@ import { Anchor, Avatar, Button, Modal, ContextMenu, MenuItem, Popout, Layer, Sc
 import { closeTopLayer } from "@/components/common/layer/Layer";
 import { ArrowSmallLeftIcon, DoorExitIcon, PencilIcon, PuzzlePieceIcon, XLargeIcon } from "@/icons";
 import { AppService, NativeEvents } from "@/platform/native";
-import { usePhone } from "@/platform/phone";
+import { isAndroid, usePhone } from "@/platform/phone";
 import { useCurrentUser } from "@/stores";
 import { typingExperiment } from "@/discord/typingStyle";
 import { useSafetySetting } from "@/stores/actions/directSafety";
@@ -68,12 +68,16 @@ function SidebarProfile({ active, onClick }: { active: boolean; onClick: () => v
 function SidebarFooter() {
   const { boot } = useSettingsRuntime();
   const b = boot?.build;
-  const lines = b ? [
+  const lines = !b ? ["Wailscord"] : isAndroid ? [
+    `Discord for Android ${b.hostVersion}`,
+    `Android ${b.osVersion}`,
+    `Wailscord ${b.appVersion}`,
+  ] : [
     `${b.releaseChannel.charAt(0).toUpperCase()}${b.releaseChannel.slice(1)} ${b.clientBuildNumber} (${b.webVersionHash.slice(0, 7)})`,
     `Host ${b.hostVersion}${b.appArch ? ` ${b.appArch.toLowerCase()}` : ""}${b.nativeBuildNumber ? ` (${b.nativeBuildNumber})` : ""}`,
     `${navigator.userAgent.includes("Mac") ? "macOS" : navigator.platform}${b.osVersion ? ` ${b.osVersion}` : ""}${b.osRelease ? ` (${b.osRelease})` : ""}`,
-    "Wailscord 0.1.0",
-  ] : ["Wailscord 0.1.0"];
+    `Wailscord ${b.appVersion}`,
+  ];
   return <footer className="settingsSidebarFooter"><CopyTooltip text={t("9Al4Qd")} value={lines.join(" ")} labelChild={false}>{(copy) => <button type="button" className="settingsVersionInfo" onClick={copy}>{lines.map((l) => <Text key={l} tag="span" variant="footnote/normal" color="text-muted">{l}</Text>)}</button>}</CopyTooltip><div className="settingsFooterLinks"><Anchor href="https://discord.com/privacy">{t("Knf/f/")}</Anchor><span aria-hidden> · </span><Anchor href="https://discord.com/terms">{t("uFSTGq")}</Anchor><span aria-hidden> · </span><Popout position="top" align="center" spacing={0} renderPopout={({ closePopout }) => <ContextMenu onClose={closePopout} aria-label={t("UKOtz+")}><MenuItem id="changelog" label={t("LRmNAl")} action={() => openChangelog()} /><MenuItem id="acknowledgements" label={t("0nUKy3")} action={() => window.open("https://discord.com/acknowledgements", "_blank", "noopener,noreferrer")} /><MenuItem id="support" label={t("Yl/Riu")} action={() => window.open("https://support.discord.com", "_blank", "noopener,noreferrer")} /></ContextMenu>}><button type="button" className="settingsMoreButton">{t("UKOtz+")}</button></Popout></div></footer>;
 }
 

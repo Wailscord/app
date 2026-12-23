@@ -46,6 +46,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: wailscord
+          FIREBASE_API_KEY: ${{ startsWith(matrix.name, 'android') && secrets.FIREBASE_API_KEY || '' }}
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}

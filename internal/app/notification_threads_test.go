@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -13,6 +14,8 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
+
+	"github.com/Wailscord/app/internal/updates"
 )
 
 func threadedApp(t *testing.T) (*AppService, *releaseCenter) {
@@ -90,28 +93,46 @@ func TestNotificationClickWaitsForTheAccount(t *testing.T) {
 	}
 }
 
-func TestNotificationActionNeedsItsConversation(t *testing.T) {
+func TestNotificationActionWaitsForTheReleaseCheck(t *testing.T) {
 	app, _ := threadedApp(t)
-	n, ok := messageTarget(map[string]string{"accountId": "42", "channelId": "99", "messageId": "100", "kind": ""})
+	n, ok := actionTarget(actionReply, map[string]string{"accountId": "42", "channelId": "10", "messageId": "100"})
 	if !ok {
 		t.Fatal("rejected a message")
 	}
+	core := NewCore(app.c.opts)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Millisecond)
 	defer cancel()
-	if err := app.c.actOnNotification(ctx, actionReply, "hi", n); err != context.DeadlineExceeded {
-		t.Fatalf("reply to a missing channel: %v", err)
+	if err := core.actOnNotification(ctx, actionReply, "hi", n); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("reply before the release check: %v", err)
 	}
-	n.ChannelID = 10
-	if err := app.c.actOnNotification(t.Context(), actionReply, "hi", n); err == nil {
+	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelWebChanged})
+	if err := core.actOnNotification(t.Context(), actionReply, "hi", n); !errors.Is(err, errUpdateGate) {
+		t.Fatalf("reply behind the release warning: %v", err)
+	}
+	core.recordUpdate(updates.Status{CheckedAt: time.Now().Add(time.Second), Level: updates.LevelNone})
+	if err := core.actOnNotification(t.Context(), actionReply, "hi", n); err == nil {
 		t.Fatal("replied without a login")
 	}
-	for _, data := range []map[string]string{
-		{"accountId": "42", "channelId": "10", "messageId": "100", "kind": "reaction"},
-		{"accountId": "42", "channelId": "10"},
-		nil,
+}
+
+func TestNotificationActionTargets(t *testing.T) {
+	message := map[string]string{"accountId": "42", "channelId": "10", "messageId": "100"}
+	call := map[string]string{"accountId": "42", "channelId": "10", "kind": "call"}
+	for _, test := range []struct {
+		action string
+		data   map[string]string
+		want   bool
+	}{
+		{actionRead, message, true},
+		{actionReply, map[string]string{"accountId": "42", "channelId": "10", "messageId": "100", "kind": "reaction"}, false},
+		{actionReply, map[string]string{"accountId": "42", "channelId": "10"}, false},
+		{actionReply, nil, false},
+		{actionDecline, call, true},
+		{actionDecline, message, false},
+		{actionReply, call, false},
 	} {
-		if _, ok := messageTarget(data); ok {
-			t.Errorf("accepted %v", data)
+		if _, ok := actionTarget(test.action, test.data); ok != test.want {
+			t.Errorf("actionTarget(%q, %v) = %t, want %t", test.action, test.data, ok, test.want)
 		}
 	}
 }

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { BootInfo, UpdateStatus } from "@/platform/types";
+import { isAndroid } from "@/platform/phone";
 import { recordStreamTools } from "./streamerMode";
 
 interface Runtime {
@@ -18,6 +19,7 @@ export function needsReleaseWarning(status: UpdateStatus): boolean {
 export function requiredUpdateMessage(status: UpdateStatus): string {
   const desktop = status.hostRequired && (status.hostOutdated || status.hostRepacked || status.nativeOutdated || status.modulesOutdated);
   const web = status.webRequired && status.webOutdated;
+  if (desktop && isAndroid) return "Discord requires a newer Android app.";
   if (desktop && web) return "Discord requires desktop and web updates.";
   if (desktop) return "Discord requires a desktop update.";
   return web ? "Discord requires a web update." : "";

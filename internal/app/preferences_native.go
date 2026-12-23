@@ -2,11 +2,7 @@
 
 package app
 
-import (
-	"errors"
-
-	"github.com/Wailscord/app/internal/session"
-)
+import "errors"
 
 func (c *Core) applyHostPreferences(previous, next Preferences) error {
 	if previous.LoginLinks != next.LoginLinks {
@@ -24,16 +20,4 @@ func (c *Core) readHostPreferences(p *Preferences) { p.OpenAtLogin = c.opensAtLo
 
 func (c *Core) restoreHostPreferences(p Preferences) error {
 	return errors.Join(claimDiscordLinks(p.LoginLinks), c.refreshOpenAtLogin())
-}
-
-func (c *Core) hostConnection(session.ConnectionEvent) {}
-
-func (c *Core) hostSignedOut() { c.revealHiddenStart() }
-
-func (c *Core) hostGate() { c.revealHiddenStart() }
-
-func (c *Core) revealHiddenStart() {
-	if c.hidden.Load() {
-		c.ShowMainWindow()
-	}
 }

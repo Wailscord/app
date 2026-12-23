@@ -4,21 +4,20 @@ import (
 	"context"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/Wailscord/app/internal/discord/rest"
-	"github.com/Wailscord/app/internal/session"
 	"github.com/Wailscord/app/sdk/snowflake"
 )
 
 const (
-	actionReply = "reply"
-	actionRead  = "read"
+	actionReply   = "reply"
+	actionRead    = "read"
+	actionDecline = "decline"
 )
 
 var errUnknownAction = errors.New("unknown notification action")
 
-func messageTarget(data map[string]string) (Notification, bool) {
+func actionTarget(action string, data map[string]string) (Notification, bool) {
 	id := func(key string) snowflake.ID {
 		value, err := snowflake.Parse(data[key])
 		if err != nil {
@@ -26,40 +25,48 @@ func messageTarget(data map[string]string) (Notification, bool) {
 		}
 		return value
 	}
-	n := Notification{AccountID: id("accountId"), ChannelID: id("channelId"), MessageID: id("messageId")}
-	return n, data["kind"] == "" && n.AccountID != 0 && n.ChannelID != 0 && n.MessageID != 0
+	n := Notification{Kind: data["kind"], AccountID: id("accountId"), ChannelID: id("channelId"), MessageID: id("messageId")}
+	if n.AccountID == 0 || n.ChannelID == 0 {
+		return n, false
+	}
+	if action == actionDecline {
+		return n, n.Kind == "call"
+	}
+	return n, n.Kind == "" && n.MessageID != 0
 }
 
-func (c *Core) awaitTarget(ctx context.Context, n Notification) error {
-	tick := time.NewTicker(100 * time.Millisecond)
-	defer tick.Stop()
-	for !n.allowed(c.sess.State()) {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-tick.C:
-		}
+func (c *Core) awaitRelease(ctx context.Context) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-c.initialUpdate:
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.loginAllowed && !c.sess.LoggedIn() {
+		return errUpdateGate
 	}
 	return nil
 }
 
 func (c *Core) actOnNotification(ctx context.Context, action, text string, n Notification) error {
-	if err := c.awaitTarget(ctx, n); err != nil {
+	if err := c.awaitRelease(ctx); err != nil {
 		return err
 	}
-	client, _ := c.sess.LoginREST()
-	if client == nil || !c.sess.MatchesLogin(n.AccountID.String()) {
-		return session.ErrNotLoggedIn
+	client, err := c.sess.AccountREST(n.AccountID.String())
+	if err != nil {
+		return err
 	}
-	var err error
 	switch action {
 	case actionReply:
 		if text = strings.TrimSpace(text); text == "" {
 			return nil
 		}
-		_, err = client.SendMessage(ctx, n.ChannelID, rest.SendMessageParams{Content: text})
+		_, err = client.SendMessage(ctx, n.ChannelID, rest.SendMessageParams{Content: text, Location: rest.LocationPushNotification})
 	case actionRead:
 		_, err = client.AckMessage(ctx, n.ChannelID, n.MessageID, rest.AckParams{})
+	case actionDecline:
+		err = client.StopRinging(ctx, n.ChannelID.String())
 	default:
 		err = errUnknownAction
 	}

@@ -183,7 +183,16 @@ func (c *startupCandidates) connectionOpen() {
 	c.goRun(c.fetchPremiumOffer)
 	c.goRun(c.fetchCheckoutRecovery)
 	c.goRun(c.fetchFriendSuggestions)
-	c.goRun(c.fetchMaintenance)
+	if !c.s.id.Mobile() {
+		c.goRun(c.fetchMaintenance)
+	}
+}
+
+func (c *startupCandidates) marketingPlatform() string {
+	if c.s.id.Mobile() {
+		return "1"
+	}
+	return "0"
 }
 
 func (s *Session) OnRouteView(path string) {
@@ -282,7 +291,7 @@ func (c *startupCandidates) fetchPromotions() {
 	if !c.begin("promotions", -1) {
 		return
 	}
-	raw, err := c.get("/promotions?locale=" + url.QueryEscape(c.s.id.Locale()) + "&platform=0")
+	raw, err := c.get("/promotions?locale=" + url.QueryEscape(c.s.id.Locale()) + "&platform=" + c.marketingPlatform())
 	if err != nil {
 		c.end("promotions", false)
 		return
@@ -330,7 +339,7 @@ func (c *startupCandidates) fetchMarketing() {
 		c.updateFacts(func(f *StartupFacts) { f.ShopMarketing = cache.Body })
 		return
 	}
-	raw, err := c.get("/users/@me/collectibles-marketing?platform=0")
+	raw, err := c.get("/users/@me/collectibles-marketing?platform=" + c.marketingPlatform())
 	c.end("marketing", err == nil)
 	if err == nil {
 		c.s.updateStartupState(c.file, func(p *startupState) {

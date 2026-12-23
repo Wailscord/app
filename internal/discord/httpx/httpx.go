@@ -16,10 +16,6 @@ import (
 	"sync"
 	"time"
 
-	http "github.com/bogdanfinn/fhttp"
-	"github.com/bogdanfinn/fhttp/http2"
-	tls "github.com/bogdanfinn/utls"
-
 	"github.com/Wailscord/app/internal/discord/identity"
 )
 
@@ -33,20 +29,24 @@ type Options struct {
 	Now                func() time.Time
 }
 
-type Client struct {
-	id      *identity.Identity
-	apiBase *url.URL
-	dialer  *tlsDialer
-	h2      *http2.Transport
-	h1      *http.Transport
-	plain   *stdhttp.Client
-	jar     *cookieJar
-	limiter *limiter
+type transport interface {
+	headers(s headerSpec) []field
+	roundTrip(ctx context.Context, method string, u *url.URL, fields []field, body io.Reader) (*stdhttp.Response, error)
+	dial(ctx context.Context, u *url.URL, cookie string) (socket, stdhttp.Header, error)
+}
 
-	mu      sync.RWMutex
-	token   string
-	tc      string
-	h1Hosts map[string]bool
+type Client struct {
+	*platform
+	id        *identity.Identity
+	apiBase   *url.URL
+	transport transport
+	plain     *stdhttp.Client
+	jar       *cookieJar
+	limiter   *limiter
+
+	mu    sync.RWMutex
+	token string
+	tc    string
 }
 
 type Request struct {
@@ -73,8 +73,6 @@ func (r *Response) Decode(v any) error {
 	return nil
 }
 
-var errHTTP11 = errors.New("httpx: server negotiated http/1.1")
-
 func New(id *identity.Identity, o Options) (*Client, error) {
 	if id == nil {
 		return nil, errors.New("httpx: nil identity")
@@ -99,54 +97,18 @@ func New(id *identity.Identity, o Options) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Client{
-		id:      id,
-		apiBase: apiBase,
-		dialer:  newTLSDialer(o.Dial, &tls.Config{InsecureSkipVerify: o.InsecureSkipVerify}),
+	p := newPlatform(id, o)
+	return &Client{
+		platform:  p,
+		id:        id,
+		apiBase:   apiBase,
+		transport: p,
+		plain: &stdhttp.Client{Transport: p.plain(o), CheckRedirect: func(*stdhttp.Request, []*stdhttp.Request) error {
+			return stdhttp.ErrUseLastResponse
+		}},
 		jar:     jar,
 		limiter: newLimiter(now),
-		h1Hosts: make(map[string]bool),
-	}
-	c.h2 = &http2.Transport{
-		DialTLS: c.dialH2,
-		Settings: map[http2.SettingID]uint32{
-			http2.SettingHeaderTableSize:   65536,
-			http2.SettingEnablePush:        0,
-			http2.SettingInitialWindowSize: 6291456,
-			http2.SettingMaxHeaderListSize: 262144,
-		},
-		SettingsOrder: []http2.SettingID{
-			http2.SettingHeaderTableSize,
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxHeaderListSize,
-		},
-		ConnectionFlow:     15663105,
-		HeaderTableSize:    65536,
-		InitialWindowSize:  6291456,
-		PseudoHeaderOrder:  []string{":method", ":authority", ":scheme", ":path"},
-		HeaderPriority:     &http2.PriorityParam{Exclusive: true, Weight: 219},
-		DisableCompression: true,
-		IdleConnTimeout:    5 * time.Minute,
-	}
-	c.h1 = &http.Transport{
-		DialTLSContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
-			return c.dialer.dialTLS(ctx, addr, false)
-		},
-		DisableCompression: true,
-		IdleConnTimeout:    90 * time.Second,
-	}
-	plain := stdhttp.DefaultTransport.(*stdhttp.Transport).Clone()
-	if o.Dial != nil {
-		plain.DialContext = o.Dial
-	}
-	if o.InsecureSkipVerify {
-		plain.TLSClientConfig.InsecureSkipVerify = true //nolint:gosec // test-only option
-	}
-	c.plain = &stdhttp.Client{Transport: plain, CheckRedirect: func(*stdhttp.Request, []*stdhttp.Request) error {
-		return stdhttp.ErrUseLastResponse
-	}}
-	return c, nil
+	}, nil
 }
 
 func (c *Client) Identity() *identity.Identity { return c.id }
@@ -164,58 +126,8 @@ func (c *Client) SetDiscordTC(v string) {
 	c.tc = v
 }
 
-func (c *Client) dialH2(_, addr string, _ *tls.Config) (net.Conn, error) {
-	uc, err := c.dialer.dialTLS(context.Background(), addr, false)
-	if err != nil {
-		return nil, err
-	}
-	if uc.ConnectionState().NegotiatedProtocol != http2.NextProtoTLS {
-		uc.Close()
-		host, _, _ := net.SplitHostPort(addr)
-		c.mu.Lock()
-		c.h1Hosts[host] = true
-		c.mu.Unlock()
-		return nil, errHTTP11
-	}
-	return newPriorityConn(uc), nil
-}
-
-func (c *Client) roundTrip(req *http.Request) (*http.Response, error) {
-	c.mu.RLock()
-	h1 := c.h1Hosts[req.URL.Hostname()]
-	c.mu.RUnlock()
-	if !h1 {
-		resp, err := c.h2.RoundTrip(req)
-		if err == nil || !errors.Is(err, errHTTP11) {
-			return resp, err
-		}
-	}
-	return c.h1.RoundTrip(req)
-}
-
-func (c *Client) sendRaw(ctx context.Context, method string, u *url.URL, fields []field, body io.Reader) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, u.String(), body)
-	if err != nil {
-		return nil, fmt.Errorf("httpx: build request: %w", err)
-	}
-	if stream, ok := body.(*io.LimitedReader); ok {
-		req.ContentLength = stream.N
-	}
-	order := make([]string, 0, len(fields)+1)
-	order = append(order, "content-length")
-	for _, f := range fields {
-		req.Header[f.name] = append(req.Header[f.name], f.value)
-		if !slices.Contains(order, f.name) {
-			order = append(order, f.name)
-		}
-	}
-	req.Header[http.HeaderOrderKey] = order
-	req.Header[http.PHeaderOrderKey] = []string{":method", ":authority", ":scheme", ":path"}
-	return c.roundTrip(req)
-}
-
-func (c *Client) send(ctx context.Context, method string, u *url.URL, fields []field, body io.Reader, cctx cookieContext) (*http.Response, error) {
-	resp, err := c.sendRaw(ctx, method, u, fields, body)
+func (c *Client) send(ctx context.Context, method string, u *url.URL, fields []field, body io.Reader, cctx cookieContext) (*stdhttp.Response, error) {
+	resp, err := c.transport.roundTrip(ctx, method, u, fields, body)
 	if err != nil {
 		return nil, fmt.Errorf("httpx: %s %s: %w", method, redactURL(u), err)
 	}
@@ -317,7 +229,7 @@ func (c *Client) Do(ctx context.Context, r *Request) (*Response, error) {
 		return nil, err
 	}
 	author := c.apiAuthorHeaders(r, contentType)
-	fields := browserHeaders(c.id, headerSpec{
+	fields := c.transport.headers(headerSpec{
 		kind: kindXHR, method: method, url: u, author: author,
 		cookie: c.jar.header(u, contextFor(u)),
 	})
@@ -330,7 +242,7 @@ func (c *Client) Do(ctx context.Context, r *Request) (*Response, error) {
 	if err != nil {
 		return nil, fmt.Errorf("httpx: read %s %s: %w", method, diagnosticPath(r.Path), err)
 	}
-	out := &Response{Status: resp.StatusCode, Header: stdhttp.Header(resp.Header), Body: data}
+	out := &Response{Status: resp.StatusCode, Header: resp.Header, Body: data}
 	var apiErr *APIError
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		apiErr = newAPIError(resp.StatusCode, out.Header, data)

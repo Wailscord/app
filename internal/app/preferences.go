@@ -6,13 +6,11 @@ import (
 )
 
 type Preferences struct {
-	Background      bool `json:"background"`
-	BackgroundAsked bool `json:"backgroundAsked"`
-	MinimizeToTray  bool `json:"minimizeToTray"`
-	OpenAtLogin     bool `json:"openAtLogin"`
-	StartMinimized  bool `json:"startMinimized"`
-	DetectGames     bool `json:"detectGames"`
-	LoginLinks      bool `json:"loginLinks"`
+	MinimizeToTray bool `json:"minimizeToTray"`
+	OpenAtLogin    bool `json:"openAtLogin"`
+	StartMinimized bool `json:"startMinimized"`
+	DetectGames    bool `json:"detectGames"`
+	LoginLinks     bool `json:"loginLinks"`
 }
 
 func (s *AppService) Preferences() (Preferences, error) {
@@ -79,8 +77,6 @@ func (c *Core) acceptsLoginLinks() bool {
 type HostStatus struct {
 	Tray          bool `json:"tray"`
 	Notifications bool `json:"notifications"`
-	BatteryExempt bool `json:"batteryExempt"`
-	Restricted    bool `json:"restricted"`
 }
 
 const loginArgument = "--opened-at-login"

@@ -10,6 +10,8 @@ function update() {
 
 export const isAndroid = globalThis.navigator?.userAgent.includes("Android") ?? false;
 
+export const clientPlatform = isAndroid ? "mobile" : "desktop";
+
 export const isWindows = globalThis.navigator?.userAgent.includes("Windows") ?? false;
 
 export const isLinux = !isAndroid && (globalThis.navigator?.userAgent.includes("Linux") ?? false);

@@ -99,7 +99,7 @@ func (p MainActivityPreferences) query(frameID string, link MainActivityLink) (u
 		return nil, errors.New("invalid activity link")
 	}
 	q := url.Values{
-		"frame_id": {frameID}, "surface": {"0"}, "instance_id": {"example-cl-instance"}, "platform": {"desktop"}, "discord_shim": {activityShimVersion(p.ShimV2)},
+		"frame_id": {frameID}, "surface": {"0"}, "instance_id": {"example-cl-instance"}, "platform": {activityPlatform}, "discord_shim": {activityShimVersion(p.ShimV2)},
 		"theme": {p.Theme}, "ui_density": {p.Density}, "font_scale": {strconv.FormatFloat(math.Round(p.FontScale*100)/100, 'f', -1, 64)},
 		"message_display_compact": {strconv.FormatBool(p.Compact)}, "reduced_motion": {strconv.FormatBool(p.ReducedMotion)},
 		"high_contrast": {strconv.FormatBool(p.HighContrast)}, "forced_colors": {strconv.FormatBool(p.ForcedColors)},

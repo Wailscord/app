@@ -10,7 +10,7 @@
 
 ## Installation
 
-Grab a release from the [releases](https://github.com/Wailscord/app/releases/latest) page. Wailscord supports Windows, Linux, macOS and Android.
+Grab a release from the [releases](https://github.com/Wailscord/app/releases/latest) page. Wailscord supports Windows, Linux, macOS and Android. Notifications on Android need Google Play services.
 
 ## Extensions
 

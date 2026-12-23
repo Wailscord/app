@@ -17,9 +17,15 @@ func (c *Core) attendGate(st updates.Status) {
 		return
 	}
 	if st.Level != updates.LevelNone {
-		c.hostGate()
+		c.revealHiddenStart()
 	} else if len(st.Errors) > 0 {
 		time.AfterFunc(recheckDelay, c.recheckUnseen)
+	}
+}
+
+func (c *Core) revealHiddenStart() {
+	if c.hidden.Load() {
+		c.ShowMainWindow()
 	}
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { create } from "zustand";
 import { AppService, errorText, type HostStatus, type Preferences } from "@/platform/native";
 
-interface HostPreferences { saved?: Preferences; error: string; failed?: keyof Preferences }
+interface HostPreferences { saved?: Preferences; error: string }
 
 const useStore = create<HostPreferences>(() => ({ error: "" }));
 
@@ -25,14 +25,14 @@ export async function savePreferences(patch: Partial<Preferences>): Promise<void
 }
 
 async function change(key: keyof Preferences, on: boolean) {
-  useStore.setState({ error: "", failed: undefined });
-  try { await savePreferences(key === "background" ? { background: on, backgroundAsked: true } : { [key]: on }); }
-  catch (reason) { useStore.setState({ error: errorText(reason), failed: key }); }
+  useStore.setState({ error: "" });
+  try { await savePreferences({ [key]: on }); }
+  catch (reason) { useStore.setState({ error: errorText(reason) }); }
 }
 
 export function useHostPreferences() {
   useEffect(() => {
-    useStore.setState({ error: "", failed: undefined });
+    useStore.setState({ error: "" });
     loadPreferences().catch((reason: unknown) => useStore.setState({ error: errorText(reason) }));
   }, []);
   return { ...useStore(), change };

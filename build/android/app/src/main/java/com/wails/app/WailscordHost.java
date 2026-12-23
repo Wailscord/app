@@ -9,8 +9,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
 import android.content.pm.PackageManager;
-import android.graphics.Point;
-import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -18,7 +16,6 @@ import android.os.LocaleList;
 import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.util.Log;
-import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.ValueCallback;
@@ -62,7 +59,6 @@ final class WailscordHost {
             + "window.wails={platform:()=>'android',invoke(m){port.postMessage('message\\n'+m)},"
             + "invokeAsync(id,p){port.postMessage('call\\n'+id+'\\n'+p)},theme(c,l){port.postMessage('theme\\n'+c+'\\n'+(l?1:0))}}})()";
 
-    private static final long RELOAD_DELAY = 5000;
     private static final String FAILED_CALL = "{\"error\":\"Binding call failed: Bound method returned an error: ";
 
     private static final Handler main = new Handler(Looper.getMainLooper());
@@ -73,6 +69,8 @@ final class WailscordHost {
     private static FrameLayout stage;
     private static WebView web;
     private static MainActivity activity;
+    private static boolean loaded;
+    private static volatile boolean foreground;
     private static Secrets secrets;
     private static Notifications notifications;
 
@@ -96,35 +94,26 @@ final class WailscordHost {
         return stage;
     }
 
-    static boolean start(Context context) {
-        boolean cold = app == null;
-        if (web != null || !supported(context)) return false;
-        init(context);
-        Point size = new Point();
-        context.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(size);
-        load();
-        stage.measure(View.MeasureSpec.makeMeasureSpec(size.x, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(size.y, View.MeasureSpec.EXACTLY));
-        stage.layout(0, 0, size.x, size.y);
-        return cold;
-    }
-
-    private static void init(Context context) {
+    static void init(Context context) {
         if (app != null) return;
         app = context.getApplicationContext();
         bridge = new WailsBridge(app);
         secrets = new Secrets(app);
         notifications = new Notifications(app);
         if (!nativeAttach()) throw new IllegalStateException("the native library does not match this app");
+        Network.start(app);
         bridge.start();
-        Guest.start();
         stage = new FrameLayout(new MutableContextWrapper(app));
         stage.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) stage.post(Guest::placeAll);
         });
         Device.watch(app);
+        Push.requestToken();
     }
 
     private static void load() {
+        if (!loaded) Guest.start();
+        loaded = true;
         web = createWebView(stage.getContext());
         stage.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.loadUrl(ORIGIN + "/");
@@ -141,12 +130,30 @@ final class WailscordHost {
         Guest.closeAll();
         stage.removeView(dead);
         dead.destroy();
-        if (activity == null && BackgroundService.active()) main.postDelayed(() -> start(app), RELOAD_DELAY);
     }
 
     static WailsBridge bridge() { return bridge; }
 
     static MainActivity activity() { return activity; }
+
+    static boolean foreground() { return foreground; }
+
+    static void setForeground(boolean value) {
+        foreground = value;
+        if (value) notifications.stopRings();
+        Device.active(value);
+    }
+
+    static void pushToken(String token) {
+        main.post(() -> {
+            if (app == null) return;
+            try {
+                event(new JSONObject().put("type", "pushToken").put("token", token));
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
 
     static FrameLayout stage() { return stage; }
 
@@ -303,7 +310,9 @@ final class WailscordHost {
             case "endReply": notifications.endReply(in.getString("thread"), in.getBoolean("sent")); return out;
             case "cancelConversation": notifications.cancelConversation(in.getString("thread")); return out;
             case "notificationsAllowed": {
-                if (in.optBoolean("ask") && Build.VERSION.SDK_INT >= 33) allow(Manifest.permission.POST_NOTIFICATIONS);
+                boolean ask = in.optBoolean("ask") && Build.VERSION.SDK_INT >= 33;
+                if (ask && in.optBoolean("once")) ask = foreground && !notifications.allowed() && new PushStore(app).firstQuestion();
+                if (ask) allow(Manifest.permission.POST_NOTIFICATIONS);
                 return out.put("allowed", notifications.allowed());
             }
             case "setCall": {
@@ -312,15 +321,10 @@ final class WailscordHost {
                 else ContextCompat.startForegroundService(app, service.putExtra(CallService.CALL, in.getJSONObject("call").toString()));
                 return out;
             }
-            case "setBackground": setBackground(in.getBoolean("active")); return out;
-            case "setConnected":
-                onMain(() -> {
-                    BackgroundService.setConnected(in.getBoolean("connected"));
-                    return null;
-                });
-                return out;
-            case "status": return Device.status(app).put("notifications", notifications.allowed());
-            case "openSettings": Device.openSettings(activity == null ? app : activity, in.getString("page")); return out;
+            case "notificationSettings": Device.openNotificationSettings(activity == null ? app : activity); return out;
+            case "pushSettings": new PushStore(app).saveSettings(in); return out;
+            case "pushAccounts": new PushStore(app).saveAccounts(in); return out;
+            case "endAction": NotificationActions.end(in.getInt("request")); return out;
             case "claimLinks": enable(".DiscordLinks", in.getBoolean("claim")); return out;
             case "guestOpen":
                 onMain(() -> {
@@ -346,9 +350,11 @@ final class WailscordHost {
                 return out;
             case "allowLocal": Requests.allow(in.getString("url"), in.getBoolean("allowed")); return out;
             case "blockURLs": Requests.block(in.getJSONArray("filters")); return out;
+            case "networkOpen": Network.open(in); return out;
+            case "networkShut": Network.shut(in.getLong("id"), in.getInt("code"), in.getString("reason")); return out;
+            case "networkCancel": Network.cancel(in.getLong("id")); return out;
             case "quit": {
                 onMain(() -> {
-                    app.stopService(new Intent(app, BackgroundService.class));
                     if (activity != null) activity.finishAndRemoveTask();
                     return null;
                 });
@@ -364,20 +370,12 @@ final class WailscordHost {
         app.getPackageManager().setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP);
     }
 
-    private static void setBackground(boolean active) throws Exception {
-        enable(".BootReceiver", active);
-        onMain(() -> {
-            if (active) BackgroundService.start(app);
-            else app.stopService(new Intent(app, BackgroundService.class));
-            return null;
-        });
-    }
-
     private static JSONObject device() throws JSONException {
         LocaleList locales = app.getResources().getConfiguration().getLocales();
         JSONArray languages = new JSONArray();
         for (int i = 0; i < locales.size(); i++) languages.put(locales.get(i).toLanguageTag());
         return new JSONObject().put("languages", languages).put("timezone", TimeZone.getDefault().getID())
+                .put("osVersion", Build.VERSION.RELEASE).put("sdk", String.valueOf(Build.VERSION.SDK_INT)).put("device", Build.DEVICE).put("model", Build.MODEL)
                 .put("files", app.getFilesDir().getAbsolutePath()).put("cache", app.getCacheDir().getAbsolutePath());
     }
 

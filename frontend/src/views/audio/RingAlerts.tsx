@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppService } from "@/platform/native";
-import { isSoundDisabled, OUTGOING_RING_SOUND, RING_SOUND, soundURL, useNotificationSettingsStore, type AlertSound } from "@/stores/notifications";
+import { coveredByPush, isSoundDisabled, OUTGOING_RING_SOUND, RING_SOUND, soundURL, useNotificationSettingsStore, type AlertSound } from "@/stores/notifications";
 import type { IncomingRing } from "@/stores/voiceState";
 import { useStreamerMode } from "@/views/settings/streamerMode";
 import { useAudio } from "./media";
@@ -45,7 +45,8 @@ export function RingAlerts({ ring }: { ring: IncomingRing }) {
   const settings = useNotificationSettingsStore((s) => s.settings);
   const stream = useStreamerMode();
   const deafened = useAudio((s) => s.deafened);
-  const sound = !deafened && !isSoundDisabled(RING_SOUND);
+  const [covered] = useState(coveredByPush);
+  const sound = !covered && !deafened && !isSoundDisabled(RING_SOUND);
   const flash = settings.desktopType !== "NEVER" && settings.taskbarFlash && !(stream.enabled && stream.disableNotifications);
   useEffect(() => {
     if (sound) return playRing(RING_SOUND);

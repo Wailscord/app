@@ -34,7 +34,7 @@ func startNotifications(ctx context.Context, o application.ServiceOptions) (noti
 }
 
 func (s *AppService) HostStatus() (HostStatus, error) {
-	status := HostStatus{Tray: trayVisible(), BatteryExempt: true}
+	status := HostStatus{Tray: trayVisible()}
 	notes := s.c.desktop.notes
 	if notes == nil {
 		return status, nil
@@ -44,7 +44,7 @@ func (s *AppService) HostStatus() (HostStatus, error) {
 	return status, err
 }
 
-func (s *AppService) OpenHostSettings(string) error {
+func (s *AppService) OpenNotificationSettings() error {
 	a := s.c.app.Load()
 	if a == nil {
 		return errNoApp

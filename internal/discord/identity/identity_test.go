@@ -224,12 +224,12 @@ func TestIdentifyProperties(t *testing.T) {
 		t.Error("fast connect shares the main bundle's client_launch_id")
 	}
 
-	full, installation := id.GatewayIdentifyProperties("COLD_START")
+	full, installation := id.GatewayIdentifyProperties()
 	want := append(slices.Clone(baseKeys), "launch_signature", "client_app_state", "is_fast_connect", "gateway_connect_reasons", "installation_id")
 	if got := keys(t, full); !slices.Equal(got, want) {
 		t.Fatalf("gateway identify keys = %v\nwant %v", got, want)
 	}
-	if installation != "1234.abcd" || !strings.Contains(string(full), `"is_fast_connect":false,"gateway_connect_reasons":"COLD_START"`) {
+	if installation != "1234.abcd" || !strings.Contains(string(full), `"is_fast_connect":false,"gateway_connect_reasons":"AppSkeleton"`) {
 		t.Fatalf("gateway identify values: %s", full)
 	}
 }

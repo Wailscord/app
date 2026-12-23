@@ -1,4 +1,5 @@
 import { Browser } from "@wailsio/runtime";
+import { clientPlatform } from "@/platform/phone";
 import type { OAuthApplication } from "@/views/connections/OAuthConsent";
 import type { ConnectedAccount, ConnectionData } from "@/discord/connections";
 import { gameIsRestricted, type GameRecord } from "@/discord/games";
@@ -173,7 +174,7 @@ async function startProviderAuthorization(s: ConsoleSession): Promise<void> {
   s.expectedState = undefined;
   update(s, { busy: true });
   const response = await api<{ url: string }>("GET", `/connections/${s.provider}/authorize`, undefined, {
-    two_way_link: ["true"], two_way_link_type: ["desktop"],
+    two_way_link: ["true"], two_way_link_type: [clientPlatform],
   }, undefined, s.controller.signal);
   requireSession(s);
   if (s.attempt !== attempt) return;

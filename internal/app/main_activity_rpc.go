@@ -400,7 +400,7 @@ func (h *mainActivityHost) launchContext() map[string]any {
 			surface["guild_id"] = h.location.guildID
 		}
 	}
-	return map[string]any{"surface": surface, "launch": launch, "platform": "desktop"}
+	return map[string]any{"surface": surface, "launch": launch, "platform": activityPlatform}
 }
 
 func (r *mainActivityRPC) execute(cmd mainActivityCommand) any {

@@ -17,7 +17,7 @@ type Build struct {
 	WebVersionHash    string
 }
 
-var Pinned = Build{
+var desktopBuild = Build{
 	HostVersion:       "0.0.429",
 	ReleaseChannel:    "stable",
 	ElectronVersion:   "44.13.2",
@@ -25,6 +25,25 @@ var Pinned = Build{
 	ClientBuildNumber: 700444,
 	NativeBuildNumber: new(101988),
 	WebVersionHash:    "05e526a7e232fc1142da04541299ecd12fd4d2b3",
+}
+
+var mobileBuild = Build{
+	HostVersion:       "359.24",
+	ReleaseChannel:    "googleRelease",
+	ClientBuildNumber: 35902400000000,
+}
+
+func (b Build) VersionCode() (int, error) {
+	major, minor, _ := strings.Cut(b.HostVersion, ".")
+	m, err := strconv.Atoi(major)
+	if err != nil {
+		return 0, fmt.Errorf("identity: invalid version %q", b.HostVersion)
+	}
+	n, err := strconv.Atoi(minor)
+	if err != nil {
+		return 0, fmt.Errorf("identity: invalid version %q", b.HostVersion)
+	}
+	return m*1000 + n, nil
 }
 
 func (b Build) ChromeMajor() (int, error) {
@@ -36,16 +55,20 @@ func (b Build) ChromeMajor() (int, error) {
 	return n, nil
 }
 
-func (b Build) validate() error {
+func (b Build) validate(mobile bool) error {
 	switch {
 	case b.HostVersion == "":
 		return errors.New("identity: empty host version")
 	case b.ReleaseChannel == "":
 		return errors.New("identity: empty release channel")
-	case b.ElectronVersion == "":
+	case b.ElectronVersion == "" && !mobile:
 		return errors.New("identity: empty electron version")
 	case b.ClientBuildNumber <= 0:
 		return fmt.Errorf("identity: invalid client build number %d", b.ClientBuildNumber)
+	}
+	if mobile {
+		_, err := b.VersionCode()
+		return err
 	}
 	_, err := b.ChromeMajor()
 	return err

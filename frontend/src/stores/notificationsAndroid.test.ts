@@ -4,7 +4,11 @@ import type { Message } from "@/discord/types";
 vi.mock("@/platform/phone", async (original) => ({ ...await original<typeof import("@/platform/phone")>(), isAndroid: true }));
 vi.mock("@/platform/native", () => ({
   DiscordService: { request: vi.fn(async () => ({ status: 200, body: {} })) },
-  AppService: { setLocation: vi.fn(async () => undefined), notify: vi.fn(async () => undefined), clearNotifications: vi.fn(async () => undefined) },
+  AppService: {
+    setLocation: vi.fn(async () => undefined), notify: vi.fn(async () => undefined), clearNotifications: vi.fn(async () => undefined),
+    notifiedChannels: vi.fn(async (): Promise<Record<string, string>> => ({})), setPushSettings: vi.fn(async () => undefined),
+    setBadge: vi.fn(async () => undefined), setReleaseAlerts: vi.fn(async () => undefined),
+  },
   proxied: (url: string) => url,
 }));
 
@@ -12,6 +16,7 @@ const { emit } = await import("./dispatcher");
 await import("./index");
 const n = await import("./notifications");
 const { AppService } = await import("@/platform/native");
+const { setStreamerMode } = await import("@/views/settings/streamerMode");
 
 const play = vi.fn(async () => undefined);
 vi.stubGlobal("Audio", class { volume = 1; play = play; });
@@ -55,4 +60,55 @@ test("without notifications the page makes the sound", () => {
   n.handleMessageCreate(message("20"));
   expect(AppService.notify).not.toHaveBeenCalled();
   expect(play).toHaveBeenCalledOnce();
+});
+
+test("a hidden page leaves messages to the push", () => {
+  vi.stubGlobal("document", { visibilityState: "hidden" });
+  try {
+    n.handleMessageCreate(message("20"));
+    n.setNotificationSettings({ desktopType: "NEVER" });
+    n.handleMessageCreate(message("20"));
+  } finally {
+    vi.stubGlobal("document", undefined);
+  }
+  expect(AppService.notify).not.toHaveBeenCalled();
+  expect(play).not.toHaveBeenCalled();
+});
+
+test("pushes follow the notification settings and streamer mode", () => {
+  vi.mocked(AppService.setPushSettings).mockClear();
+  setStreamerMode({ enabled: false });
+  const stop = n.startNotifications();
+  try {
+    expect(AppService.setPushSettings).toHaveBeenLastCalledWith({ enabled: true, hideInvites: false, silent: false });
+    setStreamerMode({ enabled: true, disableNotifications: false });
+    expect(AppService.setPushSettings).toHaveBeenLastCalledWith({ enabled: true, hideInvites: true, silent: true });
+    setStreamerMode({ disableNotifications: true });
+    expect(AppService.setPushSettings).toHaveBeenLastCalledWith({ enabled: false, hideInvites: true, silent: true });
+    setStreamerMode({ enabled: false });
+    n.setNotificationSettings({ desktopType: "NEVER" });
+    expect(AppService.setPushSettings).toHaveBeenLastCalledWith({ enabled: false, hideInvites: false, silent: false });
+  } finally {
+    stop();
+  }
+});
+
+test("returning to the app clears pushes that were read elsewhere", async () => {
+  const listeners = new Map<string, () => void>();
+  vi.stubGlobal("addEventListener", (type: string, fn: () => void) => { listeners.set(type, fn); });
+  vi.stubGlobal("removeEventListener", (type: string) => { listeners.delete(type); });
+  const stop = n.startNotifications();
+  try {
+    const pushed = message("20").id;
+    vi.mocked(AppService.notifiedChannels).mockResolvedValueOnce({ 20: pushed });
+    listeners.get("focus")?.();
+    await Promise.resolve();
+    expect(AppService.clearNotifications).not.toHaveBeenCalled();
+    emit("MESSAGE_ACK", { channel_id: "20", message_id: pushed });
+    await vi.waitFor(() => expect(AppService.clearNotifications).toHaveBeenCalledWith("1", "20"));
+  } finally {
+    stop();
+    vi.stubGlobal("addEventListener", undefined);
+    vi.stubGlobal("removeEventListener", undefined);
+  }
 });

@@ -7,10 +7,10 @@ import (
 	"compress/zlib"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 
 	"github.com/andybalholm/brotli"
-	http "github.com/bogdanfinn/fhttp"
 	"github.com/klauspost/compress/zstd"
 )
 

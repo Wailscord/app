@@ -451,8 +451,32 @@ func TestTypedRequests(t *testing.T) {
 		},
 		{
 			name:   "logout",
-			call:   func(ctx context.Context, c *Client) error { return c.Logout(ctx) },
+			call:   func(ctx context.Context, c *Client) error { return c.Logout(ctx, PushDevice{}) },
 			method: "POST", path: "/auth/logout", body: `{"provider":null,"voip_provider":null}`,
+		},
+		{
+			name: "logout of a phone",
+			call: func(ctx context.Context, c *Client) error {
+				return c.Logout(ctx, PushDevice{Provider: "gcm", Token: "device"})
+			},
+			method: "POST", path: "/auth/logout", body: `{"provider":"gcm","token":"device","voip_provider":null}`,
+		},
+		{
+			name: "register device",
+			call: func(ctx context.Context, c *Client) error {
+				return c.RegisterDevice(ctx, PushDevice{Provider: "gcm", Token: "device"})
+			},
+			method: "POST", path: "/users/@me/devices",
+			body: `{"provider":"gcm","token":"device","bypass_server_throttling_supported":true,"bundle_id":"com.discord"}`,
+		},
+		{
+			name: "sync devices",
+			call: func(ctx context.Context, c *Client) error {
+				_, err := c.SyncDevices(ctx, PushDevice{Provider: "gcm", Token: "device"}, []string{"a", "b"})
+				return err
+			},
+			method: "PUT", path: "/users/@me/devices/sync",
+			body: `{"provider":"gcm","token":"device","push_sync_tokens":["a","b"],"bypass_server_throttling_supported":true,"bundle_id":"com.discord"}`,
 		},
 		{
 			name: "location metadata",

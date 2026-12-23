@@ -143,17 +143,20 @@ public final class MainActivity extends AppCompatActivity {
         super.onStart();
         if (page == null) return;
         WailscordHost.bridge().onStart();
-        Device.wake();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (page != null) WailscordHost.bridge().onResume();
+        if (page == null) return;
+        WailscordHost.bridge().onResume();
+        WailscordHost.setForeground(true);
     }
 
     @Override protected void onPause() {
         super.onPause();
-        if (page != null) WailscordHost.bridge().onPause();
+        if (page == null) return;
+        WailscordHost.setForeground(false);
+        WailscordHost.bridge().onPause();
     }
 
     @Override protected void onStop() {

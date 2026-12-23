@@ -15,14 +15,15 @@ import (
 )
 
 const (
-	LocationChatInput      = "chat_input"
-	LocationActivityShare  = "activity_share"
-	LocationForwarding     = "forwarding"
-	LocationPollCreation   = "poll_creation"
-	LocationShareTheme     = "share_custom_theme"
-	LocationThreadCreation = "thread_creation"
-	LocationRetry          = "explicit_retry"
-	LocationInstantUpload  = "instant_upload"
+	LocationChatInput        = "chat_input"
+	LocationActivityShare    = "activity_share"
+	LocationForwarding       = "forwarding"
+	LocationPollCreation     = "poll_creation"
+	LocationShareTheme       = "share_custom_theme"
+	LocationThreadCreation   = "thread_creation"
+	LocationRetry            = "explicit_retry"
+	LocationInstantUpload    = "instant_upload"
+	LocationPushNotification = "push_notification"
 )
 
 const (

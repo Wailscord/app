@@ -22,11 +22,11 @@ func preferenceCore(t *testing.T) (*Core, *storage.File) {
 
 func TestPreferencesFromOlderVersionsStayInTheTray(t *testing.T) {
 	c, file := preferenceCore(t)
-	if err := file.Save(map[string]bool{"background": true, "detectGames": true}); err != nil {
+	if err := file.Save(map[string]bool{"detectGames": true}); err != nil {
 		t.Fatal(err)
 	}
 	p, err := c.loadPreferences()
-	if err != nil || !p.MinimizeToTray || !p.Background || p.BackgroundAsked || p.OpenAtLogin || p.StartMinimized {
+	if err != nil || !p.MinimizeToTray || !p.DetectGames || p.OpenAtLogin || p.StartMinimized {
 		t.Fatalf("preferences = %+v, %v", p, err)
 	}
 }
@@ -38,11 +38,11 @@ func TestSetPreferencesKeepsQuitOnClose(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p.MinimizeToTray, p.BackgroundAsked = false, true
+	p.MinimizeToTray, p.DetectGames = false, true
 	if err := app.SetPreferences(p); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := app.Preferences(); err != nil || got.MinimizeToTray || !got.BackgroundAsked {
+	if got, err := app.Preferences(); err != nil || got.MinimizeToTray || !got.DetectGames {
 		t.Fatalf("saved preferences = %+v, %v", got, err)
 	}
 	if c.ClosesToTray() {

@@ -15,6 +15,7 @@ const (
 	DefaultURL                = "wss://gateway.discord.gg"
 	APIVersion                = 9
 	Capabilities              = 1767421
+	MobileCapabilities        = 1767423
 	QoSVersion                = 32
 	CloseAuthenticationFailed = 4004
 )
@@ -130,6 +131,7 @@ type StateChange struct {
 
 type Options struct {
 	Token                 string
+	Mobile                bool
 	Properties            json.RawMessage
 	PropertiesFunc        func() json.RawMessage
 	FastConnectProperties json.RawMessage

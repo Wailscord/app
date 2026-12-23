@@ -4,6 +4,7 @@ import {
 import { Browser } from "@wailsio/runtime";
 import { confirmActivityLink } from "@/views/links/ConfirmExternalLink";
 import { DiscordService } from "@/platform/native";
+import { clientPlatform } from "@/platform/phone";
 import { getChannel } from "@/stores/channel";
 import { requireConnectedActivity, readActivityPermissions, leaveEmbeddedActivity } from "@/stores/actions/embeddedActivities";
 import { DiscordAPIError, responseInSession } from "@/stores/actions/messages";
@@ -221,7 +222,7 @@ export class EmbeddedActivityRPC {
       this.#lease = this.#openLease();
     }
     this.#loaded = true;
-    this.#post([3, { frame_id: this.frameId, platform: "desktop", discord_shim: this.#shim ? "2" : "1" }]);
+    this.#post([3, { frame_id: this.frameId, platform: clientPlatform, discord_shim: this.#shim ? "2" : "1" }]);
   }
 
   setVisible(visible: boolean, muted = false): void {
@@ -439,7 +440,7 @@ export class EmbeddedActivityRPC {
     if (command.cmd === "SUBSCRIBE" || command.cmd === "UNSUBSCRIBE") return this.#subscription(command, instance);
     if (command.cmd === "GET_CONTEXT") {
       const { channel_id, guild_id } = instance.location;
-      return { surface: { type: 0, channel_id, guild_id }, launch: {}, platform: "desktop" };
+      return { surface: { type: 0, channel_id, guild_id }, launch: {}, platform: clientPlatform };
     }
     if (command.cmd === "GET_PLATFORM_BEHAVIORS") {
       noArguments(command);

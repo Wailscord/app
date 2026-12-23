@@ -1,4 +1,5 @@
 import { testModeOrigin } from "@/stores/testMode";
+import { clientPlatform } from "@/platform/phone";
 import type { Member } from "./types";
 
 export const WHITEBOARD_APPLICATION_ID = "1070087967294631976";
@@ -123,7 +124,7 @@ export function activityFrameURL(context: ActivityLaunchContext, frameId: string
   if (context.proxyTicket) url.searchParams.set("discord_proxy_ticket", context.proxyTicket);
   url.searchParams.set("surface", "5");
   url.searchParams.set("frame_id", frameId);
-  url.searchParams.set("platform", "desktop");
+  url.searchParams.set("platform", clientPlatform);
   url.searchParams.set("discord_shim", shim);
   return url.href;
 }

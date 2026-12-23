@@ -35,7 +35,7 @@ func (c *Conn) identifyProperties() any {
 func (c *Conn) identifyPayload() etf.Object {
 	return etf.Object{
 		{Key: "token", Value: c.opts.Token},
-		{Key: "capabilities", Value: Capabilities},
+		{Key: "capabilities", Value: c.capabilities()},
 		{Key: "properties", Value: c.identifyProperties()},
 		{Key: "presence", Value: c.presence},
 		{Key: "compress", Value: false},
@@ -44,10 +44,26 @@ func (c *Conn) identifyPayload() etf.Object {
 	}
 }
 
+func (c *Conn) capabilities() int {
+	if c.opts.Mobile {
+		return MobileCapabilities
+	}
+	return Capabilities
+}
+
 func (c *Conn) fastConnectPayload() etf.Object {
+	if c.opts.Mobile {
+		return etf.Object{
+			{Key: "token", Value: c.opts.Token},
+			{Key: "properties", Value: c.opts.FastConnectProperties},
+			{Key: "capabilities", Value: MobileCapabilities},
+			{Key: "client_state", Value: clientState()},
+			{Key: "qos_token", Value: c.qosTokenPayload()},
+		}
+	}
 	return etf.Object{
 		{Key: "token", Value: c.opts.Token},
-		{Key: "capabilities", Value: Capabilities},
+		{Key: "capabilities", Value: c.capabilities()},
 		{Key: "properties", Value: c.opts.FastConnectProperties},
 		{Key: "client_state", Value: clientState()},
 	}

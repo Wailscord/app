@@ -1,6 +1,6 @@
 # Wailscord
 
-An unofficial Discord client with an extension API. Go with [Wails v3](https://v3.wails.io) runs the session, and a React frontend runs in the system's web view. It behaves like Discord's desktop client towards Discord.
+An unofficial Discord client with an extension API. Go with [Wails v3](https://v3.wails.io) runs the session, and a React frontend runs in the system's web view. It behaves like Discord's desktop client towards Discord, and on Android like Discord's Android app.
 
 ## Commands
 

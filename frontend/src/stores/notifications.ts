@@ -321,7 +321,10 @@ function shouldSpeak(m: Message): boolean {
 
 let active = false;
 
+export const coveredByPush = () => isAndroid && globalThis.document?.visibilityState === "hidden";
+
 export function handleMessageCreate(m: Message): void {
+  if (coveredByPush()) return;
   const c = getChannel(m.channel_id);
   const author = getUser(m.author?.id) ?? m.author;
   const me = getCurrentUser();
@@ -350,9 +353,25 @@ function repeated(messageId: string): boolean {
   return false;
 }
 
-function showsNotifications(): boolean {
+function notificationsEnabled(): boolean {
   const prefs = useStreamerMode.getState();
-  return !currentUserInRestrictedHours() && !(prefs.enabled && prefs.disableNotifications) && getNotificationSettings().desktopType !== "NEVER";
+  return !(prefs.enabled && prefs.disableNotifications) && getNotificationSettings().desktopType !== "NEVER";
+}
+
+const showsNotifications = () => !currentUserInRestrictedHours() && notificationsEnabled();
+
+function watchPushSettings(): () => void {
+  let previous = "";
+  function sync() {
+    const settings = { enabled: notificationsEnabled(), hideInvites: hideInstantInvites(useStreamerMode.getState()), silent: isSoundDisabled(MESSAGE_SOUND) };
+    const next = JSON.stringify(settings);
+    if (next === previous) return;
+    previous = next;
+    AppService.setPushSettings(settings).catch((err: unknown) => console.error("[notifications] saving the push settings failed", err));
+  }
+  const offs = [useNotificationSettingsStore.subscribe(sync), useStreamerMode.subscribe(sync)];
+  sync();
+  return () => { for (const off of offs) off(); };
 }
 
 const notified = new Map<string, string>();
@@ -375,16 +394,24 @@ function rememberNotified(target: NotificationTarget) {
   clearRead();
 }
 
-function watchNotified(): () => void {
+function readShown() {
   const accountId = getCurrentUserId();
   if (accountId) AppService.notifiedChannels(accountId).then((channels) => {
     if (!active || accountId !== getCurrentUserId()) return;
-    for (const [channelId, messageId] of Object.entries(channels ?? {})) if (!notified.has(channelId)) notified.set(channelId, messageId);
+    for (const [channelId, messageId] of Object.entries(channels ?? {})) {
+      const known = notified.get(channelId);
+      if (known === undefined || (messageId !== "" && compareIds(messageId, known) > 0)) notified.set(channelId, messageId);
+    }
     clearRead();
   }).catch((err: unknown) => console.error("[notifications] reading shown notifications failed", err));
-  globalThis.addEventListener?.("focus", clearRead);
+}
+
+function watchNotified(): () => void {
+  const onFocus = isAndroid ? readShown : clearRead;
+  readShown();
+  globalThis.addEventListener?.("focus", onFocus);
   return () => {
-    globalThis.removeEventListener?.("focus", clearRead);
+    globalThis.removeEventListener?.("focus", onFocus);
     notified.clear();
     handled.clear();
   };
@@ -392,7 +419,7 @@ function watchNotified(): () => void {
 
 function showNotification(target: NotificationTarget, preview: () => NotificationPreview) {
   const settings = getNotificationSettings();
-  if (!showsNotifications()) return;
+  if (!showsNotifications() || coveredByPush()) return;
   const flash = !isWindowFocused() && settings.taskbarFlash;
   const unavailable = useSettingsRuntime.getState().boot?.desktopNotifications === false;
   if (unavailable && !flash) return;
@@ -694,6 +721,7 @@ export function startNotifications(): () => void {
     const event = d as { id: string; newly_created?: boolean };
     if (event.newly_created === true) notifyForumPost(event.id);
   }));
+  if (isAndroid) offs.push(watchPushSettings());
   sync();
   if (!isAndroid && getNotificationSettings().desktopType === "ALL") {
     AppService.allowNotifications().catch((err: unknown) => console.error("[notifications] asking for permission failed", err));

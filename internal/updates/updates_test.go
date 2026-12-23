@@ -471,3 +471,27 @@ func TestScanUserAgentVersionsAcrossChunks(t *testing.T) {
 		}
 	}
 }
+
+func TestAndroidMinimumVersion(t *testing.T) {
+	const path = "dl.discordapp.net/apps/android/versions.json"
+	for _, tc := range []struct {
+		body  string
+		level Level
+		fails bool
+	}{
+		{`{"discord_android_min_version":"388"}`, LevelNone, false},
+		{`{"discord_android_min_version":"359024"}`, LevelNone, false},
+		{`{"discord_android_min_version":"360005"}`, LevelHostChanged, false},
+		{`{}`, LevelNone, true},
+	} {
+		f := newFake()
+		f.set(path, tc.body)
+		s, err := New(f, Target{HostVersion: "359.24"}, Options{Platform: "android", SkipInstalled: true, VersionCode: 359024}).Check(t.Context())
+		if s.Level != tc.level || (err != nil) != tc.fails || (len(s.Errors) != 0) != tc.fails || len(f.requests) != 1 {
+			t.Errorf("Check() with %s = level %q, errors %v, %v, %d requests", tc.body, s.Level, s.Errors, err, len(f.requests))
+		}
+		if s.HostRequired != (tc.level == LevelHostChanged) || tc.level == LevelHostChanged && s.LatestHost != "360.5" {
+			t.Errorf("Check() with %s = required %t, version %q", tc.body, s.HostRequired, s.LatestHost)
+		}
+	}
+}

@@ -349,7 +349,11 @@ func (s *AppService) AllowNotifications() (bool, error) {
 	if ok, err := notes.CheckNotificationAuthorization(); err != nil || ok {
 		return ok, err
 	}
-	return notes.RequestNotificationAuthorization()
+	allowed, err := notes.RequestNotificationAuthorization()
+	if allowed && s.c.push != nil {
+		s.c.push.permissionChanged()
+	}
+	return allowed, err
 }
 
 func conversationThread(account, channel snowflake.ID) string {

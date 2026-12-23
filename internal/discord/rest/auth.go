@@ -84,11 +84,15 @@ type MFAVerification struct {
 	Captcha *Captcha `json:"captcha,omitempty"`
 }
 
-func (c *Client) Logout(ctx context.Context) error {
+func (c *Client) Logout(ctx context.Context, device PushDevice) error {
 	body := struct {
 		Provider     *string `json:"provider"`
+		Token        string  `json:"token,omitempty"`
 		VoIPProvider *string `json:"voip_provider"`
-	}{}
+	}{Token: device.Token}
+	if device.Provider != "" {
+		body.Provider = &device.Provider
+	}
 	_, err := c.send(ctx, call{method: http.MethodPost, path: Endpoints.Logout(), body: body})
 	return err
 }

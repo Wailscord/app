@@ -165,10 +165,6 @@ func (t *tracker) track(ctx context.Context, event string, p props) {
 }
 
 func (t *tracker) expandLocked(now time.Time) props {
-	appState := "unfocused"
-	if t.s.focused.Load() {
-		appState = "focused"
-	}
 	var sig any
 	if v := t.s.id.LaunchSignature(); v != "" {
 		sig = v
@@ -177,7 +173,7 @@ func (t *tracker) expandLocked(now time.Time) props {
 	if w, h := windowViewport.w.Load(), windowViewport.h.Load(); w > 0 && h > 0 {
 		vw, vh = w, h
 	}
-	return props{
+	p := props{
 		{"client_performance_memory", 0},
 		{"cpu_core_count", runtime.NumCPU()},
 		{"accessibility_features", 0},
@@ -185,10 +181,12 @@ func (t *tracker) expandLocked(now time.Time) props {
 		{"uptime_app", int64(now.Sub(t.start) / time.Second)},
 		{"launch_signature", sig},
 		{"client_rtc_state", "DISCONNECTED"},
-		{"client_app_state", appState},
-		{"client_viewport_width", vw},
-		{"client_viewport_height", vh},
+		{"client_app_state", t.s.id.AppState()},
 	}
+	if t.s.id.Mobile() {
+		return p
+	}
+	return append(p, prop{"client_viewport_width", vw}, prop{"client_viewport_height", vh})
 }
 
 func (t *tracker) scheduleLocked(ctx context.Context) {

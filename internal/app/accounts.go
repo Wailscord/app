@@ -177,7 +177,11 @@ func (s *AppService) RemoveAccount(ctx context.Context, current, target string) 
 	}
 	c.invalidateLoginsLocked()
 	c.mu.Unlock()
-	return c.sess.RemoveAccount(ctx, current, target)
+	err := c.sess.RemoveAccount(ctx, current, target)
+	if c.push != nil && current != target {
+		c.push.accountsChanged()
+	}
+	return err
 }
 
 func (s *AppService) CompleteAccountRemoval(current, action string) error {

@@ -83,6 +83,7 @@ type Options struct {
 	WebEndpoint     string
 	Root            string
 	SkipInstalled   bool
+	VersionCode     int
 	Logger          *slog.Logger
 }
 
@@ -130,6 +131,9 @@ func New(f Fetcher, pinned Target, o Options) *Checker {
 }
 
 func (c *Checker) Check(ctx context.Context) (Status, error) {
+	if c.o.Platform == "android" {
+		return c.checkAndroid(ctx)
+	}
 	s := Status{Pinned: c.pinned, CheckedAt: time.Now()}
 
 	host, hostErr := c.fetchHost(ctx)

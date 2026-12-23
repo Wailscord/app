@@ -32,8 +32,7 @@ import { DirectMessages, FriendRequests, SpamFilter } from "./MessagingPermissio
 import { useSettingsRuntime } from "./runtime";
 import { saveSetting, settingError, useProto } from "./prefs";
 import { AppService } from "@/platform/native";
-import { isAndroid } from "@/platform/phone";
-import { BackgroundConnection, NotificationAccess } from "./BackgroundConnection";
+import { NotificationAccess } from "./NotificationAccess";
 import { SensitiveMediaFilters } from "./SensitiveMedia";
 import { VerifiedDevices } from "./VerifiedDevices";
 import "./privacy.css";
@@ -216,7 +215,6 @@ function NotificationOverview() {
   }
   return <Category title={t("/dp6yY")} id="notifications-overview">
     {available && <NotificationAccess />}
-    {isAndroid && <BackgroundConnection />}
     <ToggleSetting title={t("/0WCll")} subtitle={available ? t("wF9ih3") : "Desktop banners are unavailable in this session. You can still flash the app icon."}
       value={enabled} onChange={toggle} />
     <ToggleSetting title={t("xSmFQG")} subtitle={t("bd4j4x")} value={local.taskbarFlash} disabled={!enabled} onChange={(v) => setNotificationSettings({ taskbarFlash: v })} />

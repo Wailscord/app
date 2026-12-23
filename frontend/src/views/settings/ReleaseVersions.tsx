@@ -1,4 +1,5 @@
 import { Text } from "@/components/common";
+import { isAndroid } from "@/platform/phone";
 import type { UpdateStatus } from "@/platform/types";
 import "./updates.css";
 
@@ -40,6 +41,7 @@ function ModuleRow({ name, status }: { name: string; status: UpdateStatus }) {
 
 export function ReleaseVersions({ status }: { status: UpdateStatus }) {
   const { installed, pinned } = status;
+  if (isAndroid) return null;
   const changedBuild = status.latestWebBuild !== 0 && status.latestWebBuild !== pinned.webBuildNumber;
   return <table className="releaseVersions" aria-label="Client versions">
     <thead><tr>

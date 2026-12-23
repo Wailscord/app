@@ -117,7 +117,7 @@ func (h *mediaHandler) ServeHTTP(w stdhttp.ResponseWriter, r *stdhttp.Request) {
 		hd.Set("Range", rng)
 		hd.Set("Accept-Encoding", "identity")
 		name = ""
-	} else if media {
+	} else if media && !h.c.id.Mobile() {
 		hd.Set("Range", "bytes=0-")
 	}
 	resp, err := h.fetch(r.Context(), target, hd)

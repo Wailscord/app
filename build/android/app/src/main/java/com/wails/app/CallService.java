@@ -40,7 +40,7 @@ public final class CallService extends Service {
     }
 
     private void show(JSONObject call) throws JSONException {
-        NotificationCompat.Builder notification = new NotificationCompat.Builder(this, Notifications.CALLS)
+        NotificationCompat.Builder notification = new NotificationCompat.Builder(this, Notifications.CONNECTED)
                 .setSmallIcon(R.drawable.ic_notification).setContentTitle(call.getString("title")).setContentText(getString(R.string.call_active))
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .setCategory(NotificationCompat.CATEGORY_CALL).setOngoing(true).setSilent(true).setUsesChronometer(true).setWhen(started());

@@ -21,7 +21,6 @@ const (
 	closeReconnect   = 4000
 	closeNoStatus    = 0
 	closeAbnormal    = 1006
-	gatewayEncoding  = "etf"
 	gatewayCompress  = "zstd-stream"
 	reasonOpenError  = "An error with the websocket occurred"
 	reasonDecompress = "A decompression error occurred"
@@ -219,7 +218,11 @@ func (c *Conn) gatewayURL() (string, error) {
 	if u.Path == "" {
 		u.Path = "/"
 	}
-	q := "encoding=" + gatewayEncoding + "&v=" + strconv.Itoa(APIVersion) + "&compress=" + gatewayCompress
+	encoding := "etf"
+	if c.opts.Mobile {
+		encoding = "json"
+	}
+	q := "encoding=" + encoding + "&v=" + strconv.Itoa(APIVersion) + "&compress=" + gatewayCompress
 	if u.RawQuery != "" {
 		q = u.RawQuery + "&" + q
 	}
@@ -344,6 +347,9 @@ func decodeFrame(inf *inflater, data []byte, binary bool) frame {
 	if err != nil {
 		return frame{kind: frameDecompressError, err: err}
 	}
+	if len(payload) > 0 && payload[0] == '{' {
+		return decodeJSON(payload)
+	}
 	fields, err := etf.TranscodeFields(payload)
 	if err != nil {
 		return frame{kind: frameParseError, err: err}
@@ -368,6 +374,23 @@ func decodeFrame(inf *inflater, data []byte, binary bool) frame {
 		case "d":
 			f.data = fl.Value
 		}
+	}
+	return f
+}
+
+func decodeJSON(payload []byte) frame {
+	var message struct {
+		Op   int             `json:"op"`
+		Seq  *int64          `json:"s"`
+		Type string          `json:"t"`
+		Data json.RawMessage `json:"d"`
+	}
+	if err := json.Unmarshal(payload, &message); err != nil {
+		return frame{kind: frameParseError, err: err}
+	}
+	f := frame{kind: frameMessage, op: message.Op, typ: message.Type, data: message.Data}
+	if message.Seq != nil {
+		f.seq, f.hasSeq = *message.Seq, true
 	}
 	return f
 }
@@ -739,7 +762,15 @@ func (c *Conn) sendLocked(op int, d any) error {
 	if c.sock == nil {
 		return ErrNotConnected
 	}
-	b, err := etf.Marshal(etf.Object{{Key: "op", Value: op}, {Key: "d", Value: d}})
+	message := etf.Object{{Key: "op", Value: op}, {Key: "d", Value: d}}
+	if c.opts.Mobile {
+		b, err := etf.AppendJSON(nil, message)
+		if err != nil {
+			return err
+		}
+		return c.sock.WriteMessage(b, false)
+	}
+	b, err := etf.Marshal(message)
 	if err != nil {
 		return err
 	}

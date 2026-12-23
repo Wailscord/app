@@ -15,6 +15,7 @@ type IdleStatus struct {
 type desktopActivity struct {
 	lastInput, blockedAt int64
 	locked, suspended    bool
+	background           bool
 	since                int64
 	afk                  bool
 	revision             uint64
@@ -25,14 +26,16 @@ func (a *desktopActivity) begin() {
 	a.lastInput = time.Now().UnixMilli()
 	a.wake = make(chan struct{}, 1)
 	a.revision++
-	if a.locked || a.suspended {
+	if a.blocked() {
 		a.since, a.blockedAt, a.afk = a.lastInput, a.lastInput, true
 	}
 }
 
 func (a *desktopActivity) end() {
-	*a = desktopActivity{locked: a.locked, suspended: a.suspended, revision: a.revision + 1}
+	*a = desktopActivity{locked: a.locked, suspended: a.suspended, background: a.background, revision: a.revision + 1}
 }
+
+func (a *desktopActivity) blocked() bool { return a.locked || a.suspended || a.background }
 
 func signalPresence(ch chan struct{}) {
 	select {
@@ -57,11 +60,19 @@ func (s *Session) SetPowerState(locked, suspended bool) {
 	}
 }
 
+func (s *Session) SetAppActive(active bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a := &s.activity
+	a.background, a.lastInput, a.blockedAt = !active, time.Now().UnixMilli(), 0
+	signalPresence(a.wake)
+}
+
 func (s *Session) RecordActivity() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	a := &s.activity
-	if a.wake == nil || a.locked || a.suspended {
+	if a.wake == nil || a.blocked() {
 		return
 	}
 	a.lastInput, a.blockedAt = time.Now().UnixMilli(), 0
@@ -84,7 +95,7 @@ func (s *Session) refreshIdle(ctx context.Context, elapsed, timeout time.Duratio
 		return false
 	}
 	now := time.Now().UnixMilli()
-	blocked := a.locked || a.suspended
+	blocked := a.blocked()
 	if !blocked && elapsed >= 0 {
 		if input := now - elapsed.Milliseconds(); input > a.blockedAt {
 			a.lastInput = max(a.lastInput, input)

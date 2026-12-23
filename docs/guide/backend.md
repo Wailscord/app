@@ -56,7 +56,7 @@ h.Subscribe(sdk.TopicDispatch+"MESSAGE_CREATE", func(e sdk.Event) {
 })
 ```
 
-`discord.dispatch.*` matches every gateway event. Other topics are the constants that start with `Topic` in the [reference](/reference/go). This needs the permission `events`. Events arrive in order, so start a goroutine for slow work.
+`discord.dispatch.*` matches every gateway event. Other topics are the constants that start with `Topic` in the [reference](/reference/go). This needs the permission `events`. Events arrive in order, so start a goroutine for slow work. On Android, no events arrive while the app is in the background.
 
 ## Storage and files
 

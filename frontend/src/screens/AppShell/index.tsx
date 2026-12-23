@@ -87,7 +87,6 @@ import { channelLink } from "@/stores/channelLinks";
 import { openSettings, SettingsModalHost } from "@/views/settings";
 import { adjustZoom, getCustomColors, getDarkSidebar, getEffectiveTheme, getPreset, subscribeAppearance } from "@/views/settings/prefs";
 import { setStreamerMode, useStreamerMode } from "@/views/settings/streamerMode";
-import { askAboutBackground } from "@/views/settings/BackgroundQuestion";
 import { useUIState } from "@/views/uiState";
 import { navigationTarget, serverOrder } from "./keybindNavigation";
 import { countTabPress } from "./KeyboardExplainer";
@@ -501,7 +500,6 @@ export default function AppShell() {
   useEffect(installQuestHeartbeats, []);
   useEffect(pauseSpotifyInCalls, []);
   useEffect(installCallTray, []);
-  useEffect(askAboutBackground, []);
   useEffect(watchCertifiedDevices, []);
   useGameModeWatcher();
   useWindowTitle();

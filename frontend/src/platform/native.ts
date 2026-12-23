@@ -109,16 +109,14 @@ export interface StartupFacts {
 export interface CertifiedName { name: string; url: string }
 export interface CertifiedDevice { type: "audioinput" | "audiooutput" | "videoinput"; id: string; vendor: CertifiedName; model: CertifiedName; hardware_mute: boolean }
 export interface Preferences {
-  background: boolean;
-  backgroundAsked: boolean;
   detectGames: boolean;
   loginLinks: boolean;
   minimizeToTray: boolean;
   openAtLogin: boolean;
   startMinimized: boolean;
 }
-export interface HostStatus { tray: boolean; notifications: boolean; batteryExempt: boolean; restricted: boolean }
-export type HostSettingsPage = "notifications" | "battery" | "app";
+export interface HostStatus { tray: boolean; notifications: boolean }
+export interface PushSettings { enabled: boolean; hideInvites: boolean; silent: boolean }
 export interface CallTrayItem { label: string; checked: boolean; enabled: boolean }
 export interface CallTray { icon: "connected" | "speaking" | "muted" | "deafened"; mute: CallTrayItem; deafen: CallTrayItem; open: string; settings: string; quit: string; disconnect: string; channel: string }
 
@@ -459,7 +457,8 @@ export const AppService = {
   preferences: () => call<Preferences>("AppService", "Preferences"),
   setPreferences: (preferences: Preferences) => call<void>("AppService", "SetPreferences", preferences),
   hostStatus: () => call<HostStatus>("AppService", "HostStatus"),
-  openHostSettings: (page: HostSettingsPage) => call<void>("AppService", "OpenHostSettings", page),
+  openNotificationSettings: () => call<void>("AppService", "OpenNotificationSettings"),
+  setPushSettings: (settings: PushSettings) => call<void>("AppService", "SetPushSettings", settings),
   allowNotifications: () => call<boolean>("AppService", "AllowNotifications"),
   notifiedChannels: (accountId: string) => call<Record<string, string> | null>("AppService", "NotifiedChannels", accountId),
   clearNotifications: (accountId: string, channelId: string) => call<void>("AppService", "ClearNotifications", accountId, channelId),

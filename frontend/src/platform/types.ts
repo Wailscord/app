@@ -131,6 +131,7 @@ export type GameEdit =
   | { kind: "remove"; id: string };
 
 export interface BuildInfo {
+  appVersion: string;
   hostVersion: string;
   releaseChannel: string;
   electronVersion: string;

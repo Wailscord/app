@@ -13,6 +13,7 @@ import (
 	"github.com/Wailscord/app/internal/discord/retry"
 	"github.com/Wailscord/app/internal/session"
 	"github.com/Wailscord/app/internal/updates"
+	"github.com/Wailscord/app/internal/version"
 )
 
 const (
@@ -23,6 +24,7 @@ const (
 )
 
 type BuildInfo struct {
+	AppVersion        string `json:"appVersion"`
 	HostVersion       string `json:"hostVersion"`
 	ReleaseChannel    string `json:"releaseChannel"`
 	ElectronVersion   string `json:"electronVersion"`
@@ -77,6 +79,7 @@ func (c *Core) buildInfo() BuildInfo {
 	b := c.sess.Identity().Build()
 	h := c.sess.Identity().Host()
 	info := BuildInfo{
+		AppVersion:        version.Version,
 		HostVersion:       b.HostVersion,
 		ReleaseChannel:    b.ReleaseChannel,
 		ElectronVersion:   b.ElectronVersion,
@@ -152,7 +155,7 @@ func (s *AppService) advance(ctx context.Context, accept time.Time) (BootInfo, e
 
 	if gated {
 		if status.Level != updates.LevelNone && !c.sess.LoggedIn() {
-			go c.hostGate()
+			go c.revealHiddenStart()
 		}
 		info.Stage = StageUpdateGate
 		return info, nil
@@ -183,7 +186,7 @@ func (s *AppService) advance(ctx context.Context, accept time.Time) (BootInfo, e
 		}
 		if login == nil {
 			info.Stage = StageLogin
-			go c.hostSignedOut()
+			go c.revealHiddenStart()
 			go c.loadLoggedOut()
 			return info, nil
 		}

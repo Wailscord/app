@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -50,9 +51,6 @@ type Identity struct {
 }
 
 func New(b Build, o Options) (*Identity, error) {
-	if err := b.validate(); err != nil {
-		return nil, err
-	}
 	var host Host
 	if o.Host != nil {
 		host = *o.Host
@@ -63,7 +61,7 @@ func New(b Build, o Options) (*Identity, error) {
 		}
 		host = h
 	}
-	if err := host.validate(); err != nil {
+	if err := errors.Join(host.validate(), b.validate(host.Phone != nil)); err != nil {
 		return nil, err
 	}
 	if len(host.PreferredLanguages) == 0 {
@@ -79,9 +77,6 @@ func New(b Build, o Options) (*Identity, error) {
 	id := &Identity{
 		build:     b,
 		host:      host,
-		languages: navigatorLanguages(host.PreferredLanguages),
-		userAgent: b.userAgent(),
-		secCHUA:   b.secCHUA(),
 		now:       o.Now,
 		random:    o.Random,
 		statePath: o.StatePath,
@@ -95,20 +90,32 @@ func New(b Build, o Options) (*Identity, error) {
 	if id.random == nil {
 		id.random = rand.Reader
 	}
-	id.locale = discordLocale(id.languages[0])
-	if id.fastConnectLaunchID, err = newUUID(id.random); err != nil {
+	start := id.startDesktop
+	if id.Mobile() {
+		start = id.startMobile
+	}
+	if err := start(b); err != nil {
 		return nil, err
+	}
+	id.locale = discordLocale(id.languages[0])
+	return id, nil
+}
+
+func (id *Identity) startDesktop(b Build) (err error) {
+	id.languages, id.userAgent, id.secCHUA = navigatorLanguages(id.host.PreferredLanguages), b.userAgent(), b.secCHUA()
+	if id.fastConnectLaunchID, err = newUUID(id.random); err != nil {
+		return err
 	}
 	if id.clientLaunchID, err = newUUID(id.random); err != nil {
-		return nil, err
+		return err
 	}
 	if id.launchSignature, err = newLaunchSignature(id.random); err != nil {
-		return nil, err
+		return err
 	}
 	id.fastConnect = id.baseProps(id.fastConnectLaunchID)
 	id.super = id.baseProps(id.clientLaunchID)
 	id.super.set("launch_signature", id.launchSignature)
-	return id, nil
+	return nil
 }
 
 func (id *Identity) baseProps(launchID string) props {
@@ -274,19 +281,29 @@ func (id *Identity) SuperPropertiesBase64() string {
 func (id *Identity) IdentifyProperties() (json.RawMessage, string) {
 	id.mu.Lock()
 	defer id.mu.Unlock()
+	if id.Mobile() {
+		return id.mobileFastConnectLocked()
+	}
 	p := id.fastConnect.clone()
 	p.set("is_fast_connect", true)
 	return id.identifyLocked(&p)
 }
 
-func (id *Identity) GatewayIdentifyProperties(connectReasons string) (json.RawMessage, string) {
+func (id *Identity) GatewayIdentifyProperties() (json.RawMessage, string) {
 	id.mu.Lock()
 	defer id.mu.Unlock()
 	p := id.super.clone()
 	p.set("client_app_state", id.appStateLocked())
 	p.set("is_fast_connect", false)
-	p.set("gateway_connect_reasons", connectReasons)
+	p.set("gateway_connect_reasons", id.connectReasons())
 	return id.identifyLocked(&p)
+}
+
+func (id *Identity) connectReasons() string {
+	if id.Mobile() {
+		return "executeRunnable:Discord"
+	}
+	return "AppSkeleton"
 }
 
 func (id *Identity) identifyLocked(p *props) (json.RawMessage, string) {
@@ -313,8 +330,19 @@ func (id *Identity) TouchHeartbeatSession() {
 	id.touchLocked()
 }
 
+func (id *Identity) AppState() string {
+	id.mu.Lock()
+	defer id.mu.Unlock()
+	return id.appStateLocked()
+}
+
 func (id *Identity) appStateLocked() string {
-	if id.focused {
+	switch {
+	case id.Mobile() && id.focused:
+		return "active"
+	case id.Mobile():
+		return "background"
+	case id.focused:
 		return "focused"
 	}
 	return "unfocused"
@@ -387,5 +415,8 @@ func isSessionRoute(path string) bool {
 }
 
 func (id *Identity) String() string {
+	if id.Mobile() {
+		return fmt.Sprintf("discord/%s on Android %s", id.build.HostVersion, id.host.OSVersion)
+	}
 	return fmt.Sprintf("discord/%s web %d on macOS %s %s", id.build.HostVersion, id.build.ClientBuildNumber, id.host.OSVersion, id.host.Arch)
 }

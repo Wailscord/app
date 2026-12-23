@@ -31,6 +31,7 @@ func (s *heartbeatSession) expired(now time.Time) bool {
 type persisted struct {
 	InstallationID   string            `json:"installation_id_v3,omitempty"`
 	Fingerprint      string            `json:"fingerprint,omitempty"`
+	DeviceVendorID   string            `json:"DeviceVendorID,omitempty"`
 	HeartbeatSession *heartbeatSession `json:"LAST_CLIENT_HEARTBEAT_SESSION,omitempty"`
 }
 

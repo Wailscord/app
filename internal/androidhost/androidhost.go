@@ -9,6 +9,10 @@ import (
 type Device struct {
 	Languages []string `json:"languages"`
 	Timezone  string   `json:"timezone"`
+	OSVersion string   `json:"osVersion"`
+	SDK       string   `json:"sdk"`
+	Device    string   `json:"device"`
+	Model     string   `json:"model"`
 	Files     string   `json:"files"`
 	Cache     string   `json:"cache"`
 }
@@ -57,6 +61,8 @@ type Notification struct {
 	Message      string            `json:"message"`
 	Title        string            `json:"title"`
 	Conversation string            `json:"conversation"`
+	Channel      string            `json:"channel"`
+	Background   bool              `json:"background"`
 	Body         string            `json:"body"`
 	Icon         string            `json:"icon"`
 	Silent       bool              `json:"silent"`
@@ -103,29 +109,7 @@ type Call struct {
 
 func SetCall(c *Call) error { return call("setCall", map[string]*Call{"call": c}, nil) }
 
-func SetBackground(active bool) error {
-	return call("setBackground", map[string]bool{"active": active}, nil)
-}
-
-func SetConnected(connected bool) error {
-	return call("setConnected", map[string]bool{"connected": connected}, nil)
-}
-
-type Status struct {
-	Notifications bool `json:"notifications"`
-	BatteryExempt bool `json:"batteryExempt"`
-	Restricted    bool `json:"restricted"`
-}
-
-func ReadStatus() (Status, error) {
-	var status Status
-	err := call("status", struct{}{}, &status)
-	return status, err
-}
-
-func OpenSettings(page string) error {
-	return call("openSettings", map[string]string{"page": page}, nil)
-}
+func OpenNotificationSettings() error { return call("notificationSettings", struct{}{}, nil) }
 
 func ClaimLinks(claim bool) error {
 	return call("claimLinks", map[string]bool{"claim": claim}, nil)
@@ -148,11 +132,11 @@ func Quit() error { return call("quit", struct{}{}, nil) }
 type Events struct {
 	Link         func(url string)
 	Notification func(id string, data map[string]string)
-	Locked       func(locked bool)
+	Active       func(active bool)
 	Call         func(action string)
-	Action       func(action, text string, data map[string]string)
-	Wake         func()
+	Action       func(request int, action, text string, data map[string]string)
 	Network      func(online bool)
+	PushToken    func(token string)
 }
 
 type hostEvent struct {
@@ -160,10 +144,13 @@ type hostEvent struct {
 	URL    string            `json:"url"`
 	ID     string            `json:"id"`
 	Data   map[string]string `json:"data"`
-	Locked bool              `json:"locked"`
+	Active bool              `json:"active"`
 	Action string            `json:"action"`
 	Text   string            `json:"text"`
 	Online bool              `json:"online"`
+	Token  string            `json:"token"`
+
+	Request int `json:"request"`
 
 	Guest   int    `json:"guest"`
 	Message string `json:"message"`
@@ -204,7 +191,11 @@ func receive(raw []byte) {
 		early = append(early, event)
 	}
 	eventMu.Unlock()
-	if e != nil {
+	switch {
+	case e == nil:
+	case event.Type == "active":
+		e.Active(event.Active)
+	default:
 		go event.deliver(e)
 	}
 }
@@ -215,15 +206,15 @@ func (event hostEvent) deliver(e *Events) {
 		e.Link(event.URL)
 	case "notification":
 		e.Notification(event.ID, event.Data)
-	case "screen":
-		e.Locked(event.Locked)
+	case "active":
+		e.Active(event.Active)
 	case "call":
 		e.Call(event.Action)
 	case "action":
-		e.Action(event.Action, event.Text, event.Data)
-	case "wake":
-		e.Wake()
+		e.Action(event.Request, event.Action, event.Text, event.Data)
 	case "network":
 		e.Network(event.Online)
+	case "pushToken":
+		e.PushToken(event.Token)
 	}
 }

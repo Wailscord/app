@@ -14,6 +14,14 @@ type Host struct {
 	AppArch            string
 	PreferredLanguages []string
 	Timezone           string
+	Phone              *Phone
+}
+
+type Phone struct {
+	Device    string
+	Model     string
+	SDK       string
+	Installer string
 }
 
 var referenceMac = Host{OSVersion: "27.2.1", KernelRelease: "27.2.0", Arch: "arm64", AppArch: "arm64"}
@@ -61,6 +69,8 @@ func (h Host) validate() error {
 	switch {
 	case h.OSVersion == "":
 		return errors.New("identity: host has no OS version")
+	case h.Phone != nil:
+		return nil
 	case h.KernelRelease == "":
 		return errors.New("identity: host has no kernel release")
 	case h.Arch == "" || h.AppArch == "":

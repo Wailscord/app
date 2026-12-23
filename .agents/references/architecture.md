@@ -1,6 +1,6 @@
 # Architecture
 
-Wailscord is a Discord client for macOS, Windows, Linux and Android. A Go process talks to Discord the way its Electron desktop client does. A React frontend runs in the system's web view. Wails v3 connects them.
+Wailscord is a Discord client for macOS, Windows, Linux and Android. A Go process talks to Discord the way its Electron desktop client does, and on Android the way its Android app does. A React frontend runs in the system's web view. Wails v3 connects them.
 
 The emulated release is pinned in `internal/discord/identity` (`identity.Pinned`). Changing a version there changes what the app claims to be, so check the new release for changed behavior first.
 
@@ -52,6 +52,8 @@ docs/                         documentation site
 ### HTTP
 
 All traffic to Discord goes through `httpx`, including media and update checks. It reproduces the TLS and HTTP/2 behavior, the headers and their order. Never create an `http.Client` for a Discord host.
+
+On Android, `mobile.go` replaces the browser transport. It sends everything through OkHttp in `Network.java`, with the headers of Discord's Android app. Go keeps the cookies, and OkHttp adds its own headers.
 
 Request bodies follow the key order of the official client, so use a struct instead of a map.
 
@@ -127,5 +129,9 @@ Closing the window hides the app. The menu bar item exists only during a call.
 - Only the page at `https://wails.localhost` gets the message port to Go. Go answers all its requests in `exchange.go`, because Wails drops status codes and headers.
 - `Guest.java` shows Activities and videos in a second web view with its own storage profile. `Requests.java` applies the content rules, except to WebSockets.
 - The host outlives the activity. Android can recreate the activity at any time, and the page and the call continue.
-- `BackgroundService.java` keeps the process alive when the user turned it on. The page can run without an activity, because it decides which messages notify.
-- `Device.java` reports the network, Doze and the lock screen. `Session.NetworkChanged` and `Session.Wake` then check the connection.
+- Nothing keeps the process alive in the background. `Push.java` receives Discord's push notifications from Firebase and shows them without Go or the page, so everything it needs is in the preferences of `PushStore.java`. The frontend writes the notification settings there and Go the accounts.
+- Android builds need `FIREBASE_API_KEY`, the Firebase API key of Discord's Android app. It stays out of the repository: locally it is in `.envrc`, on GitHub it is a secret.
+- `internal/app/push.go` registers the push token when a session is ready, when the token changes and when an account is removed. With several accounts it uses Discord's device sync.
+- While the app is in the foreground, the page shows the notifications and `Push.java` ignores messages and calls. In the background it is the other way round.
+- `NotificationActions.java` starts only the Go side for a reply, Mark as Read or a declined call. These requests need the login but no gateway connection, and Android stops the receiver after 10 seconds.
+- `Device.java` reports the network and `MainActivity.java` whether the app is in the foreground. `Session.SetAppActive` then marks the session as idle and AFK, because Discord sends no pushes for an active session.

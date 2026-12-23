@@ -44,7 +44,7 @@ func (location mainActivityLocation) validGuest(origin, guestURL string) bool {
 	raw := guest.RawQuery
 	q, err := url.ParseQuery(raw)
 	if err != nil || q.Encode() != raw || q.Get("discord_proxy_ticket") == "" ||
-		!location.matches(q) || q.Get("platform") != "desktop" || q.Get("discord_shim") != activityShimVersion(location.shimV2) {
+		!location.matches(q) || q.Get("platform") != activityPlatform || q.Get("discord_shim") != activityShimVersion(location.shimV2) {
 		return false
 	}
 	if q.Has("discord_frame_refresh") && (q.Get("discord_frame_refresh") != "true" || location.testOrigin != "" ||

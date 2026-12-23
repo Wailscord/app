@@ -8,8 +8,6 @@ import (
 	"net/url"
 	"slices"
 	"strings"
-
-	http "github.com/bogdanfinn/fhttp"
 )
 
 var browserControlled = []string{
@@ -68,32 +66,18 @@ func (c *Client) Fetch(ctx context.Context, method, rawURL string, header stdhtt
 	if kind == kindNavigate {
 		cctx = contextTopLevel
 	}
-	spec := headerSpec{
-		kind: kind, method: method, url: u, author: author,
+	fields := c.transport.headers(headerSpec{
+		kind: kind, method: method, url: u, author: author, overrides: overrides,
 		cookie:      c.jar.header(u, cctx),
 		rangeHeader: header.Get("Range"),
-	}
-	fields := browserHeaders(c.id, spec)
-	for _, f := range override(fields, overrides) {
-		if v := strings.ToLower(f.name); v != "range" && v != "cookie" {
-			fields = slices.Insert(fields, len(fields)-1, field{v, f.value})
-		}
-	}
-	resp, err := c.send(ctx, method, u, fields, body, cctx)
-	if err != nil {
-		return nil, err
-	}
-	return toStdResponse(ctx, method, u, resp), nil
+	})
+	return c.send(ctx, method, u, fields, body, cctx)
 }
 
 func (c *Client) FetchPublic(ctx context.Context, u *url.URL) (*stdhttp.Response, error) {
 	const method = stdhttp.MethodGet
-	fields := browserHeaders(c.id, headerSpec{kind: kindXHR, method: method, url: u})
-	resp, err := c.send(ctx, method, u, fields, nil, contextFor(u))
-	if err != nil {
-		return nil, err
-	}
-	return toStdResponse(ctx, method, u, resp), nil
+	fields := c.transport.headers(headerSpec{kind: kindXHR, method: method, url: u})
+	return c.send(ctx, method, u, fields, nil, contextFor(u))
 }
 
 func (c *Client) fetchPlain(ctx context.Context, method string, u *url.URL, header stdhttp.Header, body io.Reader) (*stdhttp.Response, error) {
@@ -107,20 +91,4 @@ func (c *Client) fetchPlain(ctx context.Context, method string, u *url.URL, head
 		return nil, fmt.Errorf("httpx: %s %s: %w", method, redactURL(u), err)
 	}
 	return resp, nil
-}
-
-func toStdResponse(ctx context.Context, method string, u *url.URL, r *http.Response) *stdhttp.Response {
-	req, _ := stdhttp.NewRequestWithContext(ctx, method, u.String(), nil)
-	return &stdhttp.Response{
-		Status:        r.Status,
-		StatusCode:    r.StatusCode,
-		Proto:         r.Proto,
-		ProtoMajor:    r.ProtoMajor,
-		ProtoMinor:    r.ProtoMinor,
-		Header:        stdhttp.Header(r.Header),
-		Body:          r.Body,
-		ContentLength: r.ContentLength,
-		Uncompressed:  r.Uncompressed,
-		Request:       req,
-	}
 }

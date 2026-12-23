@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { Button, Text } from "@/components/common";
 import { AppService } from "@/platform/native";
+import { isAndroid } from "@/platform/phone";
+import type { UpdateStatus } from "@/platform/types";
 import { formatDate } from "@/utils/dates";
 import { Category, Panel, Card, ControlItem, UnsupportedNotice } from "./ui";
 import { recordRelease, requiredUpdateMessage, useSettingsRuntime } from "./runtime";
 import { ReleaseVersions } from "./ReleaseVersions";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
+
+function androidVerdict(status: UpdateStatus | null) {
+  if (!status) return "Check whether Discord still accepts this version.";
+  if (status.errors?.length) return "Could not confirm that Discord still accepts this version.";
+  return requiredUpdateMessage(status) || "Discord still accepts this version.";
+}
 
 export function UpdatesPage() {
   const { boot, update: status } = useSettingsRuntime();
@@ -18,6 +26,13 @@ export function UpdatesPage() {
     catch (err) { setError(err instanceof Error ? err.message : String(err)); }
     finally { setChecking(false); }
   };
+  if (isAndroid) return <Panel>
+    <Category title="Updates" id="updates" subtitle="Wailscord follows a pinned version of Discord's Android app.">
+      <ControlItem title={`Discord for Android ${boot?.build.hostVersion ?? ""}`} description={androidVerdict(status)}
+        trailing={<Button variant="brand" size="small" onClick={() => void check()} submitting={checking}>Check now</Button>} />
+      {(error || !!status?.errors?.length) && <div role="alert" className="releaseProblems">{error || status?.errors?.join("\n")}</div>}
+    </Category>
+  </Panel>;
   const details = status?.installed?.problems?.filter((problem) => !status.errors?.includes(problem));
   const required = status && requiredUpdateMessage(status);
   const title = status?.archiveChanges?.length ? "Installed Discord files differ"
