@@ -5,22 +5,32 @@ import { storeAccess } from "@/stores";
 import { canViewEvent } from "@/stores/actions/events";
 import { getSoundboardAccess } from "@/stores/actions/guildSoundboard";
 import { getVisibleStage } from "@/stores/actions/stage";
-import { getChannel, isPrivateChannel, useChannelStore } from "@/stores/channel";
+import { unreadChannelIds } from "@/stores/actions/channels";
+import { getChannel, getPrivateChannels, isPrivateChannel, useChannelStore } from "@/stores/channel";
 import { canDownloadMedia, canReadHistory, canViewGuildContent, channelBarrier, useAgreements } from "@/stores/channelAccess";
 import { getGuildEvent, useEventStore } from "@/stores/events";
-import { getEmojis, getGuild, getRole, getStickers, useGuildStore } from "@/stores/guild";
+import { getEmojis, getGuild, getRole, getSortedRoles, getStickers, useGuildStore } from "@/stores/guild";
 import { useLibraryStore } from "@/stores/library";
-import { useMemberStore } from "@/stores/member";
+import { getMember, useMemberStore } from "@/stores/member";
 import { useMessageStore } from "@/stores/message";
 import { can } from "@/stores/permission";
 import { restrictedRequest } from "@/stores/requests";
 import { useRolePreviewStore } from "@/stores/rolePreview";
+import { getMentionCount, hasUnread, useReadStateStore } from "@/stores/readState";
 import { useSelectedChannelStore, useSelectedGuildStore } from "@/stores/selected";
 import { useSoundboardStore } from "@/stores/soundboard";
 import { useStageStore } from "@/stores/stage";
-import { getCurrentUser, useUserStore } from "@/stores/user";
+import { getRelationship, useRelationshipStore } from "@/stores/relationship";
+import { getTypingUsers, useTypingStore } from "@/stores/typing";
+import { getCurrentUser, getUser, useUserStore } from "@/stores/user";
+import { isGuildOrCategoryOrChannelMuted, useUserGuildSettingsStore } from "@/stores/userGuildSettings";
+import { getDiscoverableVoiceState, useVoiceStateStore } from "@/stores/voiceState";
+import { displayAvatarURL } from "@/utils/cdn";
+import { useUserSettingsStore } from "@/stores/userSettings";
+import { displayName } from "@/utils/names";
 import { Permissions } from "@/utils/permissions";
 import type { DiscordData } from "./api";
+import * as lookup from "./lookup";
 
 function canView(channel: Channel): boolean {
   if (channel.type !== ChannelType.GUILD_CATEGORY) return !channelBarrier(channel, isPrivateChannel(channel) ? null : channel.guild_id ?? null);
@@ -29,8 +39,10 @@ function canView(channel: Channel): boolean {
 
 export const discordData: DiscordData = {
   ...storeAccess,
+  ...lookup,
   getLogin: () => useUserStore.getState().authSession ?? undefined,
   getRole,
+  getRoles: getSortedRoles,
   getEmojis,
   getStickers,
   getSound: (guildId, soundId) => {
@@ -42,6 +54,12 @@ export const discordData: DiscordData = {
     const event = getGuildEvent(guildId, eventId);
     return event && canViewEvent(event) ? event : undefined;
   },
+  getDisplayName: (userId, guildId) => displayName(getUser(userId), guildId ? getMember(guildId, userId) : undefined, getRelationship(userId)),
+  getAvatarUrl: (userId, guildId) => displayAvatarURL(getUser(userId) ?? { id: userId, avatar: null }, guildId ? getMember(guildId, userId) : undefined, guildId ?? undefined),
+  getVoiceState: getDiscoverableVoiceState,
+  getTypingUsers,
+  isMuted: (id) => isGuildOrCategoryOrChannelMuted(getChannel(id)?.guild_id, id),
+  getUnreadChannels: (guildId) => guildId ? unreadChannelIds(guildId) : getPrivateChannels().flatMap(({ id }) => hasUnread(id) || getMentionCount(id) > 0 ? [id] : []),
   hasPermission: (permission, id) => can(permission, getChannel(id) ?? getGuild(id)),
   canViewGuild: canViewGuildContent,
   canViewChannel: (id) => {
@@ -56,7 +74,7 @@ export const discordData: DiscordData = {
 };
 
 const sources: { subscribe(changed: () => void): () => void }[] = [useUserStore, useGuildStore, useChannelStore, useMemberStore, useMessageStore, useAgreements, useRolePreviewStore,
-  useSelectedGuildStore, useSelectedChannelStore, useEventStore, useStageStore, useSoundboardStore, useLibraryStore];
+  useSelectedGuildStore, useSelectedChannelStore, useEventStore, useStageStore, useSoundboardStore, useLibraryStore, useVoiceStateStore, useRelationshipStore, useUserSettingsStore, useTypingStore, useReadStateStore, useUserGuildSettingsStore];
 
 function subscribe(changed: () => void) {
   const stops = sources.map((store) => store.subscribe(changed));

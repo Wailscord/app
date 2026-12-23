@@ -1,4 +1,5 @@
 import type { Channel } from "@/discord/types";
+import { applyHooks } from "@/extensions/hooks";
 import { t } from "@/i18n";
 import { DiscordService, isMock } from "@/platform/native";
 import type { AttachmentFile, ChannelUpload } from "@/platform/types";
@@ -12,15 +13,17 @@ import { toBase64 } from "./toBase64";
 
 const chunk = 1 << 20;
 type Source = { file: File; filename?: string; spoiler?: boolean; description?: string };
-type Options = { check(): void; signal: AbortSignal; advance?(bytes: number): void };
+type Options = { check(): void; signal: AbortSignal; advance?(bytes: number): void; keepNames?: boolean };
 type Send<T> = (files: AttachmentFile[], input: string | undefined, signal: AbortSignal) => Promise<T>;
 
 export function uploadAudience(channel: Channel): ChannelUpload["audience"] {
   return { type: channel.type, guildId: channel.guild_id, recipientIds: channel.recipient_ids?.slice() ?? channel.recipients?.map(user => user.id) };
 }
 
-function metadata(item: Source): AttachmentFile {
-  return { name: item.filename?.trim() || item.file.name, contentType: item.file.type, spoiler: item.spoiler, description: item.description };
+function describeFile(channelId: string, item: Source, keepName = false): AttachmentFile {
+  const { file, spoiler, description } = item;
+  const name = item.filename?.trim() || file.name;
+  return { name: keepName ? name : applyHooks("upload.filename", name, { channelId, file }), contentType: file.type, spoiler, description };
 }
 
 async function writeChunks(id: string, items: Source[], signal: AbortSignal, { check, advance }: Options) {
@@ -44,6 +47,7 @@ export async function withAttachmentInput<T>(channelId: string, items: Source[],
   signal.throwIfAborted();
   check();
   const total = items.reduce((sum, item) => sum + item.file.size, 0);
+  const metadata = (item: Source) => describeFile(channelId, item, options.keepNames);
   if (total <= chunk) {
     const files = await Promise.all(items.map(async item => ({ ...metadata(item), data: await toBase64(item.file) })));
     signal.throwIfAborted();
@@ -89,7 +93,7 @@ export async function uploadFiles(channel: Channel, items: Source[], kind: Chann
     const issue = fileSelectionError(files, 0, fileLimitMB(user.premium_type, getGuild(channel.guild_id)));
     if (issue) throw new Error(issue);
   };
-  const result = await withAttachmentInput(channel.id, items, { check, signal, advance: options.advance }, (files, input, active) =>
+  const result = await withAttachmentInput(channel.id, items, { check, signal, advance: options.advance, keepNames: kind === "voice" }, (files, input, active) =>
     DiscordService.uploadAttachments(channel.id, files, { kind, input, audience, account_id: account.id, session_id: sessionId }, active));
   check();
   if (result?.length !== items.length || result.some(a => !a?.uploaded_filename)) throw new Error(t("AUIsQU"));

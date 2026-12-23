@@ -49,7 +49,7 @@ export function insertSuggestion(editor: EditorHandle | null, channelId: string,
   } else if (action.kind === "insert") editor.insert(`${action.text} `, [trigger.start, trigger.end]);
 }
 
-export function useAutocomplete(channel: Channel, value: string, caret: number, focused: boolean, mode: "edit" | "builtins" | "compose" | "forum" | "voiceStatus") {
+export function useAutocomplete(channel: Channel, value: string, caret: number, focused: boolean, mode: "edit" | "text" | "builtins" | "compose" | "forum" | "voiceStatus") {
   const commands = mode === "compose" || mode === "builtins";
   const suggest = useUserSetting(() => mode === "compose" && setting("textAndImages", "showCommandSuggestions") !== false);
   const trigger = useMemo(() => {
@@ -65,7 +65,7 @@ export function useAutocomplete(channel: Channel, value: string, caret: number, 
   const includeStickers = useUserSetting(() => (commands || mode === "forum") && setting("textAndImages", "includeStickersInAutocomplete") !== false);
   const active = focus?.dismissed ? null : trigger;
   const { soundmoji, suggestions } = useInputSounds(channel.id, value, mode !== "voiceStatus", active?.type === "emojis");
-  const results = useAutocompleteResults(channel, active, includeStickers, mode === "compose", suggestions);
+  const results = useAutocompleteResults(channel, active, includeStickers, mode === "compose", suggestions, mode === "edit");
   const open = results != null && results.rows.length > 0;
   const index = focus?.row == null ? -1 : results?.rows.findIndex((row) => row.key === focus.row) ?? -1;
   const selected = index >= 0 ? index : manual ? undefined : 0;

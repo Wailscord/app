@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Message } from "@/discord/types";
 import { hasFlag, MessageFlags } from "@/views/chat/constants";
 import { emit, getChannelMessages } from "./index";
-import { emptyChannel, loadStart, loadSuccess, pollVote, react, receive, sendFailed, type ClientMessage } from "./messageList";
+import { emptyChannel, KEPT_MESSAGES, loadStart, loadSuccess, LOADED_LIMIT, pollVote, react, receive, remove, sendFailed, trim, type ClientMessage } from "./messageList";
 
 vi.mock("@/platform/native", () => ({
   DiscordService: { gatewaySend: vi.fn(async () => undefined) },
@@ -31,6 +31,16 @@ const msg = (id: string, extra: Partial<Message> = {}): Message => ({
 const ids = (cm: { messages: Message[] }) => cm.messages.map((m) => m.id);
 
 describe("message list", () => {
+  test("messages that arrive while the last page loads are kept, but only if it is the last one", () => {
+    const detached = { ...loadSuccess(emptyChannel("c"), { messages: [msg("10")], kind: "initial", limit: 50 }), hasMoreAfter: true };
+    let loading = loadStart(detached, "after");
+    for (const id of ["30", "31"]) loading = receive(loading, msg(id));
+    loading = remove(loading, new Set(["31"]));
+    expect(ids(loading)).toEqual(["10"]);
+    expect(ids(loadSuccess(loading, { messages: [msg("20")], kind: "after", limit: 2 }))).toEqual(["10", "20", "30"]);
+    expect(ids(loadSuccess(loading, { messages: [msg("20"), msg("25")], kind: "after", limit: 2 }))).toEqual(["10", "20", "25"]);
+  });
+
   test("initial page is stored oldest first with hasMoreBefore on a full page", () => {
     const cm = loadSuccess(emptyChannel("c"), { messages: [msg("30"), msg("20"), msg("10")], kind: "initial", limit: 3 });
     expect(ids(cm)).toEqual(["10", "20", "30"]);
@@ -103,6 +113,42 @@ describe("message list", () => {
     const confirmed = loadSuccess(echoed, { kind: "initial", messages: [mine, other], limit: 50 });
     expect(ids(confirmed)).toEqual(["51", "52"]);
     expect(ids(receive(confirmed, mine))).toEqual(["51", "52"]);
+  });
+
+  test("dropping older messages keeps unsent ones and lets them load again", () => {
+    const failed: ClientMessage = { ...msg("15", { nonce: "15" }), state: "SEND_FAILED" };
+    const page = { messages: ["50", "40", "30", "20", "10"].map((id) => msg(id)), kind: "initial", limit: 50 } as const;
+    const cm = trim(receive(loadSuccess(emptyChannel("c"), page), failed), 4, 6);
+    expect(ids(cm)).toEqual(["15", "40", "50"]);
+    expect(cm).toMatchObject({ hasMoreBefore: true, hasMoreAfter: false });
+    expect(ids(loadSuccess(cm, { messages: [msg("30"), msg("20"), msg("10")], kind: "before", limit: 50 }))).toEqual(["10", "15", "20", "30", "40", "50"]);
+  });
+
+  test("dropping newer messages leaves the present until it is loaded again", () => {
+    const page = { messages: ["40", "30", "20", "10"].map((id) => msg(id)), kind: "initial", limit: 50 } as const;
+    let cm = trim(loadSuccess(emptyChannel("c"), page), 0, 2);
+    cm = receive(cm, msg("50"));
+    expect(ids(cm)).toEqual(["10", "20"]);
+    expect(cm).toMatchObject({ hasMoreBefore: false, hasMoreAfter: true });
+    cm = loadSuccess(cm, { messages: [msg("50"), msg("40"), msg("30")], kind: "after", limit: 50 });
+    expect(ids(receive(cm, msg("60")))).toEqual(["10", "20", "30", "40", "50", "60"]);
+  });
+
+  test("a stream without history never expects other pages", () => {
+    const messages = ["10", "20", "30"].map((id) => msg(id));
+    const cm = trim({ ...emptyChannel("c"), messages, ready: true, liveOnly: true, hasMoreBefore: false }, 1, 2);
+    expect(ids(cm)).toEqual(["20", "30"]);
+    expect(cm).toMatchObject({ hasMoreBefore: false, hasMoreAfter: false });
+  });
+
+  test("a busy channel stays bounded while nobody looks at it", () => {
+    let cm = loadSuccess(emptyChannel("c"), { messages: [msg("1")], kind: "initial", limit: 50 });
+    for (let id = 2; id <= 2000; id++) {
+      cm = receive(cm, msg(String(id)));
+      expect(cm.messages.length).toBeLessThanOrEqual(LOADED_LIMIT + KEPT_MESSAGES);
+    }
+    expect(cm.messages.at(-1)?.id).toBe("2000");
+    expect(cm).toMatchObject({ hasMoreBefore: true, hasMoreAfter: false });
   });
 
   test("failed sends are marked and kept", () => {

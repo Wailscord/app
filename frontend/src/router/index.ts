@@ -83,7 +83,7 @@ export function routeGuildId(route: Route) {
   return "guildId" in route && route.name !== "member-verification" ? route.guildId : null;
 }
 
-const mockQueryKeys = new Set(["mock", "stage", "register", "requiredAction", "tutorial", "emptyHub", "idle", "release", "notifications", "streaming", "sms", "qr", "update", "recheck", "ring", "screening", "application", "orbs-marketing", "console-link", "gameCommands", "quest-hero", "familyCenter", "restrictedHours", "ageGate", "billingRestriction", "accountCredentials", "accountSecurity", "devices", "steamFriends", "standing", "gifts", "messageReport", "profileContent", "typingStyle", "emojiPacks", "gameDiscovery", "integrations", "conjure", "appChannel", "appDirectory", "appStore", "testMode", "gameShopEmbeds", "hosting", "library", "gallery", "clips", "officialMessages", "tabs", "soundWheel", "notificationCenter", "friendsList", "friendsSidebar", "accountCleanup", "badges", "hideBadgesMenu", "localClips", "checkpoint"]);
+const mockQueryKeys = new Set(["mock", "extensions", "stage", "register", "requiredAction", "tutorial", "emptyHub", "idle", "release", "notifications", "streaming", "sms", "qr", "update", "recheck", "ring", "screening", "application", "orbs-marketing", "console-link", "gameCommands", "quest-hero", "familyCenter", "restrictedHours", "ageGate", "billingRestriction", "accountCredentials", "accountSecurity", "devices", "steamFriends", "standing", "gifts", "messageReport", "profileContent", "typingStyle", "emojiPacks", "gameDiscovery", "integrations", "conjure", "appChannel", "appDirectory", "appStore", "testMode", "gameShopEmbeds", "hosting", "library", "gallery", "clips", "officialMessages", "tabs", "busyChannel", "soundWheel", "notificationCenter", "friendsList", "friendsSidebar", "accountCleanup", "badges", "hideBadgesMenu", "localClips", "checkpoint"]);
 function filterMockSearch(search: string, keepMock: boolean): string {
   if (!search) return "";
   const query = search.slice(1).split("&").filter((part) => mockQueryKeys.has(new URLSearchParams(part).keys().next().value ?? "") === keepMock).join("&");
@@ -629,7 +629,7 @@ function visit(path: string, replace = false, previousView = false, appsGuildId?
       replaceEntry();
     }
     if (next.gameId) openGameProfile(next.gameId);
-    if (next.route.name === "channel" && (next.route.summaryId || next.route.conversationId ||
+    if (next.route.name === "channel" && (next.route.messageId || next.route.summaryId || next.route.conversationId ||
       current.name === "channel" && (current.summaryId || current.conversationId))) apply(next);
     if (next.route.name === "boosts" && (next.route.powerupId || current.name === "boosts" && current.powerupId)) apply(next);
     if (next.route.name === "community" && (next.route.itemId || current.name === "community" && current.itemId)) apply(next);
@@ -706,6 +706,7 @@ async function openFriendAlert({ kind, accountId, resourceId: id }: Extract<Noti
 export function openNotification(target: NotificationTarget) {
   if (target.accountId !== getCurrentUserId()) return;
   if (target.kind === "restricted-hours") return;
+  if (target.kind === "extension") return target.path ? navigate(target.path) : undefined;
   if (target.kind === "friend-request" || target.kind === "friend-accepted" || target.kind === "friend-playing") {
     void openFriendAlert(target).catch((err: unknown) => console.error("[router] opening friend alert failed", err));
     return;

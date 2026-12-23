@@ -3,9 +3,11 @@ import { Badge, ContextMenu, DiscoveryCoachmark, NewBadge, Clickable, Popout, Sc
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { openGuildSettings } from "./settings";
 import { canOpenGuildTab } from "./settings/access";
+import { Part } from "@/extensions/Part";
 import { BoostGemIcon, ChannelListMagnifyingGlassIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, GroupIcon, GroupPlusIcon, HomeIcon, PauseIcon, PlusMediumIcon, SignPostIcon, StampIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { showToast } from "@/extensions/registry";
+import { Slot } from "@/extensions/Slot";
 import { channelPath, navigate, useRoute } from "@/router";
 import {
   can, getActiveThreads, getChannelUnreadState, getGuild, getVoiceStatesForChannel, isCategoryCollapsed, isChannelMuted, isOptInEnabled, isThread, isVoiceChannel,
@@ -203,6 +205,7 @@ function Category({ channel, guild }: { channel: Channel; guild: Guild }) {
       <Clickable className="cat_mainContent" aria-label={t("y5l3J2", { categoryName: channel.name ?? "" })} role="treeitem" aria-expanded={!collapsed}
         onClick={() => { void toggleCategoryCollapsed(guild.id, channel.id).catch((e: unknown) => showToast(String(e), { kind: "error" })); }}>
         <h3 className="cat_name">{channel.name}</h3><ChevronSmallDownIcon className="cat_icon" size="xxs" />
+        <Slot name="channel.decorations" props={{ channel }} />
       </Clickable>
       {canManage && <div className="cat_children"><Tooltip text={t("fUYU+j")}>
         <button className="cat_addButton" aria-label={t("fUYU+j")} onClick={() => openCreateChannelModal(guild, false, channel.id)}>
@@ -322,7 +325,7 @@ export function GuildSidebar({ guildId }: { guildId: string }) {
     <div className="guilds-listWrapper"><UnreadBar target={bars.top} community={community} mentionCount={bars.topMentions} /><Scroller type="thin" fade ref={scroller} className="gcl_scroller guilds-channelScroller" role="tree" onKeyDown={(e) => moveRowFocus(e, scroller.current)}><ul {...drag} aria-label={t("OGiMXJ")}>
     {guild.features.includes("HUB") && <HubSidebarHeader guild={guild} />}
     {progress?.steps.length ? <GuideProgress guildId={guildId} actions={progress} />
-      : guild.premium_progress_bar_enabled && boostGoal(guild) > 0 && <BoostProgress guild={guild} alone={false} />}
+      : guild.premium_progress_bar_enabled && boostGoal(guild) > 0 && <Part name="server.boostGoal"><BoostProgress guild={guild} alone={false} /></Part>}
     <GuildSpaceRow guild={guild} listing={listing} />
     {showGuide && <GuildPageRow guildId={guildId} page="@home" />}
     <EventsRow key={`events-${guildId}`} guildId={guildId} />
@@ -330,8 +333,8 @@ export function GuildSidebar({ guildId }: { guildId: string }) {
     {showMembers && <MembersRow guildId={guildId} />}
     {showBoosts && <GuildPageRow guildId={guildId} page="boosts" />}
     {official && <GuildPageRow guildId={guildId} page="official-messages" />}
-    <ServerShopRow guild={guild} />
-    {guild.features.includes("SOCIAL_LAYER_STOREFRONT") && <GameShopRow guildId={guildId} />}
+    <Part name="server.shop"><ServerShopRow guild={guild} /></Part>
+    {guild.features.includes("SOCIAL_LAYER_STOREFRONT") && <Part name="server.shop"><GameShopRow guildId={guildId} /></Part>}
     <GuildProjects key={guildId} guildId={guildId} />
     {groups[0]?.pinned && renderGroup(groups[0])}
     {suggested.length > 0 && <div role="group" aria-label={t("gKcrqM")}>

@@ -19,7 +19,7 @@ import { Permissions } from "@/utils/permissions";
 import { GameInviteVisibility } from "@/views/activities/inviteToGame";
 import { currentEmojiPackScope, useEmojiPackScope, type EmojiPackScope } from "@/views/chat/emojiPackTarget";
 import { CharacterCount } from "@/views/composer/MessageLength";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import type { EditorHandle } from "@/views/composer/editor/Editor";
 import { showActionError } from "@/views/menus/alert";
 import { useUIState } from "@/views/uiState";
@@ -85,7 +85,7 @@ function Form({ parent, scope, close, children }: Props) {
     if (disabled) return;
     setAttempted(true);
     if (missing) return;
-    const content = prepareContent(value, parent.guild_id ?? null);
+    const content = outgoingContent(value, parent.guild_id ?? null, { channelId: parent.id });
     const job = draft.begin();
     if (!job) return;
     setFailure(undefined);

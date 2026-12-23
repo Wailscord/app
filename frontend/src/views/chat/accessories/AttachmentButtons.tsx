@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { ConfirmModal, Tooltip } from "@/components/common";
 import type { Attachment, Message } from "@/discord/types";
+import type { IconButtonProps } from "@/extensions/api";
+import { useContributions } from "@/extensions/registry";
+import { Slot } from "@/extensions/Slot";
 import { PencilIcon, TrashIcon } from "@/icons";
 import { t } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -11,6 +14,7 @@ import { AttachmentFlags, hasFlag } from "../constants";
 import { AttachmentPreview, ModifyAttachment } from "../ModifyAttachment";
 import { attachmentTarget, canRemoveAttachment, patchAttachment } from "../message/attachmentEdits";
 import { messageAction } from "../message/dialogs";
+import { useAttachment } from "./AttachmentActions";
 import type { MediaKind } from "./mosaic";
 
 interface Props {
@@ -43,15 +47,24 @@ function AttachmentDialog({ message, file, kind, remove, generation, close }: Pr
     onClose={close} onSave={(details) => { if (valid()) return patchAttachment(message, file, details); }} />;
 }
 
-export function AttachmentButtons(props: Props) {
-  const edit = props.kind !== "CLIP" || !props.single;
-  const remove = canRemoveAttachment(props.message, props.file);
-  if (!edit && !remove) return null;
+export function AttachmentButton({ label, pressed, disabled, onClick, onContextMenu, children }: IconButtonProps) {
+  return <Tooltip text={label}><button type="button" aria-label={label} aria-pressed={pressed} disabled={disabled}
+    onClick={onClick} onContextMenu={onContextMenu}>{children}</button></Tooltip>;
+}
+
+export function AttachmentButtons({ message, ...props }: Omit<Props, "message"> & { message?: Message }) {
+  const extended = useContributions((s) => s.slots.some((entry) => entry.slot === "attachment.actions"));
+  const { target } = useAttachment(props.file);
+  const edit = !!message && (props.kind !== "CLIP" || !props.single);
+  const remove = !!message && canRemoveAttachment(message, props.file);
+  if (!edit && !remove && !(extended && target)) return null;
   function open(remove: boolean) {
+    if (!message) return;
     const generation = useMessageStore.getState().generation;
-    openModal((close) => <AttachmentDialog {...props} remove={remove} generation={generation} close={close} />);
+    openModal((close) => <AttachmentDialog {...props} message={message} remove={remove} generation={generation} close={close} />);
   }
   return <div className="attachmentButtons">
+    {target && <Slot name="attachment.actions" props={target} />}
     {edit && <Tooltip text={t("Y8ujqr")}><button type="button" aria-label={t("Y8ujqr")} onClick={() => open(false)}><PencilIcon size="sm" /></button></Tooltip>}
     {remove && <Tooltip text={t("/XT3ij")}><button type="button" className="removeAttachment" aria-label={t("0+xZH0")} onClick={() => open(true)}><TrashIcon size="sm" /></button></Tooltip>}
   </div>;

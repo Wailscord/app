@@ -1,3 +1,5 @@
+import { KEPT_MESSAGES, LOADED_LIMIT } from "@/stores/messageList";
+
 export interface ScrollMetrics {
   scrollTop: number;
   scrollHeight: number;
@@ -53,6 +55,12 @@ export function anchoredScrollTop(
     ? metrics.scrollTop + anchorOffset - position.anchor.offset
     : position.scrollTop + metrics.scrollHeight - position.scrollHeight;
   return Math.max(0, Math.min(maximum, top));
+}
+
+export function keptHistory(count: number, near: { start: number; end: number }, held: number[]) {
+  if (count <= LOADED_LIMIT) return { start: 0, end: count };
+  if (near.start >= count - near.end) return { start: Math.min(near.start, count - KEPT_MESSAGES, ...held), end: count };
+  return { start: 0, end: Math.max(near.end, KEPT_MESSAGES, ...held.map((index) => index + 1)) };
 }
 
 export function historyLoadDirection(

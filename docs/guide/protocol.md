@@ -38,6 +38,9 @@ At the end it sends `shutdown` and closes standard input after your answer.
 | `service.call`, `service.watch` | `services` | [ServiceParams](/reference/go#serviceparams) |
 | `tools.list`, `tools.watch` | `tools` | None |
 | `tools.call` | `tools` | [ToolCallParams](/reference/go#toolcallparams) |
+| `extensions.list` | `extensions` | None |
+| `extensions.enable` | `extensions` | [EnableParams](/reference/go#enableparams) |
+| `extensions.change` | `extensions` | [ChangeParams](/reference/go#changeparams) |
 | `storage.get`, `storage.set`, `storage.delete` | `storage` | [StorageParams](/reference/go#storageparams) |
 | `fetch` | `network` | [FetchRequest](/reference/go#fetchrequest) |
 | `discord.connected` | None | None |
@@ -47,6 +50,7 @@ At the end it sends `shutdown` and closes standard input after your answer.
 | `discord.upload` | `discord.write` | [UploadParams](/reference/go#uploadparams) |
 | `discord.createSticker` | `discord.write` | [StickerParams](/reference/go#stickerparams) |
 | `discord.gatewaySend` | `discord.gateway` | [GatewayParams](/reference/go#gatewayparams) |
+| `presence.setActivity` | `discord.gateway` | [ActivityParams](/reference/go#activityparams) |
 | `state.*` | `discord.read` | [StateParams](/reference/go#stateparams) |
 
 Each method of [State](/reference/go#state) has a request with the same name, for example `state.channelInfo` or `state.guilds`.

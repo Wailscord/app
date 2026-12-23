@@ -110,6 +110,10 @@ on<LoadResult & { channelId: string }>("LOAD_MESSAGES_SUCCESS", (d) => {
 
 on<{ channelId: string }>("LOAD_MESSAGES_FAILURE", (d) => updateChannelMessages(d.channelId, list.loadFailure));
 
+on<{ channelId: string; start: number; end: number }>("TRIM_MESSAGES", ({ channelId, start, end }) =>
+  updateChannelMessages(channelId, (cm) => list.trim(cm, start, end)),
+);
+
 on<{ channelId: string; starter: ClientMessage | null }>("LOAD_GAME_STARTER", ({ channelId, starter }) => {
   updateChannelMessages(channelId, (cm) => ({ ...cm, gameStarter: starter }));
   if (starter) emit("FORUM_STARTER_MESSAGE", starter);
@@ -139,6 +143,17 @@ on<{ guild_id: string; threads: { id: string }[]; most_recent_messages?: Message
   }
 });
 
+const openHistories = new Map<string, number>();
+
+export function holdHistory(channelId: string): () => void {
+  openHistories.set(channelId, (openHistories.get(channelId) ?? 0) + 1);
+  return () => {
+    const left = (openHistories.get(channelId) ?? 1) - 1;
+    if (left > 0) openHistories.set(channelId, left);
+    else openHistories.delete(channelId);
+  };
+}
+
 export function receiveMessage(m: ClientMessage): void {
   if (m.author == null) return;
   if (hasFlag(m.flags, MessageFlags.EPHEMERAL)) {
@@ -146,8 +161,8 @@ export function receiveMessage(m: ClientMessage): void {
     if (!channel || channelBarrier(channel, channel.guild_id ?? null)) return;
   }
   updateChannelMessages(m.channel_id, (cm) => {
-    const next = list.receive(cm, m);
-    if (next === cm && threadSnippet(m)) return { ...cm, threadPreview: m };
+    const next = list.receive(cm, m, openHistories.has(m.channel_id));
+    if (next.messages === cm.messages && threadSnippet(m)) return { ...next, threadPreview: m };
     return next;
   });
 }

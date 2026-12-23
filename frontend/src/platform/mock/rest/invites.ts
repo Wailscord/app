@@ -118,7 +118,19 @@ export function resolveInvite(code: string, accept = false, eventId?: string) {
   return ok({ ...link, type: 0, guild, ...(event ? { guild_scheduled_event: event } : {}) });
 }
 
+const friendCodes = new Map<string, { code: string; type: 2; uses: number; max_uses: number; expires_at: string }>();
+
+function createFriendCode() {
+  const code = crypto.randomUUID().slice(-10);
+  const created = { code, type: 2 as const, uses: 0, max_uses: 5, expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString() };
+  friendCodes.set(code, created);
+  return ok({ ...created, inviter: ME });
+}
+
 export const inviteRoutes: Route[] = [
+  { method: "GET", pattern: /^\/users\/@me\/invites$/, handler: () => ok([...friendCodes.values()]) },
+  { method: "POST", pattern: /^\/users\/@me\/invites$/, handler: createFriendCode },
+  { method: "DELETE", pattern: /^\/users\/@me\/invites$/, handler: () => { friendCodes.clear(); return ok([]); } },
   { method: "POST", pattern: /^\/channels\/(\d+)\/invites$/, handler: create },
   { method: "GET", pattern: /^\/channels\/(\d+)\/invites$/, handler: channelList },
   { method: "GET", pattern: /^\/guilds\/(\d+)\/invites$/, handler: guildList },

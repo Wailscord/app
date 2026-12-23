@@ -1,6 +1,7 @@
 import type { Member, Message, User } from "@/discord/types";
 import { highestIconRole } from "@/discord/roleIcons";
-import { resolveMemberColor, type ResolvedRoleColor } from "@/utils/colors";
+import { memberColorRole, roleColor, type ResolvedRoleColor } from "@/utils/colors";
+import { sameValue } from "@/utils/sameValue";
 import { compareIds } from "@/utils/snowflake";
 import { createMemo, defineStore, getOrCreate, touch, type Versioned } from "./core";
 import { emit, on } from "./dispatcher";
@@ -26,8 +27,11 @@ export function putMember(guildId: string, member: Member, merge = false): void 
   const { user, ...rest } = member;
   void user;
   const guild = getOrCreate(state().members, guildId, () => new Map<string, StoredMember>());
-  const prev = merge ? guild.get(userId) : undefined;
-  guild.set(userId, { ...prev, ...rest, roles: rest.roles ?? prev?.roles ?? [], joined_at: rest.joined_at ?? prev?.joined_at ?? null, user_id: userId, guild_id: guildId });
+  const stored = guild.get(userId);
+  const prev = merge ? stored : undefined;
+  const next = { ...prev, ...rest, roles: rest.roles ?? prev?.roles ?? [], joined_at: rest.joined_at ?? prev?.joined_at ?? null, user_id: userId, guild_id: guildId };
+  if (stored && sameValue(stored, next)) return;
+  guild.set(userId, next);
   touch(useMemberStore);
   emit("MEMBER_CHANGE", { guildId, userId });
   if (userId === getCurrentUserId()) emit("CURRENT_MEMBER_CHANGE", { guildId });
@@ -54,13 +58,15 @@ export function getNick(guildId: string | null | undefined, userId: string): str
   return getMember(guildId, userId)?.nick ?? null;
 }
 
+function colorOf(guildId: string, roleIds: readonly string[]): ResolvedRoleColor | null {
+  const role = memberColorRole(getRolesRecord(guildId), roleIds);
+  if (!role) return null;
+  return memo(`color:${guildId}:${role.id}`, [useGuildStore.getState().v], () => roleColor(role, getGuild(guildId))) as ResolvedRoleColor | null;
+}
+
 export function getMemberColor(guildId: string | null | undefined, userId: string): ResolvedRoleColor | null {
   const member = getMember(guildId, userId);
-  if (guildId == null || member == null) return null;
-  const gv = useGuildStore.getState().v;
-  return memo(`color:${guildId}:${userId}`, [state().v, gv], () =>
-    resolveMemberColor(getGuild(guildId), getRolesRecord(guildId), member.roles),
-  ) as ResolvedRoleColor | null;
+  return guildId == null || member == null ? null : colorOf(guildId, member.roles);
 }
 
 export function getHoistRoleId(guildId: string, userId: string): string | null {
@@ -88,16 +94,15 @@ export function useMemberIconRole(guildId: string | null | undefined, userId: st
   });
 }
 
-export const useMemberColor = (guildId: string | null | undefined, userId: string) => {
-  const gv = useGuildStore((s) => s.v);
-  const preview = useRolePreviewStore((s) => guildId && s.byGuild.get(guildId)?.userId === userId ? s.v : null);
-  return useMemberStore(() => {
-    if (preview == null || !guildId) return getMemberColor(guildId, userId);
-    return memo(`preview-color:${guildId}`, [preview, gv], () =>
-      resolveMemberColor(getGuild(guildId), getRolesRecord(guildId), useRolePreviewStore.getState().byGuild.get(guildId)?.roleIds ?? []),
-    ) as ResolvedRoleColor | null;
-  });
-};
+export function useMemberColor(guildId: string | null | undefined, userId: string) {
+  const color = () => {
+    const preview = guildId ? useRolePreviewStore.getState().byGuild.get(guildId) : undefined;
+    return guildId && preview?.userId === userId ? colorOf(guildId, preview.roleIds) : getMemberColor(guildId, userId);
+  };
+  useGuildStore(color);
+  useRolePreviewStore(color);
+  return useMemberStore(color);
+}
 
 on<ReadyPayload>("READY", (raw) => {
   const r = normalizeReady(raw);

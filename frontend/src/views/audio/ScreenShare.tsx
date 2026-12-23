@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Anchor, Button, Modal, RadioGroup, Select, Switch, TabBar, Text, Tooltip, openContextMenu } from "@/components/common";
 import type { Channel } from "@/discord/types";
+import { Slot } from "@/extensions/Slot";
 import { showToast } from "@/extensions/registry";
 import { t, tx, type MessageKey } from "@/i18n";
 import { NitroWheelIcon, PauseIcon, PlayIcon, ScreenArrowIcon, ScreenDenyIcon, ScreenStreamIcon, ScreenXIcon, VoiceNormalIcon, VoiceXIcon } from "@/icons";
@@ -208,12 +209,19 @@ function ScreenPreview({ channelId, stream, profile }: { channelId: string; stre
   </Modal>;
 }
 
+function StreamSlot({ channelId }: { channelId: string }) {
+  const channel = useChannel(channelId);
+  const viewers = useScreenShare((s) => s.phase === "connected" ? s.viewers : undefined);
+  const viewerIds = useMemo(() => [...viewers?.keys() ?? []], [viewers]);
+  return channel && viewers ? <Slot name="voice.stream" props={{ channel, viewerIds }} /> : null;
+}
+
 export function ScreenSharePanel() {
   const { phase, channelId, preview, profile } = useScreenShare();
   if (!channelId || phase === "picking") return null;
   if (phase === "options") return <ScreenOptions channelId={channelId} />;
   if (preview && profile) return <ScreenPreview channelId={channelId} stream={preview} profile={profile} />;
-  return <ShareControls sidebar />;
+  return <><ShareControls sidebar /><StreamSlot channelId={channelId} /></>;
 }
 
 export function ScreenShare({ call, sidebar = false, labelled }: { call: LiveCall; sidebar?: boolean; labelled?: boolean }) {

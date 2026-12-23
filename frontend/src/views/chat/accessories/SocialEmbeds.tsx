@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { Button, Text } from "@/components/common";
+import { originalMessage } from "@/extensions/useDisplayedMessage";
 import { ChannelType, type Channel, type Message } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { channelPath, getRoute, navigate } from "@/router";
@@ -120,7 +121,7 @@ export function SocialEmbeds({ links, channel, message, spoiler }: Props) {
     if (!me || !auth || auth !== useUserStore.getState().authSession || !gateway.connected || gateway.generation !== generation ||
       !source || source.guild_id !== channel.guild_id || source.type !== channel.type || message.channel_id !== source.id ||
       (message.guild_id != null && message.guild_id !== source.guild_id) ||
-      getMessage(source.id, message.id) !== message || messageRestriction(message) || !renderEmbeds() ||
+      getMessage(source.id, message.id) !== originalMessage(message) || messageRestriction(message) || !renderEmbeds() ||
       hidePersonalInformation(useStreamerMode.getState()) || !canReadHistory(source)) return false;
     return source.guild_id ? isJoinedGuild(source.guild_id) && !getMember(source.guild_id, me)?.pending : isListedConversation(source);
   }, [channel, message, auth, generation]);

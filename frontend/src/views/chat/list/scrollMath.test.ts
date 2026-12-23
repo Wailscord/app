@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anchoredScrollTop, focusScrollDelta, historyLoadDirection, isAtBottom, visibleEdgeIndex, type ScrollPosition } from "./scrollMath";
+import { anchoredScrollTop, focusScrollDelta, historyLoadDirection, isAtBottom, keptHistory, visibleEdgeIndex, type ScrollPosition } from "./scrollMath";
 
 const position: ScrollPosition = {
   scrollTop: 2000,
@@ -89,5 +89,27 @@ describe("history page triggers", () => {
 
   it("loads older history first when both placeholder boundaries overlap", () => {
     expect(historyLoadDirection({ scrollTop: 5000, scrollHeight: 10800, clientHeight: 800 }, history)).toBe("before");
+  });
+});
+
+describe("loaded history window", () => {
+  it("leaves up to 200 messages alone", () => {
+    expect(keptHistory(200, { start: 190, end: 200 }, [])).toEqual({ start: 0, end: 200 });
+  });
+
+  it("drops the side that is farther from the viewport and keeps 150 messages", () => {
+    expect(keptHistory(230, { start: 170, end: 200 }, [])).toEqual({ start: 80, end: 230 });
+    expect(keptHistory(230, { start: 20, end: 45 }, [])).toEqual({ start: 0, end: 150 });
+  });
+
+  it("never drops a message close enough to load again at once", () => {
+    expect(keptHistory(400, { start: 60, end: 400 }, [])).toEqual({ start: 60, end: 400 });
+    expect(keptHistory(400, { start: 0, end: 390 }, [])).toEqual({ start: 0, end: 390 });
+    expect(keptHistory(400, { start: 0, end: 400 }, [])).toEqual({ start: 0, end: 400 });
+  });
+
+  it("keeps messages that are edited, answered or playing", () => {
+    expect(keptHistory(230, { start: 170, end: 200 }, [30, 100])).toEqual({ start: 30, end: 230 });
+    expect(keptHistory(230, { start: 20, end: 45 }, [30, 180])).toEqual({ start: 0, end: 181 });
   });
 });

@@ -20,6 +20,8 @@ type Tool struct {
 	Class       ToolClass `json:"class"`
 	// Input is the JSON Schema of the arguments. It must describe an object.
 	Input json.RawMessage `json:"input,omitempty"`
+	// Frontend sends the calls to the frontend instead of the backend.
+	Frontend bool `json:"frontend,omitempty"`
 	// References name the arguments that point at Discord objects.
 	References []ToolReference `json:"references,omitempty"`
 }

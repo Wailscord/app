@@ -2,6 +2,7 @@ import { Window } from "@wailsio/runtime";
 import { useEffect, useLayoutEffect } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { applyHooks, onHookChange, useHook } from "@/extensions/hooks";
 import { setMinimumToastDuration, showToast } from "@/extensions/registry";
 import type { ZoomAction } from "@/keybinds";
 import { isMock } from "@/platform/native";
@@ -13,7 +14,7 @@ import type { MotionSetting } from "@/stores/motionOverrides";
 import { clearMotionOverride, getTheme, overrideMotionSettings, useUserSettingsStore, type Theme } from "@/stores/userSettings";
 import { readColors, type ClientTheme, type CustomColors } from "@/utils/clientTheme";
 import { themePreset, type ThemePreset } from "@/utils/themePresets";
-import { getCurrentUser } from "@/stores/user";
+import { getCurrentUser, useCurrentUser } from "@/stores/user";
 
 export function protoPatch(path: readonly string[], value: unknown): ProtoJSON {
   return path.toReversed().reduce<unknown>((acc, key) => ({ [key]: acc }), value) as ProtoJSON;
@@ -195,10 +196,18 @@ let remembered = readJSON<AccountTheme | null>(ACCOUNT_THEME, null);
 
 const settingsLoaded = () => Object.keys(useUserSettingsStore.getState().settings).length > 0;
 
+const hasThemePerk = () => getCurrentUser()?.premium_type === 2;
+export const themesUnlocked = () => hasThemePerk() || applyHooks("theme.unlocked", false);
+
+export function useThemesUnlocked(): boolean {
+  const unlocked = useHook("theme.unlocked", false);
+  return useCurrentUser()?.premium_type === 2 || unlocked;
+}
+
 function accountTheme(): AccountTheme {
   if (remembered && !getCurrentUser() && !settingsLoaded()) return remembered;
   return {
-    premium: getCurrentUser()?.premium_type === 2,
+    premium: themesUnlocked(),
     theme: getTheme(),
     presetId: setting("appearance", "clientThemeSettings", "backgroundGradientPresetId"),
     custom: setting("appearance", "clientThemeSettings", "customUserThemeSettings"),
@@ -261,6 +270,7 @@ export function subscribeAppearance(listener: () => void): () => void {
     if (prefs.deviceTheme !== previous.deviceTheme || prefs.useSystemTheme !== previous.useSystemTheme || prefs.deviceModes !== previous.deviceModes ||
       prefs.highContrastMode !== previous.highContrastMode || prefs.syncForcedColors !== previous.syncForcedColors) listener();
   });
+  const offHooks = onHookChange(listener);
   const media = systemScheme();
   const contrast = systemContrast();
   const onContrast = () => listener();
@@ -270,6 +280,7 @@ export function subscribeAppearance(listener: () => void): () => void {
   return () => {
     offAccount();
     offDevice();
+    offHooks();
     media.removeEventListener("change", onChange);
     contrast?.removeEventListener("change", onContrast);
   };
@@ -295,13 +306,13 @@ export async function saveColorTheme(choice: ClientTheme | ThemePreset, current:
   const presetId = "id" in choice ? choice.id : undefined;
   const custom = "colors" in choice ? { colors: choice.colors, gradientAngle: choice.gradientAngle, baseMix: choice.baseMix } : undefined;
   const { deviceTheme } = useLocalPrefs.getState();
-  const canSave = () => current() && getCurrentUser()?.premium_type === 2;
-  if (deviceTheme) {
-    if (canSave()) saveDeviceTheme({ theme, darkSidebar: deviceTheme.darkSidebar, custom, presetId });
+  const canSave = () => current() && themesUnlocked();
+  if (deviceTheme || !hasThemePerk()) {
+    if (canSave()) saveDeviceTheme({ theme, darkSidebar: configuredDarkSidebar(), custom, presetId });
     return;
   }
   await updateUserSettings(() => {
-    if (!canSave() || useLocalPrefs.getState().deviceTheme) throw new DOMException("Theme selection changed", "AbortError");
+    if (!canSave() || !hasThemePerk() || useLocalPrefs.getState().deviceTheme) throw new DOMException("Theme selection changed", "AbortError");
     const clientThemeSettings = custom ? { customUserThemeSettings: { ...custom, gradientColorStops: [] } } : { backgroundGradientPresetId: presetId };
     return { appearance: { theme: theme.toUpperCase(), clientThemeSettings } };
   });
@@ -341,7 +352,7 @@ export function chooseDeviceMode(mode: DeviceMode, value: Theme | number): void 
   if (!deviceModes?.enabled || value === deviceModes[mode]) return;
   const base = typeof value === "number" ? themePreset(value)?.theme : value;
   if (!base || (base === "light") !== (mode === "light")) return;
-  if (typeof value === "number" && getCurrentUser()?.premium_type !== 2) return;
+  if (typeof value === "number" && !themesUnlocked()) return;
   setLocalPrefs({ deviceModes: { ...deviceModes, [mode]: value } });
 }
 

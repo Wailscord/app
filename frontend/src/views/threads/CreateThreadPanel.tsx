@@ -15,7 +15,7 @@ import { useAccess } from "@/stores/channelAccess";
 import { Permissions } from "@/utils";
 import { HeaderIcon } from "@/views/channelHeader/HeaderIcon";
 import { MessagePreview } from "@/views/chat/MessagePreview";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import { showMessageLimit } from "@/views/composer/MessageLength";
 import { useComposerStore } from "@/views/composer/store";
 import { submitDraft } from "@/views/composer/submit";
@@ -58,7 +58,7 @@ async function finish(channel: Channel, account: string, thread: Channel, { cont
     await submitDraft(created);
     return;
   }
-  await sendMessage(thread.id, prepareContent(content, channel.guild_id), { location: "thread_creation", stickers: sticker && [sticker] });
+  await sendMessage(thread.id, outgoingContent(content, channel.guild_id, { channelId: thread.id }), { location: "thread_creation", stickers: sticker && [sticker] });
 }
 
 function useFirstFiles(channel: Channel | undefined, enabled: boolean) {

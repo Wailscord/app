@@ -64,4 +64,4 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The template's action creates the release. [Publishing](/guide/publishing) explains what happens next.
+The template's action creates the release. [Publishing](/guide/publishing) explains what happens next, and how to keep [several extensions in one repository](/guide/publishing#several-extensions-in-one-repository).

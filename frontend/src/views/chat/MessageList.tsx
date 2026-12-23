@@ -2,12 +2,14 @@ import { useMemo, type ReactNode } from "react";
 import { Scroller, cx } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
 import { t } from "@/i18n";
+import { applyHooks, useHookRevision } from "@/extensions/hooks";
 import { useHistoryShortcut } from "@/keybinds";
 import {
   isCompact, useChannel, useChannelMessages, useCurrentUser, useChannelStore, useMessageStore, useOldestUnread,
-  useRelationshipStore, useTypingUsers, useUnreadHistory, useUserSetting,
+  useRelationshipStore, useTypingUsers, useUnreadHistory, useUserSetting, type ChannelMessages,
 } from "@/stores";
 import { useCanReadHistory } from "@/stores/channelAccess";
+import type { ClientMessage } from "@/stores/messageList";
 import { compareIds } from "@/utils";
 import { conversationName } from "@/views/search/resolver";
 import { useUIState } from "@/views/uiState";
@@ -27,7 +29,7 @@ import { WelcomeHeader } from "./list/WelcomeHeader";
 import { PostActions } from "./list/PostActions";
 import { GameStarter } from "./list/GameStarter";
 import { gameForum } from "@/stores/actions/forumCreate";
-import { isForumLike, isMessageRequest } from "@/stores/channel";
+import { isForumLike, isMessageRequest, useChannelDetails } from "@/stores/channel";
 import { EmojiSourceContext } from "./EmojiSourcePopout";
 import { useEmojiPackScope } from "./emojiPackTarget";
 import { useHistoryLoading, useHistoryRequests } from "./list/useHistoryLoading";
@@ -35,6 +37,7 @@ import { useMessageJump } from "./list/useMessageJump";
 import { useClearPublishBumps } from "./accessories/PublishBump";
 import { MediaJump } from "./mediaPip/report";
 import { useMessageViewport } from "./list/useMessageViewport";
+import { useHistoryWindow } from "./list/useHistoryWindow";
 import { ConversationBanner, ConversationFocus } from "./conversations/ConversationFocus";
 import { useConversationNavigator } from "./conversations/useConversationNavigator";
 import { ViewportTopics } from "./conversations/ViewportTopics";
@@ -115,6 +118,18 @@ function LoadMore({ channelId, rows, load }: { channelId: string; rows: ReturnTy
   }}>{label}</button></li>;
 }
 
+function useChannelRows(channel: Channel, messages: ChannelMessages | undefined, oldestUnreadId: string | null, pinnedId: string | undefined) {
+  const details = useChannelDetails(channel);
+  const relationships = useRelationshipStore((s) => s.v);
+  const revision = useHookRevision();
+  const { id } = channel, { hasMoreBefore = false, hasMoreAfter = false } = messages ?? {};
+  const shown = useMemo(() => applyHooks("messages.list", messages?.messages ?? [], { channelId: id, hasMoreBefore, hasMoreAfter }) as readonly ClientMessage[],
+    [messages?.messages, id, hasMoreBefore, hasMoreAfter, revision]);
+  const rows = useMemo(() => buildChannelStream(shown, details, oldestUnreadId, pinnedId),
+    [shown, details, oldestUnreadId, relationships, pinnedId]);
+  return { details, relationships, rows };
+}
+
 function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; guildId: string | null; readable: boolean }) {
   const channelId = channel.id;
   const messages = useChannelMessages(channelId);
@@ -133,12 +148,11 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
   const spec = useSkeletonSpec(compact);
   const top = messages?.hasMoreBefore !== false;
   const bottom = messages?.hasMoreAfter === true;
-  const relationships = useRelationshipStore((s) => s.v);
-  const rows = useMemo(() => buildChannelStream(messages?.messages ?? [], channel, oldestUnreadId, pinnedId),
-    [messages?.messages, channel, oldestUnreadId, relationships, pinnedId]);
+  const { details, relationships, rows } = useChannelRows(channel, messages, oldestUnreadId, pinnedId);
   const viewport = useMessageViewport(channelId, messages, oldestUnreadId, rows);
   const requests = useHistoryRequests(channelId);
   const jump = useMessageJump(channelId, messages, viewport, requests.load, requests.ensure, pinnedId);
+  useHistoryWindow(channelId, messages, viewport.scroller);
   const jumpIndex = jump.requestedId ? indexOfMessage(rows, jump.requestedId) : -1;
   const topics = useTopics(channelId, relationships, jump.jump);
   const conversations = useConversationNavigator(channel, messages, jump.jump);
@@ -150,7 +164,7 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
   const unreadBar = oldestUnreadId != null && unreadCount > 0 && !viewport.unreadVisible;
   const scroll = () => { viewport.remember(); maybeLoad(); };
   useHistoryKeys(channelId, oldestUnreadId, jump, viewport, conversations);
-  const renderMessage = useMessageRenderer(channel, guildId, compact, pinnedId, jump.highlighted, topics, conversations);
+  const renderMessage = useMessageRenderer(details, guildId, compact, pinnedId, jump.highlighted, topics, conversations);
   const name = useChannelStore(() => conversationName(channel));
   const history = <div className="chatMessageList messagesWrapper" data-history-channel={channelId}>
     {channel.type === ChannelType.DM && messages?.ready && !bottom && <AnniversaryReminder channel={channel} />}

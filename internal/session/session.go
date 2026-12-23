@@ -67,36 +67,38 @@ type Session struct {
 	prepareMu               sync.Mutex
 	installationExperiments json.RawMessage
 
-	mu                 sync.Mutex
-	st                 *state.State
-	stored             bool
-	opening            bool
-	conn               *gateway.Conn
-	cancel             context.CancelFunc
-	done               <-chan struct{}
-	token              string
-	savedToken         string
-	pushToken          string
-	userID             string
-	loginGeneration    uint64
-	premiumClips       context.Context
-	cancelClips        context.CancelFunc
-	delegation         delegationWindow
-	completedRemoval   *accountRemovalConfirmation
-	providerLinks      map[string]*providerLink
-	spotify            *spotifyLink
-	spotifyChanged     func()
-	streamRequests     map[snowflake.ID]*streamRequest
-	inventoryChanged   func()
-	factsChanged       func()
-	runCtx             context.Context
-	startupOnce        *sync.Once
-	games              *games.Library
-	automaticGames     bool
-	gamesErr           error
-	activity           desktopActivity
-	embeddedActivities embeddedActivityState
-	productFile        *productFile
+	mu                  sync.Mutex
+	st                  *state.State
+	stored              bool
+	opening             bool
+	conn                *gateway.Conn
+	cancel              context.CancelFunc
+	done                <-chan struct{}
+	token               string
+	savedToken          string
+	pushToken           string
+	userID              string
+	loginGeneration     uint64
+	premiumClips        context.Context
+	cancelClips         context.CancelFunc
+	delegation          delegationWindow
+	completedRemoval    *accountRemovalConfirmation
+	providerLinks       map[string]*providerLink
+	spotify             *spotifyLink
+	spotifyChanged      func()
+	streamRequests      map[snowflake.ID]*streamRequest
+	inventoryChanged    func()
+	factsChanged        func()
+	runCtx              context.Context
+	startupOnce         *sync.Once
+	games               *games.Library
+	automaticGames      bool
+	gamesErr            error
+	activity            desktopActivity
+	options             ClientOptions
+	extensionActivities map[string]json.RawMessage
+	embeddedActivities  embeddedActivityState
+	productFile         *productFile
 
 	settingsWriter chan struct{}
 	consentMu      sync.Mutex

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { ChannelType, type Channel, type Member, type User } from "@/discord/types";
+import { applyHooks } from "@/extensions/hooks";
 import { t } from "@/i18n";
 import { snowflake } from "@/utils/snowflake";
 import { getChannel } from "../channel";
@@ -117,6 +118,6 @@ export async function inviteUserToGuild(userId: string, channelId: string, vanit
 
 export async function sendDirectMessage(userId: string, content: string, location: string): Promise<Channel["id"]> {
   const id = await openPrivateChannel(userId, true, location);
-  await sendMessage(id, content);
+  await sendMessage(id, applyHooks("message.content", content, { channelId: id }));
   return id;
 }

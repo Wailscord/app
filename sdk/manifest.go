@@ -23,7 +23,7 @@ type Manifest struct {
 	// ID consists of lowercase words and digits joined by ".", "-" or "_". It must never change.
 	ID   string `json:"id"`
 	Name string `json:"name"`
-	// Version is a semantic version. The release action replaces it with the Git tag.
+	// Version is a semantic version. The release action replaces it with the Git tag if the repository has a single extension.
 	Version     string `json:"version"`
 	Description string `json:"description,omitempty"`
 	Author      string `json:"author,omitempty"`
@@ -117,6 +117,8 @@ const (
 	PermServices Permission = "services"
 	// PermTools allows listing and calling the tools of other extensions.
 	PermTools Permission = "tools"
+	// PermExtensions allows listing other extensions, turning them on or off and changing their settings.
+	PermExtensions Permission = "extensions"
 	// PermStorage allows the key-value store.
 	PermStorage Permission = "storage"
 	// PermNetwork allows HTTP requests to other sites.
@@ -124,7 +126,7 @@ const (
 )
 
 // Permissions lists every permission.
-var Permissions = []Permission{PermDiscordRead, PermDiscordWrite, PermGateway, PermEvents, PermServices, PermTools, PermStorage, PermNetwork}
+var Permissions = []Permission{PermDiscordRead, PermDiscordWrite, PermGateway, PermEvents, PermServices, PermTools, PermExtensions, PermStorage, PermNetwork}
 
 // SettingType is the control a setting is edited with.
 type SettingType string
@@ -197,6 +199,9 @@ func (m Manifest) Validate() error {
 		names[t.Name] = true
 		if err := t.validate(); err != nil {
 			errs = append(errs, err)
+		}
+		if t.Frontend && m.Frontend == "" || !t.Frontend && m.Backend == nil {
+			fail("tool %q has nothing that runs it", t.Name)
 		}
 	}
 	return errors.Join(errs...)

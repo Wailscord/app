@@ -19,6 +19,7 @@ export const groups = [
     text: "Reference",
     items: [
       { text: "Frontend API", link: "/reference/frontend", about: "Every export of @wailscord/api" },
+      { text: "Hooks", link: "/reference/hooks", about: "Every value of the client an extension can change" },
       { text: "Components", link: "/reference/components", about: "React components with Discord's look" },
       { text: "Discord types", link: "/reference/discord", about: "Objects from Discord's API in TypeScript" },
       { text: "Go SDK", link: "/reference/go", about: "Every export of the Go package sdk" },

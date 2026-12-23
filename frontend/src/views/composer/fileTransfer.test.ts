@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ChannelType, type Channel } from "@/discord/types";
+import { addHook } from "@/extensions/hooks";
 import { emit, getDraft, setDraft } from "@/stores";
 import { unbase64 } from "@/utils/mediaBytes";
 import { murmurhash3 } from "@/utils/murmurhash";
@@ -102,4 +103,16 @@ test("1 GB uses bounded reads even when canceled immediately, one more byte neve
   Object.defineProperty(file, "size", { value: (1 << 30) + 1 });
   await expect(uploadFiles(dm, [{ file }], "message", { ...options, signal: new AbortController().signal })).rejects.toThrow(/1 GB/);
   expect(native.openAttachmentInput).toHaveBeenCalledOnce();
+});
+
+test("extensions rename files of messages but not voice messages", async () => {
+  const stop = addHook("test", "upload.filename", (name, { file }) => `${file.size}-${name}`);
+  const options = { check() {}, signal: new AbortController().signal };
+  try {
+    await uploadFiles(dm, [{ file: new File(["tail"], "a.txt"), filename: "b.txt" }], "message", options);
+    await uploadFiles(dm, [{ file: new File(["tail"], "voice.ogg") }], "voice", options);
+  } finally {
+    stop();
+  }
+  expect(native.uploadAttachments.mock.calls.map(([, [sent]]) => sent.name)).toEqual(["4-b.txt", "voice.ogg"]);
 });

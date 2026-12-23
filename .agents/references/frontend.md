@@ -43,6 +43,7 @@ Most stores come from `defineStore` and hold Maps with a version counter `v`.
 - Never return a new array or object from a selector. Derive it with `createMemo` and the versions of all stores it reads.
 - Most data has a getter for event handlers (`getUser`) and a hook for components (`useUser`).
 - Large integers can arrive as strings. Read them with `num()`.
+- A channel keeps about 200 messages. `useHistoryWindow` drops those far from the viewport, so a message that was loaded before can be missing later.
 
 `isUnavailable`, permissions and mutes have many exceptions. Use `can`, `canInChannel`, `getChannelUnreadState` and `resolvedMessageNotifications` instead of reading the raw fields. Threads and muted channels count unread messages differently, for example.
 
@@ -92,5 +93,7 @@ The public types are in `frontend/extension-api`. When you change the API, chang
 ## Mock mode
 
 Run `WAILS_VITE_PORT=9300 npx vite --bypass-lock` in `frontend/` and open `http://127.0.0.1:9300/?mock`. The page then uses fixtures and never connects to Discord. Changes last until you reload. Other query parameters choose a state, for example `&stage=login`. `platform/mock` reads them, and `mockQueryKeys` in `router/index.ts` lists them, so add a new one there.
+
+To try real extensions in it, set `WAILSCORD_EXTENSIONS` to a folder of built extensions, for example `../wailscord-extensions/extensions`, and add `&extensions=<ids>` or `&extensions=all`. Their frontends run as in the app, but not their backends. `callTool(extension, name, args, targets)` in the console calls a frontend tool.
 
 The fixtures are in `platform/mock/fixtures`. Add users in `users.ts`, servers with their channels and roles in `guilds.ts`, and messages with `Writer` from `kit.ts`. Keep the messages of a channel in order, oldest first. The clock of the fixtures rounds to the current hour. `state.ts` derives the state of the channels, and `snapshot.ts` creates the READY document.

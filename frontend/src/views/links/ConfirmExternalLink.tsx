@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, Modal, Text } from "@/components/common";
+import { applyHooks } from "@/extensions/hooks";
 import { t, tx } from "@/i18n";
 import { setTrusted, setTrustedProtocol } from "@/markdown/links";
 import { getCurrentUserId, useUserStore } from "@/stores/user";
@@ -28,7 +29,8 @@ async function reviewLink(destination: URL, account: string, signal: AbortSignal
   if (!account || getCurrentUserId() !== account || signal?.aborted || destination.username || destination.password || !isSafeExternalURL(destination)) return false;
   const security = await checkExternalLinkSecurity(destination, signal);
   if (getCurrentUserId() !== account || signal?.aborted || security === "cancel") return false;
-  if (allowTrust && (security === "confirmed" || isTrustedExternalLink(destination, account))) return true;
+  if (allowTrust && (security === "confirmed" || isTrustedExternalLink(destination, account) ||
+    !applyHooks("link.confirm", true, { url: destination.href }))) return true;
   return new Promise<boolean>((resolve) => {
     let close: (() => void) | undefined, unsubscribe: (() => void) | undefined, settled = false;
     function finish(confirmed: boolean, remember = false) {

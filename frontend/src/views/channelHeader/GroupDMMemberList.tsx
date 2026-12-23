@@ -29,7 +29,7 @@ function GroupMember({ channel, id }: { channel: Channel; id: string }) {
     <Popout position="left" align="top" spacing={16} shouldShow={selected} onRequestOpen={() => setSelected(true)} onRequestClose={() => setSelected(false)} renderPopout={({ closePopout }) => <UserPopout userId={id} channelId={channel.id} onClose={closePopout} />}>
       <Clickable className={cx("ml-member ml-container ml-clickable", status === "offline" && !selected && "ml-offline", selected && "ml-selected")}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-        aria-expanded={selected} onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} channelId={channel.id} onClose={close} />)}>
+        data-user-id={id} aria-expanded={selected} onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} channelId={channel.id} onClose={close} />)}>
         <div className="ml-childContainer"><div className="ml-layout ml-memberInner">
           <div className="ml-avatar"><Avatar src={userAvatarURL(user, selected, 64)} size={32} status={status} device={device} aria-label={user.username} /></div>
           <div className="ml-content">

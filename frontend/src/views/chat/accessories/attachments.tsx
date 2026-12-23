@@ -4,6 +4,7 @@ import { useAccess } from "@/stores/channelAccess";
 import { canEditAttachments } from "../message/attachmentEdits";
 import { AttachmentButtons } from "./AttachmentButtons";
 import { Popout, Text } from "@/components/common";
+import { Slot } from "@/extensions/Slot";
 import { ImageWarningIcon } from "@/icons";
 import { t } from "@/i18n";
 import { contentLink } from "@/markdown/links";
@@ -43,14 +44,14 @@ export function ObscuredMedia({ media, spoiler, sensitive, children }: { media?:
 export function FileCard({ attachment }: { attachment: Attachment }) {
   const icon = attachmentFileIcon(attachment.filename);
   const { hidden, target, onContextMenu } = useAttachment(attachment);
-  return <div className="fileAttachment" onContextMenu={onContextMenu}>
+  return <><div className="fileAttachment" onContextMenu={onContextMenu}>
     <img className="fileIcon" src={assetURL(icon.asset)} alt={t("g6KdFv", { fileType: icon.type })} />
     <div className="attachmentInner">
       {hidden ? <span className="fileNameLink">{attachment.filename}</span> : <a className="fileNameLink" {...contentLink(attachment.url)}>{attachment.filename}</a>}
       <div className="fileSize">{formatFileSize(attachment.size)}</div>
     </div>
     {!hidden && <Download item={attachment} target={target} />}
-  </div>;
+  </div>{target && <Slot name="attachment.file" props={target} />}</>;
 }
 
 function VisualAttachment({ attachment, cell, single, warning, activate, editable, gallery }: {
@@ -79,7 +80,7 @@ function VisualAttachment({ attachment, cell, single, warning, activate, editabl
           <VideoPlayer key={attachment.url} src={attachment.url} poster={source} onOpen={activate} label={label}
             clip={kind === "CLIP" ? attachment : undefined} showParticipants={single} />
         </MediaSlot>}
-    {editable && <AttachmentButtons message={editable} file={attachment} kind={kind} single={single} />}
+    <AttachmentButtons message={editable} file={attachment} kind={kind} single={single} />
     {image && showDescription && <AltText description={attachment.description ?? ""} />}
   </div>;
 }
@@ -122,7 +123,7 @@ export function Attachments({ attachments, voice = false, source, componentGalle
           </MediaSlot>
           : kind === "PLAINTEXT_PREVIEW" ? <TextAttachment key={attachment.url} attachment={attachment}><FileCard attachment={attachment} /></TextAttachment>
           : <FileCard attachment={attachment} />}
-        {editable && <AttachmentButtons message={editable} file={attachment} kind={kind} />}
+        <AttachmentButtons message={editable} file={attachment} kind={kind} />
       </ObscuredMedia></div>;
     })}</div>}
     {gallery.viewer}

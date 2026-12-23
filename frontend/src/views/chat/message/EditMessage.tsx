@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ConfirmModal, useEscapeLayer } from "@/components/common";
 import { ChannelType, type Channel, type Message } from "@/discord/types";
+import { Slot } from "@/extensions/Slot";
 import { messageStickers } from "@/utils/stickers";
 import { t } from "@/i18n";
 import { usePhone } from "@/platform/phone";
@@ -48,8 +49,9 @@ export function EditMessage({ message, channel }: { message: Message; channel: C
     else void save(value);
   };
   return <>
-    <EditField channel={channel} original={original} pending={saving} hasMedia={hasMedia} cancel={cancel} save={submit}
+    <EditField channel={channel} messageId={message.id} original={original} pending={saving} hasMedia={hasMedia} cancel={cancel} save={submit}
       remove={() => { confirmDeleteMessage(message, channel); cancel(); }} />
+    <Slot name="message.editor" props={{ message, channel, guildId: channel.guild_id }} />
     {error && <div className="editError" role="alert">{error}</div>}
     {confirmation != null && <ConfirmModal title={t("aIz1oV")} cancelText={t("ETE/oC")} onConfirm={() => save(confirmation)} onClose={() => setConfirmation(undefined)}>
       {t("grBcM8")}

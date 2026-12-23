@@ -4,7 +4,7 @@ import { messageContent, sendMessage } from "@/stores/actions/messages";
 import { openPrivateChannel } from "@/stores/actions/misc";
 import { createNonce } from "@/utils/snowflake";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import { canForwardTo, currentForward, forwardIssue, forwardMessage, slowmode, type Destination } from "./forwarding";
 
 export const MAX_DESTINATIONS = 5;
@@ -61,7 +61,7 @@ async function deliver(batch: ForwardBatch, delivery: Delivery): Promise<boolean
   if (!delivery.comment) {
     const target = getChannel(id);
     if (!target) return false;
-    const text = slowmode(target) ? "" : prepareContent(content, target.guild_id ?? null);
+    const text = slowmode(target) ? "" : outgoingContent(content, target.guild_id ?? null, { channelId: id });
     if (text.length > messageLengthLimit(getCurrentUser()?.premium_type)) return false;
     const result = await forwardMessage(message, id, delivery.nonce, only, flags);
     if (!result || !active()) return false;

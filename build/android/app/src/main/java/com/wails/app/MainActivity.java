@@ -42,6 +42,10 @@ public final class MainActivity extends AppCompatActivity {
         CompletableFuture<Uri> answer = WailscordHost.document;
         if (answer != null) answer.complete(uri);
     });
+    private final ActivityResultLauncher<Uri> folders = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+        CompletableFuture<Uri> answer = WailscordHost.document;
+        if (answer != null) answer.complete(uri);
+    });
     private final ActivityResultLauncher<Intent> files = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
         ValueCallback<Uri[]> chosen = PageChrome.files;
         PageChrome.files = null;
@@ -94,6 +98,8 @@ public final class MainActivity extends AppCompatActivity {
         documentMime = mime;
         documents.launch(name);
     }
+
+    void askFolder() { folders.launch(null); }
 
     void askFiles(WebChromeClient.FileChooserParams params) {
         Intent intent = params.createIntent();

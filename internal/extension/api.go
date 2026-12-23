@@ -3,6 +3,7 @@ package extension
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -19,7 +21,10 @@ import (
 	"github.com/Wailscord/app/sdk/jsonrpc"
 )
 
-const maxFetchBody = 32 << 20
+const (
+	maxFetchBody = 32 << 20
+	maxFetchFile = 256 << 20
+)
 
 func (h *Host) need(perm sdk.Permission) error {
 	if perm != "" && !h.m.Allows(perm) {
@@ -51,6 +56,13 @@ var hostMethods = map[string]hostMethod{
 	"tools.call": {sdk.PermTools, takes(func(h *Host, ctx context.Context, in sdk.ToolCallParams) (any, error) {
 		return h.CallTool(ctx, in.Extension, in.Call)
 	})},
+	"extensions.list": {sdk.PermExtensions, func(h *Host, _ context.Context, _ json.RawMessage) (any, error) { return h.reg.installed(h.m.ID), nil }},
+	"extensions.enable": {sdk.PermExtensions, takes(func(h *Host, _ context.Context, in sdk.EnableParams) (any, error) {
+		return nil, h.enableOther(in.Extension, in.Enabled)
+	})},
+	"extensions.change": {sdk.PermExtensions, takes(func(h *Host, _ context.Context, in sdk.ChangeParams) (any, error) {
+		return nil, h.changeOther(in)
+	})},
 	"storage.get": {sdk.PermStorage, takes(func(h *Host, _ context.Context, in sdk.StorageParams) (any, error) {
 		return h.KV().Get(in.Key)
 	})},
@@ -60,7 +72,10 @@ var hostMethods = map[string]hostMethod{
 	"storage.delete": {sdk.PermStorage, takes(func(h *Host, _ context.Context, in sdk.StorageParams) (any, error) {
 		return nil, h.KV().Delete(in.Key)
 	})},
-	"fetch": {sdk.PermNetwork, takes(func(_ *Host, ctx context.Context, in sdk.FetchRequest) (any, error) { return fetch(ctx, in) })},
+	"presence.setActivity": {sdk.PermGateway, takes(func(h *Host, _ context.Context, in sdk.ActivityParams) (any, error) {
+		return nil, h.setActivity(in.Activity)
+	})},
+	"fetch": {sdk.PermNetwork, takes(func(h *Host, ctx context.Context, in sdk.FetchRequest) (any, error) { return fetch(ctx, in, h.dataDir) })},
 }
 
 func (h *Host) serve(ctx context.Context, guard hostrpc.Guard, method string, params json.RawMessage) (any, error) {
@@ -80,9 +95,12 @@ func (h *Host) serve(ctx context.Context, guard hostrpc.Guard, method string, pa
 	return m.call(h, ctx, params)
 }
 
-var fetchClient = &http.Client{Timeout: 2 * time.Minute}
+var (
+	fetchClient = &http.Client{Timeout: 2 * time.Minute}
+	fileClient  = &http.Client{Timeout: 30 * time.Minute}
+)
 
-func fetch(ctx context.Context, in sdk.FetchRequest) (*sdk.FetchResponse, error) {
+func fetch(ctx context.Context, in sdk.FetchRequest, dataDir string) (*sdk.FetchResponse, error) {
 	u, err := url.Parse(in.URL)
 	if err != nil || u.Scheme != "https" && u.Scheme != "http" || u.Host == "" {
 		return nil, fmt.Errorf("invalid address %q", in.URL)
@@ -96,11 +114,23 @@ func fetch(ctx context.Context, in sdk.FetchRequest) (*sdk.FetchResponse, error)
 			req.Header.Add(name, v)
 		}
 	}
-	res, err := fetchClient.Do(req)
+	client := fetchClient
+	if in.File != "" {
+		client = fileClient
+	}
+	res, err := client.Do(req)
 	if err != nil {
 		return nil, &sdk.NetworkError{Message: err.Error()}
 	}
 	defer res.Body.Close()
+	if in.File != "" {
+		if res.StatusCode/100 == 2 {
+			if err := saveBody(dataDir, in.File, res.Body); err != nil {
+				return nil, err
+			}
+		}
+		return &sdk.FetchResponse{Status: res.StatusCode, Headers: res.Header}, nil
+	}
 	body, err := io.ReadAll(io.LimitReader(res.Body, maxFetchBody+1))
 	if err != nil {
 		return nil, &sdk.NetworkError{Message: err.Error()}
@@ -109,6 +139,30 @@ func fetch(ctx context.Context, in sdk.FetchRequest) (*sdk.FetchResponse, error)
 		return nil, errors.New("the answer is larger than 32 MB")
 	}
 	return &sdk.FetchResponse{Status: res.StatusCode, Headers: res.Header, Body: body}, nil
+}
+
+func saveBody(dir, name string, body io.Reader) error {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	part := name + "." + rand.Text()
+	f, err := root.OpenFile(part, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	n, err := io.Copy(f, io.LimitReader(body, maxFetchFile+1))
+	if err == nil && n > maxFetchFile {
+		err = errors.New("the answer is larger than 256 MB")
+	}
+	if err = errors.Join(err, f.Close()); err == nil {
+		err = root.Rename(part, name)
+	}
+	if err != nil {
+		return errors.Join(err, root.Remove(part))
+	}
+	return nil
 }
 
 func (b *backend) answer(ctx context.Context, method string, params json.RawMessage) (any, error) {

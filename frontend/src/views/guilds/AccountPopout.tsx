@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Button, ContextMenu, MenuItem, NewBadge, Scroller, CopyTooltip, Tooltip, cx, openContextMenu } from "@/components/common";
 import type { CurrentUser, PresenceStatus } from "@/discord/types";
+import { Part } from "@/extensions/Part";
 import { t, tx } from "@/i18n";
 import { CopyIcon, IdIcon, MoreHorizontalIcon, NitroWheelIcon, PencilIcon, ShopIcon, XSmallIcon } from "@/icons";
 import { originalURL } from "@/platform/native";
@@ -112,7 +113,7 @@ export function AccountPopout({ user, status, levelUp, onClose, onCustomStatus }
   const presence = <AccountStatus status={status} />;
   const badges = !hidden && connected && <AccountBadges onClose={onClose} hasVisibleBadges={data.badges.length > 0} />;
   const clips = !hidden && <AccountClips onClose={onClose} />;
-  const orbs = !hidden && <AccountOrbs close={onClose} />;
+  const orbs = !hidden && <Part name="account.orbs"><AccountOrbs close={onClose} /></Part>;
   return <section className={cx("up-outer up-themeContainer user-profile-popout account-popout", theme.className)} style={style} aria-label={t("5fWB8U")}>
     <div className="up-inner">
       <ProfileHeader data={data} onClose={onClose} privateIdentity={hidden} onOpenProfile={() => open()} actions={overflow}

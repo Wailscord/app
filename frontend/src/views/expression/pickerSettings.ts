@@ -143,6 +143,22 @@ export function toggleFavoriteEmoji(emoji: PickerEmoji) {
   });
 }
 
+export async function loadPickerSettings(): Promise<void> {
+  enqueue();
+  await queue.pending;
+}
+
+export function orderFavoriteEmojis(order: readonly string[]) {
+  update("favoriteEmojis", ({ favoriteEmojis }) => {
+    const keys = [...favoriteKeys(favoriteEmojis?.emojis ?? [])];
+    const known = new Set(keys);
+    const moved = new Set([...favoriteKeys([...order])].filter((key) => known.has(key)));
+    const next = moved.values();
+    const emojis = keys.map((key) => moved.has(key) ? next.next().value ?? key : key);
+    return emojis.every((key, index) => key === keys[index]) ? null : { emojis };
+  });
+}
+
 let partialStickerGuilds: Set<string> | undefined;
 function noteStickerSnapshot({ id, stickers, data_mode, unavailable }: GatewayGuild) {
   if (!unavailable && data_mode !== "partial" && (Array.isArray(stickers) || stickers?.op === "full_sync" || stickers?.items != null)) {

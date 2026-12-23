@@ -53,6 +53,7 @@ interface ComposerState {
   retireClips(owner: ClipSession): void;
   setThumbnail(tray: string, file: File, maxMB: number): boolean;
   updateUpload(channelId: string, id: string, patch: Partial<Pick<PendingUpload, "filename" | "description" | "spoiler">>): void;
+  replaceUpload(channelId: string, file: File, next: File, maxMB: number): boolean;
   removeUpload(channelId: string, id: string): void;
   clearUploads(channelId: string): void;
   moveUploads(from: string, to: string): void;
@@ -166,6 +167,22 @@ export const useComposerStore = create<ComposerState>()((set, get) => ({
     }
     set((s) => changeTray(s, channelId, list.with(index, updated)));
   },
+  replaceUpload: (channelId, file, next, maxMB) => {
+    const list = get().uploads[channelId];
+    const index = list?.findIndex((u) => u.file === file) ?? -1;
+    if (!list || index < 0) return false;
+    const old = list[index];
+    const problem = fileProblem([next], list.length - 1, maxMB, trayBytes(list, old));
+    if (problem) {
+      openUploadError(problem);
+      return false;
+    }
+    if (old.preview) URL.revokeObjectURL(old.preview);
+    const { description, spoiler, isThumbnail } = old;
+    const added = { ...pendingUpload(withImageType(next)), description, spoiler, isThumbnail };
+    set((s) => changeTray(s, channelId, list.with(index, added)));
+    return true;
+  },
   removeUpload: (channelId, id) => {
     const list = get().uploads[channelId];
     if (!list) return;
@@ -200,8 +217,8 @@ useComposerStore.subscribe(({ picker }, previous) => {
 
 export function toggleCombinedPicker(channelId: string) {
   const { picker, togglePicker } = useComposerStore.getState();
-  const view = picker?.view ?? readJSON<unknown>(lastViewKey, null);
-  togglePicker(channelId, view === "gif" || view === "sticker" || view === "soundmoji" ? view : "emoji");
+  const saved = readJSON<unknown>(lastViewKey, null);
+  togglePicker(channelId, picker?.view ?? (saved === "gif" || saved === "sticker" || saved === "soundmoji" ? saved : "emoji"));
 }
 
 export function finishUpload(channelId: string, submitted: TrayUpload[]) {

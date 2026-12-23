@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -22,30 +21,22 @@ import (
 	"github.com/Wailscord/app/sdk"
 )
 
-const manifestFile = "manifest.json"
+const (
+	manifestFile = "manifest.json"
+	licenseFile  = "LICENSE"
+)
 
 type project struct {
-	manifest sdk.Manifest
+	dir      string
 	source   string
-	out      string
+	manifest sdk.Manifest
 }
 
-func readManifest() (sdk.Manifest, error) {
-	var m sdk.Manifest
-	b, err := os.ReadFile(manifestFile)
-	if err != nil {
-		return m, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&m); err != nil {
-		return m, fmt.Errorf("%s: %w", manifestFile, err)
-	}
-	if err := m.Validate(); err != nil {
-		return m, fmt.Errorf("%s: %w", manifestFile, err)
-	}
-	return m, nil
+func (p project) path(file string) string {
+	return filepath.Join(filepath.FromSlash(p.dir), filepath.FromSlash(file))
 }
+
+func (p project) several() bool { return p.dir != "." }
 
 func (p project) buildHere() error {
 	b := p.manifest.Backend
@@ -60,19 +51,33 @@ func (p project) buildHere() error {
 }
 
 func (p project) compile(goos, goarch, file string) error {
-	if _, err := os.Stat("go.mod"); errors.Is(err, fs.ErrNotExist) {
+	ok, err := p.hasGo()
+	if err != nil {
+		return err
+	}
+	if !ok {
 		if p.manifest.Backend.Native != "" {
-			return errors.New("there is no go.mod here, and a native backend in another language needs its own packaging")
+			return errors.New("there is no Go program here, and a native backend in another language needs its own packaging")
 		}
 		return nil
 	}
-	cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", filepath.FromSlash(file), p.source)
+	cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -buildid=", "-o", p.path(file), p.source)
 	cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("compile for %s/%s: %w", goos, goarch, err)
 	}
 	return nil
+}
+
+func (p project) hasGo() (bool, error) {
+	if _, err := os.Stat("go.mod"); errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	} else if err != nil || !p.several() {
+		return err == nil, err
+	}
+	files, err := filepath.Glob(p.path("*.go"))
+	return len(files) > 0, err
 }
 
 func executable(name string, p sdk.Platform) string {
@@ -83,20 +88,20 @@ func executable(name string, p sdk.Platform) string {
 }
 
 func (p project) checkFiles() error {
-	return errors.Join(p.checkFrontend(), exist(p.files(sdk.PlatformOf(runtime.GOOS))))
+	return errors.Join(p.checkFrontend(), p.exist(p.files(sdk.PlatformOf(runtime.GOOS))))
 }
 
 func (p project) checkFrontend() error {
 	if p.manifest.Frontend == "" {
 		return nil
 	}
-	return exist(append([]string{p.manifest.Frontend}, p.manifest.Styles...))
+	return p.exist(append([]string{p.manifest.Frontend}, p.manifest.Styles...))
 }
 
-func exist(files []string) error {
+func (p project) exist(files []string) error {
 	var errs []error
 	for _, file := range files {
-		if _, err := os.Stat(filepath.FromSlash(file)); err != nil {
+		if _, err := os.Stat(p.path(file)); err != nil {
 			errs = append(errs, err)
 		}
 	}
@@ -127,58 +132,45 @@ func (p project) files(platform sdk.Platform) []string {
 			add(executable(b.Native, platform))
 		}
 	}
-	for _, name := range []string{"LICENSE", "README.md"} {
-		if _, err := os.Stat(name); err == nil {
+	for _, name := range []string{licenseFile, "README.md"} {
+		if _, err := os.Stat(p.path(name)); err == nil {
 			add(name)
 		}
 	}
 	return files
 }
 
-func (p project) pack() error {
-	if err := p.checkFrontend(); err != nil {
-		return err
-	}
-	if err := os.RemoveAll(p.out); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(p.out, 0o755); err != nil {
-		return err
-	}
+func (p project) pack(out string) (sdk.Release, error) {
 	release := sdk.Release{Manifest: p.manifest}
+	if p.several() {
+		release.Path = p.dir
+	}
 	b := p.manifest.Backend
 	if b == nil || b.WASM != "" {
 		if err := errors.Join(p.buildHere(), p.checkFiles()); err != nil {
-			return err
+			return release, err
 		}
-		pkg, err := p.archive("", "", "")
-		if err != nil {
-			return err
-		}
+		pkg, err := p.archive(out, "", "", "")
 		release.Packages = append(release.Packages, pkg)
-	} else {
-		for _, platform := range p.manifest.Platforms {
-			for _, arch := range []string{"amd64", "arm64"} {
-				file := executable(b.Native, platform)
-				if err := p.compile(platform.GOOS(), arch, file); err != nil {
-					return err
-				}
-				pkg, err := p.archive(platform, arch, file)
-				if err != nil {
-					return err
-				}
-				release.Packages = append(release.Packages, pkg)
+		return release, err
+	}
+	for _, platform := range p.manifest.Platforms {
+		for _, arch := range []string{"amd64", "arm64"} {
+			file := executable(b.Native, platform)
+			if err := p.compile(platform.GOOS(), arch, file); err != nil {
+				return release, err
 			}
+			pkg, err := p.archive(out, platform, arch, file)
+			if err != nil {
+				return release, err
+			}
+			release.Packages = append(release.Packages, pkg)
 		}
 	}
-	data, err := json.MarshalIndent(release, "", "  ")
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(filepath.Join(p.out, sdk.ReleaseFile), append(data, '\n'), 0o644)
+	return release, nil
 }
 
-func (p project) archive(platform sdk.Platform, arch, program string) (sdk.Package, error) {
+func (p project) archive(out string, platform sdk.Platform, arch, program string) (sdk.Package, error) {
 	parts := []string{p.manifest.ID, p.manifest.Version}
 	if platform != "" {
 		parts = append(parts, string(platform), arch)
@@ -193,22 +185,18 @@ func (p project) archive(platform sdk.Platform, arch, program string) (sdk.Packa
 	if err := add(z, manifestFile, 0o644, manifest); err != nil {
 		return pkg, err
 	}
-	for _, root := range p.files(platform) {
-		err := filepath.WalkDir(filepath.FromSlash(root), func(file string, d fs.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
-				return err
-			}
-			b, err := os.ReadFile(file)
-			if err != nil {
-				return err
-			}
-			mode := fs.FileMode(0o644)
-			if name := filepath.ToSlash(file); name == program {
-				mode = 0o755
-			}
-			return add(z, filepath.ToSlash(file), mode, b)
-		})
-		if err != nil {
+	files := p.files(platform)
+	for _, root := range files {
+		if err := p.addTree(z, root, program); err != nil {
+			return pkg, err
+		}
+	}
+	if p.several() && !slices.Contains(files, licenseFile) {
+		license, err := os.ReadFile(licenseFile)
+		if err == nil {
+			err = add(z, licenseFile, 0o644, license)
+		}
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return pkg, err
 		}
 	}
@@ -217,12 +205,29 @@ func (p project) archive(platform sdk.Platform, arch, program string) (sdk.Packa
 	}
 	sum := sha256.Sum256(buf.Bytes())
 	pkg.Size, pkg.SHA256 = int64(buf.Len()), hex.EncodeToString(sum[:])
-	f, err := os.Create(filepath.Join(p.out, pkg.File))
-	if err != nil {
-		return pkg, err
-	}
-	_, err = io.Copy(f, &buf)
-	return pkg, errors.Join(err, f.Close())
+	return pkg, os.WriteFile(filepath.Join(out, pkg.File), buf.Bytes(), 0o644)
+}
+
+func (p project) addTree(z *zip.Writer, root, program string) error {
+	return filepath.WalkDir(p.path(root), func(file string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(filepath.FromSlash(p.dir), file)
+		if err != nil {
+			return err
+		}
+		name = filepath.ToSlash(name)
+		mode := fs.FileMode(0o644)
+		if name == program {
+			mode = 0o755
+		}
+		return add(z, name, mode, b)
+	})
 }
 
 var packed = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)

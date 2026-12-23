@@ -44,6 +44,8 @@ if e, ok := errors.AsType[*sdk.APIError](err); ok && e.Status == 403 {
 
 `sdk.WithReason(ctx, "Spam")` puts a reason into the server's audit log.
 
+`h.SetActivity(ctx, activity)` shows an activity in the user's status, and `nil` removes it. It needs the permission `discord.gateway`.
+
 If your extension asks the user something before it acts, read `login := h.Discord().CurrentLogin()` first and send the request with `sdk.WithLogin(ctx, login)`. It fails if the user signed out or switched accounts in the meantime.
 
 ## Events
@@ -71,6 +73,8 @@ A WebAssembly backend can't open connections itself. Use `h.Fetch` for requests 
 ```go
 res, err := h.Fetch(ctx, sdk.FetchRequest{URL: "https://example.com/data.json"})
 ```
+
+An answer can have up to 32 MB. For a large file, set `File` to a name. Wailscord then stores the answer in `h.DataDir()`, which is faster and allows up to 256 MB. If the request fails or the status isn't 2xx, a file that was there before stays.
 
 A native backend can use `net/http` directly.
 

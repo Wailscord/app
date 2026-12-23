@@ -1,3 +1,5 @@
+import { useShallow } from "zustand/react/shallow";
+import { shallow } from "zustand/shallow";
 import { ChannelType, type Channel, type Message, type ThreadMember, type User } from "@/discord/types";
 import { compareIds } from "@/utils/snowflake";
 import { isHistoryMessage, showsEmbeds, USER_MESSAGE_TYPES } from "@/views/chat/constants";
@@ -297,6 +299,19 @@ export function getChannelTree(guildId: string): ChannelCategoryGroup[] {
 }
 
 export const useChannel = (id: string | null | undefined) => useChannelStore((s) => (id == null ? undefined : s.channels.get(id)));
+function channelDetails({ last_message_id: _message, last_pin_timestamp: _pin, ...details }: Channel): Channel {
+  return details;
+}
+
+export function useChannelDetails(channel: Channel): Channel {
+  return useChannelStore(useShallow((s) => channelDetails(s.channels.get(channel.id) ?? channel)));
+}
+
+export function isCurrentChannel(channel: Channel): boolean {
+  const current = getChannel(channel.id);
+  return current != null && shallow(channelDetails(current), channelDetails(channel));
+}
+
 export const useGuildChannels = (guildId: string) => useChannelStore(() => getGuildChannels(guildId));
 export const useChannelTree = (guildId: string) => useChannelStore(() => getChannelTree(guildId));
 export const useActiveThreads = (guildId: string, parentId: string) =>

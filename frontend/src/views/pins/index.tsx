@@ -10,7 +10,7 @@ import { can, getCurrentUserId, getSelectedChannelId, hasUnreadPins, useCan, use
 import { ackPins, fetchPins } from "@/stores/actions";
 import { canReadHistory, useAccess } from "@/stores/channelAccess";
 import { assetURL, Permissions } from "@/utils";
-import { unpin as removePin, UnpinConfirmation } from "@/views/chat/message/dialogs";
+import { asksBeforePin, unpin as removePin, UnpinConfirmation } from "@/views/chat/message/dialogs";
 import { openModal } from "@/views/menus/shared";
 import "./pins.css";
 
@@ -68,7 +68,7 @@ function UnpinButton({ target, onClose }: { target: PinTarget; onClose?: () => v
   return (
     <Tooltip text={t("Bse+F/")}>
       <Button variant="secondary" size="small" icon={XSmallIcon} aria-label={t("Bse+F/")} submitting={pending} onClick={(e) => {
-        if (e.shiftKey) return void unpin();
+        if (e.shiftKey || !asksBeforePin(target.message)) return void unpin();
         if (!canUnpin(target.channel)) return;
         const account = getCurrentUserId();
         const selected = getSelectedChannelId();

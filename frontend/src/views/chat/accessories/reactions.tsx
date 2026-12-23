@@ -3,6 +3,7 @@ import type { Channel, Message, Reaction, User } from "@/discord/types";
 import { AnchoredLayer, Button, Popout, useEscapeLayer } from "@/components/common";
 import { useReactionConfetti } from "@/views/party/triggers";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
+import { Slot } from "@/extensions/Slot";
 import { t, tx, type MessageKey } from "@/i18n";
 import { NitroWheelIcon, ReactionIcon } from "@/icons";
 import { surrogateToName } from "@/markdown/emoji";
@@ -154,7 +155,8 @@ export function ReactionPill(props: PillProps) {
         requestAnimationFrame(() => card.current?.querySelector<HTMLButtonElement>("button:enabled")?.focus());
       }} onClick={readOnly ? undefined : (e) => { e.stopPropagation(); void toggle(); }}>
       {burst && <><span className="burstGlow" /><BurstMotion count={count} emoji={reaction.emoji} /></>}
-      <span className="reactionInner"><AccessoryEmoji emoji={reaction.emoji} />{count > 0 && <span className="reactionCount">{count}</span>}</span>
+      <span className="reactionInner"><AccessoryEmoji emoji={reaction.emoji} />{count > 0 && <span className="reactionCount">{count}</span>}
+        <Slot name="message.reaction" props={{ message, reaction, burst }} /></span>
     </button>
     {open && lurking && guildId && <AnchoredLayer target={target} position="top" spacing={8}>
       {() => <div ref={card} onMouseEnter={stop} onFocus={stop} onMouseLeave={leave} onBlur={leave}><LurkerPrompt guildId={guildId} onClose={close} /></div>}

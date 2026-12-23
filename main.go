@@ -77,6 +77,7 @@ func run() error {
 		Logger:     logger,
 		Discord:    sess.ExtensionAccess(),
 		Emit:       func(ext, event string, payload any) { core.EmitExtension(ext, event, payload) },
+		Activity:   sess.SetExtensionActivity,
 	})
 	if err != nil {
 		return err
@@ -96,6 +97,7 @@ func run() error {
 		ExtensionsDir: extDir,
 		Preferences:   storage.NewFile(filepath.Join(dataDir, "preferences.json")),
 		WindowColor:   windowColor,
+		SaveFolder:    storage.NewFile(filepath.Join(dataDir, "save-folder.json")),
 		Logger:        logger,
 	})
 

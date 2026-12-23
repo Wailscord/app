@@ -3,6 +3,7 @@ import type {
   RefObject, TextareaHTMLAttributes,
 } from "react";
 import type { IconProps } from "./icons";
+import type { StickerItem } from "./discord";
 
 export type { IconProps };
 
@@ -23,6 +24,38 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 }
 /** A button in Discord's style. */
 export declare function Button(props: ButtonProps): ReactElement;
+
+export interface IconButtonProps {
+  /** Says what the button does, for screen readers and as a hint. */
+  label: string;
+  /** Set it for a button that turns something on and off. */
+  pressed?: boolean;
+  disabled?: boolean;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  onContextMenu?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** An icon of 20 pixels. */
+  children: ReactNode;
+}
+/** A button for the slot `composer.buttons`. */
+export declare function ComposerButton(props: IconButtonProps): ReactElement;
+/** A button for the slot `message.toolbar`. */
+export declare function MessageButton(props: IconButtonProps): ReactElement;
+/** A button for the slot `attachment.text`. */
+export declare function FileButton(props: IconButtonProps): ReactElement;
+/** A button for the slot `attachment.actions`. */
+export declare function AttachmentButton(props: IconButtonProps): ReactElement;
+/** A button for the slot `upload.actions`. */
+export declare function UploadButton(props: IconButtonProps): ReactElement;
+
+export interface StickerImageProps {
+  sticker: StickerItem;
+  /** Width and height in pixels. */
+  size: number;
+  /** Whether an animated sticker moves. */
+  play?: boolean;
+}
+/** The picture of a sticker, in every format. */
+export declare function StickerImage(props: StickerImageProps): ReactElement;
 
 export interface CopyButtonProps {
   /** What it copies. */
@@ -344,6 +377,14 @@ export interface TabBarProps {
 /** Tabs above or beside their content. */
 export declare function TabBar(props: TabBarProps): ReactElement;
 
+export interface MessageTextProps {
+  text: string;
+  /** Resolves mentions for this channel. */
+  channelId?: string;
+}
+/** Text with the formatting, mentions and emoji of a message. */
+export declare function MessageText(props: MessageTextProps): ReactElement;
+
 export interface ScrollerProps extends HTMLAttributes<HTMLDivElement> {
   type?: "thin" | "auto" | "none";
   /** Hides the scrollbar until the pointer is over it. */
@@ -364,6 +405,9 @@ export interface AvatarProps {
 }
 /** A round picture with an optional status. */
 export declare function Avatar(props: AvatarProps): ReactElement;
+
+/** Highlighted code for a `<pre>`. The language is a name or a file extension such as "ts". */
+export declare function Code(props: { text: string; language: string; className?: string }): ReactElement;
 
 /** A loading animation. */
 export declare function Spinner(props: { type?: "wanderingCubes" | "chasingDots" | "pulsingEllipsis" | "spinningCircle"; className?: string }): ReactElement;

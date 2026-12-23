@@ -1,4 +1,5 @@
 import type { GuildSpace, GuildSpaceCatalogEntry, GuildSpaceWidget, GuildSpaceWidgetConfig } from "@/discord/guildSpace";
+import { sameValue } from "@/utils/sameValue";
 
 let nextWidget = 0;
 export function normalizeWidgets(widgets: GuildSpaceWidget[]): GuildSpaceWidget[] {
@@ -41,19 +42,8 @@ export function serializeGuildSpace(space: GuildSpace) {
     return { ...(id.startsWith("draft:") ? {} : { id }), type, position, config: serialized };
   }) };
 }
-function sameDraftValue(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false;
-  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((value, index) => sameDraftValue(value, b[index]));
-  if (Array.isArray(b)) return false;
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  const left = a as Record<string, unknown>;
-  const right = b as Record<string, unknown>;
-  return keys.every((key) => Object.hasOwn(right, key) && sameDraftValue(left[key], right[key]));
-}
 export function hasDraftChanges(initial: GuildSpace, draft: GuildSpace): boolean {
-  return !sameDraftValue(initial, draft);
+  return !sameValue(initial, draft);
 }
 export function widgetVisible(widget: GuildSpaceWidget, manager: boolean, unlocked: ReadonlySet<string>, catalog: GuildSpaceCatalogEntry[]): boolean {
   const sku = catalog.find((entry) => entry.type === widget.type)?.powerup_sku_id;

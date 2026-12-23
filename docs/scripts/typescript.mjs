@@ -27,5 +27,6 @@ const first = ["ExtensionContext", "DiscordData", "SlotProps", "ContextMenuTarge
 const rank = ({ name }) => (first.includes(name) ? first.indexOf(name) : first.length);
 write("frontend.md", "Frontend API", 'Import these from `@wailscord/api`. The [guide](/guide/frontend) shows how to use them.',
   [...context.toSorted((a, b) => rank(a) - rank(b)), ...parse("helpers.d.ts")]);
+write("hooks.md", "Hooks", "Names of the values that [ctx.hooks.add](/guide/frontend#changing-the-client) can change.", parse("hooks.d.ts"));
 write("components.md", "Components", "Import these from `@wailscord/api`. They look and behave like the ones in Discord.\n\nDiscord's icons are in `@wailscord/api/icons`, for example `TrashIcon`. They take `size` and `color`.", parse("components.d.ts"));
 write("discord.md", "Discord types", "These are the objects of Discord's API as extensions get them. Discord can add fields at any time, so most types allow unknown ones.\n\n[Discord Userdoccers](https://docs.discord.food) explains what each field means.", parse("discord.d.ts"));

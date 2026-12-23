@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Button, SearchBar, Spinner, useEscapeLayer } from "@/components/common";
+import { Slot } from "@/extensions/Slot";
 import { ArrowSmallLeftIcon, StarIcon } from "@/icons";
 import { t } from "@/i18n";
 import { isPhone } from "@/platform/phone";
@@ -9,6 +10,7 @@ import { GifResults, GifTile, navigateGifs } from "./GifGrid";
 import { sortedGifCategories, useGifCategoriesEnabled } from "./gifCategories";
 import { savedGifs, type Gif, type GifFavorites, type SavedGifCategory } from "./gifs";
 import { useGifSearch, useGifSuggestions, useGifTopics } from "./gifSearch";
+import { useGifSearchLabel } from "./gifSource";
 import { usePickerQuery } from "./PickerSearch";
 import { usePickerSettings } from "./pickerSettings";
 import "./gifPicker.css";
@@ -119,7 +121,7 @@ export function GifPicker({ onSelect, initialQuery, selected, hideFavorites = fa
   const [immediate, setImmediate] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const { favoriteGifs: favorites = empty } = usePickerSettings();
-  const enabled = useGifCategoriesEnabled();
+  const enabled = useGifCategoriesEnabled(), searchLabel = useGifSearchLabel();
   const term = query.trim();
   const saved = page === "favorites";
   const home = page === "search" && !term;
@@ -183,7 +185,8 @@ export function GifPicker({ onSelect, initialQuery, selected, hideFavorites = fa
       </span>}
       {(page === "search" || (saved && hasFavorites)) && <SearchBar inputRef={input} query={query}
         onChange={(value) => { setImmediate(false); setQuery(value); }} onClear={() => { setQuery(""); focus(); }}
-        placeholder={t(saved ? "+Kakw+" : "T1Frnm")} size="md" autoFocus={!isPhone()} />}
+        placeholder={saved ? t("+Kakw+") : searchLabel} size="md" autoFocus={!isPhone()} />}
+      {page === "search" && <Slot name="gif.picker.header" props={{}} />}
     </div>
     {saved && enabled && hasFavorites && <div className="gifManage"><ManageGifCategories /></div>}
     {content()}

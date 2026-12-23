@@ -3,7 +3,7 @@ import { defineStore } from "@/stores/core";
 import { getCurrentUser, getCurrentUserId } from "@/stores/user";
 import { DEFAULT_COLORS, readColors, type ClientTheme } from "@/utils/clientTheme";
 import type { ThemePreset } from "@/utils/themePresets";
-import { getCustomColors, getEffectiveTheme, saveColorTheme, useLocalPrefs } from "./prefs";
+import { getCustomColors, getEffectiveTheme, saveColorTheme, themesUnlocked, useLocalPrefs } from "./prefs";
 import { closeSettings, openSettings } from "./store";
 
 interface ThemeDraft {
@@ -56,7 +56,7 @@ export function openThemeGallery(preview?: ThemePreset): void {
 export async function selectPreset(preset: ThemePreset): Promise<void> {
   const user = getCurrentUser();
   if (!user) return;
-  if (user.premium_type !== 2) return openThemeGallery(preset);
+  if (!themesUnlocked()) return openThemeGallery(preset);
   await saveColorTheme(preset, () => getCurrentUserId() === user.id);
   if (useThemeEditor.getState().preview) useThemeEditor.setState({ preview: undefined });
 }
@@ -88,7 +88,7 @@ export function cancelTheme(returnToSettings = true): void {
 
 export async function applyTheme(): Promise<void> {
   const { draft } = useThemeEditor.getState();
-  if (!draft || draft.saving || getCurrentUser()?.premium_type !== 2) return;
+  if (!draft || draft.saving || !themesUnlocked()) return;
   const pending = { ...draft, saving: true };
   useThemeEditor.setState({ draft: pending });
   const active = () => useThemeEditor.getState().draft === pending;

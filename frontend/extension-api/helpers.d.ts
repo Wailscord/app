@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import type { DiscordData } from "./context";
-import type { Channel, Message, User } from "./discord";
+import type { Channel, Message, StickerItem, User } from "./discord";
 
 /**
  * Reads from the client's data in a component, and renders again when the result changes.
@@ -61,6 +61,16 @@ export declare function linkProps(url?: string | null, onClick?: (event: MouseEv
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
   onAuxClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
+
+/** The picture of a custom emoji by its ID, or of a standard one by its character. */
+export declare function emojiUrl(key: string, options?: { animated?: boolean; size?: number }): string;
+/** The picture of a sticker. Stickers with the format 3 are Lottie files. */
+export declare function stickerUrl(sticker: Pick<StickerItem, "id" | "format_type">, size?: number): string;
+/**
+ * The address under which the client itself loads a file from Discord's servers. Use it to read the content with
+ * `fetch`, a canvas or Web Audio. Other addresses come back unchanged.
+ */
+export declare function mediaUrl(url: string): string;
 
 /** Joins class names and skips empty ones. */
 export declare function cx(...parts: (string | false | null | undefined)[]): string;

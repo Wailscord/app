@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { Text } from "@/components/common";
+import { originalMessage } from "@/extensions/useDisplayedMessage";
 import { ChannelType, type Channel, type Message } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
@@ -74,7 +75,7 @@ function Origin({ message, guildId, channelId, messageId }: Props) {
     if (!guildId) return !receiving.guild_id && !!source;
     return !isUnavailable(guildId) && (getGuild(guildId) ? canViewGuildContent(guildId) : !source);
   }, [auth, generation, message, guildId, channelId]);
-  const current = useCallback(() => eligible() && getMessage(message.channel_id, message.id) === message, [eligible, message]);
+  const current = useCallback(() => eligible() && getMessage(message.channel_id, message.id) === originalMessage(message), [eligible, message]);
   const allowed = useAccess(eligible);
   const unblocked = useRelationshipStore(eligible);
   const visible = allowed && unblocked && !hidden && parent === message;

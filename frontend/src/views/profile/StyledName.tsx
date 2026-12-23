@@ -1,3 +1,4 @@
+import { usePart } from "@/extensions/Part";
 import { createContext, memo, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { cx } from "@/components/common/cx";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
@@ -85,8 +86,9 @@ function PaintedName({ name, styles, animated = false, className }: StyledNamePr
 }
 
 function NameWithPrefs({ name, styles, effects = true, animated = false, className, preview }: StyledNameProps & { styles: DisplayNameStyles }) {
+  const shown = usePart("user.nameStyle");
   const enabled = useLocalPrefs((s) => s.displayNameStylesEnabled && !s.highContrastMode);
-  if (!enabled && !preview) return className ? <span className={className}>{name}</span> : name;
+  if (!(enabled && shown) && !preview) return className ? <span className={className}>{name}</span> : name;
   if (effects && Array.isArray(styles.colors) && styles.colors.length) {
     return <PaintedName name={name} styles={styles} animated={animated} className={className} />;
   }

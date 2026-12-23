@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Anchor, Badge, Button, Clickable, Popout, Scroller, Text, Tooltip, cx, openContextMenu } from "@/components/common";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
+import { useHook } from "@/extensions/hooks";
+import { Slot } from "@/extensions/Slot";
 import { CheckmarkLargeIcon, CircleErrorIcon, CirclePlusIcon, ClydeIcon, CompassIcon, FolderIcon, HourglassIcon, PauseIcon, RetryIcon, XSmallIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { channelPath, guildLandingChannel, navigate, navigateToGuild, openDiscovery, routeGuildId, useRoute } from "@/router";
@@ -289,6 +291,7 @@ export function GuildRail() {
   const home = route.name !== "guild-discovery" && route.name !== "member-verification" && route.name !== "conjure" && !(route.name === "channel" && (route.inbox || route.favorites)) && routeGuildId(route) == null;
   const [hovered, setHovered] = useState(false);
   const icon = useHomeIcon();
+  const homeIcon = useHook("guilds.homeIcon", icon ? <img className="gic_homeIcon" src={assetURL(icon.file)} width={48} alt={t("N4YDao")} draggable={false} /> : <ClydeIcon width={24} height={24} size="custom" />);
   const unreadDMs = useMemo(() => privateChannels.filter((c) => (useReadStateStore.getState().states.get(c.id)?.mentionCount ?? 0) > 0), [privateChannels, readVersion]);
   const ownCall = useVoiceStateStore(() => getLocalVoiceState(null)?.channel_id);
   const callDM = ownCall ? privateChannels.find((c) => c.id === ownCall) : undefined;
@@ -308,9 +311,10 @@ export function GuildRail() {
     document.getElementById(`guildsnav___${ids[next]}`)?.focus();
   }
   return <nav className="gl_wrapper lay_guilds" aria-label={t("PjnF2t")}><RailUnreadIndicator target={indicators.top} /><div className="gl_tree" role="tree" aria-multiselectable={false} onKeyDown={onKeyDown}><Scroller type="none" ref={scroller} className="gl_scroller rail-stack">
-    <div className="home_tutorialContainer" data-guilds-bar-home><div className="gli_listItem"><GuildPill selected={home} hovered={hovered} /><Tooltip text={homeLabel} labelChild={false} position="right" spacing={12}><div className="gliw_listItemWrapper"><RailIcon count={messages + offers}><Clickable id="guildsnav___home" data-rail-id="home" role="treeitem" aria-label={t("YUU0RF")} aria-selected={home} className={cx("gic_wrapper", home && "gic_selected")} onClick={() => { onHomeClick(); navigate(offers && !messages ? "/store" : "/channels/@me"); }} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><div className="gic_childWrapper gic_childWrapperNoHoverBg">{icon ? <img className="gic_homeIcon" src={assetURL(icon.file)} width={48} alt={t("N4YDao")} draggable={false} /> : <ClydeIcon width={24} height={24} size="custom" />}</div></Clickable></RailIcon></div></Tooltip></div></div>
+    <div className="home_tutorialContainer" data-guilds-bar-home><div className="gli_listItem"><GuildPill selected={home} hovered={hovered} /><Tooltip text={homeLabel} labelChild={false} position="right" spacing={12}><div className="gliw_listItemWrapper"><RailIcon count={messages + offers}><Clickable id="guildsnav___home" data-rail-id="home" role="treeitem" aria-label={t("YUU0RF")} aria-selected={home} className={cx("gic_wrapper", home && "gic_selected")} onClick={() => { onHomeClick(); navigate(offers && !messages ? "/store" : "/channels/@me"); }} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><div className="gic_childWrapper gic_childWrapperNoHoverBg">{homeIcon}</div></Clickable></RailIcon></div></Tooltip></div></div>
     {notifications && <NotificationEntry placement={placement} />}
     {favorites && <FavoriteRailItem />}
+    <Slot name="guilds.top" props={{}} />
     <ProjectRail />
     <CheckpointRail />
     <div role="group" className="rail-stack" aria-label={t("YUU0RF")}>

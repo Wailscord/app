@@ -47,6 +47,22 @@ func CreateDocument(name, mime string) (string, error) {
 	return out.URI, err
 }
 
+func ChooseFolder() (string, error) {
+	var out struct {
+		URI string `json:"uri"`
+	}
+	err := call("chooseFolder", struct{}{}, &out)
+	return out.URI, err
+}
+
+func CreateInFolder(folder, name, mime string) (string, error) {
+	var out struct {
+		URI string `json:"uri"`
+	}
+	err := call("createInFolder", map[string]string{"folder": folder, "name": name, "mime": mime}, &out)
+	return out.URI, err
+}
+
 func WriteDocument(uri, path string) error {
 	return call("writeDocument", map[string]string{"uri": uri, "path": path}, nil)
 }

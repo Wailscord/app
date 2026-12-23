@@ -1,6 +1,7 @@
 import type { MenuEntry } from "@/components/common";
 import type { ContextMenuTarget, ContextMenuTargets, SlotName, SlotProps } from "./api";
-import { ExtensionBoundary, menuItems, slotEntries, useContributions, type ModalEntry } from "./registry";
+import { ExtensionBoundary } from "./Boundary";
+import { menuItems, slotEntries, useContributions, type ModalEntry } from "./registry";
 
 export function Slot<S extends SlotName>({ name, props }: { name: S; props: SlotProps[S] }) {
   const slots = useContributions((s) => s.slots);

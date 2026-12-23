@@ -1,8 +1,9 @@
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Clickable, ContextMenu, SearchBar, Text, Tooltip, cx, openContextMenu, type MenuEntry } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import { WindowImage } from "@/components/common/WindowImage";
 import type { EmojiContext } from "@/extensions/api";
+import { applyHooks, useHasHook, useHookRevision } from "@/extensions/hooks";
 import { useExtensionMenuItems } from "@/extensions/Slot";
 import { BicycleIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, ClockIcon, FireIcon, FlagIcon, FoodIcon, GameControllerIcon, HeartIcon, IdIcon, LinkIcon, LockIcon, NatureIcon, ObjectIcon, ReactionIcon, SparklesIcon, StarIcon, StarOutlineIcon, XSmallIcon, type IconProps } from "@/icons";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
@@ -72,6 +73,7 @@ export interface EmojiPickerProps {
   onSelect(emoji: PickedEmoji): void;
   onClose(): void;
   inTabWrapper?: boolean;
+  message?: boolean;
   relatedEmoji?: boolean;
   unicodeOnly?: boolean;
   typingIndicator?: boolean;
@@ -110,10 +112,16 @@ const CATEGORY_NAMES: Record<string, MessageKey> = {
   flags: "vvaizu",
 };
 
-export function isLocked(e: PickerEmoji, guildId: string | null | undefined): boolean {
+function isLocked(e: PickerEmoji, guildId: string | null | undefined): boolean {
   if (e.type !== "custom") return false;
   if (e.packId) return getCurrentUser()?.premium_type !== 2;
   return !e.available || roleEmojiLock(e.id, e.guildId, guildId) != null || ((getCurrentUser()?.premium_type ?? 0) === 0 && (e.guildId !== guildId || e.animated));
+}
+
+export function pickerLocked(e: PickerEmoji, { guildId, channelId, message }: Pick<EmojiPickerProps, "guildId" | "channelId" | "message">): boolean {
+  if (!isLocked(e, guildId)) return false;
+  if (!message || e.type !== "custom" || e.packId || !e.available || roleEmojiLock(e.id, e.guildId, guildId) != null) return true;
+  return applyHooks("emoji.locked", true, { emoji: e, channelId: channelId ?? undefined });
 }
 
 export function useSections(guildId: string | null | undefined, inTabWrapper: boolean, query: string, relatedEmoji: boolean,
@@ -190,12 +198,12 @@ function copyEntries(emoji: PickerEmoji): MenuEntry[] {
   ];
 }
 
-function CustomEmojiMenu({ context, entries, onClose }: { context: EmojiContext; entries: MenuEntry[]; onClose(): void }) {
+function EmojiMenu({ context, entries, onClose }: { context: EmojiContext; entries: MenuEntry[]; onClose(): void }) {
   const items = useExtensionMenuItems("emoji", context);
   return <ContextMenu onClose={onClose} aria-label={t("XoasSC")} items={items.length ? [...entries, { type: "separator" }, ...items] : entries} />;
 }
 
-export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, onInspect, onFavorite, hint }: {
+export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, onInspect, onFavorite, hint, attributes }: {
   id: string;
   emoji: PickerEmoji;
   locked: boolean;
@@ -205,6 +213,7 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
   onInspect(): void;
   onFavorite(): void;
   hint?: boolean;
+  attributes?: HTMLAttributes<HTMLElement>;
 }) {
   const src = emoji.type === "custom" ? emojiURL(emoji.id, emoji.animated, 48) : emojiImageURL(emoji.surrogates);
   const guild = emoji.type === "custom" ? getGuild(emoji.guildId) : undefined;
@@ -228,9 +237,10 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
         const entries = [action, ...copyEntries(emoji)];
         if (emoji.type === "custom") {
           const source = getGuild(emoji.guildId)?.emojis.find((e) => e.id === emoji.id);
-          if (source) return <CustomEmojiMenu context={{ emoji: source, guildId: emoji.guildId }} entries={entries} onClose={close} />;
+          if (source) return <EmojiMenu context={{ emoji: source, guildId: emoji.guildId }} entries={entries} onClose={close} />;
+          return <ContextMenu onClose={close} aria-label={t("XoasSC")} items={entries} />;
         }
-        return <ContextMenu onClose={close} aria-label={t("XoasSC")} items={entries} />;
+        return <EmojiMenu context={{ emoji: { id: null, name: emoji.surrogates } }} entries={entries} onClose={close} />;
       })}
     >
       <WindowImage className={cx("emojiSpriteImage", locked && "lockedEmoji")} src={src} alt={emojiName(emoji)} loading="lazy" draggable={false} />
@@ -241,7 +251,7 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
       )}
     </button>
   );
-  return <li role="gridcell" aria-selected={inspected}>
+  return <li {...attributes} role="gridcell" aria-selected={inspected}>
     {hint ? <Tooltip text={t("glqNsf", { key: "Opt" })} delay={200}>{cell}</Tooltip> : cell}
   </li>;
 }
@@ -532,6 +542,8 @@ function NewEmojiFrame({ row, unseen }: { row: Row; unseen(id: string): boolean 
 function EmojiRows({ grid, locked, favorites, unseen, activate, banner, removePack }: EmojiRowsProps) {
   const { gridId, scroller, position, setPosition, collapsed, setCollapsed, expanded, row, visible, total, setScrollTop } = grid;
   const [hint, setHint] = useState(() => !readJSON(favoriteHint, false));
+  const decorated = useHasHook("emoji.cell");
+  useHookRevision();
   useEffect(() => () => writeJSON(favoriteHint, true), []);
   function renderRow(r: Row) {
     const section = r.section;
@@ -576,7 +588,7 @@ function EmojiRows({ grid, locked, favorites, unseen, activate, banner, removePa
               </li>
             );
           }
-          return <EmojiCell key={index} id={cellId} emoji={emoji} locked={locked(emoji)} favorite={favorites.has(favoriteKey(emoji))} inspected={selected} onInspect={inspect} onSelect={select} onFavorite={() => activate(r, index, true, false)} hint={hint} />;
+          return <EmojiCell key={index} attributes={decorated ? applyHooks("emoji.cell", {}, { emoji, id: favoriteKey(emoji), section: id }) : undefined} id={cellId} emoji={emoji} locked={locked(emoji)} favorite={favorites.has(favoriteKey(emoji))} inspected={selected} onInspect={inspect} onSelect={select} onFavorite={() => activate(r, index, true, false)} hint={hint} />;
         })}
       </ul>
     );
@@ -598,7 +610,7 @@ function viewNitro(close: () => void) {
   openNitroPurchase();
 }
 
-type EmojiChoice = Pick<EmojiPickerProps, "guildId" | "onSelect" | "onClose" | "relatedEmoji" | "typingIndicator">;
+type EmojiChoice = Pick<EmojiPickerProps, "guildId" | "channelId" | "message" | "onSelect" | "onClose" | "relatedEmoji" | "typingIndicator">;
 
 function selectPackItem(emoji: PickerEmoji, props: EmojiChoice, alt: boolean, shift: boolean) {
   if (emoji.type !== "custom" || !emoji.packId || !usablePackEmoji(emoji.id, true)) return;
@@ -616,7 +628,7 @@ export function chooseEmoji(emoji: PickerEmoji, props: EmojiChoice, favorite: bo
     selectPackItem(emoji, props, alt, shift);
     return alt || shift;
   }
-  const locked = !relatedEmoji && !typingIndicator && isLocked(emoji, guildId);
+  const locked = !relatedEmoji && !typingIndicator && pickerLocked(emoji, props);
   if (alt) {
     if (!locked || favorite) toggleFavoriteEmoji(emoji);
     return true;
@@ -689,12 +701,20 @@ function PackPane({ catalog, targetId, back, picker }: {
     pinned={settings.pinnedEmojiPacks?.packIds ?? []} onPin={pinEmojiPack} onSelect={select} onNitro={() => viewNitro(picker.onClose)} />;
 }
 
+function useUnlockedSections(sections: Section[], { message, guildId, channelId }: EmojiPickerProps): Section[] {
+  const unlocking = useHasHook("emoji.locked") && message;
+  const revision = useHookRevision();
+  return useMemo(() => unlocking ? sections.map((section) => section.locked && !section.emojis.some((emoji) => pickerLocked(emoji, { message, guildId, channelId }))
+    ? { ...section, locked: false } : section) : sections, [sections, unlocking, message, guildId, channelId, revision]);
+}
+
 function PickerGrid(props: GridProps) {
   const { guildId, onClose, inTabWrapper = false, relatedEmoji = false, unicodeOnly = false, typingIndicator = false, packs, results } = props;
   const [query, setQuery] = usePickerQuery();
   const discovery = usePackDiscovery(!!packs && !query);
-  const { sections, favorites, tone } = useSections(guildId, inTabWrapper, results ? "" : query, relatedEmoji, unicodeOnly, typingIndicator, packs);
-  const locked = (emoji: PickerEmoji) => !relatedEmoji && !typingIndicator && isLocked(emoji, guildId);
+  const { sections: found, favorites, tone } = useSections(guildId, inTabWrapper, results ? "" : query, relatedEmoji, unicodeOnly, typingIndicator, packs);
+  const sections = useUnlockedSections(found, props);
+  const locked = (emoji: PickerEmoji) => !relatedEmoji && !typingIndicator && pickerLocked(emoji, props);
   const [offer, setOffer] = useState<PickerOffer>();
   const offers = { role: (guildId: string) => setOffer({ guildId }), nitro: () => setOffer({}) };
   const grid = useEmojiGrid(sections, discovery ? packBannerHeight : 0);

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, Tooltip, cx } from "@/components/common";
+import type { IconButtonProps } from "@/extensions/api";
+import { Slot } from "@/extensions/Slot";
 import { AttachmentPreview, ModifyAttachment } from "@/views/chat/ModifyAttachment";
 import { EyeIcon, EyeSlashIcon, PencilIcon, TrashIcon, XLargeIcon, XSmallIcon } from "@/icons";
 import { useChannelMessages } from "@/stores";
@@ -111,6 +113,13 @@ export function UploadPreview({ upload, compact = false }: { upload: TrayUpload;
   </span>;
 }
 
+export function UploadButton({ label, pressed, disabled, danger, onClick, onContextMenu, children }: Partial<IconButtonProps> & { label: string; danger?: boolean }) {
+  return <Tooltip text={label}>
+    <button type="button" className={cx("popoverButton", danger && "dangerous")} disabled={disabled} aria-label={label} aria-pressed={pressed}
+      onClick={onClick} onContextMenu={onContextMenu}>{children}</button>
+  </Tooltip>;
+}
+
 interface UploadProps {
   channelId: string; upload: TrayUpload; compact?: boolean; disabled?: boolean; children?: ReactNode;
 }
@@ -151,21 +160,17 @@ function TrayCard({ channelId, upload, compact = false, disabled = false, childr
         <div className="actionBarContainer">
           <div className="actionBar" aria-label={t("8Lu3Du")}>
             <div className="miniPopover">
-              {!upload.isThumbnail && <Tooltip text={spoilLabel}>
-                <button type="button" className="popoverButton" disabled={disabled || forced || !edit} aria-label={spoilLabel} aria-pressed={spoiler} onClick={() => store.updateUpload(channelId, upload.id, { spoiler: !upload.spoiler })}>
-                  {spoiler ? <EyeSlashIcon size="md" color="currentColor" className="actionBarIcon" /> : <EyeIcon size="xs" color="currentColor" className="actionBarIcon" />}
-                </button>
-              </Tooltip>}
-              <Tooltip text={editLabel}>
-                <button type="button" className="popoverButton" disabled={disabled || !edit} aria-label={editLabel} onClick={edit}>
-                  <PencilIcon size="xs" color="currentColor" className="actionBarIcon" />
-                </button>
-              </Tooltip>
-              <Tooltip text={removeLabel}>
-                <button type="button" className="popoverButton dangerous" disabled={disabled} aria-label={removeLabel} onClick={remove}>
-                  <TrashIcon size="md" color="currentColor" className="actionBarIcon" />
-                </button>
-              </Tooltip>
+              {!upload.clip && <Slot name="upload.actions" props={{ channelId, file: upload.file }} />}
+              {!upload.isThumbnail && <UploadButton label={spoilLabel} pressed={spoiler} disabled={disabled || forced || !edit}
+                onClick={() => store.updateUpload(channelId, upload.id, { spoiler: !upload.spoiler })}>
+                {spoiler ? <EyeSlashIcon size="md" color="currentColor" className="actionBarIcon" /> : <EyeIcon size="xs" color="currentColor" className="actionBarIcon" />}
+              </UploadButton>}
+              <UploadButton label={editLabel} disabled={disabled || !edit} onClick={edit}>
+                <PencilIcon size="xs" color="currentColor" className="actionBarIcon" />
+              </UploadButton>
+              <UploadButton danger label={removeLabel} disabled={disabled} onClick={remove}>
+                <TrashIcon size="md" color="currentColor" className="actionBarIcon" />
+              </UploadButton>
             </div>
           </div>
         </div>

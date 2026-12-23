@@ -13,6 +13,8 @@ const (
 	Screen60FPS ScreenPerks = 1 << iota
 	ScreenHD
 	ScreenSource
+
+	AllScreenPerks = Screen60FPS | ScreenHD | ScreenSource
 )
 
 func (p ScreenPerks) Allows(resolution, fps int) bool {

@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import type { Channel, Message } from "@/discord/types";
 import { messageStickers } from "@/utils/stickers";
+import { useDisplayedMessage } from "@/extensions/useDisplayedMessage";
 import { ArrowAngleRightUpIcon, ImageIcon, MicrophoneIcon, SlashBoxIcon, StickerSmallIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { Markdown, parseInlineReply } from "@/markdown";
@@ -39,7 +40,8 @@ function ClosedPollPreview({ message, channel }: { message: Message; channel: Ch
   return tx("Vn97Ka", { username: displayName(author, member), title: pollTitle(message) });
 }
 
-export function useInlinePreview(message: Message | null | undefined, channel: Channel, reason: Restriction | null, context: "thread" | "reply", contentOverride?: string) {
+export function useInlinePreview(original: Message | null | undefined, channel: Channel, reason: Restriction | null, context: "thread" | "reply", contentOverride?: string) {
+  const message = useDisplayedMessage(original);
   const forwarded = message?.message_reference?.type === 1;
   const snapshot = forwarded ? message.message_snapshots?.[0]?.message : undefined;
   const type = (snapshot ?? message)?.type;

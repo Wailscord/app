@@ -2,6 +2,7 @@ import type { DirectoryApplication } from "@/discord/appDirectory";
 import { announce } from "@/components/common/announce";
 import { ChannelType, type Channel, type User } from "@/discord/types";
 import { t } from "@/i18n";
+import { applyHooks } from "@/extensions/hooks";
 import { DiscordService } from "@/platform/native";
 import { channelPath, navigate } from "@/router";
 import { emit, on } from "../dispatcher";
@@ -47,7 +48,7 @@ export function startTyping(channelId: string, othersTyping = 0): void {
   lastTypingSent = now;
   typingTimer = setTimeout(() => {
     typingTimer = undefined;
-    if (othersTyping > 5 || guildVerification(getChannel(channelId)?.guild_id)) return;
+    if (othersTyping > 5 || guildVerification(getChannel(channelId)?.guild_id) || !applyHooks("typing.send", true, { channelId })) return;
     api<{ message_send_cooldown_ms?: number } | null>("POST", `/channels/${channelId}/typing`).then((body) => {
       if (body?.message_send_cooldown_ms) startSlowmode(channelId, body.message_send_cooldown_ms);
     }).catch((err: unknown) => console.error("[typing] failed", err));

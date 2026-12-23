@@ -157,6 +157,13 @@ function officialMessages(req: Req, s: MockState) {
   return ok({ messages: messages.slice(0, pageSize).map(toRest), has_more: messages.length > pageSize });
 }
 
+function refreshAttachments({ body }: Req) {
+  const urls = body.attachment_urls;
+  if (!Array.isArray(urls) || !urls.length || urls.length > 50) return fail(400, 50035, "Expected 1 to 50 attachments");
+  const expires = Math.floor(Date.now() / 1000 + 86_400).toString(16);
+  return ok({ refreshed_urls: urls.map((original: string) => ({ original, refreshed: `${original.split("?")[0]}?ex=${expires}&is=0&hm=mock` })) });
+}
+
 function greet(req: Req, s: MockState) {
   const [channelId] = req.params;
   const channel = s.channels.get(channelId);
@@ -357,6 +364,7 @@ export const messageRoutes: Route[] = [
   { method: "GET", pattern: new RegExp(`^/channels/${C}/messages$`), handler: list },
   { method: "POST", pattern: new RegExp(`^/channels/${C}/messages$`), handler: (r) => postMessage(r.params[0], { ...r.body, content: String(r.body.content ?? "") }) },
   { method: "POST", pattern: new RegExp(`^/channels/${C}/greet$`), handler: greet },
+  { method: "POST", pattern: /^\/attachments\/refresh-urls$/, handler: refreshAttachments },
   { method: "GET", pattern: new RegExp(`^/channels/${C}/messages/${C}/reactions/([^/]+)$`), handler: reactionUsers },
   { method: "GET", pattern: new RegExp(`^/channels/${C}/messages/pins$`), handler: pins },
   { method: "PUT", pattern: new RegExp(`^/channels/${C}/messages/pins/${C}$`), handler: (r, s) => setPinned(s, r.params[0], r.params[1], true) },

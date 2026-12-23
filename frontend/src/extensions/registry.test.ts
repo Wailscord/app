@@ -11,13 +11,17 @@ import { initExtensions, menuItems, refreshExtensions, setMinimumToastDuration, 
 import type { Activate, ExtensionContext } from "./api";
 import { extensionEnv } from "./env";
 
-const { list, host } = vi.hoisted(() => ({ list: vi.fn<() => Promise<ExtensionInfo[]>>(), host: vi.fn<(...args: unknown[]) => Promise<unknown>>() }));
+const { list, host, finishTool } = vi.hoisted(() => ({
+  list: vi.fn<() => Promise<ExtensionInfo[]>>(), host: vi.fn<(...args: unknown[]) => Promise<unknown>>(), finishTool: vi.fn<(...args: unknown[]) => Promise<void>>(),
+}));
 vi.mock("@/platform/native", async () => {
   const events = await import("@/platform/mock/emitter");
   return {
-    ExtensionService: { list, host },
+    ExtensionService: { list, host, finishTool },
+    errorText: (err: unknown) => err instanceof Error ? err.message : String(err),
     NativeEvents: { onExtensionEvent: (fn: (ev: ExtensionEvent) => void) => events.on("ext:event", (ev) => fn(ev as ExtensionEvent)) },
     proxied: (s: string) => s,
+    onClientRequest: () => () => {},
   };
 });
 
@@ -425,4 +429,50 @@ test("requests go through the extension's own permissions and keep Discord's err
   await expect(ctx.storage.get("missing")).resolves.toBeUndefined();
   stop();
   await expect(ctx.storage.set("key", 1)).rejects.toThrow(/inactive/);
+});
+
+test("an agent's tool call runs in the frontend that handles it, until that stops", async () => {
+  register("tools", ({ tools }) => {
+    tools.handle<{ text: string }>("shout", ({ arguments: { text } }) => text.toUpperCase());
+    tools.handle("fail", () => { throw new Error("not now"); });
+  });
+  list.mockResolvedValue([info("tools")]);
+  stop = start();
+  finishTool.mockResolvedValue();
+  const call = async (name: string) => {
+    finishTool.mockClear();
+    emit("ext:event", { ext: "", event: "tool", payload: { id: name, ext: "tools", call: { name, arguments: { text: "hi" } } } });
+    await vi.waitFor(() => expect(finishTool).toHaveBeenCalled());
+    return finishTool.mock.calls[0];
+  };
+  await vi.waitFor(async () => expect(await call("shout")).toEqual(["shout", "HI", ""]));
+  expect(await call("fail")).toEqual(["fail", null, "not now"]);
+  status({ ...info("tools"), status: "disabled", enabled: false });
+  expect(await call("shout")).toEqual(["shout", null, expect.stringContaining("not ready")]);
+});
+
+test("fetch passes bytes in both directions", async () => {
+  host.mockResolvedValue({ status: 404, headers: { "Content-Type": ["text/plain"] }, body: btoa("gone") });
+  let answer: Promise<Response> | undefined;
+  register("net", (ctx) => { answer = ctx.fetch("https://a.example", { method: "POST", body: "x", headers: { a: "b" } }); });
+  list.mockResolvedValue([info("net")]);
+  stop = start();
+  await vi.waitFor(() => expect(answer).toBeDefined());
+  const response = await answer;
+  expect([response?.status, response?.headers.get("content-type"), await response?.text()]).toEqual([404, "text/plain", "gone"]);
+  expect(host).toHaveBeenCalledWith("net", "fetch", { method: "POST", url: "https://a.example", headers: { a: ["b"] }, body: btoa("x") });
+});
+
+test("uploads and messages need the permission from the manifest", async () => {
+  const upload = vi.fn().mockResolvedValue([]);
+  const contexts: ExtensionContext[] = [];
+  for (const id of ["reader", "writer"]) register(id, (ctx) => { contexts.push(ctx); });
+  const writer = info("writer");
+  writer.manifest.permissions = ["discord.write"];
+  list.mockResolvedValue([info("reader"), writer]);
+  stop = initExtensions({ ...extensionEnv, messages: { ...extensionEnv.messages, upload }, load: async (url) => ({ default: modules.get(url) }) });
+  await vi.waitFor(() => expect(contexts).toHaveLength(2));
+  await expect(contexts[0].discord.upload("1", [])).rejects.toThrow("discord.write");
+  expect(upload).not.toHaveBeenCalled();
+  await expect(contexts[1].discord.upload("1", [])).resolves.toEqual([]);
 });

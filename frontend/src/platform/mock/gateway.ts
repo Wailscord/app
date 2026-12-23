@@ -5,7 +5,8 @@ import { Permissions, hasPermission, parsePermissions } from "@/utils/permission
 import { compareIds } from "@/utils/snowflake";
 import { locationPath } from "./app";
 import { dispatch, later } from "./emitter";
-import { GUILDS, voiceMode, type GuildFixture } from "./fixtures/guilds";
+import { busyChannelInterval, nextBusyMessage } from "./fixtures/busyChannel";
+import { G, GUILDS, voiceMode, type GuildFixture } from "./fixtures/guilds";
 import { messageMember } from "./fixtures/kit";
 import { ALL_USERS, ME } from "./fixtures/users";
 import { buildMemberListUpdate, buildMembersChunk, buildThreadMemberListUpdate, presenceOf } from "./memberList";
@@ -14,6 +15,7 @@ import { mockSoundboard } from "./rest/guildSoundboard";
 import { SESSION_ID } from "./session";
 import { mockState } from "./state";
 import { threadParticipants } from "./threadMembers";
+import { appendMessage } from "./threadMessages";
 import { iso, pick, rng } from "./util";
 
 interface Subscription {
@@ -171,10 +173,20 @@ export function gatewaySend(op: number, data: unknown): void {
   if (op === 39) dispatch("CHANNEL_MEMBER_COUNT_UPDATE", { guild_id: d.guild_id, channel_id: d.channel_id, count: GUILDS.find((g) => g.id === d.guild_id)?.memberCount ?? 0 });
 }
 
+let busyTimer: ReturnType<typeof setInterval> | undefined;
 let typingTimer: ReturnType<typeof setTimeout> | undefined;
 const random = rng(0x7a71);
 
-export function startTypingSimulation(): void {
+function startBusyChannel(): void {
+  if (!busyChannelInterval || busyTimer != null) return;
+  busyTimer = setInterval(() => {
+    const s = mockState();
+    appendMessage(s, nextBusyMessage(s.messages.get(G.lounge.ch.showcase)?.at(-1)));
+  }, busyChannelInterval);
+}
+
+export function startSimulation(): void {
+  startBusyChannel();
   if (typingTimer != null) return;
   const tick = () => {
     const channelId = /^\/channels\/[^/]+\/(\d+)/.exec(locationPath)?.[1];
@@ -192,7 +204,9 @@ export function startTypingSimulation(): void {
   typingTimer = setTimeout(tick, 12_000);
 }
 
-export function stopTypingSimulation(): void {
+export function stopSimulation(): void {
+  clearInterval(busyTimer);
+  busyTimer = undefined;
   clearTimeout(typingTimer);
   typingTimer = undefined;
 }

@@ -8,7 +8,7 @@ import { ChevronSmallDownIcon, ChevronSmallRightIcon, ClockIcon, LockIcon, Nitro
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { getGuildStickerAccess } from "@/stores/actions/guildStickers";
 import { getGuild } from "@/stores/guild";
-import { stickerAvailability } from "@/stores/stickerAccess";
+import { stickerAvailability, stickerText } from "@/stores/stickerAccess";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
 import { guildIconURL } from "@/utils/cdn";
 import { guildAcronym } from "@/views/guilds/ordering";
@@ -31,6 +31,7 @@ interface Props {
   guildId?: string | null;
   channelId: string;
   initialPackId?: string | null;
+  asText?: boolean;
   onClose(): void;
   onSelect(sticker: StickerItem): void;
   placeholder?: string;
@@ -125,8 +126,8 @@ function GuildPrompt({ id, close }: { id: string; close(): void }) {
   </div>;
 }
 
-export function chooseSticker(channelId: string, sticker: Sticker, favorite: boolean, actions: Pick<Props, "onSelect" | "onClose"> & { onLocked(): void }) {
-  const status = stickerAvailability(channelId, sticker);
+export function chooseSticker(channelId: string, sticker: Sticker, favorite: boolean, actions: Pick<Props, "onSelect" | "onClose" | "asText"> & { onLocked(): void }) {
+  const status = actions.asText && stickerText(channelId, sticker) !== undefined ? "ready" : stickerAvailability(channelId, sticker);
   if (status === "nitro") actions.onLocked();
   if (status !== "ready") return;
   if (favorite) return toggleFavoriteSticker(sticker.id);
@@ -221,7 +222,7 @@ function useNavigation(initialPackId: string | null | undefined, sections: Stick
   return { list, scroll, lockedOnly, jump, selected, collapsed, update };
 }
 
-export function StickerPicker({ channelId, guildId, initialPackId, onSelect, onClose, placeholder, results, onResultsKeyDown }: Props) {
+export function StickerPicker({ channelId, guildId, initialPackId, asText, onSelect, onClose, placeholder, results, onResultsKeyDown }: Props) {
   const [term, setTerm] = usePickerQuery();
   const [at, inspect] = useState<Inspected>();
   const [upsell, showUpsell] = useState(false);
@@ -230,7 +231,7 @@ export function StickerPicker({ channelId, guildId, initialPackId, onSelect, onC
   const { guild, access } = useStickerAccess(guildId);
   const { favoriteStickers, stickerFrecency } = usePickerSettings();
   const catalog = useStickerPicker(channelId, query, favoriteStickers?.stickerIds ?? empty,
-    stickerFrecency?.stickers, access?.stickers.length === 0 ? guild?.id : undefined);
+    stickerFrecency?.stickers, access?.stickers.length === 0 ? guild?.id : undefined, asText);
   const { sections, index, failed, loading, retry } = catalog;
   const nav = useNavigation(initialPackId, sections, query);
   const reduced = useReducedMotion();
@@ -246,7 +247,7 @@ export function StickerPicker({ channelId, guildId, initialPackId, onSelect, onC
   useEscapeLayer(dismiss, upsell);
   useEscapeLayer(() => change(""), term !== "" && !upsell);
   const choose = (sticker: Sticker, favorite: boolean) =>
-    chooseSticker(channelId, sticker, favorite, { onSelect, onClose, onLocked: () => showUpsell(true) });
+    chooseSticker(channelId, sticker, favorite, { asText, onSelect, onClose, onLocked: () => showUpsell(true) });
   const create = guild && access?.canUpload ? () => {
     const current = getGuildStickerAccess(guild.id);
     if (!current?.canUpload || current.accountId !== access.accountId) return;

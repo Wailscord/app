@@ -3,6 +3,7 @@ import { gameIsRestricted } from "@/discord/games";
 import type { Channel, Emoji, Message, SoundboardSound, Sticker, StickerItem } from "@/discord/types";
 import { Avatar, cx, Tooltip, type AvatarStatus } from "@/components/common";
 import { announce } from "@/components/common/announce";
+import { applyHooks, useHasHook, useHookRevision } from "@/extensions/hooks";
 import { GameControllerIcon, SlashIcon, TextIcon, VoiceNormalIcon } from "@/icons";
 import { t, tx, type MessageKey } from "@/i18n";
 import { emojiImageURL } from "@/markdown";
@@ -13,6 +14,7 @@ import type { CommandOption, StickerPack } from "@/stores/actions/composer";
 import { usePickerPacks, useUsablePacks, type EmojiPack } from "@/stores/emojiPacks";
 import { displayAvatarURL, emojiURL, intToHex } from "@/utils";
 import { StickerPreview, useStickerSections } from "@/views/expression/stickers";
+import { usePickerSettings } from "@/views/expression/pickerSettings";
 import { searchSoundmoji } from "@/views/expression/soundmoji";
 import type { SoundGroup } from "@/views/audio/soundLibrary";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
@@ -30,7 +32,7 @@ import type { CommandFields, SlashCommand } from "./commands";
 import type { OptionChoices } from "./optionChoices";
 import { installedGroups, useInstalledIndexes } from "../launcherCommands";
 import { suggestedCommands } from "./suggestedCommands";
-import { gameMentionsEnabled, queryChannels, queryEmojis, queryMentions } from "./queries";
+import { gameMentionsEnabled, queryChannels, queryEmojis, queryMentions, type MentionResults } from "./queries";
 import { builtinCommands } from "./builtins";
 import type { AutocompleteTrigger } from "./trigger";
 import "./autocomplete.css";
@@ -84,8 +86,7 @@ function title(withQuery: MessageKey, without: MessageKey, prefix: string, query
   return query === "" ? t(without) : tx(withQuery, { prefix });
 }
 
-function mentionResults(channel: Channel, query: string, optionType?: number | "recipient"): AutocompleteResults {
-  const { users, globals, roles } = queryMentions(channel, query, 10, optionType);
+function mentionResults(channel: Channel, query: string, { users, globals, roles }: MentionResults): AutocompleteResults {
   const rows: Row[] = [];
   for (const { user, nick } of users)
     rows.push({
@@ -219,7 +220,7 @@ function gameResults(query: string, games: Suggestion[]): AutocompleteResults {
 
 export function timestampResults(query: string, editable: boolean): AutocompleteResults {
   const text = query.trim();
-  const choices = timestampChoices(text);
+  const choices = applyHooks("timestamp.suggestions", timestampChoices(text), { query: text });
   const rows: Row[] = choices.map(({ timestamp, format, description, divider }, i) => ({
     key: `t${i}:${format}`, divider, action: { kind: "insert", text: `<t:${timestamp}:${format}>` },
     content: <Content heading={TIMESTAMP_STYLES[format](new Date(Number(timestamp) * 1000))} secondary={description} />,
@@ -302,8 +303,9 @@ export function optionResults(channel: Channel, command: SlashCommand, fields: C
     return { title: active.description_localized ?? active.description, rows, note: rows.length ? undefined : t("41014u") };
   }
   if (active.type === 7) return channelResults(channel, q.replace(/^#/, ""), active.channel_types, true);
-  if ([6, 8, 9].includes(active.type)) return mentionResults(channel, q.replace(/^@/, ""), command.builtin === "msg" ? "recipient" : active.type);
-  return null;
+  if (![6, 8, 9].includes(active.type)) return null;
+  const query = q.replace(/^@/, "");
+  return mentionResults(channel, query, queryMentions(channel, query, 10, command.builtin === "msg" ? "recipient" : active.type));
 }
 
 const noGames: Suggestion[] = [];
@@ -319,7 +321,7 @@ function useGameChoices(input: string | undefined) {
   return games ?? noGames;
 }
 
-export function useAutocompleteResults(channel: Channel, trigger: AutocompleteTrigger | null, includeStickers = false, includeApps = false, sounds?: readonly SoundGroup[]): AutocompleteResults | null {
+export function useAutocompleteResults(channel: Channel, trigger: AutocompleteTrigger | null, includeStickers = false, includeApps = false, sounds?: readonly SoundGroup[], editing = false): AutocompleteResults | null {
   const stickers = useStickerSections(channel.id, includeStickers && trigger?.type === "emojis" ? trigger.query : null);
   usePickerPacks(trigger?.type === "emojis");
   const packs = useUsablePacks();
@@ -330,15 +332,20 @@ export function useAutocompleteResults(channel: Channel, trigger: AutocompleteTr
   const groups = useMemo(() => indexes && access && installedGroups(indexes, access), [indexes, access]);
   const games = useGameChoices(trigger?.type === "games" ? trigger.query : undefined);
   const editor = useTimestampEditor();
+  const revision = useHookRevision();
+  const { favoriteEmojis } = usePickerSettings(useHasHook("emoji.suggestions") && (trigger?.type === "emojis" || trigger?.type === "reactions"));
   const other = useMemo(() => {
     if (trigger == null || trigger.type === "commands") return null;
-    if (trigger.type === "mentions") return mentionResults(channel, trigger.query);
+    if (trigger.type === "mentions") {
+      const { query } = trigger;
+      return mentionResults(channel, query, applyHooks("mention.suggestions", queryMentions(channel, query), { channelId: channel.id, query, editing }));
+    }
     if (trigger.type === "channels") return channelResults(channel, trigger.query);
     if (trigger.type === "games") return gameResults(trigger.query, games);
     if (trigger.type === "timestamps") return timestampResults(trigger.query, editor);
     if (trigger.type === "reactions") return reactionResults(channel, trigger.query, packs);
     return emojiResults(trigger.query, stickers, packs, sounds);
-  }, [channel, trigger, stickers, packs, sounds, games, editor]);
+  }, [channel, trigger, stickers, packs, sounds, games, editor, editing, revision, favoriteEmojis]);
   if (trigger?.type !== "commands") return other;
   if (botId != null && (!groups || !bot?.bot)) return null;
   const commands = groups ? suggestedCommands(groups, trigger.query, botId) : [];

@@ -249,6 +249,15 @@ export interface Channel {
   [key: string]: unknown;
 }
 
+/** Raid alerts of a server and the limits that are set because of them. */
+export interface GuildIncidents {
+  raid_detected_at?: string | null;
+  dm_spam_detected_at?: string | null;
+  invites_disabled_until?: string | null;
+  dms_disabled_until?: string | null;
+  lockdown_duration_hours?: number | null;
+}
+
 /** A server. */
 export interface Guild {
   id: Snowflake;
@@ -448,6 +457,8 @@ export interface Message {
   position?: number;
   poll?: Poll;
   call?: { participants: Snowflake[]; ended_timestamp: string | null };
+  /** Set by an extension that keeps a message after its deletion. The client shows it in red and without actions. */
+  deleted?: boolean;
   [key: string]: unknown;
 }
 
@@ -496,6 +507,8 @@ export interface Relationship {
   nickname: string | null;
   since?: string;
   note?: string | null;
+  /** Whether the user ignores this person. */
+  user_ignored?: boolean;
 }
 
 /** A scheduled event of a server. */

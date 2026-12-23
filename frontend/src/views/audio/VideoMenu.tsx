@@ -5,7 +5,7 @@ import { t } from "@/i18n";
 import { BlurBackgroundIcon, EyeIcon, GroupPlusIcon, MoreHorizontalIcon, ScreenArrowIcon, SettingsIcon, UserPlusIcon, VideoIcon, VideoSlashIcon } from "@/icons";
 import { isBlocked, isIgnored, useCall, useChannel, useCurrentUser, useRelationshipStore, useVoiceStateStore } from "@/stores";
 import { getLocalVoiceState } from "@/stores/actions/voiceStatus";
-import { setCameraHidden, setSharePreference, setVideosOnly, useParticipantVideo } from "@/stores/participantVideo";
+import { cameraOff, setCameraHidden, setSharePreference, setVideosOnly, useParticipantVideo } from "@/stores/participantVideo";
 import { useGuildSettings } from "@/stores/userGuildSettings";
 import { channelNotificationEntry } from "@/views/menus/notifications";
 import { openStreamQualityUpsell } from "@/views/nitroSubscription/upsells";
@@ -95,7 +95,7 @@ function useRestriction(user: string) {
 
 export function CameraIndicator({ user, className }: { user: string; className: string }) {
   const restriction = useRestriction(user);
-  const hidden = useParticipantVideo((s) => s.hidden.has(user));
+  const hidden = useParticipantVideo(() => cameraOff(user));
   const Icon = hidden || restriction ? VideoSlashIcon : VideoIcon;
   return <Tooltip text={t(restriction ?? (hidden ? "PXMZ/+" : "FlNoSV"))}>
     <span role="img" className={className}><Icon size="xs" /></span>
@@ -124,7 +124,7 @@ export function useVideoItems(account: string, user: string, channel: string, cl
   const camera = useLiveVoice(s => s.camera);
   const connection = self && pictureConnection(channel);
   const restriction = useRestriction(user);
-  const hidden = useParticipantVideo((s) => s.hidden.has(user));
+  const hidden = useParticipantVideo(() => cameraOff(user));
   const only = useParticipantVideo((s) => s.videosOnly.has(channel));
   const items: MenuEntry[] = [];
   if (self) items.push({

@@ -46,11 +46,7 @@ export function roleColor(role: Role, guild?: Pick<Guild, "features"> | null): R
   return { roleId: role.id, color, colors };
 }
 
-export function resolveMemberColor(
-  guild: Pick<Guild, "features"> | null | undefined,
-  rolesById: Readonly<Record<string, Role>>,
-  memberRoleIds: readonly string[],
-): ResolvedRoleColor | null {
+export function memberColorRole(rolesById: Readonly<Record<string, Role>>, memberRoleIds: readonly string[]): Role | undefined {
   let best: Role | undefined;
   for (const id of memberRoleIds) {
     const role = rolesById[id];
@@ -59,7 +55,7 @@ export function resolveMemberColor(
       best = role;
     }
   }
-  return best == null ? null : roleColor(best, guild);
+  return best;
 }
 
 export function roleGradientCSS(colors: RoleColorStrings): string {

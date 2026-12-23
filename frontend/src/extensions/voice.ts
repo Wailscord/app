@@ -4,6 +4,7 @@ import { useVoiceStateStore } from "@/stores/voiceState";
 import { joinVoiceShortcut } from "@/views/audio/GuildVoiceJoin";
 import { leaveVoice, privateCallRequest, toggleVoiceMute, useLiveVoice } from "@/views/audio/liveVoice";
 import { toggleDeafen, useAudio } from "@/views/audio/media";
+import { useScreenShare } from "@/views/audio/shareScreen";
 import { voiceJoinRequest } from "@/views/audio/voiceTargets";
 import type { ExtensionContext } from "./api";
 
@@ -56,6 +57,10 @@ function setMuted(muted: boolean) {
 
 export const voice: ExtensionContext["voice"] = {
   getChannelId: () => currentCall()?.channelId,
+  getStreamViewers: () => {
+    const { share, viewers } = useScreenShare.getState();
+    return share ? [...viewers?.keys() ?? []] : undefined;
+  },
   join,
   leave: () => { leaveVoice(); },
   setMuted,

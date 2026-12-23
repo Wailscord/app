@@ -10,7 +10,7 @@ import { getChannel, isAgeRestrictedChannel, isForumPost, useGuild, useRelations
 import { searchHitChannel } from "@/stores/actions/channels";
 import { useAccess } from "@/stores/channelAccess";
 import { SearchMessageMenu } from "@/views/chat/MessageContextMenu";
-import { changeMessage, MessageConfirmation, type MessageChange } from "@/views/chat/message/dialogs";
+import { asksBeforePin, changeMessage, MessageConfirmation, type MessageChange } from "@/views/chat/message/dialogs";
 import { MessagePreview } from "@/views/chat/MessagePreview";
 import { animatedImage, gifVideo } from "@/views/chat/accessories/postedGif";
 import type { Gif } from "@/views/expression/gifs";
@@ -198,7 +198,11 @@ function SearchGroup({ group, total, offset, expanded, highlightText, jump }: Pi
           onConfirm={() => changeMessage(menu.hit, change)} />
       : <SearchMessageMenu message={menu.hit} channel={channel} position={menu.position} selection={menu.selection} link={menu.link} gif={menu.gif}
           resolve={() => visible.current?.includes(menu.hit) ? menu.hit : undefined}
-          confirm={(change) => setMenu({ ...menu, change })} onClose={close} />)}
+          confirm={(change) => {
+            if (change !== "pin" || asksBeforePin(menu.hit)) return setMenu({ ...menu, change });
+            void changeMessage(menu.hit, change);
+            close();
+          }} onClose={close} />)}
   </section>;
 }
 

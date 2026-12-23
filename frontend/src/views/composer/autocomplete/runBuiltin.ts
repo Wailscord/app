@@ -1,6 +1,6 @@
 import { ChannelType, type Channel } from "@/discord/types";
 import { t } from "@/i18n";
-import { can, emit, getChannel, getCurrentUser, getCurrentUserId, isBlocked, isListedConversation, useUserStore } from "@/stores";
+import { can, emit, getChannel, getCurrentUser, getCurrentUserId, getDMChannelId, isBlocked, isListedConversation, useUserStore } from "@/stores";
 import type { CommandOptionValue } from "@/stores/actions/composer";
 import { createThread } from "@/stores/actions/creation";
 import { api, DiscordAPIError, sendMessage } from "@/stores/actions/messages";
@@ -10,7 +10,7 @@ import { sendClyde } from "@/stores/sendFailures";
 import { Permissions } from "@/utils/permissions";
 import { useUIState } from "@/views/uiState";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { prepareContent } from "../content";
+import { outgoingContent } from "../content";
 import { submitDraft } from "../submit";
 import { isTextCommand, requireBuiltin, type BuiltinName } from "./builtins";
 import { moderate } from "./moderationCommands";
@@ -28,8 +28,8 @@ async function changeNickname(channel: Channel, nick: string) {
   }
 }
 
-function prepareMessage(message: string, guildId: string | null) {
-  const content = prepareContent(message, guildId);
+function prepareMessage(message: string, guildId: string | null, channelId: string | undefined) {
+  const content = outgoingContent(message, guildId, { channelId });
   if (!content) throw new Error(t("JZJQL2"));
   const maximum = messageLengthLimit(getCurrentUser()?.premium_type);
   if (content.length > maximum) throw new Error(t("ycEPx/", { maximum }));
@@ -38,7 +38,7 @@ function prepareMessage(message: string, guildId: string | null) {
 
 async function sendPrivate(source: Channel, recipient: string, message: string) {
   if (!/^[1-9]\d{16,19}$/.test(recipient) || recipient === getCurrentUserId() || isBlocked(recipient)) throw new Error(t("3XaE95"));
-  const content = prepareMessage(message, null);
+  const content = prepareMessage(message, null, getDMChannelId(recipient));
   const { users } = useUserStore.getState();
   const id = await openPrivateChannel(recipient, false);
   const dm = getChannel(id);
@@ -51,7 +51,7 @@ async function sendPrivate(source: Channel, recipient: string, message: string) 
 }
 
 async function startThread(channel: Channel, name: string, message: string) {
-  const content = prepareMessage(message, channel.guild_id ?? null);
+  const content = prepareMessage(message, channel.guild_id ?? null, channel.id);
   if (!name || name.length > 100) throw new Error(t("xi5aah"));
   const thread = await createThread(channel, name, { isPrivate: false, location: "Slash Command" });
   if (thread.type !== ChannelType.PUBLIC_THREAD || thread.parent_id !== channel.id ||

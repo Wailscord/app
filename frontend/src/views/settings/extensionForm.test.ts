@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CatalogEntry, ExtensionDependencyState, ExtensionInfo, ExtensionSetting } from "@/platform/types";
 import { on } from "@/platform/mock/emitter";
 import { extensionCall } from "@/platform/mock/extensions";
 import { extensions } from "@/platform/mock/extensions/manifests";
 import { stoppedDependents } from "@/extensions/dependencies";
-import { dependencyPrompt, disabledDependencies, downloadSize, extensionSettingValue, manifestFields, missingOffers, newerVersion, newPermissions, permissionLabels, searchCatalog, sortInstalled } from "./extensionForm";
+import { carryOut, dependencyPrompt, downloadSize, extensionKey, extensionSettingValue, installPlan, manifestFields, newerVersion, newPermissions, offerFor, permissionLabels, repoURL, searchCatalog, searchInstalled, sortInstalled, updateFor } from "./extensionForm";
 
 function extension(id: string, patch: Partial<ExtensionInfo> = {}): ExtensionInfo {
   return { manifest: { api: 1, id, name: id, version: "1.0.0" }, enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, ...patch };
@@ -12,6 +12,9 @@ function extension(id: string, patch: Partial<ExtensionInfo> = {}): ExtensionInf
 function dep(id: string, patch: Partial<ExtensionDependencyState> = {}): ExtensionDependencyState {
   return { id, installed: true, enabled: true, running: true, versionMatches: true, ...patch };
 }
+
+vi.stubGlobal("location", { search: "" });
+const mock = (method: string, ...args: unknown[]) => extensionCall(method, args, () => { throw new Error("no requests here"); });
 
 const settings: ExtensionSetting[] = [
   { key: "enabled", label: "Enabled", type: "bool", default: true },
@@ -78,7 +81,7 @@ describe("extension dependency confirmations", () => {
     expect(result?.canEnable).toBe(true);
   });
 
-  it.each([["left", "right"], ["right", "left"]])("keeps the incompatible constraint when visiting %s before %s", (first, second) => {
+  it.each([["left", "right"], ["right", "left"]])("keeps the incompatible constraint when visiting %s before %s", async (first, second) => {
     const root = extension("root", { dependencies: [dep(first), dep(second)] });
     const left = extension("left", { dependencies: [dep("shared", { enabled: false, version: "^2", versionMatches: false })] });
     const right = extension("right", { dependencies: [dep("shared", { enabled: false, version: "^1", reason: "disabled" })] });
@@ -89,7 +92,7 @@ describe("extension dependency confirmations", () => {
     const start = extensions.length;
     extensions.push(...graph);
     try {
-      expect(() => extensionCall("Enable", ["root", true])).toThrow("extension root needs shared ^2");
+      await expect(mock("Enable", "root", true)).rejects.toThrow("extension root needs shared ^2");
       expect(shared.enabled).toBe(false);
     } finally {
       extensions.splice(start);
@@ -126,7 +129,7 @@ describe("extension dependency confirmations", () => {
 });
 
 describe("mock extension lifecycle", () => {
-  it("starts providers first, stops consumers first and leaves optional consumers running", () => {
+  it("starts providers first, stops consumers first and leaves optional consumers running", async () => {
     const base = extension("base");
     const middle = extension("middle", { dependencies: [dep("base", { enabled: false, running: false })] });
     const top = extension("top", { dependencies: [dep("middle", { enabled: false, running: false })] });
@@ -139,15 +142,15 @@ describe("mock extension lifecycle", () => {
     const start = extensions.length;
     extensions.push(base, middle, top, optional);
     try {
-      expect(() => extensionCall("Enable", ["top", false])).toThrow(/extension top needs .*base/);
-      extensionCall("Enable", ["top", true]);
+      await expect(mock("Enable", "top", false)).rejects.toThrow(/extension top needs .*base/);
+      await mock("Enable", "top", true);
       expect(events.splice(0)).toEqual(["base", "middle", "top"]);
-      expect(extensionCall("Disable", ["base"])).toEqual(["top", "middle"]);
+      expect(await mock("Disable", "base")).toEqual(["top", "middle"]);
       expect(events.splice(0)).toEqual(["top", "middle", "base"]);
       expect(optional.status).toBe("running");
       expect(top.status).toBe("blocked");
       expect(top.dependencies[0].reason).toBe("blocked");
-      extensionCall("Enable", ["base", false]);
+      await mock("Enable", "base", false);
       expect(top.status).toBe("running");
       expect(events).toEqual(["base", "middle", "top"]);
     } finally {
@@ -156,14 +159,14 @@ describe("mock extension lifecycle", () => {
     }
   });
 
-  it("rejects a cycle before enabling an earlier sibling", () => {
+  it("rejects a cycle before enabling an earlier sibling", async () => {
     const start = extensions.length;
     const provider = extension("provider");
     const a = extension("a", { dependencies: [dep("provider"), dep("b")] });
     const b = extension("b", { dependencies: [dep("a")] });
     extensions.push(provider, a, b);
     try {
-      expect(() => extensionCall("Enable", ["a", true])).toThrow("required dependency cycle: a -> b -> a");
+      await expect(mock("Enable", "a", true)).rejects.toThrow("required dependency cycle: a -> b -> a");
       expect(provider.enabled).toBe(false);
     } finally {
       extensions.splice(start);
@@ -174,6 +177,10 @@ describe("mock extension lifecycle", () => {
 function offer(id: string, patch: Partial<CatalogEntry["manifest"]> = {}, entry: Partial<CatalogEntry> = {}): CatalogEntry {
   return { repo: `owner/${id}`, stars: 0, featured: false, manifest: { api: 1, id, name: id, version: "1.0.0", ...patch }, ...entry };
 }
+
+const several = (id: string, patch: Partial<CatalogEntry["manifest"]> = {}, entry: Partial<CatalogEntry> = {}) => offer(id, patch, { repo: "owner/many", path: `extensions/${id}`, ...entry });
+const requires = (...ids: string[]) => ({ requires: ids.map((id) => ({ id })) });
+const plan = (...args: Parameters<typeof installPlan>) => installPlan(...args).map(({ manifest, offer: from, turnOn }) => `${from ? "install" : "keep"} ${manifest.id} ${turnOn ? "on" : "off"}`);
 
 describe("extension catalog", () => {
   it("offers an update only for a newer version", () => {
@@ -190,21 +197,67 @@ describe("extension catalog", () => {
   });
 
   it("installs missing required extensions first and survives a cycle", () => {
-    const requires = (...ids: string[]) => ({ requires: ids.map((id) => ({ id })) });
     const entries = [offer("a", requires("b", "here", "gone", "elsewhere")), offer("b", requires("c")), offer("c", requires("a")), offer("elsewhere", {}, { problem: "No" })];
-    expect(missingOffers(entries[0], entries, [extension("here")]).map((entry) => entry.manifest.id)).toEqual(["c", "b"]);
+    expect(plan([entries[0]], entries, [extension("here", { enabled: true })])).toEqual(["install c on", "install b on", "install a on"]);
   });
 
-  it("names every installed dependency that has to be turned on, deepest first", () => {
-    const manifest = (id: string, ...ids: string[]) => ({ api: 1, id, name: id, version: "1.0.0", requires: ids.map((dependency) => ({ id: dependency })) });
+  it("turns on installed dependencies, deepest first", () => {
+    const manifest = (id: string, ...ids: string[]) => ({ api: 1, id, name: id, version: "1.0.0", ...requires(...ids) });
     const all = [extension("b", { manifest: manifest("b", "c", "a") }), extension("c"), extension("on", { enabled: true })];
-    expect(disabledDependencies([manifest("a", "new"), manifest("new", "b", "on", "gone")], all).map((info) => info.manifest.id)).toEqual(["c", "b"]);
+    const entries = [offer("a", requires("new")), offer("new", requires("b", "on", "gone"))];
+    expect(plan([entries[0]], entries, all)).toEqual(["keep c on", "keep b on", "install new on", "install a on"]);
+  });
+
+  it("prefers a dependency from the same repository", () => {
+    const entries = [offer("tool", {}, { repo: "other/tool" }), several("tool"), several("main", requires("tool"))];
+    expect(installPlan([entries[2]], entries, []).map((step) => step.offer?.repo)).toEqual(["owner/many", "owner/many"]);
+  });
+
+  it("updates dependencies before the extensions that need them and leaves disabled ones off", () => {
+    const all = [extension("app", { enabled: true }), extension("off"), extension("base", { enabled: true })];
+    const entries = [offer("app", { version: "2.0.0", ...requires("base", "extra") }), offer("off", { version: "2.0.0", ...requires("helper") }), offer("base", { version: "2.0.0" }), offer("extra"), offer("helper")];
+    expect(plan(entries.slice(0, 3), entries, all)).toEqual(["install base on", "install extra on", "install app on", "install helper off", "install off off"]);
+  });
+
+  it("turns on a disabled extension that an updated one needs", () => {
+    const all = [extension("base"), extension("app", { enabled: true })];
+    const entries = [offer("base", { version: "2.0.0" }), offer("app", { version: "2.0.0", ...requires("base") })];
+    expect(plan(entries, entries, all)).toEqual(["install base on", "install app on"]);
+  });
+
+  it("carries on after a failure except for the extensions that depend on it", async () => {
+    const entries = [offer("app", requires("base")), offer("base"), offer("other")];
+    const done: string[] = [];
+    const result = carryOut(installPlan(entries, entries, []), async ({ manifest: { id } }) => {
+      if (id === "base") throw new Error("no checksum");
+      done.push(id);
+    });
+    await expect(result).rejects.toThrow("base: no checksum\napp: Skipped");
+    expect(done).toEqual(["other"]);
+  });
+
+  it("matches installed extensions and offers by repository and ID", () => {
+    const entries = [offer("clock", { version: "3.0.0" }), several("clock", { version: "2.0.0" }), several("notes", { version: "2.0.0" }), several("old", { version: "2.0.0" }, { problem: "No" })];
+    const clock = extension("clock", { repo: "Owner/Many" });
+    expect(offerFor(clock, entries)?.path).toBe("extensions/clock");
+    expect(updateFor(clock, entries)?.manifest.version).toBe("2.0.0");
+    expect(updateFor(extension("old", { repo: "owner/many" }), entries)).toBeUndefined();
+    expect(updateFor(extension("notes"), entries)).toBeUndefined();
+    expect(extensionKey("Owner/Many", "clock")).toBe(extensionKey("owner/many", "clock"));
+    expect(new Set(entries.map(({ repo, manifest }) => extensionKey(repo, manifest.id))).size).toBe(entries.length);
+  });
+
+  it("links to the extension's folder", () => {
+    expect(repoURL("owner/clock")).toBe("https://github.com/owner/clock");
+    expect(repoURL("owner/many", "extensions/my clock")).toBe("https://github.com/owner/many/tree/HEAD/extensions/my%20clock");
   });
 
   it("finds extensions by every word and lists featured ones first", () => {
     const entries = [offer("clock", { description: "Local time in profiles" }), offer("mcp", { name: "MCP Server" })];
     expect(searchCatalog(entries, "TIME owner").map((entry) => entry.manifest.id)).toEqual(["clock"]);
     expect(searchCatalog(entries, " ")).toHaveLength(2);
+    expect(searchCatalog([several("my-notes", { name: "Notes" }), several("clock")], "my-notes")).toHaveLength(1);
+    expect(searchInstalled([extension("my-notes", { manifest: { api: 1, id: "my-notes", name: "Notes", version: "1.0.0" } }), extension("clock")], "MY-").map((info) => info.manifest.id)).toEqual(["my-notes"]);
     const all = [extension("alpha"), extension("star", { repo: "Owner/Star" })];
     expect(sortInstalled(all, (repo) => repo === "Owner/Star").map((info) => info.manifest.id)).toEqual(["star", "alpha"]);
     expect([downloadSize(200), downloadSize(18_000), downloadSize(3_440_000)]).toEqual(["1 KB", "18 KB", "3.4 MB"]);

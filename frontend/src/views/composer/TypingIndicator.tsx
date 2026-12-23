@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Popout, Tooltip } from "@/components/common";
 import { typingExperiment, type TypingStyle } from "@/discord/typingStyle";
 import type { Channel } from "@/discord/types";
+import { useHook } from "@/extensions/hooks";
 import { TimerIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { getCurrentUserId, getMember, getUser, isBlockedOrIgnored, useCan, useChannel, useChannelStore, useGuildStore,
@@ -45,16 +46,15 @@ function useTypingParticipants(channelId: string, guildId: string | undefined) {
   useRelationshipStore((s) => ids.length && s.v);
   const me = getCurrentUserId();
   const names: string[] = [];
-  let sender: string | undefined;
+  const userIds: string[] = [];
   for (const id of ids) {
     if (id === me || isBlockedOrIgnored(id)) continue;
     const user = getUser(id);
     if (!user) continue;
-    sender = id;
-    names.push(displayName(user, getMember(guildId, id)));
-    if (names.length === 4) break;
+    userIds.push(id);
+    if (names.length < 4) names.push(displayName(user, getMember(guildId, id)));
   }
-  return { sender: names.length === 1 ? sender : undefined, names };
+  return { sender: userIds.length === 1 ? userIds[0] : undefined, names, userIds };
 }
 
 function useVisibleStyle(channelId: string, sender: string | undefined, pin: PinnedStyle | null, enabled: boolean) {
@@ -105,7 +105,7 @@ function ChannelTyping({ channel }: { channel: Channel }) {
   const names = active ? [active.name] : people.names;
   const sender = active?.sender ?? people.sender;
   const style = useVisibleStyle(channel.id, sender, active, bucket === 1 || bucket === 2);
-  const text = typingText(names, style);
+  const text = useHook("typing.label", typingText(names, style), { channelId: channel.id, guildId: channel.guild_id, userIds: people.userIds });
   const { container, label, narrow } = useNarrowTyping(!style && names.length > 0 && names.length <= 3);
   const rate = channel.rate_limit_per_user ?? 0;
   const immune = useCan(Permissions.BYPASS_SLOWMODE, channel);

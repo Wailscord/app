@@ -5,6 +5,7 @@ import { MenuPositionContext, Popout, Tooltip, cx, openContextMenu } from "@/com
 import { ArrowAngleLeftUpIcon, BookmarkIcon, BookmarkOutlineIcon, ChatMarkUnreadIcon, CircleQuestionIcon, IdIcon, LinkIcon, MoreHorizontalIcon, PencilIcon, PinIcon, ReactionIcon, RetryIcon, ShareIcon, ThreadIcon, TrashIcon, type IconProps } from "@/icons";
 import { t } from "@/i18n";
 import { emojiImageURL } from "@/markdown";
+import type { IconButtonProps } from "@/extensions/api";
 import { Slot } from "@/extensions/Slot";
 import { can, getGuild, isDeveloperMode, useCurrentUser, useUserSetting, useUserSettingsStore, type ClientMessage } from "@/stores";
 import { useUsablePacks } from "@/stores/emojiPacks";
@@ -46,6 +47,11 @@ export function QuickReaction({ emoji, message, contextMenu }: { emoji: PickerEm
 
 function ToolbarButton({ label, icon: Icon, action, danger = false, disabled }: { label: string; icon: ComponentType<IconProps>; action?: (event: MouseEvent<HTMLButtonElement>) => void; danger?: boolean; disabled?: boolean }) {
   return <Tooltip text={label}><button className={cx("button hoverBarButton", danger && "dangerous")} aria-label={label} disabled={disabled} onClick={action}><Icon size="sm" className="icon" /></button></Tooltip>;
+}
+
+export function MessageButton({ label, pressed, disabled, onClick, onContextMenu, children }: IconButtonProps) {
+  return <Tooltip text={label}><button type="button" className="button hoverBarButton" aria-label={label} aria-pressed={pressed} disabled={disabled}
+    onClick={onClick} onContextMenu={onContextMenu}>{children}</button></Tooltip>;
 }
 
 function BookmarkButton({ message, channel }: { message: ClientMessage; channel: Channel }) {

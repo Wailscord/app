@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Badge, ContextMenu, Tooltip, cx, type MenuEntry } from "@/components/common";
+import { usePart } from "@/extensions/Part";
+import type { IconButtonProps } from "@/extensions/api";
+import { Slot } from "@/extensions/Slot";
 import { ClipsIcon } from "@/icons";
 import { useCurrentUser } from "@/stores/user";
 import { useExperimentBucket } from "@/stores/experiments";
@@ -55,6 +58,17 @@ function TextAreaButton(props: { label: string; active?: boolean; onClick(e: Mou
       {props.tooltip == null ? button : <Tooltip text={props.tooltip} labelChild={false} forceOpen={props.showTooltip}>{button}</Tooltip>}
     </div>
   );
+}
+
+export function ComposerButton({ label, pressed, disabled, onClick, onContextMenu, children }: IconButtonProps) {
+  return <div className="expression-picker-chat-input-button buttonContainer">
+    <Tooltip text={label} labelChild={false}>
+      <button type="button" className="button textAreaButton" aria-label={label} aria-pressed={pressed} disabled={disabled}
+        onClick={onClick} onContextMenu={onContextMenu}>
+        <div className="buttonWrapper">{children}</div>
+      </button>
+    </Tooltip>
+  </div>;
 }
 
 const SPRITE_COUNT = 77;
@@ -156,7 +170,7 @@ export interface ChatButtonsProps {
 
 export function ChatButtons({ buttons, active, onToggle, channel, onSubmit, disabled }: ChatButtonsProps) {
   const launch = useAppLauncher(channel.id);
-  const giftable = useGiftEnabled(channel), phone = usePhone();
+  const giftShown = usePart("composer.gift"), giftable = useGiftEnabled(channel) && giftShown, phone = usePhone();
   const showGift = giftable && !phone, gift = useRef<HTMLSpanElement>(null);
   const expanded = !!useLaunchedApp(channel.id);
   useLayoutEffect(() => () => {
@@ -164,6 +178,7 @@ export function ChatButtons({ buttons, active, onToggle, channel, onSubmit, disa
   }, [channel.id]);
   return (
     <ButtonRow onSubmit={onSubmit} disabled={disabled}>
+      <Slot name="composer.buttons" props={{ channel }} />
       {showGift && <span ref={gift} className="giftButton">
         <TextAreaButton label={t("Z1RnTk")} tooltip={t("sWtWDX")} onClick={() => openGift(channel)}>
           <GiftIcon size="refresh_sm" color="currentColor" />
@@ -251,7 +266,7 @@ export function AttachButton({ channel, canAttach, canCreateThread, onUpload, on
   const schedule = isPrivateChannel(channel) || canSchedule;
   const launched = useLaunchedApp(channel.id);
   const phone = usePhone();
-  const giftable = useGiftEnabled(channel);
+  const giftShown = usePart("composer.gift"), giftable = useGiftEnabled(channel) && giftShown;
   const hint = useAttachmentTip(channel.id, button, schedule, canAttach, !!menu || !!conflict || !!launched);
   const hasTarget = !!launch;
   useLayoutEffect(() => { setMenu(null); }, [channel.id, canAttach, allowVoice, busy, hasTarget, canPoll, schedule, canCreateThread, appsButton, library.owner]);

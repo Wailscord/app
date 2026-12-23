@@ -1,3 +1,4 @@
+import { usePart } from "@/extensions/Part";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDeadline } from "@/components/common/useDeadline";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
@@ -42,7 +43,8 @@ export function useProfileLayers(profile: UserProfile | undefined, surface: Surf
     if (item || item === null && !profile?.guild_member_profile) return;
     return profileItem(profile, kind, now, item === null ? "main" : undefined);
   }
-  const effectSlot = slot(Kind.effect), frameSlot = slot(Kind.frame);
+  const showEffect = usePart("user.profileEffect"), showFrame = usePart("user.profileFrame");
+  const effectSlot = showEffect ? slot(Kind.effect) : undefined, frameSlot = showFrame ? slot(Kind.frame) : undefined;
   useDeadline(Math.min(effectSlot?.expires ?? Infinity, frameSlot?.expires ?? Infinity));
   const loadedEffect = useProfileItem(effectSlot, current), loadedFrame = useProfileItem(frameSlot, current);
   const effect = preview?.[Kind.effect] ?? loadedEffect, frame = preview?.[Kind.frame] ?? loadedFrame;

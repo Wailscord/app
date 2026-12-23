@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { localExtensions } from "./localExtensions";
 
 const arboriumLicense = `@discord/arborium-rt-wasm (https://github.com/discord/arborium-rt)
 Copyright © 2026 Discord Inc.
@@ -56,7 +57,7 @@ export default defineConfig(({ mode }) => ({
       "@wailscord/api": sharedModule("client"),
     },
   },
-  plugins: [react(), {
+  plugins: [react(), localExtensions(process.env.WAILSCORD_EXTENSIONS), {
     name: "extension-modules",
     apply: "serve",
     transformIndexHtml: (html) => html.replaceAll(/\/extension-api\/([\w-]+)\.js/g, "/src/extensions/shared/$1.ts"),

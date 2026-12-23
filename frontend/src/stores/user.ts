@@ -1,5 +1,6 @@
 import type { CurrentUser, Member, Message, User } from "@/discord/types";
 import { normalizeRestrictedSchedule } from "@/discord/restrictedSchedule";
+import { sameValue } from "@/utils/sameValue";
 import { defineStore, touch, type Versioned } from "./core";
 import { emit, on } from "./dispatcher";
 import { normalizeReady, PassiveUpdate, type GatewayGuild, type ReadyPayload, type ReadySupplemental } from "./normalize";
@@ -67,7 +68,7 @@ function mergeUser(user: Partial<User> & { id: string }, source: "public" | "acc
     if ("restricted_schedule" in user) accessRevision.schedule++;
   }
   if (user.restricted_schedule !== undefined) user = { ...user, restricted_schedule: normalizeRestrictedSchedule(user.restricted_schedule) };
-  if (prev != null && Object.entries(user).every(([k, v]) => prev[k] === v)) return false;
+  if (prev != null && Object.entries(user).every(([k, v]) => sameValue(prev[k], v))) return false;
   users.set(user.id, { ...prev, ...user } as User);
   touch(useUserStore);
   emit("USER_CHANGE", { userId: user.id });

@@ -12,6 +12,7 @@ import { gameThreadVoice } from "@/views/audio/threadVoice";
 import type { BootInfo, CameraFrame, ScreenInput, ScreenUpdate, StreamInput, StreamRequest, StreamUpdate, VideoInput, VoiceDetails, VoicePeer, VoiceUpdate } from "../types";
 import { activeAccount, appCall } from "./app";
 import { previewCamera } from "./camera";
+import { mockOptions } from "./clientOptions";
 import { previewMessage, sendStreamRequest } from "./discord";
 import { dispatch, later, on } from "./emitter";
 import { Writer } from "./fixtures/kit";
@@ -461,7 +462,7 @@ function mockSpectators(channelId: string, owner: string) {
 
 function screenPerks(guild?: GuildFixture) {
   const tier = guild?.properties.premium_tier ?? 0;
-  if (ME.premium_type === 2) return ScreenPerk.HD | ScreenPerk.FPS60 | ScreenPerk.Source;
+  if (ME.premium_type === 2 || mockOptions?.streamUnlocked) return ScreenPerk.HD | ScreenPerk.FPS60 | ScreenPerk.Source;
   if (ME.premium_type === 1 || tier >= 2) return ScreenPerk.HD | ScreenPerk.FPS60;
   return tier === 1 ? ScreenPerk.FPS60 : 0;
 }

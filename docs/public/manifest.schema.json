@@ -30,7 +30,7 @@
     },
     "version": {
       "type": "string",
-      "description": "Semantic version. The release action replaces it with the Git tag."
+      "description": "Semantic version. The release action replaces it with the Git tag if the repository has a single extension."
     },
     "description": {
       "type": "string",
@@ -95,6 +95,7 @@
           "events",
           "services",
           "tools",
+          "extensions",
           "storage",
           "network"
         ]
@@ -181,6 +182,10 @@
           },
           "description": {
             "type": "string"
+          },
+          "frontend": {
+            "type": "boolean",
+            "description": "Sends the calls to the frontend instead of the backend."
           },
           "class": {
             "enum": [

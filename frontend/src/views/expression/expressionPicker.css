@@ -60,6 +60,13 @@
 
 .expressionPickerLayer .contentWrapper:has(.emojiPackBrowser, .emojiPackState) .expressionNav { display: none; }
 
+.extensionPicker {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .expressionNav {
   overflow-x: auto;
   padding: 0 16px;

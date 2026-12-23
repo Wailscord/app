@@ -22,7 +22,7 @@ export function greetingChannel(message: Message, userId: string | undefined) {
   return channel;
 }
 
-export async function sendGreeting(message: Message, userId: string): Promise<void> {
+export async function sendGreeting(message: Message, userId: string, stickerId = greetingSticker(message, userId).id): Promise<void> {
   const channel = greetingChannel(message, userId);
   if (!channel) throw new Error(t("w6zHX/"));
   const seconds = channel.rate_limit_per_user ?? 0;
@@ -31,7 +31,7 @@ export async function sendGreeting(message: Message, userId: string): Promise<vo
     if (last && Date.parse(last.timestamp) + seconds * 1000 > Date.now()) throw new Error(t("iffJIr"));
   }
   const session = useUserStore.getState().authSession;
-  const stickerIds = [greetingSticker(message, userId).id];
+  const stickerIds = [stickerId];
   const reply = await api<Message>("POST", `/channels/${channel.id}/greet`, {
     sticker_ids: stickerIds,
     message_reference: { guild_id: channel.guild_id, channel_id: channel.id, message_id: message.id },
@@ -43,9 +43,9 @@ export async function sendGreeting(message: Message, userId: string): Promise<vo
   emit("STICKER_TRACK_USAGE", { stickerIds });
 }
 
-export async function sendDirectGreeting({ id }: Channel): Promise<void> {
+export async function sendDirectGreeting({ id }: Channel, stickerId = WELCOME_STICKERS[0].id): Promise<void> {
   const session = useUserStore.getState().authSession;
-  const stickerIds = [WELCOME_STICKERS[0].id];
+  const stickerIds = [stickerId];
   const message = await api<Message>("POST", `/channels/${id}/greet`, { sticker_ids: stickerIds }, undefined, { context: { location: "In-channel greet" } });
   if (!session || session !== useUserStore.getState().authSession) return;
   emit("MESSAGE_CREATE", message);

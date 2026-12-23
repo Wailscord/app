@@ -5,6 +5,7 @@ import { can, getChannel, getCurrentUserId, getMessage, isPrivateChannel, useExp
 import { useAccess } from "@/stores/channelAccess";
 import { useUserStore } from "@/stores/user";
 import { Checkbox, ConfirmModal, Modal, Text } from "@/components/common";
+import { applyHooks } from "@/extensions/hooks";
 import { t, tx } from "@/i18n";
 import { deleteFailedMessage, deleteMessage, pinMessage, unpinMessage } from "@/stores/actions";
 import { reopenThread } from "@/stores/actions/channels";
@@ -138,6 +139,10 @@ export function MessageConfirmation({ change, hint, ...props }: {
   </ConfirmModal>;
 }
 
+export function asksBeforePin({ id, channel_id, pinned }: ClientMessage) {
+  return applyHooks("message.confirmPin", true, { channelId: channel_id, messageId: id, pinned });
+}
+
 function confirmChange(message: ClientMessage, channel: Channel, change: MessageChange, skip: boolean, hint?: boolean) {
   if (skip || message.state === "SEND_FAILED") return void changeMessage(message, change);
   const generation = useMessageStore.getState().generation;
@@ -165,7 +170,7 @@ export function confirmDeleteMessage(message: ClientMessage, channel: Channel, s
 }
 
 export function confirmPinMessage(message: ClientMessage, channel: Channel, skip = false) {
-  confirmChange(message, channel, "pin", skip);
+  confirmChange(message, channel, "pin", skip || !asksBeforePin(message));
 }
 
 export function openReactionPicker(message: ClientMessage, channel: Channel): void {

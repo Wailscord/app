@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Notice } from "@/components/common/Notice";
 import { useDeadline } from "@/components/common/useDeadline";
+import { usePart } from "@/extensions/Part";
 import { t } from "@/i18n";
 import { NitroWheelIcon } from "@/icons";
 import type { DiscountOffer, TrialOffer } from "@/platform/native";
@@ -30,6 +31,7 @@ export function offerNoticeStart({ trial, discount }: { trial?: TrialOffer; disc
 }
 
 export function OfferNotice({ children }: { children: ReactNode }) {
+  const allowed = usePart("notices.offers");
   const offer = useNitroOffer(), { trial, discount } = offer;
   const basic = !!trial && trial.subscription_trial.sku_id !== nitroSKU;
   const start = offerNoticeStart(offer), due = start != null && start <= Date.now();
@@ -37,16 +39,17 @@ export function OfferNotice({ children }: { children: ReactNode }) {
   const paused = useDismissedWithin(OFFER_ENDING_NOTICE, OFFER_PAUSE);
   const showBasic = useDiscoveryContent(DiscoveryContent.NAGBAR_NOTICE_PREMIUM_TIER_0_TRIAL_ENDING, basic && due);
   const message = offerTooltip(offer);
-  if (!due || !message || (basic ? !showBasic : paused)) return children;
+  if (!allowed || !due || !message || (basic ? !showBasic : paused)) return children;
   const dismiss = () => quiet(basic ? dismissDiscoveryContent(DiscoveryContent.NAGBAR_NOTICE_PREMIUM_TIER_0_TRIAL_ENDING) : dismissRecurring(OFFER_ENDING_NOTICE));
   return <Notice kind="nitro" color={basic ? "PremiumTier0" : undefined} icon={NitroWheelIcon} message={message} onDismiss={dismiss}
     action={{ text: t(discount ? "zLXssK" : basic ? "mCG023" : "J61px0"), onClick: () => { dismiss(); openNitroPurchase(); } }} />;
 }
 
 export function CheckoutRecoveryNotice({ children }: { children: ReactNode }) {
+  const allowed = usePart("notices.offers");
   const recovery = useStartupFacts((state) => state.checkoutRecovery), member = !!useCurrentUser()?.premium_type;
   const shown = useDiscoveryContent(DiscoveryContent.CHECKOUT_RECOVERY_NAGBAR, recovery && !member);
-  if (!shown) return children;
+  if (!shown || !allowed) return children;
   const dismiss = () => quiet(dismissDiscoveryContent(DiscoveryContent.CHECKOUT_RECOVERY_NAGBAR));
   return <Notice kind="nitro" message={t("O9GI+k")} onDismiss={dismiss} action={{ text: t("Zi69D4"), onClick: () => { dismiss(); openNitroPurchase(); } }} />;
 }
@@ -67,9 +70,10 @@ function usePendingPromotion(enabled: boolean) {
 }
 
 export function PromotionNotice({ children }: { children: ReactNode }) {
+  const allowed = usePart("notices.offers");
   const paused = useDismissedWithin(OUTBOUND_PROMO_NOTICE, PROMOTION_PAUSE), user = useCurrentUser();
   const id = usePendingPromotion(!paused);
-  if (paused || !id || !user) return children;
+  if (paused || !allowed || !id || !user) return children;
   const dismiss = () => quiet(dismissDiscoveryObject(OUTBOUND_PROMO_NOTICE, id));
   return <Notice kind="nitro" icon={NitroWheelIcon} message={t(promotionTier(user) === "free" ? "5JMiOo" : "Pzh+G2")} onDismiss={dismiss}
     action={{ text: t("jVcuVY"), onClick: () => { dismiss(); openSettings("gift-inventory"); } }} />;

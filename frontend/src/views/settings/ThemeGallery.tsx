@@ -12,7 +12,7 @@ import { openNitroPurchase } from "@/views/nitroOrbs";
 import { NitroOfferBanner } from "@/views/nitroSubscription/NitroOffer";
 import { nitroSKU, useNitroOffer } from "@/views/nitroSubscription/offers";
 import { closeSettings } from "./store";
-import { chooseDeviceMode, getCustomColors, getPreset, getThemeChoice, modeChoice, selectTheme, settingError, subscribeAppearance } from "./prefs";
+import { chooseDeviceMode, getCustomColors, getPreset, getThemeChoice, modeChoice, selectTheme, settingError, subscribeAppearance, useThemesUnlocked } from "./prefs";
 import { cancelTheme, openThemeGallery, previewTheme, selectPreset, useSavedTheme, useThemeEditor } from "./themeEditor";
 
 const DEFAULTS = [
@@ -82,7 +82,7 @@ const lightPresets = THEME_PRESETS.filter((p) => p.theme === "light");
 const darkPresets = THEME_PRESETS.filter((p) => p.theme === "darker" && p.id !== 22);
 
 function DevicePalette({ mode }: { mode: "light" | "dark" }) {
-  const premium = useCurrentUser()?.premium_type === 2;
+  const premium = useThemesUnlocked();
   const selected = useSyncExternalStore(subscribeAppearance, () => modeChoice(mode));
   const light = mode === "light";
   const label = t(light ? "NoFvjZ" : "EgvHH/");
@@ -109,7 +109,7 @@ export function DeviceThemes() {
 }
 
 export function PreviewThemesButton() {
-  const premium = useCurrentUser()?.premium_type === 2;
+  const premium = useThemesUnlocked();
   return premium ? <Button className="previewThemesButton" variant="secondary" size="small" onClick={() => openThemeGallery()}>{t("E+COuA")}</Button> : null;
 }
 
@@ -146,7 +146,7 @@ export function CustomThemeBanner() {
 }
 
 export function ColorThemes({ selection, gallery = false }: { selection: Selection; gallery?: boolean }) {
-  const premium = useCurrentUser()?.premium_type === 2;
+  const premium = useThemesUnlocked();
   const description = useId();
   const [progress, setProgress] = useState(-1);
   const showMemoryLane = selection === MEMORY_LANE.id || (gallery && progress === THEME_PRESETS.length - 1);
@@ -184,7 +184,7 @@ export function ColorThemes({ selection, gallery = false }: { selection: Selecti
 }
 
 export function ThemeGallery() {
-  const premium = useCurrentUser()?.premium_type === 2;
+  const premium = useThemesUnlocked();
   const selection = useThemeSelection();
   useEscapeLayer(() => cancelTheme());
   useRestoreFocus();

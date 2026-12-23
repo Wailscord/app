@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import type { Channel, Message } from "@/discord/types";
 import { messageStickers } from "@/utils/stickers";
 import { cx } from "@/components/common";
+import { useDisplayedMessage } from "@/extensions/useDisplayedMessage";
 import { AttachmentIcon, PollsIcon, StickerIcon } from "@/icons";
 import { Markdown } from "@/markdown";
 import { t } from "@/i18n";
@@ -68,7 +69,8 @@ export function MessagePreview({ message, channel, className, groupStart = true,
   </div>;
 }
 
-function PreviewBody({ message, channel, rich, compact, onMediaMenu, resolve, hideEmbeds }: BodyProps & { compact?: boolean; hideEmbeds?: boolean }) {
+function PreviewBody({ message: source, channel, rich, compact, onMediaMenu, resolve, hideEmbeds }: BodyProps & { compact?: boolean; hideEmbeds?: boolean }) {
+  const message = useDisplayedMessage(source);
   const { nodes, restricted, changelog, revealSpoilers, spoilerEmbeds, gameIds, shopLinks, serverShopLinks, appLinks, inviteLinks } = useMessageMarkup(message, channel);
   const content = message.content && <div className="messageContent markup">
     {changelog ? <ChangelogCopy body={message.content} /> :
@@ -78,7 +80,7 @@ function PreviewBody({ message, channel, rich, compact, onMediaMenu, resolve, hi
   if (!rich && restricted && message.message_snapshots?.length) return content;
   if (rich || restricted) return <>
     {content}
-    <AttachmentMessage value={{ message, openLink: onMediaMenu, resolve }}>
+    <AttachmentMessage value={{ message: source, openLink: onMediaMenu, resolve }}>
       <MessageAccessories message={message} channel={channel} compact={compact} onStickerMenu={openStickerMenu} spoilerEmbeds={spoilerEmbeds}
         gameIds={gameIds} shopLinks={shopLinks} serverShopLinks={serverShopLinks} appLinks={appLinks} inviteLinks={inviteLinks} preview />
     </AttachmentMessage>

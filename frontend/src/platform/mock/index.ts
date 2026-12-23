@@ -4,7 +4,7 @@ import { previewAskToStream, voiceCall } from "./voice";
 import { clipCall } from "./clips";
 import { on } from "./emitter";
 import { extensionCall } from "./extensions";
-import { gatewaySend, startTypingSimulation, stopTypingSimulation } from "./gateway";
+import { gatewaySend, startSimulation, stopSimulation } from "./gateway";
 import { queryOf, sendMessage, updateSettings } from "./discord";
 import type { CaptchaSolution, LaunchLink, MessageQuery, MFAVerification, RequestOptions, SendMessageInput } from "../types";
 import { messageRoutes } from "./rest/messages";
@@ -263,6 +263,12 @@ function discordCall(method: string, args: unknown[]) {
     case "ClipLocation": case "ChooseClipFolder": case "ResetClipFolder":
     case "SetClipCapture": case "SaveLocalClip": case "LocalClips": case "ReadLocalClip": case "ReadClipSource": case "EditLocalClip":
     case "ExportLocalClip": case "DeleteLocalClip": case "UploadBoardClip": return clipCall(method, args);
+    case "SaveAttachments": {
+      const [account, channel, message, ids] = args;
+      if (!Array.isArray(ids)) throw new Error("Attachments missing.");
+      for (const id of ids) downloadAttachment([account, channel, message, id]);
+      return { folder: "Downloads", saved: ids.length, failed: 0 };
+    }
     case "StopRinging": return stopRinging(args);
     case "ResendVerificationEmail":
       if (!activeAccount(args[0])) return fail(403, 50001, "The current account changed.");
@@ -294,13 +300,13 @@ function discordCall(method: string, args: unknown[]) {
 export const mockTransport: Transport = {
   async call(service, method, args) {
     if (service === "AppService") {
-      if (method === "Boot" || method === "Login" || method === "LoginWithToken" || method === "SubmitMFA") startTypingSimulation();
+      if (method === "Boot" || method === "Login" || method === "LoginWithToken" || method === "SubmitMFA") startSimulation();
       if (method === "LaunchLink") return launchLink(String(appCall(method, args)));
       const result = method === "AskToStream" ? previewAskToStream(args) : appCall(method, args);
-      if (method === "Logout" || method === "Quit" || method === "CompleteAccountRemoval" || (method === "RemoveAccount" && args[0] === args[1])) stopTypingSimulation();
+      if (method === "Logout" || method === "Quit" || method === "CompleteAccountRemoval" || (method === "RemoveAccount" && args[0] === args[1])) stopSimulation();
       return result;
     }
-    if (service === "ExtensionService") return extensionCall(method, args);
+    if (service === "ExtensionService") return extensionCall(method, args, request);
     if (service === "DiscordService") return discordCall(method, args);
     throw new Error(`Unknown mock service: ${service}`);
   },

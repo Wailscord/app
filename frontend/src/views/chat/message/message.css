@@ -8,6 +8,8 @@
 .chatMessage.replying { background: var(--message-highlight-background-default); }
 .chatMessage.replying::before, .chatMessage.ephemeral::before { background: var(--brand-500); }
 .chatMessage.ephemeral { background: var(--brand-05a, rgb(88 101 242 / 5%)); }
+.chatMessage.deletedMessage { background: rgb(218 55 60 / 8%); }
+.chatMessage.deletedMessage .contents { --text-default: var(--text-feedback-critical); color: var(--text-feedback-critical); }
 .chatMessage.backgroundFlash { animation: chat-message-flash 1.5s ease-out; }
 @keyframes chat-message-flash { from { background: var(--message-highlight-background-default, rgb(88 101 242 / 20%)); } to { background: transparent; } }
 .chatMessage .contents { position: static; }

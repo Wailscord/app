@@ -1,12 +1,15 @@
 import type { Activity, ClientStatus, PresenceStatus } from "@/discord/types";
 import type { OnlineDevice } from "@/icons";
 import { SPOTIFY, spotifyParty } from "@/discord/spotify";
+import { applyHooks, onHookChange } from "@/extensions/hooks";
 import type { DesktopIdle } from "@/platform/types";
 import { defineStore, getOrCreate, num, touch, type Versioned } from "./core";
 import { emit, on } from "./dispatcher";
 import { normalizeReady, presenceUserId, type PresenceRef, type ReadyPayload, type ReadySupplemental } from "./normalize";
 import { getCurrentUserId } from "./user";
 import { customStatusEmoji, getCustomStatus, getStatusSetting, useUserSettingsStore } from "./userSettings";
+
+const STREAMING = 1;
 
 export interface PresenceEntry {
   status: PresenceStatus;
@@ -143,10 +146,14 @@ export function getClientStatus(userId: string): ClientStatus {
 }
 
 export function getOnlineDevice(userId: string): OnlineDevice | undefined {
-  const { vr, mobile, desktop } = getClientStatus(userId);
-  if (vr === "online") return "vr";
-  return mobile === "online" && desktop !== "online" ? "mobile" : undefined;
+  const clients = getClientStatus(userId), status = getStatus(userId);
+  const online = status === "online" && !getActivities(userId).some(({ type }) => type === STREAMING);
+  const mobile = clients.mobile === "online" && clients.desktop !== "online";
+  const device = !online ? undefined : clients.vr === "online" ? "vr" : mobile ? "mobile" : undefined;
+  return applyHooks("status.device", device, { userId, status, clients });
 }
+
+onHookChange(() => touch(usePresenceStore));
 
 export function getPresence(userId: string): (PresenceEntry & { user: { id: string } }) | undefined {
   if (userId === getCurrentUserId()) {

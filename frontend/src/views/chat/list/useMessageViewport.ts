@@ -16,18 +16,20 @@ useChannelTabs.subscribe((next, prev) => {
   }
 });
 
-function visibleAnchor(scroller: HTMLDivElement, channelId: string): MessageAnchor | null {
-  const list = scroller.querySelector("ol");
-  if (list == null) return null;
-  const top = scroller.getBoundingClientRect().top;
+export function messageRow(rows: HTMLCollection, from: number, channelId: string) {
   const prefix = `chat-messages-${channelId}-`;
-  const children = list.children;
-  for (let i = visibleEdgeIndex(children, top); i < children.length; i++) {
-    const child = children[i];
-    if (child.tagName !== "LI" || !child.id.startsWith(prefix)) continue;
-    return { messageId: child.id.slice(prefix.length), offset: child.getBoundingClientRect().top - top };
+  for (let i = from; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.tagName === "LI" && row.id.startsWith(prefix)) return { row, messageId: row.id.slice(prefix.length) };
   }
-  return null;
+}
+
+function visibleAnchor(scroller: HTMLDivElement, channelId: string): MessageAnchor | null {
+  const rows = scroller.querySelector("ol")?.children;
+  if (!rows) return null;
+  const top = scroller.getBoundingClientRect().top;
+  const first = messageRow(rows, visibleEdgeIndex(rows, top), channelId);
+  return first ? { messageId: first.messageId, offset: first.row.getBoundingClientRect().top - top } : null;
 }
 
 export function useMessageViewport(channelId: string, messages: ChannelMessages | undefined, oldestUnreadId: string | null, rows: StreamItem[]) {
@@ -69,9 +71,9 @@ export function useMessageViewport(channelId: string, messages: ChannelMessages 
   const restore = useCallback(() => {
     const node = scroller.current;
     if (node == null || !messages?.ready) return;
-    if (position.current != null) {
-      const anchor = position.current.anchor;
-      const row = anchor && messageNode(anchor.messageId);
+    const anchor = position.current?.anchor;
+    const row = anchor && messageNode(anchor.messageId);
+    if (position.current != null && (initialized.current || position.current.atBottom || row)) {
       const offset = row ? row.getBoundingClientRect().top - node.getBoundingClientRect().top : null;
       node.scrollTop = anchoredScrollTop(position.current, node, offset);
     } else {

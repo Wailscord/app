@@ -1,4 +1,5 @@
 import type { Channel, Emoji } from "@/discord/types";
+import { applyHooks } from "@/extensions/hooks";
 import { nameToSurrogate } from "@/markdown";
 import { getChannelMessages, getCurrentUserId, getEmojis } from "@/stores";
 import { deleteMessage, editMessage } from "@/stores/actions/messages";
@@ -35,5 +36,8 @@ export function textShortcut(channel: Channel, value: string): (() => Promise<vo
   const [from, to] = [replace[1], replace[2]].map((part) => part.replaceAll(/\\([*?+/])/g, "$1"));
   const content = replace[3]?.includes("g") ? last.content.replaceAll(from, to) : last.content.replace(from, to);
   if (!content.trim() && !last.attachments.length) return () => deleteMessage(channel.id, last.id);
-  return async () => { if (content !== last.content) await editMessage(channel.id, last.id, content); };
+  return async () => {
+    if (content === last.content) return;
+    await editMessage(channel.id, last.id, applyHooks("message.content", content, { channelId: channel.id, messageId: last.id }));
+  };
 }

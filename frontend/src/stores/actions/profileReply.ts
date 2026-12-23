@@ -1,3 +1,4 @@
+import { applyHooks } from "@/extensions/hooks";
 import { isFriend, isBlockedOrIgnored, useRelationshipStore } from "../relationship";
 import { isLurkingGuild } from "../guild";
 import { memberOf } from "../member";
@@ -20,5 +21,5 @@ export async function sendProfileReply(userId: string, content: string) {
   if (!canMessageFromProfile(userId)) throw new DOMException("Messages are unavailable", "AbortError");
   const channelId = await openPrivateChannel(userId, false, "UserProfileReplyPopout");
   if (useUserStore.getState().authSession !== authSession) throw new DOMException("The Discord session changed", "AbortError");
-  if (!await sendMessage(channelId, content, { location: "user_profile" })) throw new Error("The reply was not sent");
+  if (!await sendMessage(channelId, applyHooks("message.content", content, { channelId }), { location: "user_profile" })) throw new Error("The reply was not sent");
 }

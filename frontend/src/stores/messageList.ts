@@ -10,6 +10,7 @@ export interface ClientMessage extends Message {
   pendingSend?: SendMessageInput & { nonce: string };
   failureCode?: number;
   failureMessage?: string;
+  deleted?: boolean;
 }
 
 export type LoadKind = "initial" | "before" | "after" | "around";
@@ -27,6 +28,7 @@ export interface ChannelMessages {
   jumpTargetId: string | null;
   jumpSequence: number;
   lastSendId?: string;
+  arrivedDuringLoad?: readonly ClientMessage[];
   receivedDuringRefresh?: readonly string[];
   cached: boolean;
   liveOnly: boolean;
@@ -48,6 +50,9 @@ export function emptyChannel(channelId: string): ChannelMessages {
     error: false,
   };
 }
+
+export const LOADED_LIMIT = 200;
+export const KEPT_MESSAGES = 150;
 
 export function hasPresent(cm: ChannelMessages): boolean {
   return cm.ready && !cm.hasMoreAfter;
@@ -91,6 +96,7 @@ export function loadStart(cm: ChannelMessages, kind: LoadKind, jumpTargetId: str
     ...cm,
     loading: kind,
     error: false,
+    arrivedDuringLoad: undefined,
     jumpTargetId: kind === "around" ? jumpTargetId : cm.jumpTargetId,
   };
 }
@@ -116,12 +122,14 @@ export function loadSuccess(cm: ChannelMessages, r: LoadResult): ChannelMessages
   if (r.kind === "before") hasMoreAfter = cm.hasMoreAfter;
   if (r.kind === "after") hasMoreBefore = cm.hasMoreBefore;
   const previous = r.kind === "initial" ? keepOnRefresh(cm, page) : r.kind === "around" ? [] : cm.messages;
+  const arrived = r.kind === "after" && !hasMoreAfter ? cm.arrivedDuringLoad ?? [] : [];
   return {
     ...cm,
+    arrivedDuringLoad: undefined,
     receivedDuringRefresh: undefined,
     threadPreview: hasMoreAfter && cm.threadPreview && !page.some((m) => m.id === cm.threadPreview?.id) ? cm.threadPreview : undefined,
     gameStarter: hasMoreBefore && cm.gameStarter !== undefined && !page.some((m) => m.id === cm.channelId) ? cm.gameStarter : undefined,
-    messages: mergeSorted(previous, page, hasMoreAfter ? undefined : cm.ephemeral, hasMoreBefore),
+    messages: mergeSorted([...previous, ...arrived], page, hasMoreAfter ? undefined : cm.ephemeral, hasMoreBefore),
     ready: true,
     loading: null,
     cached: false,
@@ -134,10 +142,24 @@ export function loadSuccess(cm: ChannelMessages, r: LoadResult): ChannelMessages
 }
 
 export function loadFailure(cm: ChannelMessages): ChannelMessages {
-  return { ...cm, loading: null, error: true };
+  return { ...cm, arrivedDuringLoad: undefined, loading: null, error: true };
 }
 
-export function receive(cm: ChannelMessages, message: ClientMessage): ChannelMessages {
+export function trim(cm: ChannelMessages, start: number, end: number): ChannelMessages {
+  const { messages, liveOnly } = cm;
+  const last = liveOnly ? messages.length : end;
+  if (start <= 0 && last >= messages.length) return cm;
+  return {
+    ...cm,
+    messages: messages.filter((m, i) => (i >= start && i < last) || m.state != null),
+    gameStarter: messages.slice(0, start).find((m) => m.id === cm.channelId) ?? cm.gameStarter,
+    threadPreview: last < messages.length && !cm.hasMoreAfter ? messages.findLast(isHistoryMessage) : cm.threadPreview,
+    hasMoreBefore: cm.hasMoreBefore || (start > 0 && !liveOnly),
+    hasMoreAfter: cm.hasMoreAfter || last < messages.length,
+  };
+}
+
+export function receive(cm: ChannelMessages, message: ClientMessage, open = false): ChannelMessages {
   if (message.state == null && hasFlag(message.flags, MessageFlags.EPHEMERAL)) {
     const replies = cm.ephemeral ?? [];
     const index = replies.findIndex((m) => m.id === message.id);
@@ -157,14 +179,17 @@ export function receive(cm: ChannelMessages, message: ClientMessage): ChannelMes
   }
   const pending = message.nonce == null ? -1 : cm.messages.findIndex((m) => matchesSend(m, message));
   const refreshing = cm.loading === "initial";
-  if (pending < 0 && !hasPresent(cm) && !refreshing) return cm;
+  if (pending < 0 && !hasPresent(cm) && !refreshing) {
+    return cm.loading === "after" ? { ...cm, arrivedDuringLoad: [...cm.arrivedDuringLoad ?? [], message] } : cm;
+  }
   const previous = pending < 0 ? cm.messages : cm.messages.toSpliced(pending, 1);
   const messages = mergeSorted(previous, [message]);
   let receivedDuringRefresh = cm.receivedDuringRefresh;
   if ((refreshing || cm.hasMoreAfter || cm.loading === "around") && !receivedDuringRefresh?.includes(message.id)) {
     receivedDuringRefresh = [...receivedDuringRefresh ?? [], message.id];
   }
-  return { ...cm, messages, receivedDuringRefresh };
+  const next = { ...cm, messages, receivedDuringRefresh };
+  return !open && cm.loading == null && messages.length > LOADED_LIMIT + KEPT_MESSAGES ? trim(next, messages.length - KEPT_MESSAGES, messages.length) : next;
 }
 
 export function update(cm: ChannelMessages, patch: Partial<Message> & { id: string }): ChannelMessages {
@@ -188,10 +213,11 @@ export function update(cm: ChannelMessages, patch: Partial<Message> & { id: stri
 export function remove(cm: ChannelMessages, ids: ReadonlySet<string>): ChannelMessages {
   const messages = cm.messages.filter((m) => !ids.has(m.id));
   const ephemeral = cm.ephemeral?.some((m) => ids.has(m.id)) ? cm.ephemeral.filter((m) => !ids.has(m.id)) : cm.ephemeral;
+  const arrived = cm.arrivedDuringLoad?.some((m) => ids.has(m.id)) ? cm.arrivedDuringLoad.filter((m) => !ids.has(m.id)) : cm.arrivedDuringLoad;
   const threadPreview = cm.threadPreview && ids.has(cm.threadPreview.id) ? undefined : cm.threadPreview;
   const gameStarter = cm.hasMoreBefore && ids.has(cm.channelId) ? null : cm.gameStarter;
-  if (messages.length === cm.messages.length && ephemeral === cm.ephemeral && threadPreview === cm.threadPreview && gameStarter === cm.gameStarter) return cm;
-  return { ...cm, messages: messages.length === cm.messages.length ? cm.messages : messages, ephemeral, threadPreview, gameStarter };
+  if (messages.length === cm.messages.length && ephemeral === cm.ephemeral && arrived === cm.arrivedDuringLoad && threadPreview === cm.threadPreview && gameStarter === cm.gameStarter) return cm;
+  return { ...cm, messages: messages.length === cm.messages.length ? cm.messages : messages, ephemeral, arrivedDuringLoad: arrived, threadPreview, gameStarter };
 }
 
 export function sendFailed(cm: ChannelMessages, nonce: string, code?: number, message?: string): ChannelMessages {

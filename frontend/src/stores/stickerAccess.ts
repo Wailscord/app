@@ -1,5 +1,6 @@
 import { hasNitroPerk } from "@/discord/nitroPerk";
 import { ChannelType, type Channel, type Sticker, type StickerItem } from "@/discord/types";
+import { applyHooks } from "@/extensions/hooks";
 import { getLocale } from "@/i18n";
 import { Permissions } from "@/utils/permissions";
 import { snowflake } from "@/utils/snowflake";
@@ -80,6 +81,10 @@ export function stickerAvailability(channelId: string, sticker: StickerItem): St
   if (!source || item.type !== 2 || item.available === false || item.pack_id != null ||
     !getStickers(source).some((live) => live === item && guildSticker(live, source))) return "unavailable";
   return stickerSourceAccess(channel, source);
+}
+
+export function stickerText(channelId: string, sticker: StickerItem): string | undefined {
+  return stickerAvailability(channelId, sticker) === "nitro" ? applyHooks("sticker.text", undefined, { channelId, sticker }) : undefined;
 }
 
 export function canSendSticker(channelId: string, sticker: StickerItem) {

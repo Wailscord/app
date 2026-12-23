@@ -1,3 +1,4 @@
+import { Part } from "@/extensions/Part";
 import { StatusIndicator, statusSize, type OnlineDevice, type PresenceStatus } from "@/icons";
 import { t, type MessageKey } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -44,7 +45,7 @@ export function statusLabel(status: AvatarStatus, device?: OnlineDevice): string
 
 export function Avatar({ src, size = 40, status, device, decoration, className, onClick, ...aria }: AvatarProps) {
   const spec = SPECS[size];
-  const shape = status === "online" && device ? device : "round";
+  const shape = device && status !== "offline" ? device : "round";
   const mask = status == null ? "svg-mask-avatar-default" : `svg-mask-avatar-status-${shape}-${size}`;
   const dot = status == null ? null : statusSize(spec.status, status as PresenceStatus, device);
   const label = aria["aria-label"] == null ? undefined : status == null ? aria["aria-label"] : t("/6mw10", { label: aria["aria-label"], status: statusLabel(status, device) });
@@ -72,11 +73,11 @@ export function Avatar({ src, size = 40, status, device, decoration, className, 
         )}
       </svg>
       {decoration != null && (
-        <svg width={decoSize} height={decoSize} viewBox={`0 0 ${decoSize} ${decoSize}`} className="avatarDecoration" aria-hidden>
+        <Part name="user.avatarDecoration"><svg width={decoSize} height={decoSize} viewBox={`0 0 ${decoSize} ${decoSize}`} className="avatarDecoration" aria-hidden>
           <foreignObject x={0} y={0} width={decoSize} height={decoSize} mask={status == null ? undefined : `url(#svg-mask-avatar-decoration-status-${shape}-${size})`}>
             <WindowImage className="avatarDecorationImage" src={proxied(decoration)} alt=" " aria-hidden />
           </foreignObject>
-        </svg>
+        </svg></Part>
       )}
     </div>
   );

@@ -30,7 +30,8 @@ const (
 	pageSize       = 100
 	maxPages       = 3
 	parallel       = 6
-	maxReleaseFile = 1 << 20
+	maxReleaseFile = 4 << 20
+	maxSearch      = 16 << 20
 	maxDownload    = 256 << 20
 )
 
@@ -38,6 +39,7 @@ var ErrNoRelease = errors.New("this repository has no extension release")
 
 type Entry struct {
 	Repo        string       `json:"repo"`
+	Path        string       `json:"path,omitempty"`
 	Description string       `json:"description,omitempty"`
 	Stars       int          `json:"stars"`
 	Featured    bool         `json:"featured"`
@@ -61,9 +63,9 @@ type repository struct {
 }
 
 type cachedRelease struct {
-	Release  *sdk.Release `json:"release,omitempty"`
-	PushedAt time.Time    `json:"pushedAt"`
-	At       time.Time    `json:"at"`
+	Extensions []sdk.Release `json:"extensions,omitempty"`
+	PushedAt   time.Time     `json:"pushedAt"`
+	At         time.Time     `json:"at"`
 }
 
 func (c cachedRelease) current(r repository, now time.Time) bool {
@@ -74,7 +76,7 @@ func (c cachedRelease) current(r repository, now time.Time) bool {
 type cache struct {
 	Repos    []repository             `json:"repos"`
 	At       time.Time                `json:"at"`
-	Releases map[string]cachedRelease `json:"releases"`
+	Releases map[string]cachedRelease `json:"offers"`
 }
 
 type Catalog struct {
@@ -118,11 +120,31 @@ func (c *Catalog) List(ctx context.Context, refresh bool) Result {
 	}
 	out := Result{Entries: []Entry{}, FetchedAt: c.cache.At, Error: problem}
 	for _, r := range repos {
-		if release := c.cache.Releases[r.Name].Release; release != nil {
-			out.Entries = append(out.Entries, entry(r, *release))
+		for _, release := range c.cache.Releases[r.Name].Extensions {
+			out.Entries = append(out.Entries, entry(r, release))
 		}
 	}
+	slices.SortStableFunc(out.Entries, compareEntries)
 	return out
+}
+
+func compareEntries(a, b Entry) int {
+	return cmp.Or(
+		cmp.Compare(rank(a), rank(b)),
+		cmp.Compare(b.Stars, a.Stars),
+		strings.Compare(a.Repo, b.Repo),
+		strings.Compare(strings.ToLower(a.Manifest.Name), strings.ToLower(b.Manifest.Name)),
+	)
+}
+
+func rank(e Entry) int {
+	switch {
+	case !e.Featured:
+		return 2
+	case e.Path != "":
+		return 1
+	}
+	return 0
 }
 
 func featured(repo string) bool {
@@ -136,20 +158,11 @@ func withFeatured(found []repository) []repository {
 			repos = append(repos, repository{Name: name})
 		}
 	}
-	slices.SortStableFunc(repos, func(a, b repository) int {
-		if fa, fb := featured(a.Name), featured(b.Name); fa != fb {
-			if fa {
-				return -1
-			}
-			return 1
-		}
-		return cmp.Compare(b.Stars, a.Stars)
-	})
 	return repos
 }
 
 func entry(r repository, release sdk.Release) Entry {
-	e := Entry{Repo: r.Name, Description: r.Description, Stars: r.Stars, Featured: featured(r.Name), Manifest: release.Manifest}
+	e := Entry{Repo: r.Name, Path: release.Path, Description: r.Description, Stars: r.Stars, Featured: featured(r.Name), Manifest: release.Manifest}
 	pkg, ok := release.For(sdk.PlatformOf(runtime.GOOS), runtime.GOARCH)
 	switch {
 	case release.Manifest.API > sdk.APIVersion:
@@ -169,8 +182,12 @@ func (c *Catalog) search(ctx context.Context) ([]repository, error) {
 		var out struct {
 			Items []repository `json:"items"`
 		}
-		if err := c.getJSON(ctx, c.api+"/search/repositories?"+q.Encode(), 16<<20, &out); err != nil {
+		data, err := c.read(ctx, c.api+"/search/repositories?"+q.Encode(), maxSearch)
+		if err != nil {
 			return nil, err
+		}
+		if err := json.Unmarshal(data, &out); err != nil {
+			return nil, fmt.Errorf("read GitHub's answer: %w", err)
 		}
 		for _, r := range out.Items {
 			if !r.Archived && repoName.MatchString(r.Name) {
@@ -201,12 +218,12 @@ func (c *Catalog) loadReleases(ctx context.Context, repos []repository, refresh 
 		wg.Go(func() {
 			slots <- struct{}{}
 			defer func() { <-slots }()
-			release, err := c.latest(ctx, r.Name)
+			releases, err := c.latest(ctx, r.Name)
 			if err != nil && !errors.Is(err, ErrNoRelease) {
 				return
 			}
 			mu.Lock()
-			kept[r.Name] = cachedRelease{Release: release, PushedAt: r.PushedAt, At: c.now()}
+			kept[r.Name] = cachedRelease{Extensions: releases, PushedAt: r.PushedAt, At: c.now()}
 			mu.Unlock()
 		})
 	}
@@ -216,18 +233,19 @@ func (c *Catalog) loadReleases(ctx context.Context, repos []repository, refresh 
 
 var repoName = regexp.MustCompile(`^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`)
 
-func (c *Catalog) latest(ctx context.Context, repo string) (*sdk.Release, error) {
+func (c *Catalog) latest(ctx context.Context, repo string) ([]sdk.Release, error) {
 	if !repoName.MatchString(repo) {
 		return nil, fmt.Errorf("invalid repository %q", repo)
 	}
-	var release sdk.Release
-	if err := c.getJSON(ctx, c.site+"/"+repo+"/releases/latest/download/"+sdk.ReleaseFile, maxReleaseFile, &release); err != nil {
+	data, err := c.read(ctx, c.site+"/"+repo+"/releases/latest/download/"+sdk.ReleaseFile, maxReleaseFile)
+	if err != nil {
 		return nil, err
 	}
-	if err := release.Manifest.Validate(); err != nil {
+	releases, err := sdk.ParseReleases(data)
+	if len(releases) == 0 {
 		return nil, fmt.Errorf("%w: %w", ErrNoRelease, err)
 	}
-	return &release, nil
+	return releases, nil
 }
 
 func (c *Catalog) get(ctx context.Context, address string) (*http.Response, error) {
@@ -253,37 +271,43 @@ func (c *Catalog) get(ctx context.Context, address string) (*http.Response, erro
 	return nil, fmt.Errorf("GitHub answered %s", res.Status)
 }
 
-func (c *Catalog) getJSON(ctx context.Context, address string, limit int64, out any) error {
+func (c *Catalog) read(ctx context.Context, address string, limit int64) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	res, err := c.get(ctx, address)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer res.Body.Close()
-	if err := json.NewDecoder(io.LimitReader(res.Body, limit)).Decode(out); err != nil {
-		return fmt.Errorf("read GitHub's answer: %w", err)
+	data, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+	if err != nil {
+		return nil, fmt.Errorf("read GitHub's answer: %w", err)
 	}
-	return nil
+	if int64(len(data)) > limit {
+		return nil, errors.New("GitHub's answer is too large")
+	}
+	return data, nil
 }
 
-func (c *Catalog) Download(ctx context.Context, repo string) (sdk.Manifest, string, error) {
-	release, err := c.latest(ctx, repo)
+func (c *Catalog) Download(ctx context.Context, repo, id string) (string, error) {
+	releases, err := c.latest(ctx, repo)
 	if err != nil {
-		return sdk.Manifest{}, "", err
+		return "", err
 	}
-	m := release.Manifest
-	pkg, ok := release.For(sdk.PlatformOf(runtime.GOOS), runtime.GOARCH)
+	i := slices.IndexFunc(releases, func(r sdk.Release) bool { return r.Manifest.ID == id })
+	if i < 0 {
+		return "", fmt.Errorf("%s doesn't offer the extension %s. Refresh the list and try again", repo, id)
+	}
+	pkg, ok := releases[i].For(sdk.PlatformOf(runtime.GOOS), runtime.GOARCH)
 	if !ok || !sdk.ValidPath(pkg.File) || strings.Contains(pkg.File, "/") {
-		return m, "", fmt.Errorf("%s has no package for this system", m.Name)
+		return "", fmt.Errorf("%s has no package for this system", releases[i].Manifest.Name)
 	}
 	res, err := c.get(ctx, c.site+"/"+repo+"/releases/latest/download/"+url.PathEscape(pkg.File))
 	if err != nil {
-		return m, "", err
+		return "", err
 	}
 	defer res.Body.Close()
-	path, err := save(res.Body, pkg)
-	return m, path, err
+	return save(res.Body, pkg)
 }
 
 func save(r io.Reader, pkg sdk.Package) (path string, err error) {

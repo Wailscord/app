@@ -8,6 +8,7 @@ import { receivedGifts, type GiftPreview } from "./fixtures/gifts";
 import { G, GUILDS, type GuildFixture } from "./fixtures/guilds";
 import { accounts, U } from "./fixtures/users";
 import { loungeMessages } from "./fixtures/lounge";
+import { busyChannelInterval, busyChannelMessages } from "./fixtures/busyChannel";
 import { gameServerShareURL } from "@/markdown/gameServers";
 import { HUB_FIXTURE } from "./fixtures/guildSpace";
 import { otherMessages } from "./fixtures/others";
@@ -116,7 +117,7 @@ function readStates(messages: Map<string, Message[]>, channels: Map<string, Chan
 }
 
 function chatMessages(embeds: string | null) {
-  const messages = new Map([...loungeMessages(), ...otherMessages()]);
+  const messages = new Map([...loungeMessages(), ...otherMessages(), ...(busyChannelInterval ? busyChannelMessages() : [])]);
   if (accounts.primary && embeds === "themes") {
     const dm = new Writer(DMS.pingu.id, null);
     dm.say(2, "pingu", "", { shared_client_theme: { colors: ["FFDB9A"], base_theme: 2, base_mix: 52, gradient_angle: 0 } });

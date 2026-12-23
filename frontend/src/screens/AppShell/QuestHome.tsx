@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Checkbox, Popout, RadioGroup, Scroller, SearchBar, Spinner, TabBar, Text } from "@/components/common";
+import { useHook } from "@/extensions/hooks";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
 import { ChevronLargeDownIcon, FiltersHorizontalIcon, OrbsIcon, QuestsIcon } from "@/icons";
@@ -144,7 +145,7 @@ export function QuestHome({ questId, search = "" }: { questId?: string | null; s
     navigate(`/quest-home${next.size ? `?${next}` : ""}`);
   };
   const showTab = (tab: string) => { setQuery(""); navigate(tab === "claimed" ? "/quest-home?tab=claimed" : "/quest-home"); };
-  const eligible = [...state.quests.values()].filter((quest) => state.eligible.has(quest.id) || quest.user_status?.claimed_at);
+  const eligible = useHook("quests.list", [...state.quests.values()].filter((quest) => state.eligible.has(quest.id) || quest.user_status?.claimed_at)) as Quest[];
   const all = filterQuests(eligible, "all", [], "suggested", "", now), searching = sectioned && query.trim() !== "";
   const { highlighted, reveal } = useDeepLink(questId, state.loaded, new Set(all.map((quest) => quest.id)), state.replacements);
   const hero = getActiveQuestHero(now), series = claimedTab || searching ? null : activeQuestSeries(now);

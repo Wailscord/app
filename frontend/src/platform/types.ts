@@ -330,6 +330,13 @@ export interface LocalClipEdit {
   reset?: boolean;
 }
 
+export interface ClientOptions {
+  idleAfter: number;
+  stayIdle: boolean;
+  accountLimit: number;
+  streamUnlocked: boolean;
+}
+
 export interface ScreenProfile extends ScreenQuality {
   width: number;
   height: number;
@@ -759,6 +766,7 @@ export interface ExtensionInfo {
 
 export interface CatalogEntry {
   repo: string;
+  path?: string;
   description?: string;
   stars: number;
   featured: boolean;

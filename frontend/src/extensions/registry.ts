@@ -1,11 +1,14 @@
-import { Component, createElement, type ComponentType, type ErrorInfo, type ReactNode } from "react";
+import { createElement, type ComponentType, type ReactNode } from "react";
 import { create } from "zustand";
 import { shallow } from "zustand/shallow";
 import type { ItemEntry } from "@/components/common/menu/entries";
 import type { IconProps } from "@/icons";
-import { ExtensionService, NativeEvents } from "@/platform/native";
+import { ExtensionService, NativeEvents, errorText } from "@/platform/native";
 import { isAndroid } from "@/platform/phone";
+import { watchClientOptions } from "./clientOptions";
 import { currentDependencies } from "./dependencies";
+import { ExtensionBoundary } from "./Boundary";
+import { addHook, refreshHooks } from "./hooks";
 import type { ExtensionInfo, GatewayDispatch } from "@/platform/types";
 import type {
   ContextMenuItem,
@@ -15,14 +18,20 @@ import type {
   DiscordData,
   DiscordError,
   ExtensionContext,
+  FetchOptions,
+  FriendsTab,
+  Notice,
+  PickerTab,
   Platform,
   SettingsSection,
   SlotName,
   SlotProps,
   RequestOptions,
+  ToolCall,
   ToastOptions,
   Unsubscribe,
 } from "./api";
+import { base64, unbase64 } from "@/utils/mediaBytes";
 import { snowflake } from "@/utils/snowflake";
 
 interface StoredSlot {
@@ -70,6 +79,8 @@ interface ContributionState {
   slots: StoredSlot[];
   menus: StoredMenu[];
   settings: (Required<SettingsSection> & { ext: string })[];
+  friendsTabs: (FriendsTab & { key: string; ext: string })[];
+  pickerTabs: (PickerTab & { view: `extension-${string}`; ext: string })[];
   modals: ModalEntry[];
   toasts: ToastEntry[];
 }
@@ -80,6 +91,8 @@ export const useContributions = create<ContributionState>(() => ({
   slots: [],
   menus: [],
   settings: [],
+  friendsTabs: [],
+  pickerTabs: [],
   modals: [],
   toasts: [],
 }));
@@ -87,9 +100,14 @@ export const useContributions = create<ContributionState>(() => ({
 let seq = 0;
 const nextKey = () => `c${++seq}`;
 
-export interface RegistryEnv extends Pick<ExtensionContext, "voice" | "device" | "openChannel" | "navigate"> {
+export interface RegistryEnv extends Pick<ExtensionContext, "voice" | "guilds" | "favorites" | "device" | "composer" | "files" | "openChannel" | "openProfile" | "navigate"> {
+  presence: Omit<ExtensionContext["presence"], "setActivity">;
   data: DiscordData;
-  onDispatch(fn: (d: GatewayDispatch) => void): Unsubscribe;
+  openMedia: ExtensionContext["ui"]["openMedia"];
+  notify(ext: string, notice: Notice): Promise<void>;
+  onDispatch(fn: (d: GatewayDispatch) => void, early?: boolean): Unsubscribe;
+  onRequest: ExtensionContext["discord"]["onRequest"];
+  messages: Pick<ExtensionContext["discord"], "upload" | "sendMessage" | "getReactionUsers">;
   load(url: string): Promise<{ default?: unknown }>;
 }
 
@@ -117,30 +135,6 @@ let env: RegistryEnv | null = null;
 
 function settingsOf(id: string, list: ExtensionInfo[]): Record<string, unknown> | undefined {
   return list.find((e) => e.manifest.id === id)?.settings;
-}
-
-interface BoundaryProps {
-  ext: string;
-  children: ReactNode;
-  fallback?: ReactNode;
-  onError?: () => void;
-}
-
-export class ExtensionBoundary extends Component<BoundaryProps, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(`[extensions] ${this.props.ext} crashed while rendering`, error, info.componentStack);
-    this.props.onError?.();
-  }
-
-  render() {
-    return this.state.failed ? this.props.fallback ?? null : this.props.children;
-  }
 }
 
 function deliver<T>(id: string, fn: (value: T) => unknown, value: T): void {
@@ -185,10 +179,13 @@ function bindMenuItem<C>(ext: string, item: ContextMenuItem<C>, current: () => v
   };
 }
 
-function makeUI(id: string, track: (un: Unsubscribe) => Unsubscribe, current: () => void): ExtensionContext["ui"] {
+type Track = (un: Unsubscribe) => Unsubscribe;
+
+function makeUI(id: string, track: Track, current: () => void, write: () => void, { openMedia, notify }: RegistryEnv): ExtensionContext["ui"] {
   return {
     addContextMenuItem: <T extends ContextMenuTarget>(target: T, item: ContextMenuItem<ContextMenuTargets[T]>) => {
-      current();
+      if (target === "greeting") write();
+      else current();
       const entry = { target, resolve: bindMenuItem(id, item, current) };
       useContributions.setState((s) => ({ menus: [...s.menus, entry] }));
       return track(() => useContributions.setState((s) => ({ menus: s.menus.filter((m) => m !== entry) })));
@@ -206,6 +203,22 @@ function makeUI(id: string, track: (un: Unsubscribe) => Unsubscribe, current: ()
       useContributions.setState((s) => ({ settings: [...s.settings, entry] }));
       return track(() => useContributions.setState((s) => ({ settings: s.settings.filter((e) => e !== entry) })));
     },
+    addFriendsTab: (tab) => {
+      current();
+      const entry = { ...tab, ext: id, key: nextKey() };
+      useContributions.setState((s) => ({ friendsTabs: [...s.friendsTabs, entry] }));
+      return track(() => useContributions.setState((s) => ({ friendsTabs: s.friendsTabs.filter((e) => e !== entry) })));
+    },
+    addPickerTab: (tab) => {
+      write();
+      const entry = { ...tab, ext: id, view: `extension-${id}-${tab.id}` as const };
+      useContributions.setState((s) => ({ pickerTabs: [...s.pickerTabs, entry] }));
+      return track(() => useContributions.setState((s) => ({ pickerTabs: s.pickerTabs.filter((e) => e !== entry) })));
+    },
+    notify: async (notice) => {
+      current();
+      await notify(id, notice);
+    },
     openModal: (render) => {
       current();
       const key = nextKey();
@@ -218,6 +231,10 @@ function makeUI(id: string, track: (un: Unsubscribe) => Unsubscribe, current: ()
         current();
         showToast(message, options);
       }
+    },
+    openMedia: (items, index) => {
+      current();
+      return track(openMedia(items, index));
     },
   };
 }
@@ -238,7 +255,7 @@ function notifyService(name: string, owner: string, impl: unknown): void {
 
 function makeServices(
   info: ExtensionInfo,
-  track: (un: Unsubscribe) => Unsubscribe,
+  track: Track,
   current: () => Activation,
 ): ExtensionContext["services"] {
   const { id } = info.manifest;
@@ -333,12 +350,48 @@ function makeHost(id: string, current: () => void) {
       throw discordError(error);
     }
   };
-  return { storage, request };
+  const fetch = async (url: string, { method, headers, body }: FetchOptions = {}) => {
+    const answer = await host<{ status: number; headers: Record<string, string[]>; body: string | null }>("fetch", {
+      method, url, headers: headers && Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, [value]])),
+      body: body && base64(typeof body === "string" ? new TextEncoder().encode(body) : body),
+    });
+    const pairs = Object.entries(answer.headers).flatMap(([name, values]) => values.map((value): [string, string] => [name, value]));
+    const empty = [101, 204, 205, 304].includes(answer.status);
+    return new Response(empty ? null : unbase64(answer.body ?? ""), { status: answer.status, headers: pairs });
+  };
+  return { storage, request, fetch, host };
 }
 
-function makeSettings(id: string, track: (un: Unsubscribe) => Unsubscribe): ExtensionContext["settings"] {
+type ToolHandler = (call: ToolCall) => unknown;
+const toolHandlers = new Map<string, ToolHandler>();
+const toolKey = (ext: string, name: string) => `${ext}/${name}`;
+
+function makeTools(id: string, track: Track): ExtensionContext["tools"] {
   return {
-    get: () => settingsOf(id, useContributions.getState().extensions) ?? {},
+    handle: (name, fn) => {
+      const key = toolKey(id, name), handler = fn as ToolHandler;
+      toolHandlers.set(key, handler);
+      return track(() => { if (toolHandlers.get(key) === handler) toolHandlers.delete(key); });
+    },
+  };
+}
+
+async function runTool({ id, ext, call }: { id: string; ext: string; call: ToolCall }): Promise<void> {
+  try {
+    const handler = toolHandlers.get(toolKey(ext, call.name));
+    if (!handler) throw new Error(`The extension ${ext} is not ready to run this tool.`);
+    await ExtensionService.finishTool(id, await handler(call), "");
+  } catch (error) {
+    await ExtensionService.finishTool(id, null, errorText(error) || "The tool failed.");
+  }
+}
+
+const NO_SETTINGS: Record<string, unknown> = {};
+
+function makeSettings(id: string, track: Track): ExtensionContext["settings"] {
+  return {
+    get: () => settingsOf(id, useContributions.getState().extensions) ?? NO_SETTINGS,
+    use: () => useContributions((s) => settingsOf(id, s.extensions)) ?? NO_SETTINGS,
     set: (key, value) => ExtensionService.setSetting(id, key, value),
     onChange: (fn) => track(useContributions.subscribe((s, prev) => {
       if (s.extensions === prev.extensions) return;
@@ -359,6 +412,28 @@ function receive(id: string, type: string, fn: (d: GatewayDispatch) => void) {
   };
 }
 
+function makeMessages({ manifest }: ExtensionInfo, current: () => void, { messages }: RegistryEnv): RegistryEnv["messages"] {
+  const allowed = <A extends unknown[], R>(permission: string, run: (...args: A) => Promise<R>) => async (...args: A) => {
+    current();
+    if (!manifest.permissions?.includes(permission)) throw new Error(`The manifest lacks the permission ${permission}.`);
+    const result = await run(...args);
+    current();
+    return result;
+  };
+  return {
+    upload: allowed("discord.write", messages.upload),
+    sendMessage: allowed("discord.write", messages.sendMessage),
+    getReactionUsers: allowed("discord.read", messages.getReactionUsers),
+  };
+}
+
+function writeGuard({ manifest: { id, permissions } }: ExtensionInfo, current: () => void) {
+  return () => {
+    current();
+    if (!permissions?.includes("discord.write")) throw new Error(`extension ${id} needs the permission discord.write`);
+  };
+}
+
 function makeContext(info: ExtensionInfo, cleanups: Set<Unsubscribe>, env: RegistryEnv): ExtensionContext {
   const { id } = info.manifest;
   const current = () => {
@@ -373,7 +448,14 @@ function makeContext(info: ExtensionInfo, cleanups: Set<Unsubscribe>, env: Regis
     cleanups.add(remove);
     return remove;
   };
-  const { storage, request } = makeHost(id, current);
+  const { storage, request, fetch, host } = makeHost(id, current);
+  const removeActivity = () => {
+    ExtensionService.host(id, "presence.setActivity", { activity: null }).catch((error: unknown) => {
+      if (env && useContributions.getState().extensions.some((other) => other.manifest.id === id && other.status === "running")) console.error("[extensions] activity", error);
+    });
+  };
+  const { composer, presence } = env;
+  const writable = writeGuard(info, current);
   return {
     id,
     platform,
@@ -394,19 +476,40 @@ function makeContext(info: ExtensionInfo, cleanups: Set<Unsubscribe>, env: Regis
     },
     discord: {
       request,
-      on: (type, fn) => {
+      ...makeMessages(info, current, env),
+      on: (type, fn, options) => {
         current();
-        return track(env.onDispatch(receive(id, type, fn)));
+        return track(env.onDispatch(receive(id, type, fn), options?.early));
+      },
+      onRequest: (fn) => {
+        current();
+        return track(env.onRequest((sent) => deliver(id, fn, sent)));
       },
     },
+    hooks: guarded({ add: (name, fn, options) => track(addHook(id, name, fn, options?.order)), refresh: refreshHooks }, current),
+    tools: guarded(makeTools(id, track), current),
+    fetch,
+    composer: guarded({ ...composer, onDraftsChange: (fn) => track(composer.onDraftsChange(() => deliver(id, fn, undefined))) }, current),
+    files: guarded(env.files, current),
     settings: guarded(makeSettings(id, track), current),
     storage,
     services: makeServices(info, track, current),
+    guilds: guarded(env.guilds, writable),
+    favorites: guarded(env.favorites, writable),
+    presence: {
+      ...guarded<RegistryEnv["presence"]>({ ...presence, onIdleChange: (fn) => track(presence.onIdleChange((idle) => deliver(id, fn, idle))) }, current),
+      setActivity: async (activity) => {
+        await host("presence.setActivity", { activity });
+        cleanups.delete(removeActivity);
+        if (activity) cleanups.add(removeActivity);
+      },
+    },
     voice: guarded(env.voice, current),
     device: guarded({ getSettings: env.device.getSettings, onSettingsChange: (fn) => track(env.device.onSettingsChange((next) => deliver(id, fn, next))) }, current),
     openChannel: guarded({ open: env.openChannel }, current).open,
+    openProfile: guarded({ open: env.openProfile }, current).open,
     navigate: guarded({ navigate: env.navigate }, current).navigate,
-    ui: makeUI(id, track, current),
+    ui: makeUI(id, track, current, writeGuard(info, current), env),
   };
 }
 
@@ -540,6 +643,7 @@ function sync(list: ExtensionInfo[]): void {
   }
   const failures = retained ?? frontendFailures;
   useContributions.setState({ extensions: list, frontendFailures: failures });
+  refreshHooks();
   for (const info of list) {
     const id = info.manifest.id;
     if (!running.has(id) || active.has(id) || failures.has(id)) continue;
@@ -550,6 +654,7 @@ function sync(list: ExtensionInfo[]): void {
 
 export function initExtensions(e: RegistryEnv): Unsubscribe {
   env = e;
+  const stopOptions = watchClientOptions();
   const reload = () => refreshExtensions().catch((err: unknown) => {
     if (env !== e) return;
     console.error("[extensions] loading failed", err);
@@ -558,6 +663,7 @@ export function initExtensions(e: RegistryEnv): Unsubscribe {
   const off = NativeEvents.onExtensionEvent((ev) => {
     if (ev.ext !== "") return;
     if (ev.event === "list") return void reload();
+    if (ev.event === "tool") return void runTool(ev.payload as Parameters<typeof runTool>[0]).catch((err: unknown) => console.error("[extensions] tool", err));
     const info = ev.payload as ExtensionInfo;
     const { id } = info.manifest;
     pendingList?.set(id, info);
@@ -569,6 +675,7 @@ export function initExtensions(e: RegistryEnv): Unsubscribe {
   void reload();
   return () => {
     off();
+    stopOptions();
     if (env !== e) return;
     env = null;
     pendingList = null;

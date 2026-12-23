@@ -194,6 +194,23 @@ func TestScreenPrivateSource(t *testing.T) {
 	poll("connecting")
 }
 
+func TestClientOptionUnlocksStreamQuality(t *testing.T) {
+	b := recordBroadcast(t, joinedViewer(t, true).Session)
+	source := voice.ScreenProfile{Resolution: 0, FPS: 60, Width: 2560, Height: 1440}
+	for share, step := range []struct {
+		unlocked bool
+		want     string
+	}{{false, "ended"}, {true, "connecting"}, {false, "ended"}} {
+		if err := b.SetClientOptions(ClientOptions{AccountLimit: 5, StreamUnlocked: step.unlocked}); err != nil {
+			t.Fatal(err)
+		}
+		out, err := b.ExchangeScreen(t.Context(), "current", ScreenInput{Share: uint32(share + 1), Profile: source})
+		if err != nil || out.Phase != step.want {
+			t.Fatalf("unlocked %v = %+v, %v, want %s", step.unlocked, out, err, step.want)
+		}
+	}
+}
+
 func TestScreenSoundConsent(t *testing.T) {
 	b := recordBroadcast(t, joinedViewer(t, false).Session)
 	q := &voiceQueue{}

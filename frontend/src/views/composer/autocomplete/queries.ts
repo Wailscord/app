@@ -17,6 +17,7 @@ import {
   isVoiceChannel,
 } from "@/stores";
 import { setting } from "@/stores/userSettings";
+import { applyHooks } from "@/extensions/hooks";
 import { t } from "@/i18n";
 import { searchGuildMembers } from "@/stores/actions/composer";
 import type { EmojiPack } from "@/stores/emojiPacks";
@@ -149,8 +150,11 @@ export function queryChannels(channel: Channel, query: string, limit = 10, types
     .slice(0, limit);
 }
 
-export function queryEmojis(query: string, limit = 10, packs?: readonly EmojiPack[]): PickerEmoji[] {
+export function rankEmojis(query: string, packs?: readonly EmojiPack[]): PickerEmoji[] {
   const history = emojiFrecency();
   const custom = [...customEmojiById(packs).values()];
-  return searchEmojis(query, [...custom, ...allUnicode()], (key) => (history[key] == null ? null : frecencyScore(history[key])), limit);
+  return searchEmojis(query, [...custom, ...allUnicode()], (key) => (history[key] == null ? null : frecencyScore(history[key])));
 }
+
+export const queryEmojis = (query: string, limit = 10, packs?: readonly EmojiPack[]): PickerEmoji[] =>
+  applyHooks("emoji.suggestions", rankEmojis(query, packs), { query }).slice(0, limit);

@@ -1,7 +1,9 @@
-import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MediaHTMLAttributes, type ReactNode, type Ref, type TouchEvent } from "react";
+import { useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MediaHTMLAttributes, type ReactNode, type Ref, type TouchEvent } from "react";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { Modal, Popout, Tooltip } from "@/components/common";
 import { ArrowAngleRightUpIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, FullscreenEnterIcon, MaximizeIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, RetryIcon, VoiceNormalIcon, WindowLaunchIcon } from "@/icons";
+import { Slot } from "@/extensions/Slot";
+import { analyserOf } from "./audioAnalysis";
 import { AttachmentMessage, Download, openViewerMenu, useAttachment } from "./AttachmentActions";
 import { renderSpoilers, useChannel, useUserSetting } from "@/stores";
 import { useAccess } from "@/stores/channelAccess";
@@ -356,6 +358,7 @@ function AudioTrack({ attachment, src, label, link }: AudioProps) {
   const { ref: audio, toggle } = state;
   const { hidden, target, onContextMenu } = useAttachment(attachment ?? link);
   const playLabel = state.playing ? "ZcgDJX" : "RscU7I";
+  const getAnalyser = useCallback(async () => audio.current ? analyserOf(audio.current) : undefined, [audio]);
   function preload() {
     if (audio.current?.preload === "none") audio.current.preload = "metadata";
   }
@@ -373,6 +376,6 @@ function AudioTrack({ attachment, src, label, link }: AudioProps) {
       <input type="range" aria-label={t("z2lxfe")} min={0} max={state.duration || 1} value={state.elapsed} step={0.1} onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }} />
       <span className="durationTimeDisplay">{mediaTime(Math.ceil(state.duration))}</span>
       <Volume audio={audio} />
-    </div>{state.error && <div className="accessoryError" role="alert">{state.error}</div>}
+    </div>{attachment && <Slot name="attachment.audio" props={{ attachment, playing: state.playing, getAnalyser }} />}{state.error && <div className="accessoryError" role="alert">{state.error}</div>}
   </div>;
 }

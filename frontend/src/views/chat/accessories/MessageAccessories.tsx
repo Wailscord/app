@@ -3,6 +3,7 @@ import { ChannelType, type Channel, type Message, type MessageSnapshot, type Sti
 import { messageStickers } from "@/utils/stickers";
 import type { InviteReference } from "@/discord/inviteLinks";
 import { Text, Tooltip } from "@/components/common";
+import { Part } from "@/extensions/Part";
 import { ArrowAngleRightUpIcon, CircleInformationIcon, ImageWarningIcon, StickerSmallIcon } from "@/icons";
 import { restrictedRequest } from "@/stores/requests";
 import { t } from "@/i18n";
@@ -173,7 +174,7 @@ export function MessageAccessories({ message, channel, compact = false, onSticke
     {embedsVisible && appLinks && <AppDirectoryEmbeds links={appLinks} authorId={forwarded ? undefined : message.author?.id}
       channel={channel} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
     {embedsVisible && gameIds && <GameProfileEmbeds ids={gameIds} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
-    {embedsVisible && questIds && !preview && !isEditing && <Suspense fallback={null}><QuestEmbeds ids={questIds} /></Suspense>}
+    {embedsVisible && questIds && !preview && !isEditing && <Part name="quests.embeds"><Suspense fallback={null}><QuestEmbeds ids={questIds} /></Suspense></Part>}
     {embedsVisible && gameServers && !preview && !forwarded && !isEditing &&
       <GameServerEmbeds servers={gameServers} message={message} channel={channel} spoiler={spoilerEmbeds} />}
     {embedsVisible && gifts && !preview && !forwarded && !isEditing &&

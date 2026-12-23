@@ -39,3 +39,21 @@ test("extensions see only what the user can see", () => {
   emit("LOGOUT", null);
   expect(discordData.getLogin()).toBeUndefined();
 });
+
+test("members of a channel are those who can see it, and only the people of a DM", () => {
+  emit("READY", buildSnapshot(mockState()));
+  const { id, ch } = G.lounge;
+  const seen = discordData.getChannelMembers(ch.general).map((user) => user.id);
+  const outsider = seen.find((user) => user !== ME.id && user !== discordData.getGuild(id)?.owner_id && !discordData.getMember(id, user)?.roles.length);
+  expect(outsider).toBeDefined();
+  const channel = discordData.getChannel(ch.general);
+  emit("CHANNEL_UPDATE", { ...channel, permission_overwrites: [{ id: outsider, type: 1, allow: "0", deny: String(Permissions.VIEW_CHANNEL) }] });
+  const left = discordData.getChannelMembers(ch.general).map((user) => user.id);
+  expect(left).not.toContain(outsider);
+  expect(left).toContain(ME.id);
+
+  const dm = discordData.getPrivateChannels().find((item) => item.type === 1);
+  const people = [...dm?.recipient_ids ?? dm?.recipients?.map((user) => user.id) ?? [], ME.id];
+  expect(discordData.getChannelMembers(dm?.id ?? "").map((user) => user.id)).toEqual(people);
+  expect(discordData.getChannelMembers("1")).toEqual([]);
+});

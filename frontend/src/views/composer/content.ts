@@ -1,8 +1,11 @@
-import { nameToSurrogate } from "@/markdown";
 import type { Channel, Emoji } from "@/discord/types";
+import type { Hooks } from "@/extensions/api";
+import { applyHooks } from "@/extensions/hooks";
+import { nameToSurrogate } from "@/markdown";
 import { getCurrentUser, getEmojis, getGuilds } from "@/stores";
-import { replyEmojiAllowed } from "@/stores/actions/activityReply";
+import { emojiAccess, replyEmojiAllowed } from "@/stores/actions/activityReply";
 import { convertEmoticons } from "@/stores/userSettings";
+import { customEmoji } from "@/views/expression/emojiData";
 import { markdownLeaves } from "./editor/markdown";
 
 const EMOTICONS: Record<string, string> = {
@@ -35,17 +38,29 @@ interface EmojiContext {
   locked(emoji: Emoji): void;
 }
 
+function unlockedEmoji(emoji: Emoji, guildId: string, channel: Channel) {
+  return emoji.id != null && emojiAccess(channel, emoji.id) === "nitro" &&
+    !applyHooks("emoji.locked", true, { emoji: customEmoji(emoji, guildId), channelId: channel.id });
+}
+
 function externalEmoji(name: string, { channel, locked }: EmojiContext) {
   let refused: Emoji | undefined;
   for (const guild of getGuilds()) {
     if (guild.id === channel.guild_id) continue;
     for (const emoji of getEmojis(guild.id)) {
       if (emoji.id == null || emoji.name !== name || emoji.available === false) continue;
-      if (replyEmojiAllowed(channel, emoji.id, name, emoji.animated === true)) return emoji;
+      if (replyEmojiAllowed(channel, emoji.id, name, emoji.animated === true) || unlockedEmoji(emoji, guild.id, channel)) return emoji;
       refused ??= emoji;
     }
   }
   if (refused) locked(refused);
+}
+
+type Target = Parameters<Hooks["message.content"]>[1];
+
+export function outgoingContent(text: string, guildId: string | null, target: Target, context?: EmojiContext): string {
+  const content = prepareContent(text, guildId, context);
+  return content && applyHooks("message.content", content, target);
 }
 
 export function prepareContent(content: string, guildId: string | null, context?: EmojiContext): string {
@@ -63,7 +78,7 @@ export function prepareContent(content: string, guildId: string | null, context?
       return emoji ? nameToSurrogate(emoji) : whole;
     }
     const own = custom.find((e) => e.id != null && e.name === name);
-    if (own?.animated && context && !getCurrentUser()?.premium_type) {
+    if (own?.animated && guildId && context && !getCurrentUser()?.premium_type && !unlockedEmoji(own, guildId, context.channel)) {
       context.locked(own);
       return whole;
     }

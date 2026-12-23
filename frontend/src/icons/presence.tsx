@@ -13,7 +13,10 @@ const STATUS_COLOR: Record<PresenceStatus, string> = {
   unknown: 'var(--neutral-34)',
 };
 
+const isAway = (status: PresenceStatus) => status === 'offline' || status === 'invisible' || status === 'unknown';
+
 function statusMask(status: PresenceStatus, device?: OnlineDevice): string {
+  if (device && !isAway(status)) return `svg-mask-status-online-${device}`;
   switch (status) {
     case 'idle':
       return 'svg-mask-status-idle';
@@ -26,13 +29,13 @@ function statusMask(status: PresenceStatus, device?: OnlineDevice): string {
     case 'unknown':
       return 'svg-mask-status-offline';
     case 'online':
-      return device ? `svg-mask-status-online-${device}` : 'svg-mask-status-online';
+      return 'svg-mask-status-online';
   }
 }
 
 export function statusSize(size: number, status: PresenceStatus, device?: OnlineDevice) {
-  if (status === 'online' && device === 'vr') return { width: 1.5 * size, height: size };
-  if (status === 'online' && device === 'mobile') return { width: size, height: 1.5 * size };
+  if (device === 'vr' && !isAway(status)) return { width: 1.5 * size, height: size };
+  if (device === 'mobile' && !isAway(status)) return { width: size, height: 1.5 * size };
   return { width: size, height: size };
 }
 

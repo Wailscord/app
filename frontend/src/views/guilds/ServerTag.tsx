@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Popout, Spinner, Text } from "@/components/common";
 import type { Member, User } from "@/discord/types";
+import { usePart } from "@/extensions/Part";
 import { t } from "@/i18n";
 import { visibleServerTag, type ServerTag } from "@/stores/primaryGuild";
 import { guildTagBadgeURL } from "@/utils/cdn";
@@ -19,8 +20,9 @@ export function TagLabel({ tag, size = 14 }: { tag: ServerTag; size?: 14 | 16 })
 }
 
 export function UserServerTag({ user, member, message }: { user: User; member?: Member; message?: boolean }) {
+  const shown = usePart("user.serverTag");
   const tag = visibleServerTag(user, member);
-  if (!tag) return null;
+  if (!tag || !shown) return null;
   return <>
     {message && <span className="guildTag-copy" aria-hidden>{`\u00a0${t("4cGHIl", { tag: tag.tag })},\u00a0`}</span>}
     <Popout position="right" align="top" renderPopout={({ closePopout }) => <Suspense fallback={<Spinner />}>

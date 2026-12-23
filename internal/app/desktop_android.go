@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"mime"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -26,15 +28,40 @@ func quit(a *application.App) error {
 
 var documents sync.Map
 
-func saveDialog(_ *application.App, name, _ string) (string, error) {
-	kind := mime.TypeByExtension(filepath.Ext(name))
-	if kind == "" {
-		kind = "application/octet-stream"
+func documentKind(name string) string {
+	if kind := mime.TypeByExtension(filepath.Ext(name)); kind != "" {
+		return kind
 	}
-	uri, err := androidhost.CreateDocument(name, kind)
+	return "application/octet-stream"
+}
+
+func saveDialog(_ *application.App, name, _ string) (string, error) {
+	uri, err := androidhost.CreateDocument(name, documentKind(name))
 	if err != nil || uri == "" {
 		return "", err
 	}
+	return documentPath(uri, name)
+}
+
+func chooseFolder(*application.App) (string, error) { return androidhost.ChooseFolder() }
+
+func folderName(folder string) string {
+	tree, err := url.PathUnescape(path.Base(folder))
+	if err != nil {
+		return ""
+	}
+	return path.Base(tree[strings.LastIndex(tree, ":")+1:])
+}
+
+func createInFolder(folder, name string) (string, error) {
+	uri, err := androidhost.CreateInFolder(folder, name, documentKind(name))
+	if err != nil {
+		return "", err
+	}
+	return documentPath(uri, name)
+}
+
+func documentPath(uri, name string) (string, error) {
 	dir, err := os.MkdirTemp("", "download-*")
 	if err != nil {
 		return "", err

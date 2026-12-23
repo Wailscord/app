@@ -187,8 +187,12 @@ export function isCategoryMuted(guildId: string | null | undefined, channelId: s
   return category != null && isMuteActive(overrides[category]);
 }
 
+export function isCategoryOrChannelMuted(guildId: string | null | undefined, channelId: string): boolean {
+  return isCategoryMuted(guildId, channelId) || isChannelMuted(guildId, channelId);
+}
+
 export function isGuildOrCategoryOrChannelMuted(guildId: string | null | undefined, channelId: string): boolean {
-  return isMuted(guildId) || isCategoryMuted(guildId, channelId) || isChannelMuted(guildId, channelId);
+  return isMuted(guildId) || isCategoryOrChannelMuted(guildId, channelId);
 }
 
 export function getChannelMessageNotifications(guildId: string | null | undefined, channelId: string): number {

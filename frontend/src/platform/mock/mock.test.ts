@@ -13,13 +13,13 @@ import { mockState } from "./state";
 import { buildSnapshot } from "./snapshot";
 import { on } from "./emitter";
 import { commandResponse, mergeProto, sendMessage, uploadAttachments } from "./discord";
-import { stopTypingSimulation } from "./gateway";
+import { stopSimulation } from "./gateway";
 import { settingsProto } from "../../discord/proto";
 import { react as reduceReaction, type ReactionEvent } from "@/stores/messageList";
 
 const channelId = G.lounge.ch.general;
 
-afterEach(() => { vi.useRealTimers(); stopTypingSimulation(); });
+afterEach(() => { vi.useRealTimers(); stopSimulation(); });
 
 test("saved custom colors remain available after selecting a gradient preset", async () => {
   const state = mockState();

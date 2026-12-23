@@ -18,7 +18,7 @@ import { currentEmojiPackScope, useEmojiPackScope } from "@/views/chat/emojiPack
 import { CharacterCount, showLongerMessages, showMessageLimit } from "@/views/composer/MessageLength";
 import { UploadArea, UploadFeedback, useDragUpload } from "@/views/composer/Uploads";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { messageFile, prepareContent } from "@/views/composer/content";
+import { messageFile, outgoingContent } from "@/views/composer/content";
 import type { EditorHandle } from "@/views/composer/editor/Editor";
 import { useComposerStore } from "@/views/composer/store";
 import { showActionError } from "@/views/menus/alert";
@@ -173,7 +173,7 @@ async function submit(form: PostForm) {
   const { channel, post, fromHere, open, sending, valid, cooldown, body, sticker, uploads, setProblem, canAttach,
     limit, tray, maxMB, setPreview, name, applied, setStarted, setGuidelines, seen, collapse, focus } = form;
   if (sending || !fromHere() || !open || !valid || cooldown) return;
-  const content = prepareContent(body.trim(), channel.guild_id ?? null);
+  const content = outgoingContent(body.trim(), channel.guild_id ?? null, { channelId: channel.id });
   if (!messageContent(content).content && !sticker && !uploads?.length) {
     setProblem({ field: "body", message: t("w/BT3G") });
     return;

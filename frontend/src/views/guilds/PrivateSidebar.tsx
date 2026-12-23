@@ -1,11 +1,14 @@
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ContextMenu, Popout, Scroller, Tooltip, cx, openContextMenu } from "@/components/common";
 import { ChannelType, RelationshipType, type Channel } from "@/discord/types";
+import { Part } from "@/extensions/Part";
+import { useHook } from "@/extensions/hooks";
+import { Slot } from "@/extensions/Slot";
 import { showToast } from "@/extensions/registry";
 import { AtIcon, DenyIcon, EyeSlashIcon, InventoryIcon, MoreHorizontalIcon, PinIcon, PlusMediumIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { channelPath, navigate, useRoute } from "@/router";
-import { animateEmoji, isChannelMuted, isPinned, isSystemDM, setting, useIsIgnored, useMentionCount, useRelationship, useStatus, useUser, useUserGuildSettingsStore, useUserSetting } from "@/stores";
+import { animateEmoji, getChannel, isChannelMuted, isPinned, isSystemDM, setting, useIsIgnored, useMentionCount, useRelationship, useStatus, useUser, useUserGuildSettingsStore, useUserSetting } from "@/stores";
 import { useHasLibrary } from "@/stores/library";
 import { closePrivateChannel } from "@/stores/actions";
 import { useLurkingStore } from "@/stores/lurking";
@@ -91,7 +94,7 @@ const DMRow = memo(function DMRow({ channel, selected, animate, emojis }: {
       <XSmallIcon size="sm" className={cx("dm_closeIcon", plated && "dm_closeIconPlated")} />
     </div>
   </button>;
-  return <li className="dm_channel dm_dm" onContextMenu={showMenu}
+  return <li className="dm_channel dm_dm" data-user-id={user?.id} onContextMenu={showMenu}
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
     onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     {unread && <div className={cx("dm_unreadPill", dimmed && "dm_muted")} />}
@@ -112,6 +115,7 @@ const DMRow = memo(function DMRow({ channel, selected, animate, emojis }: {
         </div>
       </a>
       <div className={cx("dm_iconsContainer", plated && "dm_nameplated")}>
+        <Slot name="dm.decorations" props={{ channel }} />
         {call?.message_id && <DMCallDuration channelId={channel.id} messageId={call.message_id} plated={plated} />}
         {Indicator && <Indicator size="xs" className="dm_favoriteIcon" aria-hidden />}
         {group || official || !user ? close : <DirectWave channel={channel} user={user} name={name} fallback={close} plated={plated} />}
@@ -125,6 +129,15 @@ function ConversationSearch() {
   const label = t("LzcpeZ");
   return <Tooltip text={label} shouldShow={cut} delay={500}><button className="pc_searchBarComponent" onClick={openQuickSwitcher}
     onPointerEnter={({ currentTarget: button }) => setCut(button.scrollWidth > button.clientWidth)}>{label}</button></Tooltip>;
+}
+
+function useSections(channels: readonly Channel[]) {
+  const base = useMemo(() => [{ id: "recent", channelIds: channels.map(({ id }) => id) }], [channels]);
+  const sections = useHook("dms.sections", base);
+  return useMemo(() => ({
+    labeled: sections.filter(({ label, channelIds }) => label && channelIds.length > 0),
+    rest: sections.flatMap(({ label, channelIds }) => label ? [] : channelIds),
+  }), [sections]);
 }
 
 export function PrivateSidebar() {
@@ -166,16 +179,25 @@ export function PrivateSidebar() {
     links[next].focus();
   }
   const home = route.name === "channel" && route.guildId == null && route.channelId == null;
+  const { labeled, rest } = useSections(channels);
+  const row = (id: string) => {
+    const channel = getChannel(id);
+    return channel && <DMRow key={id} channel={channel} selected={selected === id} animate={animate} emojis={emojis} />;
+  };
   return <nav className="pc_privateChannels" aria-label={t("ZH9aP4")}><div className="pc_searchBar"><ConversationSearch /></div><Scroller type="thin" fade className="private-scroller" ref={scroller} onKeyDown={keyboard}><ul aria-label={t("YUU0RF")}>
     <FriendsTab selected={home} />
-    {hasLibrary && !disableGamesTab && <SidebarTab path="/library" label={t("cw57ar")} icon={InventoryIcon} selected={route.name === "library"} />}
+    {hasLibrary && !disableGamesTab && <Part name="dms.library"><SidebarTab path="/library" label={t("cw57ar")} icon={InventoryIcon} selected={route.name === "library"} /></Part>}
     {(requests > 0 || route.name === "message-requests") && <SidebarTab path="/message-requests" label={t("e7GWjQ")} icon={AtIcon}
       selected={route.name === "message-requests"} count={requests} />}
-    <NitroTab selected={route.name === "store"} />
-    <ShopTab selected={route.name === "shop"} />
-    <FamilyCenterEntrypoint selected={route.name === "family-center"} />
-    <QuestHomeEntrypoint selected={route.name === "quest-home"} />
+    <Part name="dms.nitro"><NitroTab selected={route.name === "store"} /></Part>
+    <Part name="dms.shop"><ShopTab selected={route.name === "shop"} /></Part>
+    <Part name="dms.familyCenter"><FamilyCenterEntrypoint selected={route.name === "family-center"} /></Part>
+    <Part name="dms.quests"><QuestHomeEntrypoint selected={route.name === "quest-home"} /></Part>
     <li><div className="pc_sectionDivider" /></li>
+    {labeled.map(({ id, label, channelIds }) => <Fragment key={id}>
+      <li className="pc_directMessagesHeader"><h2>{label}</h2></li>
+      {channelIds.map(row)}
+    </Fragment>)}
     <li className="pc_directMessagesHeader">
       <h2>{t("YUU0RF")}</h2>
       <div className="pc_headerActions">
@@ -191,7 +213,7 @@ export function PrivateSidebar() {
         </button></Tooltip>
       </div>
     </li>
-    {channels.map((c) => <DMRow key={c.id} channel={c} selected={selected === c.id} animate={animate} emojis={emojis} />)}
+    {rest.map(row)}
   </ul></Scroller>
     {creating && <NewDMModal location="DM List" onClose={() => setCreating(false)} />}
     {review && <InactiveGroupsModal onClose={() => setCleaning(null)} />}

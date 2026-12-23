@@ -222,6 +222,29 @@ func (h *Host) HandleTools(fn ToolFunc) {
 	h.mu.Unlock()
 }
 
+// Extensions lists the other installed extensions. It needs [PermExtensions].
+func (h *Host) Extensions(ctx context.Context) ([]InstalledExtension, error) {
+	var out []InstalledExtension
+	err := h.call(ctx, "extensions.list", nil, &out)
+	return out, err
+}
+
+// EnableExtension turns another extension on or off. Extensions that need it are turned off with it. It fails until your
+// extension has started. It needs [PermExtensions].
+func (h *Host) EnableExtension(ctx context.Context, id string, enabled bool) error {
+	return h.call(ctx, "extensions.enable", EnableParams{Extension: id, Enabled: enabled}, nil)
+}
+
+// ChangeExtension changes a setting of another extension. It fails until your extension has started. It needs
+// [PermExtensions].
+func (h *Host) ChangeExtension(ctx context.Context, id, key string, value any) error {
+	raw, err := jsonrpc.Marshal(value)
+	if err != nil {
+		return err
+	}
+	return h.call(ctx, "extensions.change", ChangeParams{Extension: id, Key: key, Value: raw}, nil)
+}
+
 // Tools lists the running extensions that offer tools. It needs [PermTools].
 func (h *Host) Tools(ctx context.Context) ([]ToolProvider, error) {
 	var out []ToolProvider
@@ -273,6 +296,16 @@ func (h *Host) Fetch(ctx context.Context, r FetchRequest) (*FetchResponse, error
 		return nil, err
 	}
 	return &out, nil
+}
+
+// SetActivity shows an activity in the user's status, or removes it if activity is nil. It has the form Discord expects
+// from a client, with at least a name and a type. Each extension has one. It needs [PermGateway].
+func (h *Host) SetActivity(ctx context.Context, activity any) error {
+	raw, err := jsonrpc.Marshal(activity)
+	if err != nil {
+		return err
+	}
+	return h.call(ctx, "presence.setActivity", ActivityParams{Activity: raw}, nil)
 }
 
 func (h *Host) call(ctx context.Context, method string, params, out any) error {

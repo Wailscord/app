@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { Sticker } from "@/discord/types";
+import { useHasHook, useHookRevision } from "@/extensions/hooks";
 import { t, useLocale } from "@/i18n";
 import { nameToSurrogate, surrogateToName } from "@/markdown/emoji";
 import { fetchStickerPacks, type StickerPack } from "@/stores/actions/composer";
@@ -11,7 +12,7 @@ import { getGuild, getGuilds, useGuildStore } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
 import { can } from "@/stores/permission";
 import { useRelationshipStore } from "@/stores/relationship";
-import { canPostExpression, guildSticker, stickerSourceAccess } from "@/stores/stickerAccess";
+import { canPostExpression, guildSticker, stickerSourceAccess, stickerText } from "@/stores/stickerAccess";
 import { useUserStore } from "@/stores/user";
 import { getGuildFolders, getGuildPositions, useUserSettingsStore } from "@/stores/userSettings";
 import { Permissions } from "@/utils/permissions";
@@ -168,8 +169,16 @@ function searchSections(hits: Selection[]): StickerSection[] {
   return groups;
 }
 
-export function useStickerPicker(channelId: string, query: string, favorites: string[], history?: History, emptyGuild?: string) {
-  const { inventory, ...status } = useInventory(channelId, true, !!query);
+function useUnlockedSections(channelId: string, sections: StickerSection[], asText: boolean) {
+  const unlocking = useHasHook("sticker.text") && asText;
+  const revision = useHookRevision();
+  return useMemo(() => unlocking ? sections.map((section) => section.locked && section.stickers.every((item) => stickerText(channelId, item) !== undefined)
+    ? { ...section, locked: false } : section) : sections, [channelId, sections, unlocking, revision]);
+}
+
+export function useStickerPicker(channelId: string, query: string, favorites: string[], history?: History, emptyGuild?: string, asText = false) {
+  const { inventory: found, ...status } = useInventory(channelId, true, !!query);
+  const inventory = useUnlockedSections(channelId, found, asText);
   const index = useMemo(() => {
     const result = new Map<string, Selection>();
     for (const section of inventory) for (const sticker of section.stickers) result.set(sticker.id, { section, sticker });

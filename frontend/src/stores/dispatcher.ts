@@ -4,7 +4,10 @@ import { batch, resetStores } from "./core";
 type Handler = (d: never) => void;
 
 const handlers = new Map<string, Handler[]>();
-const listeners = new Set<(d: GatewayDispatch) => void>();
+type Listener = (d: GatewayDispatch) => void;
+
+const listeners = new Set<Listener>();
+const earlyListeners = new Set<Listener>();
 
 export function on<T>(types: string | string[], fn: (d: T) => void, position?: "first"): void {
   for (const type of Array.isArray(types) ? types : [types]) {
@@ -24,9 +27,8 @@ export function emit(type: string, d: unknown): void {
   });
 }
 
-export function dispatch(ev: GatewayDispatch): void {
-  emit(ev.t, ev.d);
-  for (const fn of listeners) {
+function notify(group: ReadonlySet<Listener>, ev: GatewayDispatch) {
+  for (const fn of group) {
     try {
       fn(ev);
     } catch (err) { // myoo-ignore: swallowed-exception
@@ -35,7 +37,14 @@ export function dispatch(ev: GatewayDispatch): void {
   }
 }
 
-export function onDispatch(fn: (d: GatewayDispatch) => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
+export function dispatch(ev: GatewayDispatch): void {
+  notify(earlyListeners, ev);
+  emit(ev.t, ev.d);
+  notify(listeners, ev);
+}
+
+export function onDispatch(fn: Listener, early = false): () => void {
+  const group = early ? earlyListeners : listeners;
+  group.add(fn);
+  return () => group.delete(fn);
 }

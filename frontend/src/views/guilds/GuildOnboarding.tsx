@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Anchor, Button, Spinner, Text, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
+import { applyHooks } from "@/extensions/hooks";
 import { t, tx } from "@/i18n";
 import { ArrowLargeLeftIcon, ArrowLargeRightIcon } from "@/icons";
 import { getRoute, navigate, type Route } from "@/router";
@@ -65,9 +66,9 @@ function Wizard({ route, guild, account }: { route: Destination; guild: Guild; a
   }, [id, route, attempt]);
   useEffect(() => {
     if (!intro || !loaded?.welcome.prompts.length) return;
-    const timer = setTimeout(() => setIntro(false), 3000);
+    const timer = setTimeout(() => setIntro(false), applyHooks("onboarding.introDuration", 3000, { guildId: id }));
     return () => clearTimeout(timer);
-  }, [intro, loaded]);
+  }, [intro, loaded, id]);
   if (error || loaded && !loaded.welcome.prompts.length) return <div className="guildWelcomeCover">
     <h1>{t("CCmhpF")}</h1>
     <p role="alert">{t(error ? "4sILBU" : "gRAHcZ")}</p>

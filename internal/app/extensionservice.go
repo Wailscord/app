@@ -1,15 +1,18 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/Wailscord/app/internal/catalog"
 	"github.com/Wailscord/app/internal/extension"
+	"github.com/Wailscord/app/internal/session"
 	"github.com/Wailscord/app/sdk"
 )
 
@@ -56,14 +59,42 @@ func (s *ExtensionService) Host(ctx context.Context, id, method string, params j
 	return s.c.reg.CallHost(ctx, id, method, params)
 }
 
+func (s *ExtensionService) FinishTool(id string, result json.RawMessage, problem string) {
+	s.c.reg.FinishTool(id, result, problem)
+}
+
+func (s *ExtensionService) SaveFile(ctx context.Context, name string, data []byte) (bool, error) {
+	a := s.c.app.Load()
+	if a == nil {
+		return false, errNoApp
+	}
+	dst, err := saveDialog(a, attachmentFilename(name), "Save file")
+	if err != nil || dst == "" {
+		return false, err
+	}
+	if err := writeDownload(ctx, dst, int64(len(data)), io.NopCloser(bytes.NewReader(data)), ctx.Err); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (s *ExtensionService) SetClientOptions(o session.ClientOptions) error {
+	return s.c.sess.SetClientOptions(o)
+}
+
+func (s *ExtensionService) EndIdle() { s.c.sess.EndIdle() }
+
 func (s *ExtensionService) Catalog(ctx context.Context, refresh bool) catalog.Result {
 	return s.c.opts.Catalog.List(ctx, refresh)
 }
 
 func (s *ExtensionService) Featured() []string { return catalog.Featured }
 
-func (s *ExtensionService) Install(ctx context.Context, repo string, accepted []sdk.Permission) error {
-	m, path, err := s.c.opts.Catalog.Download(ctx, repo)
+func (s *ExtensionService) Install(ctx context.Context, repo, id string, accepted []sdk.Permission) error {
+	if installed, ok := s.c.reg.Get(id); ok && !strings.EqualFold(installed.Repo, repo) {
+		return fmt.Errorf("%s is already installed from another source. Remove it first", installed.Manifest.Name)
+	}
+	path, err := s.c.opts.Catalog.Download(ctx, repo, id)
 	if err != nil {
 		return err
 	}
@@ -72,10 +103,7 @@ func (s *ExtensionService) Install(ctx context.Context, repo string, accepted []
 			s.c.log.Warn("remove extension download", "err", err)
 		}
 	}()
-	if installed, ok := s.c.reg.Get(m.ID); ok && !strings.EqualFold(installed.Repo, repo) {
-		return fmt.Errorf("%s is already installed from another source. Remove it first", installed.Manifest.Name)
-	}
-	return s.c.reg.Install(ctx, path, m.ID, repo, accepted)
+	return s.c.reg.Install(ctx, path, id, repo, accepted)
 }
 
 func (s *ExtensionService) Uninstall(ctx context.Context, id string) error {

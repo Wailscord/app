@@ -14,7 +14,6 @@ import { typingExperiment } from "@/discord/typingStyle";
 import { useAccountSecurityGeneration } from "@/stores/accountSecurity";
 import { TypingStyleEditor } from "./TypingStyleEditor";
 import { useHasLibrary } from "@/stores/library";
-import { useCurrentUser } from "@/stores/user";
 import { previewAvailable, previewSpeech, setSpeechRate, speechSupported, stopPreview, subscribePreview, useSpeechStore } from "@/stores/speech";
 import { ProtoToggle, ProtoSelect } from "./controls";
 import { useSettingsRuntime } from "./runtime";
@@ -29,6 +28,7 @@ import {
   useProto, useLocalPrefs, setLocalPrefs, FONT_SIZES, GROUP_SPACINGS, SATURATION_INCREMENTS, ZOOM_SCALES,
   canSyncForcedColors, getDarkSidebar, getEffectiveTheme, getForcedColors, setDarkSidebar, setSameAsDevice, setThemeSync, settingError, subscribeAppearance,
   followComputerMotion, saveMotionSetting, saveSetting, setReducedMotion,
+  useThemesUnlocked,
 } from "./prefs";
 import { collapsedSubtitle } from "./collapsed";
 import { cursorExperiment } from "./shopCursor";
@@ -141,7 +141,7 @@ export function AppearancePage() {
   const byMode = useLocalPrefs((s) => s.deviceModes?.enabled === true);
   const syncProfiles = useLocalPrefs((s) => s.syncProfileThemeWithUserTheme);
   const selection = useThemeSelection();
-  const premium = useCurrentUser()?.premium_type === 2;
+  const premium = useThemesUnlocked();
   useEffect(() => { void loadSavedTheme().catch(settingError); }, []);
   const [acrossDMs, setAcrossDMs] = useProto(["textAndImages", "isCrossDmSearchEnabled"], false);
   return (

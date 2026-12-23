@@ -638,7 +638,7 @@ func (s *Session) localPresence(playing games.Playing) (gateway.Presence, time.T
 	if p.Status == "invisible" {
 		return p, next
 	}
-	var activities []map[string]any
+	var activities []any
 	if act := s.customStatusActivity(st.GetCustomStatus()); act != nil {
 		activities = append(activities, act)
 		end := int64(st.GetCustomStatus().GetExpiresAtMs())
@@ -668,6 +668,9 @@ func (s *Session) localPresence(playing games.Playing) (gateway.Presence, time.T
 			if share(publication.owner.applicationID, "") {
 				activities = append(activities, publication.activity)
 			}
+		}
+		for _, activity := range s.localExtensionActivities() {
+			activities = append(activities, activity)
 		}
 	}
 	if len(activities) > 0 {

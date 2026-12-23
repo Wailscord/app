@@ -77,6 +77,7 @@ import type {
   VoicePeer,
   VoiceUpdate,
   MFAVerification,
+  ClientOptions,
 } from "./types";
 
 const PKG = "github.com/Wailscord/app/internal/app";
@@ -212,6 +213,7 @@ export interface NotificationPreview { title: string; body: string; conversation
 
 export type NotificationTarget =
   | { kind: "restricted-hours"; accountId: string }
+  | { kind: "extension"; accountId: string; resourceId: string; path?: string }
   | { kind: "friend-request"; accountId: string; resourceId: string }
   | { kind: "friend-accepted"; accountId: string; resourceId: string }
   | { kind: "friend-playing"; accountId: string; resourceId: string }
@@ -486,6 +488,19 @@ export const AppService = {
   setViewport: (width: number, height: number) => call<void>("AppService", "SetViewport", width, height),
 };
 
+type RequestListener = (request: { method: string; path: string }) => void;
+const requestListeners = new Set<RequestListener>();
+
+export function onClientRequest(fn: RequestListener): () => void {
+  requestListeners.add(fn);
+  return () => { requestListeners.delete(fn); };
+}
+
+function announceRequest(method: string, path: string): void {
+  if (method === "GET") return;
+  for (const fn of requestListeners) fn({ method, path });
+}
+
 export const DiscordService = {
   setClipCapture: (account: string, session: string, callId: string, share: number, enabled: boolean) =>
     call<void>("DiscordService", "SetClipCapture", account, session, callId, share, enabled),
@@ -559,6 +574,8 @@ export const DiscordService = {
     call<APIResponse<boolean>>("DiscordService", "SaveReceipt", accountId, paymentId, address),
   saveAttachment: (accountId: string, channelId: string, messageId: string, attachmentId: string) =>
     call<boolean>("DiscordService", "SaveAttachment", accountId, channelId, messageId, attachmentId),
+  saveAttachments: (accountId: string, channelId: string, messageId: string, attachmentIds: string[], ask: boolean) =>
+    call<{ folder: string; saved: number; failed: number } | null>("DiscordService", "SaveAttachments", accountId, channelId, messageId, attachmentIds, ask),
   joinVoice: (accountId: string, channelId: string, intent: VoiceIntent, referenceId: string | null, muted: boolean, deafened: boolean) =>
     call<string>("DiscordService", "JoinVoice", accountId, channelId, intent, referenceId ?? "0", muted, deafened),
   exchangeVoice: (id: string, muted: boolean, deafened: boolean, input: VoiceInput, packets: string[], video: VideoInput | null) =>
@@ -586,15 +603,20 @@ export const DiscordService = {
     call<APIResponse<DiscordError>>("DiscordService", "ResendVerificationEmail", accountId),
   logoutDevices: (current: string, hashes: string[], proof?: MFAVerification, captcha?: CaptchaSolution) =>
     call<APIResponse<DiscordError>>("DiscordService", "LogoutDevices", current, hashes, proof ?? null, captcha ?? null),
-  request: <T = unknown>(method: string, path: string, query?: Record<string, string[]> | null, body?: unknown) =>
-    call<APIResponse<T>>("DiscordService", "Request", method, path, query ?? null, body ?? null),
+  request: <T = unknown>(method: string, path: string, query?: Record<string, string[]> | null, body?: unknown) => {
+    announceRequest(method, path);
+    return call<APIResponse<T>>("DiscordService", "Request", method, path, query ?? null, body ?? null);
+  },
   requestWithOptions: <T = unknown>(
     method: string,
     path: string,
     query: Record<string, string[]> | null,
     body: unknown,
     options: RequestOptions,
-  ) => call<APIResponse<T>>("DiscordService", "RequestWithOptions", method, path, query, body ?? null, options),
+  ) => {
+    announceRequest(method, path);
+    return call<APIResponse<T>>("DiscordService", "RequestWithOptions", method, path, query, body ?? null, options);
+  },
   fetchMessages: <T = unknown>(channelId: string, query: MessageQuery) =>
     call<APIResponse<T>>("DiscordService", "FetchMessages", channelId, query),
   sendMessage: <T = unknown>(channelId: string, input: SendMessageInput) =>
@@ -640,9 +662,13 @@ export const ExtensionService = {
   call: <T = unknown>(id: string, method: string, args?: unknown) =>
     call<T>("ExtensionService", "Call", id, method, args ?? null),
   host: <T = unknown>(id: string, method: string, params: unknown) => call<T>("ExtensionService", "Host", id, method, params),
+  saveFile: (name: string, data: string) => call<boolean>("ExtensionService", "SaveFile", name, data),
+  setClientOptions: (options: ClientOptions) => call<void>("ExtensionService", "SetClientOptions", options),
+  endIdle: () => call<void>("ExtensionService", "EndIdle"),
+  finishTool: (id: string, result: unknown, problem: string) => call<void>("ExtensionService", "FinishTool", id, result ?? null, problem),
   catalog: (refresh: boolean) => call<ExtensionCatalog>("ExtensionService", "Catalog", refresh),
   featured: () => call<string[]>("ExtensionService", "Featured"),
-  install: (repo: string, acceptedPermissions: string[]) => call<void>("ExtensionService", "Install", repo, acceptedPermissions),
+  install: (repo: string, id: string, acceptedPermissions: string[]) => call<void>("ExtensionService", "Install", repo, id, acceptedPermissions),
   uninstall: (id: string) => call<void>("ExtensionService", "Uninstall", id),
   reload: () => call<void>("ExtensionService", "Reload"),
 };

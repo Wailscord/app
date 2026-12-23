@@ -38,7 +38,18 @@ export const extensions: ExtensionInfo[] = [
     dependencies: [{ id: "language-data", version: "^1.0.0", installed: true, enabled: false, running: false, versionMatches: true, reason: "disabled" }],
     settings: { automatic: false, prefix: "Translated", limit: 2000, language: "en", api_key: "" },
   }),
+  fixture({
+    manifest: { api: 1, id: "reminders", name: "Reminders", version: "1.0.0", description: "Reminds you of a message later.", author: "Wailscord", permissions: ["storage"] },
+    repo: "Wailscord/extensions",
+    enabled: true,
+    status: "running",
+  }),
 ];
+
+const collected = (id: string, name: string, description: string, manifest: Partial<CatalogEntry["manifest"]> = {}): CatalogEntry => ({
+  repo: "Wailscord/extensions", path: `extensions/${id}`, stars: 31, featured: true, size: 24_000,
+  manifest: { api: 1, id, name, version: "1.0.0", author: "Wailscord", description, ...manifest },
+});
 
 export const catalog: CatalogEntry[] = [
   {
@@ -49,6 +60,13 @@ export const catalog: CatalogEntry[] = [
     repo: "Wailscord/mcp-extension", stars: 20, featured: true, size: 9_800_000,
     manifest: { api: 1, id: "mcp", name: "MCP Server", version: "1.0.0", author: "Wailscord", description: "Lets AI agents use the client with permissions you choose.", permissions: ["discord.read", "discord.write", "discord.gateway", "events", "tools"] },
   },
+  collected("bookmarks", "Bookmarks", "Keeps messages in a list you can search.", { permissions: ["discord.read", "storage"] }),
+  collected("character-count", "Character Count", "Shows how long your message is."),
+  collected("date-store", "Date Store", "Keeps dates for other extensions.", { provides: ["date-store.dates"], permissions: ["storage"] }),
+  collected("image-zoom", "Image Zoom", "Zooms into images with the mouse wheel."),
+  collected("quick-replies", "Quick Replies", "Sends texts you saved.", { permissions: ["discord.write", "storage"] }),
+  collected("reminders", "Reminders", "Reminds you of a message later.", { version: "1.1.0", permissions: ["storage", "events"], requires: [{ id: "date-store", version: "^1.0.0" }] }),
+  collected("silent-typing", "Silent Typing", "Hides that you are typing."),
   {
     repo: "example/translator", stars: 48, featured: false, size: 1_200_000,
     manifest: { api: 1, id: "translator", name: "Translator", version: "1.2.0", author: "Example", description: "Translates messages when you ask for it.", permissions: ["discord.read", "network", "storage"] },

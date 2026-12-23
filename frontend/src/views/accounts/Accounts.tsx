@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnchoredLayer, Avatar, Button, ContextMenu, Heading, MenuItem, MenuSeparator, Modal, Popout, Spinner, Text } from "@/components/common";
+import { ACCOUNT_LIMIT } from "@/extensions/clientOptions";
+import { applyHooks } from "@/extensions/hooks";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { ChevronSmallRightIcon, CircleCheckIcon, CircleErrorIcon, MoreHorizontalIcon, UserCircleIcon } from "@/icons";
@@ -14,8 +16,6 @@ import { openModal } from "@/views/menus/shared";
 import { pendingWarning } from "@/views/settings/runtime";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import "./accounts.css";
-
-const MAX_ACCOUNTS = 5;
 
 function needsUpdateGate(currentId: string) {
   if (!currentId || !pendingWarning()) return false;
@@ -119,8 +119,9 @@ export function AccountList({ currentId, onClose, onAdd }: AccountListProps) {
     if (!needsUpdateGate(currentId)) onAdd(true);
   }
   function addNew() {
-    if (accounts && accounts.length >= MAX_ACCOUNTS) {
-      setNotice({ role: "alert", message: t("HAuRSM", { maxNumAccounts: MAX_ACCOUNTS }) });
+    const limit = applyHooks("accounts.limit", ACCOUNT_LIMIT);
+    if (accounts && accounts.length >= limit) {
+      setNotice({ role: "alert", message: t("HAuRSM", { maxNumAccounts: limit }) });
     } else add();
   }
   async function changeAccount(account: SavedAccount, remove: boolean) {

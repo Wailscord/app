@@ -15,11 +15,9 @@ import (
 	"github.com/Wailscord/app/sdk/snowflake"
 )
 
-const accountLimit = 5
-
 var (
 	errAccountChanged = errors.New("the current account changed")
-	errAccountLimit   = errors.New("you can only save 5 accounts")
+	errAccountLimit   = errors.New("you can't save more accounts")
 	errLoginExpired   = errors.New("session expired. Log in again")
 )
 
@@ -137,7 +135,7 @@ func (s *Session) CanAddAccount(current string) error {
 	if err != nil {
 		return err
 	}
-	if len(users) >= accountLimit && !slices.ContainsFunc(users, func(u SavedAccount) bool { return u.Invalid }) {
+	if len(users) >= s.clientOptions().AccountLimit && !slices.ContainsFunc(users, func(u SavedAccount) bool { return u.Invalid }) {
 		return errAccountLimit
 	}
 	return nil
@@ -195,11 +193,11 @@ func (s *Session) PrepareAccount(ctx context.Context, current, target, token str
 	return LoginChoice{Token: token, account: account, stored: true}, nil
 }
 
-func (b *accountBook) selectLogin(login savedLogin) error {
+func (b *accountBook) selectLogin(login savedLogin, limit int) error {
 	if i := b.index(login.ID); i >= 0 {
 		login.PushSync = b.Users[i].PushSync
 		b.Users[i] = login
-	} else if len(b.Users) >= accountLimit {
+	} else if len(b.Users) >= limit {
 		return errAccountLimit
 	} else {
 		b.Users = append(b.Users, login)
@@ -218,7 +216,7 @@ func (s *Session) SaveAccount(current string, login LoginChoice) error {
 	if !login.stored || login.account.ID == "" || login.Token == "" {
 		return errLoginExpired
 	}
-	if err := b.selectLogin(savedLogin{SavedAccount: login.account, Token: login.Token}); err != nil {
+	if err := b.selectLogin(savedLogin{SavedAccount: login.account, Token: login.Token}, s.clientOptions().AccountLimit); err != nil {
 		return err
 	}
 	return s.writeAccounts(b)
@@ -245,7 +243,7 @@ func (s *Session) rememberLogin(me types.User, previous, token string) error {
 		return nil
 	}
 	account := SavedAccount{ID: id, Username: me.Username, Discriminator: me.Discriminator, Avatar: me.Avatar}
-	if err := b.selectLogin(savedLogin{SavedAccount: account, Token: token}); err != nil {
+	if err := b.selectLogin(savedLogin{SavedAccount: account, Token: token}, s.clientOptions().AccountLimit); err != nil {
 		return err
 	}
 	return s.writeAccounts(b)

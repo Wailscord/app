@@ -8,7 +8,7 @@ import { t, tx } from "@/i18n";
 import { requestMembers } from "@/stores/actions/members";
 import { getCachedGame, useGameRecord } from "@/stores/actions/statusGames";
 import { getPublicActivity } from "@/stores/applications";
-import { getChannel, isAgeRestrictedChannel, isPrivateChannel } from "@/stores/channel";
+import { isAgeRestrictedChannel, isPrivateChannel } from "@/stores/channel";
 import { useAccess } from "@/stores/channelAccess";
 import { getMember, useMemberStore } from "@/stores/member";
 import { getActivities, usePresenceStore } from "@/stores/presence";
@@ -191,8 +191,7 @@ function VisibleCard(props: CardProps) {
 export function SharedActivity({ entry, channel, message, spoiler }: Omit<CardProps, "current"> & { message: Message; spoiler: boolean }) {
   const source = usePrivateShareSource(message, channel);
   const blocked = useRelationshipStore(() => isBlockedOrIgnored(entry.author_id));
-  const current = useCallback(() => !!source?.() && getChannel(channel.id) === channel && !isBlockedOrIgnored(entry.author_id),
-    [source, channel, entry.author_id]);
+  const current = useCallback(() => !!source?.() && !isBlockedOrIgnored(entry.author_id), [source, entry.author_id]);
   if (blocked || !current() || !snowflake(message.id) || !snowflake(message.author.id) || message.webhook_id ||
     message.guild_id != null && message.guild_id !== channel.guild_id || hasFlag(message.flags, MessageFlags.SUPPRESS_EMBEDS)) return null;
   const sensitive = message.embeds.some((embed) => hasFlag(embed.flags, ACTIVITY_EMBED) && sensitiveMedia(embed.flags));

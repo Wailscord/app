@@ -10,7 +10,7 @@ import { getActiveThreadsForGuild, getChannel, getGuildChannels, getPrivateChann
 import { restrictedSpace } from "./channelAccess";
 import { getGuild, isJoinedGuild, isUnavailable, useGuildStore } from "./guild";
 import { getMember, useMemberStore } from "./member";
-import { getChannelMessages } from "./message";
+import { getChannelMessages, type LoadKind } from "./message";
 import { ChannelUnread, entriesOf, isPartial, normalizeReady, PassiveUpdate, type GatewayGuild, type ReadyPayload, type ReadySupplemental } from "./normalize";
 import { can } from "./permission";
 import { isBlockedOrIgnored } from "./relationship";
@@ -415,15 +415,15 @@ function firstUnread(channelId: string, ack: string) {
   return getChannelMessages(channelId).messages.find((m) => isHistoryMessage(m) && compareIds(m.id, ack) > 0)?.id;
 }
 
-on<{ channelId: string }>("LOAD_MESSAGES_SUCCESS", ({ channelId }) => afterBatch(() => {
+on<{ channelId: string; kind?: LoadKind }>("LOAD_MESSAGES_SUCCESS", ({ channelId, kind }) => afterBatch(() => {
   const rs = state().states.get(channelId);
   if (!rs || !hasUnread(channelId)) return;
   const history = getChannelMessages(channelId);
   const ack = rs.ackMessageId ?? idFromTimestamp(getAckTimestamp(rs));
   const first = firstUnread(channelId, ack) ?? null;
   if (first === rs.oldestUnreadMessageId) return;
-  if (history.hasMoreAfter && (!first || rs.oldestUnreadMessageId && history.jumpTargetId !== ack &&
-    compareIds(first, rs.oldestUnreadMessageId) > 0)) return;
+  const later = first != null && rs.oldestUnreadMessageId != null && compareIds(first, rs.oldestUnreadMessageId) > 0;
+  if (kind === "after" && later || history.hasMoreAfter && (!first || later && history.jumpTargetId !== ack)) return;
   rs.oldestUnreadMessageId = first;
   touch(useReadStateStore);
 }));
@@ -433,8 +433,8 @@ export function channelSelected(channelId: string): void {
   rs.lastViewed = Math.ceil((Date.now() - DISCORD_EPOCH) / DAY);
   rs.ackAtSelect = rs.ackMessageId ?? idFromTimestamp(getAckTimestamp(rs));
   if (hasUnread(channelId)) {
-    const ack = rs.ackMessageId ?? idFromTimestamp(getAckTimestamp(rs));
-    rs.oldestUnreadMessageId = firstUnread(channelId, ack) ?? rs.oldestUnreadMessageId;
+    const first = firstUnread(channelId, rs.ackAtSelect), old = rs.oldestUnreadMessageId;
+    if (first && (!old || compareIds(old, rs.ackAtSelect) <= 0 || compareIds(first, old) < 0)) rs.oldestUnreadMessageId = first;
   } else {
     rs.oldestUnreadMessageId = null;
   }

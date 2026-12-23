@@ -7,7 +7,7 @@ import { AppService, type NotificationPreview, type NotificationTarget } from "@
 import { isAndroid } from "@/platform/phone";
 import { assetURL, displayAvatarURL } from "@/utils/cdn";
 import { displayName } from "@/utils/names";
-import { compareIds } from "@/utils/snowflake";
+import { compareIds, createNonce } from "@/utils/snowflake";
 import { isHistoryMessage, MessageFlags, MessageType, previewEmbed, richFields, showsEmbeds } from "@/views/chat/constants";
 import { useSettingsRuntime } from "@/views/settings/runtime";
 import { hideInstantInvites, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
@@ -732,4 +732,10 @@ export function startNotifications(): () => void {
     for (const off of offs) off();
     AppService.setBadge(0).catch((err: unknown) => console.error("[notifications] clearing badge failed", err));
   };
+}
+
+export async function notifyFromExtension(ext: string, { title, body, path }: { title: string; body: string; path?: string }): Promise<void> {
+  const accountId = getCurrentUserId();
+  if (!accountId || !showsNotifications()) return;
+  await AppService.notify({ kind: "extension", accountId, resourceId: createNonce(), path, title, body, conversation: ext, flash: false });
 }

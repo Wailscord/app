@@ -32,7 +32,8 @@ export function EditInput({ channel, value, max, mode, disabled, onChange, submi
   const note = mode === "roomNote";
   const showCount = value.length >= (note ? max - 10 : max * (status ? 0.5 : 0.9));
   const guildId = channel.guild_id ?? null;
-  const { ac, soundmoji } = useAutocomplete(channel, disabled ? "" : value, caret, focused && !disabled && !picker, status ? mode : "edit");
+  const { ac, soundmoji } = useAutocomplete(channel, disabled ? "" : value, caret, focused && !disabled && !picker,
+    status ? mode : mode === "scheduled" || mode === "forward" ? "text" : "edit");
   const closePicker = () => { setPicker(false); editor.current?.focus(); };
   const refs = useMemo(() => [button], []);
   useClickOutside(refs, () => setPicker(false), picker, ".menuLayer");
@@ -80,7 +81,7 @@ export function EditInput({ channel, value, max, mode, disabled, onChange, submi
         {!disabled && <div ref={button} className="buttons">
           <EmojiButton active={picker} onClick={() => picker ? closePicker() : setPicker(true)} />
           {picker && <AnchoredLayer target={button} position="top" align="end" spacing={8}>
-            {() => <div role="dialog" aria-label={t("lPHwuQ")}><EmojiPicker guildId={guildId} channelId={channel.id}
+            {() => <div role="dialog" aria-label={t("lPHwuQ")}><EmojiPicker message guildId={guildId} channelId={channel.id}
               onSelect={(emoji) => editor.current?.insert(emojiText(emoji))} onClose={closePicker} /></div>}
           </AnchoredLayer>}
         </div>}

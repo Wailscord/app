@@ -16,7 +16,7 @@ import { launchMainActivity } from "@/stores/actions/mainActivity";
 import { useActivityHistory } from "@/stores/activityInventory";
 import type { EmbeddedDirectoryApplication } from "@/stores/appDirectoryEmbed";
 import { getPublicActivity } from "@/stores/applications";
-import { getChannel, isAgeRestrictedChannel, isPrivateChannel, isThread, useChannel } from "@/stores/channel";
+import { getChannel, isAgeRestrictedChannel, isCurrentChannel, isPrivateChannel, isThread, useChannel } from "@/stores/channel";
 import { canReadHistory, useCanReadHistory } from "@/stores/channelAccess";
 import { channelActivityTarget, currentChannelActivity, useChannelActivity } from "@/stores/channelActivity";
 import { useEmbeddedActivitiesStore } from "@/stores/embeddedActivities";
@@ -269,7 +269,7 @@ function Invitation(props: CardProps) {
   function current() {
     const row = getMessage(channel.id, message.id);
     return !!owner && owner === useUserStore.getState().authSession && getPublicActivity(app.id) === app &&
-      getChannel(channel.id) === channel && canReadHistory(channel) && !isBlockedOrIgnored(message.author.id) &&
+      isCurrentChannel(channel) && canReadHistory(channel) && !isBlockedOrIgnored(message.author.id) &&
       row?.author.id === message.author.id && row.application?.id === app.id && row.activity?.type === message.activity?.type &&
       row.activity?.party_id === message.activity?.party_id && !!hostId && findHost() === presence &&
       (deadline > Date.now()) === !!activity;

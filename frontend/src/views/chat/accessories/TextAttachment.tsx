@@ -3,7 +3,8 @@ import { matchSorter } from "match-sorter";
 import { Button, ContextMenu, Modal, Popout, Spinner, TextInput, Tooltip, type MenuEntry } from "@/components/common";
 import { useRestoreFocus } from "@/components/common/layer/Layer";
 import type { Attachment } from "@/discord/types";
-import type { AttachmentContext } from "@/extensions/api";
+import type { AttachmentContext, IconButtonProps } from "@/extensions/api";
+import { Slot } from "@/extensions/Slot";
 import { t } from "@/i18n";
 import { AngleBracketsIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, DownloadIcon, MaximizeIcon, MoreHorizontalIcon } from "@/icons";
 import { Code, languages } from "@/markdown/Code";
@@ -76,6 +77,7 @@ interface FileProps {
 }
 
 interface FooterProps {
+  file: TextPreview;
   attachment: Attachment;
   target?: AttachmentContext;
   display: Display;
@@ -84,7 +86,7 @@ interface FooterProps {
   children?: ReactNode;
 }
 
-function Footer({ attachment, target, display, change, maximize, children }: FooterProps) {
+function Footer({ file, attachment, target, display, change, maximize, children }: FooterProps) {
   const link = useRef<HTMLAnchorElement>(null);
   const { language, wrap, markdown } = display;
   const size = formatFileSize(attachment.size);
@@ -105,6 +107,7 @@ function Footer({ attachment, target, display, change, maximize, children }: Foo
       <Tooltip text={`${attachment.filename} (${size})`}><div className="body-sm/normal">{attachment.filename}</div></Tooltip>
       <span className="body-xs/normal">{size}</span>
     </div>
+    {target && <Slot name="attachment.text" props={{ ...target, text: file.text, complete: !file.bytesLeft }} />}
     <Popout position="left" align={maximize ? "top" : "bottom"} renderPopout={({ closePopout }) =>
       <LanguagePicker language={language} choose={(value) => { change({ ...display, language: value }); closePopout(); }} />}>
       <button type="button" className="fileTool wc-focus-ring" aria-label={t("utm4qs")} aria-haspopup="listbox" title={t("utm4qs")}><AngleBracketsIcon size="sm" /></button>
@@ -116,6 +119,11 @@ function Footer({ attachment, target, display, change, maximize, children }: Foo
     </Popout>
     {!target && <a ref={link} hidden href={proxied(attachment.url)} download={attachment.filename} />}
   </div>;
+}
+
+export function FileButton({ label, pressed, disabled, onClick, onContextMenu, children }: IconButtonProps) {
+  return <Tooltip text={label}><button type="button" className="fileTool wc-focus-ring" aria-label={label} aria-pressed={pressed} disabled={disabled}
+    onClick={onClick} onContextMenu={onContextMenu}>{children}</button></Tooltip>;
 }
 
 class PreviewBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
@@ -157,7 +165,7 @@ function Viewer({ attachment, target, file, initial, close }: FileProps & { clos
         : <pre><Code className="textFileCode" language={language} text={text + notice} /></pre>}
     </PreviewBoundary>
   </div>;
-  const footer = <Footer attachment={attachment} target={target} display={display} change={change} maximize={close ? undefined : () => setFull(true)}>
+  const footer = <Footer file={file} attachment={attachment} target={target} display={display} change={change} maximize={close ? undefined : () => setFull(true)}>
     {!close && lines.count > 6 && <Tooltip text={toggle}><Button size="small" variant="secondary" aria-label={toggle} aria-expanded={expanded}
       icon={expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon} onClick={() => setExpanded(!expanded)} /></Tooltip>}
   </Footer>;

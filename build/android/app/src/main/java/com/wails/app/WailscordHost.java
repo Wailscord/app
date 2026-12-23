@@ -302,6 +302,8 @@ final class WailscordHost {
             case "secretDelete": secrets.delete(in.getString("key")); return out;
             case "openURL": openURL(in.getString("url")); return out;
             case "createDocument": return out.put("uri", createDocument(in.getString("name"), in.getString("mime")));
+            case "chooseFolder": return out.put("uri", chooseFolder());
+            case "createInFolder": return out.put("uri", createInFolder(Uri.parse(in.getString("folder")), in.getString("name"), in.getString("mime")));
             case "writeDocument": writeDocument(Uri.parse(in.getString("uri")), in.getString("path")); return out;
             case "deleteDocument": DocumentsContract.deleteDocument(app.getContentResolver(), Uri.parse(in.getString("uri"))); return out;
             case "notify": notifications.show(in); return out;
@@ -389,6 +391,27 @@ final class WailscordHost {
         });
         Uri uri = answer.join();
         return uri == null ? "" : uri.toString();
+    }
+
+    private static String chooseFolder() throws Exception {
+        CompletableFuture<Uri> answer = new CompletableFuture<>();
+        document = answer;
+        onMain(() -> {
+            if (activity == null) throw new IllegalStateException("Wailscord is not open");
+            activity.askFolder();
+            return null;
+        });
+        Uri uri = answer.join();
+        if (uri == null) return "";
+        app.getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        return uri.toString();
+    }
+
+    private static String createInFolder(Uri folder, String name, String mime) throws Exception {
+        Uri parent = DocumentsContract.buildDocumentUriUsingTree(folder, DocumentsContract.getTreeDocumentId(folder));
+        Uri created = DocumentsContract.createDocument(app.getContentResolver(), parent, mime, name);
+        if (created == null) throw new IllegalStateException("the folder is not writable");
+        return created.toString();
     }
 
     private static void writeDocument(Uri uri, String path) throws Exception {

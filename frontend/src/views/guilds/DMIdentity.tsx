@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cx } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import type { Collectibles, User } from "@/discord/types";
+import { Part } from "@/extensions/Part";
 import { t } from "@/i18n";
 import { CheckmarkSmallBoldIcon } from "@/icons";
 import { itemImage, Kind } from "@/stores/actions/shop";
@@ -78,5 +79,5 @@ function NameplateArt({ plate, animate }: { plate: NonNullable<Collectibles["nam
 export function DMNameplate({ user, active, animate = false }: { user?: User; active: boolean; animate?: boolean }) {
   const plate = user?.collectibles?.nameplate;
   if (!active || !plate) return null;
-  return <NameplateArt key={plate.sku_id} plate={plate} animate={animate} />;
+  return <Part name="user.nameplate"><NameplateArt key={plate.sku_id} plate={plate} animate={animate} /></Part>;
 }

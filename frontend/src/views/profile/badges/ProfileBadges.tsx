@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import { Text, Tooltip } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
+import { useHook } from "@/extensions/hooks";
+import { Slot } from "@/extensions/Slot";
+import { useContributions } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { proxied } from "@/platform/native";
@@ -58,15 +61,17 @@ function localized(badge: ProfileBadge, profile: ProfileData["profile"]): Profil
 
 export function ProfileBadges({ data, onBadges, tips }: { data: ProfileData; onBadges?: () => void; tips?: boolean }) {
   const list = useRef<HTMLDivElement>(null);
-  const { user, badges, isSelf, profile } = data, id = user?.id, bot = user?.bot === true;
+  const { user, isSelf, profile } = data, id = user?.id, bot = user?.bot === true;
+  const badges = useHook("profile.badges", data.badges, { userId: id ?? "" });
   const catalog = useUserBadges(id), shown = badges.length > 0;
   useEffect(() => { if (id && shown) void loadUserBadges(id); }, [id, shown]);
-  if (!user || !shown) return null;
+  const decorated = useContributions((s) => s.slots.some(({ slot }) => slot === "user.badges"));
+  if (!user || !shown && !decorated) return null;
   const open = (selected?: number) => onBadges ? onBadges() : openBadgeDirectory(selected, isSelf ? undefined : { id: user.id, name: user.global_name ?? user.username });
   const rest = bot ? 0 : Math.max(0, badges.length - SHOWN);
   const legacyName = typeof profile?.legacy_username === "string" ? profile.legacy_username : undefined;
   return <div ref={list} className="up-badgeList" role="group" aria-label={t("VWV0y5")}>
-    {tips && <BadgeTips target={list} />}
+    {tips && shown && <BadgeTips target={list} />}
     {(rest ? badges.slice(0, SHOWN) : badges).map((entry) => {
       const badge = localized(entry, profile);
       const number = profileBadgeId(badge.id), detail = catalog?.badges.find((row) => row.badge_id === number);
@@ -77,5 +82,6 @@ export function ProfileBadges({ data, onBadges, tips }: { data: ProfileData; onB
     })}
     {rest > 0 && <button type="button" className="up-badgeMore wc-focus-ring" aria-label={t("eIHfGZ", { overflow_count: rest })} aria-haspopup="dialog" onClick={() => open()}>
       <Text tag="span" variant="body-sm/normal" aria-hidden>{tx("n7CiSK", { count: rest })}</Text></button>}
+    <Slot name="user.badges" props={{ user, guildId: data.guildId ?? data.member?.guild_id ?? undefined }} />
   </div>;
 }

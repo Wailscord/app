@@ -63,10 +63,11 @@ export function useMessageJump(
     if (current.loading === "around" && current.jumpTargetId === id) return;
     void load({ around: id });
   }, [channelId, load, pinnedId, ensure]);
+  const request = routeId == null ? null : route;
   useLayoutEffect(() => {
     if (routeId != null) jump(routeId);
     else void ensure();
-  }, [routeId, jump, ensure]);
+  }, [request, routeId, jump, ensure]);
   const present = useCallback(() => {
     topicTarget.current = null;
     const current = getChannelMessages(channelId);

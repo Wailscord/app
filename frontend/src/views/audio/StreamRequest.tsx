@@ -11,7 +11,7 @@ import { XSmallIcon } from "@/icons";
 import { AppService, NativeEvents } from "@/platform/native";
 import { getLocalVoiceState, getVoiceSessionId, useVoiceSessionId } from "@/stores/actions/voiceStatus";
 import { getPublicActivity } from "@/stores/applications";
-import { getChannel, isAgeRestrictedChannel, isPrivateChannel, useChannel } from "@/stores/channel";
+import { getChannel, isAgeRestrictedChannel, isCurrentChannel, isPrivateChannel, useChannel } from "@/stores/channel";
 import { canReadHistory, useAccess } from "@/stores/channelAccess";
 import { on } from "@/stores/dispatcher";
 import { getGuildExperimentBucket, getUserExperimentBucket, useExperimentBucket, useGuildExperimentBucket } from "@/stores/experiments";
@@ -144,7 +144,7 @@ export function useStreamAction(message: Message, channel: Channel, app?: Applic
   const signal = !own && !reason ? streamConnection(channel.id)?.signal : undefined;
   const current = () => {
     if (!signal || signal.aborted || !session || !auth || document.hidden || getVoiceSessionId() !== session ||
-        useUserStore.getState().authSession !== auth || getCurrentUserId() !== account || getChannel(channel.id) !== channel ||
+        useUserStore.getState().authSession !== auth || getCurrentUserId() !== account || !isCurrentChannel(channel) ||
         !renderEmbeds() || !canReadHistory(channel) || isBlockedOrIgnored(message.author.id) || denial()) return false;
     const row = reminder ? useReminder.getState().current === reminder && reminder.until > Date.now() && reminder.message : getMessage(channel.id, message.id);
     if (!row || row.author.id !== message.author.id || !validStreamRequest(row, channel) || row.application?.id !== app?.id) return false;

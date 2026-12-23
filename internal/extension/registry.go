@@ -31,6 +31,7 @@ type Options struct {
 	Logger     *slog.Logger
 	Discord    sdk.Discord
 	Emit       func(ext, event string, payload any)
+	Activity   func(ext string, activity json.RawMessage) error
 }
 
 type config struct {
@@ -72,6 +73,7 @@ type Registry struct {
 	cfg       config
 	services  map[string]service
 	watchers  []*watcher
+	window    windowCalls
 
 	toolWatchers []toolWatcher
 }
@@ -271,9 +273,10 @@ func (r *Registry) backendFailed(h *Host, err error) {
 	r.stop(h.ctx, id, StatusFailed, err)
 }
 
-func (r *Registry) stopDependents(ctx context.Context, id string) []string {
+func (r *Registry) runningDependents(id string) []string {
 	order := r.order()
 	r.mu.Lock()
+	defer r.mu.Unlock()
 	affected := map[string]bool{id: true}
 	var stopped []string
 	for _, other := range order {
@@ -289,8 +292,12 @@ func (r *Registry) stopDependents(ctx context.Context, id string) []string {
 			}
 		}
 	}
-	r.mu.Unlock()
 	slices.Reverse(stopped)
+	return stopped
+}
+
+func (r *Registry) stopDependents(ctx context.Context, id string) []string {
+	stopped := r.runningDependents(id)
 	for _, dep := range stopped {
 		r.stop(ctx, dep, StatusBlocked, nil)
 	}

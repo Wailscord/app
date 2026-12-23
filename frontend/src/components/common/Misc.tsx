@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { Browser } from "@wailsio/runtime";
+import { Part } from "@/extensions/Part";
 import { CheckmarkSmallBoldIcon, MagnifyingGlassIcon, XSmallIcon } from "@/icons";
 import { t, type MessageKey } from "@/i18n";
 import { isMac } from "@/keybinds";
@@ -104,7 +105,7 @@ export function TextBadge({ children, expressive = false }: { children: string; 
 }
 
 export function NewBadge({ expressive }: { expressive?: boolean }) {
-  return <TextBadge expressive={expressive}>{t("y2b7CA")}</TextBadge>;
+  return <Part name="newBadges"><TextBadge expressive={expressive}>{t("y2b7CA")}</TextBadge></Part>;
 }
 
 export type TagType = "BOT" | "APP" | "SERVER" | "OFFICIAL" | "OP" | "AI";

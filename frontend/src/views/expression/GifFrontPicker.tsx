@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { SearchBar, Spinner, useEscapeLayer } from "@/components/common";
+import { Slot } from "@/extensions/Slot";
 import { AnalyticsIcon, ArrowSmallLeftIcon, ClockIcon, StarIcon } from "@/icons";
 import { t } from "@/i18n";
 import { isPhone } from "@/platform/phone";
@@ -9,6 +10,7 @@ import { GifSearchResults } from "./GifPicker";
 import { frequentGifs } from "./frequentGifs";
 import { savedGifs, type Gif, type GifFavorites } from "./gifs";
 import { useGifSearch, useGifTopics } from "./gifSearch";
+import { useGifSearchLabel } from "./gifSource";
 import { PickerSection, useCollapsedSections } from "./PickerSection";
 import { usePickerQuery } from "./PickerSearch";
 import { usePickerSettings } from "./pickerSettings";
@@ -72,6 +74,7 @@ export function GifFrontPicker({ onSelect, placeholder, results, onResultsKeyDow
   const [query, setQuery] = usePickerQuery();
   const [category, setCategory] = useState<string>();
   const [suggested, setSuggested] = useState(false);
+  const searchLabel = useGifSearchLabel();
   const input = useRef<HTMLInputElement>(null);
   const { favoriteGifs: favorites = empty } = usePickerSettings();
   const term = query.trim();
@@ -112,7 +115,8 @@ export function GifFrontPicker({ onSelect, placeholder, results, onResultsKeyDow
   return <div className="gifPicker" id="gif-picker-tab-panel" role="tabpanel" onKeyDown={term && results ? onResultsKeyDown : navigateGifs}>
     <div className="gifHeader">
       <SearchBar inputRef={input} query={query} onChange={change} onClear={home}
-        placeholder={placeholder ?? t("T1Frnm")} size="md" autoFocus={!isPhone()} />
+        placeholder={placeholder ?? searchLabel} size="md" autoFocus={!isPhone()} />
+      <Slot name="gif.picker.header" props={{}} />
     </div>
     {content()}
   </div>;

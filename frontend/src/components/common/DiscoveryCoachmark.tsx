@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { usePart } from "@/extensions/Part";
 import { XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { Heading, Text } from "./Text";
@@ -39,8 +40,9 @@ function useTargetVisible(target: RefObject<HTMLElement | null>, enabled: boolea
 }
 
 export function DiscoveryCoachmark({ target, align = "start", position = "right", title, body, graphic, graphicSize = "md", gradient, actions, dismissOnScroll = false, onRender, onClose, ...props }: DiscoveryCoachmarkProps) {
+  const allowed = usePart("tips");
   const visible = useTargetVisible(target, props.shown);
-  const shown = props.shown && visible;
+  const shown = props.shown && visible && allowed;
   const layer = useRef<HTMLDivElement>(null);
   const id = useId();
   useEscapeLayer(onClose, shown);

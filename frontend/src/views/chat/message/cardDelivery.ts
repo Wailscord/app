@@ -2,7 +2,7 @@ import { ChannelType, type Channel } from "@/discord/types";
 import { messageLengthLimit } from "@/discord/nitroPerk";
 import { getChannel, getCurrentUser, isFriend, useDraftStore, useUserStore } from "@/stores";
 import { createNonce } from "@/utils/snowflake";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import { MAX_DESTINATIONS, openForwardDM } from "./forwardBatch";
 import { canForwardTo, type Destination } from "./forwarding";
 
@@ -54,7 +54,7 @@ async function deliver(batch: CardShare, job: Delivery): Promise<boolean> {
     return batch.active() && !!channel && sameAudience(job.destination, channel) && canForwardTo(channel);
   };
   if (!target || !current()) return false;
-  job.content ??= prepareContent(batch.comment, target.guild_id ?? null);
+  job.content ??= outgoingContent(batch.comment, target.guild_id ?? null, { channelId: id });
   if (job.content.length > messageLengthLimit(getCurrentUser()?.premium_type)) return false;
   if (!await batch.send(target, job.content, job.nonce, current)) return false;
   batch.delivered.add(id);

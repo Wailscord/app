@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from "react";
 import { Button, Popout, Spinner, Text, TextBadge, Tooltip, useFocusLock } from "@/components/common";
+import { originalMessage } from "@/extensions/useDisplayedMessage";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { SoundboardSound } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
@@ -38,7 +39,7 @@ export function soundRenderer(scope: EmojiPackScope | null, message: ClientMessa
 
 function current({ scope, message, sound }: Trigger) {
   return currentEmojiPackScope(scope) && canReadHistory(getChannel(scope.channelId)) &&
-    getMessage(scope.channelId, message.id) === message && !messageRestriction(message) &&
+    getMessage(scope.channelId, message.id) === originalMessage(message) && !messageRestriction(message) &&
     (isHistoryMessage(message) || !!pendingSound(message, scope.account, sound.guild_id, sound.sound_id));
 }
 

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { Channel, Message } from "@/discord/types";
+import { originalMessage } from "@/extensions/useDisplayedMessage";
 import { renderEmbeds, useUserSetting } from "@/stores";
 import { getSelectedChannelId, useSelectedChannelId } from "@/stores/selected";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
@@ -28,10 +29,10 @@ export function useShopSource(message: Message, channel: Channel, kind: "embed" 
   const current = useCallback(() => {
     const gateway = useLurkingStore.getState();
     return !!auth && auth === useUserStore.getState().authSession && gateway.connected && connection === gateway.generation &&
-      getMessage(channel.id, message.id) === message && !messageRestriction(message) && (kind === "interaction" || renderEmbeds()) && allowed();
+      getMessage(channel.id, message.id) === originalMessage(message) && !messageRestriction(message) && (kind === "interaction" || renderEmbeds()) && allowed();
   }, [allowed, auth, connection, message, channel.id, kind]);
   const readable = useAccess(allowed);
-  return readable && auth && connection !== null && !restriction && original === message ? current : undefined;
+  return readable && auth && connection !== null && !restriction && original === originalMessage(message) ? current : undefined;
 }
 
 export function usePrivateShareSource(message: Message, channel: Channel) {

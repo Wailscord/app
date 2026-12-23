@@ -16,6 +16,7 @@ type desktopActivity struct {
 	lastInput, blockedAt int64
 	locked, suspended    bool
 	background           bool
+	returned             bool
 	since                int64
 	afk                  bool
 	revision             uint64
@@ -103,7 +104,10 @@ func (s *Session) refreshIdle(ctx context.Context, elapsed, timeout time.Duratio
 		}
 	}
 	away := now - a.lastInput
-	idle := blocked || away > idleAfter.Milliseconds()
+	options := s.optionsLocked()
+	after := int64(options.IdleAfter) * 1000
+	idle := blocked || after > 0 && away > after || options.StayIdle && a.since != 0 && !a.returned
+	a.returned = false
 	afk := blocked || a.blockedAt != 0 || timeout == 0 || away > min(timeout, idleAfter).Milliseconds()
 	changed := idle != (a.since != 0)
 	afkChanged := afk != a.afk

@@ -358,6 +358,40 @@ func TestInstall(t *testing.T) {
 	}
 }
 
+func TestInstallTwoOfOneRepository(t *testing.T) {
+	r, _ := diskRegistry(t)
+	ctx := t.Context()
+	version := func(id, version string) string {
+		return uiPackage(t, func(m *sdk.Manifest) { m.ID, m.Version = id, version }, nil)
+	}
+	for _, id := range []string{"clock", "notes"} {
+		if err := r.Install(ctx, version(id, "1.0.0"), id, "a/several", nil); err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Enable(ctx, id, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before, _ := r.Get("notes")
+	if err := r.Install(ctx, version("clock", "1.1.0"), "clock", "a/several", nil); err != nil {
+		t.Fatal(err)
+	}
+	clock, _ := r.Get("clock")
+	notes, _ := r.Get("notes")
+	if clock.Manifest.Version != "1.1.0" || clock.Status != StatusRunning || clock.Repo != "a/several" {
+		t.Fatalf("updated %+v", clock)
+	}
+	if notes.Manifest.Version != "1.0.0" || notes.Status != StatusRunning || notes.FrontendURL != before.FrontendURL || notes.Repo != "a/several" {
+		t.Fatalf("the update of clock changed notes: %+v", notes)
+	}
+	if err := r.Uninstall(ctx, "clock"); err != nil {
+		t.Fatal(err)
+	}
+	if left := r.List(); len(left) != 1 || left[0].Manifest.ID != "notes" || left[0].Status != StatusRunning {
+		t.Fatalf("after removing clock: %+v", left)
+	}
+}
+
 func TestInstallKeepsOtherFolders(t *testing.T) {
 	r, _ := diskRegistry(t)
 	broken := filepath.Join(r.opts.Dir, "ui")

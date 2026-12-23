@@ -10,7 +10,7 @@ import { openNitroPurchase } from "@/views/nitroOrbs";
 import { ColorControls } from "./ProfileColorSettings";
 import { ShareTheme } from "./ShareTheme";
 import { ThemeGallery } from "./ThemeGallery";
-import { settingError } from "./prefs";
+import { settingError, useThemesUnlocked } from "./prefs";
 import { applyTheme, cancelTheme, editTheme, useThemeEditor } from "./themeEditor";
 import "./themeEditor.css";
 
@@ -33,7 +33,7 @@ function Amount({ label, value, max, change }: { label: string; value: number; m
 }
 
 function Editor({ draft }: { draft: NonNullable<ReturnType<typeof useThemeEditor.getState>["draft"]> }) {
-  const premium = useCurrentUser()?.premium_type === 2;
+  const nitro = useCurrentUser()?.premium_type === 2, unlocked = useThemesUnlocked();
   const { original, value, saving, fromSettings } = draft;
   const { colors, theme, baseMix, gradientAngle } = value;
   const [selected, select] = useState(0);
@@ -97,13 +97,13 @@ function Editor({ draft }: { draft: NonNullable<ReturnType<typeof useThemeEditor
         <Button variant="secondary" fullWidth disabled={clean} onClick={() => replace(original)}>{t("yBZMsQ")}</Button>
       </div>
     </div>
-    <footer className={premium ? "" : "themeUpsell"}>
-      {premium ? <Button variant="icon-only" icon={ShareIcon} aria-label={t("zgFs8C")} title={t("RDE0Sc")} disabled={saving}
-        onClick={() => setSharing(true)} /> : <Button icon={NitroWheelIcon} fullWidth onClick={openNitroPurchase}>{t("pj0XBN")}</Button>}
-      <Button variant="secondary" disabled={saving} fullWidth onClick={() => cancelTheme()}>{t(!premium && fromSettings ? "Olc2K3" : "13/7kX")}</Button>
-      {premium && <Button fullWidth submitting={saving} disabled={saving} onClick={() => void applyTheme().catch(settingError)}>{t("1Qm822")}</Button>}
+    <footer className={unlocked ? "" : "themeUpsell"}>
+      {nitro ? <Button variant="icon-only" icon={ShareIcon} aria-label={t("zgFs8C")} title={t("RDE0Sc")} disabled={saving}
+        onClick={() => setSharing(true)} /> : !unlocked && <Button icon={NitroWheelIcon} fullWidth onClick={openNitroPurchase}>{t("pj0XBN")}</Button>}
+      <Button variant="secondary" disabled={saving} fullWidth onClick={() => cancelTheme()}>{t(!unlocked && fromSettings ? "Olc2K3" : "13/7kX")}</Button>
+      {unlocked && <Button fullWidth submitting={saving} disabled={saving} onClick={() => void applyTheme().catch(settingError)}>{t("1Qm822")}</Button>}
     </footer>
-    {premium && sharing && <ShareTheme theme={value} close={() => setSharing(false)} />}
+    {nitro && sharing && <ShareTheme theme={value} close={() => setSharing(false)} />}
   </aside>;
 }
 

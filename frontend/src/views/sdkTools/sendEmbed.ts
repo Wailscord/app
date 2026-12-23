@@ -5,7 +5,7 @@ import { Permissions } from "@/utils/permissions";
 import { MAX_DESTINATIONS, openForwardDM } from "@/views/chat/message/forwardBatch";
 import { canForwardTo, type Destination } from "@/views/chat/message/forwarding";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import type { EmbedShare } from "./embedSelection";
 import type { ShopProduct } from "@/stores/actions/shop";
 import type { GameServerShare } from "@/markdown/gameServers";
@@ -34,7 +34,7 @@ export async function sendEmbed(share: ShareTarget, destinations: readonly Desti
     if (!target || collectible && !isPrivateChannel(target) || !canForwardTo(target) || embedIssue({ channel: target })) return false;
     if (user && (target.type !== ChannelType.DM || (target.recipient_ids?.[0] ?? target.recipients?.[0]?.id) !== user.id ||
       (!channel && !isFriend(user.id)))) return false;
-    const text = server && !message ? share.url : `${share.url}\n\n${prepareContent(message, target.guild_id ?? null)}`;
+    const text = server && !message ? share.url : `${share.url}\n\n${outgoingContent(message, target.guild_id ?? null, { channelId: id })}`;
     if (text.length > messageLengthLimit(getCurrentUser()?.premium_type)) return false;
     if (!await sendMessage(id, text, { location, optimistic: false })) return false;
     sent.add(id);

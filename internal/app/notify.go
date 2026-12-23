@@ -33,6 +33,7 @@ type Notification struct {
 	ChannelID    snowflake.ID `json:"channelId,omitempty"`
 	MessageID    snowflake.ID `json:"messageId,omitempty"`
 	ResourceID   snowflake.ID `json:"resourceId,omitempty"`
+	Path         string       `json:"path,omitempty"`
 }
 
 type notificationCenter interface {
@@ -188,6 +189,9 @@ func notificationClick(st *state.State, response notifications.NotificationRespo
 	}
 	if n.isResource() {
 		n.GuildID, n.ResourceID = id("guildId"), id("resourceId")
+	} else if n.Kind == "extension" {
+		n.ResourceID = id("resourceId")
+		n.Path, _ = response.UserInfo["path"].(string)
 	} else if n.isFriend() {
 		n.ResourceID = id("resourceId")
 	} else {
@@ -212,9 +216,9 @@ func (n Notification) allowed(st *state.State) bool {
 		return n.ChannelID == 0 && n.GuildID == 0 && n.MessageID == 0 &&
 			st.CanNotifyRelationship(n.AccountID, n.ResourceID, n.Kind != "friend-request")
 	}
-	if n.Kind == "restricted-hours" {
+	if n.Kind == "restricted-hours" || n.Kind == "extension" {
 		me, ok := st.Me()
-		return ok && me.ID == n.AccountID && n.ChannelID == 0 && n.GuildID == 0 && n.MessageID == 0 && n.ResourceID == 0
+		return ok && me.ID == n.AccountID && n.ChannelID == 0 && n.GuildID == 0 && n.MessageID == 0 && (n.ResourceID != 0) == (n.Kind == "extension")
 	}
 	if !n.isResource() {
 		return n.MessageID != 0 && n.ChannelID != 0 && st.CanNotify(n.AccountID, n.ChannelID, n.Kind == "reaction")
@@ -391,8 +395,11 @@ func (n Notification) target() map[string]any {
 	if n.isResource() {
 		target["guildId"] = n.GuildID.String()
 		target["resourceId"] = n.ResourceID.String()
-	} else if n.isFriend() {
+	} else if n.isFriend() || n.Kind == "extension" {
 		target["resourceId"] = n.ResourceID.String()
+		if n.Path != "" {
+			target["path"] = n.Path
+		}
 	} else if n.Kind != "restricted-hours" {
 		target["messageId"] = n.MessageID.String()
 	}
@@ -408,7 +415,7 @@ func (n Notification) options() notifications.NotificationOptions {
 	var id string
 	if n.Kind == "restricted-hours" {
 		id = "wailscord-" + account + "-restricted-hours"
-	} else if n.isResource() || n.isFriend() {
+	} else if n.isResource() || n.isFriend() || n.Kind == "extension" {
 		id = "wailscord-" + account + "-" + n.Kind + "-" + n.ResourceID.String()
 	} else {
 		id = "wailscord-" + account + "-" + n.MessageID.String()

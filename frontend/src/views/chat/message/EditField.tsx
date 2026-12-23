@@ -4,13 +4,14 @@ import { t, tx } from "@/i18n";
 import { useCurrentUser } from "@/stores";
 import { messageContent } from "@/stores/actions/messages";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import { EditInput } from "@/views/composer/EditInput";
 import { useCanSend } from "@/views/composer/MessageInput";
 import "./edit.css";
 
 interface EditProps {
   channel: Channel;
+  messageId?: string;
   original: string;
   hasMedia: boolean;
   scheduled?: boolean;
@@ -32,7 +33,7 @@ export function EditField(props: EditProps) {
     if (pending || denied) return;
     if (value === original) return cancel();
     if (deleting) return props.remove();
-    const content = prepareContent(value.trim(), guildId);
+    const content = outgoingContent(value.trim(), guildId, { channelId: channel.id, messageId: props.messageId });
     const text = scheduled ? messageContent(content).content : content;
     if (!text && !hasMedia) return setError(t("PocpFu"));
     if (text.length > max) return setError(t("l8rYLt"));

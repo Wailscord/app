@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, ConfirmModal, CopyButton, EmptyState, TabBar, Text } from "@/components/common";
+import { Button, ConfirmModal, CopyButton, EmptyState, SearchBar, TabBar, Text } from "@/components/common";
 import { FolderIcon, RefreshIcon } from "@/icons";
 import { ExtensionService, errorText, isMock } from "@/platform/native";
 import { isAndroid } from "@/platform/phone";
@@ -11,8 +11,12 @@ import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
 import { stoppedDependents } from "@/extensions/dependencies";
 import { ExtensionCard, PermissionList } from "./ExtensionCard";
 import { Catalog } from "./ExtensionCatalog";
-import { dependencyPrompt, disabledDependencies, missingOffers, newPermissions, newerVersion, sortInstalled, type DependencyPrompt } from "./extensionForm";
+import { carryOut, dependencyPrompt, extensionKey, installPlan, newPermissions, offerFor, searchInstalled, sortInstalled, updateFor, type DependencyPrompt, type InstallStep } from "./extensionForm";
 import "./extensions.css";
+
+const SEARCH_FROM = 9;
+const UPDATE_ALL = "update-all";
+const keyOf = ({ repo, manifest }: ExtensionInfo | CatalogEntry) => extensionKey(repo, manifest.id);
 
 function TrustNotice() {
   return <Text variant="body-md/normal">Extensions come from other people. They run inside Wailscord, so they can read your messages and act as you. The list says what an extension asks for, but it can't stop a harmful one. Install only what you trust.</Text>;
@@ -29,16 +33,17 @@ function EnableDependenciesModal({ prompt, extensions, close, enable }: { prompt
 
 type Dialog =
   | { kind: "enable" | "remove"; info: ExtensionInfo }
-  | { kind: "update"; info: ExtensionInfo; plan: Installation }
+  | { kind: "update"; info: ExtensionInfo; offer: CatalogEntry; steps: InstallStep[] }
+  | { kind: "update-all"; steps: InstallStep[] }
   | { kind: "disable"; info: ExtensionInfo; dependents: ExtensionInfo[] }
-  | { kind: "install"; plan: Installation }
+  | { kind: "install"; offer: CatalogEntry; steps: InstallStep[] }
   | { kind: "dependencies"; prompt: DependencyPrompt };
 
 function useActions() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const run = useCallback(async (id: string, action: () => Promise<unknown>) => {
-    setBusy(id);
+  const run = useCallback(async (key: string, action: () => Promise<unknown>) => {
+    setBusy(key);
     setError("");
     try {
       await action();
@@ -85,39 +90,53 @@ async function disable({ manifest }: ExtensionInfo) {
   if (stopped.length) showToast(`Stopped: ${stopped.join(", ")}`);
 }
 
-interface Installation {
-  offer: CatalogEntry;
-  dependencies: CatalogEntry[];
-  disabled: ExtensionInfo[];
+async function apply({ manifest, offer, turnOn }: InstallStep) {
+  if (offer) await ExtensionService.install(offer.repo, manifest.id, manifest.permissions ?? []);
+  if (turnOn) await ExtensionService.enable(manifest.id, true);
 }
 
-function installation(offer: CatalogEntry, entries: CatalogEntry[], all: ExtensionInfo[]): Installation {
-  const dependencies = missingOffers(offer, entries, all);
-  return { offer, dependencies, disabled: disabledDependencies([offer, ...dependencies].map((entry) => entry.manifest), all) };
+async function install({ manifest }: CatalogEntry, steps: InstallStep[]) {
+  await carryOut(steps, apply);
+  showToast(`Installed ${manifest.name} ${manifest.version}`, { kind: "success" });
 }
 
-async function install({ offer, dependencies, disabled }: Installation, turnOn: boolean) {
-  const add = ({ repo, manifest }: CatalogEntry) => ExtensionService.install(repo, manifest.permissions ?? []);
-  for (const entry of dependencies) await add(entry);
-  if (turnOn) for (const { manifest } of [...disabled, ...dependencies]) await ExtensionService.enable(manifest.id, true);
-  await add(offer);
-  if (turnOn) await ExtensionService.enable(offer.manifest.id, true);
-  showToast(`Installed ${offer.manifest.name} ${offer.manifest.version}`, { kind: "success" });
+async function updateAll(steps: InstallStep[]) {
+  await carryOut(steps, apply);
+  showToast(`Updated ${steps.filter((step) => step.info && step.offer).length} extensions`, { kind: "success" });
 }
 
-function Additions({ offers, disabled }: { offers: CatalogEntry[]; disabled: ExtensionInfo[] }) {
+const isUpdate = ({ info, offer }: InstallStep) => info != null && offer != null;
+
+function Additions({ steps }: { steps: InstallStep[] }) {
   return <div className="extensionPromptList">
-    {offers.map((entry) => <div key={entry.repo}>
-      <Text variant="body-md/semibold">{entry.manifest.name} {entry.manifest.version}</Text>
-      <Text variant="body-sm/normal" color="text-subtle">{entry.repo}</Text>
-      <PermissionList permissions={entry.manifest.permissions} />
-    </div>)}
-    {disabled.map(({ manifest }) => <div key={manifest.id}>
+    {steps.map(({ manifest, offer }) => <div key={manifest.id}>
       <Text variant="body-md/semibold">{manifest.name} {manifest.version}</Text>
-      <Text variant="body-sm/normal" color="text-subtle">Already installed. This turns it on.</Text>
+      <Text variant="body-sm/normal" color="text-subtle">{offer ? offer.repo : "Already installed. This turns it on."}</Text>
       <PermissionList permissions={manifest.permissions} />
     </div>)}
   </div>;
+}
+
+function Updates({ steps }: { steps: InstallStep[] }) {
+  return <div className="extensionPromptList">
+    {steps.map(({ manifest, info, offer, turnOn }) => info && offer && <div key={manifest.id}>
+      <Text variant="body-md/semibold">{manifest.name}</Text>
+      <Text variant="body-sm/normal" color="text-subtle">{info.manifest.version} to {manifest.version}{turnOn && !info.enabled && ". This also turns it on."}</Text>
+      <PermissionList title="Can now also" permissions={newPermissions(info, offer)} />
+    </div>)}
+  </div>;
+}
+
+function UpdateAllModal({ steps, close, run }: { steps: InstallStep[]; close: () => void; run: Run }) {
+  const updates = steps.filter(isUpdate);
+  const others = steps.filter((step) => !isUpdate(step));
+  const asksForMore = updates.some(({ info, offer }) => info && offer && newPermissions(info, offer).length > 0);
+  return <ConfirmModal title={`Update ${updates.length} extensions?`} confirmText="Update All" onClose={close}
+    onConfirm={async () => { await run(UPDATE_ALL, () => updateAll(steps)); }}>
+    {!asksForMore && <Text>None of them asks for more permissions.</Text>}
+    <Updates steps={updates} />
+    {others.length > 0 && <><Text>The new versions also need these extensions.</Text><Additions steps={others} /></>}
+  </ConfirmModal>;
 }
 
 function FolderHint({ onReload }: { onReload: () => void }) {
@@ -140,42 +159,82 @@ function ExtensionDialog({ dialog, all, run, close, prompt }: { dialog: Dialog; 
   if (dialog.kind === "dependencies") {
     const info = all.find((e) => e.manifest.id === dialog.prompt.id);
     return <EnableDependenciesModal prompt={dialog.prompt} extensions={all} close={close}
-      enable={async () => { if (info && !info.enabled) await run(info.manifest.id, () => enable(info, true, prompt)); }} />;
+      enable={async () => { if (info && !info.enabled) await run(keyOf(info), () => enable(info, true, prompt)); }} />;
   }
   if (dialog.kind === "install") {
-    const { offer, dependencies, disabled } = dialog.plan;
+    const { offer, steps } = dialog;
     return <ConfirmModal title={`Install ${offer.manifest.name}?`} confirmText="Install" onClose={close}
-      onConfirm={async () => { await run(offer.repo, () => install(dialog.plan, true)); }}>
+      onConfirm={async () => { await run(keyOf(offer), () => install(offer, steps)); }}>
       <TrustNotice />
-      <Additions offers={[offer, ...dependencies]} disabled={disabled} />
+      <Additions steps={steps.toReversed()} />
     </ConfirmModal>;
   }
+  if (dialog.kind === "update-all") return <UpdateAllModal steps={dialog.steps} close={close} run={run} />;
   const { info } = dialog;
   const { id, name, permissions } = info.manifest;
+  const key = keyOf(info);
   if (dialog.kind === "disable") {
-    return <ConfirmModal title={`Turn off ${name}?`} confirmText="Turn Off" variant="danger" onClose={close} onConfirm={async () => { await run(id, () => disable(info)); }}>
+    return <ConfirmModal title={`Turn off ${name}?`} confirmText="Turn Off" variant="danger" onClose={close} onConfirm={async () => { await run(key, () => disable(info)); }}>
       <Text>These extensions need it and will stop.</Text>
       <div className="extensionPromptList">{dialog.dependents.map((e) => <Text key={e.manifest.id}>{e.manifest.name}</Text>)}</div>
     </ConfirmModal>;
   }
   if (dialog.kind === "remove") {
-    return <ConfirmModal title={`Remove ${name}?`} confirmText="Remove" variant="danger" onClose={close} onConfirm={async () => { await run(id, () => ExtensionService.uninstall(id)); }}>
+    return <ConfirmModal title={`Remove ${name}?`} confirmText="Remove" variant="danger" onClose={close} onConfirm={async () => { await run(key, () => ExtensionService.uninstall(id)); }}>
       <Text>This deletes the extension with its settings and saved data.</Text>
     </ConfirmModal>;
   }
   if (dialog.kind === "update") {
-    const { offer, dependencies, disabled } = dialog.plan;
+    const { offer, steps } = dialog;
     return <ConfirmModal title={`Update ${name}?`} confirmText="Update" onClose={close}
-      onConfirm={async () => { await run(id, () => install(dialog.plan, info.enabled)); }}>
+      onConfirm={async () => { await run(key, () => install(offer, steps)); }}>
       <Text>Version {offer.manifest.version} needs more than the one you have.</Text>
       <div className="extensionPromptList"><PermissionList permissions={newPermissions(info, offer)} /></div>
-      <Additions offers={dependencies} disabled={info.enabled ? disabled : []} />
+      <Additions steps={steps.filter((step) => step.offer !== offer)} />
     </ConfirmModal>;
   }
-  return <ConfirmModal title={`Turn on ${name}?`} confirmText="Turn On" onClose={close} onConfirm={async () => { await run(id, () => enable(info, false, prompt)); }}>
+  return <ConfirmModal title={`Turn on ${name}?`} confirmText="Turn On" onClose={close} onConfirm={async () => { await run(key, () => enable(info, false, prompt)); }}>
     <TrustNotice />
     <div className="extensionPromptList"><PermissionList permissions={permissions} /></div>
   </ConfirmModal>;
+}
+
+interface InstalledProps {
+  all: ExtensionInfo[];
+  entries: CatalogEntry[];
+  busy: string | null;
+  isFeatured: (repo?: string) => boolean;
+  run: Run;
+  open: (dialog: Dialog) => void;
+}
+
+function Installed({ all, entries, busy, isFeatured, run, open }: InstalledProps) {
+  const [query, setQuery] = useState("");
+  const searchable = all.length >= SEARCH_FROM;
+  const shown = sortInstalled(searchable ? searchInstalled(all, query) : all, isFeatured);
+  const updates = all.flatMap((info) => updateFor(info, entries) ?? []);
+  const toggle = (info: ExtensionInfo) => {
+    const dependents = stoppedDependents(info, all);
+    if (!info.enabled) open({ kind: "enable", info });
+    else if (dependents.length) open({ kind: "disable", info, dependents });
+    else void run(keyOf(info), () => disable(info));
+  };
+  const update = (info: ExtensionInfo) => {
+    const offer = updateFor(info, entries);
+    if (!offer) return;
+    const steps = installPlan([offer], entries, all);
+    if (newPermissions(info, offer).length || steps.length > 1) open({ kind: "update", info, offer, steps });
+    else void run(keyOf(info), () => install(offer, steps));
+  };
+  return <>
+    {(searchable || updates.length > 1) && <div className="extensionTools">
+      {searchable && <SearchBar query={query} onChange={setQuery} placeholder="Search installed extensions" aria-label="Search installed extensions" />}
+      {updates.length > 1 && <Button size="small" disabled={busy != null} submitting={busy === UPDATE_ALL} onClick={() => open({ kind: "update-all", steps: installPlan(updates, entries, all) })}>Update All</Button>}
+    </div>}
+    {shown.map((info) => <ExtensionCard key={keyOf(info)} info={info} path={offerFor(info, entries)?.path} featured={isFeatured(info.repo)} busy={busy != null}
+      update={updateFor(info, entries)?.manifest.version} onToggle={toggle} onUpdate={update} onRemove={(target) => open({ kind: "remove", info: target })} />)}
+    {all.length > 0 && shown.length === 0 && <EmptyState title="No extensions found">Try another search.</EmptyState>}
+  </>;
 }
 
 export function ExtensionsPage() {
@@ -187,32 +246,16 @@ export function ExtensionsPage() {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   useEffect(() => { ExtensionService.featured().then(setFeatured, (err: unknown) => console.error("[extensions] featured list", err)); }, []);
   const isFeatured = (repo?: string) => featured.some((name) => name.toLowerCase() === repo?.toLowerCase());
-  const offerFor = (info: ExtensionInfo) => catalog?.entries.find((entry) => entry.repo.toLowerCase() === info.repo?.toLowerCase() && !entry.problem);
-  const prompt = (next: DependencyPrompt) => setDialog({ kind: "dependencies", prompt: next });
-
-  const toggle = (info: ExtensionInfo) => {
-    const dependents = stoppedDependents(info, all);
-    if (!info.enabled) setDialog({ kind: "enable", info });
-    else if (dependents.length) setDialog({ kind: "disable", info, dependents });
-    else void run(info.manifest.id, () => disable(info));
-  };
-  const update = (info: ExtensionInfo) => {
-    const offer = offerFor(info);
-    if (!offer) return;
-    const plan = installation(offer, catalog?.entries ?? [], all);
-    if (newPermissions(info, offer).length || plan.dependencies.length || info.enabled && plan.disabled.length) setDialog({ kind: "update", info, plan });
-    else void run(info.manifest.id, () => install(plan, false));
-  };
+  const entries = catalog?.entries ?? [];
   return <Panel><Category title="Extensions" id="extensions" subtitle="Add features to Wailscord.">
     <TabBar items={[{ id: "installed", label: "Installed" }, { id: "browse", label: "Browse" }]} selected={tab} onSelect={setTab} />
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
+    {error && <Text role="alert" color="text-feedback-critical" className="extensionProblems">{error}</Text>}
     {tab === "browse" ? <Catalog catalog={catalog} loading={loading} installed={all} busy={busy} onRefresh={refresh}
-      onInstall={(offer) => setDialog({ kind: "install", plan: installation(offer, catalog?.entries ?? [], all) })} /> : <>
-      {sortInstalled(all, isFeatured).map((info) => <ExtensionCard key={info.manifest.id} info={info} featured={isFeatured(info.repo)} busy={busy != null}
-        update={newerVersion(info, offerFor(info))} onToggle={toggle} onUpdate={update} onRemove={(target) => setDialog({ kind: "remove", info: target })} />)}
+      onInstall={(offer) => setDialog({ kind: "install", offer, steps: installPlan([offer], entries, all) })} /> : <>
+      <Installed all={all} entries={entries} busy={busy} isFeatured={isFeatured} run={run} open={setDialog} />
       {all.length === 0 && !error && <EmptyState title="No extensions installed"><Button onClick={() => setTab("browse")}>Browse Extensions</Button></EmptyState>}
       <FolderHint onReload={() => void run("reload", ExtensionService.reload)} />
     </>}
-    {dialog && <ExtensionDialog dialog={dialog} all={all} run={run} close={() => setDialog(null)} prompt={prompt} />}
+    {dialog && <ExtensionDialog dialog={dialog} all={all} run={run} close={() => setDialog(null)} prompt={(next) => setDialog({ kind: "dependencies", prompt: next })} />}
   </Category></Panel>;
 }

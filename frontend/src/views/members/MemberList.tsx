@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Avatar, Clickable, Popout, Scroller, Tag, Text, Tooltip, cx, openContextMenu } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
+import { Slot } from "@/extensions/Slot";
 import { BoostGemIcon, CrownIcon, GroupIcon, LockIcon } from "@/icons";
 import { getLocale, t } from "@/i18n";
 import { showsRoleIcon } from "@/discord/roleIcons";
@@ -83,7 +84,7 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
     <Popout position="left" align="top" spacing={16} shouldShow={selected} onRequestOpen={() => { if (!skipToggle.current) setSelected(true); skipToggle.current = false; }} onRequestClose={() => { if (!skipToggle.current) setSelected(false); skipToggle.current = false; }} renderPopout={({ closePopout }) => <UserPopout userId={userId} guildId={guildId} channelId={channelId} onClose={closePopout} />}>
       <Clickable ref={row}
         className={cx("ml-member ml-container ml-clickable", status === "offline" && !selected && "ml-offline", selected && "ml-selected")}
-        role="listitem" aria-selected={selected} aria-posinset={index + 1} aria-setsize={total}
+        role="listitem" data-user-id={userId} aria-selected={selected} aria-posinset={index + 1} aria-setsize={total}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         onClick={(e) => { skipToggle.current = e.shiftKey; if (e.shiftKey) { e.preventDefault(); mention(); } }}
         onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channelId} onClose={close} />)}
@@ -100,6 +101,7 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
               {guildId && <LeaderboardBadge guildId={guildId} userId={userId} />}
               {user.bot === true && <Tag type="BOT" verified={((user.public_flags ?? 0) & 65536) !== 0} className="ml-botTag" />}
               {crown && <Tooltip text={t("pclUFJ")}><CrownIcon size="custom" width={14} height={14} className="ml-ownerIcon" color="currentColor" /></Tooltip>}
+              <Slot name="member.decorations" props={{ user, guildId, channelId, member }} />
               {member?.premium_since != null && <Tooltip text={t("IWkAq7", { date: new Date(member.premium_since) })}><BoostGemIcon size="custom" width={14} height={14} color="var(--guild-boosting-pink,#f47fff)" className="ml-premiumIcon" /></Tooltip>}
             </div>
             <div className="ml-subText"><ActivityStatus userId={userId} activities={activities} animateEmoji={hovered} bot={user.bot} quest={!!quest} /></div>

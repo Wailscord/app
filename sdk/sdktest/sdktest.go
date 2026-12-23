@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"os"
 	"runtime"
 	"slices"
@@ -256,6 +257,9 @@ func (e *Extension) CallTool(ctx context.Context, call sdk.ToolCall) (json.RawMe
 
 // SetSetting changes a setting while the extension runs.
 func (e *Extension) SetSetting(key string, value any) {
+	e.mu.Lock()
+	e.settings[key] = value
+	e.mu.Unlock()
 	e.notify("settingChanged", sdk.SettingChange{Key: key, Value: value})
 }
 
@@ -288,7 +292,7 @@ func (e *Extension) answer(ctx context.Context, method string, params json.RawMe
 		return hostrpc.Call(ctx, e.c.Discord, hostrpc.AskGuard(e.conn), method, params)
 	}
 	group, _, _ := strings.Cut(method, ".")
-	need := map[string]sdk.Permission{"subscribe": sdk.PermEvents, "service": sdk.PermServices, "tools": sdk.PermTools, "storage": sdk.PermStorage, "fetch": sdk.PermNetwork}
+	need := map[string]sdk.Permission{"subscribe": sdk.PermEvents, "service": sdk.PermServices, "tools": sdk.PermTools, "extensions": sdk.PermExtensions, "storage": sdk.PermStorage, "fetch": sdk.PermNetwork, "presence": sdk.PermGateway}
 	if err := e.need(need[group]); err != nil {
 		return nil, err
 	}
@@ -297,6 +301,10 @@ func (e *Extension) answer(ctx context.Context, method string, params json.RawMe
 		return e.answerService(ctx, method, params)
 	case "tools":
 		return e.answerTools(ctx, method, params)
+	case "presence":
+		return nil, nil
+	case "extensions":
+		return e.answerExtensions(method, params)
 	case "storage":
 		return e.answerStorage(method, params)
 	case "subscribe":
@@ -338,6 +346,47 @@ func (e *Extension) answerService(ctx context.Context, method string, params jso
 		return nil, fmt.Errorf("%w: %s", sdk.ErrNotRunning, in.Service)
 	}
 	return provider.conn.Call(ctx, "serviceCall", in)
+}
+
+func (e *Extension) answerExtensions(method string, params json.RawMessage) (any, error) {
+	others := slices.DeleteFunc(e.c.running(), func(other *Extension) bool { return other == e })
+	if method == "extensions.list" {
+		out := []sdk.InstalledExtension{}
+		for _, other := range others {
+			m := other.Manifest
+			other.mu.Lock()
+			out = append(out, sdk.InstalledExtension{ID: m.ID, Name: m.Name, Version: m.Version, Description: m.Description,
+				Enabled: true, Status: "running", Settings: m.Settings, Values: maps.Clone(other.settings)})
+			other.mu.Unlock()
+		}
+		return out, nil
+	}
+	var in struct {
+		sdk.ChangeParams
+		Enabled bool `json:"enabled"`
+	}
+	if err := json.Unmarshal(params, &in); err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(others, func(other *Extension) bool { return other.Manifest.ID == in.Extension })
+	if i < 0 {
+		return nil, fmt.Errorf("unknown extension %s", in.Extension)
+	}
+	switch method {
+	case "extensions.enable":
+		if !in.Enabled {
+			others[i].Stop()
+		}
+		return nil, nil
+	case "extensions.change":
+		var value any
+		if err := json.Unmarshal(in.Value, &value); err != nil {
+			return nil, err
+		}
+		others[i].SetSetting(in.Key, value)
+		return nil, nil
+	}
+	return nil, fmt.Errorf("%w: %s", sdk.ErrUnknownMethod, method)
 }
 
 func (e *Extension) answerTools(ctx context.Context, method string, params json.RawMessage) (any, error) {

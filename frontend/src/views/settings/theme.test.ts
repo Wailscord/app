@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDeviceSettings, onDeviceSettings } from "@/extensions/device";
+import { addHook } from "@/extensions/hooks";
 import { chatBarButtons } from "@/views/composer/chatBar";
 import { getTheme, mergeSettingsLocal, useUserSettingsStore } from "@/stores/userSettings";
 import { api, updateUserSettings } from "@/stores/actions";
@@ -80,6 +81,27 @@ it("steps from the slider choice, stops at both limits and saves the reset on th
   await useLocalPrefs.persist.rehydrate();
   expect(useLocalPrefs.getState().zoom).toBe(100);
   expect(updateUserSettings).not.toHaveBeenCalled();
+});
+
+it("keeps a color theme that an extension unlocks on this device and hides it without the extension", async ({ onTestFinished }) => {
+  onTestFinished(() => {
+    emit("LOGOUT", null);
+    useLocalPrefs.setState(useLocalPrefs.getInitialState(), true);
+    storage.clear();
+  });
+  emit("READY", { user: { id: "1", username: "free", premium_type: 0 }, guilds: [] });
+  const changed = vi.fn();
+  const stop = subscribeAppearance(changed);
+  const [preset] = THEME_PRESETS;
+  const lock = addHook("test", "theme.unlocked", () => true);
+  expect(changed).toHaveBeenCalled();
+  await selectPreset(preset);
+  expect(getPreset()).toBe(preset);
+  expect(useLocalPrefs.getState().deviceTheme).toMatchObject({ presetId: preset.id });
+  expect(updateUserSettings).not.toHaveBeenCalled();
+  lock();
+  stop();
+  expect(getPreset()).toBeUndefined();
 });
 
 it("tells extensions about device settings without the learned words", async ({ onTestFinished }) => {

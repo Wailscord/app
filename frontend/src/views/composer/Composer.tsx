@@ -44,7 +44,7 @@ import { removeRelationship, startTyping, stopTyping } from "@/stores/actions";
 import { setReaction } from "@/stores/actions/reactions";
 import { showActionError } from "@/views/menus/alert";
 import { useScheduledMessages } from "@/stores/scheduledMessages";
-import { canPostExpression, canSendSticker } from "@/stores/stickerAccess";
+import { canPostExpression, canSendSticker, stickerText } from "@/stores/stickerAccess";
 import { showToast } from "@/extensions/registry";
 import { registerCommandTarget } from "./commandTargets";
 import { launcherAllowed, useLaunchedApp } from "./appLauncher";
@@ -69,6 +69,7 @@ import { useChatBarButtons } from "./chatBar";
 import { messageLengthLimit } from "@/discord/nitroPerk";
 import { pasteLongText } from "./content";
 import { Editor, type EditorHandle, type EditorProps } from "./editor/Editor";
+import { useEntityDrop } from "./entityDrag";
 import { sendDroppedFiles, submitDraft, type Expression } from "./submit";
 import { openAddPostMedia, postMediaFiles } from "./AddPostMedia";
 import { AttachedSticker } from "./AttachedSticker";
@@ -235,7 +236,7 @@ function useDraftSubmit(channel: Channel, state: SendState, value: string, comma
   const doSubmit = async (expression?: Expression, trigger?: AutocompleteTrigger, placed = false) => {
     if (state.disabled || state.blocked || command || sending) return;
     const sticker = expression && "sticker" in expression;
-    if (sticker && !canSendSticker(channel.id, expression.sticker)) return;
+    if (sticker && !canSendSticker(channel.id, expression.sticker) && stickerText(channel.id, expression.sticker) === undefined) return;
     if (sticker && attachesSticker(channel.id, value, trigger)) {
       useComposerStore.getState().attachSticker(channel.id, expression.sticker);
       if (trigger) editor.current?.insert("", [trigger.start, trigger.end]);
@@ -417,6 +418,7 @@ function ComposerPicker({ channel, picker, commanding, anchor, editor, onSubmit 
     view={picker.view}
     initialPackId={picker.initialPackId}
     emojiOnly={commanding}
+    stickersAsText
     guildId={channel.guild_id ?? null}
     channelId={channel.id}
     anchor={anchor}
@@ -449,6 +451,7 @@ function TextComposer({ channel }: ComposerProps) {
   const sendFiles = useCallback((files: File[]) => void sendDroppedFiles(id, files).catch(showActionError), [id]);
   const acceptsFiles = !command || (command.builtin != null && isTextCommand(command.builtin));
   const dragging = useDragUpload(form, acceptsFiles && !state.disabled && !state.blocked && state.canAttach, addFiles, sendFiles);
+  const dropping = useEntityDrop(form, !command && !state.disabled && !state.blocked, id);
   const showCount = !state.disabled && command == null && (remaining <= state.maxLength / 10 || state.maxLength === 4000 && remaining < 2000);
   const scheduled = useScheduledMessages((s) => s.drafts.get(channel.id));
   const [commandBar, setCommandBar] = useState<HTMLElement | null>(null);
@@ -458,7 +461,7 @@ function TextComposer({ channel }: ComposerProps) {
   return (
     <form ref={form} data-composer-channel={channel.id} className="form formWithLoadedChatInput" onSubmit={(e) => e.preventDefault()}>
       <UploadArea container={form.current?.parentElement ?? null} destination={state.placeholderName} dragging={dragging} />
-      <div ref={container} className={cx("channelTextArea channelTextAreaWithTypingIndicator", state.disabled && "channelTextAreaDisabled", showCount && "charCountShowing", dragging && "highlighted")}>
+      <div ref={container} className={cx("channelTextArea channelTextAreaWithTypingIndicator", state.disabled && "channelTextAreaDisabled", showCount && "charCountShowing", (dragging || dropping) && "highlighted")}>
         {stacked && (
           <div className="stackedBars">
             {commanding && <div ref={setCommandBar} />}

@@ -14,8 +14,8 @@ import { codedLinkSession } from "@/stores/codedLinks";
 import { on } from "@/stores/dispatcher";
 import { guildVerification } from "@/stores/guildVerification";
 import { useDraftStore } from "@/stores/local";
-import { canPostExpression, canSendSticker } from "@/stores/stickerAccess";
-import { selectGif } from "@/stores/actions/composer";
+import { canPostExpression, canSendSticker, stickerText } from "@/stores/stickerAccess";
+import { reportGifSelection } from "@/views/expression/gifSource";
 import { validGif } from "@/utils/gif";
 import { Permissions } from "@/utils/permissions";
 import { recordStickerUse } from "@/views/expression/pickerSettings";
@@ -23,7 +23,7 @@ import { fileLimitMB, fileProblem } from "@/views/forum/files";
 import { useUIState, type PendingReply } from "@/views/uiState";
 import { formatCommand, isTextCommand, requireBuiltin, typedBuiltin, type TextCommand } from "./autocomplete/builtins";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { draftAttachment, messageFile, prepareContent } from "./content";
+import { draftAttachment, messageFile, outgoingContent } from "./content";
 import { finishUpload, ordinaryFiles, trayBytes, useComposerStore, type PendingUpload, type TrayUpload } from "./store";
 import { deliverClipDraft } from "./clipDelivery";
 import { uploadFiles } from "./fileTransfer";
@@ -32,7 +32,7 @@ import { checkSend } from "./sendChecks";
 import { openUploadError, uploadProblem } from "./uploadErrors";
 import { beginTrayTransfer } from "./transferProgress";
 
-function uploadDenied(id: string, voice = false) {
+export function uploadDenied(id: string, voice = false) {
   const channel = getChannel(id);
   if (!channel) return t("IYKTTc");
   if (isPrivateChannel(channel)) {
@@ -155,7 +155,22 @@ on("AUTH_SESSION_CHANGE", () => { authRevision++; });
 export type Expression = { gif: string; selection?: { id: string; query: string } } | { sticker: StickerItem };
 type DraftInput = Expression | { command: TextCommand; message: string };
 
-function draftContent(channel: Channel, value: string, input?: DraftInput) {
+interface PreparedDraft {
+  content: string;
+  sticker?: StickerItem;
+  tts?: boolean;
+  command?: TextCommand;
+  locked?: Emoji[];
+}
+
+function stickerAsText(channel: Channel, draft: PreparedDraft, attached?: StickerItem): PreparedDraft {
+  const { content, sticker = attached } = draft;
+  const text = sticker && stickerText(channel.id, sticker);
+  return text === undefined ? { ...draft, sticker } : { ...draft, content: content ? `${content} ${text}` : text, sticker: undefined };
+}
+
+function draftContent(channel: Channel, value: string, input?: DraftInput): PreparedDraft {
+  const target = { channelId: channel.id };
   if (input && "gif" in input) return { content: input.gif };
   if (input && "sticker" in input) return { content: "", sticker: input.sticker };
   const draft = value.trim();
@@ -163,11 +178,11 @@ function draftContent(channel: Channel, value: string, input?: DraftInput) {
   if (!typed) {
     if (draft.startsWith("@silent") && typedBuiltin(messageContent(draft).content)) throw new Error(t("exOQVY"));
     const locked: Emoji[] = [];
-    return { content: prepareContent(draft, channel.guild_id ?? null, { channel, locked: (emoji) => { locked.push(emoji); } }), locked };
+    return { content: outgoingContent(draft, channel.guild_id ?? null, target, { channel, locked: (emoji) => { locked.push(emoji); } }), locked };
   }
   if (!isTextCommand(typed.name)) throw new Error(t("exOQVY"));
   requireBuiltin(channel, typed.name);
-  const argument = prepareContent(typed.argument, channel.guild_id ?? null);
+  const argument = outgoingContent(typed.argument, channel.guild_id ?? null, target);
   return { content: formatCommand(typed.name, argument), tts: typed.name === "tts", command: typed.name };
 }
 
@@ -184,7 +199,7 @@ async function scheduleMessage(id: string, timestamp: string, message: PostMessa
 function recordExpressionUse(sticker: StickerItem | undefined, gif: Extract<Expression, { gif: string }> | undefined) {
   if (sticker) recordStickerUse(sticker.id);
   if (!gif?.selection) return;
-  void selectGif(gif.selection.id, gif.selection.query).catch((err: unknown) => console.error("[gifs] select failed", err));
+  void reportGifSelection(gif.selection.id, gif.selection.query).catch((err: unknown) => console.error("[gifs] select failed", err));
 }
 
 interface SubmittedDraft {
@@ -214,7 +229,7 @@ export async function submitDraft(channel: Channel, input?: DraftInput) {
   const reply = useUIState.getState().replies[id];
   const uploads = !input || "command" in input ? store.uploads[id] : undefined;
   const attached = input ? undefined : store.stickers[id];
-  const { content, sticker = attached, tts, command, locked } = draftContent(channel, value, input);
+  const { content, sticker, tts, command, locked } = stickerAsText(channel, draftContent(channel, value, input), attached);
   if (!content && !uploads?.length && !sticker) return false;
   const revision = authRevision;
   const current = () => useScheduledMessages.getState().drafts === drafts && authRevision === revision && getCurrentUserId() === author.id;

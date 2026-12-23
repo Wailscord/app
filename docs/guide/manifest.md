@@ -37,7 +37,7 @@ With `$schema`, most editors complete the fields and mark mistakes.
 | `api` | The version of the extension API. It is `1`. |
 | `id` | Lowercase words and digits, joined by `.`, `-` or `_`. |
 | `name` | What people see. |
-| `version` | A [semantic version](https://semver.org). The release action replaces it with your tag. |
+| `version` | A [semantic version](https://semver.org). The release action replaces it with your tag, unless the repository has [several extensions](/guide/publishing#several-extensions-in-one-repository). |
 | `description`, `author` | Shown in the catalog and on the extension's card. |
 | `platforms` | Any of `macos`, `windows`, `linux` and `android`. Leave it out if the extension runs everywhere. |
 | `permissions` | What the extension may do. See [below](#permissions). |
@@ -71,6 +71,7 @@ People see these before they install an extension, and again when an update asks
 | `events` | Receiving gateway events in the backend |
 | `services` | Using services of other extensions |
 | `tools` | Listing and calling the tools of other extensions |
+| `extensions` | Listing other extensions, turning them on or off and changing their settings |
 | `storage` | Keeping values after a restart |
 | `network` | Requests to other websites |
 

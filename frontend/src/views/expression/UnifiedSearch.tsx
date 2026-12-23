@@ -2,13 +2,14 @@ import { useDeferredValue, useMemo, useRef, useState, type KeyboardEvent, type R
 import { Tooltip, useEscapeLayer } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Sticker, StickerItem } from "@/discord/types";
+import { useHookRevision } from "@/extensions/hooks";
 import { GifIcon, LockIcon, ReactionIcon, StickerIcon } from "@/icons";
 import { t } from "@/i18n";
 import { usePickerPacks } from "@/stores/emojiPacks";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
 import { openStickerMenu } from "@/views/menus/StickerContextMenu";
 import { openNitroPurchase } from "@/views/nitroOrbs";
-import { chooseEmoji, EmojiCell, Inspector, isLocked, useSections, type PickedEmoji } from "./EmojiPicker";
+import { chooseEmoji, EmojiCell, Inspector, pickerLocked, useSections, type PickedEmoji } from "./EmojiPicker";
 import { favoriteKey, type PickerEmoji } from "./emojiData";
 import { GifThumbnails } from "./GifFrontPicker";
 import { GifResults } from "./GifGrid";
@@ -72,18 +73,19 @@ function NitroMatches({ label, children }: { label: string; children: ReactNode 
   </div>;
 }
 
-function useMatches(channelId: string, guildId: string | null | undefined, query: string) {
+function useMatches(channelId: string, guildId: string | null | undefined, query: string, stickersAsText?: boolean) {
+  const revision = useHookRevision();
   const packs = usePickerPacks(true)?.packs;
   const { sections, favorites } = useSections(guildId, true, query, false, false, false, packs);
   const { stickerFrecency, favoriteGifs = noGifFavorites } = usePickerSettings();
-  const stickers = useStickerPicker(channelId, query, noFavorites, stickerFrecency?.stickers);
+  const stickers = useStickerPicker(channelId, query, noFavorites, stickerFrecency?.stickers, undefined, stickersAsText);
   const gifs = useGifSearch(query, "picker");
   const found = sections[0]?.emojis;
   const emojis = useMemo(() => {
     const ready: PickerEmoji[] = [], locked: PickerEmoji[] = [];
-    for (const emoji of found ?? []) (isLocked(emoji, guildId) ? locked : ready).push(emoji);
+    for (const emoji of found ?? []) (pickerLocked(emoji, { guildId, channelId, message: true }) ? locked : ready).push(emoji);
     return { ready, locked };
-  }, [found, guildId]);
+  }, [found, guildId, channelId, revision]);
   return {
     emojis, favorites, favoriteGifs, gifs, stickerIndex: stickers.index,
     stickers: {
@@ -133,15 +135,16 @@ interface Props {
   query: string;
   channelId: string;
   guildId: string | null | undefined;
+  stickersAsText?: boolean;
   onSelectEmoji(emoji: PickedEmoji): void;
   onSelectSticker(sticker: StickerItem): void;
   onSelectGif(gif: Gif, insert: boolean, search?: string): void;
   onClose(): void;
 }
 
-export function UnifiedSearch({ primary, query: live, channelId, guildId, onSelectEmoji, onSelectSticker, onSelectGif, onClose }: Props) {
+export function UnifiedSearch({ primary, query: live, channelId, guildId, stickersAsText, onSelectEmoji, onSelectSticker, onSelectGif, onClose }: Props) {
   const query = useDeferredValue(live);
-  const { emojis, favorites, stickers, stickerIndex, gifs, favoriteGifs } = useMatches(channelId, guildId, query);
+  const { emojis, favorites, stickers, stickerIndex, gifs, favoriteGifs } = useMatches(channelId, guildId, query, stickersAsText);
   const [inspected, inspect] = useState<Inspected>();
   const [upsell, showUpsell] = useState<"emoji" | "sticker">();
   const [roleOffer, setRoleOffer] = useState<string>();
@@ -158,9 +161,9 @@ export function UnifiedSearch({ primary, query: live, channelId, guildId, onSele
   const closeUpsell = () => showUpsell(undefined);
   useEscapeLayer(closeUpsell, !!upsell);
   const pickEmoji = (emoji: PickerEmoji, alt: boolean, shift: boolean) =>
-    chooseEmoji(emoji, { guildId, onSelect: onSelectEmoji, onClose }, favorites.has(favoriteKey(emoji)), alt, shift, { role: setRoleOffer, nitro: () => showUpsell("emoji") });
+    chooseEmoji(emoji, { guildId, channelId, message: true, onSelect: onSelectEmoji, onClose }, favorites.has(favoriteKey(emoji)), alt, shift, { role: setRoleOffer, nitro: () => showUpsell("emoji") });
   const pickSticker = (sticker: Sticker, favorite: boolean) =>
-    chooseSticker(channelId, sticker, favorite, { onSelect: onSelectSticker, onClose, onLocked: () => showUpsell("sticker") });
+    chooseSticker(channelId, sticker, favorite, { asText: stickersAsText, onSelect: onSelectSticker, onClose, onLocked: () => showUpsell("sticker") });
   const current = inspected && "sticker" in inspected ? inspected.sticker : undefined;
   const common = { favorites, choose: pickEmoji, inspect };
   const sticky = { play, current: current?.id, choose: pickSticker, inspect };

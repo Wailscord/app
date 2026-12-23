@@ -29,8 +29,11 @@ function greetingAsset<T>(assets: readonly T[], userId: string, messageId: strin
   return assets[(timestampFromId(userId) + timestampFromId(messageId)) % assets.length];
 }
 
+export const greetingStickers = (message: Message) =>
+  message.type === MessageType.ROLE_SUBSCRIPTION_PURCHASE ? ROLE_SUBSCRIPTION_STICKERS : WELCOME_STICKERS;
+
 export function greetingSticker(message: Message, userId: string): StickerItem {
-  return greetingAsset(message.type === MessageType.ROLE_SUBSCRIPTION_PURCHASE ? ROLE_SUBSCRIPTION_STICKERS : WELCOME_STICKERS, userId, message.id);
+  return greetingAsset(greetingStickers(message), userId, message.id);
 }
 
 export function greetingLabel(message: Message, userId: string) {

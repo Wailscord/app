@@ -151,6 +151,39 @@ type GuardResult struct {
 	Version *int `json:"version"`
 }
 
+// EnableParams are the parameters of "extensions.enable".
+type EnableParams struct {
+	Extension string `json:"extension"`
+	Enabled   bool   `json:"enabled"`
+}
+
+// ChangeParams are the parameters of "extensions.change".
+type ChangeParams struct {
+	Extension string          `json:"extension"`
+	Key       string          `json:"key"`
+	Value     json.RawMessage `json:"value"`
+}
+
+// InstalledExtension is an entry of the answer to "extensions.list".
+type InstalledExtension struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Description string `json:"description"`
+	Enabled     bool   `json:"enabled"`
+	// Status is "running", "stopped", "failed" or another state of the extension.
+	Status string `json:"status"`
+	// Settings are the declared settings.
+	Settings []Setting `json:"settings"`
+	// Values are the current settings. A secret is only true or false, which says whether it is set.
+	Values map[string]any `json:"values"`
+}
+
+// ActivityParams are the parameters of "presence.setActivity".
+type ActivityParams struct {
+	Activity json.RawMessage `json:"activity"`
+}
+
 // FetchRequest is an HTTP request to a site other than Discord.
 type FetchRequest struct {
 	// Method defaults to GET.
@@ -158,6 +191,10 @@ type FetchRequest struct {
 	URL     string              `json:"url"`
 	Headers map[string][]string `json:"headers,omitempty"`
 	Body    []byte              `json:"body,omitempty"`
+	// File stores the answer in [Host.DataDir] under this name, and the Body of the response stays empty. A large file
+	// arrives faster this way and can have up to 256 MB. Without it an answer can have 32 MB. An existing file is
+	// replaced only by a complete answer with a 2xx status.
+	File string `json:"file,omitempty"`
 }
 
 // FetchResponse is the answer to a [FetchRequest]. Statuses such as 404 are not errors.

@@ -97,7 +97,7 @@ export function VideoEmbedPlayer({ provider, videoId, start = 0, end = 0, surfac
   const tiktok = provider === "tiktok";
   const name = t(tiktok ? "es1Jsd" : "aS6cK4");
   const Icon = tiktok ? TiktokNeutralIcon : YoutubeNeutralIcon;
-  const src = !review && proxied(discordMediaURL(poster));
+  const src = !review && (poster?.startsWith("blob:") ? poster : proxied(discordMediaURL(poster)));
   if (!review) return <div className="videoEmbedPlayer">
     <button ref={posterButton} className="videoEmbedPoster wc-focus-ring" aria-label={`${t("R3aFPe")}: ${label}`}
       onClick={() => {

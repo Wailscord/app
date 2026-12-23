@@ -7,7 +7,7 @@ import { ArrowLargeRightIcon, ChatIcon, ClydeIcon, GameControllerIcon, Microphon
 import { surrogateToName } from "@/markdown/emoji";
 import { emojiImageURL } from "@/markdown/emojiImage";
 import { proxied } from "@/platform/native";
-import { getChannel } from "@/stores/channel";
+import { isCurrentChannel } from "@/stores/channel";
 import { getUserExperimentBucket, useExperimentBucket } from "@/stores/experiments";
 import { useGuild } from "@/stores/guild";
 import { applicationIconURL, assetURL, emojiURL, guildIconURL } from "@/utils/cdn";
@@ -186,7 +186,7 @@ export function CheckpointMessage({ message, channel, component, spoiler }: {
   const showCards = useExperimentBucket(cards) === 1;
   const canLaunch = useExperimentBucket(checkpoint) === 1;
   const hideInvites = useStreamerMode(hideInstantInvites);
-  if (!source || getChannel(channel.id) !== channel || !message.components?.includes(component) || message.message_snapshots?.length ||
+  if (!source || !isCurrentChannel(channel) || !message.components?.includes(component) || message.message_snapshots?.length ||
     !snowflake(message.id) || !snowflake(message.author.id) || message.author.bot || message.webhook_id ||
     message.guild_id != null && message.guild_id !== channel.guild_id || hasFlag(message.flags, MessageFlags.SUPPRESS_EMBEDS)) return null;
   const data = parseCheckpointCard(component.checkpoint_data, showCards);
@@ -195,7 +195,7 @@ export function CheckpointMessage({ message, channel, component, spoiler }: {
   if (hideInvites && stats && (containsInvite(stats.top_guild?.guild_name ?? "") || containsInvite(stats.top_game?.application_name ?? "") ||
     containsInvite(stats.top_emoji?.emoji_name ?? ""))) return null;
   const open = () => {
-    if (source() && getChannel(channel.id) === channel && getUserExperimentBucket(murmurhash3(cards)) === 1 &&
+    if (source() && isCurrentChannel(channel) && getUserExperimentBucket(murmurhash3(cards)) === 1 &&
       getUserExperimentBucket(murmurhash3(checkpoint)) === 1) return launchCheckpoint();
   };
   const card = data.version === 0 ? <LegacyCheckpointCard card={data} /> :

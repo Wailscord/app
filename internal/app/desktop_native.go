@@ -5,7 +5,12 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
@@ -23,6 +28,29 @@ func saveDialog(a *application.App, name, message string) (string, error) {
 }
 
 func finishDownload(_ string, err error) error { return err }
+
+func chooseFolder(a *application.App) (string, error) {
+	return a.Dialog.OpenFile().CanChooseFiles(false).CanChooseDirectories(true).CanCreateDirectories(true).
+		ResolvesAliases(true).SetMessage("Choose a folder for the files").PromptForSingleSelection()
+}
+
+func folderName(folder string) string { return filepath.Base(folder) }
+
+func createInFolder(folder, name string) (string, error) {
+	ext := filepath.Ext(name)
+	free := name
+	for n := 1; n < 10_000; n++ {
+		f, err := os.OpenFile(filepath.Join(folder, free), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			return f.Name(), f.Close()
+		}
+		if !errors.Is(err, fs.ErrExist) {
+			return "", err
+		}
+		free = fmt.Sprintf("%s (%d)%s", strings.TrimSuffix(name, ext), n, ext)
+	}
+	return "", errors.New("too many files with this name")
+}
 
 func startNotifications(ctx context.Context, o application.ServiceOptions) (notificationCenter, error) {
 	notes := notifications.New()

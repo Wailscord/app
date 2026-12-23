@@ -57,6 +57,7 @@ type Options struct {
 	ExtensionsDir string
 	Preferences   *storage.File
 	WindowColor   *storage.File
+	SaveFolder    *storage.File
 	Logger        *slog.Logger
 }
 

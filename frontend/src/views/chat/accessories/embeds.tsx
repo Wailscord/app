@@ -3,6 +3,8 @@ import type { Embed, EmbedMedia, Message } from "@/discord/types";
 import { Markdown, parseEmbedDescription, parseEmbedTitle } from "@/markdown";
 import { contentLink } from "@/markdown/links";
 import { proxied } from "@/platform/native";
+import { useHook } from "@/extensions/hooks";
+import { Slot } from "@/extensions/Slot";
 import { calendarFormat, intToHex } from "@/utils";
 import { discordMediaURL } from "@/utils/externalURL";
 import { PlayIcon, XSmallIcon } from "@/icons";
@@ -168,7 +170,7 @@ function linksInvite(embed: Embed) {
 }
 
 export function MessageEmbed({ spoiler, edited, children, ...props }: EmbedProps & { spoiler: boolean; edited: string | null; children?: ReactNode }) {
-  const { embed } = props;
+  const embed = useHook("message.embed", props.embed, { channelId: props.channelId });
   const inline = embed.type === "image" || embed.type === "gifv" ||
     (embed.type !== "rich" && embed.type !== "components" && !embed.author && !embed.title && !!(embed.image || embed.video));
   const visible = useUserSetting(inline ? inlineEmbedMedia : renderEmbeds);
@@ -178,14 +180,15 @@ export function MessageEmbed({ spoiler, edited, children, ...props }: EmbedProps
   const content = embed.type === "components" ? <div className="componentEmbedContainer">
     {props.suppressible && <SuppressButton message={props.suppressible} />}
     {children}
-  </div> : sku ? <StoreEmbed skuId={sku}><EmbedContent {...props} inline={inline} /></StoreEmbed> : <EmbedContent {...props} inline={inline} />;
+  </div> : sku ? <StoreEmbed skuId={sku}><EmbedContent {...props} embed={embed} original={props.embed} inline={inline} /></StoreEmbed>
+    : <EmbedContent {...props} embed={embed} original={props.embed} inline={inline} />;
   const sensitive = sensitiveMedia(embed.flags);
   if (!spoiler && !sensitive) return content;
   const key = `${edited}:${embed.flags}:${embed.url}:${embed.image?.url}:${embed.video?.url}:${embed.thumbnail?.url}:${embed.audio?.proxy_url}`;
   return <ObscuredMedia key={key} sensitive={sensitive} spoiler={spoiler}>{content}</ObscuredMedia>;
 }
 
-function EmbedContent({ embed, guildId, channelId, inline, suppressible }: EmbedProps & { inline: boolean }) {
+function EmbedContent({ embed, original, guildId, channelId, inline, suppressible }: EmbedProps & { original: Embed; inline: boolean }) {
   const audioCard = embed.type === "audio";
   const track = audioCard ? embed.audio : undefined;
   const src = discordMediaURL(track?.proxy_url);
@@ -221,6 +224,7 @@ function EmbedContent({ embed, guildId, channelId, inline, suppressible }: Embed
   }}>
     <div className="gridContainer"><div className={`grid${thumbnail ? " hasThumbnail" : ""}`}>
       {suppressible && <SuppressButton message={suppressible} />}
+      <Slot name="message.embed" props={{ embed: original, channelId }} />
       <EmbedHeader embed={embed} />
       {embed.description && embed.type !== "video" && embed.type !== "image" && embed.type !== "gifv" &&
         <div className="embedDescription embedMargin"><Markdown guildId={guildId} channelId={channelId} nodes={parseEmbedDescription(embed.description)} /></div>}

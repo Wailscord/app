@@ -4,7 +4,7 @@ import { t } from "@/i18n";
 import { hasPermission, Permissions } from "@/utils/permissions";
 import { snowflake, timestampFromId } from "@/utils/snowflake";
 import { typedBuiltin } from "@/views/composer/autocomplete/builtins";
-import { prepareContent } from "@/views/composer/content";
+import { outgoingContent } from "@/views/composer/content";
 import { getChannel, getDMChannelId, isInterviewChannel, isListedConversation, isModeratorReportChannel, isSystemDM } from "../channel";
 import { channelBarrier } from "../channelAccess";
 import { codedLinkSession } from "../codedLinks";
@@ -69,22 +69,33 @@ function personalDM(channel: Channel | undefined, userId: string): channel is Ch
     (warning?.expiry != null && Date.parse(warning.expiry) <= now)));
 }
 
-export function replyEmojiAllowed(destination: Channel | undefined, id: string, name: string, animated: boolean) {
-  if (!snowflake(id) || !/^\w{1,32}$/.test(name)) return false;
+export type EmojiAccess = "ready" | "nitro" | "unavailable";
+
+function findEmoji(destination: Channel | undefined, id: string): { access: EmojiAccess; name?: string | null; animated?: boolean } {
   const me = getCurrentUser();
-  if (!me) return false;
-  const pack = useEmojiPacks.getState().byEmoji.get(id);
-  if (pack) return usablePackEmoji(id) && pack.emojis.some((item) => item.id === id && item.name === name && !!item.animated === animated);
+  if (!me || !snowflake(id)) return { access: "unavailable" };
+  const packed = useEmojiPacks.getState().byEmoji.get(id)?.emojis.find((item) => item.id === id);
+  if (packed) return { access: usablePackEmoji(id) ? "ready" : "unavailable", name: packed.name, animated: packed.animated };
   for (const guild of getGuilds()) {
     const item = getEmojis(guild.id).find((emoji) => emoji.id === id);
     if (!item) continue;
+    const { name, animated } = item;
     const member = getMember(guild.id, me.id);
     const external = guild.id !== destination?.guild_id;
-    return !!member && !member.pending && !isUnavailable(guild.id) && item.available !== false && item.name === name &&
-      !!item.animated === animated && (!item.roles?.length || item.roles.some((role) => member.roles.includes(role))) &&
-      (!(external || animated) || !!me.premium_type) && (!external || !destination?.guild_id || can(Permissions.USE_EXTERNAL_EMOJIS, destination));
+    const usable = !!member && !member.pending && !isUnavailable(guild.id) && item.available !== false &&
+      (!item.roles?.length || item.roles.some((role) => member.roles.includes(role))) &&
+      (!external || !destination?.guild_id || can(Permissions.USE_EXTERNAL_EMOJIS, destination));
+    return { access: !usable ? "unavailable" : !(external || animated) || me.premium_type ? "ready" : "nitro", name, animated };
   }
-  return false;
+  return { access: "unavailable" };
+}
+
+export const emojiAccess = (destination: Channel | undefined, id: string): EmojiAccess => findEmoji(destination, id).access;
+
+export function replyEmojiAllowed(destination: Channel | undefined, id: string, name: string, animated: boolean) {
+  if (!/^\w{1,32}$/.test(name)) return false;
+  const found = findEmoji(destination, id);
+  return found.access === "ready" && found.name === name && !!found.animated === animated;
 }
 
 function channelIssue(channel: Channel, authorId: string) {
@@ -124,7 +135,7 @@ export async function replyToActivity(target: ActivityReplyTarget, toChannel: bo
   const plain = messageContent(value).content;
   if (!plain || /[\r\n]/.test(text)) return failed;
   if (typedBuiltin(plain)) return { error: t("exOQVY") };
-  const content = prepareContent(value, toChannel ? channel.guild_id ?? null : null);
+  const content = outgoingContent(value, toChannel ? channel.guild_id ?? null : null, { channelId: toChannel ? channel.id : getDMChannelId(author.id) });
   function usable() {
     for (const [, animated, name, id] of content.matchAll(/<(a?):([\w+-]+):(\d+)>/g)) {
       if (!replyEmojiAllowed(toChannel ? channel : undefined, id, name, !!animated)) return false;

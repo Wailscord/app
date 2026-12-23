@@ -13,12 +13,34 @@ export function attachmentName(url: string) {
   return attachment.exec(url)?.[1];
 }
 
-export async function freshAttachmentURL(url: string): Promise<string> {
+const BATCH = 50;
+
+function expired(url: string) {
   const expires = Number.parseInt(URL.parse(url)?.searchParams.get("ex") ?? "", 16) * 1000;
-  if (expires > Date.now() + HOUR) return url;
+  return !(expires > Date.now() + HOUR);
+}
+
+async function requestURLs(urls: string[]) {
+  const { refreshed_urls: found } = await api<{ refreshed_urls: { refreshed?: string | null }[] }>("POST", "/attachments/refresh-urls", { attachment_urls: urls });
+  return found.map((entry) => entry.refreshed ?? null);
+}
+
+export async function refreshAttachmentURLs(urls: readonly string[]): Promise<(string | null)[]> {
+  const old = [...new Set(urls.filter((url) => attachmentName(url) && expired(url)))];
+  const fresh = new Map<string, string | null>();
+  for (let start = 0; start < old.length; start += BATCH) {
+    const batch = old.slice(start, start + BATCH);
+    const found = await requestURLs(batch);
+    batch.forEach((url, index) => fresh.set(url, found[index] ?? null));
+  }
+  return urls.map((url) => fresh.has(url) ? fresh.get(url) ?? null : url);
+}
+
+export async function freshAttachmentURL(url: string): Promise<string> {
+  if (!expired(url)) return url;
   try {
-    const { refreshed_urls: [entry] } = await api<{ refreshed_urls: { refreshed?: string }[] }>("POST", "/attachments/refresh-urls", { attachment_urls: [url] });
-    return entry?.refreshed ?? url;
+    const [fresh] = await requestURLs([url]);
+    return fresh ?? url;
   } catch { return url; }
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { Browser } from "@wailsio/runtime";
 import { ContextMenuHost, KeyboardDragHelp, Toasts } from "@/components/common";
 import { ChannelType } from "@/discord/types";
+import { Part } from "@/extensions/Part";
 import { ExtensionOverlays } from "@/extensions/Slot";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
@@ -533,7 +534,7 @@ export default function AppShell() {
       {!application && <div className="lay_sidebarList lay_sidebarListRounded">{inbox ? <NotificationPane sidebar />
         : route.name === "guild-discovery" ? <DiscoverySidebar /> : route.name === "conjure" && !guildId ? <ProjectNavigation projectId={route.projectId} />
         : favorites ? <FavoritesSidebar /> : guildId == null ? <PrivateSidebar /> : <GuildSidebar guildId={guildId} />}</div>}
-      {!hideAccount && <section className="lay_panels" aria-label={t("vTl6Lk")}><QuestBar /><ClipReminders /><SpotifyListeners /><AccountPanel /></section>}
+      {!hideAccount && <section className="lay_panels" aria-label={t("vTl6Lk")}><Part name="quests.bar"><QuestBar /></Part><ClipReminders /><SpotifyListeners /><AccountPanel /></section>}
       {!application &&
       <div className="lay_sidebarResizeHandle" role="separator" tabIndex={0} aria-label="Resize Sidebar" aria-orientation="vertical" aria-valuenow={sidebarWidth} aria-valuemin={264} aria-valuemax={432} onPointerDown={resize} onDoubleClick={() => setCollapsed((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter") setCollapsed((v) => !v); else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); setSidebarWidth((v) => e.key === "Home" ? 264 : e.key === "End" ? 432 : Math.min(432, Math.max(264, v + (e.key === "ArrowLeft" ? -10 : 10)))); } }} />
       }

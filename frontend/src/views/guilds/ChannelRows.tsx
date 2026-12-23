@@ -1,11 +1,12 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { OverflowCount, Avatar, Badge, Clickable, NewBadge, Popout, Text, Tooltip, cx, openContextMenu } from "@/components/common";
 import { ChannelType, type Channel, type Guild, type VoiceState } from "@/discord/types";
+import { Slot } from "@/extensions/Slot";
 import { ChatIcon, CircleErrorIcon, DoorExitIcon, HeadphonesDenyIcon, HeadphonesIcon, HeadphonesSlashIcon, MicrophoneDenyIcon, MicrophoneSlashIcon, SettingsIcon, SoundboardSlashIcon, StageLockIcon, UserPlusIcon, VoiceLockIcon, VoiceNormalIcon } from "@/icons";
 import { t } from "@/i18n";
 import { channelPath, navigate } from "@/router";
 import { preventTabAutoscroll, tabClick } from "@/router/channelTabs";
-import { computePermissions, getChannel, getChannelUnreadState, getVoiceStatesForChannel, hasJoinedThread, isForumLike, isGuildOrCategoryOrChannelMuted, isThread, isVoiceChannel, resolveUnreadSetting, UnreadSetting, useActiveThreads, useCan, useMember, useSelectedChannelId, useUser, useVoiceStateStore } from "@/stores";
+import { computePermissions, getChannel, getChannelUnreadState, getVoiceStatesForChannel, hasJoinedThread, isCategoryOrChannelMuted, isForumLike, isGuildOrCategoryOrChannelMuted, isMuted, isThread, isVoiceChannel, resolveUnreadSetting, UnreadSetting, useActiveThreads, useCan, useMember, useSelectedChannelId, useUser, useVoiceStateStore } from "@/stores";
 import { activeChannelEvent } from "@/stores/actions/eventLifecycle";
 import { closeMainActivity, useMainActivityStore } from "@/stores/actions/mainActivity";
 import { getLocalVoiceState, useVoiceSessionId } from "@/stores/actions/voiceStatus";
@@ -97,6 +98,14 @@ function channelTabGesture(event: MouseEvent<HTMLAnchorElement>, path: string) {
   tabClick(event, path);
 }
 
+function rowMode({ id, guild_id }: Channel, unread: boolean, selected: boolean, voice?: VoiceRowState) {
+  if (selected) return "ch_modeSelected vc_selectedChannel";
+  if (voice?.connected) return "ch_modeConnected";
+  if (voice?.locked) return "ch_modeLocked";
+  if (isCategoryOrChannelMuted(guild_id, id)) return "ch_modeMuted";
+  if (unread && !isMuted(guild_id)) return "ch_modeUnreadImportant";
+}
+
 function Row({ channel, guild, thread = false, last = true, rooms = noRooms, collapsed = false, favorite, suggested = false, voice }: RowProps & { voice?: VoiceRowState }) {
   const selectedId = useSelectedChannelId();
   const selected = selectedId === channel.id;
@@ -109,8 +118,7 @@ function Row({ channel, guild, thread = false, last = true, rooms = noRooms, col
   const active = useActiveThreads(guild.id, channel.id);
   const threads = favorite ? favorite.threads : active.length ? active.filter((c) => isThreadListed(c, selectedId) || suggested && hasJoinedThread(c)) : active;
   const [editing, setEditing] = useState(false);
-  const mode = selected ? "ch_modeSelected vc_selectedChannel" : voice?.connected ? "ch_modeConnected" : voice?.locked ? "ch_modeLocked"
-    : muted ? "ch_modeMuted" : unread ? "ch_modeUnreadImportant" : undefined;
+  const mode = rowMode(channel, unread, selected, voice);
   const roomTarget = useRef<HTMLDivElement>(null);
   const preview = !voice && rooms.length > 0;
   const badges = !mentions && rooms.length ? <RoomBadges rooms={rooms} /> : null;
@@ -155,6 +163,7 @@ function Row({ channel, guild, thread = false, last = true, rooms = noRooms, col
             {voice?.locked ? <LockedIcon className={icon} size="refresh_sm" /> : !occupied && <ChannelIcon channel={channel} guild={guild} className={icon} />}
           </div></Tooltip>}
           {voice?.full ? <Tooltip text={t("rZfiNq")} labelChild={false}><div className="ch_name">{name}</div></Tooltip> : <div className="ch_name">{name}</div>}
+          <Slot name="channel.decorations" props={{ channel }} />
           <div className="ch_children" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
             {thread && <GameThreadActions thread={channel} />}
             {channel.type === ChannelType.GUILD_APP && <CloseApp channelId={channel.id} />}
@@ -252,7 +261,7 @@ function VoiceUser({ state, channel, rooms, collapsed }: Roster & { state: Voice
   const name = displayName(user, member);
   const guest = ((member?.flags ?? 0) & 16) !== 0;
   const content = <Popout position="right" renderPopout={({ closePopout }) => <UserPopout userId={user.id} guildId={channel.guild_id} channelId={channel.id} onClose={closePopout} />}>
-    <Clickable ref={row} className={cx("vu_voiceUser vu_clickable vu_userSmall wc-focus-ring", collapsed && "vu_overlap")} aria-label={status ? t("1+MVBP", { userName: name, status }) : name} {...participantMenuProps(channel, state)} {...speech}>
+    <Clickable ref={row} className={cx("vu_voiceUser vu_clickable vu_userSmall wc-focus-ring", collapsed && "vu_overlap")} data-user-id={user.id} aria-label={status ? t("1+MVBP", { userName: name, status }) : name} {...participantMenuProps(channel, state)} {...speech}>
       <div className={cx("vu_content", collapsed && "vu_contentCollapsed")}>
         {!collapsed && speech?.["data-priority"] && <Tooltip text={t("BVK71i")}>
           <div className="vu_iconPriortySpeaker" />

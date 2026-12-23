@@ -61,7 +61,7 @@ function RecipientAvatar({ channel, user, active }: { channel: Channel; user: Us
   const hidden = useRelationshipStore(() => isBlockedOrIgnored(user.id));
   const status = usePresenceStore(() => system ? null : presenceToAvatarStatus(getStatus(user.id), !hidden && isStreaming(getActivities(user.id))));
   const online = useOnlineDevice(user.id);
-  const device = status === "online" ? online : undefined;
+  const device = status === "offline" ? undefined : online;
   const typing = useTypingStore(() => !system && !hidden && user.id !== getCurrentUserId() && isTyping(channel.id, user.id));
   const autoPlay = useUserSetting(gifAutoPlay);
   const animate = active && autoPlay && !hidden;

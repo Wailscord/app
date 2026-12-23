@@ -109,6 +109,31 @@ describe("read states", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  test("NEW stays at the first unread message after older messages leave the list", () => {
+    ready();
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "around", around: id(T0), limit: 4, messages: [history(3000), history(2000), history(1000), history(0)] });
+    const state = rs.getReadState("c1");
+    expect(state.oldestUnreadMessageId).toBe(id(T0 + 1000));
+    emit("TRIM_MESSAGES", { channelId: "c1", start: 3, end: 4 });
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "after", limit: 2, messages: [history(4000)] });
+    expect(state.oldestUnreadMessageId).toBe(id(T0 + 1000));
+    rs.channelSelected("c1");
+    expect(state.oldestUnreadMessageId).toBe(id(T0 + 1000));
+  });
+
+  test("NEW moves on after the user read the message it was at", () => {
+    ready();
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(1000), history(0)] });
+    const state = rs.getReadState("c1");
+    expect(state.oldestUnreadMessageId).toBe(id(T0 + 1000));
+    state.ackMessageId = id(T0 + 1000);
+    emit("MESSAGE_CREATE", history(2000));
+    rs.channelSelected("c1");
+    expect(state.oldestUnreadMessageId).toBe(id(T0 + 2000));
+  });
+
   test("the authoritative page replaces a cached unread boundary, but not a newer remote read", () => {
     emit("READY", {
       user: user("me"), users: [user("other")], guilds: [],

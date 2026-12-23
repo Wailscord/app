@@ -3,7 +3,11 @@ import { announce } from "@/components/common/announce";
 import { useStartupFacts } from "@/stores/startupFacts";
 import { useUIState } from "@/views/uiState";
 import { Avatar, Button, Modal, Scroller, SearchBar, Text, Tooltip, cx, openContextMenu } from "@/components/common";
+import { Part } from "@/extensions/Part";
 import { ChatIcon, ChatPlusIcon, CheckmarkLargeIcon, ChevronSmallRightIcon, CompassIcon, FriendsIcon, MoreVerticalIcon, XSmallIcon } from "@/icons";
+import { Slot } from "@/extensions/Slot";
+import { ExtensionBoundary } from "@/extensions/Boundary";
+import { useContributions } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { NewDMModal } from "@/views/guilds/NewDMModal";
 import { requestErrorText } from "./requestError";
@@ -44,7 +48,7 @@ function FriendItem({ row, tab, requestNote, years }: { row: FriendRow; tab: Fri
   const staff = tab === "pending" && rel.type === 3 && ((getCurrentUser()?.flags ?? 0) & STAFF) !== 0 && (((user.flags ?? 0) | (user.public_flags ?? 0)) & STAFF) !== 0;
   const menu = (event: React.MouseEvent, friendRow = false) => openContextMenu(event, (close) => <UserContextMenu user={user} friendRow={friendRow} onClose={close} />);
   const click = () => { if (pending) openUserProfileModal(user.id); else run(openPrivateChannel(user.id, true, "Friends")); };
-  return <><div className={cx("fp-peopleListItem", requestNote && "fp-withRequestNote", years != null && "fp-anniversaryRow")} role="listitem" onContextMenu={menu}>
+  return <><div className={cx("fp-peopleListItem", requestNote && "fp-withRequestNote", years != null && "fp-anniversaryRow")} role="listitem" data-user-id={user.id} onContextMenu={menu}>
     <button className="fp-rowButton" aria-label={t(!pending ? "Qb5Km1" : rel.type === 3 ? "M8NKGR" : "31bBi7", { name })} onClick={click} />
     <div className="fp-rowContent"><div className="fp-listItemContents">
       <div className="fp-userInfo"><Avatar className="fp-avatar" src={userAvatarURL(user, false, 64)} size={32} status={row.status === "offline" && pending ? undefined : presenceToAvatarStatus(row.status)} device={device} aria-label={user.username} />
@@ -135,6 +139,7 @@ function AddFriend() {
       <div className="fp-requestNote"><textarea placeholder={t("Yi6Mpu")} aria-label={t("Yi6Mpu")} value={note} readOnly={busy} maxLength={120} rows={2} onChange={(e) => setNote(e.currentTarget.value)} /><Text variant="body-sm/normal" color="text-subtle">{120 - note.length}</Text></div></div>
       {error != null ? <Text role="alert" variant="body-sm/normal" color="text-feedback-critical" className="fp-formResult">{error}</Text> : success != null ? <Text role="status" variant="body-sm/normal" color="text-feedback-positive" className="fp-formResult">{success}</Text> : <Text variant="body-sm/normal" color="text-subtle" className="fp-formResult">{t("UtfQNw")}</Text>}
     </form></header>
+    <Slot name="friends.add" props={{}} />
     <SteamFriends>
       <button className="fp-discover" onClick={() => navigate("/guild-discovery")}>
         <span className="fp-discoverIcon"><CompassIcon size="md" color="white" /></span>
@@ -145,7 +150,12 @@ function AddFriend() {
   </Scroller>;
 }
 
-interface PageTab { id: FriendsTab; label: string; spoken?: string; count?: number }
+type ExtensionTabId = `ext:${string}`;
+type PageTabId = FriendsTab | ExtensionTabId;
+
+const isExtensionTab = (tab: PageTabId): tab is ExtensionTabId => tab.startsWith("ext:");
+
+interface PageTab { id: PageTabId; label: string; spoken?: string; count?: number }
 
 function useTabs(rows: readonly FriendRow[], suggestions: number): PageTab[] {
   const pending = getPendingIncomingCount();
@@ -156,6 +166,8 @@ function useTabs(rows: readonly FriendRow[], suggestions: number): PageTab[] {
   if (friends) tabs.push({ id: "all", label: t("PfjFjR") });
   if (requests) tabs.push({ id: "pending", label: t("p6IHGE"), spoken: t("OAC0Z4", { count: pending }), count: pending });
   if (suggestions) tabs.push({ id: "suggestions", label: t("8rSi1/"), spoken: t("AbMQp7", { count: suggestions }), count: suggestions });
+  const extra = useContributions((s) => s.friendsTabs);
+  for (const { key, label } of extra) tabs.push({ id: `ext:${key}`, label });
   tabs.push({ id: "add", label: t("j0wbE5") });
   const shown = tabs.map(({ id }) => id).join(",");
   const previous = useRef<string[]>(undefined);
@@ -166,7 +178,7 @@ function useTabs(rows: readonly FriendRow[], suggestions: number): PageTab[] {
   return tabs;
 }
 
-function TabBar({ tabs, tab, select }: { tabs: PageTab[]; tab: FriendsTab; select(tab: FriendsTab): void }) {
+function TabBar({ tabs, tab, select }: { tabs: PageTab[]; tab: PageTabId; select(tab: PageTabId): void }) {
   const focusable = tabs.some((x) => x.id === tab) ? tab : tabs[0].id;
   return <div className="fp-tabBar" role="tablist" aria-label={t("TdEu5X")} onKeyDown={(event) => {
     const current = tabs.findIndex((x) => x.id === focusable);
@@ -226,7 +238,9 @@ export function FriendsPage() {
   const { relationships, rows } = useFriendRows();
   const suggestions = useStartupFacts((s) => s.suggestions.size);
   const [creating, setCreating] = useState(false);
-  const [tab, setTab] = useState<FriendsTab>(() => relationships.some(({ type }) => type >= 1 && type <= 4) ? "online" : "add");
+  const [selected, setTab] = useState<PageTabId>(() => relationships.some(({ type }) => type >= 1 && type <= 4) ? "online" : "add");
+  const extra = useContributions((s) => s.friendsTabs.find(({ key }) => `ext:${key}` === selected));
+  const tab = isExtensionTab(selected) ? "all" : selected;
   const generation = useLurkingStore((state) => state.generation);
   const [review, setReview] = useState<number>();
   const others = useMemo(() => tab === "pending" ? filterFriends(rows, "other", "") : [], [tab, rows]);
@@ -240,12 +254,13 @@ export function FriendsPage() {
   }, [requested]);
   const tabs = useTabs(rows, suggestions);
   return <main className="fp-container" aria-label={t("TdEu5X")}><header className="fp-header"><FriendsIcon size="md" color="var(--icon-muted)" /><Text variant="body-md/semibold" color="text-strong">{t("TdEu5X")}</Text><div className="fp-headerDivider" />
-    <TabBar tabs={tabs} tab={tab} select={setTab} />
+    <TabBar tabs={tabs} tab={extra ? selected : tab} select={setTab} />
     <div className="fp-toolbar"><Tooltip text={t("HfOgA/")}><button className="fp-toolbarIcon" aria-label={t("HfOgA/")} onClick={() => setCreating(true)}><ChatPlusIcon size="md" color="currentColor" /></button></Tooltip></div></header>
     {creating && <NewDMModal location="Friends" onClose={() => setCreating(false)} />}
     {review === generation && others.length > 0 && <OtherRequests rows={others} close={() => setReview(undefined)} />}
     <div className="fp-tabBody"><div className="fp-peopleColumn">
-      {tab === "add" ? <AddFriend key={generation} /> : <FriendList key={tab} rows={rows} tab={tab} others={openOthers} add={() => setTab("add")} />}
-    </div><ActiveNow rows={rows} /></div>
+      {extra ? <Scroller className="fp-peopleList"><ExtensionBoundary key={extra.key} ext={extra.ext}><extra.component /></ExtensionBoundary></Scroller>
+        : tab === "add" ? <AddFriend key={generation} /> : <FriendList key={tab} rows={rows} tab={tab} others={openOthers} add={() => setTab("add")} />}
+    </div><Part name="friends.activeNow"><ActiveNow rows={rows} /></Part></div>
   </main>;
 }

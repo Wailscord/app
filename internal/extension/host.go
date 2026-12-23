@@ -29,6 +29,7 @@ type Host struct {
 	call      CallFunc
 	onSetting []func(key string, value any)
 	tools     sdk.ToolFunc
+	active    bool
 	kv        *KV
 }
 
@@ -216,11 +217,27 @@ func (h *Host) KV() *KV {
 	return h.kv
 }
 
+func (h *Host) setActivity(activity json.RawMessage) error {
+	set := h.reg.opts.Activity
+	if set == nil {
+		return sdk.ErrOffline
+	}
+	h.mu.Lock()
+	h.active = string(activity) != "null"
+	h.mu.Unlock()
+	return set(h.m.ID, activity)
+}
+
 func (h *Host) release() {
 	h.mu.Lock()
-	unsubs := h.unsubs
-	h.unsubs, h.call, h.onSetting, h.tools = nil, nil, nil, nil
+	unsubs, active := h.unsubs, h.active
+	h.unsubs, h.call, h.onSetting, h.tools, h.active = nil, nil, nil, nil, false
 	h.mu.Unlock()
+	if active {
+		if err := h.reg.opts.Activity(h.m.ID, nil); err != nil {
+			h.log.Warn("remove activity", "err", err)
+		}
+	}
 	for _, un := range unsubs {
 		un()
 	}

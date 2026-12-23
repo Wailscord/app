@@ -427,6 +427,9 @@ func (s *Session) postVoiceSound(ctx, scope context.Context, token, path string,
 
 func (s *Session) voiceAccessLocked(v *voiceCall) (state.VoiceAccess, bool) {
 	access, ok := v.st.VoiceAccess(v.account, v.channel)
+	if access.CanShare && s.clientOptions().StreamUnlocked {
+		access.ScreenPerks = state.AllScreenPerks
+	}
 	if v.stageID == v.channel && access.StageID != 0 {
 		v.stageID = access.StageID
 	}

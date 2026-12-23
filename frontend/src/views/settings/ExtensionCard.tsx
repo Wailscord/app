@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Field, Select, Switch, Text, TextInput, Tooltip, useFieldIds } from "@/components/common";
-import { CircleCheckIcon, CircleErrorIcon, PuzzlePieceIcon, StarIcon } from "@/icons";
+import { ChevronSmallDownIcon, CircleCheckIcon, CircleErrorIcon, PuzzlePieceIcon, StarIcon } from "@/icons";
 import { ExtensionService, errorText } from "@/platform/native";
 import type { ExtensionInfo } from "@/platform/types";
 import { refreshExtensions, useContributions } from "@/extensions/registry";
 import { ToggleSetting } from "./ui";
 import { openSettings } from "./store";
-import { extensionSettingValue, manifestFields, permissionLabels, type ExtensionFormField } from "./extensionForm";
+import { extensionSettingValue, manifestFields, permissionLabels, repoURL, type ExtensionFormField } from "./extensionForm";
 
 function ExtensionField({ id, field }: { id: string; field: ExtensionFormField }) {
   const [value, setValue] = useState(field.value);
@@ -41,11 +41,11 @@ function ExtensionField({ id, field }: { id: string; field: ExtensionFormField }
   );
 }
 
-export function PermissionList({ permissions }: { permissions?: string[] }) {
+export function PermissionList({ permissions, title = "Can use" }: { permissions?: string[]; title?: string }) {
   const labels = permissionLabels(permissions);
   if (!labels.length) return null;
   return <div className="extensionDependencies">
-    <Text variant="body-sm/semibold" color="text-strong">Can use</Text>
+    <Text variant="body-sm/semibold" color="text-strong">{title}</Text>
     <Text variant="body-sm/normal" color="text-subtle">{labels.join(", ")}</Text>
   </div>;
 }
@@ -54,8 +54,8 @@ export function FeaturedStar() {
   return <Tooltip text="Featured" position="top"><span className="extensionStar"><StarIcon size="xs" color="currentColor" aria-label="Featured" /></span></Tooltip>;
 }
 
-export function RepoLink({ repo }: { repo: string }) {
-  return <a className="extensionRepo" href={`https://github.com/${repo}`} target="_blank" rel="noreferrer noopener">{repo}</a>;
+export function RepoLink({ repo, path }: { repo: string; path?: string }) {
+  return <a className="extensionRepo" href={repoURL(repo, path)} target="_blank" rel="noreferrer noopener">{repo}</a>;
 }
 
 function DependencyList({ info }: { info: ExtensionInfo }) {
@@ -70,8 +70,24 @@ function DependencyList({ info }: { info: ExtensionInfo }) {
   })}</div>;
 }
 
+function Details({ info }: { info: ExtensionInfo }) {
+  const { id, permissions = [] } = info.manifest;
+  const fields = manifestFields(info);
+  const parts = [fields.length > 0 && "settings", permissions.length > 0 && "permissions", info.dependencies.length > 0 && "dependencies"].filter(Boolean).join(", ");
+  if (!parts) return null;
+  return <details className="extensionDetails">
+    <summary className="wc-focus-ring"><Text tag="span" variant="body-sm/medium" color="currentColor">{parts}</Text><ChevronSmallDownIcon size="xs" color="currentColor" /></summary>
+    <div className="extensionDetailsBody">
+      <DependencyList info={info} />
+      <PermissionList permissions={permissions} />
+      {fields.length > 0 && <div className="extensionSettings">{fields.map((f) => <ExtensionField key={f.setting.key} id={id} field={f} />)}</div>}
+    </div>
+  </details>;
+}
+
 interface CardProps {
   info: ExtensionInfo;
+  path?: string;
   featured: boolean;
   busy: boolean;
   update?: string;
@@ -80,7 +96,7 @@ interface CardProps {
   onRemove: (info: ExtensionInfo) => void;
 }
 
-function CardHeader({ info, featured, busy, onToggle }: Pick<CardProps, "info" | "featured" | "busy" | "onToggle">) {
+function CardHeader({ info, path, featured, busy, onToggle }: Pick<CardProps, "info" | "path" | "featured" | "busy" | "onToggle">) {
   const { name, version, author, id } = info.manifest;
   return <div className="extensionHeader">
     <PuzzlePieceIcon size="lg" color="var(--icon-muted)" />
@@ -90,28 +106,25 @@ function CardHeader({ info, featured, busy, onToggle }: Pick<CardProps, "info" |
         <Text variant="body-md/semibold" color="text-strong">{name}</Text>
         <Text variant="body-sm/normal" color="text-muted">{version}</Text>
       </div>
-      <Text variant="body-sm/normal" color="text-muted">{info.repo ? <RepoLink repo={info.repo} /> : author ?? id}</Text>
+      <Text variant="body-sm/normal" color="text-muted">{info.repo ? <RepoLink repo={info.repo} path={path} /> : author ?? id}</Text>
     </div>
     <Switch aria-label={`Enable ${name}`} checked={info.enabled} disabled={busy || info.status === "unsupported"} onChange={() => onToggle(info)} />
   </div>;
 }
 
-export function ExtensionCard({ info, featured, busy, update, onToggle, onUpdate, onRemove }: CardProps) {
-  const { id, name, description, permissions } = info.manifest;
-  const fields = manifestFields(info);
+export function ExtensionCard({ info, path, featured, busy, update, onToggle, onUpdate, onRemove }: CardProps) {
+  const { id, name, description } = info.manifest;
   const failure = useContributions((s) => s.frontendFailures.get(id));
   const pages = useContributions((s) => s.settings).filter((page) => page.ext === id);
   return (
     <section className="extensionCard" aria-label={name}>
-      <CardHeader info={info} featured={featured} busy={busy} onToggle={onToggle} />
+      <CardHeader info={info} path={path} featured={featured} busy={busy} onToggle={onToggle} />
       {description && <Text variant="body-sm/normal" color="text-subtle">{description}</Text>}
       <div className={`extensionStatus ${info.status}`}><span className="extensionStatusDot" /><Text tag="span" variant="body-xs/medium" color="currentColor">{failure && "Backend: "}{info.status}</Text></div>
       {info.error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{info.error}</Text>}
       {failure && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">Frontend {failure.status}: {failure.message}</Text>}
       {failure?.status === "failed" && <Text variant="body-sm/normal" color="text-subtle">Turn this extension off and on to retry.</Text>}
-      <DependencyList info={info} />
-      <PermissionList permissions={permissions} />
-      {fields.length > 0 && <div className="extensionSettings">{fields.map((f) => <ExtensionField key={f.setting.key} id={id} field={f} />)}</div>}
+      <Details info={info} />
       <div className="extensionPages">
         {pages.map((page) => <Button key={page.id} variant="secondary" size="small" onClick={() => openSettings(page.id)}>
           {pages.length > 1 ? page.label : "More Settings"}

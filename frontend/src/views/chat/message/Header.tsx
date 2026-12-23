@@ -38,7 +38,7 @@ export function Username({ user: original, channel, member: fallback, guildId = 
   return <Popout position="right" align="top" onRequestOpen={privateStyle ? () => setOpen(true) : undefined} onRequestClose={privateStyle ? () => setOpen(false) : undefined}
     renderPopout={({ closePopout }) => message ? <AuthorPopout message={message} guildId={guildId} channelId={channel.id} onClose={closePopout} />
       : <UserPopout userId={user.id} guildId={guildId} channelId={channel.id} onClose={closePopout} />}>
-    <span role="button" tabIndex={0} className={cx("username clickable", className)} style={style} data-text={name} data-username-has-gradient={colored?.colors != null || undefined}
+    <span role="button" tabIndex={0} className={cx("username clickable", className)} style={style} data-user-id={message?.webhook_id ? undefined : user.id} data-text={name} data-username-has-gradient={colored?.colors != null || undefined}
       onMouseEnter={trackHover ? () => setHovered(true) : undefined} onMouseLeave={trackHover ? () => setHovered(false) : undefined}
       onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }}
       onContextMenu={(event) => { event.stopPropagation(); openContextMenu(event, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channel.id} onClose={close} />); }}>
@@ -61,7 +61,7 @@ export function MessageAvatar({ message, channel, guildId = channel.guild_id, an
   const decoration = member?.avatar_decoration_data ?? user.avatar_decoration_data;
   return <>
     <Popout position="right" align="top" renderPopout={({ closePopout }) => <AuthorPopout message={message} guildId={guildId} channelId={channel.id} onClose={closePopout} />}>
-      <img className={cx("avatar clickable", compact && "compactAvatar", timedOut && "communicationDisabledOpacity")} src={displayAvatarURL(user, member, guildId, animate, compact ? 32 : 80)} alt={displayName(user, member)} draggable={false} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }} onContextMenu={(event) => { event.stopPropagation(); openContextMenu(event, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channel.id} onClose={close} />); }} />
+      <img className={cx("avatar clickable", compact && "compactAvatar", timedOut && "communicationDisabledOpacity")} src={displayAvatarURL(user, member, guildId, animate, compact ? 32 : 80)} alt={displayName(user, member)} draggable={false} data-user-id={message.webhook_id ? undefined : user.id} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }} onContextMenu={(event) => { event.stopPropagation(); openContextMenu(event, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channel.id} onClose={close} />); }} />
     </Popout>
     {!compact && decoration != null && <img className="avatarDecoration" src={avatarDecorationURL(decoration.asset, 96, animate)} alt="" />}
   </>;

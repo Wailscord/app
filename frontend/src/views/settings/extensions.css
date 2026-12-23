@@ -19,6 +19,17 @@
 .extensionDependency { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
 .extensionDependency > :last-child { margin-left: auto; }
 .extensionOptional { color: var(--text-muted); }
+.extensionDetails > summary { align-items: center; border-radius: var(--radius-xs); color: var(--text-muted); cursor: pointer; display: flex; gap: 4px; list-style: none; width: fit-content; }
+.extensionDetails > summary::-webkit-details-marker { display: none; }
+.extensionDetails > summary > span::first-letter { text-transform: uppercase; }
+.extensionDetails > summary > span { display: inline-block; }
+.extensionDetails > summary:hover, .extensionDetails[open] > summary { color: var(--text-strong); }
+.extensionDetails > summary > svg { transition: transform .2s; }
+.extensionDetails[open] > summary > svg { transform: rotate(180deg); }
+.extensionDetailsBody { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+.extensionProblems { white-space: pre-line; }
+.extensionTools { align-items: center; display: flex; gap: 12px; justify-content: flex-end; }
+.extensionTools > .searchBar { flex: 1; min-width: 0; }
 .extensionSettings { border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
 .extensionSettingInput { align-items: flex-start; display: flex; gap: 12px; padding-block: 8px; }
 .extensionSettingInput > :first-child { flex: 1; }
@@ -30,3 +41,4 @@
 .phone .extensionCard { padding: 16px; }
 .phone .extensionsFolderHint { flex-wrap: wrap; }
 .phone .extensionsFolderHint > :nth-child(2) { flex: 1 1 60%; }
+@media (prefers-reduced-motion: reduce) { .extensionDetails > summary > svg { transition: none; } }

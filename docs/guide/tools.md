@@ -30,6 +30,14 @@ h.HandleTools(func(ctx context.Context, call sdk.ToolCall) (any, error) {
 })
 ```
 
+Without a backend, set `"frontend": true` on the tool and run it in the frontend:
+
+```ts
+ctx.tools.handle("read_note", ({ targets }) => notes.get(targets[0].ids[0]));
+```
+
+It can return a promise. If it throws, the agent gets the message of the error. Such a tool works only while the window is loaded, so use a backend for anything that has to run without it.
+
 Agents see the tool as `<extension ID>_<name>`, with every dot in the ID written as `_`. The whole name can have at most 64 characters, because AI clients accept no more.
 
 | Field | Meaning |

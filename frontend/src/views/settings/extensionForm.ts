@@ -53,6 +53,7 @@ const PERMISSIONS: Record<string, string> = {
   events: "follow everything that happens in Discord",
   services: "use other extensions",
   tools: "run tools of other extensions",
+  extensions: "turn other extensions on or off and change their settings",
   storage: "save data on this device",
   network: "connect to other websites",
 };
@@ -75,33 +76,86 @@ export function newerVersion(info: ExtensionInfo, offer: CatalogEntry | undefine
   return offer && compareVersions(offer.manifest.version, info.manifest.version) > 0 ? offer.manifest.version : undefined;
 }
 
-export function missingOffers(offer: CatalogEntry, entries: CatalogEntry[], installed: ExtensionInfo[], seen = new Set([offer.manifest.id])): CatalogEntry[] {
-  return (offer.manifest.requires ?? []).flatMap(({ id, optional }) => {
-    if (optional || seen.has(id) || installed.some((info) => info.manifest.id === id)) return [];
+const sameRepo = (a?: string, b?: string) => a?.toLowerCase() === b?.toLowerCase();
+
+export const extensionKey = (repo: string | undefined, id: string) => `${repo?.toLowerCase() ?? ""}#${id}`;
+
+export function repoURL(repo: string, path?: string): string {
+  const root = `https://github.com/${repo}`;
+  return path ? `${root}/tree/HEAD/${path.split("/").map(encodeURIComponent).join("/")}` : root;
+}
+
+export function offerFor({ repo, manifest }: ExtensionInfo, entries: CatalogEntry[]): CatalogEntry | undefined {
+  return repo ? entries.find((entry) => entry.manifest.id === manifest.id && sameRepo(entry.repo, repo)) : undefined;
+}
+
+export function updateFor(info: ExtensionInfo, entries: CatalogEntry[]): CatalogEntry | undefined {
+  const offer = offerFor(info, entries);
+  return offer && !offer.problem && newerVersion(info, offer) ? offer : undefined;
+}
+
+export interface InstallStep {
+  manifest: ExtensionInfo["manifest"];
+  offer?: CatalogEntry;
+  info?: ExtensionInfo;
+  turnOn: boolean;
+}
+
+export function installPlan(offers: CatalogEntry[], entries: CatalogEntry[], all: ExtensionInfo[]): InstallStep[] {
+  const installed = new Map(all.map((info) => [info.manifest.id, info]));
+  const wanted = new Map(offers.map((offer) => [offer.manifest.id, offer]));
+  const seen = new Set<string>();
+  const steps: InstallStep[] = [];
+  const available = (id: string, repo?: string) => {
+    const found = entries.filter((entry) => entry.manifest.id === id && !entry.problem);
+    return found.find((entry) => sameRepo(entry.repo, repo)) ?? found[0];
+  };
+  const visit = (id: string, turnOn: boolean, neededBy?: string) => {
+    if (seen.has(id)) return;
+    const info = installed.get(id);
+    const offer = wanted.get(id) ?? (info ? undefined : available(id, neededBy));
+    const manifest = offer?.manifest ?? info?.manifest;
+    if (!manifest || !offer && !turnOn) return;
     seen.add(id);
-    const found = entries.find((entry) => entry.manifest.id === id && !entry.problem);
-    return found ? [...missingOffers(found, entries, installed, seen), found] : [];
-  });
+    for (const dependency of manifest.requires ?? []) if (!dependency.optional) visit(dependency.id, turnOn, offer?.repo ?? info?.repo);
+    if (offer || !info?.enabled) steps.push({ manifest, offer, info, turnOn });
+  };
+  const staysOff = ({ manifest }: CatalogEntry) => installed.get(manifest.id)?.enabled === false;
+  for (const offer of offers) if (!staysOff(offer)) visit(offer.manifest.id, true);
+  for (const offer of offers) visit(offer.manifest.id, false);
+  return steps;
 }
 
-export function disabledDependencies(manifests: ExtensionInfo["manifest"][], all: ExtensionInfo[], seen = new Set(manifests.map(({ id }) => id))): ExtensionInfo[] {
-  return manifests.flatMap(({ requires = [] }) => requires).flatMap((dependency) => {
-    const info = all.find((e) => e.manifest.id === dependency.id);
-    if (dependency.optional || !info || seen.has(dependency.id)) return [];
-    seen.add(dependency.id);
-    const deeper = disabledDependencies([info.manifest], all, seen);
-    return info.enabled ? deeper : [...deeper, info];
-  });
+export async function carryOut(steps: InstallStep[], run: (step: InstallStep) => Promise<void>): Promise<void> {
+  const failed = new Set<string>();
+  const problems: string[] = [];
+  for (const step of steps) {
+    const { id, name, requires = [] } = step.manifest;
+    try {
+      if (requires.some((dependency) => !dependency.optional && failed.has(dependency.id))) throw new Error("Skipped, because an extension it needs failed.");
+      await run(step);
+    } catch (error) {
+      failed.add(id);
+      problems.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (problems.length) throw new Error(problems.join("\n"));
 }
 
-export function searchCatalog(entries: CatalogEntry[], query: string): CatalogEntry[] {
+function matching<T>(items: T[], query: string, texts: (item: T) => (string | undefined)[]): T[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return entries;
-  return entries.filter(({ repo, description = "", manifest }) => {
-    const text = [repo, description, manifest.name, manifest.description ?? ""].join(" ").toLowerCase();
+  if (!words.length) return items;
+  return items.filter((item) => {
+    const text = texts(item).join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
   });
 }
+
+export const searchCatalog = (entries: CatalogEntry[], query: string) =>
+  matching(entries, query, ({ repo, description, manifest }) => [repo, description, manifest.id, manifest.name, manifest.description]);
+
+export const searchInstalled = (all: ExtensionInfo[], query: string) =>
+  matching(all, query, ({ repo, manifest }) => [repo, manifest.id, manifest.name, manifest.author, manifest.description]);
 
 export function sortInstalled(all: ExtensionInfo[], featured: (repo?: string) => boolean): ExtensionInfo[] {
   return all.toSorted((a, b) => Number(featured(b.repo)) - Number(featured(a.repo)) || a.manifest.name.localeCompare(b.manifest.name));
