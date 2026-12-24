@@ -6,4 +6,6 @@ const trayPersistent = false
 
 func trayVisible() bool { return false }
 
-func setTrayIcon(item *application.SystemTray, icon []byte, _ bool) { item.SetTemplateIcon(icon) }
+func setTrayIcon(item *application.SystemTray, icon []byte, _ bool, _ int) {
+	item.SetTemplateIcon(icon)
+}
