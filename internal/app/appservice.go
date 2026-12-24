@@ -142,6 +142,7 @@ func (s *AppService) advance(ctx context.Context, accept time.Time) (BootInfo, e
 	case <-ctx.Done():
 		return BootInfo{}, ctx.Err()
 	}
+	c.extensions.Wait()
 
 	c.bootMu.Lock()
 	defer c.bootMu.Unlock()

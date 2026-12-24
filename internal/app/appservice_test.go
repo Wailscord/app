@@ -125,6 +125,36 @@ func TestStreamToolsAtBoot(t *testing.T) {
 	}
 }
 
+func TestBootWaitsForExtensions(t *testing.T) {
+	b := &bus.Bus{}
+	sess, err := session.New(session.Options{Bus: b, DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := NewCore(Options{Bus: b, Session: sess})
+	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelHostChanged})
+	synctest.Test(t, func(t *testing.T) {
+		started := make(chan struct{})
+		core.extensions.Go(func() { <-started })
+		booted := false
+		go func() {
+			if _, err := (&AppService{c: core}).Boot(t.Context()); err != nil {
+				t.Error(err)
+			}
+			booted = true
+		}()
+		synctest.Wait()
+		if booted {
+			t.Fatal("sign-in began before the extensions had started")
+		}
+		close(started)
+		synctest.Wait()
+		if !booted {
+			t.Fatal("sign-in did not continue after the extensions had started")
+		}
+	})
+}
+
 func TestReleaseGateBeforeKeychain(t *testing.T) {
 	locked := errors.New("keychain locked")
 	t.Cleanup(storage.MockKeychain(locked))

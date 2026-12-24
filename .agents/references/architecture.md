@@ -136,6 +136,7 @@ Closing the window hides the app. The menu bar item exists only during a call.
 - Only the page at `https://wails.localhost` gets the message port to Go. Go answers all its requests in `exchange.go`, because Wails drops status codes and headers.
 - `Guest.java` shows Activities and videos in a second web view with its own storage profile. `Requests.java` applies the content rules, except to WebSockets.
 - The host outlives the activity. Android can recreate the activity at any time, and the page and the call continue.
+- `host_android.go` serves the page only after Wails has started. Wails drops messages from the page that arrive earlier, and without its first message the page never gets an event.
 - Nothing keeps the process alive in the background. `Push.java` receives Discord's push notifications from Firebase and shows them without Go or the page, so everything it needs is in the preferences of `PushStore.java`. The frontend writes the notification settings there and Go the accounts.
 - Android builds need `FIREBASE_API_KEY`, the Firebase API key of Discord's Android app. It stays out of the repository: locally it is in `.envrc`, on GitHub it is a secret.
 - `internal/app/push.go` registers the push token when a session is ready, when the token changes and when an account is removed. With several accounts it uses Discord's device sync.

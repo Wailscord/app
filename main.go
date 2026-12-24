@@ -105,7 +105,7 @@ func run() error {
 	})
 
 	wapp := desktopApp(core, dataDir, app.SavedWindowColor(windowColor))
-	serveHost(core)
+	serveHost(core, wapp)
 	return core.Run(wapp)
 }
 

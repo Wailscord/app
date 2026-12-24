@@ -82,6 +82,7 @@ type Core struct {
 
 	bootMu        sync.Mutex
 	initialUpdate chan struct{}
+	extensions    sync.WaitGroup
 
 	mu           sync.Mutex
 	release      *apprelease.Release
@@ -175,12 +176,13 @@ func (c *Core) Run(a *application.App) error {
 		if stopStreaming != nil {
 			stopStreaming()
 		}
+		c.extensions.Wait()
 		c.reg.StopAll(context.WithoutCancel(ctx))
 		c.sess.Stop()
 	})
 	a.OnShutdown(shutdown)
 	defer shutdown()
-	c.reg.StartAll(ctx)
+	c.extensions.Go(func() { c.reg.StartAll(ctx) })
 	go c.RunUpdateChecks(ctx)
 	return a.Run()
 }
