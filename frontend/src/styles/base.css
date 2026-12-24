@@ -67,12 +67,12 @@ strong {
   font-weight: var(--font-weight-semibold);
 }
 
-:where(.font-size-12) .chatMessage { --font-size: 12px; }
-:where(.font-size-14) .chatMessage { --font-size: 14px; }
-:where(.font-size-15) .chatMessage { --font-size: 15px; }
-:where(.font-size-18) .chatMessage { --font-size: 18px; }
-:where(.font-size-20) .chatMessage { --font-size: 20px; }
-:where(.font-size-24) .chatMessage { --font-size: 24px; }
+:where(.font-size-12) :is(.chatMessage, .channelTextArea) { --font-size: 12px; }
+:where(.font-size-14) :is(.chatMessage, .channelTextArea) { --font-size: 14px; }
+:where(.font-size-15) :is(.chatMessage, .channelTextArea) { --font-size: 15px; }
+:where(.font-size-18) :is(.chatMessage, .channelTextArea) { --font-size: 18px; }
+:where(.font-size-20) :is(.chatMessage, .channelTextArea) { --font-size: 20px; }
+:where(.font-size-24) :is(.chatMessage, .channelTextArea) { --font-size: 24px; }
 :where(.group-spacing-0) :is(.chatMessage, .conversationMessage, .inboxPreviewRow) { --message-group-spacing: 0px; }
 :where(.group-spacing-4) :is(.chatMessage, .conversationMessage, .inboxPreviewRow) { --message-group-spacing: 4px; }
 :where(.group-spacing-8) :is(.chatMessage, .conversationMessage, .inboxPreviewRow) { --message-group-spacing: 8px; }

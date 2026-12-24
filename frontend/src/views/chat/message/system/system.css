@@ -1,9 +1,8 @@
-.chatMessage.systemMessage { min-height: 22px; }
-.chatMessage.systemMessage.groupStart { min-height: 22px; }
+.chatMessage.systemMessage, .chatMessage.systemMessage.groupStart { min-height: var(--chat-markup-line-height); }
 .chatMessage .systemMessageContainer { position: relative; color: var(--channels-default); padding: 2px 0; }
-.chatMessage .systemMessageContainer .iconContainer { position: absolute; inset-inline-end: 100%; width: 72px; height: 22px; display: flex; justify-content: center; align-items: center; }
+.chatMessage .systemMessageContainer .iconContainer { position: absolute; inset-inline-end: 100%; width: 72px; height: var(--chat-markup-line-height); display: flex; justify-content: center; align-items: center; }
 .chatMessage .systemMessageContainer .iconContainer img { width: 16px; height: 16px; }
-.chatMessage .systemMessageContent { font-size: 16px; line-height: 22px; }
+.chatMessage .systemMessageContent { font-size: inherit; line-height: var(--chat-markup-line-height); }
 .chatMessage .systemMessageContent .username { font-weight: 500; }
 .chatMessage .gameChatName { font-weight: 600; color: var(--text-strong); }
 .chatMessage .gameChatName img { border-radius: var(--radius-xs); vertical-align: text-bottom; }

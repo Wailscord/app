@@ -1,4 +1,4 @@
-.chatMessage { --chat-avatar-size: 40px; --message-gutter: 16px; position: relative; flex: 0 0 auto; min-height: 22px; padding: 2px 48px 2px 72px; color: var(--text-default); font-size: var(--font-size, 16px); line-height: 1.375; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
+.chatMessage { --chat-avatar-size: 40px; --message-gutter: 16px; --chat-markup-line-height: calc(var(--font-size, 16px) * 1.375); position: relative; flex: 0 0 auto; min-height: var(--chat-markup-line-height); padding: 2px 48px 2px 72px; color: var(--text-default); font-size: var(--font-size, 16px); line-height: 1.375; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
 .chatMessage.cozy.groupStart { min-height: 44px; margin-top: var(--message-group-spacing, 16px); }
 .chatMessage.compact.groupStart { margin-top: var(--message-group-spacing, 0px); }
 .chatMessage:hover, .chatMessage:focus-within { background: var(--message-background-hover); border-radius: 0 4px 4px 0; }
@@ -13,10 +13,10 @@
 .chatMessage.backgroundFlash { animation: chat-message-flash 1.5s ease-out; }
 @keyframes chat-message-flash { from { background: var(--message-highlight-background-default, rgb(88 101 242 / 20%)); } to { background: transparent; } }
 .chatMessage .contents { position: static; }
-.chatMessage .header { margin: 0; padding: 0; min-height: 1.375rem; color: var(--text-muted); line-height: 1.375rem; font-size: inherit; font-weight: inherit; white-space: break-spaces; }
+.chatMessage .header { margin: 0; padding: 0; min-height: var(--chat-markup-line-height); color: var(--text-muted); line-height: var(--chat-markup-line-height); font-size: inherit; font-weight: inherit; white-space: break-spaces; }
 .chatMessage .headerText { margin-inline-end: 4px; }
 .chatMessage .headerText.hasRoleIcon { margin-inline-end: 0; }
-.chatMessage .username { display: inline; position: relative; color: var(--text-strong); font-size: 16px; line-height: 22px; font-weight: 500; vertical-align: baseline; }
+.chatMessage .username { display: inline; position: relative; color: var(--text-strong); font-size: var(--font-size, 16px); line-height: var(--chat-markup-line-height); font-weight: 500; vertical-align: baseline; }
 .chatMessage .username.clickable { cursor: pointer; }
 .chatMessage .roleDot { display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; border-radius: 50%; vertical-align: 0; }
 .chatMessage .username.clickable:hover { text-decoration: underline; }
@@ -29,11 +29,11 @@
 .chatMessage .botTag { position: relative; top: .1rem; }
 .chatMessage .botTagCozy { margin-inline-start: 4px; }
 .chatMessage .botTagCompact { margin-inline-end: 4px; }
-.chatMessage .timestamp { display: inline-block; height: 20px; font-size: 12px; line-height: 22px; font-weight: 500; color: var(--chat-text-muted); cursor: default; vertical-align: baseline; }
+.chatMessage .timestamp { display: inline-block; height: calc(var(--font-size, 16px) * 1.25); font-size: calc(var(--font-size, 16px) * .75); line-height: var(--chat-markup-line-height); font-weight: 500; color: var(--chat-text-muted); cursor: default; vertical-align: baseline; }
 .chatMessage .timestampInline { margin-inline-start: 4px; }
 .chatMessage .timestampGame { margin-inline: 4px 2px; vertical-align: middle; }
 .chatMessage .separator { display: inline-block; font-style: normal; opacity: 0; position: absolute; z-index: -1; }
-.chatMessage .timestamp.alt { position: absolute; inset-inline-start: 0; width: 56px; height: 22px; margin-inline: 0 4px; text-align: end; font-size: 11px; color: var(--text-muted); -webkit-user-select: none; user-select: none; }
+.chatMessage .timestamp.alt { position: absolute; inset-inline-start: 0; width: 56px; height: var(--chat-markup-line-height); margin-inline: 0 4px; text-align: end; font-size: min(var(--font-size, 16px) * .6875, 12px); color: var(--text-muted); -webkit-user-select: none; user-select: none; }
 .chatMessage .timestampVisibleOnHover { opacity: 0; }
 .chatMessage:hover .timestampVisibleOnHover, .chatMessage:focus-within .timestampVisibleOnHover { opacity: 1; }
 .chatTimestampTooltip { max-width: none; white-space: nowrap; }
@@ -85,7 +85,7 @@
 .chatMessage.compact .compactAvatar { position: relative; width: 1em; height: 1em; inset: auto; margin: 0 .25em 0 .1em; top: .18em; }
 .chatMessage.messagePreview { padding: 2px 16px 2px 56px; margin-top: 0; min-height: 44px; }
 .chatMessage.messagePreview.cozy .avatar { inset-inline-start: 8px; }
-.chatMessage.messagePreview.continuation { min-height: 22px; }
+.chatMessage.messagePreview.continuation { min-height: var(--chat-markup-line-height); }
 .chatMessage.messagePreview .timestamp.alt { width: 48px; }
 .chatMessage.messagePreview.compact { padding-inline: 16px; min-height: 0; }
 .chatMessage.messagePreview .avatar + .avatarDecoration { inset-inline-start: 4px; }

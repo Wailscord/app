@@ -98,6 +98,8 @@
   border-radius: 8px;
 }
 
+.channelTextArea { --chat-markup-line-height: calc(var(--font-size, 16px) * 1.375); }
+
 .channelTextArea .themedBackground {
   background: var(--background-gradient-highest, var(--chat-background-default));
 }
@@ -124,9 +126,9 @@
 .channelTextArea .textArea {
   box-sizing: border-box;
   color: var(--text-default);
-  font-size: 1rem;
+  font-size: var(--font-size, 16px);
   font-weight: var(--font-weight-normal);
-  line-height: 1.375rem;
+  line-height: var(--chat-markup-line-height);
   min-height: var(--custom-channel-textarea-text-area-height);
   min-width: 0;
   padding: 0;
@@ -1014,7 +1016,7 @@ button.commandMention:focus-visible {
 .phone .channelTextArea .sendSeparator { display: none; }
 .phone .channelTextArea .buttons { gap: 0; margin-inline-end: 4px; }
 .phone .channelTextArea .buttons .button { min-width: 40px; min-height: 40px; }
-.phone .channelTextArea :is(.textArea, .slateTextArea, .legacyTextArea) { font-size: 16px; }
+.phone .channelTextArea :is(.textArea, .slateTextArea, .legacyTextArea) { font-size: var(--font-size, 16px); }
 .phone .channelAttachmentArea { gap: 16px; padding: 16px 16px 8px; }
 .phone .upload { max-height: 160px; max-width: 160px; min-height: 160px; min-width: 160px; }
 .phone :is(.uploadMedia, .uploadIcon) { max-height: 104px; }
