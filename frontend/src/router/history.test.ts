@@ -39,6 +39,7 @@ test("native Library Test Mode entry URLs retain an explicit application without
 });
 const guild = { id: "10", roles: [{ id: "10", permissions: "66560" }] };
 let stop: () => void;
+let storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> | undefined;
 
 function open(path: string, capacity = Infinity, guilds: unknown[] | null = [], apex_experiments?: ApexExperiments) {
   const location = new URL(path, "http://localhost");
@@ -61,7 +62,7 @@ function open(path: string, capacity = Infinity, guilds: unknown[] | null = [], 
     events.dispatchEvent(Object.assign(new Event("popstate"), { state: target.state }));
   }
   vi.stubGlobal("location", location);
-  vi.stubGlobal("localStorage", undefined);
+  vi.stubGlobal("localStorage", storage);
   vi.stubGlobal("addEventListener", events.addEventListener.bind(events));
   vi.stubGlobal("removeEventListener", events.removeEventListener.bind(events));
   vi.stubGlobal("history", {
@@ -88,6 +89,7 @@ afterEach(() => {
   stop();
   closeSettings();
   emit("LOGOUT", null);
+  storage = undefined;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -1652,6 +1654,107 @@ test("a new account cannot select the old DM on startup or by browser traversal"
   pop(-2);
   expect(getLastChannel(null)).toBeUndefined();
   expect(AppService.setLocation).toHaveBeenLastCalledWith("/channels/@me");
+});
+
+function keepStorage() {
+  const values = new Map<string, string>();
+  storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, value); },
+    removeItem: (key) => { values.delete(key); },
+  };
+  vi.stubGlobal("localStorage", storage);
+}
+
+const text = { id: "11", type: 0, guild_id: "10", position: 0 }, other = { ...text, id: "12", position: 1 };
+const dm = { id: "21", type: 1, recipient_ids: ["9"], last_message_id: "500" };
+
+function start({ path = "/", user = "1", channels = [text, other], guilds = [{ ...guild, channels }], private_channels = [dm] }: {
+  path?: string; user?: string; channels?: object[]; guilds?: object[]; private_channels?: object[];
+} = {}) {
+  emit("READY", { user: { id: user }, guilds, private_channels, users: [{ id: "9", username: "friend" }] });
+  open(path, Infinity, null);
+  return getPath();
+}
+
+test("a fresh start returns to the last channel or DM, but links open their own page", () => {
+  keepStorage();
+  expect(start()).toBe("/channels/@me");
+  navigate("/channels/10/12/900");
+  stop();
+  expect(start()).toBe("/channels/10/12");
+  navigate("/channels/@me/21");
+  navigate("/shop");
+  stop();
+  expect(start()).toBe("/channels/@me/21");
+  expect(getSelectedChannelId()).toBe("21");
+  stop();
+  expect(start({ path: "/channels/10/11" })).toBe("/channels/10/11");
+  navigateToGuild(null);
+  expect(getPath()).toBe("/channels/@me/21");
+  navigate("/channels/@me");
+  stop();
+  expect(start()).toBe("/channels/@me");
+  navigateToGuild(null);
+  expect(getPath()).toBe("/channels/@me/21");
+});
+
+test("a fresh start falls back when the last channel, DM or server is gone", () => {
+  for (const [path, change, expected] of [
+    ["/channels/10/12", { channels: [text] }, "/channels/10/11"],
+    ["/channels/10/12", { guilds: [] }, "/channels/@me"],
+    ["/channels/@me/21", { private_channels: [] }, "/channels/@me"],
+  ] as const) {
+    keepStorage();
+    start();
+    navigate(path);
+    stop();
+    expect(start({ ...change, channels: "channels" in change ? [...change.channels] : undefined,
+      guilds: "guilds" in change ? [] : undefined, private_channels: "private_channels" in change ? [] : undefined })).toBe(expected);
+    stop();
+  }
+});
+
+test("a fresh start opens a thread that isn't loaded yet beside its parent", () => {
+  keepStorage();
+  start();
+  emit("THREAD_CREATE", { id: "13", type: 11, guild_id: "10", parent_id: "11", member: { id: "13", user_id: "1" } });
+  for (const [path, expected] of [["/channels/10/13", "/channels/10/11/threads/13"], ["/channels/10/11/threads/13", "/channels/10/11/threads/13"]]) {
+    navigate(path);
+    stop();
+    expect(start()).toBe(expected);
+  }
+  navigate("/channels/10/11/threads/13");
+  stop();
+  expect(start({ channels: [other] })).toBe("/channels/10/12");
+});
+
+test("starting from a settings link keeps the last channel", () => {
+  keepStorage();
+  start();
+  navigate("/channels/10/12");
+  stop();
+  expect(start({ path: "/settings/advanced" })).toBe("/channels/10/12");
+  stop();
+  expect(start()).toBe("/channels/10/12");
+});
+
+test("each account starts in its own last channel, and logging out forgets it", () => {
+  keepStorage();
+  start();
+  navigate("/channels/10/12");
+  stop();
+  emit("LOGOUT", { isSwitchingAccount: true });
+  expect(start({ user: "2" })).toBe("/channels/@me");
+  navigate("/channels/@me/21");
+  stop();
+  emit("LOGOUT", { isSwitchingAccount: true });
+  expect(start()).toBe("/channels/10/12");
+  stop();
+  emit("LOGOUT", null);
+  expect(start()).toBe("/channels/@me");
+  stop();
+  expect(start({ user: "2" })).toBe("/channels/@me/21");
 });
 
 test("a reconnect retains history but a changed identity or new sign-in starts a fresh stack", () => {

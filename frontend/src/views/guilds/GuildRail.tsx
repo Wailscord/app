@@ -8,7 +8,7 @@ import { t, tx } from "@/i18n";
 import { channelPath, guildLandingChannel, navigate, navigateToGuild, openDiscovery, routeGuildId, useRoute } from "@/router";
 import { preventTabAutoscroll, switchToOpenChannelTab, tabClick, useChannelTabs } from "@/router/channelTabs";
 import { GamesDiscoveryCoachmark, dismissGamesCoachmark, useGamesCoachmark } from "./GamesDiscoveryCoachmark";
-import { getGuild, getGuildFolders, getGuildPositions, getGuildUnreadState, getUser, isMuted, toggleFolder, useExpandedFoldersStore, useFolderExpanded, useGuildStore, useGuilds, useGuildUnread, useMentionCount, useReadStateStore, useSelectedGuildId, useUserGuildSettingsStore, useUserSettingsStore, useVoiceStateStore } from "@/stores";
+import { getGuild, getGuildFolders, getGuildPositions, getGuildUnreadState, getUser, toggleFolder, useExpandedFoldersStore, useFolderExpanded, useGuildStore, useGuilds, useGuildUnread, useMentionCount, useReadStateStore, useSelectedGuildId, useUserGuildSettingsStore, useUserSettingsStore, useVoiceStateStore } from "@/stores";
 import { getLocalVoiceState } from "@/stores/actions/voiceStatus";
 import { toggleDiscodo } from "@/stores/discodo";
 import { useCallMedia, useFolderMedia, useGuildMedia } from "@/stores/guildMedia";
@@ -86,7 +86,7 @@ function ServerButton({ guild, application, selected, unread, mentionCount = 0, 
       <GuildPill selected={selected} hovered={hovered} unread={unread} />
       <Tooltip text={application && !detail ? guild.name : <GuildTooltip guild={guild} paused={paused} preview={!!preview} status={status} />} position="right" spacing={12}>
         <div className="blobc_blobContainer" draggable={!application}>
-          <RailIcon count={mentionCount} lowImportance={lowImportance} badge={badge} upperBadge={mediaBadge(media)} dimmed={isMuted(guild.id) && !selected && !hovered}>
+          <RailIcon count={mentionCount} lowImportance={lowImportance} badge={badge} upperBadge={mediaBadge(media)}>
             <Clickable role="treeitem" id={`guildsnav___${guild.id}`} data-rail-id={guild.id} aria-selected={selected} aria-label={label} aria-description={paused ? detail : undefined}
               className={cx("gic_wrapper", selected && "gic_selected")}
               onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
@@ -311,7 +311,7 @@ export function GuildRail() {
     document.getElementById(`guildsnav___${ids[next]}`)?.focus();
   }
   return <nav className="gl_wrapper lay_guilds" aria-label={t("PjnF2t")}><RailUnreadIndicator target={indicators.top} /><div className="gl_tree" role="tree" aria-multiselectable={false} onKeyDown={onKeyDown}><Scroller type="none" ref={scroller} className="gl_scroller rail-stack">
-    <div className="home_tutorialContainer" data-guilds-bar-home><div className="gli_listItem"><GuildPill selected={home} hovered={hovered} /><Tooltip text={homeLabel} labelChild={false} position="right" spacing={12}><div className="gliw_listItemWrapper"><RailIcon count={messages + offers}><Clickable id="guildsnav___home" data-rail-id="home" role="treeitem" aria-label={t("YUU0RF")} aria-selected={home} className={cx("gic_wrapper", home && "gic_selected")} onClick={() => { onHomeClick(); navigate(offers && !messages ? "/store" : "/channels/@me"); }} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><div className="gic_childWrapper gic_childWrapperNoHoverBg">{homeIcon}</div></Clickable></RailIcon></div></Tooltip></div></div>
+    <div className="home_tutorialContainer" data-guilds-bar-home><div className="gli_listItem"><GuildPill selected={home} hovered={hovered} /><Tooltip text={homeLabel} labelChild={false} position="right" spacing={12}><div className="gliw_listItemWrapper"><RailIcon count={messages + offers}><Clickable id="guildsnav___home" data-rail-id="home" role="treeitem" aria-label={t("YUU0RF")} aria-selected={home} className={cx("gic_wrapper", home && "gic_selected")} onClick={() => { onHomeClick(); if (offers && !messages) navigate("/store"); else navigateToGuild(null); }} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}><div className="gic_childWrapper gic_childWrapperNoHoverBg">{homeIcon}</div></Clickable></RailIcon></div></Tooltip></div></div>
     {notifications && <NotificationEntry placement={placement} />}
     {favorites && <FavoriteRailItem />}
     <Slot name="guilds.top" props={{}} />

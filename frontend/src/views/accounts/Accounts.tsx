@@ -10,6 +10,7 @@ import { ChevronSmallRightIcon, CircleCheckIcon, CircleErrorIcon, MoreHorizontal
 import { AppService, errorText } from "@/platform/native";
 import type { SavedAccount } from "@/platform/types";
 import { forgetChannelTabs } from "@/router/channelTabs";
+import { forgetLastRoute } from "@/router/lastRoute";
 import { forgetFrequentGifs } from "@/views/expression/frequentGifs";
 import { AddAccountModal } from "@/screens/Login";
 import { useCurrentUser } from "@/stores";
@@ -168,8 +169,7 @@ export function AccountList({ currentId, onClose, onAdd }: AccountListProps) {
     try {
       if (remove) {
         await AppService.removeAccount(currentId, account.id);
-        forgetChannelTabs(account.id);
-        forgetFrequentGifs(account.id);
+        for (const forget of [forgetChannelTabs, forgetLastRoute, forgetFrequentGifs]) forget(account.id);
         if (account.id === currentId) return onClose?.();
         setAccounts((rows) => rows?.filter((row) => row.id !== account.id) ?? null);
         setNotice({ role: "status", message: t("09qide", { username: account.username }) });

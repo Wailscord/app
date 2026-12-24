@@ -48,6 +48,7 @@ import { canUseProjects } from "@/stores/projectAccess";
 import { useStreamerMode } from "@/views/settings/streamerMode";
 import { conjurePath, projectRoute, type ProjectRoute } from "./projectLinks";
 import { inboxChannel } from "./tabLocations";
+import { saveLastRoute, savedLastRoute } from "./lastRoute";
 import { settingsLinkSection } from "./settings";
 import { TestModeRequest, testModeRequest, testModeRoot } from "./testMode";
 import { beginTabs, canTraverseTab, recordTabVisit, refreshTabs, stopTabs, switchToOpenChannelTab, traverseTab, useChannelTabs } from "./channelTabs";
@@ -554,6 +555,34 @@ export function syncChannelSelection(route: Extract<Route, { name: "channel" }>)
   if (id) channelSelected(id);
 }
 
+function startPaths(path: string, route: Extract<Route, { name: "channel" }>) {
+  const { guildId, channelId, threadId, messageId } = route;
+  if (guildId && channelId && threadId) return [splitThreadPath(guildId, channelId, threadId), channelPath(guildId)];
+  const own = messageId ? channelPath(routeView(route), channelId) : path.split("?")[0];
+  if (!guildId) return [own];
+  const channel = getChannel(channelId);
+  const split = channel && isThread(channel) && channel.parent_id ? [splitThreadPath(guildId, channel.parent_id, channel.id)] : [];
+  return [own, ...split, channelPath(guildId)];
+}
+
+function isReachable({ route }: Destination) {
+  if (route.name !== "channel") return false;
+  const { guildId, channelId, threadId } = route;
+  if (guildId && !isJoinedGuild(guildId)) return false;
+  if (!snowflake(channelId)) return true;
+  const channel = getChannel(channelId), thread = getChannel(threadId);
+  if (!channel) return false;
+  return guildId ? ![channel, thread ?? channel].some((item) => channelBarrier(item, guildId) === "denied") : isListedConversation(channel);
+}
+
+function startPage(): Destination {
+  for (const path of savedLastRoute()) {
+    const next = resolve(path);
+    if (isReachable(next)) return next;
+  }
+  return resolve(routerDefaultPath);
+}
+
 function apply({ path, route, gameId }: Destination): void {
   currentPath = path;
   current = route;
@@ -563,8 +592,10 @@ function apply({ path, route, gameId }: Destination): void {
     const { view } = route;
     lastAppsView = view.type === "application" ? { type: view.type, applicationId: view.applicationId, section: view.section } : view;
   }
-  if (route.name === "channel") syncChannelSelection(route);
-  else if ("guildId" in route) select(routeGuildId(route), null);
+  if (route.name === "channel") {
+    syncChannelSelection(route);
+    saveLastRoute(startPaths(path, route));
+  } else if ("guildId" in route) select(routeGuildId(route), null);
   AppService.setLocation(path).catch((err: unknown) => console.error("[router] setLocation failed", err));
   if (gameId) openGameProfile(gameId);
   for (const fn of listeners) fn(route, path);
@@ -851,13 +882,14 @@ function beginAtLocation(defaultPath: string) {
   const initial = switched ? null : resolve(locationPath());
   if (initial?.route.name === "activate-application-test-mode") {
     pendingTestMode = initial.route.request;
-    begin(resolve(defaultPath));
+    begin(startPage());
   } else if (initial?.route.name === "settings") {
-    begin(resolve(defaultPath));
+    begin(startPage());
     openSettingsRoute(initial.route.section);
   } else {
     const reload = !switched && (previous != null || (globalThis.performance?.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload");
-    begin(initial && initial.route.name !== "not-found" ? initial : resolve(defaultPath), location.pathname === "/", reload);
+    const fresh = location.pathname === "/";
+    begin(fresh || !initial ? startPage() : initial.route.name === "not-found" ? resolve(defaultPath) : initial, fresh, reload);
   }
 }
 
@@ -884,7 +916,7 @@ function watchRouterAccount(defaultPath: string) {
       afterBatch(() => {
         if (!entry || getCurrentUserId() !== user.currentUserId) return;
         if (!prev.currentUserId && current.name === "library" && current.action) begin({ path: "/library", route: current });
-        else begin(resolve(defaultPath), true);
+        else begin(startPage(), true);
       });
     } else if (current.name === "family-center" && current.connection && user.authSession !== prev.authSession) dismissFamilyConnection(current.connection);
     else afterBatch(syncGuildPage);
