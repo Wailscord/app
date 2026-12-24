@@ -10,11 +10,11 @@ const trayPersistent = true
 
 func trayVisible() bool { return true }
 
-func setTrayIcon(item *application.SystemTray, icon []byte, mask bool) {
+func setTrayIcon(item *application.SystemTray, icon []byte, mask bool, badge int) {
 	dark := icon
 	if mask {
 		dark = tint(icon, color.NRGBA{R: 0xff, G: 0xff, B: 0xff})
 	}
-	item.SetIcon(icon)
-	item.SetDarkModeIcon(dark)
+	item.SetIcon(badged(icon, badge))
+	item.SetDarkModeIcon(badged(dark, badge))
 }

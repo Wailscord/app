@@ -24,10 +24,10 @@ func trayVisible() bool {
 	return err == nil && registered
 }
 
-func setTrayIcon(item *application.SystemTray, icon []byte, mask bool) {
+func setTrayIcon(item *application.SystemTray, icon []byte, mask bool, badge int) {
 	item.SetLabel(appName)
 	if mask {
 		icon = tint(icon, trayColor)
 	}
-	item.SetIcon(icon)
+	item.SetIcon(badged(icon, badge))
 }

@@ -432,6 +432,11 @@ func (n Notification) options() notifications.NotificationOptions {
 }
 
 func (s *AppService) SetBadge(count int) error {
+	s.setTrayBadge(count)
+	return errors.Join(s.setDockBadge(count), setLauncherBadge(count))
+}
+
+func (s *AppService) setDockBadge(count int) error {
 	d := s.c.desktop.dock
 	switch {
 	case count == 0:

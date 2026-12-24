@@ -41,6 +41,24 @@ type callTray struct {
 	item       *application.SystemTray
 	state      CallTray
 	open, quit string
+	badge      int
+}
+
+func (s *AppService) setTrayBadge(count int) {
+	s.trayMu.Lock()
+	defer s.trayMu.Unlock()
+	tray := &s.tray
+	if tray.badge == count {
+		return
+	}
+	tray.badge = count
+	if tray.item != nil {
+		tray.showIcon()
+	}
+}
+
+func (t *callTray) showIcon() {
+	setTrayIcon(t.item, t.state.image(), t.state.Icon != "", t.badge)
 }
 
 func (s *AppService) startTray(a *application.App) error {
@@ -96,7 +114,7 @@ func (s *AppService) showCallTray(a *application.App, state *CallTray) error {
 	previous := tray.state
 	tray.state = *state
 	if created || previous.Icon != state.Icon {
-		setTrayIcon(tray.item, state.image(), state.Icon != "")
+		tray.showIcon()
 	}
 	inCall := previous.Icon != "" && state.Icon != ""
 	previous.Icon = state.Icon

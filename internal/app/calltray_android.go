@@ -28,6 +28,8 @@ func (s *AppService) startTray(*application.App) error { return nil }
 
 func (s *AppService) SetTrayLabels(_, _ string) error { return nil }
 
+func (s *AppService) setTrayBadge(int) {}
+
 func trayVisible() bool { return false }
 
 func callNotification(state *CallTray) androidhost.Call {

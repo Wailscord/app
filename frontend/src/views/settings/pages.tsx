@@ -12,7 +12,7 @@ import { UpdatesPage } from "./Updates";
 import { ExtensionUpdatesBadge } from "./extensionUpdates";
 import { AccountPage } from "./Account";
 import type { AgeSection } from "./AccountAgeGroup";
-import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles } from "./Privacy";
+import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles, mentionBadgeTitle } from "./Privacy";
 import { ActivityPrivacyPage } from "./ActivityPrivacy";
 import { soundTitles } from "./SoundSettings";
 import { isDeveloperMode } from "@/stores/userSettings";
@@ -69,7 +69,7 @@ function notificationCategories(showDowntime: boolean): SettingsCategory[] {
   return [
     { id: "notifications-overview", label: t("/dp6yY"), controls: overview, terms: [...titles("hi4dSk"), ...(isAndroid ? notificationAccessTerms : [])] },
     { id: "sounds", label: t("LweOYy"), terms: titles("MMy+lm", "fgSHf8"), controls: soundTitles(false) },
-    { id: "badges", label: t("l6w3Vj"), controls: titles("VH8AIJ", "6qM+lz") },
+    { id: "badges", label: t("l6w3Vj"), controls: [...titles("VH8AIJ", "6qM+lz"), ...(isAndroid ? [] : [mentionBadgeTitle])] },
     { id: "email", label: t("w/qqKK"), controls: titles("B75+xe", "sxn7lR", "EkxXhe", "jNrkrM", "E8g1l8", "Ra9Pwk"), terms: ["email", "unsubscribe"] },
     { id: "notifications-advanced", label: t("31DySj"), terms: ["push timeout", "tts", "text-to-speech"], controls: advancedNotificationTitles(speechSupported()) },
   ];

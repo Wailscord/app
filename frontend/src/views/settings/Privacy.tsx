@@ -32,12 +32,15 @@ import { DirectMessages, FriendRequests, SpamFilter } from "./MessagingPermissio
 import { useSettingsRuntime } from "./runtime";
 import { saveSetting, settingError, useProto } from "./prefs";
 import { AppService } from "@/platform/native";
+import { isAndroid } from "@/platform/phone";
 import { NotificationAccess } from "./NotificationAccess";
 import { SensitiveMediaFilters } from "./SensitiveMedia";
 import { VerifiedDevices } from "./VerifiedDevices";
 import "./privacy.css";
 import { useFamilyCenter, showDowntimeSettings, familyIsManaged, initializeDowntimeSettings } from "@/stores/familyCenter";
 import { refreshed } from "@/stores/copyRefresh";
+
+export const mentionBadgeTitle = "Show the number of mentions on the app icon";
 
 function ProfileVisibilitySetting() {
   const status = useCurrentUser()?.age_verification_status;
@@ -293,6 +296,8 @@ export function NotificationsPage() {
     <SoundSettings />
     <Category title={t("l6w3Vj")} id="badges">
       <ToggleSetting title={t("VH8AIJ")} subtitle={t("9K4qwX")} value={!local.disableUnreadBadge} onChange={(v) => setNotificationSettings({ disableUnreadBadge: !v })} />
+      {!isAndroid && <ToggleSetting title={mentionBadgeTitle} subtitle="Shows how many mentions, direct messages and friend requests are waiting. Turn it off to see only the unread badge."
+        value={!local.disableMentionBadge} onChange={(v) => setNotificationSettings({ disableMentionBadge: !v })} />}
       <ProtoToggle path={["notifications", "contextualMentionBadgeColors"]} title={t("6qM+lz")} subtitle={t("B7YADZ")} fallback={false} />
     </Category>
     <EmailNotificationsPage />

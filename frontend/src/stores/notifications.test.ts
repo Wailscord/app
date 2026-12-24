@@ -907,6 +907,21 @@ describe("message handling and badge", () => {
     }
   });
 
+  test("the badge settings hide the number and the dot separately", () => {
+    emit("MESSAGE_CREATE", msg("general", mentionMe));
+    expect(n.computeBadge()).toBeGreaterThan(0);
+    try {
+      n.setNotificationSettings({ disableMentionBadge: true });
+      expect(n.computeBadge()).toBe(-1);
+      n.setNotificationSettings({ disableUnreadBadge: true });
+      expect(n.computeBadge()).toBe(0);
+      n.setNotificationSettings({ disableMentionBadge: false });
+      expect(n.computeBadge()).toBeGreaterThan(0);
+    } finally {
+      n.setNotificationSettings({ disableMentionBadge: false, disableUnreadBadge: false });
+    }
+  });
+
   test("the dock drops and restores mentions when a membership update changes access", async () => {
     emit("CHANNEL_UPDATE", { id: "general", permission_overwrites: [
       { id: "g", type: 0, deny: "1024", allow: "0" },

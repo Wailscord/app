@@ -43,6 +43,7 @@ export interface NotificationSettings {
   disableAllSounds: boolean;
   disabledSounds: string[];
   disableUnreadBadge: boolean;
+  disableMentionBadge: boolean;
   taskbarFlash: boolean;
   notifyMessagesInSelectedChannel: boolean;
   screenDowntimeReminder: boolean;
@@ -55,6 +56,7 @@ const DEFAULTS: NotificationSettings = {
   disableAllSounds: false,
   disabledSounds: [],
   disableUnreadBadge: false,
+  disableMentionBadge: false,
   taskbarFlash: true,
   notifyMessagesInSelectedChannel: false,
   screenDowntimeReminder: true,
@@ -615,7 +617,9 @@ export function computeBadge(): number {
     anyGuildUnread ||= s.unread;
   }
   const count = mentions + getPendingFriendCount();
-  return count === 0 && anyGuildUnread && !getNotificationSettings().disableUnreadBadge ? -1 : count;
+  const { disableUnreadBadge, disableMentionBadge } = getNotificationSettings();
+  if (count > 0 && !disableMentionBadge) return count;
+  return (count > 0 || anyGuildUnread) && !disableUnreadBadge ? -1 : 0;
 }
 
 let releaseSettings = Promise.resolve();
