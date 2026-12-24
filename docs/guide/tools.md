@@ -1,6 +1,6 @@
 # Tools for AI agents
 
-The [MCP extension](https://github.com/Wailscord/mcp-extension) lets AI agents use Discord through Wailscord. Any other extension can add tools to it. Declare them in the manifest:
+The [MCP extension](https://github.com/Wailscord/mcp-extension) lets AI agents use Discord through Wailscord, and your extension can add tools to it. Declare them in the manifest:
 
 ```json
 "tools": [
@@ -36,9 +36,9 @@ Without a backend, set `"frontend": true` on the tool and run it in the frontend
 ctx.tools.handle("read_note", ({ targets }) => notes.get(targets[0].ids[0]));
 ```
 
-It can return a promise. If it throws, the agent gets the message of the error. Such a tool works only while the window is loaded, so use a backend for anything that has to run without it.
+The function can return a promise. If it throws, the agent gets the message of the error. A frontend tool works only while the window is loaded, so use a backend for anything that has to run without it.
 
-Agents see the tool as `<extension ID>_<name>`, with every dot in the ID written as `_`. The whole name can have at most 64 characters, because AI clients accept no more.
+Agents see the tool as `<extension ID>_<name>`, with every dot in the ID written as `_`. This whole name can have at most 64 characters, because AI clients accept no more.
 
 | Field | Meaning |
 |---|---|
@@ -50,6 +50,8 @@ Agents see the tool as `<extension ID>_<name>`, with every dot in the ID written
 
 ## References
 
-People decide per token which servers and channels an agent may use. The MCP extension can enforce this only if you name every Discord object in `references`. It refuses the call before your code runs if access is missing, and checks again before the agent gets the answer. It can't check objects your code looks up on its own.
+People decide per token which servers and channels an agent may use, but the MCP extension can enforce this only if you name every Discord object in `references`. If access is missing, it refuses the call before your code runs, and it checks again before the agent gets the answer. It can't check objects your code looks up on its own.
 
-`kind` is `user`, `guild`, `channel`, `message`, `attachment`, `member`, `role`, `event`, `stage`, `sound`, `emoji`, `sticker` or `application`. If an argument decides the kind, name that argument in `kindFrom` instead. `access` is `read` by default, `write` for what a member does and `manage` for what a moderator does.
+`kind` is `user`, `guild`, `channel`, `message`, `attachment`, `member`, `role`, `event`, `stage`, `sound`, `emoji`, `sticker` or `application`. If an argument decides the kind, name that argument in `kindFrom` instead.
+
+`access` is `read` by default. Set it to `write` for what a member does and to `manage` for what a moderator does.

@@ -8,14 +8,14 @@ import (
 	"github.com/Wailscord/app/sdk/snowflake"
 )
 
-// GameInviteExpiry returns when the game invite in a message expires, 2 hours after it was sent. The party can close
-// earlier.
+// GameInviteExpiry returns when the game invite in a message expires, 2 hours after it was sent, although the party can
+// close earlier.
 func GameInviteExpiry(message snowflake.ID) time.Time {
 	return message.Timestamp().Add(2*time.Hour + time.Millisecond)
 }
 
-// Message is a message in a channel. If ReferencedMessage is nil, ReferencedMessageDeleted says whether the original
-// was deleted. Otherwise the message isn't a reply or Discord didn't send the original.
+// Message is a message in a channel. If ReferencedMessage is nil, ReferencedMessageDeleted says whether the original was
+// deleted. If it wasn't, the message isn't a reply or Discord didn't send the original.
 type Message struct {
 	ID                       snowflake.ID         `json:"id"`
 	ChannelID                snowflake.ID         `json:"channel_id"`
@@ -78,7 +78,7 @@ func (m *Message) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (m Message) MarshalJSON() ([]byte, error) {
 	if len(m.Raw) > 0 {
 		return m.Raw, nil
@@ -260,7 +260,7 @@ func (c *Component) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (c Component) MarshalJSON() ([]byte, error) {
 	if len(c.Raw) > 0 {
 		return c.Raw, nil

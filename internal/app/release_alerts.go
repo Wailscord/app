@@ -16,7 +16,7 @@ type releaseAlerts struct {
 	flash    bool
 	noticeID string
 
-	hostRequired, webRequired bool
+	hostRequired bool
 
 	host, digest  string
 	native        int
@@ -25,19 +25,6 @@ type releaseAlerts struct {
 	localModules  map[string]int
 	localArchives map[string]string
 	localRuntime  updates.RuntimeVersions
-	web, local    webRelease
-}
-
-type webRelease struct {
-	hash  string
-	build int
-}
-
-func (w webRelease) matches(other webRelease) bool {
-	if w.hash == "" || other.hash == "" {
-		return w.build != 0 && w.build == other.build
-	}
-	return w.hash == other.hash && (w.build == 0 || other.build == 0 || w.build == other.build)
 }
 
 func (a *releaseAlerts) observe(s *updates.Status) bool {
@@ -62,16 +49,6 @@ func (a *releaseAlerts) observe(s *updates.Status) bool {
 			a.native = s.LatestNativeBuild
 		}
 		a.host = s.LatestHost
-	}
-	if s.LatestWebVersionHash != "" {
-		web := webRelease{s.LatestWebVersionHash, s.LatestWebBuild}
-		if s.WebOutdated && (s.WebRequired && !a.webRequired || !web.matches(a.web) && !web.matches(a.local)) {
-			changed = true
-		}
-		a.webRequired = s.WebOutdated && s.WebRequired
-		if web.hash != a.web.hash || web.build != 0 {
-			a.web = web
-		}
 	}
 	if in := s.Installed; in != nil && in.HostVersion != "" {
 		if s.LocalHostAhead && in.HostVersion != a.localHost && in.HostVersion != a.host {
@@ -102,13 +79,6 @@ func (a *releaseAlerts) observe(s *updates.Status) bool {
 				maps.Copy(a.localArchives, in.Archives)
 			}
 		}
-		if in.WebBuildNumber != 0 {
-			local := webRelease{in.WebVersionHash, in.WebBuildNumber}
-			if (s.LocalWebAhead || s.LocalWebRepacked) && !local.matches(a.local) && !local.matches(a.web) {
-				changed = true
-			}
-			a.local = local
-		}
 	}
 	return changed
 }
@@ -126,7 +96,7 @@ func (a *releaseAlerts) observeModules(s *updates.Status) bool {
 		if published && latest != pinned && latest != previous && !installedFirst {
 			changed = true
 		}
-		local := installedRevision(s, name)
+		local := s.InstalledModule(name)
 		if local > pinned.Version && local != a.localModules[name] && local != previous.Version {
 			changed = true
 		}
@@ -224,15 +194,9 @@ func (c *Core) notifyRelease(id string) error {
 	current = c.currentReleaseLocked(id)
 	title := "Discord update available"
 	if current {
-		desktop := c.update.HostRequired && c.alerts.hostRequired
-		web := c.update.WebRequired && c.alerts.webRequired
 		switch {
-		case desktop && web:
-			title = "Discord requires desktop and web updates"
-		case desktop:
+		case c.update.HostRequired && c.alerts.hostRequired:
 			title = "Discord requires a desktop update"
-		case web:
-			title = "Discord requires a web update"
 		case len(c.update.ArchiveChanges) > 0:
 			title = "Installed Discord files differ"
 		case c.update.RuntimeChanges != (updates.RuntimeVersions{}):

@@ -1,5 +1,5 @@
-import { Button, Spinner, Text } from "@/components/common";
-import { ChatCheckIcon } from "@/icons";
+import { Button, Spinner, Text, Tooltip } from "@/components/common";
+import { ArrowLargeDownIcon, ChatCheckIcon } from "@/icons";
 import { t } from "@/i18n";
 import { markChannelRead } from "@/stores/actions";
 import { dateFromId, isSameDay } from "@/utils";
@@ -20,6 +20,13 @@ export function JumpToPresentBar({ loading, onJump }: { loading: boolean; onJump
     <Text className="barButtonMain" variant="body-sm/medium">{t("4EvBbw")}</Text>
     {loading ? <Spinner type="pulsingEllipsis" /> : <Button size="small" onClick={onJump}>{t("gpoQsB")}</Button>}
   </div>;
+}
+
+export function JumpToBottomButton({ onJump }: { onJump: () => void }) {
+  const label = t("gpoQsB");
+  return <Tooltip text={label} position="left">
+    <button type="button" className="jumpToBottom wc-focus-ring" aria-label={label} onClick={onJump}><ArrowLargeDownIcon size="sm" color="currentColor" /></button>
+  </Tooltip>;
 }
 
 export function ReplyReturnBar({ onJump }: { onJump: () => void }) {

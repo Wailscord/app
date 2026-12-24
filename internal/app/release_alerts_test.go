@@ -77,10 +77,10 @@ func TestReleaseAlertActivation(t *testing.T) {
 	app, notes := backgroundApp(t)
 	c := app.c
 	start := time.Now()
-	s := updates.Status{CheckedAt: start, Level: updates.LevelWebChanged, WebOutdated: true, LatestWebVersionHash: "startup"}
+	s := updates.Status{CheckedAt: start, Level: updates.LevelHostChanged, HostOutdated: true, LatestHost: "0.0.428"}
 	c.recordUpdate(s)
 	app.SetFocused(true)
-	s.CheckedAt, s.LatestWebVersionHash = start.Add(time.Minute), "foreground"
+	s.CheckedAt, s.LatestHost = start.Add(time.Minute), "0.0.429"
 	c.recordUpdate(s)
 	app.SetFocused(false)
 	s.CheckedAt = start.Add(time.Hour)
@@ -88,7 +88,7 @@ func TestReleaseAlertActivation(t *testing.T) {
 	if len(notes.posted) != 0 {
 		t.Fatal("startup or a foreground change produced a background alert")
 	}
-	s.CheckedAt, s.LatestWebVersionHash = start.Add(2*time.Hour), "background"
+	s.CheckedAt, s.LatestHost = start.Add(2*time.Hour), "0.0.430"
 	current := c.recordUpdate(s)
 	s.CheckedAt = start.Add(3 * time.Hour)
 	c.recordUpdate(s)
@@ -143,33 +143,27 @@ func TestReleaseAlertSources(t *testing.T) {
 	check(3)
 	s.NativeOutdated, s.LatestNativeBuild = true, 101400
 	check(4)
-	s.LocalHostAhead, s.LocalWebAhead = true, true
-	s.Installed = &updates.Installed{HostVersion: "0.0.428", WebBuildNumber: 700000, WebVersionHash: "new"}
+	s.LocalHostAhead = true
+	s.Installed = &updates.Installed{HostVersion: "0.0.428"}
 	check(5)
-	s = updates.Status{Level: updates.LevelHostChanged, Pinned: pin, Installed: s.Installed, LocalHostAhead: true, LocalWebAhead: true,
-		LatestHost: "0.0.428", HostOutdated: true, NativeOutdated: true, LatestNativeBuild: 101500,
-		WebOutdated: true, LatestWebVersionHash: "new", LatestWebBuild: 700000}
+	s = updates.Status{Level: updates.LevelHostChanged, Pinned: pin, Installed: s.Installed, LocalHostAhead: true,
+		LatestHost: "0.0.428", HostOutdated: true, NativeOutdated: true, LatestNativeBuild: 101500}
 	check(5)
 	s.LatestHost, s.LatestNativeBuild, s.Errors = "", 0, []string{"manifest offline"}
 	s.HostOutdated, s.NativeOutdated = false, false
 	check(5)
-	s.LatestWebVersionHash, s.LatestWebBuild = "next", 0
-	check(6)
 	s.LatestHost, s.LatestNativeBuild, s.Errors = "0.0.428", 101500, nil
-	s.HostOutdated, s.NativeOutdated, s.LatestWebBuild = true, true, 700001
-	check(6)
+	s.HostOutdated, s.NativeOutdated = true, true
+	check(5)
 	s.LatestHost = "0.0.429"
-	check(7)
-	s.Installed = &updates.Installed{HostVersion: "0.0.429", WebBuildNumber: 700001, WebVersionHash: "next"}
-	check(7)
+	check(6)
+	s.Installed = &updates.Installed{HostVersion: "0.0.429"}
+	check(6)
 }
 
 func TestReleaseRequirementChanges(t *testing.T) {
 	app, notes := backgroundApp(t)
-	s := updates.Status{
-		Level: updates.LevelNone, LatestHost: "0.0.427", LatestWebVersionHash: "supported",
-		HostRequired: true, WebRequired: true,
-	}
+	s := updates.Status{Level: updates.LevelNone, LatestHost: "0.0.427", HostRequired: true}
 	check := func(want int) updates.Status {
 		t.Helper()
 		s.CheckedAt = s.CheckedAt.Add(time.Hour)
@@ -180,82 +174,30 @@ func TestReleaseRequirementChanges(t *testing.T) {
 		return current
 	}
 	check(0)
-	s.HostRequired, s.WebRequired = false, false
-	s.Level, s.WebOutdated, s.LatestWebVersionHash = updates.LevelWebChanged, true, "next"
+	s.Level, s.HostOutdated, s.HostRequired, s.LatestHost = updates.LevelHostChanged, true, false, "0.0.428"
 	optional := check(1)
-	s.WebRequired = true
+	s.HostRequired = true
 	required := check(2)
-	if notes.posted[1].Title != "Discord requires a web update" {
-		t.Fatalf("web alert: %s", notes.posted[1].Title)
+	if notes.posted[1].Title != "Discord requires a desktop update" {
+		t.Fatalf("desktop alert: %s", notes.posted[1].Title)
 	}
-	info, err := app.AcknowledgeUpdate(t.Context(), optional.ReleaseSince)
+	info, err := app.AcknowledgeUpdate(t.Context(), optional.ReleaseSince, false)
 	if err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != required.ReleaseSince {
 		t.Fatalf("old consent accepted a required update: %+v, %v", info, err)
 	}
 	check(2)
-	s.Level, s.WebRequired, s.WebOutdated, s.LatestWebVersionHash = updates.LevelNone, false, false, ""
-	s.Errors = []string{"offline"}
-	check(2)
-	s.Level, s.WebRequired, s.WebOutdated, s.LatestWebVersionHash = updates.LevelWebChanged, true, true, "next"
-	s.Errors = nil
-	check(2)
-	s.Level, s.HostOutdated, s.LatestHost = updates.LevelHostChanged, true, "0.0.428"
-	check(3)
-	s.HostRequired = true
-	check(4)
-	if notes.posted[3].Title != "Discord requires desktop and web updates" {
-		t.Fatalf("combined alert: %s", notes.posted[3].Title)
-	}
-	s.WebRequired = false
-	check(4)
-	s.Level, s.HostOutdated, s.HostRequired, s.LatestHost = updates.LevelWebChanged, false, false, ""
+	s.Level, s.HostOutdated, s.HostRequired, s.LatestHost = updates.LevelNone, false, false, ""
 	s.Errors = []string{"manifest unavailable"}
-	check(4)
+	check(2)
 	s.Level, s.HostOutdated, s.HostRequired, s.LatestHost = updates.LevelHostChanged, true, true, "0.0.428"
 	s.Errors = nil
-	check(4)
+	check(2)
 	s.HostRequired = false
-	check(4)
+	check(2)
 	s.HostRequired = true
-	check(5)
-	if notes.posted[4].Title != "Discord requires a desktop update" {
-		t.Fatalf("desktop alert: %s", notes.posted[4].Title)
-	}
-}
-
-func TestReleaseAlertForInstalledWebReplacement(t *testing.T) {
-	locked := errors.New("keychain locked")
-	t.Cleanup(storage.MockKeychain(locked))
-	app, notes := backgroundApp(t)
-	ctx := t.Context()
-	pin := updates.Target{HostVersion: "0.0.427", WebBuildNumber: 695694, WebVersionHash: "supported"}
-	s := updates.Status{Level: updates.LevelNone, Pinned: pin, LatestWebBuild: pin.WebBuildNumber, LatestWebVersionHash: pin.WebVersionHash}
-	check := func(hash string) updates.Status {
-		s.CheckedAt = s.CheckedAt.Add(time.Hour)
-		s.Installed = &updates.Installed{HostVersion: pin.HostVersion, WebBuildNumber: pin.WebBuildNumber, WebVersionHash: hash}
-		return app.c.recordUpdate(s)
-	}
-	check(pin.WebVersionHash)
-	s.Level, s.LocalWebRepacked = updates.LevelWebChanged, true
-	first := check("first")
-	if info, err := app.Boot(ctx); err != nil || info.Stage != StageUpdateGate || len(notes.posted) != 1 {
-		t.Fatalf("replacement missed the warning or background alert: %+v, %v", info, err)
-	}
-	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); !errors.Is(err, locked) {
-		t.Fatalf("expected keychain lookup after accepting the displayed hash: %v", err)
-	}
-	if repeat := check("first"); repeat.ReleaseSince != first.ReleaseSince || len(notes.posted) != 1 {
-		t.Fatal("repeated check invalidated consent or sent another alert")
-	}
-	next := check("second")
-	if info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); err != nil || info.Stage != StageUpdateGate ||
-		info.Update.ReleaseSince != next.ReleaseSince || len(notes.posted) != 2 {
-		t.Fatalf("consent carried over to a different hash: %+v, %v", info, err)
-	}
-	s.WebOutdated, s.LatestWebVersionHash = true, "second"
-	check("second")
-	if len(notes.posted) != 2 {
-		t.Fatal("public feed repeated the local alert")
+	check(3)
+	if notes.posted[2].Title != "Discord requires a desktop update" {
+		t.Fatalf("desktop alert: %s", notes.posted[2].Title)
 	}
 }
 
@@ -277,14 +219,14 @@ func TestInstalledArchiveConsentAndAlerts(t *testing.T) {
 	if info, err := app.Boot(ctx); err != nil || info.Stage != StageUpdateGate || len(notes.posted) != 1 {
 		t.Fatalf("missed local change: %+v, %v, %d alerts", info, err, len(notes.posted))
 	}
-	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("confirmation did not resume keychain lookup: %v", err)
 	}
 	if repeat := check("first"); repeat.ReleaseSince != first.ReleaseSince || len(notes.posted) != 1 {
 		t.Fatal("unchanged archive invalidated consent or repeated the alert")
 	}
 	next := check("second")
-	info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince)
+	info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false)
 	if err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != next.CheckedAt || len(notes.posted) != 2 {
 		t.Fatalf("second replacement reused consent: %+v, %v, %d alerts", info, err, len(notes.posted))
 	}
@@ -335,10 +277,10 @@ func TestInstalledFailureConsentAndAlerts(t *testing.T) {
 	}
 	clean := check()
 	first := check("Chromium unavailable")
-	if info, err := app.AcknowledgeUpdate(ctx, clean.ReleaseSince); err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != first.CheckedAt {
+	if info, err := app.AcknowledgeUpdate(ctx, clean.ReleaseSince, false); err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != first.CheckedAt {
 		t.Fatalf("old confirmation bypassed failed check: %+v, %v", info, err)
 	}
-	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("expected keychain lookup after accepting the failure: %v", err)
 	}
 	if repeat := check("Chromium unavailable"); repeat.ReleaseSince != first.ReleaseSince {
@@ -348,7 +290,7 @@ func TestInstalledFailureConsentAndAlerts(t *testing.T) {
 		t.Fatalf("repeat failure blocked an accepted login: %v", err)
 	}
 	next := check("app.asar unavailable")
-	if info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != next.CheckedAt {
+	if info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false); err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != next.CheckedAt {
 		t.Fatalf("stale confirmation accepted another failed source: %+v, %v", info, err)
 	}
 	check()
@@ -375,7 +317,7 @@ func TestInstalledRuntimeConsentAndAlerts(t *testing.T) {
 	if info, err := app.Boot(ctx); err != nil || info.Stage != StageUpdateGate || len(notes.posted) != 1 {
 		t.Fatalf("missed framework replacement: %+v, %v, %d alerts", info, err, len(notes.posted))
 	}
-	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("expected keychain lookup after confirmation: %v", err)
 	}
 	if repeat := check("44.12.2", pin.Runtime.Chromium); repeat.ReleaseSince != first.ReleaseSince || len(notes.posted) != 1 {
@@ -383,7 +325,7 @@ func TestInstalledRuntimeConsentAndAlerts(t *testing.T) {
 	}
 	s.RuntimeChanges.Chromium = "152.0.7977.170"
 	second := check("44.12.2", "152.0.7977.170")
-	if info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince); err != nil || info.Stage != StageUpdateGate ||
+	if info, err := app.AcknowledgeUpdate(ctx, first.ReleaseSince, false); err != nil || info.Stage != StageUpdateGate ||
 		info.Update.ReleaseSince != second.CheckedAt || len(notes.posted) != 2 {
 		t.Fatalf("stale confirmation accepted: %+v, %v, %d alerts", info, err, len(notes.posted))
 	}

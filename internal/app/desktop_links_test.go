@@ -23,7 +23,7 @@ func TestDesktopLinkBeforeSignIn(t *testing.T) {
 	s := AppService{c: c}
 	c.QueueDesktopLink("wailscord://-/shop")
 	c.QueueDesktopLink("wailscord", "--", "WAILSCORD://-/channels/10/20/30/?ref=share#hello", "--other")
-	release := c.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelWebChanged})
+	release := c.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelHostChanged})
 	if info, err := s.Boot(t.Context()); err != nil || info.Stage != StageUpdateGate {
 		t.Fatalf("launch = %s, %v, want the update warning", info.Stage, err)
 	}

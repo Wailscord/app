@@ -1,8 +1,6 @@
 package updates
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -36,10 +34,6 @@ type Installed struct {
 	ReleaseChannel    string            `json:"releaseChannel"`
 	ElectronVersion   string            `json:"electronVersion"`
 	ChromeVersion     string            `json:"chromeVersion"`
-	WebBuildNumber    int               `json:"webBuildNumber"`
-	WebVersionHash    string            `json:"webVersionHash"`
-	WebReleaseChannel string            `json:"webReleaseChannel"`
-	WebSeenAt         time.Time         `json:"webSeenAt,omitzero"`
 	Problems          []string          `json:"problems,omitempty"`
 }
 
@@ -91,9 +85,6 @@ func (c *Checker) readInstalled() (*Installed, []string) {
 		}
 		if err := c.readElectron(app, in); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			in.problem("Could not verify Chromium in the installed Discord runtime", in.HostVersion == c.pinned.HostVersion && c.pinned.Runtime.Chromium != "")
-		}
-		if err := readRendererLog(filepath.Join(root, "logs", "renderer_js.log"), c.o.Channel, in.Installed); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			in.problem("Could not read the installed Discord web build from renderer_js.log", true)
 		}
 	}
 	if in.HostVersion == "" && in.LatestHostVersion == "" && len(in.Problems) == 0 {
@@ -444,68 +435,4 @@ func scanUserAgentVersions(r io.Reader) (chrome, electron string, err error) {
 		return "", electron, errors.New("no Chrome/ version token")
 	}
 	return chrome, electron, nil
-}
-
-var reBuildInfoLine = regexp.MustCompile(`^\[([^\]]+)\].*\[BUILD INFO\] Release Channel: (\S+), Build Number: (\d+), Version Hash: ([0-9a-f]{40,})\b`)
-
-func readRendererLog(path, channel string, in *Installed) error {
-	f, err := os.Open(path)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	st, err := f.Stat()
-	if err != nil {
-		return err
-	}
-	for _, tail := range []int64{1 << 20, st.Size()} {
-		off := max(st.Size()-tail, 0)
-		if _, err := f.Seek(off, io.SeekStart); err != nil {
-			return err
-		}
-		if ok, err := lastBuildInfo(f, channel, in); err != nil || ok {
-			return err
-		}
-		if off == 0 {
-			break
-		}
-	}
-	return nil
-}
-
-func lastBuildInfo(r io.Reader, channel string, in *Installed) (bool, error) {
-	reader := bufio.NewReaderSize(r, 64<<10)
-	var stamp, number, hash string
-	var skipping bool
-	for {
-		line, more, err := reader.ReadLine()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return false, err
-		}
-		if more || skipping {
-			skipping = more
-			continue
-		}
-		if !bytes.Contains(line, []byte("[BUILD INFO]")) {
-			continue
-		}
-		if m := reBuildInfoLine.FindSubmatch(line); m != nil && string(m[2]) == channel {
-			stamp, number, hash = string(m[1]), string(m[3]), string(m[4])
-		}
-	}
-	if hash == "" {
-		return false, nil
-	}
-	n, err := strconv.Atoi(number)
-	if err != nil {
-		return false, err
-	}
-	in.WebReleaseChannel, in.WebBuildNumber, in.WebVersionHash = channel, n, hash
-	if t, err := time.ParseInLocation("2006-01-02 15:04:05.000", stamp, time.Local); err == nil {
-		in.WebSeenAt = t
-	}
-	return true, nil
 }

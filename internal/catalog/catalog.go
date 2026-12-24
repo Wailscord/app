@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Wailscord/app/internal/storage"
@@ -46,10 +48,12 @@ type Entry struct {
 	Manifest    sdk.Manifest `json:"manifest"`
 	Size        int64        `json:"size,omitempty"`
 	Problem     string       `json:"problem,omitempty"`
+	severity    int
 }
 
 type Result struct {
 	Entries   []Entry   `json:"entries"`
+	Flags     []Flag    `json:"flags"`
 	FetchedAt time.Time `json:"fetchedAt"`
 	Error     string    `json:"error,omitempty"`
 }
@@ -77,6 +81,7 @@ type cache struct {
 	Repos    []repository             `json:"repos"`
 	At       time.Time                `json:"at"`
 	Releases map[string]cachedRelease `json:"offers"`
+	Flags    []Flag                   `json:"flags"`
 }
 
 type Catalog struct {
@@ -84,20 +89,28 @@ type Catalog struct {
 	file   *storage.File
 	api    string
 	site   string
+	flags  string
 	now    func() time.Time
+
+	known atomic.Pointer[[]Flag]
 
 	mu    sync.Mutex
 	cache cache
 }
 
 func New(file *storage.File) *Catalog {
-	c := &Catalog{client: &http.Client{Timeout: 5 * time.Minute}, file: file, api: "https://api.github.com", site: "https://github.com", now: time.Now}
+	c := &Catalog{client: &http.Client{Timeout: 5 * time.Minute}, file: file, api: "https://api.github.com", site: "https://github.com", flags: flagsURL, now: time.Now}
 	if err := file.Load(&c.cache); err != nil {
 		c.cache = cache{}
 	}
 	if c.cache.Releases == nil {
 		c.cache.Releases = map[string]cachedRelease{}
 	}
+	flags := c.cache.Flags
+	if flags == nil {
+		flags, _ = parseFlags(builtInFlags)
+	}
+	c.setFlags(flags)
 	return c
 }
 
@@ -112,20 +125,45 @@ func (c *Catalog) List(ctx context.Context, refresh bool) Result {
 		} else {
 			c.cache.Repos, c.cache.At = repos, c.now()
 		}
+		if c.loadFlags(ctx) != nil {
+			problem = cmp.Or(problem, "Wailscord couldn't load the current list of malicious extensions.")
+		}
 	}
 	repos := withFeatured(c.cache.Repos)
 	c.loadReleases(ctx, repos, refresh)
+	maps.DeleteFunc(c.cache.Releases, func(name string, _ cachedRelease) bool {
+		return !slices.ContainsFunc(repos, func(r repository) bool { return r.Name == name })
+	})
 	if err := c.file.Save(c.cache); err != nil {
 		problem = cmp.Or(problem, err.Error())
 	}
-	out := Result{Entries: []Entry{}, FetchedAt: c.cache.At, Error: problem}
+	out := Result{Entries: []Entry{}, Flags: c.cache.Flags, FetchedAt: c.cache.At, Error: problem}
 	for _, r := range repos {
 		for _, release := range c.cache.Releases[r.Name].Extensions {
-			out.Entries = append(out.Entries, entry(r, release))
+			e := entry(r, release)
+			e.severity = c.severity(e.Repo, e.Manifest.ID)
+			out.Entries = append(out.Entries, e)
 		}
 	}
 	slices.SortStableFunc(out.Entries, compareEntries)
 	return out
+}
+
+func (c *Catalog) Offers(ctx context.Context, names []string) ([]Entry, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	repos := make([]repository, len(names))
+	for i, name := range names {
+		repos[i] = repository{Name: name, PushedAt: c.cache.Releases[name].PushedAt}
+	}
+	c.loadReleases(ctx, repos, true)
+	entries := []Entry{}
+	for _, r := range repos {
+		for _, release := range c.cache.Releases[r.Name].Extensions {
+			entries = append(entries, entry(r, release))
+		}
+	}
+	return entries, c.file.Save(c.cache)
 }
 
 func compareEntries(a, b Entry) int {
@@ -139,6 +177,8 @@ func compareEntries(a, b Entry) int {
 
 func rank(e Entry) int {
 	switch {
+	case e.severity > 0:
+		return 2 + e.severity
 	case !e.Featured:
 		return 2
 	case e.Path != "":
@@ -205,12 +245,7 @@ func (c *Catalog) loadReleases(ctx context.Context, repos []repository, refresh 
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	slots := make(chan struct{}, parallel)
-	kept := make(map[string]cachedRelease, len(repos))
-	for _, r := range repos {
-		if old, ok := c.cache.Releases[r.Name]; ok {
-			kept[r.Name] = old
-		}
-	}
+	fetched := make(map[string]cachedRelease, len(repos))
 	for _, r := range repos {
 		if old, ok := c.cache.Releases[r.Name]; ok && !refresh && old.current(r, c.now()) {
 			continue
@@ -223,12 +258,12 @@ func (c *Catalog) loadReleases(ctx context.Context, repos []repository, refresh 
 				return
 			}
 			mu.Lock()
-			kept[r.Name] = cachedRelease{Extensions: releases, PushedAt: r.PushedAt, At: c.now()}
+			fetched[r.Name] = cachedRelease{Extensions: releases, PushedAt: r.PushedAt, At: c.now()}
 			mu.Unlock()
 		})
 	}
 	wg.Wait()
-	c.cache.Releases = kept
+	maps.Copy(c.cache.Releases, fetched)
 }
 
 var repoName = regexp.MustCompile(`^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`)

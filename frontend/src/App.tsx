@@ -32,6 +32,8 @@ import AppShell from "@/screens/AppShell";
 import Connecting from "@/screens/Connecting";
 import Login from "@/screens/Login";
 import UpdateGate from "@/screens/UpdateGate";
+import { NewRelease } from "@/screens/UpdateGate/NewRelease";
+import { watchExtensionUpdates } from "@/views/settings/extensionUpdates";
 
 const THEME_CLASSES: Record<Theme, string[]> = {
   dark: ["theme-dark", "images-dark"],
@@ -166,6 +168,7 @@ function openGatewayConnection(state: ConnectionEvent["state"], isActive: () => 
 
 function connect(): () => void {
   const offExtensions = initExtensions(extensionEnv);
+  const offExtensionUpdates = watchExtensionUpdates();
   const offRouter = startRouter();
   const offActivity = trackActivity();
   const offCalls = onDispatch(({ t }) => {
@@ -182,6 +185,7 @@ function connect(): () => void {
     offActivity();
     offNavigate();
     offCalls();
+    offExtensionUpdates();
     offExtensions();
     offRouter();
     resetSubscriptions();
@@ -259,12 +263,20 @@ function useTextMenu() {
   }, []);
 }
 
+const skippedKey = "wailscord.skippedRelease";
+
 function StageScreen({ stage, update, onContinue }: {
   stage: Stage; update: UpdateStatus | null | undefined; onContinue(info: BootInfo): void;
 }) {
+  const release = useSettingsRuntime((s) => s.boot?.release);
+  const [skipped, setSkipped] = useState(() => sessionStorage.getItem(skippedKey));
+  if (release && release.version !== skipped) return <NewRelease release={release} onContinue={() => {
+    sessionStorage.setItem(skippedKey, release.version);
+    setSkipped(release.version);
+  }} />;
   switch (stage) {
     case "update-gate":
-      return update == null ? <Connecting /> : <UpdateGate status={update} onContinue={onContinue} />;
+      return update == null ? <Connecting /> : <UpdateGate key={update.releaseSince} status={update} onContinue={onContinue} />;
     case "login":
       return <Login />;
     case "connected":

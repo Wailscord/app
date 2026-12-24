@@ -11,6 +11,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/Wailscord/app/internal/app"
+	"github.com/Wailscord/app/internal/apprelease"
 	"github.com/Wailscord/app/internal/bus"
 	"github.com/Wailscord/app/internal/catalog"
 	"github.com/Wailscord/app/internal/discord/identity"
@@ -98,6 +99,8 @@ func run() error {
 		Preferences:   storage.NewFile(filepath.Join(dataDir, "preferences.json")),
 		WindowColor:   windowColor,
 		SaveFolder:    storage.NewFile(filepath.Join(dataDir, "save-folder.json")),
+		IgnoredUpdate: storage.NewFile(filepath.Join(dataDir, "ignored-update.json")),
+		Releases:      apprelease.New(version.Version),
 		Logger:        logger,
 	})
 
@@ -176,9 +179,7 @@ func pinnedTarget() updates.Target {
 	if runtime.GOOS == "android" {
 		return updates.Target{HostVersion: p.HostVersion}
 	}
-	t := updates.Target{
-		HostVersion: p.HostVersion, WebBuildNumber: p.ClientBuildNumber, WebVersionHash: p.WebVersionHash,
-	}
+	t := updates.Target{HostVersion: p.HostVersion}
 	if runtime.GOOS != "darwin" || runtime.GOARCH == "arm64" {
 		t.HostSHA256 = updates.PinnedHostSHA256
 		t.Runtime = updates.RuntimeVersions{Electron: p.ElectronVersion, Chromium: p.ChromeVersion}

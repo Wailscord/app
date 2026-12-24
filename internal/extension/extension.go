@@ -79,4 +79,5 @@ type Info struct {
 	FrontendURL  string            `json:"frontendUrl,omitempty"`
 	StyleURLs    []string          `json:"styleUrls,omitempty"`
 	Repo         string            `json:"repo,omitempty"`
+	Size         int64             `json:"size"`
 }

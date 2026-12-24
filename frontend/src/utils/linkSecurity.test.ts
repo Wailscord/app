@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { addHook } from "@/extensions/hooks";
 import { checkExternalLinkSecurity } from "./linkSecurity";
 
 const warnings = vi.hoisted(() => ({
@@ -30,6 +31,18 @@ test.each(["blocked.example", ""])("blocked executable links cannot reach downlo
   expect(await checkExternalLinkSecurity(url)).toBe("cancel");
   expect(warnings.showBlocked.mock.calls[0]?.[0]).toBe(url);
   expect(warnings.download).not.toHaveBeenCalled();
+});
+
+test("an extension can allow a blocked site, and its programs still need approval", async () => {
+  warnings.blocked.mockReturnValue("blocked.example");
+  const remove = addHook("test", "link.block", (block, { url }) => block && !url.startsWith("https://blocked.example/"));
+  expect(await checkExternalLinkSecurity(new URL("https://blocked.example/"))).toBe("continue");
+  expect(await checkExternalLinkSecurity(new URL("https://blocked.example/tool.exe"))).toBe("cancel");
+  expect(warnings.download).toHaveBeenCalledOnce();
+  expect(warnings.showBlocked).not.toHaveBeenCalled();
+  remove();
+  expect(await checkExternalLinkSecurity(new URL("https://blocked.example/"))).toBe("cancel");
+  expect(warnings.showBlocked).toHaveBeenCalledOnce();
 });
 
 test.each([true, false])("executable downloads continue only after explicit approval (%j)", async (approved) => {

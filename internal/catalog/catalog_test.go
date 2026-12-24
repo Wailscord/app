@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -23,6 +24,7 @@ type github struct {
 	mu                 sync.Mutex
 	searches, releases int
 	limited            bool
+	flags              string
 	pushed             time.Time
 	files              map[string]string
 }
@@ -43,6 +45,10 @@ func (g *github) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		fmt.Fprint(w, `{"items":[{"full_name":"a/few","stargazers_count":1`+pushed+`},{"full_name":"a/many","stargazers_count":9,"description":"Many"},
 			{"full_name":"a/none","stargazers_count":5},{"full_name":"a/old","archived":true},{"full_name":"../x"}]}`)
+		return
+	}
+	if r.URL.Path == "/flagged.json" {
+		fmt.Fprint(w, cmp.Or(g.flags, "[]"))
 		return
 	}
 	g.releases++
@@ -96,8 +102,14 @@ func testCatalog(t *testing.T, g *github) *Catalog {
 	srv := httptest.NewServer(g)
 	t.Cleanup(srv.Close)
 	c := New(storage.NewFile(filepath.Join(t.TempDir(), "catalog.json")))
-	c.api, c.site = srv.URL, srv.URL
+	c.api, c.site, c.flags = srv.URL, srv.URL, srv.URL+"/flagged.json"
 	return c
+}
+
+func offlineCopy(c *Catalog) *Catalog {
+	reopened := New(c.file)
+	reopened.api, reopened.site, reopened.flags = "http://127.0.0.1:1", "http://127.0.0.1:1", "http://127.0.0.1:1"
+	return reopened
 }
 
 func names(r Result) string {
@@ -153,9 +165,7 @@ func TestList(t *testing.T) {
 	if r := c.List(t.Context(), false); names(r) != want || !strings.Contains(r.Error, "Try again") {
 		t.Fatalf("limited = %s, %q", names(r), r.Error)
 	}
-	reopened := New(c.file)
-	reopened.api, reopened.site = "http://127.0.0.1:1", "http://127.0.0.1:1"
-	if r := reopened.List(t.Context(), true); names(r) != want || r.Error == "" {
+	if r := offlineCopy(c).List(t.Context(), true); names(r) != want || r.Error == "" {
 		t.Fatalf("offline = %s, %q", names(r), r.Error)
 	}
 }
@@ -208,9 +218,7 @@ func TestSeveralExtensionsInOneRepository(t *testing.T) {
 	if r := c.List(t.Context(), false); offers(r) != want {
 		t.Fatalf("list = %s, want %s", offers(r), want)
 	}
-	reopened := New(c.file)
-	reopened.api, reopened.site = "http://127.0.0.1:1", "http://127.0.0.1:1"
-	if r := reopened.List(t.Context(), true); offers(r) != want {
+	if r := offlineCopy(c).List(t.Context(), true); offers(r) != want {
 		t.Fatalf("offline = %s", offers(r))
 	}
 	for _, id := range []string{"clock", "notes"} {
@@ -228,6 +236,88 @@ func TestSeveralExtensionsInOneRepository(t *testing.T) {
 	}
 }
 
+func TestFlaggedExtensionsComeLast(t *testing.T) {
+	collection := Featured[2]
+	g := &github{files: map[string]string{
+		"/a/many" + latest + sdk.ReleaseFile:        release(t, "popular", nil),
+		"/a/few" + latest + sdk.ReleaseFile:         release(t, "small", nil),
+		"/" + collection + latest + sdk.ReleaseFile: several(t, "notes", "clock"),
+	}}
+	order := func(r Result) string {
+		var ids []string
+		for _, e := range r.Entries {
+			ids = append(ids, e.Manifest.ID)
+		}
+		return strings.Join(ids, " ")
+	}
+	c := testCatalog(t, g)
+	if r := c.List(t.Context(), false); order(r) != "clock notes popular small" || len(r.Flags) != 0 {
+		t.Fatalf("without flags = %s, %v", order(r), r.Flags)
+	}
+	g.flags = `[{"repo":"A/Many","level":"potentially-malicious"},{"repo":"A/Many","id":"popular","level":"malicious","reason":"Steals tokens"},
+		{"repo":"` + collection + `","id":"clock","level":"potentially-malicious"},{"repo":"a/few","id":"other","level":"malicious"}]`
+	want := "notes small clock popular"
+	if r := c.List(t.Context(), true); order(r) != want || len(r.Flags) != 4 || r.Flags[1].Reason != "Steals tokens" {
+		t.Fatalf("flagged = %s, %v", order(r), r.Flags)
+	}
+	offline := offlineCopy(c)
+	if known := offline.Flags(); len(known) != 4 {
+		t.Fatalf("flags before the first look = %v", known)
+	}
+	if r := offline.List(t.Context(), true); order(r) != want || len(r.Flags) != 4 {
+		t.Fatalf("offline = %s, %v", order(r), r.Flags)
+	}
+	g.flags = "not JSON"
+	if r := c.List(t.Context(), true); order(r) != want || !strings.Contains(r.Error, "malicious") {
+		t.Fatalf("broken list = %s, %q", order(r), r.Error)
+	}
+	g.flags, g.limited = "[]", true
+	if r := c.List(t.Context(), true); order(r) != "clock notes popular small" || len(r.Flags) != 0 {
+		t.Fatalf("cleared during a limited search = %s, %v", order(r), r.Flags)
+	}
+}
+
+func TestOffersReachTheCatalog(t *testing.T) {
+	version := func(v string) string {
+		return release(t, "many", func(r *sdk.Release) { r.Manifest.Version = v })
+	}
+	g := &github{pushed: time.Now().Add(-3 * releaseAge).Truncate(time.Second), files: map[string]string{
+		"/a/many" + latest + sdk.ReleaseFile: version("1.0.0"),
+		"/a/few" + latest + sdk.ReleaseFile:  release(t, "few", nil),
+	}}
+	c := testCatalog(t, g)
+	c.List(t.Context(), false)
+	g.files["/a/many"+latest+sdk.ReleaseFile] = version("1.1.0")
+	searches, releases := g.searches, g.releases
+	found, err := c.Offers(t.Context(), []string{"a/many", "a/gone"})
+	if err != nil || len(found) != 1 || found[0].Repo != "a/many" || found[0].Manifest.Version != "1.1.0" {
+		t.Fatalf("offers = %+v, %v", found, err)
+	}
+	if g.searches != searches || g.releases != releases+2 {
+		t.Fatalf("%d searches and %d releases for two repositories", g.searches-searches, g.releases-releases)
+	}
+	r := c.List(t.Context(), false)
+	if names(r) != "a/many a/few" || r.Entries[0].Manifest.Version != "1.1.0" {
+		t.Fatalf("list after the check = %s, %+v", names(r), r.Entries)
+	}
+	g.files = nil
+	if found, err := offlineCopy(c).Offers(t.Context(), []string{"a/many"}); err != nil || len(found) != 1 || found[0].Manifest.Version != "1.1.0" {
+		t.Fatalf("offline = %+v, %v", found, err)
+	}
+}
+
+func TestBuiltInFlags(t *testing.T) {
+	flags, err := parseFlags(builtInFlags)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range flags {
+		if !repoName.MatchString(f.Repo) || f.Level != PotentiallyMalicious && f.Level != Malicious || f.Reason == "" {
+			t.Errorf("invalid entry %+v", f)
+		}
+	}
+}
+
 func TestOldCacheIsFetchedAgain(t *testing.T) {
 	g := &github{files: map[string]string{"/a/many" + latest + sdk.ReleaseFile: release(t, "many", nil)}}
 	c := testCatalog(t, g)
@@ -237,7 +327,7 @@ func TestOldCacheIsFetchedAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	reopened := New(c.file)
-	reopened.api, reopened.site = c.api, c.site
+	reopened.api, reopened.site, reopened.flags = c.api, c.site, c.flags
 	if r := reopened.List(t.Context(), false); names(r) != "a/many" || g.searches != 0 {
 		t.Fatalf("after an update = %s, %d searches", names(r), g.searches)
 	}

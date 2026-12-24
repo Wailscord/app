@@ -4,7 +4,7 @@ import type { ExtensionInfo } from "../../types";
 import { setMockOptions } from "../clientOptions";
 import { emit } from "../emitter";
 import { finishLocalTool, forwardFetch, loadLocalExtensions } from "./local";
-import { catalog, extensions, installed } from "./manifests";
+import { catalog, extensions, flags, installed } from "./manifests";
 
 function status(info: ExtensionInfo): void {
   emit("ext:event", { ext: "", event: "status", payload: info });
@@ -105,8 +105,10 @@ export async function extensionCall(method: string, args: unknown[], send: Send)
     case "SetClientOptions": setMockOptions(args[0] as ClientOptions); return undefined;
     case "EndIdle": return undefined;
     case "List": return structuredClone(extensions);
-    case "Catalog": return { entries: structuredClone(catalog), fetchedAt: new Date().toISOString() };
+    case "Catalog": return { entries: structuredClone(catalog), flags: structuredClone(flags), fetchedAt: new Date().toISOString() };
     case "Featured": return [...new Set(catalog.filter((entry) => entry.featured).map((entry) => entry.repo))];
+    case "Flags": return structuredClone(flags);
+    case "Updates": return structuredClone(catalog.filter((entry) => extensions.some(({ repo }) => repo === entry.repo)));
     case "Install": install(String(args[0]), String(args[1])); return undefined;
     case "Reload": listChanged(); return undefined;
   }

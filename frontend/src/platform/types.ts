@@ -146,7 +146,13 @@ export interface BuildInfo {
   extensionsDir: string;
 }
 
-export type UpdateLevel = "none" | "web-changed" | "host-changed";
+export type UpdateLevel = "none" | "host-changed";
+
+export interface AppRelease {
+  version: string;
+  url: string;
+  direct: boolean;
+}
 
 interface DesktopModule {
   version: number;
@@ -165,8 +171,6 @@ export interface UpdateTarget {
   runtime?: RuntimeVersions;
   modules?: Record<string, DesktopModule>;
   archives?: Record<string, string>;
-  webBuildNumber: number;
-  webVersionHash: string;
   nativeBuildNumber?: number;
 }
 
@@ -181,10 +185,6 @@ export interface InstalledOfficial {
   releaseChannel: string;
   electronVersion: string;
   chromeVersion: string;
-  webBuildNumber: number;
-  webVersionHash: string;
-  webReleaseChannel: string;
-  webSeenAt?: string;
   problems?: string[];
 }
 
@@ -199,20 +199,16 @@ export interface UpdateStatus {
   runtimeChanges?: RuntimeVersions;
   modulesOutdated: boolean;
   hostRequired: boolean;
-  latestWebBuild: number;
-  latestWebVersionHash: string;
-  webRequired: boolean;
   installed: InstalledOfficial | null;
+  installedHidden?: boolean;
   checkedAt: string;
   releaseSince: string;
   hostOutdated: boolean;
   hostRepacked: boolean;
   nativeOutdated: boolean;
-  webOutdated: boolean;
   localHostAhead?: boolean;
-  localWebAhead?: boolean;
-  localWebRepacked?: boolean;
   level: UpdateLevel;
+  ignored?: boolean;
   errors?: string[];
 }
 
@@ -235,6 +231,7 @@ export interface SavedAccount {
 export interface BootInfo {
   stage: BootStage;
   build: BuildInfo;
+  release: AppRelease | null;
   update: UpdateStatus | null;
   account: AccountSummary | null;
   desktopNotifications: boolean;
@@ -762,6 +759,14 @@ export interface ExtensionInfo {
   frontendUrl?: string;
   styleUrls?: string[];
   repo?: string;
+  size: number;
+}
+
+export interface ExtensionFlag {
+  repo: string;
+  id?: string;
+  level: "potentially-malicious" | "malicious";
+  reason: string;
 }
 
 export interface CatalogEntry {
@@ -777,6 +782,7 @@ export interface CatalogEntry {
 
 export interface ExtensionCatalog {
   entries: CatalogEntry[];
+  flags: ExtensionFlag[];
   fetchedAt: string;
   error?: string;
 }

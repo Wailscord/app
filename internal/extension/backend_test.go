@@ -337,10 +337,14 @@ func TestInstall(t *testing.T) {
 		t.Fatal("wrong files served")
 	}
 
-	if err := r.Install(ctx, uiPackage(t, func(m *sdk.Manifest) { m.Version = "1.1.0" }, nil), "ui", "a/b", nil); err != nil {
+	larger := map[string]string{"assets/sound.ogg": strings.Repeat("x", 5000)}
+	if err := r.Install(ctx, uiPackage(t, func(m *sdk.Manifest) { m.Version = "1.1.0" }, larger), "ui", "a/b", nil); err != nil {
 		t.Fatal(err)
 	}
 	second, _ := r.Get("ui")
+	if first.Size == 0 || second.Size != first.Size+5000 {
+		t.Fatalf("size = %d, then %d with 5000 more bytes", first.Size, second.Size)
+	}
 	if second.Manifest.Version != "1.1.0" || second.Status != StatusRunning || second.FrontendURL == first.FrontendURL || status(first.FrontendURL) != 404 {
 		t.Fatalf("updated %+v", second)
 	}

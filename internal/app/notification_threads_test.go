@@ -105,7 +105,7 @@ func TestNotificationActionWaitsForTheReleaseCheck(t *testing.T) {
 	if err := core.actOnNotification(ctx, actionReply, "hi", n); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("reply before the release check: %v", err)
 	}
-	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelWebChanged})
+	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelHostChanged})
 	if err := core.actOnNotification(t.Context(), actionReply, "hi", n); !errors.Is(err, errUpdateGate) {
 		t.Fatalf("reply behind the release warning: %v", err)
 	}

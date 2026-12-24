@@ -38,7 +38,6 @@ type cookieContext int
 const (
 	contextSameSite cookieContext = iota
 	contextCrossSite
-	contextTopLevel
 )
 
 type cookieJar struct {

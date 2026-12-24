@@ -9,6 +9,7 @@ import { speechSupported } from "@/stores/speech";
 import { AppearancePage, AccessibilityPage, AdvancedPage } from "./Appearance";
 import { ExtensionsPage } from "./Extensions";
 import { UpdatesPage } from "./Updates";
+import { ExtensionUpdatesBadge } from "./extensionUpdates";
 import { AccountPage } from "./Account";
 import type { AgeSection } from "./AccountAgeGroup";
 import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles } from "./Privacy";
@@ -35,7 +36,7 @@ export interface SettingsCategory {
   controls?: string[];
   rowQuery?: string;
 }
-export interface SettingsPage { id: string; label: string; icon: ComponentType<IconProps>; component: ComponentType; categories?: SettingsCategory[]; terms?: string[]; ext?: string; }
+export interface SettingsPage { id: string; label: string; icon: ComponentType<IconProps>; component: ComponentType; badge?: ComponentType; categories?: SettingsCategory[]; terms?: string[]; ext?: string; }
 export interface SettingsGroup { label?: string; pages: SettingsPage[]; }
 
 function titles(...keys: MessageKey[]) {
@@ -194,8 +195,8 @@ export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSecti
     { label: "Wailscord", pages: [
       { id: wailscordPage.id, label: wailscordPage.title, icon: SettingsIcon, component: WailscordPage,
         terms: ["login link", "one-time login", "discord://", ...(isAndroid ? notificationAccessTerms : ["game detection", "automatic games"])] },
-      { id: "wailscord-extensions", label: "Extensions", icon: PuzzlePieceIcon, component: ExtensionsPage },
-      { id: "wailscord-updates", label: "Updates", icon: RefreshIcon, component: UpdatesPage },
+      { id: "wailscord-extensions", label: "Extensions", icon: PuzzlePieceIcon, component: ExtensionsPage, badge: ExtensionUpdatesBadge },
+      { id: "wailscord-updates", label: "Updates", icon: RefreshIcon, component: UpdatesPage, terms: ["new version", "check for updates"] },
     ] },
     { pages: [{ id: "advanced", label: t("0BRxRp"), icon: AngleBracketsIcon, component: AdvancedPage, terms: ["advanced", t("ObIb1Q"), "application test"] }] },
   ];

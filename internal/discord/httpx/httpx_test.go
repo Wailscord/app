@@ -69,8 +69,6 @@ func TestHeaderOrderPerKind(t *testing.T) {
 			"origin,sec-ch-ua-platform,user-agent,sec-ch-ua,sec-ch-ua-mobile,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-dest,referer,accept-encoding,accept-language,priority"},
 		{"audio", headerSpec{kind: kindAudio, method: "GET", url: mustURL("https://cdn.discordapp.com/attachments/1/2/a.ogg"), cookie: "__cf_bm=x", rangeHeader: "bytes=0-"},
 			"sec-ch-ua-platform,accept-encoding,user-agent,sec-ch-ua,sec-ch-ua-mobile,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-dest,sec-fetch-storage-access,referer,accept-language,cookie,range,priority"},
-		{"navigation", headerSpec{kind: kindNavigate, method: "GET", url: mustURL("https://discord.com/app")},
-			"upgrade-insecure-requests,user-agent,accept,sec-fetch-site,sec-fetch-mode,sec-fetch-user,sec-fetch-dest,accept-encoding,accept-language,priority"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

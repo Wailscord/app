@@ -28,7 +28,7 @@ var ErrNotRunning = errors.New("extension is not running")
 type APIError struct {
 	// Status is the HTTP status.
 	Status int `json:"status"`
-	// Code is Discord's error code. It is zero if the answer had none.
+	// Code is Discord's error code, or zero if the answer had none.
 	Code    int    `json:"code,omitempty"`
 	Message string `json:"message,omitempty"`
 	// Errors names the invalid fields of a request.
@@ -93,9 +93,9 @@ func ReasonOf(ctx context.Context) string {
 	return reason
 }
 
-// SettingsGuard decides about a change to user settings right before it is saved. Return an error to cancel the
-// change. Otherwise return the version of the settings you checked, or nil. You can read [State] in it, but don't save
-// settings from it.
+// SettingsGuard decides about a change to user settings right before it is saved. Return an error to cancel the change,
+// otherwise the version of the settings you checked, or nil. You can read [State] in the guard, but don't save settings
+// from it.
 type SettingsGuard func() (*int, error)
 
 // WithSettingsGuard runs guard after earlier changes finished and before [Discord.UpdateUserSettings] saves.
@@ -134,7 +134,7 @@ type Discord interface {
 	Upload(ctx context.Context, channelID snowflake.ID, name string, data []byte) (string, error)
 	// CreateSticker adds a sticker to a server.
 	CreateSticker(ctx context.Context, guildID snowflake.ID, s Sticker) (json.RawMessage, error)
-	// SessionID names the gateway session, which interactions and joining a server need. It is empty while offline.
+	// SessionID names the gateway session, which you need for interactions and to join a server. It is empty while offline.
 	SessionID() string
 	// GatewaySend sends a command over the gateway.
 	GatewaySend(ctx context.Context, op int, d any) error
@@ -161,7 +161,7 @@ const (
 	EntitySticker    Entity = "sticker"    // sticker ID, optional guild ID
 )
 
-// EntityApplication is the app assigned to a channel, by channel ID and app ID. [State.Lookup] doesn't find it.
+// EntityApplication is the app assigned to a channel, by channel ID and app ID, which [State.Lookup] doesn't find.
 const EntityApplication Entity = "application"
 
 // ChannelInfo says what a channel is and what the account may do in it.

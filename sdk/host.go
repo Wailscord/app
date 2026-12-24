@@ -17,8 +17,8 @@ import (
 	"github.com/Wailscord/app/sdk/jsonrpc"
 )
 
-// StartFunc sets an extension up. Register handlers and services before it returns, since the frontend starts after it.
-// The context ends when the extension stops.
+// StartFunc sets an extension up. Register handlers and services before it returns, because the frontend starts right
+// after it. The context ends when the extension stops.
 type StartFunc func(ctx context.Context, h *Host) error
 
 // Run connects the backend with Wailscord and returns when Wailscord stops the extension.
@@ -48,7 +48,7 @@ func Serve(ctx context.Context, r io.Reader, w io.Writer, start StartFunc) error
 // HandlerFunc answers a call from the frontend.
 type HandlerFunc func(ctx context.Context, args json.RawMessage) (any, error)
 
-// Service is something an extension offers to others. They call its methods by name.
+// Service is something an extension offers to others, which call its methods by name.
 type Service interface {
 	Call(ctx context.Context, method string, args json.RawMessage) (any, error)
 }
@@ -103,7 +103,7 @@ func (h *Host) Platform() Platform { return h.init.Platform }
 // AppVersion returns the version of Wailscord.
 func (h *Host) AppVersion() string { return h.init.AppVersion }
 
-// DataDir returns a folder that only this extension uses. It survives updates and goes away with the extension.
+// DataDir returns a folder that only this extension uses. Updates keep it, and removing the extension deletes it.
 func (h *Host) DataDir() string { return h.init.DataDir }
 
 // Context ends when the extension stops.
@@ -133,8 +133,8 @@ func (h *Host) Emit(event string, payload any) {
 	}
 }
 
-// Subscribe calls fn for every event whose topic matches, in the order they happen. A slow fn delays later events.
-// It needs [PermEvents]. The returned function ends the subscription.
+// Subscribe calls fn for every event whose topic matches, in the order they happen, so a slow fn delays later events.
+// The returned function ends the subscription. It needs [PermEvents].
 func (h *Host) Subscribe(topic string, fn func(Event)) (func(), error) {
 	h.mu.Lock()
 	h.nextID++
@@ -172,8 +172,8 @@ func (h *Host) OnSettingChange(fn func(key string, value any)) {
 	h.mu.Unlock()
 }
 
-// OnStop calls fn when the extension stops. The last registered function runs first. The host still answers calls then,
-// but Wailscord ends the backend after 3 seconds.
+// OnStop calls fn when the extension stops, starting with the function registered last. The host still answers calls
+// then, but Wailscord ends the backend after 3 seconds.
 func (h *Host) OnStop(fn func(ctx context.Context) error) {
 	h.mu.Lock()
 	h.onStop = append(h.onStop, fn)
@@ -229,14 +229,14 @@ func (h *Host) Extensions(ctx context.Context) ([]InstalledExtension, error) {
 	return out, err
 }
 
-// EnableExtension turns another extension on or off. Extensions that need it are turned off with it. It fails until your
-// extension has started. It needs [PermExtensions].
+// EnableExtension turns another extension on or off. Turning it off also turns off the extensions that need it. The call
+// needs [PermExtensions] and fails until your extension has started.
 func (h *Host) EnableExtension(ctx context.Context, id string, enabled bool) error {
 	return h.call(ctx, "extensions.enable", EnableParams{Extension: id, Enabled: enabled}, nil)
 }
 
-// ChangeExtension changes a setting of another extension. It fails until your extension has started. It needs
-// [PermExtensions].
+// ChangeExtension changes a setting of another extension. It needs [PermExtensions] and fails until your extension has
+// started.
 func (h *Host) ChangeExtension(ctx context.Context, id, key string, value any) error {
 	raw, err := jsonrpc.Marshal(value)
 	if err != nil {
@@ -260,7 +260,7 @@ func (h *Host) WatchTools(fn func()) error {
 	return h.call(h.ctx, "tools.watch", struct{}{}, nil)
 }
 
-// CallTool runs a tool of another extension. Check what the agent may use first. It needs [PermTools].
+// CallTool runs a tool of another extension. Before you call it, check what the agent may use. It needs [PermTools].
 func (h *Host) CallTool(ctx context.Context, extension string, call ToolCall) (json.RawMessage, error) {
 	call.Login = loginParam(ctx)
 	return h.conn.Call(ctx, "tools.call", ToolCallParams{Extension: extension, Call: call})
@@ -289,7 +289,8 @@ func (h *Host) Delete(ctx context.Context, key string) error {
 	return h.call(ctx, "storage.delete", StorageParams{Key: key}, nil)
 }
 
-// Fetch sends an HTTP request. A WebAssembly backend has no other way to reach the network. It needs [PermNetwork].
+// Fetch sends an HTTP request, which is the only way for a WebAssembly backend to use the network. It needs
+// [PermNetwork].
 func (h *Host) Fetch(ctx context.Context, r FetchRequest) (*FetchResponse, error) {
 	var out FetchResponse
 	if err := h.call(ctx, "fetch", r, &out); err != nil {
@@ -298,8 +299,8 @@ func (h *Host) Fetch(ctx context.Context, r FetchRequest) (*FetchResponse, error
 	return &out, nil
 }
 
-// SetActivity shows an activity in the user's status, or removes it if activity is nil. It has the form Discord expects
-// from a client, with at least a name and a type. Each extension has one. It needs [PermGateway].
+// SetActivity shows an activity in the user's status, or removes it if activity is nil. Each extension can show one. It
+// has the form Discord expects from a client, with at least a name and a type. The call needs [PermGateway].
 func (h *Host) SetActivity(ctx context.Context, activity any) error {
 	raw, err := jsonrpc.Marshal(activity)
 	if err != nil {

@@ -114,6 +114,7 @@ import { RestrictedHoursLayer } from "@/views/familyCenter/RestrictedHoursLayer"
 import { QuickSwitcherHost, openQuickSwitcher } from "./QuickSwitcher";
 import { StaticPage, VoiceChannelPage } from "./StaticPages";
 import { TitleBar } from "./TitleBar";
+import { ExtensionUpdateNotice } from "./ExtensionUpdateNotice";
 import { UpdateNotice } from "./UpdateNotice";
 import { useWindowTitle } from "./windowTitle";
 import { goBack } from "./back";
@@ -252,6 +253,7 @@ function Notices() {
   return <div className="lay_notices">
     {guildId && !preview && <CommunitySafetyPrompt key={`${guildId}:${account}`} guildId={guildId} />}
     <UpdateNotice />
+    <ExtensionUpdateNotice />
     <CriticalNotice guildId={guildId}>
       {preview ? <RolePreviewNotice /> : <ReturnNotice><CallStatusNotice guildId={guildId}>
         <InputNotice key={generation}><SpotifyPausedNotice><SystemNotice><LastCallNotice>{server}</LastCallNotice></SystemNotice></SpotifyPausedNotice></InputNotice>

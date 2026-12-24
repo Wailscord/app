@@ -17,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
+	"github.com/Wailscord/app/internal/apprelease"
 	"github.com/Wailscord/app/internal/bus"
 	"github.com/Wailscord/app/internal/catalog"
 	"github.com/Wailscord/app/internal/desktopidle"
@@ -58,6 +59,8 @@ type Options struct {
 	Preferences   *storage.File
 	WindowColor   *storage.File
 	SaveFolder    *storage.File
+	IgnoredUpdate *storage.File
+	Releases      *apprelease.Finder
 	Logger        *slog.Logger
 }
 
@@ -81,7 +84,9 @@ type Core struct {
 	initialUpdate chan struct{}
 
 	mu           sync.Mutex
+	release      *apprelease.Release
 	update       *updates.Status
+	ignored      []string
 	alerts       releaseAlerts
 	link         desktopLink
 	clicked      *notifications.NotificationResponse
@@ -104,6 +109,7 @@ func NewCore(o Options) *Core {
 		reg:           o.Extensions,
 		initialUpdate: make(chan struct{}),
 	}
+	c.loadIgnoredRelease()
 	o.Bus.Subscribe(session.TopicDispatchPrefix+"*", c.forwardDispatch)
 	o.Bus.Subscribe(session.TopicConnection, func(e bus.Event) {
 		event, ok := e.Payload.(session.ConnectionEvent)
@@ -318,16 +324,17 @@ func (c *Core) recordUpdate(st updates.Status) updates.Status {
 		return *prior
 	}
 	var remove, notify string
+	st.Ignored = c.ignoresLocked(&st)
 	if prior != nil && sameRelease(prior, &st) {
 		st.ReleaseSince = prior.ReleaseSince
 	} else {
 		st.ReleaseSince = st.CheckedAt
 		remove, c.alerts.noticeID = c.alerts.noticeID, ""
-		if c.alerts.observe(&st) && prior != nil && c.alerts.account != 0 && !c.sess.Focused() {
+		if c.alerts.observe(&st) && !st.Ignored && prior != nil && c.alerts.account != 0 && !c.sess.Focused() {
 			notify = releaseNoticePrefix + st.ReleaseSince.UTC().Format(time.RFC3339Nano)
 			c.alerts.noticeID = notify
 		}
-		c.loginAllowed = st.Level == updates.LevelNone && len(st.Errors) == 0
+		c.loginAllowed = st.Ignored || st.Level == updates.LevelNone && len(st.Errors) == 0
 		if !c.loginAllowed {
 			c.invalidateLoginsLocked()
 			c.sess.InterruptLogin()
@@ -354,11 +361,8 @@ func (c *Core) recordUpdate(st updates.Status) updates.Status {
 
 func sameRelease(a, b *updates.Status) bool {
 	if a.Level != b.Level || a.LatestHost != b.LatestHost || a.LatestHostSHA256 != b.LatestHostSHA256 ||
-		a.LatestNativeBuild != b.LatestNativeBuild ||
-		a.LatestWebBuild != b.LatestWebBuild || a.LatestWebVersionHash != b.LatestWebVersionHash ||
-		a.HostRequired != b.HostRequired || a.WebRequired != b.WebRequired ||
-		!slices.Equal(a.Errors, b.Errors) ||
-		a.LocalHostAhead != b.LocalHostAhead || a.LocalWebAhead != b.LocalWebAhead || a.LocalWebRepacked != b.LocalWebRepacked ||
+		a.LatestNativeBuild != b.LatestNativeBuild || a.HostRequired != b.HostRequired ||
+		!slices.Equal(a.Errors, b.Errors) || a.LocalHostAhead != b.LocalHostAhead ||
 		!maps.Equal(a.LatestModules, b.LatestModules) || !slices.Equal(a.ModuleChanges, b.ModuleChanges) ||
 		!slices.Equal(a.ArchiveChanges, b.ArchiveChanges) || a.RuntimeChanges != b.RuntimeChanges {
 		return false
@@ -369,29 +373,22 @@ func sameRelease(a, b *updates.Status) bool {
 		}
 	}
 	for _, name := range a.ModuleChanges {
-		if installedRevision(a, name) != installedRevision(b, name) {
+		if a.InstalledModule(name) != b.InstalledModule(name) {
 			return false
 		}
 	}
-	localWeb := a.LocalWebAhead || a.LocalWebRepacked
-	if !a.LocalHostAhead && !localWeb {
-		return true
-	}
-	return a.Installed != nil && b.Installed != nil &&
-		(!a.LocalHostAhead || a.Installed.HostVersion == b.Installed.HostVersion && maps.Equal(a.Installed.Modules, b.Installed.Modules)) &&
-		(!localWeb || a.Installed.WebBuildNumber == b.Installed.WebBuildNumber &&
-			a.Installed.WebVersionHash == b.Installed.WebVersionHash)
-}
-
-func installedRevision(s *updates.Status, name string) int {
-	if s.Installed == nil || s.Installed.HostVersion != s.Pinned.HostVersion {
-		return 0
-	}
-	return s.Installed.Modules[name]
+	return !a.LocalHostAhead ||
+		a.Installed.HostVersion == b.Installed.HostVersion && maps.Equal(a.Installed.Modules, b.Installed.Modules)
 }
 
 func (c *Core) RunUpdateChecks(ctx context.Context) {
+	found := make(chan struct{})
+	go func() {
+		defer close(found)
+		c.findRelease(ctx)
+	}()
 	c.opts.Updates.Run(ctx, updates.DefaultInterval, func(st updates.Status) {
+		<-found
 		c.recordUpdate(st)
 	})
 }

@@ -1,5 +1,5 @@
 import type { HostStatus, Preferences } from "../native";
-import type { AttachmentFile, BootInfo, BootStage, ChannelUpload, ClipSubmission, GameEdit, GameInviteRequest, GameJoinRequest, GameJoinTarget, LoginResult, PasswordReset, SendMessageInput, SpotifyInviteRequest, SuspendedRequest, UpdateStatus, WatchInviteRequest } from "../types";
+import type { AppRelease, AttachmentFile, BootInfo, BootStage, ChannelUpload, ClipSubmission, GameEdit, GameInviteRequest, GameJoinRequest, GameJoinTarget, LoginResult, PasswordReset, SendMessageInput, SpotifyInviteRequest, SuspendedRequest, UpdateStatus, WatchInviteRequest } from "../types";
 import { askToJoinGame, gameJoinDestination, joinGame, postMessage, prepareClipMessage, sendGameInvite, sendMessage, sendSpotifyInvite, sendWatchInvite, uploadAttachments } from "./discord";
 import { saveScheduled } from "./rest/scheduledMessages";
 import { memberActivity, setMemberActivityHidden, validActivityReply } from "./memberActivity";
@@ -54,7 +54,7 @@ function sendSelection(method: "SendClips" | "SendCheckpoint", args: unknown[]) 
 const BUILD = {
   hostVersion: "0.0.429",
   releaseChannel: "stable",
-  appVersion: "0.1.0",
+  appVersion: "0.3.0",
   electronVersion: "44.13.2",
   chromeVersion: "152.0.7977.169",
   clientBuildNumber: 700444,
@@ -76,7 +76,7 @@ let challenge: NonNullable<LoginResult["mfa"]> | undefined;
 let ticketGeneration = 0;
 let failNextText = false;
 let preferences: Preferences = {
-  detectGames: false, loginLinks: false, minimizeToTray: true, openAtLogin: false, startMinimized: false,
+  checkForUpdates: true, detectGames: false, loginLinks: false, minimizeToTray: true, openAtLogin: false, startMinimized: false,
 };
 
 function hostStatus(): HostStatus {
@@ -108,7 +108,6 @@ function updateStatus(mode: string): UpdateStatus {
   const hostSHA256 = "3e01cc533f93ddc13227575875ed2cc1dbc8cf215f50912a33ee772001bc1a64";
   const local = mode === "installed";
   const installedError = mode === "installed-error" ? ["Could not verify Chromium in the installed Discord runtime"] : undefined;
-  const localWebRepacked = mode === "installed-hash";
   const runtimeChanges = mode === "installed-runtime" ? { electron: "44.13.3", chromium: "152.0.7977.170" } : undefined;
   const native = host || mode === "native";
   const publishedModule = mode === "module" || mode === "repack";
@@ -121,18 +120,15 @@ function updateStatus(mode: string): UpdateStatus {
   const modulesChanged = publishedModule || localModule;
   const core = { version: 1, required: true, sha256: "ac5383bda08a130c325b06f719a0b4a333cb4a3e55b790eab283bcf6dce35ce1" };
   const supported = { discord_desktop_core: core };
-  const changed = host || mode === "web" || mode === "web-optional" || mode === "hash";
   const offline = mode === "offline";
   const latestHost = host ? "0.0.430" : BUILD.hostVersion;
   const nativeBuild = native ? 102050 : BUILD.nativeBuildNumber;
-  const webBuild = changed ? 701200 : BUILD.clientBuildNumber;
-  const webHash = changed ? hash("web-701200") : BUILD.webVersionHash;
   const checkedAt = new Date(Math.max(Date.now(), release ? Date.parse(release.checkedAt) + 1 : 0)).toISOString();
   const releaseSince = release && releaseMode === mode ? release.releaseSince : checkedAt;
   releaseMode = mode;
   return {
     pinned: {
-      hostVersion: BUILD.hostVersion, hostSHA256, webBuildNumber: BUILD.clientBuildNumber, webVersionHash: BUILD.webVersionHash,
+      hostVersion: BUILD.hostVersion, hostSHA256,
       nativeBuildNumber: BUILD.nativeBuildNumber, modules: supported, archives,
       runtime: { electron: BUILD.electronVersion, chromium: BUILD.chromeVersion },
     },
@@ -147,10 +143,7 @@ function updateStatus(mode: string): UpdateStatus {
     latestHostSHA256: offline ? undefined : host || hostRepacked ? hash(mode).repeat(2) : hostSHA256,
     latestNativeBuild: offline ? undefined : nativeBuild,
     hostRequired: host || hostRepacked || mode === "module",
-    latestWebBuild: offline || mode === "hash" ? 0 : webBuild,
-    latestWebVersionHash: offline ? "" : webHash,
-    webRequired: changed && mode !== "web-optional",
-    errors: offline ? ["The desktop update service is offline.", "The web version is unavailable."] : installedError,
+    errors: offline ? ["The desktop update service is offline."] : installedError,
     installed: {
       problems: installedError,
       root: "/Users/wren/Library/Application Support/discord",
@@ -163,21 +156,14 @@ function updateStatus(mode: string): UpdateStatus {
       releaseChannel: "stable",
       electronVersion: runtimeChanges?.electron ?? BUILD.electronVersion,
       chromeVersion: installedError ? "" : runtimeChanges?.chromium ?? BUILD.chromeVersion,
-      webBuildNumber: local ? 701200 : BUILD.clientBuildNumber,
-      webVersionHash: localWebRepacked ? hash(mode).repeat(2).slice(0, 40) : local ? hash("web-701200") : BUILD.webVersionHash,
-      webReleaseChannel: "stable",
-      webSeenAt: new Date().toISOString(),
     },
     checkedAt,
     releaseSince,
     hostOutdated: host,
     hostRepacked,
     nativeOutdated: native,
-    webOutdated: changed,
     localHostAhead: local,
-    localWebAhead: local,
-    localWebRepacked,
-    level: native || local || modulesChanged || hostRepacked || archive || runtimeChanges ? "host-changed" : changed || localWebRepacked ? "web-changed" : "none",
+    level: native || local || modulesChanged || hostRepacked || archive || runtimeChanges ? "host-changed" : "none",
   };
 }
 
@@ -204,7 +190,7 @@ function announceUpdate(update: UpdateStatus) {
 function scheduleUpdateNotice(): void {
   if (updateNoticeScheduled || typeof location === "undefined") return;
   const mode = new URLSearchParams(location.search).get("update");
-  if (!mode || !["host", "host-repack", "native", "web", "web-optional", "hash", "offline", "installed", "installed-hash",
+  if (!mode || !["host", "host-repack", "native", "offline", "installed",
     "module", "repack", "installed-module", "installed-app", "installed-core", "installed-runtime", "installed-error"].includes(mode)) return;
   updateNoticeScheduled = true;
   const key = `wailscord.mock.update:${location.search}`;
@@ -218,6 +204,13 @@ function scheduleUpdateNotice(): void {
     globalThis.sessionStorage?.setItem(key, "pending");
     announceUpdate(updateStatus(mode));
   });
+}
+
+function appRelease(kind: string | null): AppRelease | null {
+  if (!kind) return null;
+  const direct = kind !== "page";
+  const releases = "https://github.com/Wailscord/app/releases/latest";
+  return { version: "0.4.0", url: direct ? `${releases}/download/wailscord-macos.dmg` : releases, direct };
 }
 
 function boot(): BootInfo {
@@ -237,7 +230,8 @@ function boot(): BootInfo {
     connect();
   }
   return {
-    stage: gated ? "update-gate" : stage, build: { ...BUILD, osRelease: noticeRelease(BUILD.osRelease) }, update,
+    stage: gated ? "update-gate" : stage, build: { ...BUILD, osRelease: noticeRelease(BUILD.osRelease) },
+    release: preferences.checkForUpdates ? appRelease(params.get("appRelease")) : null, update,
     desktopNotifications: params.get("notifications") !== "unavailable",
     streamTools: { count: params.has("streaming") ? 1 : 0, revision: 1 },
     account: !gated && (stage === "connected" || stage === "connecting")
@@ -401,9 +395,10 @@ function gameCall(method: string, args: unknown[]): unknown {
   return gameApplicationCall(method, args, mockState());
 }
 
-function acknowledgeUpdate(since: unknown) {
+function acknowledgeUpdate(since: unknown, ignore: unknown) {
   if (release && since === release.releaseSince) {
     accepted = release.releaseSince;
+    if (ignore) release = { ...release, ignored: true };
     if (new URLSearchParams(globalThis.location?.search).get("update") === releaseMode) {
       globalThis.sessionStorage?.setItem(`wailscord.mock.update:${location.search}`, "accepted");
     }
@@ -424,7 +419,7 @@ export function appCall(method: string, args: unknown[]): unknown {
   if (["StartPaymentSDKHost", "StopPaymentSDKHost", "ConfigurePaymentSDKPopup"].includes(method)) throw new Error("Native payment SDK isolation is unavailable in the mock browser preview.");
   switch (method) {
     case "Boot": return boot();
-    case "AcknowledgeUpdate": return acknowledgeUpdate(args[0]);
+    case "AcknowledgeUpdate": return acknowledgeUpdate(args[0], args[1]);
     case "CheckUpdates": {
       const mode = typeof location !== "undefined" ? new URLSearchParams(location.search).get("recheck") : null;
       announceUpdate(updateStatus(mode ?? "host"));

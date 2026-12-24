@@ -13,16 +13,13 @@ interface Runtime {
 export const useSettingsRuntime = create<Runtime>(() => ({ boot: null, update: null, accepted: "", dismissed: "" }));
 
 export function needsReleaseWarning(status: UpdateStatus): boolean {
-  return status.level !== "none" || Boolean(status.errors?.length);
+  return !status.ignored && (status.level !== "none" || Boolean(status.errors?.length));
 }
 
 export function requiredUpdateMessage(status: UpdateStatus): string {
-  const desktop = status.hostRequired && (status.hostOutdated || status.hostRepacked || status.nativeOutdated || status.modulesOutdated);
-  const web = status.webRequired && status.webOutdated;
-  if (desktop && isAndroid) return "Discord requires a newer Android app.";
-  if (desktop && web) return "Discord requires desktop and web updates.";
-  if (desktop) return "Discord requires a desktop update.";
-  return web ? "Discord requires a web update." : "";
+  const changed = status.hostOutdated || status.hostRepacked || status.nativeOutdated || status.modulesOutdated;
+  if (!status.hostRequired || !changed) return "";
+  return isAndroid ? "Discord requires a newer Android app." : "Discord requires a desktop update.";
 }
 
 function compareChecks(a: string, b: string): number {
@@ -48,7 +45,7 @@ export function recordBoot(boot: BootInfo) {
   recordStreamTools(boot.streamTools);
   const { update, stage } = boot;
   if (update) recordRelease(update);
-  const accepted = update && stage !== "update-gate" && needsReleaseWarning(update) ? update.releaseSince : "";
+  const accepted = update && stage !== "update-gate" ? update.releaseSince : "";
   useSettingsRuntime.setState({ boot, accepted, dismissed: accepted });
   return pendingWarning() ? "update-gate" : stage;
 }

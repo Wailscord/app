@@ -240,15 +240,15 @@
 
 .cooldownText {
   align-items: center;
+  background-color: var(--background-surface-high);
+  border-radius: var(--radius-sm);
   display: flex;
   gap: var(--space-4);
+  padding: 1px 6px;
   transition: color 0.2s ease;
 }
 
-.slowModeIcon {
-  display: block;
-  margin-inline-start: 4px;
-}
+.slowModeIcon { display: block; }
 
 .typingAnnouncer {
   border: 0;

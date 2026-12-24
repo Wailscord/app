@@ -19,7 +19,7 @@ import { Message } from "./message/Message";
 import { isOfficialMessage, useOfficialMessages } from "./message/official";
 import { AnniversaryReminder } from "./message/system/PremiumNotice";
 import { HistorySkeleton, useSkeletonSpec } from "./list/HistorySkeleton";
-import { JumpToPresentBar, MessagesErrorBar, NewMessagesBar, ReplyReturnBar } from "./list/HistoryBars";
+import { JumpToBottomButton, JumpToPresentBar, MessagesErrorBar, NewMessagesBar, ReplyReturnBar } from "./list/HistoryBars";
 import { MessageDivider } from "./list/MessageDivider";
 import { RestrictedGroup } from "./list/RestrictedGroup";
 import { handleMessageKey } from "./list/keyboard";
@@ -130,6 +130,15 @@ function useChannelRows(channel: Channel, messages: ChannelMessages | undefined,
   return { details, relationships, rows };
 }
 
+function BottomBar({ messages, requests, jump, atBottom }: {
+  messages?: ChannelMessages; requests: ReturnType<typeof useHistoryRequests>; jump: ReturnType<typeof useMessageJump>; atBottom: boolean;
+}) {
+  const loading = messages?.loading != null;
+  if (messages?.error || requests.error) return <MessagesErrorBar loading={loading} onRetry={() => void requests.retry()} error={requests.error} />;
+  if (!messages?.hasMoreAfter) return messages?.ready && !atBottom && <JumpToBottomButton onJump={jump.present} />;
+  return jump.returnTo ? <ReplyReturnBar onJump={jump.returnTo} /> : <JumpToPresentBar loading={loading} onJump={jump.present} />;
+}
+
 function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; guildId: string | null; readable: boolean }) {
   const channelId = channel.id;
   const messages = useChannelMessages(channelId);
@@ -160,7 +169,6 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
   const maybeLoad = useHistoryLoading(channelId, messages, viewport.scroller, { topPlaceholderHeight: top ? spec.height : 0, bottomPlaceholderHeight: bottom ? spec.height : 0, hasUnread }, requests.load, requests.error);
   const unreadCount = hasUnread ? countUnread(messages?.messages ?? [], oldestUnreadId) : 0;
   const estimated = bottom || top && isEstimated(oldestUnreadId, messages?.messages);
-  const failed = messages?.error === true || requests.error != null;
   const unreadBar = oldestUnreadId != null && unreadCount > 0 && !viewport.unreadVisible;
   const scroll = () => { viewport.remember(); maybeLoad(); };
   useHistoryKeys(channelId, oldestUnreadId, jump, viewport, conversations);
@@ -198,7 +206,7 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
       ? <TopicsBar channelId={channelId} guildId={guildId} topics={topics} scroller={viewport.scroller}
           unread={unreadBar ? unreadCount : 0} oldestUnreadId={oldestUnreadId} estimated={estimated} jump={jump.jump} />
       : unreadBar && <NewMessagesBar channelId={channelId} oldestUnreadId={oldestUnreadId} count={unreadCount} estimated={estimated} onJump={() => jump.jump(oldestUnreadId)} />)}
-    {!focused && (failed ? <MessagesErrorBar loading={messages?.loading != null} onRetry={() => void requests.retry()} error={requests.error} /> : bottom && (jump.returnTo ? <ReplyReturnBar onJump={jump.returnTo} /> : <JumpToPresentBar loading={messages?.loading != null} onJump={jump.present} />))}
+    {!focused && <BottomBar messages={messages} requests={requests} jump={jump} atBottom={viewport.atBottom} />}
     {focused && <ConversationFocus key={focused.id} row={focused} channel={channel} history={messages?.messages} target={conversations.target}
       scroller={conversations.scroller} collapse={conversations.collapse} onJump={(id) => { conversations.dismiss(); jump.jump(id); }} />}
     {conversations.enabled && messages?.ready && !messages.cached && !messages.liveOnly &&

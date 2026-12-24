@@ -27,7 +27,6 @@ func moduleManifest(revision int) string {
 
 func TestHostPackageRelease(t *testing.T) {
 	f := newFake()
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	target := moduleTarget()
 	target.HostSHA256 = PinnedHostSHA256
 	c := New(f, target, Options{SkipInstalled: true, PlatformVersion: "-"})
@@ -51,7 +50,7 @@ func TestHostPackageRelease(t *testing.T) {
 			s, err := c.Check(t.Context())
 			if (err != nil) != tc.invalid || (len(s.Errors) != 0) != tc.invalid || s.Level != tc.level ||
 				s.HostOutdated || s.HostRepacked != (tc.level == LevelHostChanged) || s.LatestHostSHA256 != tc.digest ||
-				s.LatestHost != pinned.HostVersion || s.LatestWebBuild != pinned.WebBuildNumber || !maps.Equal(s.LatestModules, target.Modules) {
+				s.LatestHost != pinned.HostVersion || !maps.Equal(s.LatestModules, target.Modules) {
 				t.Fatalf("host package check = %+v, %v", s, err)
 			}
 		})
@@ -65,7 +64,6 @@ func TestHostPackageRelease(t *testing.T) {
 
 func TestModuleRelease(t *testing.T) {
 	f := newFake()
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	c := New(f, moduleTarget(), Options{SkipInstalled: true, PlatformVersion: "-"})
 	current := moduleManifest(1)
 	for _, tc := range []struct {
@@ -81,8 +79,8 @@ func TestModuleRelease(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f.set(manifestPath, tc.body)
 			s, err := c.Check(t.Context())
-			if err != nil || s.Level != tc.level || s.HostOutdated || s.NativeOutdated || s.WebOutdated || !s.HostRequired {
-				t.Fatalf("Check = %+v, %v; want %s with unchanged host, metadata and web build", s, err, tc.level)
+			if err != nil || s.Level != tc.level || s.HostOutdated || s.NativeOutdated || !s.HostRequired {
+				t.Fatalf("Check = %+v, %v; want %s with unchanged host and metadata", s, err, tc.level)
 			}
 			if tc.level == LevelNone {
 				if s.ModulesOutdated || len(s.ModuleChanges) != 0 {
@@ -97,7 +95,6 @@ func TestModuleRelease(t *testing.T) {
 
 func TestInvalidModuleFeedPreservesOtherSources(t *testing.T) {
 	f := newFake()
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	c := New(f, moduleTarget(), Options{SkipInstalled: true, PlatformVersion: "-"})
 	current := moduleManifest(1)
 	for _, data := range []string{
@@ -114,7 +111,7 @@ func TestInvalidModuleFeedPreservesOtherSources(t *testing.T) {
 	} {
 		f.set(manifestPath, data)
 		s, err := c.Check(t.Context())
-		if err == nil || len(s.Errors) != 1 || s.LatestHost == "" || s.LatestWebBuild != pinned.WebBuildNumber || len(s.ModuleChanges) != 0 {
+		if err == nil || len(s.Errors) != 1 || s.LatestHost == "" || len(s.ModuleChanges) != 0 {
 			t.Fatalf("invalid inventory reported %+v, %v", s, err)
 		}
 	}
@@ -122,7 +119,6 @@ func TestInvalidModuleFeedPreservesOtherSources(t *testing.T) {
 
 func TestModuleInventoryChanges(t *testing.T) {
 	f := newFake()
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	target := moduleTarget()
 	target.Modules["discord_old"] = Module{Version: 1, SHA256: coreHash}
 	c := New(f, target, Options{SkipInstalled: true, PlatformVersion: "-"})
@@ -165,7 +161,6 @@ func TestSelectedModuleRollout(t *testing.T) {
 	}, ",") + "]"
 	installModules(t, root, inventory)
 	f := newFake()
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	f.set(manifestPath, moduleManifest(1))
 	c := New(f, moduleTarget(), localOptions(root))
 	s, err := c.Check(t.Context())

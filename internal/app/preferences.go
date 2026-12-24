@@ -6,11 +6,12 @@ import (
 )
 
 type Preferences struct {
-	MinimizeToTray bool `json:"minimizeToTray"`
-	OpenAtLogin    bool `json:"openAtLogin"`
-	StartMinimized bool `json:"startMinimized"`
-	DetectGames    bool `json:"detectGames"`
-	LoginLinks     bool `json:"loginLinks"`
+	MinimizeToTray  bool `json:"minimizeToTray"`
+	OpenAtLogin     bool `json:"openAtLogin"`
+	StartMinimized  bool `json:"startMinimized"`
+	DetectGames     bool `json:"detectGames"`
+	LoginLinks      bool `json:"loginLinks"`
+	CheckForUpdates bool `json:"checkForUpdates"`
 }
 
 func (s *AppService) Preferences() (Preferences, error) {
@@ -28,7 +29,7 @@ func (c *Core) currentPreferences() (Preferences, error) {
 }
 
 func (c *Core) loadPreferences() (Preferences, error) {
-	p := Preferences{MinimizeToTray: true}
+	p := Preferences{MinimizeToTray: true, CheckForUpdates: true}
 	if c.opts.Preferences == nil {
 		return p, errors.New("preferences are unavailable")
 	}

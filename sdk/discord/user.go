@@ -53,7 +53,7 @@ func (u *User) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (u User) MarshalJSON() ([]byte, error) {
 	if len(u.Raw) > 0 {
 		return u.Raw, nil
@@ -70,8 +70,8 @@ func (u *User) DisplayName() string {
 	return u.Username
 }
 
-// Member is a member of a server. Members from the State of package sdk have a UserID and no User. Look the user up by
-// ID.
+// Member is a member of a server. Members from the State of package sdk have a UserID and no User, so look the user up
+// by ID.
 type Member struct {
 	User                       *User           `json:"user,omitempty"`
 	UserID                     snowflake.ID    `json:"user_id,omitempty"`
@@ -115,7 +115,7 @@ func (m *Member) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (m Member) MarshalJSON() ([]byte, error) {
 	if len(m.Raw) > 0 {
 		return m.Raw, nil
@@ -160,7 +160,7 @@ func (r *Relationship) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (r Relationship) MarshalJSON() ([]byte, error) {
 	if len(r.Raw) > 0 {
 		return r.Raw, nil

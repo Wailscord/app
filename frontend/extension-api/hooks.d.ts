@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import type { PickableEmoji } from "./context";
 import type { ClientStatus, Embed, Message, Role, StickerItem, User } from "./discord";
 
-/** What the client suggests after an @ in a message box. It shows people first, then `globals`, then roles. */
+/** What the client suggests after an @ in a message box, with people first, then `globals`, then roles. */
 export interface MentionSuggestions {
   /** `nick` is the nickname to show instead of the user's own name. */
   users: { user: User; nick: string | null }[];
@@ -103,20 +103,22 @@ export interface DropItem {
 }
 
 /**
- * Values inside the client that an extension can change with `ctx.hooks.add`. The first argument is the current value,
- * the second says where it is used. Return the value to use. With several extensions, each one receives the result of
- * the one before. If a hook throws, its extension is skipped.
+ * Values inside the client that you can change with `ctx.hooks.add`. The first argument is the current value, the second
+ * says where it is used, and you return the value to use. If several extensions use a hook, each one receives the result
+ * of the one before, and one that throws is skipped.
  */
 export interface Hooks {
   /** Whether the client asks before it opens a link to another site. */
   "link.confirm"(ask: boolean, context: { url: string }): boolean;
+  /** Whether the client refuses to open a link to a site that Discord blocks as harmful. */
+  "link.block"(block: boolean, context: { url: string }): boolean;
   /** Whether the client asks before it opens a file type that can contain a program. */
   "download.confirm"(ask: boolean, context: { url: string }): boolean;
-  /** How many accounts the user can save for quick switching. It can't be less than the usual 5. */
+  /** How many accounts the user can save for quick switching, which can't be less than the usual 5. */
   "accounts.limit"(limit: number): number;
   /**
-   * The device in the shape of a status dot. By default it is set only while the user is online on nothing but their
-   * phone or headset. It shows for every status except offline.
+   * The device that the shape of a status dot shows, for every status except offline. By default it is set only while the
+   * user is online on nothing but their phone or headset.
    */
   "status.device"(device: "mobile" | "vr" | undefined, context: { userId: string; status: string; clients: ClientStatus }): "mobile" | "vr" | undefined;
   /** Whether an optional part of the client shows. */
@@ -130,28 +132,28 @@ export interface Hooks {
   /** The picture on the home button in the list of servers. */
   "guilds.homeIcon"(icon: ReactNode): ReactNode;
   /**
-   * The parts of the DM list, from top to bottom. By default there is one without a label, with every DM. A part with
-   * a label gets a heading, and one without channels isn't shown.
+   * The parts of the DM list, from top to bottom. By default there is a single one that has every DM and no label. A part
+   * with a label gets a heading, and one without channels isn't shown.
    */
   "dms.sections"(sections: DMSection[]): DMSection[];
-  /** The text below the message box that says who is typing. It is empty while nobody is. */
+  /** The text below the message box that says who is typing, which is empty while nobody is. */
   "typing.label"(label: ReactNode, context: { channelId: string; guildId?: string; userIds: readonly string[] }): ReactNode;
-  /** Minutes without input until the user's status turns to idle. With 0 it never does. */
+  /** Minutes without input until the user's status turns to idle, or 0 if it never should. */
   "presence.idleAfter"(minutes: number): number;
-  /** Whether the status leaves idle as soon as the user comes back. If not, call `ctx.presence.leaveIdle`. */
+  /** Whether the status leaves idle as soon as the user comes back. If you return false, call `ctx.presence.leaveIdle` yourself. */
   "presence.leaveIdle"(automatic: boolean): boolean;
-  /** Minutes the user can be alone in a DM call before the client hangs up. With 0 it never does. */
+  /** Minutes the user can be alone in a DM call before the client hangs up, or 0 if it never should. */
   "call.aloneLimit"(minutes: number, context: { channelId: string }): number;
   /** Whether someone's camera shows at first. The user can still turn it on or off in their menu. */
   "call.showCamera"(show: boolean, context: { userId: string }): boolean;
   /**
-   * The text of a message when the user sends it, schedules it or saves an edit. Names of emoji are already replaced.
-   * `messageId` is only set for an edit. `channelId` is missing for the first message of a DM that doesn't exist yet.
+   * The text of a message when the user sends it, schedules it or saves an edit, with names of emoji already replaced.
+   * `messageId` is set only for an edit, and `channelId` is missing for the first message of a DM that doesn't exist yet.
    */
   "message.content"(content: string, context: { channelId?: string; messageId?: string }): string;
   /**
-   * A message the way the client shows it, for example in a chat or a search. Return a copy with your changes. The
-   * message itself stays as it is when the user copies or edits it.
+   * A message the way the client shows it, for example in a chat or a search. Return a copy with your changes. When the
+   * user copies or edits the message, they still get the original.
    */
   "message.display"(message: Message): Message;
   /** An embed before the client shows it. Return the same object for the same embed, otherwise it renders too often. */
@@ -159,11 +161,11 @@ export interface Hooks {
   /** Whether the client asks before it pins or unpins a message. `pinned` is true for a pinned message. */
   "message.confirmPin"(ask: boolean, context: { channelId: string; messageId: string; pinned: boolean }): boolean;
   /**
-   * The messages a channel shows, oldest first. The client has only a part of the history, and `hasMoreBefore` and
+   * The messages a channel shows, oldest first. The client has only a part of the history, so `hasMoreBefore` and
    * `hasMoreAfter` say where there is more. Return the same array if nothing changes.
    */
   "messages.list"(messages: readonly Message[], context: { channelId: string; hasMoreBefore: boolean; hasMoreAfter: boolean }): readonly Message[];
-  /** The name of a file when the user uploads it to a channel. Voice messages don't ask. */
+  /** The name of a file when the user uploads it to a channel. The client doesn't call this hook for voice messages. */
   "upload.filename"(name: string, context: { channelId: string; file: File }): string;
   /** Whether others see that the user is typing. The client asks each time before it tells Discord. */
   "typing.send"(send: boolean, context: { channelId: string }): boolean;
@@ -172,8 +174,8 @@ export interface Hooks {
   /** Every emoji that matches what the user typed after a colon, best first. The client shows about ten. */
   "emoji.suggestions"(found: PickableEmoji[], context: { query: string }): PickableEmoji[];
   /**
-   * Whether an emoji stays locked while the user writes a message. The client asks only for emoji that need Nitro. If you
-   * unlock one, replace it in `message.content`, because Discord doesn't accept it.
+   * Whether an emoji that needs Nitro stays locked while the user writes a message. If you unlock one, replace it in
+   * `message.content`, because Discord doesn't accept it.
    */
   "emoji.locked"(locked: boolean, context: { emoji: PickableEmoji; channelId?: string }): boolean;
   /**
@@ -181,9 +183,9 @@ export interface Hooks {
    * emoji or the name of a standard one without its skin tone. The favorites have the section "favorites".
    */
   "emoji.cell"(attributes: HTMLAttributes<HTMLElement>, context: { emoji: PickableEmoji; id: string; section: string }): HTMLAttributes<HTMLElement>;
-  /** Text to send instead of a sticker that needs Nitro. With a text, the user can pick the sticker. */
+  /** Text to send instead of a sticker that needs Nitro. The user can pick the sticker only if you return one. */
   "sticker.text"(text: string | undefined, context: { sticker: StickerItem; channelId: string }): string | undefined;
-  /** Whether a GIF from the picker goes into the message box. If not, the client sends it. By default Shift inserts it. */
+  /** Whether a GIF from the picker goes into the message box instead of being sent. By default it does while the user holds Shift. */
   "gif.insert"(insert: boolean, context: { url: string; channelId: string }): boolean;
   /** Where the GIF picker gets its GIFs from. Return the same object each time, otherwise it loads them again. */
   "gif.source"(source: GifSource): GifSource;
@@ -194,8 +196,8 @@ export interface Hooks {
   /** Suggestions for what the user typed after @time. */
   "timestamp.suggestions"(found: TimestampSuggestion[], context: { query: string }): TimestampSuggestion[];
   /**
-   * The text to insert when the user drops a person, channel or server on a chat. People, channels and servers can be
-   * dragged there only while an extension uses this hook.
+   * The text to insert when the user drops a person, channel or server on a chat, which is possible only while an
+   * extension uses this hook.
    */
   "composer.drop"(text: string | undefined, context: { channelId: string; item: DropItem }): string | undefined | Promise<string | undefined>;
 }

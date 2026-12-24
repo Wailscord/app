@@ -9,7 +9,7 @@ vi.mock("@/platform/native", () => ({
 const { savePreferences } = await import("./hostPreferences");
 const { AppService } = await import("@/platform/native");
 
-const fresh: Preferences = { detectGames: false, loginLinks: true, minimizeToTray: true, openAtLogin: false, startMinimized: false };
+const fresh: Preferences = { checkForUpdates: true, detectGames: false, loginLinks: true, minimizeToTray: true, openAtLogin: false, startMinimized: false };
 
 test("a refused switch does not undo or overwrite the others", async () => {
   vi.mocked(AppService.preferences).mockResolvedValue(fresh);

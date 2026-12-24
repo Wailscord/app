@@ -25,8 +25,6 @@ type RuntimeVersions struct {
 type Target struct {
 	HostVersion       string            `json:"hostVersion"`
 	HostSHA256        string            `json:"hostSHA256,omitzero"`
-	WebBuildNumber    int               `json:"webBuildNumber"`
-	WebVersionHash    string            `json:"webVersionHash"`
 	NativeBuildNumber int               `json:"nativeBuildNumber,omitzero"`
 	Modules           map[string]Module `json:"modules,omitempty"`
 	Archives          map[string]string `json:"archives,omitempty"`
@@ -41,36 +39,31 @@ type Level string
 
 const (
 	LevelNone        Level = "none"
-	LevelWebChanged  Level = "web-changed"
 	LevelHostChanged Level = "host-changed"
 )
 
 type Status struct {
-	Pinned               Target            `json:"pinned"`
-	LatestHost           string            `json:"latestHost"`
-	LatestHostSHA256     string            `json:"latestHostSHA256,omitzero"`
-	LatestNativeBuild    int               `json:"latestNativeBuild,omitzero"`
-	LatestModules        map[string]Module `json:"latestModules,omitempty"`
-	ModuleChanges        []string          `json:"moduleChanges,omitempty"`
-	ArchiveChanges       []string          `json:"archiveChanges,omitempty"`
-	RuntimeChanges       RuntimeVersions   `json:"runtimeChanges,omitzero"`
-	ModulesOutdated      bool              `json:"modulesOutdated"`
-	HostRequired         bool              `json:"hostRequired"`
-	LatestWebBuild       int               `json:"latestWebBuild"`
-	LatestWebVersionHash string            `json:"latestWebVersionHash"`
-	WebRequired          bool              `json:"webRequired"`
-	Installed            *Installed        `json:"installed"`
-	CheckedAt            time.Time         `json:"checkedAt"`
-	ReleaseSince         time.Time         `json:"releaseSince,omitzero"`
-	HostOutdated         bool              `json:"hostOutdated"`
-	HostRepacked         bool              `json:"hostRepacked"`
-	NativeOutdated       bool              `json:"nativeOutdated"`
-	WebOutdated          bool              `json:"webOutdated"`
-	LocalHostAhead       bool              `json:"localHostAhead,omitzero"`
-	LocalWebAhead        bool              `json:"localWebAhead,omitzero"`
-	LocalWebRepacked     bool              `json:"localWebRepacked,omitzero"`
-	Level                Level             `json:"level"`
-	Errors               []string          `json:"errors,omitempty"`
+	Pinned            Target            `json:"pinned"`
+	LatestHost        string            `json:"latestHost"`
+	LatestHostSHA256  string            `json:"latestHostSHA256,omitzero"`
+	LatestNativeBuild int               `json:"latestNativeBuild,omitzero"`
+	LatestModules     map[string]Module `json:"latestModules,omitempty"`
+	ModuleChanges     []string          `json:"moduleChanges,omitempty"`
+	ArchiveChanges    []string          `json:"archiveChanges,omitempty"`
+	RuntimeChanges    RuntimeVersions   `json:"runtimeChanges,omitzero"`
+	ModulesOutdated   bool              `json:"modulesOutdated"`
+	HostRequired      bool              `json:"hostRequired"`
+	Installed         *Installed        `json:"installed"`
+	InstalledHidden   bool              `json:"installedHidden,omitzero"`
+	CheckedAt         time.Time         `json:"checkedAt"`
+	ReleaseSince      time.Time         `json:"releaseSince,omitzero"`
+	HostOutdated      bool              `json:"hostOutdated"`
+	HostRepacked      bool              `json:"hostRepacked"`
+	NativeOutdated    bool              `json:"nativeOutdated"`
+	LocalHostAhead    bool              `json:"localHostAhead,omitzero"`
+	Level             Level             `json:"level"`
+	Ignored           bool              `json:"ignored,omitzero"`
+	Errors            []string          `json:"errors,omitempty"`
 }
 
 type Options struct {
@@ -80,7 +73,6 @@ type Options struct {
 	InstallID       string
 	PlatformVersion string
 	UpdateEndpoint  string
-	WebEndpoint     string
 	Root            string
 	SkipInstalled   bool
 	VersionCode     int
@@ -92,9 +84,8 @@ type Checker struct {
 	pinned Target
 	o      Options
 
-	mu  sync.Mutex
-	web webBuild
-	fw  frameworkCache
+	mu sync.Mutex
+	fw frameworkCache
 }
 
 func New(f Fetcher, pinned Target, o Options) *Checker {
@@ -116,9 +107,6 @@ func New(f Fetcher, pinned Target, o Options) *Checker {
 	if o.UpdateEndpoint == "" {
 		o.UpdateEndpoint = "https://updates.discord.com/"
 	}
-	if o.WebEndpoint == "" {
-		o.WebEndpoint = webEndpoint(o.Channel)
-	}
 	if o.Root == "" && !o.SkipInstalled {
 		if dir, err := os.UserConfigDir(); err == nil {
 			o.Root = filepath.Join(dir, "discord")
@@ -137,8 +125,6 @@ func (c *Checker) Check(ctx context.Context) (Status, error) {
 	s := Status{Pinned: c.pinned, CheckedAt: time.Now()}
 
 	host, hostErr := c.fetchHost(ctx)
-	web, webErr := c.fetchWeb(ctx)
-
 	if host.version != "" {
 		s.LatestHost = host.version
 		s.LatestHostSHA256 = host.sha256
@@ -153,19 +139,10 @@ func (c *Checker) Check(ctx context.Context) (Status, error) {
 	if hostErr != nil {
 		s.Errors = append(s.Errors, hostErr.Error())
 	}
-	if web.build.hash != "" {
-		s.LatestWebBuild = web.build.number
-		s.LatestWebVersionHash = web.build.hash
-		s.WebRequired = web.required
-		s.WebOutdated = s.LatestWebVersionHash != c.pinned.WebVersionHash ||
-			(s.LatestWebBuild != 0 && s.LatestWebBuild != c.pinned.WebBuildNumber)
-	}
-	if webErr != nil {
-		s.Errors = append(s.Errors, webErr.Error())
-	}
 
 	var localErr error
 	if !c.o.SkipInstalled && c.o.Root != "" {
+		s.InstalledHidden = !readable(c.o.Root)
 		var failures []string
 		s.Installed, failures = c.readInstalled()
 		if len(failures) != 0 {
@@ -180,24 +157,15 @@ func (c *Checker) Check(ctx context.Context) (Status, error) {
 		if in.HostVersion == c.pinned.HostVersion {
 			s.RuntimeChanges = in.runtimeChanges(c.pinned.Runtime)
 		}
-		if in.WebReleaseChannel == c.o.Channel {
-			s.LocalWebAhead = in.WebBuildNumber > c.pinned.WebBuildNumber
-			s.LocalWebRepacked = in.WebBuildNumber == c.pinned.WebBuildNumber &&
-				c.pinned.WebVersionHash != "" && in.WebVersionHash != c.pinned.WebVersionHash
-		}
 	}
 	s.compareModules()
 	s.compareArchives()
-	switch {
-	case s.HostOutdated || s.HostRepacked || s.NativeOutdated || s.LocalHostAhead ||
-		len(s.ModuleChanges) > 0 || len(s.ArchiveChanges) > 0 || s.RuntimeChanges != (RuntimeVersions{}):
+	s.Level = LevelNone
+	if s.HostOutdated || s.HostRepacked || s.NativeOutdated || s.LocalHostAhead ||
+		len(s.ModuleChanges) > 0 || len(s.ArchiveChanges) > 0 || s.RuntimeChanges != (RuntimeVersions{}) {
 		s.Level = LevelHostChanged
-	case s.WebOutdated || s.LocalWebAhead || s.LocalWebRepacked:
-		s.Level = LevelWebChanged
-	default:
-		s.Level = LevelNone
 	}
-	return s, errors.Join(hostErr, webErr, localErr)
+	return s, errors.Join(hostErr, localErr)
 }
 
 func (c *Checker) Run(ctx context.Context, interval time.Duration, onResult func(Status)) {
@@ -249,16 +217,5 @@ func archName(goarch string) string {
 		return "x86"
 	default:
 		return goarch
-	}
-}
-
-func webEndpoint(channel string) string {
-	switch channel {
-	case "ptb", "canary":
-		return "https://" + channel + ".discord.com"
-	case "development":
-		return "https://canary.discord.com"
-	default:
-		return "https://discord.com"
 	}
 }

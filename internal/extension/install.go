@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -263,5 +264,19 @@ func (r *Registry) saveRepo(id, repo string) error {
 }
 
 func newEntry(m sdk.Manifest, dir string, run runner) *entry {
-	return &entry{run: run, m: m, dir: dir, status: StatusStopped, loaded: time.Now().UnixMicro()}
+	return &entry{run: run, m: m, dir: dir, status: StatusStopped, loaded: time.Now().UnixMicro(), size: diskSize(dir)}
+}
+
+func diskSize(dir string) int64 {
+	var total int64
+	_ = fs.WalkDir(os.DirFS(dir), ".", func(_ string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return nil
+		}
+		if info, err := d.Info(); err == nil {
+			total += info.Size()
+		}
+		return nil
+	})
+	return total
 }

@@ -9,10 +9,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/Wailscord/app/internal/updates/distro"
 )
@@ -85,98 +83,6 @@ func (c *Checker) fetchHost(ctx context.Context) (hostManifest, error) {
 		out.sha256 = strings.ToLower(m.Full.SHA256)
 	}
 	return out, err
-}
-
-type webBuild struct {
-	number int
-	hash   string
-}
-
-type webStatus struct {
-	build    webBuild
-	required bool
-}
-
-func versionBucket(t time.Time) int64 {
-	return t.Unix() / 60 / 5
-}
-
-func (c *Checker) fetchWeb(ctx context.Context) (webStatus, error) {
-	u := fmt.Sprintf("%s/assets/version.%s.json?_=%d", c.o.WebEndpoint, c.o.Channel, versionBucket(time.Now()))
-	h := http.Header{}
-	h.Set("Accept", "*/*")
-	body, err := c.get(ctx, u, h)
-	if err != nil {
-		return webStatus{}, fmt.Errorf("web version: %w", err)
-	}
-	var v struct {
-		Hash     string `json:"hash"`
-		Required bool   `json:"required"`
-	}
-	if err := json.Unmarshal(body, &v); err != nil {
-		return webStatus{}, fmt.Errorf("web version: %w", err)
-	}
-	if v.Hash == "" {
-		return webStatus{}, errors.New("web version: empty hash")
-	}
-	b, err := c.webBuild(ctx, v.Hash)
-	if err != nil {
-		b.hash = v.Hash
-	}
-	return webStatus{build: b, required: v.Required}, err
-}
-
-func (c *Checker) webBuild(ctx context.Context, hash string) (webBuild, error) {
-	if hash == c.pinned.WebVersionHash {
-		return webBuild{number: c.pinned.WebBuildNumber, hash: hash}, nil
-	}
-	c.mu.Lock()
-	cached := c.web
-	c.mu.Unlock()
-	if cached.hash == hash {
-		return cached, nil
-	}
-
-	u := fmt.Sprintf("%s/app?_=%d", c.o.WebEndpoint, time.Now().UnixMilli())
-	h := http.Header{}
-	h.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7")
-	h.Set("Sec-Fetch-Site", "none")
-	h.Set("Sec-Fetch-Mode", "navigate")
-	h.Set("Sec-Fetch-User", "?1")
-	h.Set("Sec-Fetch-Dest", "document")
-	body, err := c.get(ctx, u, h)
-	if err != nil {
-		return webBuild{}, fmt.Errorf("web app html: %w", err)
-	}
-	b, err := parseGlobalEnv(body)
-	if err != nil {
-		return webBuild{}, fmt.Errorf("web app html: %w", err)
-	}
-	if b.hash != hash {
-		return webBuild{hash: hash}, nil
-	}
-	c.mu.Lock()
-	c.web = b
-	c.mu.Unlock()
-	return b, nil
-}
-
-var (
-	reBuildNumber = regexp.MustCompile(`"BUILD_NUMBER"\s*:\s*"?(\d+)"?`)
-	reVersionHash = regexp.MustCompile(`"VERSION_HASH"\s*:\s*"([0-9a-f]+)"`)
-)
-
-func parseGlobalEnv(html []byte) (webBuild, error) {
-	n := reBuildNumber.FindSubmatch(html)
-	h := reVersionHash.FindSubmatch(html)
-	if n == nil || h == nil {
-		return webBuild{}, errors.New("GLOBAL_ENV BUILD_NUMBER or VERSION_HASH not found")
-	}
-	num, err := strconv.Atoi(string(n[1]))
-	if err != nil {
-		return webBuild{}, fmt.Errorf("BUILD_NUMBER: %w", err)
-	}
-	return webBuild{number: num, hash: string(h[1])}, nil
 }
 
 func (c *Checker) get(ctx context.Context, u string, h http.Header) ([]byte, error) {

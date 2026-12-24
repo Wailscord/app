@@ -14,7 +14,6 @@ type requestKind int
 
 const (
 	kindXHR requestKind = iota
-	kindNavigate
 	kindImage
 	kindFont
 	kindStyle

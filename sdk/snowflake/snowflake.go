@@ -104,7 +104,7 @@ func (id *ID) UnmarshalJSON(b []byte) error {
 	}
 }
 
-// Info is the decoded form of a snowflake, as shown by the debug extension.
+// Info is the decoded form of a snowflake.
 type Info struct {
 	ID        ID        `json:"id"`
 	Timestamp time.Time `json:"timestamp"`

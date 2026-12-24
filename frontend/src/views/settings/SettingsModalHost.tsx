@@ -84,9 +84,10 @@ function SidebarFooter() {
 
 function SidebarPage({ page, active, category, onNavigate }: { page: SettingsPage; active: boolean; category: string | null; onNavigate: (id: string, category?: string | null) => void }) {
   const Icon = page.icon;
+  const PageBadge = page.badge;
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => { if (active) ref.current?.scrollIntoView({ block: "nearest" }); }, [active]);
-  return <li ref={ref} className="settingsSidebarItemContainer"><button type="button" role="link" aria-current={active ? "page" : undefined} aria-expanded={page.categories && page.categories.length > 1 ? active : undefined} className={cx("settingsSidebarItem", active && "active")} onClick={() => onNavigate(page.id)}><div className="settingsSidebarItemContent"><Icon size="refresh_sm" color="currentColor" /><Text variant="body-md/medium" color="currentColor">{page.label}</Text></div></button>
+  return <li ref={ref} className="settingsSidebarItemContainer"><button type="button" role="link" aria-current={active ? "page" : undefined} aria-expanded={page.categories && page.categories.length > 1 ? active : undefined} className={cx("settingsSidebarItem", active && "active")} onClick={() => onNavigate(page.id)}><div className="settingsSidebarItemContent"><Icon size="refresh_sm" color="currentColor" /><Text variant="body-md/medium" color="currentColor">{page.label}</Text>{PageBadge && <PageBadge />}</div></button>
     {active && page.categories && page.categories.length > 1 && <div className="settingsSubnavContainer"><div className="settingsSubnav" role="list"><div className="settingsSubnavTrack" /><div className="settingsSubnavItems">{page.categories.map((c) => <div role="listitem" key={c.id}><button type="button" role="link" aria-current={category === c.id ? "location" : undefined} className={cx("settingsSubnavItem", category === c.id && "active")} onClick={() => onNavigate(page.id, c.id)}><Text variant="body-md/normal" color="currentColor">{c.label}</Text></button></div>)}</div></div></div>}
   </li>;
 }

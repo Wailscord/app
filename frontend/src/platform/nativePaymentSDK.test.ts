@@ -44,7 +44,7 @@ test("native bootstrap capability stays private while authorizing its document's
   const boot = await AppService.boot();
   expect(boot).toMatchObject({ stage: "update-gate" });
   expect(boot).not.toHaveProperty("paymentSDKDocument");
-  const acknowledged = await AppService.acknowledgeUpdate("release");
+  const acknowledged = await AppService.acknowledgeUpdate("release", false);
   expect(acknowledged).not.toHaveProperty("paymentSDKDocument");
   expect(await AppService.startPaymentSDKHost("account", "session", "stripe")).toMatchObject({ id: "authorized-lease" });
 });

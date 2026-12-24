@@ -19,6 +19,7 @@ import type {
   DiscordError,
   ExtensionEvent,
   ExtensionCatalog,
+  ExtensionFlag,
   ExtensionInfo,
   GameApplicationState,
   GameInviteRequest,
@@ -110,6 +111,7 @@ export interface StartupFacts {
 export interface CertifiedName { name: string; url: string }
 export interface CertifiedDevice { type: "audioinput" | "audiooutput" | "videoinput"; id: string; vendor: CertifiedName; model: CertifiedName; hardware_mute: boolean }
 export interface Preferences {
+  checkForUpdates: boolean;
   detectGames: boolean;
   loginLinks: boolean;
   minimizeToTray: boolean;
@@ -414,7 +416,7 @@ export const AppService = {
   spellingSuggestions: (word: string) => call<string[] | null>("AppService", "SpellingSuggestions", word),
   editorClipboardKind: () => call<"" | "image" | "mixed">("AppService", "EditorClipboardKind"),
   boot: () => bootCall("Boot"),
-  acknowledgeUpdate: (releaseSince: string) => bootCall("AcknowledgeUpdate", releaseSince),
+  acknowledgeUpdate: (releaseSince: string, ignore: boolean) => bootCall("AcknowledgeUpdate", releaseSince, ignore),
   checkUpdates: () => call<UpdateStatus>("AppService", "CheckUpdates"),
   loginWithToken: (token: string) => call<LoginResult>("AppService", "LoginWithToken", token),
   savedAccounts: () => call<SavedAccount[]>("AppService", "SavedAccounts"),
@@ -668,6 +670,8 @@ export const ExtensionService = {
   finishTool: (id: string, result: unknown, problem: string) => call<void>("ExtensionService", "FinishTool", id, result ?? null, problem),
   catalog: (refresh: boolean) => call<ExtensionCatalog>("ExtensionService", "Catalog", refresh),
   featured: () => call<string[]>("ExtensionService", "Featured"),
+  flags: () => call<ExtensionFlag[]>("ExtensionService", "Flags"),
+  updates: () => call<ExtensionCatalog["entries"]>("ExtensionService", "Updates"),
   install: (repo: string, id: string, acceptedPermissions: string[]) => call<void>("ExtensionService", "Install", repo, id, acceptedPermissions),
   uninstall: (id: string) => call<void>("ExtensionService", "Uninstall", id),
   reload: () => call<void>("ExtensionService", "Reload"),

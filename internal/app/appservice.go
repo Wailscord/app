@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Wailscord/app/internal/apprelease"
 	"github.com/Wailscord/app/internal/discord/rest"
 	"github.com/Wailscord/app/internal/discord/retry"
 	"github.com/Wailscord/app/internal/session"
@@ -40,13 +41,14 @@ type BuildInfo struct {
 }
 
 type BootInfo struct {
-	Stage                string          `json:"stage"`
-	Build                BuildInfo       `json:"build"`
-	Update               *updates.Status `json:"update"`
-	Account              json.RawMessage `json:"account"`
-	DesktopNotifications bool            `json:"desktopNotifications"`
-	StreamTools          StreamTools     `json:"streamTools"`
-	PaymentSDKDocument   string          `json:"paymentSDKDocument,omitempty"`
+	Stage                string              `json:"stage"`
+	Build                BuildInfo           `json:"build"`
+	Release              *apprelease.Release `json:"release"`
+	Update               *updates.Status     `json:"update"`
+	Account              json.RawMessage     `json:"account"`
+	DesktopNotifications bool                `json:"desktopNotifications"`
+	StreamTools          StreamTools         `json:"streamTools"`
+	PaymentSDKDocument   string              `json:"paymentSDKDocument,omitempty"`
 }
 
 type LoginResult struct {
@@ -119,7 +121,12 @@ func (s *AppService) Boot(ctx context.Context) (BootInfo, error) {
 	return info, nil
 }
 
-func (s *AppService) AcknowledgeUpdate(ctx context.Context, releaseSince time.Time) (BootInfo, error) {
+func (s *AppService) AcknowledgeUpdate(ctx context.Context, releaseSince time.Time, ignore bool) (BootInfo, error) {
+	if ignore {
+		if err := s.c.ignoreRelease(releaseSince); err != nil {
+			return BootInfo{}, err
+		}
+	}
 	return s.advance(ctx, releaseSince)
 }
 
@@ -146,12 +153,15 @@ func (s *AppService) advance(ctx context.Context, accept time.Time) (BootInfo, e
 		remove, c.alerts.noticeID = c.alerts.noticeID, ""
 	}
 	gated := !c.loginAllowed
-	tools := c.streamTools
+	tools, release := c.streamTools, c.release
 	c.mu.Unlock()
 	if remove != "" {
 		c.removeReleaseNotice(remove)
 	}
-	info := BootInfo{Build: c.buildInfo(), Update: status, DesktopNotifications: c.desktop.notes != nil, StreamTools: tools}
+	if release != nil {
+		go c.revealHiddenStart()
+	}
+	info := BootInfo{Build: c.buildInfo(), Release: release, Update: status, DesktopNotifications: c.desktop.notes != nil, StreamTools: tools}
 
 	if gated {
 		if status.Level != updates.LevelNone && !c.sess.LoggedIn() {

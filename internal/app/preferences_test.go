@@ -26,7 +26,7 @@ func TestPreferencesFromOlderVersionsStayInTheTray(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, err := c.loadPreferences()
-	if err != nil || !p.MinimizeToTray || !p.DetectGames || p.OpenAtLogin || p.StartMinimized {
+	if err != nil || !p.MinimizeToTray || !p.CheckForUpdates || !p.DetectGames || p.OpenAtLogin || p.StartMinimized {
 		t.Fatalf("preferences = %+v, %v", p, err)
 	}
 }

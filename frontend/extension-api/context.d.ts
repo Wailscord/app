@@ -49,7 +49,7 @@ export interface EmojiContext {
 export interface GreetingContext {
   channel: Channel;
   guildId?: string;
-  /** The message that the greeting answers. A DM has none. */
+  /** The message that the greeting answers, which is missing in a DM. */
   message?: Message;
   /** Stickers that Discord accepts here. The button uses one of them. */
   stickers: readonly StickerItem[];
@@ -60,7 +60,7 @@ export interface GreetingContext {
 /** A sticker. */
 export interface StickerContext {
   sticker: StickerItem;
-  /** The sticker's owning server, not necessarily the server where it was sent. */
+  /** The server that owns the sticker, which can differ from the one where it was sent. */
   guildId?: string;
 }
 
@@ -81,8 +81,8 @@ export interface AudioPlayerContext {
   attachment: Attachment;
   playing: boolean;
   /**
-   * Returns the Web Audio node that measures the sound. All extensions share it. Call it while the sound plays,
-   * otherwise the system may refuse and it returns undefined.
+   * Returns the Web Audio node that measures the sound, which all extensions share. Call it while the sound plays,
+   * otherwise the system may refuse and you get undefined.
    */
   getAnalyser(): Promise<AnalyserNode | undefined>;
 }
@@ -159,7 +159,7 @@ export type ContextMenuTarget = keyof ContextMenuTargets;
 export interface ContextMenuItem<C> {
   id: string;
   label: string | ((ctx: C) => string);
-  /** Drawn with a size in pixels. The icons in `@wailscord/api/icons` fit. */
+  /** Receives a size in pixels, as the icons in `@wailscord/api/icons` do. */
   icon?: ComponentType<{ size?: number }>;
   danger?: boolean;
   /** Hidden when it returns false. */
@@ -277,8 +277,8 @@ export interface Notice {
 }
 
 /**
- * What the client knows about Discord. Reading never sends a request. In a component, read through
- * `useData` so that it renders again after a change.
+ * What the client knows about Discord. Reading it never sends a request. In a component, read it through
+ * `useData` so that the component renders again after a change.
  */
 export interface DiscordData {
   /** A value that stays the same until the user signs out or in again. Undefined while signed out. */
@@ -287,18 +287,18 @@ export interface DiscordData {
   getUser(id: string): User | undefined;
   /** Every user the client knows, for example from servers, DMs and the friend list. */
   getUsers(): User[];
-  /** The name the client shows. A nickname comes before the person's own name. */
+  /** The name the client shows, which is the nickname if there is one. */
   getDisplayName(userId: string, guildId?: string | null): string;
   /** The picture the client shows, or the standard one of an unknown user. */
   getAvatarUrl(userId: string, guildId?: string | null): string;
   getGuilds(): Guild[];
   getGuild(id: string): Guild | undefined;
   getChannel(id: string): Channel | undefined;
-  /** The name of a channel without #. For a DM it consists of the names of the other people. */
+  /** The name of a channel without #, or the names of the other people in a DM. */
   getChannelName(id: string): string | undefined;
   /**
-   * People who can see a channel, with the user and bots. In a big server the client knows only some of them, and in a
-   * private thread only those who wrote something until the user opens its member list.
+   * People who can see a channel, including the user and bots. In a big server the client knows only some of them. In a
+   * private thread it knows only those who wrote something, until the user opens the member list.
    */
   getChannelMembers(channelId: string): User[];
   /** Channels and categories of a server. */
@@ -315,15 +315,15 @@ export interface DiscordData {
   /** An emoji by the ID of a custom one, or by the name or the character of a standard one. */
   getEmoji(key: string): PickableEmoji | undefined;
   /**
-   * Emoji that match a text, in the order of the client's own suggestions. The limit is 10 if you leave it out. The
-   * objects are new each time, so use `useMemo` in a component and not `useData`. The same goes for `getFavoriteEmojis`.
+   * Emoji that match a text, in the order of the client's own suggestions. The limit defaults to 10. Like
+   * `getFavoriteEmojis`, it returns new objects each time, so call it in `useMemo` in a component and not in `useData`.
    */
   searchEmojis(query: string, limit?: number): PickableEmoji[];
   /** The user's favorite emoji. Empty until the client has loaded them, which it does for the emoji picker and the hook `emoji.suggestions`. */
   getFavoriteEmojis(): PickableEmoji[];
   /**
-   * Whether the user can send a custom emoji in a channel. It is "nitro" if only Nitro is missing, and "unavailable" for
-   * every other reason. Leave out the channel for a new DM.
+   * Whether the user can send a custom emoji in a channel, or in a new DM if you leave out the channel. It is "nitro" if
+   * only Nitro is missing, and "unavailable" for every other reason.
    */
   getEmojiAccess(emojiId: string, channelId?: string): "ready" | "nitro" | "unavailable";
   getStickers(guildId: string): Sticker[];
@@ -337,13 +337,13 @@ export interface DiscordData {
   getMessages(channelId: string): Message[];
   getMessage(channelId: string, messageId: string): Message | undefined;
   getPresence(userId: string): Presence | undefined;
-  /** Where a user is in a call, if the client knows it. */
-  /** IDs of the people who are typing in a channel. For servers, Discord reports it only while the user has the server open. */
+  /** IDs of the people who are typing in a channel. In a server, Discord reports them only while the user has it open. */
   getTypingUsers(channelId: string): string[];
   /** Whether a channel is muted, also through its category or server. */
   isMuted(channelId: string): boolean;
   /** Channels of a server with something unread, or DMs and groups with null. */
   getUnreadChannels(guildId: string | null): string[];
+  /** Where a user is in a call, if the client knows it. */
   getVoiceState(userId: string): VoiceState | undefined;
   getRelationships(): Relationship[];
   getSelectedGuildId(): string | null;
@@ -476,7 +476,7 @@ export interface GuildPrivacy {
   joining: boolean;
 }
 
-/** What an extension's frontend works with. Everything registered through it goes away when the extension stops. */
+/** What your frontend works with. Wailscord removes everything you added through it when the extension stops. */
 export interface ExtensionContext {
   readonly id: string;
   readonly platform: Platform;
@@ -491,8 +491,8 @@ export interface ExtensionContext {
   };
   readonly discord: {
     /**
-     * Sends a request to Discord's API. The path starts after `/api/v9`. GET needs the permission `discord.read`,
-     * other methods need `discord.write`. It rejects with a `DiscordError` if Discord refuses.
+     * Sends a request to Discord's API. The path starts after `/api/v9`. GET needs the permission `discord.read`, and
+     * other methods need `discord.write`. The promise rejects with a `DiscordError` if Discord refuses.
      */
     request<T = unknown>(method: string, path: string, options?: RequestOptions): Promise<T>;
     /** Calls `fn` before the client itself sends a request that changes something, for example when the user leaves a server. */
@@ -502,8 +502,8 @@ export interface ExtensionContext {
     /** Sends a message like the user would, with files if there are any. Needs `discord.write`. */
     sendMessage(channelId: string, message: OutgoingMessage): Promise<Message>;
     /**
-     * Loads people who used a reaction, sorted by ID. `ctx.data` knows them afterwards. The limit is 100 if you leave it
-     * out, and `after` is the last ID of the page before. Needs `discord.read`.
+     * Loads people who used a reaction, sorted by ID, so that `ctx.data` knows them too. The limit defaults to 100. For
+     * the next page, set `after` to the last ID of the page before. Needs `discord.read`.
      */
     getReactionUsers(message: Message, emoji: Emoji, options?: { burst?: boolean; limit?: 3 | 100; after?: string }): Promise<User[]>;
     /** Receives gateway events of one type, or of every type with "*". */
@@ -512,7 +512,7 @@ export interface ExtensionContext {
   /** Values inside the client that the extension changes, for example the text of a message before it is sent. */
   readonly hooks: {
     add<N extends HookName>(name: N, fn: Hooks[N], options?: { order?: number }): Unsubscribe;
-    /** Asks all hooks again and updates the interface. Call it when something changed that your hooks use, except settings. */
+    /** Asks all hooks again and updates the interface. Call it when something your hooks use has changed, except settings. */
     refresh(): void;
   };
   /** Tools from the manifest that have `"frontend": true`. */
@@ -521,8 +521,8 @@ export interface ExtensionContext {
     handle<T = Record<string, unknown>>(name: string, fn: (call: ToolCall<T>) => unknown): Unsubscribe;
   };
   /**
-   * Sends a request to another website, without the limits of a browser. Needs the permission `network`. An answer can
-   * have up to 32 MB.
+   * Sends a request to another website, without the limits of a browser. An answer can have up to 32 MB. Needs the
+   * permission `network`.
    */
   fetch(url: string, options?: FetchOptions): Promise<Response>;
   /** The message box of a channel. */
@@ -534,9 +534,9 @@ export interface ExtensionContext {
     /** Replaces the unsent text. */
     setDraft(channelId: string, text: string): void;
     onDraftsChange(fn: () => void): Unsubscribe;
-    /** Inserts text and a space at the cursor and focuses the message box. Returns false if the channel's message box is not open. */
+    /** Inserts text and a space at the cursor and focuses the message box. Returns false if the channel's message box isn't open. */
     insert(channelId: string, text: string): boolean;
-    /** Attaches files to the next message. Returns false if they are too large or too many, after telling the user. */
+    /** Attaches files to the next message. If they are too large or too many, it tells the user and returns false. */
     addFiles(channelId: string, files: File[]): boolean;
     /** Exchanges a file that waits in the message box. Returns false if it is gone or the new one is too large. */
     replaceFile(channelId: string, file: File, next: File): boolean;
@@ -546,23 +546,23 @@ export interface ExtensionContext {
     /** Loads the favorites, so that `ctx.data.getFavoriteEmojis` returns them. */
     load(): Promise<void>;
     /**
-     * Sorts the favorite emoji. The order has the IDs of custom emoji and the names of standard ones. Favorites that are
-     * not in it keep their place.
+     * Sorts the favorite emoji. The order consists of the IDs of custom emoji and the names of standard ones, and
+     * favorites that are missing from it keep their place.
      */
     setEmojiOrder(order: readonly string[]): void;
   };
   /** Files on the user's device. */
   readonly files: {
-    /** Asks the user where to save a file. Returns false if they cancel. A file can have up to 45 MB. */
+    /** Asks the user where to save a file, which can have up to 45 MB. Returns false if they cancel. */
     save(file: File): Promise<boolean>;
     /**
-     * Returns addresses for files on Discord's servers that work for about a day, in the same order. Addresses of
-     * attachments expire, so call it before you show or send those you saved. A file that is gone has null.
+     * Renews the addresses of files on Discord's servers, which work for about a day. Addresses of attachments expire,
+     * so call it before you show or send those you saved. The result has the same order, with null for a file that is gone.
      */
     refreshUrls(urls: readonly string[]): Promise<(string | null)[]>;
     /**
      * Saves files of a message into a folder and never overwrites one. The user chooses the folder the first time, and
-     * again with `askForFolder`. Returns undefined if they cancel.
+     * again if you set `askForFolder`. Returns undefined if they cancel.
      */
     saveAttachments(target: { channelId: string; messageId: string; attachmentIds: string[]; askForFolder?: boolean }):
       Promise<{ folder: string; saved: number; failed: number } | undefined>;
@@ -575,7 +575,7 @@ export interface ExtensionContext {
     set(key: string, value: unknown): Promise<void>;
     onChange(fn: (settings: Record<string, unknown>) => void): Unsubscribe;
   };
-  /** Values that stay after a restart. The backend sees the same ones. Needs the permission `storage`. */
+  /** Values that stay after a restart and that the backend sees too. Needs the permission `storage`. */
   readonly storage: {
     get<T = unknown>(key: string): Promise<T | undefined>;
     set(key: string, value: unknown): Promise<void>;
@@ -589,24 +589,24 @@ export interface ExtensionContext {
     /** Calls `fn` now and whenever the service comes or goes. */
     watch<T>(name: string, fn: (service: T | undefined) => void): Unsubscribe;
   };
-  /** The user's status. */
   /** Changes how the user sees servers. Needs the permission `discord.write`. */
   readonly guilds: {
     /** Changes the notification settings of a server. */
     updateSettings(guildId: string, settings: GuildNotificationSettings): Promise<void>;
     /** Changes what members of a server may do, for example send the user a DM. */
     setPrivacy(guildId: string, privacy: Partial<GuildPrivacy>): Promise<void>;
-    /** Marks channels as read. DMs and groups are channels too. */
+    /** Marks channels as read, which can be DMs and groups too. */
     markRead(channelIds: string[]): Promise<void>;
   };
+  /** The user's status. */
   readonly presence: {
     /** Calls `fn` when the status turns to idle and when it turns back. */
     onIdleChange(fn: (idle: boolean) => void): Unsubscribe;
     /** Turns the status back if it stayed idle because of the hook `presence.leaveIdle`. */
     leaveIdle(): void;
     /**
-     * Shows an activity in the user's status, or removes it with null. It has the form Discord expects from a client,
-     * with at least a name and a type. Each extension has one. Needs the permission `discord.gateway`.
+     * Shows an activity in the user's status, or removes it with null. Each extension can show one. It has the form
+     * Discord expects from a client, with at least a name and a type. Needs the permission `discord.gateway`.
      */
     setActivity(activity: Record<string, unknown> | null): Promise<void>;
   };
@@ -614,9 +614,9 @@ export interface ExtensionContext {
   readonly voice: {
     /** The channel of the call, or undefined. */
     getChannelId(): string | undefined;
-    /** User IDs of the people who watch the user's stream. Undefined if the user doesn't stream. */
+    /** User IDs of the people who watch the user's stream, or undefined if the user doesn't stream. */
     getStreamViewers(): string[] | undefined;
-    /** Joins a voice channel or a DM call. It resolves once the user is in it, and rejects if they have to confirm first and don't. */
+    /** Joins a voice channel or a DM call. The promise resolves once the user is in it, and rejects if they have to confirm first and don't. */
     join(channelId: string): Promise<void>;
     leave(): void;
     setMuted(muted: boolean): void;
@@ -639,12 +639,12 @@ export interface ExtensionContext {
     addFriendsTab(tab: FriendsTab): Unsubscribe;
     /** Adds a tab to the expression picker, which opens from the message box. */
     addPickerTab(tab: PickerTab): Unsubscribe;
-    /** Shows a dialog until it closes or the extension stops. Returns the function that closes it. */
+    /** Shows a dialog until it closes or the extension stops, and returns the function that closes it. */
     openModal(render: (close: () => void) => ReactNode): () => void;
     toast(message: string, options?: ToastOptions): void;
     /** Shows a notification of the operating system, if the user allows them. */
     notify(notice: Notice): Promise<void>;
-    /** Opens pictures and videos in the media viewer. Returns the function that closes it. */
+    /** Opens pictures and videos in the media viewer, and returns the function that closes it. */
     openMedia(items: MediaItem[], index?: number): () => void;
   };
 }

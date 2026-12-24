@@ -10,12 +10,9 @@ export function UpdateNotice() {
     : update.hostOutdated ? `desktop ${update.latestHost}`
     : update.hostRepacked ? `a new package for desktop ${update.latestHost}`
     : update.nativeOutdated ? `native build ${update.latestNativeBuild}`
-    : update.moduleChanges?.length ? "a desktop module update"
-    : update.localWebAhead ? `web build ${update.installed?.webBuildNumber}`
-    : `web build ${update.latestWebBuild || update.latestWebVersionHash.slice(0, 7)}`;
+    : "a desktop module update";
   const message = update.archiveChanges?.length ? "Installed Discord files differ from the supported release."
     : update.runtimeChanges ? "Your installed Discord runtime differs from the supported release."
-    : update.localWebRepacked && update.level === "web-changed" ? "The installed web client has a different hash."
     : `Discord released ${version}.`;
   const required = requiredUpdateMessage(update);
   return <div className={`notice_notice ${required || update.level === "host-changed" ? "notice_colorDanger" : "notice_colorWarning"}`} role="status">

@@ -1,9 +1,9 @@
-import type { CatalogEntry, ExtensionInfo } from "../../types";
+import type { CatalogEntry, ExtensionFlag, ExtensionInfo } from "../../types";
 import messageLength from "../../../../examples/message-length/manifest.json";
 
 type Fixture = Pick<ExtensionInfo, "manifest"> & Partial<ExtensionInfo>;
 
-const fixture = (info: Fixture): ExtensionInfo => ({ enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, ...info });
+const fixture = (info: Fixture): ExtensionInfo => ({ enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, size: 52_000, ...info });
 
 export const extensions: ExtensionInfo[] = [
   fixture({
@@ -79,6 +79,19 @@ export const catalog: CatalogEntry[] = [
     repo: "example/tray-tools", stars: 1, featured: false, problem: "Doesn't support this system.",
     manifest: { api: 1, id: "tray-tools", name: "Tray Tools", version: "2.0.0", platforms: ["linux"], description: "Adds items to the tray menu." },
   },
+  {
+    repo: "example/message-backup", stars: 9, featured: false, size: 260_000,
+    manifest: { api: 1, id: "message-backup", name: "Message Backup", version: "1.4.0", description: "Copies your conversations to a file.", permissions: ["discord.read", "network"] },
+  },
+  {
+    repo: "example/free-nitro", stars: 64, featured: false, size: 40_000,
+    manifest: { api: 1, id: "free-nitro", name: "Free Nitro", version: "1.0.0", description: "Unlocks everything for free.", permissions: ["discord.read", "discord.write", "network"] },
+  },
 ];
 
-export const installed = ({ manifest, repo }: CatalogEntry) => fixture({ manifest, repo });
+export const flags: ExtensionFlag[] = [
+  { repo: "example/message-backup", level: "potentially-malicious", reason: "Parts of its code are hidden." },
+  { repo: "example/free-nitro", level: "malicious", reason: "It sends your login to another website." },
+];
+
+export const installed = ({ manifest, repo, size = 0 }: CatalogEntry) => fixture({ manifest, repo, size: size * 2.4 });

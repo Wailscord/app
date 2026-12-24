@@ -166,7 +166,7 @@ test("removing an inactive account cancels a pending QR login", async () => {
 
 test("an update stops a new login and still requires consent after a reload", async () => {
   vi.useFakeTimers();
-  const search = "?mock&accounts=2&update=web";
+  const search = "?mock&accounts=2&update=host";
   const { saved, appCall, connection } = await open(search);
   const [current, target] = saved;
   const prompt = appCall("BeginAddAccount", [current.id]);

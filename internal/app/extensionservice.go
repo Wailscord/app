@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/Wailscord/app/internal/catalog"
@@ -89,6 +90,21 @@ func (s *ExtensionService) Catalog(ctx context.Context, refresh bool) catalog.Re
 }
 
 func (s *ExtensionService) Featured() []string { return catalog.Featured }
+
+func (s *ExtensionService) Flags() []catalog.Flag { return s.c.opts.Catalog.Flags() }
+
+func (s *ExtensionService) Updates(ctx context.Context) ([]catalog.Entry, error) {
+	if !s.c.checksForUpdates() {
+		return []catalog.Entry{}, nil
+	}
+	var repos []string
+	for _, info := range s.c.reg.List() {
+		if info.Repo != "" && !slices.Contains(repos, info.Repo) {
+			repos = append(repos, info.Repo)
+		}
+	}
+	return s.c.opts.Catalog.Offers(ctx, repos)
+}
 
 func (s *ExtensionService) Install(ctx context.Context, repo, id string, accepted []sdk.Permission) error {
 	if installed, ok := s.c.reg.Get(id); ok && !strings.EqualFold(installed.Repo, repo) {

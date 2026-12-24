@@ -1,5 +1,5 @@
 import { requiredPlan } from "@/extensions/dependencies";
-import type { CatalogEntry, ExtensionDependencyState, ExtensionInfo, ExtensionSetting } from "@/platform/types";
+import type { CatalogEntry, ExtensionDependencyState, ExtensionFlag, ExtensionInfo, ExtensionSetting } from "@/platform/types";
 
 export type FormValue = string | number | boolean;
 export interface ExtensionFormField {
@@ -94,6 +94,23 @@ export function updateFor(info: ExtensionInfo, entries: CatalogEntry[]): Catalog
   return offer && !offer.problem && newerVersion(info, offer) ? offer : undefined;
 }
 
+export function flagFor(flags: ExtensionFlag[], repo: string | undefined, id: string): ExtensionFlag | undefined {
+  const found = flags.filter((flag) => sameRepo(flag.repo, repo) && (!flag.id || flag.id === id));
+  return found.find((flag) => flag.level === "malicious") ?? found[0];
+}
+
+export interface FlaggedExtension { id: string; name: string; flag: ExtensionFlag }
+
+export function flaggedAmong(flags: ExtensionFlag[], extensions: Pick<ExtensionInfo, "manifest" | "repo">[]): FlaggedExtension[] {
+  return extensions.flatMap(({ manifest: { id, name }, repo }) => {
+    const flag = flagFor(flags, repo, id);
+    return flag ? [{ id, name, flag }] : [];
+  });
+}
+
+export const flaggedSteps = (flags: ExtensionFlag[], steps: InstallStep[]) =>
+  flaggedAmong(flags, steps.map(({ manifest, offer, info }) => ({ manifest, repo: offer?.repo ?? info?.repo })));
+
 export interface InstallStep {
   manifest: ExtensionInfo["manifest"];
   offer?: CatalogEntry;
@@ -161,6 +178,6 @@ export function sortInstalled(all: ExtensionInfo[], featured: (repo?: string) =>
   return all.toSorted((a, b) => Number(featured(b.repo)) - Number(featured(a.repo)) || a.manifest.name.localeCompare(b.manifest.name));
 }
 
-export function downloadSize(bytes: number): string {
+export function sizeLabel(bytes: number): string {
   return bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
 }

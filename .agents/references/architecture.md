@@ -21,7 +21,8 @@ internal/discord/state        cache of dispatches and REST results, permissions,
 internal/discord/voice        voice, video and streams
 internal/extension            runs installed extensions
 internal/catalog              finds extensions on GitHub and downloads them
-internal/updates              compares Discord's releases with the pinned one
+internal/updates              compares Discord's desktop releases with the pinned one
+internal/apprelease           finds a newer release of Wailscord and the file for this system
 internal/storage              data folder, JSON files, secrets
 internal/games                detects running games
 internal/spotify              shows what the user listens to
@@ -89,13 +90,19 @@ Embedded pages must never reach Go. `runtime_boundary.go` refuses runtime calls 
 
 ### Start and login
 
-`AppService` reports a boot stage: `update-gate`, `login`, `connecting` or `connected`. The saved login isn't used until the first release check passes or the user accepts the warning. A login that finishes after a logout or a switch must not take effect, so check the login generation after each wait.
+`AppService` reports a boot stage: `update-gate`, `login`, `connecting` or `connected`. The saved login isn't used until the first release check passes or the user accepts the warning. The user can also ignore a release. `updates.Status.Changes` then lists what differs, `ignored-update.json` keeps the list, and the warning stays away until something else changes. A newer release of Wailscord comes with `BootInfo.release` and doesn't hold the login back. A login that finishes after a logout or a switch must not take effect, so check the login generation after each wait.
 
 ### Extensions
 
 `internal/extension` loads each folder in `extensions` of the data folder and reads its `manifest.json`. A backend is a WebAssembly module, which wazero runs, or a native program. Both speak JSON-RPC over standard input and output (`sdk/jsonrpc`). `/extensions/<id>/<revision>/` serves the frontend files, only while the extension runs. The app has no built-in extensions.
 
 The API has its own [documentation](https://wailscord.github.io/app/).
+
+`internal/catalog/featured.go` lists the repositories that come first in Browse. `internal/catalog/flagged.json` lists extensions that are malicious or potentially malicious. The app contains a copy and downloads the current file from the default branch together with the catalog, so a pushed entry reaches people without a release. Don't move the file, because released versions know its address. An entry without `id` covers every extension of the repository, and people see the `reason` in the warning:
+
+```json
+[{ "repo": "owner/name", "id": "clock", "level": "malicious", "reason": "It sends your login to another website." }]
+```
 
 ### Preferences
 

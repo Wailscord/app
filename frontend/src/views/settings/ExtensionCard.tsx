@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button, Field, Select, Switch, Text, TextInput, Tooltip, useFieldIds } from "@/components/common";
-import { ChevronSmallDownIcon, CircleCheckIcon, CircleErrorIcon, PuzzlePieceIcon, StarIcon } from "@/icons";
+import { ChevronSmallDownIcon, CircleCheckIcon, CircleErrorIcon, PuzzlePieceIcon, StarIcon, StarOutlineIcon } from "@/icons";
 import { ExtensionService, errorText } from "@/platform/native";
-import type { ExtensionInfo } from "@/platform/types";
+import type { ExtensionFlag, ExtensionInfo } from "@/platform/types";
 import { refreshExtensions, useContributions } from "@/extensions/registry";
 import { ToggleSetting } from "./ui";
 import { openSettings } from "./store";
-import { extensionSettingValue, manifestFields, permissionLabels, repoURL, type ExtensionFormField } from "./extensionForm";
+import { FlagBadge, FlagReason } from "./ExtensionFlags";
+import { extensionSettingValue, manifestFields, permissionLabels, repoURL, sizeLabel, type ExtensionFormField } from "./extensionForm";
 
 function ExtensionField({ id, field }: { id: string; field: ExtensionFormField }) {
   const [value, setValue] = useState(field.value);
@@ -41,7 +42,7 @@ function ExtensionField({ id, field }: { id: string; field: ExtensionFormField }
   );
 }
 
-export function PermissionList({ permissions, title = "Can use" }: { permissions?: string[]; title?: string }) {
+export function PermissionList({ permissions, title = "It can" }: { permissions?: string[]; title?: string }) {
   const labels = permissionLabels(permissions);
   if (!labels.length) return null;
   return <div className="extensionDependencies">
@@ -85,42 +86,56 @@ function Details({ info }: { info: ExtensionInfo }) {
   </details>;
 }
 
+const PROBLEMS = new Set<ExtensionInfo["status"]>(["failed", "blocked", "unsupported"]);
+
 interface CardProps {
   info: ExtensionInfo;
   path?: string;
+  stars?: number;
   featured: boolean;
+  flag?: ExtensionFlag;
   busy: boolean;
   update?: string;
-  onToggle: (info: ExtensionInfo) => void;
-  onUpdate: (info: ExtensionInfo) => void;
-  onRemove: (info: ExtensionInfo) => void;
+  onToggle: () => void;
+  onUpdate?: () => void;
+  onRemove: () => void;
 }
 
-function CardHeader({ info, path, featured, busy, onToggle }: Pick<CardProps, "info" | "path" | "featured" | "busy" | "onToggle">) {
+export function Stars({ count }: { count: number }) {
+  return <span className="extensionStars" aria-label={`${count} stars on GitHub`}><StarOutlineIcon size="xxs" color="currentColor" />{count}</span>;
+}
+
+function CardHeader({ info, path, stars, featured, flag, busy, onToggle }: Pick<CardProps, "info" | "path" | "stars" | "featured" | "flag" | "busy" | "onToggle">) {
   const { name, version, author, id } = info.manifest;
   return <div className="extensionHeader">
     <PuzzlePieceIcon size="lg" color="var(--icon-muted)" />
     <div className="extensionHeading">
       <div className="extensionName">
-        {featured && <FeaturedStar />}
+        {featured && !flag && <FeaturedStar />}
         <Text variant="body-md/semibold" color="text-strong">{name}</Text>
         <Text variant="body-sm/normal" color="text-muted">{version}</Text>
+        {flag && <FlagBadge flag={flag} />}
       </div>
-      <Text variant="body-sm/normal" color="text-muted">{info.repo ? <RepoLink repo={info.repo} path={path} /> : author ?? id}</Text>
+      <Text variant="body-sm/normal" color="text-muted" className="extensionSource">
+        {info.repo ? <RepoLink repo={info.repo} path={path} /> : <span>{author ?? id}</span>}
+        {stars != null && <Stars count={stars} />}
+        <span>{sizeLabel(info.size)}</span>
+      </Text>
     </div>
-    <Switch aria-label={`Enable ${name}`} checked={info.enabled} disabled={busy || info.status === "unsupported"} onChange={() => onToggle(info)} />
+    <Switch aria-label={`Enable ${name}`} checked={info.enabled} disabled={busy || info.status === "unsupported"} onChange={onToggle} />
   </div>;
 }
 
-export function ExtensionCard({ info, path, featured, busy, update, onToggle, onUpdate, onRemove }: CardProps) {
+export function ExtensionCard({ info, path, stars, featured, flag, busy, update, onToggle, onUpdate, onRemove }: CardProps) {
   const { id, name, description } = info.manifest;
   const failure = useContributions((s) => s.frontendFailures.get(id));
   const pages = useContributions((s) => s.settings).filter((page) => page.ext === id);
   return (
     <section className="extensionCard" aria-label={name}>
-      <CardHeader info={info} path={path} featured={featured} busy={busy} onToggle={onToggle} />
+      <CardHeader info={info} path={path} stars={stars} featured={featured} flag={flag} busy={busy} onToggle={onToggle} />
+      <FlagReason flag={flag} />
       {description && <Text variant="body-sm/normal" color="text-subtle">{description}</Text>}
-      <div className={`extensionStatus ${info.status}`}><span className="extensionStatusDot" /><Text tag="span" variant="body-xs/medium" color="currentColor">{failure && "Backend: "}{info.status}</Text></div>
+      {PROBLEMS.has(info.status) && <div className={`extensionStatus ${info.status}`}><span className="extensionStatusDot" /><Text tag="span" variant="body-xs/medium" color="currentColor">{info.status}</Text></div>}
       {info.error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{info.error}</Text>}
       {failure && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">Frontend {failure.status}: {failure.message}</Text>}
       {failure?.status === "failed" && <Text variant="body-sm/normal" color="text-subtle">Turn this extension off and on to retry.</Text>}
@@ -129,8 +144,8 @@ export function ExtensionCard({ info, path, featured, busy, update, onToggle, on
         {pages.map((page) => <Button key={page.id} variant="secondary" size="small" onClick={() => openSettings(page.id)}>
           {pages.length > 1 ? page.label : "More Settings"}
         </Button>)}
-        {update && <Button size="small" disabled={busy} onClick={() => onUpdate(info)}>Update to {update}</Button>}
-        <Button variant="critical-secondary" size="small" disabled={busy} onClick={() => onRemove(info)}>Remove</Button>
+        {update && <Button size="small" disabled={busy} onClick={onUpdate}>Update to {update}</Button>}
+        <Button variant="critical-secondary" size="small" disabled={busy} onClick={onRemove}>Remove</Button>
       </div>
     </section>
   );

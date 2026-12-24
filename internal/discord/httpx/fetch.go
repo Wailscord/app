@@ -17,12 +17,7 @@ var browserControlled = []string{
 }
 
 func kindFromHeader(h stdhttp.Header) requestKind {
-	if strings.EqualFold(h.Get("Sec-Fetch-Mode"), "navigate") {
-		return kindNavigate
-	}
 	switch strings.ToLower(h.Get("Sec-Fetch-Dest")) {
-	case "document":
-		return kindNavigate
 	case "image":
 		return kindImage
 	case "font":
@@ -63,9 +58,6 @@ func (c *Client) Fetch(ctx context.Context, method, rawURL string, header stdhtt
 	}
 	slices.SortFunc(author, func(a, b field) int { return strings.Compare(a.name, b.name) })
 	cctx := contextFor(u)
-	if kind == kindNavigate {
-		cctx = contextTopLevel
-	}
 	fields := c.transport.headers(headerSpec{
 		kind: kind, method: method, url: u, author: author, overrides: overrides,
 		cookie:      c.jar.header(u, cctx),

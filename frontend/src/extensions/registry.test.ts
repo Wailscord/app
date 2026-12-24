@@ -28,7 +28,7 @@ vi.mock("@/platform/native", async () => {
 function info(id: string, requires?: string, optional = false): ExtensionInfo {
   return {
     manifest: { api: 1, id, name: id, version: "1.0.0" }, frontendUrl: `/${id}`,
-    enabled: true, status: "running", settings: {}, dependents: [],
+    enabled: true, status: "running", settings: {}, dependents: [], size: 1,
     dependencies: requires ? [{ id: requires, optional, installed: true, enabled: true, running: true, versionMatches: true }] : [],
   };
 }

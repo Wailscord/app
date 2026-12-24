@@ -104,9 +104,9 @@ const (
 // Has reports whether every bit of p2 is set in p.
 func (p Permissions) Has(p2 Permissions) bool { return p&p2 == p2 }
 
-// Implicit removes permissions that have no effect without another one. Without VIEW_CHANNEL nothing remains. Without
-// SEND_MESSAGES a member can't mention everyone, send TTS messages, attach files or embed links. Administrators keep
-// everything.
+// Implicit removes permissions that have no effect without another one. Without VIEW_CHANNEL nothing remains, and
+// without SEND_MESSAGES a member can't mention everyone, send TTS messages, attach files or embed links. Administrators
+// keep everything.
 func (p Permissions) Implicit() Permissions {
 	if p.Has(PermAdministrator) {
 		return p

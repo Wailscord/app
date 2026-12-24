@@ -7,7 +7,7 @@ export type LinkSecurityDecision = "continue" | "confirmed" | "cancel";
 
 export async function checkExternalLinkSecurity(url: URL, signal?: AbortSignal): Promise<LinkSecurityDecision> {
   if (signal?.aborted) return "cancel";
-  if (isBlockedDomain(url) !== null) {
+  if (isBlockedDomain(url) !== null && applyHooks("link.block", true, { url: url.href })) {
     await showBlockedLinkWarning(url, signal);
     return "cancel";
   }

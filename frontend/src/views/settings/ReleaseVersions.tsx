@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { Text } from "@/components/common";
 import { isAndroid } from "@/platform/phone";
 import type { UpdateStatus } from "@/platform/types";
@@ -12,12 +13,14 @@ interface VersionRow {
   ahead?: boolean;
 }
 
+const InstalledColumn = createContext(false);
+
 function Row({ label, pinned, latest, local, changed, ahead }: VersionRow) {
   return <tr>
     <th scope="row"><Text variant="body-sm/medium" color="text-subtle">{label}</Text></th>
     <td><Text variant="body-sm/normal">{pinned}</Text></td>
     <td><Text variant="body-sm/semibold" color={changed ? "text-feedback-warning" : "text-default"}>{latest || "Unknown"}</Text></td>
-    <td><Text variant="body-sm/semibold" color={ahead ? "text-feedback-warning" : "text-default"}>{local || "Unknown"}</Text></td>
+    {useContext(InstalledColumn) && <td><Text variant="body-sm/semibold" color={ahead ? "text-feedback-warning" : "text-default"}>{local || "Unknown"}</Text></td>}
   </tr>;
 }
 
@@ -42,11 +45,10 @@ function ModuleRow({ name, status }: { name: string; status: UpdateStatus }) {
 export function ReleaseVersions({ status }: { status: UpdateStatus }) {
   const { installed, pinned } = status;
   if (isAndroid) return null;
-  const changedBuild = status.latestWebBuild !== 0 && status.latestWebBuild !== pinned.webBuildNumber;
-  return <table className="releaseVersions" aria-label="Client versions">
+  return <InstalledColumn value={installed != null}><table className="releaseVersions" aria-label="Client versions">
     <thead><tr>
       <td />
-      {["Supported", "Public", "Installed"].map((source) => <th key={source} scope="col">
+      {["Supported", "Public", ...installed ? ["Installed"] : []].map((source) => <th key={source} scope="col">
         <Text variant="body-xs/semibold" color="text-muted">{source}</Text>
       </th>)}
     </tr></thead>
@@ -71,13 +73,7 @@ export function ReleaseVersions({ status }: { status: UpdateStatus }) {
       {pinned.nativeBuildNumber != null && (
         <Row label="Native build" pinned={pinned.nativeBuildNumber} latest={status.latestNativeBuild} changed={status.nativeOutdated} />
       )}
-      <Row label="Web build" pinned={pinned.webBuildNumber} latest={status.latestWebBuild}
-        changed={changedBuild} local={installed?.webBuildNumber} ahead={status.localWebAhead} />
-      {(status.localWebRepacked || (status.webOutdated && !changedBuild)) && (
-        <Row label="Web hash" pinned={pinned.webVersionHash.slice(0, 8)} latest={status.latestWebVersionHash.slice(0, 8)}
-          local={installed?.webVersionHash.slice(0, 8)} changed={status.webOutdated} ahead={status.localWebRepacked} />
-      )}
       {status.moduleChanges?.map((name) => <ModuleRow key={name} name={name} status={status} />)}
     </tbody>
-  </table>;
+  </table></InstalledColumn>;
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/Wailscord/app/sdk/snowflake"
 )
 
-// InitializeParams is what a backend learns at the start. It answers the "initialize" request once it is ready.
+// InitializeParams are the parameters of the "initialize" request, which a backend answers once it is ready.
 type InitializeParams struct {
 	API int `json:"api"`
 	// AppVersion is the version of Wailscord.
@@ -175,7 +175,7 @@ type InstalledExtension struct {
 	Status string `json:"status"`
 	// Settings are the declared settings.
 	Settings []Setting `json:"settings"`
-	// Values are the current settings. A secret is only true or false, which says whether it is set.
+	// Values are the current settings. A secret is only true or false, depending on whether it is set.
 	Values map[string]any `json:"values"`
 }
 
@@ -191,8 +191,8 @@ type FetchRequest struct {
 	URL     string              `json:"url"`
 	Headers map[string][]string `json:"headers,omitempty"`
 	Body    []byte              `json:"body,omitempty"`
-	// File stores the answer in [Host.DataDir] under this name, and the Body of the response stays empty. A large file
-	// arrives faster this way and can have up to 256 MB. Without it an answer can have 32 MB. An existing file is
+	// File stores the answer in [Host.DataDir] under this name and leaves the Body of the response empty. A large file
+	// arrives faster this way and can have up to 256 MB, while an answer without File can have 32 MB. An existing file is
 	// replaced only by a complete answer with a 2xx status.
 	File string `json:"file,omitempty"`
 }

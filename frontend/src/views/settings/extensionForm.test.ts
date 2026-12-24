@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CatalogEntry, ExtensionDependencyState, ExtensionInfo, ExtensionSetting } from "@/platform/types";
+import type { CatalogEntry, ExtensionDependencyState, ExtensionFlag, ExtensionInfo, ExtensionSetting } from "@/platform/types";
 import { on } from "@/platform/mock/emitter";
 import { extensionCall } from "@/platform/mock/extensions";
 import { extensions } from "@/platform/mock/extensions/manifests";
 import { stoppedDependents } from "@/extensions/dependencies";
-import { carryOut, dependencyPrompt, downloadSize, extensionKey, extensionSettingValue, installPlan, manifestFields, newerVersion, newPermissions, offerFor, permissionLabels, repoURL, searchCatalog, searchInstalled, sortInstalled, updateFor } from "./extensionForm";
+import { carryOut, dependencyPrompt, extensionKey, extensionSettingValue, flagFor, flaggedSteps, installPlan, manifestFields, newerVersion, newPermissions, offerFor, permissionLabels, repoURL, searchCatalog, searchInstalled, sizeLabel, sortInstalled, updateFor } from "./extensionForm";
 
 function extension(id: string, patch: Partial<ExtensionInfo> = {}): ExtensionInfo {
-  return { manifest: { api: 1, id, name: id, version: "1.0.0" }, enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, ...patch };
+  return { manifest: { api: 1, id, name: id, version: "1.0.0" }, enabled: false, status: "disabled", dependencies: [], dependents: [], settings: {}, size: 1, ...patch };
 }
 function dep(id: string, patch: Partial<ExtensionDependencyState> = {}): ExtensionDependencyState {
   return { id, installed: true, enabled: true, running: true, versionMatches: true, ...patch };
@@ -260,6 +260,22 @@ describe("extension catalog", () => {
     expect(searchInstalled([extension("my-notes", { manifest: { api: 1, id: "my-notes", name: "Notes", version: "1.0.0" } }), extension("clock")], "MY-").map((info) => info.manifest.id)).toEqual(["my-notes"]);
     const all = [extension("alpha"), extension("star", { repo: "Owner/Star" })];
     expect(sortInstalled(all, (repo) => repo === "Owner/Star").map((info) => info.manifest.id)).toEqual(["star", "alpha"]);
-    expect([downloadSize(200), downloadSize(18_000), downloadSize(3_440_000)]).toEqual(["1 KB", "18 KB", "3.4 MB"]);
+    expect([sizeLabel(200), sizeLabel(18_000), sizeLabel(3_440_000)]).toEqual(["1 KB", "18 KB", "3.4 MB"]);
+  });
+
+  it("flags one extension or a whole repository and prefers the worse flag", () => {
+    const reason = "It sends your login to another website.";
+    const flags: ExtensionFlag[] = [{ repo: "Owner/Many", level: "potentially-malicious", reason }, { repo: "owner/many", id: "clock", level: "malicious", reason }, { repo: "owner/base", id: "other", level: "malicious", reason }];
+    expect(flagFor(flags, "owner/many", "clock")?.level).toBe("malicious");
+    expect(flagFor(flags, "owner/MANY", "notes")?.level).toBe("potentially-malicious");
+    expect(flagFor(flags, "owner/base", "base")).toBeUndefined();
+    expect(flagFor(flags, undefined, "clock")).toBeUndefined();
+  });
+
+  it("warns about flagged extensions that come along as a dependency or are only turned on", () => {
+    const flags = ["owner/helper", "owner/here"].map((repo): ExtensionFlag => ({ repo, level: "malicious", reason: "It sends your login to another website." }));
+    const entries = [offer("app", requires("helper", "here")), offer("helper")];
+    const steps = installPlan([entries[0]], entries, [extension("here", { repo: "owner/here" })]);
+    expect(flaggedSteps(flags, steps).map(({ id }) => id)).toEqual(["helper", "here"]);
   });
 });

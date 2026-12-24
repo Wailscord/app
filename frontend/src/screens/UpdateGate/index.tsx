@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Heading, Text } from "@/components/common";
+import { Button, Checkbox, Heading, Text } from "@/components/common";
 import { WarningIcon } from "@/icons";
 import { AppService, proxied } from "@/platform/native";
 import { needsReleaseWarning, recordRelease, requiredUpdateMessage } from "@/views/settings/runtime";
@@ -17,19 +17,16 @@ export interface UpdateGateProps {
 
 function GateHeading({ status, current }: { status: UpdateStatus; current: boolean }) {
   const unknown = status.level === "none" && !current;
-  const host = status.level === "host-changed";
   const title = unknown ? "Could not confirm compatibility" : current ? "Wailscord is up to date" :
     status.archiveChanges?.length ? "Installed Discord files differ" :
     status.runtimeChanges ? "Installed Discord runtime differs" :
     status.hostRepacked ? "Discord replaced the desktop package" :
-    status.moduleChanges?.length ? "Discord updated its desktop modules" : host ? `Discord updated its ${isAndroid ? "Android app" : "desktop client"}` :
-    status.localWebRepacked ? "Check the Discord web client" : "Discord updated its web client";
+    status.moduleChanges?.length ? "Discord updated its desktop modules" : `Discord updated its ${isAndroid ? "Android app" : "desktop client"}`;
   const subtitle = unknown ? "Wailscord couldn't finish checking Discord. Try again before signing in." :
     current ? "Wailscord found no changes that require confirmation." :
     status.runtimeChanges ? `The highlighted versions differ from the ones Wailscord supports for Discord ${status.pinned.hostVersion}.` :
     status.archiveChanges?.length ? `The highlighted hashes don't match the supported release of Discord ${status.pinned.hostVersion}.` :
     status.hostRepacked ? `Version ${status.latestHost} now has a different SHA-256 hash.` :
-    status.localWebRepacked && !host ? "The installed web client has a different hash." :
     "Wailscord supports a different version of Discord.";
   return <>
     <Heading variant="heading-xl/semibold" level={1} className="updateGateTitle">{title}</Heading>
@@ -40,6 +37,7 @@ function GateHeading({ status, current }: { status: UpdateStatus; current: boole
 export default function UpdateGate({ status, onContinue }: UpdateGateProps) {
   const [checking, setChecking] = useState(false);
   const [continuing, setContinuing] = useState(false);
+  const [ignore, setIgnore] = useState(false);
   const [error, setError] = useState<string>();
   const problem = error ?? status.errors?.join("\n");
 
@@ -60,7 +58,7 @@ export default function UpdateGate({ status, onContinue }: UpdateGateProps) {
   const proceed = async () => {
     setContinuing(true);
     try {
-      onContinue(await (current ? AppService.boot() : AppService.acknowledgeUpdate(status.releaseSince)));
+      onContinue(await (current ? AppService.boot() : AppService.acknowledgeUpdate(status.releaseSince, ignore)));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -75,13 +73,18 @@ export default function UpdateGate({ status, onContinue }: UpdateGateProps) {
         <GateHeading status={status} current={current} />
         <ReleaseVersions status={status} />
         {!current && (
-          <div className={host || required ? "updateGateNotice critical" : "updateGateNotice"} role="note">
+          <div className={host ? "updateGateNotice critical" : "updateGateNotice"} role="note">
             <WarningIcon size="xs" color="currentColor" className="updateGateNoticeIcon" />
             <Text variant="body-sm/normal" color="text-default">
               {required && `${required} `}
               Discord may restrict accounts using unofficial clients. Some features may stop working after an update.
             </Text>
           </div>
+        )}
+        {!current && host && (
+          <Checkbox className="updateGateIgnore" checked={ignore} disabled={continuing} onChange={setIgnore}>
+            Do not alert again for this version
+          </Checkbox>
         )}
         {problem && (
           <Text variant="body-sm/normal" color="text-feedback-critical" className="updateGateError" role="alert">
@@ -95,7 +98,7 @@ export default function UpdateGate({ status, onContinue }: UpdateGateProps) {
           <Button variant="secondary" disabled={continuing} submitting={checking} onClick={() => void check()}>
             Check again
           </Button>
-          <Button variant={host || required ? "danger" : "brand"} disabled={checking} submitting={continuing} onClick={() => void proceed()}>
+          <Button variant={host && !current ? "danger" : "brand"} disabled={checking} submitting={continuing} onClick={() => void proceed()}>
             {current ? "Continue" : "Continue anyway"}
           </Button>
         </div>

@@ -35,11 +35,18 @@ test("a required update reopens the warning for the same version", () => {
 });
 
 test("required flags apply only to changed public releases", () => {
-  const local = { ...initial, hostOutdated: false, localHostAhead: true, hostRequired: true, webRequired: true };
+  const local = { ...initial, hostOutdated: false, localHostAhead: true, hostRequired: true };
   expect(requiredUpdateMessage(local)).toBe("");
-  const web = { ...local, webOutdated: true };
-  expect(requiredUpdateMessage(web)).toBe("Discord requires a web update.");
-  expect(requiredUpdateMessage({ ...web, modulesOutdated: true })).toBe("Discord requires desktop and web updates.");
+  expect(requiredUpdateMessage({ ...local, modulesOutdated: true })).toBe("Discord requires a desktop update.");
+});
+
+test("ignoring the shown release opens the client, and the next release warns again", () => {
+  expect(recordBoot({ ...boot, stage: "update-gate", update: initial })).toBe("update-gate");
+  expect(recordBoot({ ...boot, stage: "login", update: { ...initial, ignored: true } })).toBe("login");
+  expect(pendingWarning()).toBe(false);
+  const checkedAt = "2026-01-02T04:04:05Z";
+  recordRelease({ ...initial, latestHost: "0.0.429", checkedAt, releaseSince: checkedAt });
+  expect(pendingWarning()).toBe(true);
 });
 
 test("closing the notice does not approve signing in, even after another check", () => {

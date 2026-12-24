@@ -15,7 +15,7 @@ async function load(wanted: string): Promise<void> {
     const info: ExtensionInfo = {
       manifest, enabled: running, status: running ? "running" : "disabled", dependents: [], dependencies: [],
       settings: Object.fromEntries((manifest.settings ?? []).map(({ key, default: value }) => [key, value])),
-      frontendUrl: manifest.frontend && file(manifest.frontend), styleUrls: manifest.styles?.map(file),
+      frontendUrl: manifest.frontend && file(manifest.frontend), styleUrls: manifest.styles?.map(file), size: 0,
     };
     extensions.push(info);
   }

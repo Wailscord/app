@@ -3,7 +3,7 @@ import type { DiscordData } from "./context";
 import type { Channel, Message, StickerItem, User } from "./discord";
 
 /**
- * Reads from the client's data in a component, and renders again when the result changes.
+ * Reads from the client's data in a component, and renders the component again when the result changes.
  *
  * ```tsx
  * const name = useData((data) => data.getGuild(id)?.name);
@@ -12,8 +12,8 @@ import type { Channel, Message, StickerItem, User } from "./discord";
 export declare function useData<T>(select: (data: DiscordData) => T): T;
 
 /**
- * Follows a message. Pass `found` for a message that comes from a search, since its channel may never have been opened.
- * It returns undefined once the message is deleted.
+ * Follows a message and returns undefined once it is deleted. If the message comes from a search, pass it as `found`,
+ * because its channel may never have been opened.
  */
 export declare function useMessage(channelId: string, messageId: string, found?: Message): Message | undefined;
 
@@ -67,8 +67,8 @@ export declare function emojiUrl(key: string, options?: { animated?: boolean; si
 /** The picture of a sticker. Stickers with the format 3 are Lottie files. */
 export declare function stickerUrl(sticker: Pick<StickerItem, "id" | "format_type">, size?: number): string;
 /**
- * The address under which the client itself loads a file from Discord's servers. Use it to read the content with
- * `fetch`, a canvas or Web Audio. Other addresses come back unchanged.
+ * The address from which the client itself loads a file on Discord's servers. Use it to read the content with `fetch`, a
+ * canvas or Web Audio. Other addresses come back unchanged.
  */
 export declare function mediaUrl(url: string): string;
 

@@ -86,9 +86,9 @@ function ServerButton({ guild, application, selected, unread, mentionCount = 0, 
       <GuildPill selected={selected} hovered={hovered} unread={unread} />
       <Tooltip text={application && !detail ? guild.name : <GuildTooltip guild={guild} paused={paused} preview={!!preview} status={status} />} position="right" spacing={12}>
         <div className="blobc_blobContainer" draggable={!application}>
-          <RailIcon count={mentionCount} lowImportance={lowImportance} badge={badge} upperBadge={mediaBadge(media)}>
+          <RailIcon count={mentionCount} lowImportance={lowImportance} badge={badge} upperBadge={mediaBadge(media)} dimmed={isMuted(guild.id) && !selected && !hovered}>
             <Clickable role="treeitem" id={`guildsnav___${guild.id}`} data-rail-id={guild.id} aria-selected={selected} aria-label={label} aria-description={paused ? detail : undefined}
-              className={cx("gic_wrapper", selected && "gic_selected", isMuted(guild.id) && !selected && !hovered && "rail-muted")}
+              className={cx("gic_wrapper", selected && "gic_selected")}
               onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
               onMouseDown={application ? undefined : preventTabAutoscroll} onClickCapture={openTab} onAuxClick={openTab}
               onClick={() => blocked ? openRegionBlocked(blocked) : navigateToGuild(guild.id)}

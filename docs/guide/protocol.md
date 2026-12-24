@@ -1,19 +1,19 @@
 # Backends in other languages
 
-You don't need Go. A backend is any program that speaks [JSON-RPC 2.0](https://www.jsonrpc.org/specification) over standard input and output, with one message per line. It can be a native program or a WebAssembly module for WASI preview 1.
+You can write a backend in any language. It has to be a native program or a WebAssembly module for WASI preview 1 that speaks [JSON-RPC 2.0](https://www.jsonrpc.org/specification) over standard input and output, with one message per line.
 
-Build a WebAssembly module first. Then install Go and run `go run github.com/Wailscord/app/sdk/cmd/wailscord-ext@latest pack -version v1.0.0`, which packages it. A native program needs a file per system and processor, which the tool can only build from Go. Write those ZIP files and `extension.json` yourself, in the format of [Release](/reference/go#release).
+You still need Go to package a WebAssembly module. Build the module, then run `go run github.com/Wailscord/app/sdk/cmd/wailscord-ext@latest pack -version v1.0.0`. A native program needs a file per system and processor, which the tool can only build from Go, so you have to write those ZIP files and `extension.json` yourself in the format of [Release](/reference/go#release).
 
 ## Start and stop
 
-Wailscord first sends the request `initialize`. Its parameters contain the manifest, the settings, the platform and the data folder ([InitializeParams](/reference/go#initializeparams)). Register everything you need, then answer with `{}`.
+Wailscord first sends the request `initialize` with the manifest, the settings, the platform and the data folder ([InitializeParams](/reference/go#initializeparams)). Register everything you need, then answer with `{}`.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"api":1,"platform":"linux","manifest":{},"settings":{},"dataDir":"/data"}}
 {"jsonrpc":"2.0","id":1,"result":{}}
 ```
 
-At the end it sends `shutdown` and closes standard input after your answer.
+When the extension stops, Wailscord sends `shutdown` and closes standard input after your answer.
 
 ## What Wailscord sends
 
@@ -32,7 +32,7 @@ At the end it sends `shutdown` and closes standard input after your answer.
 
 | Method | Permission | Parameters |
 |---|---|---|
-| `log`, `emit`, `unsubscribe` | None, and these are notifications | [LogParams](/reference/go#logparams), [EmitParams](/reference/go#emitparams), [SubscribeParams](/reference/go#subscribeparams) |
+| `log`, `emit`, `unsubscribe` (notifications) | None | [LogParams](/reference/go#logparams), [EmitParams](/reference/go#emitparams), [SubscribeParams](/reference/go#subscribeparams) |
 | `provide` | None | [ServiceParams](/reference/go#serviceparams) |
 | `subscribe` | `events` | [SubscribeParams](/reference/go#subscribeparams) |
 | `service.call`, `service.watch` | `services` | [ServiceParams](/reference/go#serviceparams) |
@@ -55,7 +55,7 @@ At the end it sends `shutdown` and closes standard input after your answer.
 
 Each method of [State](/reference/go#state) has a request with the same name, for example `state.channelInfo` or `state.guilds`.
 
-To cancel a request, send the notification `cancel` with its `id`. Wailscord does the same with its own requests.
+To cancel a request, send the notification `cancel` with its `id`. Wailscord cancels its own requests the same way.
 
 ## Errors
 

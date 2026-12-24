@@ -159,7 +159,7 @@ func TestUnbundledMacStillShowsReleaseWarning(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelWebChanged})
+	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelHostChanged})
 	info, err := app.Boot(t.Context())
 	if err != nil || info.Stage != StageUpdateGate || info.DesktopNotifications {
 		t.Fatalf("boot outside an app bundle = %+v, %v", info, err)

@@ -48,6 +48,7 @@ type entry struct {
 	err    error
 	host   *Host
 	loaded int64
+	size   int64
 }
 
 type service struct {
@@ -108,12 +109,12 @@ func (r *Registry) add(m sdk.Manifest, dir string, run runner) error {
 	if err := m.Validate(); err != nil {
 		return fmt.Errorf("extension %q: %w", m.ID, err)
 	}
+	e := newEntry(m, dir, run)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, ok := r.entries[m.ID]; ok {
 		return fmt.Errorf("extension %q is already installed", m.ID)
 	}
-	e := newEntry(m, dir, run)
 	if err := supported(m); err != nil {
 		e.status, e.err = StatusUnsupported, err
 	} else if !r.cfg.Enabled[m.ID] {
@@ -480,6 +481,7 @@ func (r *Registry) infoLocked(id string) Info {
 	info := Info{
 		Manifest:     e.m,
 		Repo:         r.cfg.Repos[id],
+		Size:         e.size,
 		Enabled:      r.cfg.Enabled[id],
 		Status:       e.status,
 		Dependencies: []DependencyState{},

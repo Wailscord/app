@@ -113,7 +113,7 @@ func (g *Guild) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (g Guild) MarshalJSON() ([]byte, error) {
 	if len(g.Raw) > 0 {
 		return g.Raw, nil
@@ -202,7 +202,7 @@ func (r *Role) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (r Role) MarshalJSON() ([]byte, error) {
 	if len(r.Raw) > 0 {
 		return r.Raw, nil
@@ -251,7 +251,7 @@ func (e *Emoji) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (e Emoji) MarshalJSON() ([]byte, error) {
 	if len(e.Raw) > 0 {
 		return e.Raw, nil
@@ -297,7 +297,7 @@ func (s *Sticker) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (s Sticker) MarshalJSON() ([]byte, error) {
 	if len(s.Raw) > 0 {
 		return s.Raw, nil

@@ -457,7 +457,7 @@ export interface Message {
   position?: number;
   poll?: Poll;
   call?: { participants: Snowflake[]; ended_timestamp: string | null };
-  /** Set by an extension that keeps a message after its deletion. The client shows it in red and without actions. */
+  /** Set by an extension that keeps a message after its deletion. The client then shows the message in red and without actions. */
   deleted?: boolean;
   [key: string]: unknown;
 }

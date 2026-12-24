@@ -60,17 +60,14 @@ func TestInstalledMarkerOverridesInstaller(t *testing.T) {
 func TestStagedReleaseBeforePublicFeed(t *testing.T) {
 	f := newFake()
 	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	for _, tc := range []struct {
 		name, version string
-		web           int
 		want          Level
 	}{
-		{"older installation", "0.0.99", 300000, LevelNone},
-		{"host rollout", "0.0.1000", 695694, LevelHostChanged},
-		{"web rollout", "0.0.427", 696000, LevelWebChanged},
-		{"both", "0.0.428", 696000, LevelHostChanged},
-		{"Phoenix only", "", 696000, LevelNone},
+		{"older installation", "0.0.99", LevelNone},
+		{"same", "0.0.427", LevelNone},
+		{"host rollout", "0.0.1000", LevelHostChanged},
+		{"Phoenix only", "", LevelNone},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
@@ -79,49 +76,12 @@ func TestStagedReleaseBeforePublicFeed(t *testing.T) {
 			if tc.version != "" {
 				writeAppInfo(t, root, "app-"+tc.version, tc.version, "stable")
 			}
-			log := fmt.Sprintf("[now] [BUILD INFO] Release Channel: stable, Build Number: %d, Version Hash: %s\n", tc.web, pinned.WebVersionHash)
-			writeInstallFile(t, root, "logs/renderer_js.log", log+"[now] [BUILD INFO] Release Channel: canary, Build Number: 999999, Version Hash: "+strings.Repeat("d", 40)+"\n")
 			s, err := New(f, pinned, localOptions(root)).Check(t.Context())
-			if err != nil || s.Level != tc.want || s.HostOutdated || s.WebOutdated || s.NativeOutdated {
+			if err != nil || s.Level != tc.want || s.HostOutdated || s.NativeOutdated {
 				t.Fatalf("Check() = %+v, %v, want %s and matching public releases", s, err, tc.want)
 			}
-			if s.LocalHostAhead != (tc.want == LevelHostChanged) || s.LocalWebAhead != (tc.version != "" && tc.web > pinned.WebBuildNumber) {
+			if s.LocalHostAhead != (tc.want == LevelHostChanged) {
 				t.Fatalf("wrong update sources: %+v", s)
-			}
-		})
-	}
-}
-
-func TestInstalledRendererReplaced(t *testing.T) {
-	root := t.TempDir()
-	writeAppInfo(t, root, "app-"+pinned.HostVersion, pinned.HostVersion, "stable")
-	f := newFake()
-	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
-	checker := New(f, pinned, localOptions(root))
-	line := func(build int, hash string) string {
-		return fmt.Sprintf("[now] [BUILD INFO] Release Channel: stable, Build Number: %d, Version Hash: %s\n", build, hash)
-	}
-	other := strings.Repeat("a", 40)
-	prior := line(pinned.WebBuildNumber, pinned.WebVersionHash)
-	replaced := line(pinned.WebBuildNumber, other)
-	large := strings.Repeat("x", 1<<20+100) + "\n"
-	for _, tc := range []struct {
-		name, log string
-		warn      bool
-	}{
-		{"same build with a new hash", prior + replaced, true},
-		{"restored", replaced + prior, false},
-		{"older renderer", line(pinned.WebBuildNumber-1, other), false},
-		{"truncated last hash", prior + replaced[:len(replaced)-15], false},
-		{"large entries around last start", prior + large + replaced + large, true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			writeInstallFile(t, root, "logs/renderer_js.log", tc.log)
-			s, err := checker.Check(t.Context())
-			if err != nil || s.LocalWebRepacked != tc.warn || s.WebOutdated || s.LocalWebAhead ||
-				(s.Level == LevelWebChanged) != tc.warn || s.Level == LevelHostChanged {
-				t.Fatalf("installed renderer: %+v, %v", s, err)
 			}
 		})
 	}
@@ -132,7 +92,6 @@ func TestSelectedRuntimeChanges(t *testing.T) {
 	writeAppInfo(t, root, "app-"+pinned.HostVersion, pinned.HostVersion, "stable")
 	f := newFake()
 	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	pin := pinned
 	pin.Runtime = RuntimeVersions{Electron: "44.12.1", Chromium: "152.0.7977.169"}
 	checker := New(f, pin, localOptions(root))
@@ -140,7 +99,7 @@ func TestSelectedRuntimeChanges(t *testing.T) {
 		t.Helper()
 		s, err := checker.Check(t.Context())
 		if err != nil || s.RuntimeChanges != want || (s.Level == LevelHostChanged) != (want != (RuntimeVersions{})) ||
-			s.HostOutdated || s.NativeOutdated || s.WebOutdated {
+			s.HostOutdated || s.NativeOutdated {
 			t.Fatalf("runtime changes = %+v, want %+v: %+v, %v", s.RuntimeChanges, want, s, err)
 		}
 	}
@@ -186,7 +145,6 @@ func TestInstalledCheckFailures(t *testing.T) {
 	root := writeFixtureClient(t)
 	f := newFake()
 	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	pin := pinned
 	pin.Runtime = RuntimeVersions{Electron: "44.12.1", Chromium: "152.0.7977.169"}
 	pin.Archives = PinnedArchives()
@@ -195,7 +153,7 @@ func TestInstalledCheckFailures(t *testing.T) {
 		t.Helper()
 		s, err := checker.Check(t.Context())
 		if s.Installed == nil || s.Installed.ElectronVersion != pin.Runtime.Electron || s.LatestHost != pin.HostVersion ||
-			s.LatestWebBuild != pin.WebBuildNumber || s.Level != LevelNone || len(s.ArchiveChanges) != 0 || s.RuntimeChanges != (RuntimeVersions{}) {
+			s.Level != LevelNone || len(s.ArchiveChanges) != 0 || s.RuntimeChanges != (RuntimeVersions{}) {
 			t.Fatalf("failed %q check lost evidence or reported a release: %+v, %v", source, s, err)
 		}
 		if source == "" {
@@ -235,19 +193,17 @@ func TestInstalledCheckFailures(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("")
-	writeInstallFile(t, root, "logs/renderer_js.log", "[now] [BUILD INFO] Release Channel: stable, Build Number: 987654321098765432109876543210, Version Hash: "+pin.WebVersionHash)
-	check("renderer_js.log")
 
 	f.status[manifestPath] = 503
 	if err := os.Mkdir(archive, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	s, err := checker.Check(t.Context())
-	if err == nil || len(s.Errors) != 3 || s.LatestWebBuild != pin.WebBuildNumber || s.Level != LevelNone {
-		t.Fatalf("combined failures lost an error or the web result: %+v, %v", s, err)
+	if err == nil || len(s.Errors) != 2 || s.Level != LevelNone {
+		t.Fatalf("combined failures lost an error: %+v, %v", s, err)
 	}
 	messages := strings.Join(s.Errors, "\n")
-	for _, source := range []string{"host manifest", "app.asar", "renderer_js.log"} {
+	for _, source := range []string{"host manifest", "app.asar"} {
 		if !strings.Contains(err.Error(), source) || !strings.Contains(messages, source) {
 			t.Errorf("missing %s failure: %v, %v", source, s.Errors, err)
 		}
@@ -270,7 +226,6 @@ func TestSelectedElectronArchives(t *testing.T) {
 	}
 	f := newFake()
 	f.set(manifestPath, moduleManifest(1))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	checker := New(f, target, localOptions(root))
 	for _, tc := range []struct {
 		app, core string
@@ -372,7 +327,6 @@ func TestInstalledIgnoresUnreadableOlderHost(t *testing.T) {
 	writeAppInfo(t, root, "app-"+pinned.HostVersion, pinned.HostVersion, "stable")
 	f := newFake()
 	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	s, err := New(f, pinned, localOptions(root)).Check(t.Context())
 	if err != nil || len(s.Errors) != 0 || s.Installed == nil || s.Installed.HostVersion != pinned.HostVersion {
 		t.Fatalf("older host affected selected installation: %+v, %v", s, err)
@@ -392,7 +346,6 @@ func TestInstalledBrokenLatestKeepsHostRecords(t *testing.T) {
 	writeAppInfo(t, root, "app-0.0.429", "0.0.429", "stable")
 	f := newFake()
 	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
-	f.set(versionPath, versionBody(pinned.WebVersionHash, false))
 	s, err := New(f, pinned, localOptions(root)).Check(t.Context())
 	in := s.Installed
 	if err != nil || len(s.Errors) != 0 || s.Level != LevelNone || in == nil || in.HostVersion != "0.0.427" || in.LatestHostVersion != "" || len(in.Problems) == 0 {
@@ -440,7 +393,10 @@ func TestInstalledFolderBlockedBySystem(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.Chmod(root, 0o755) })
-	if in, failures := New(nil, Target{}, localOptions(root)).readInstalled(); in != nil || len(failures) != 0 {
-		t.Fatalf("readInstalled() = %+v, %v; want nothing for a folder the system blocks", in, failures)
+	f := newFake()
+	f.set(manifestPath, manifestBody(pinned.HostVersion, pinned.NativeBuildNumber))
+	s, err := New(f, pinned, localOptions(root)).Check(t.Context())
+	if err != nil || s.Installed != nil || !s.InstalledHidden || len(s.Errors) != 0 || s.Level != LevelNone {
+		t.Fatalf("Check() = %+v, %v; want only a hint for a folder the system blocks", s, err)
 	}
 }

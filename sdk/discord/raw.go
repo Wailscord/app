@@ -35,7 +35,7 @@ func MergeRaw(base, patch json.RawMessage) (json.RawMessage, error) {
 	return json.Marshal(b)
 }
 
-// SetRawKeys returns obj with the given keys set, or removed if the value is nil. Use it for Go values. [MergeRaw]
+// SetRawKeys returns obj with the given keys set, or removed if the value is nil. It takes Go values, while [MergeRaw]
 // merges JSON.
 func SetRawKeys(obj json.RawMessage, kv map[string]any) (json.RawMessage, error) {
 	m := map[string]json.RawMessage{}

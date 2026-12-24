@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -29,10 +30,10 @@ func (r *releases) Fetch(_ context.Context, _, url string, _ http.Header, _ io.R
 	if r.offline {
 		return nil, errors.New("offline")
 	}
-	body := `{"hash":"stable"}`
-	if strings.Contains(url, "/manifests/") {
-		body = `{"full":{"host_version":[0,0,428]},"metadata_version":101400}`
+	if !strings.Contains(url, "/manifests/") {
+		return nil, fmt.Errorf("unexpected request %s", url)
 	}
+	body := `{"full":{"host_version":[0,0,428]},"metadata_version":101400}`
 	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 }
 
@@ -106,7 +107,7 @@ func TestStreamToolsAtBoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	core := NewCore(Options{Bus: b, Session: sess})
-	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelWebChanged})
+	core.recordUpdate(updates.Status{CheckedAt: time.Now(), Level: updates.LevelHostChanged})
 	app := AppService{c: core}
 	first, err := app.Boot(t.Context())
 	if err != nil || first.StreamTools.Revision != 0 {
@@ -132,7 +133,7 @@ func TestReleaseGateBeforeKeychain(t *testing.T) {
 		offline bool
 	}{
 		{"new desktop client", false},
-		{"both release sources unavailable", true},
+		{"release source unavailable", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b := &bus.Bus{}
@@ -141,7 +142,7 @@ func TestReleaseGateBeforeKeychain(t *testing.T) {
 				t.Fatal(err)
 			}
 			upstream := &releases{offline: tc.offline}
-			checker := updates.New(upstream, updates.Target{HostVersion: "0.0.427", WebVersionHash: "stable"}, updates.Options{SkipInstalled: true})
+			checker := updates.New(upstream, updates.Target{HostVersion: "0.0.427"}, updates.Options{SkipInstalled: true})
 			core := NewCore(Options{Bus: b, Session: sess, Updates: checker})
 			app := AppService{c: core}
 			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
@@ -161,23 +162,23 @@ func TestReleaseGateBeforeKeychain(t *testing.T) {
 					t.Fatalf("Boot before consent = %+v, %v", info, err)
 				}
 				checkedAt = info.Update.ReleaseSince
-				if tc.offline != (len(info.Update.Errors) == 2) || !tc.offline && info.Update.Level != updates.LevelHostChanged {
+				if tc.offline != (len(info.Update.Errors) == 1) || !tc.offline && info.Update.Level != updates.LevelHostChanged {
 					t.Fatalf("unexpected release status: %+v", info.Update)
 				}
 			}
-			if got := upstream.calls.Load(); got != 2 {
-				t.Errorf("release requests = %d, want one per source", got)
+			if got := upstream.calls.Load(); got != 1 {
+				t.Errorf("release requests = %d, want one", got)
 			}
-			next := updates.Status{CheckedAt: checkedAt.Add(time.Hour), Level: updates.LevelWebChanged, LatestWebBuild: 696000}
+			next := updates.Status{CheckedAt: checkedAt.Add(time.Hour), Level: updates.LevelHostChanged, LatestHost: "0.0.429"}
 			core.recordUpdate(next)
-			if info, err := app.AcknowledgeUpdate(ctx, checkedAt); err != nil || info.Stage != StageUpdateGate || info.Update.LatestWebBuild != next.LatestWebBuild {
+			if info, err := app.AcknowledgeUpdate(ctx, checkedAt, false); err != nil || info.Stage != StageUpdateGate || info.Update.LatestHost != next.LatestHost {
 				t.Fatalf("stale confirmation skipped the new release: %+v, %v", info, err)
 			}
-			if _, err := app.AcknowledgeUpdate(ctx, next.CheckedAt); !errors.Is(err, locked) {
+			if _, err := app.AcknowledgeUpdate(ctx, next.CheckedAt, false); !errors.Is(err, locked) {
 				t.Errorf("AcknowledgeUpdate error = %v, want the keychain error", err)
 			}
 			next.CheckedAt = next.CheckedAt.Add(time.Hour)
-			next.LatestWebBuild++
+			next.LatestHost = "0.0.430"
 			core.recordUpdate(next)
 			if info, err := app.Boot(ctx); err != nil || info.Stage != StageUpdateGate {
 				t.Fatalf("previous consent covered another release: %+v, %v", info, err)
@@ -197,8 +198,8 @@ func TestReleaseConsentFollowsInstalledAndRequiredVersions(t *testing.T) {
 	app := AppService{c: core}
 	check := updates.Status{
 		Level: updates.LevelHostChanged, CheckedAt: time.Now(), LatestHost: "0.0.428",
-		LocalHostAhead: true, LocalWebAhead: true,
-		Installed: &updates.Installed{HostVersion: "0.0.429", WebBuildNumber: 696001},
+		LocalHostAhead: true,
+		Installed:      &updates.Installed{HostVersion: "0.0.429"},
 	}
 	first := core.recordUpdate(check)
 	check.CheckedAt = check.CheckedAt.Add(time.Hour)
@@ -206,13 +207,11 @@ func TestReleaseConsentFollowsInstalledAndRequiredVersions(t *testing.T) {
 	installed.LatestHostVersion = "0.0.430"
 	check.Installed = &installed
 	core.recordUpdate(check)
-	if _, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("cached manifest invalidated the displayed release: %v", err)
 	}
 	for _, change := range []func(*updates.Status){
 		func(s *updates.Status) { s.Installed.HostVersion = "0.0.430" },
-		func(s *updates.Status) { s.Installed.WebBuildNumber++ },
-		func(s *updates.Status) { s.Installed.WebVersionHash = "changed" },
 		func(s *updates.Status) { s.LatestNativeBuild++ },
 		func(s *updates.Status) { s.LatestHostSHA256 = strings.Repeat("a", 64) },
 		func(s *updates.Status) { s.LatestHostSHA256 = strings.Repeat("b", 64) },
@@ -220,7 +219,6 @@ func TestReleaseConsentFollowsInstalledAndRequiredVersions(t *testing.T) {
 		func(s *updates.Status) { s.LatestModules = map[string]updates.Module{"discord_voice": {Version: 3}} },
 		func(s *updates.Status) { s.Installed.Modules = map[string]int{"discord_voice": 4} },
 		func(s *updates.Status) { s.HostRequired = true },
-		func(s *updates.Status) { s.WebRequired = true },
 		func(s *updates.Status) { s.Errors = []string{"offline"} },
 	} {
 		next := check
@@ -228,11 +226,11 @@ func TestReleaseConsentFollowsInstalledAndRequiredVersions(t *testing.T) {
 		next.CheckedAt = check.CheckedAt.Add(time.Hour)
 		change(&next)
 		current := core.recordUpdate(next)
-		info, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince)
+		info, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince, false)
 		if err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != current.CheckedAt {
 			t.Fatalf("a stale acknowledgement accepted %+v: %+v, %v", next, info, err)
 		}
-		if _, err := app.AcknowledgeUpdate(t.Context(), current.ReleaseSince); !errors.Is(err, locked) {
+		if _, err := app.AcknowledgeUpdate(t.Context(), current.ReleaseSince, false); !errors.Is(err, locked) {
 			t.Fatalf("new release was not accepted: %v", err)
 		}
 		first, check = current, next
@@ -258,7 +256,7 @@ func TestModulePatchRequiresFreshConsent(t *testing.T) {
 	if info, err := app.Boot(t.Context()); err != nil || info.Stage != StageUpdateGate {
 		t.Fatalf("Boot with an installed module patch = %+v, %v", info, err)
 	}
-	if _, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("confirmed patch did not resume keychain lookup: %v", err)
 	}
 	patch.CheckedAt = patch.CheckedAt.Add(time.Hour)
@@ -270,7 +268,7 @@ func TestModulePatchRequiresFreshConsent(t *testing.T) {
 	patch.CheckedAt = patch.CheckedAt.Add(time.Hour)
 	patch.Installed = &updates.Installed{HostVersion: "0.0.427", Modules: map[string]int{"discord_desktop_core": 3, "discord_rpc": 1}}
 	core.recordUpdate(patch)
-	info, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince)
+	info, err := app.AcknowledgeUpdate(t.Context(), first.ReleaseSince, false)
 	if err != nil || info.Stage != StageUpdateGate || info.Update.ReleaseSince != patch.CheckedAt {
 		t.Fatalf("prior consent accepted a different patch: %+v, %v", info, err)
 	}
@@ -301,7 +299,7 @@ func TestUpdateInterruptsSignIn(t *testing.T) {
 	qr, cancel := context.WithCancel(ctx)
 	defer cancel()
 	core.remoteCancel = cancel
-	warning := core.recordUpdate(updates.Status{CheckedAt: now.Add(time.Hour), Level: updates.LevelWebChanged, LatestWebBuild: 696000})
+	warning := core.recordUpdate(updates.Status{CheckedAt: now.Add(time.Hour), Level: updates.LevelHostChanged, LatestHost: "0.0.428"})
 	if qr.Err() == nil {
 		t.Fatal("the old QR sign-in remained active")
 	}
@@ -326,7 +324,7 @@ func TestUpdateInterruptsSignIn(t *testing.T) {
 	if _, err := app.SendMFASMS(ctx, "", "", nil); !errors.Is(err, errUpdateGate) {
 		t.Fatalf("SMS with an unconfirmed release: %v", err)
 	}
-	if _, err := app.AcknowledgeUpdate(ctx, warning.ReleaseSince); !errors.Is(err, locked) {
+	if _, err := app.AcknowledgeUpdate(ctx, warning.ReleaseSince, false); !errors.Is(err, locked) {
 		t.Fatalf("confirmation did not resume keychain lookup: %v", err)
 	}
 	late := session.LoginResult{Token: "stale"}
@@ -507,13 +505,13 @@ func TestUpdateNoticeIgnoresLateResults(t *testing.T) {
 	})
 	now := time.Now()
 	core.recordUpdate(updates.Status{CheckedAt: now, Level: updates.LevelNone})
-	core.recordUpdate(updates.Status{CheckedAt: now.Add(time.Hour), Level: updates.LevelWebChanged})
+	core.recordUpdate(updates.Status{CheckedAt: now.Add(time.Hour), Level: updates.LevelHostChanged})
 	late := core.recordUpdate(updates.Status{CheckedAt: now.Add(time.Second), Level: updates.LevelNone})
-	if late.Level != updates.LevelWebChanged {
+	if late.Level != updates.LevelHostChanged {
 		t.Errorf("late result would clear the newer notice: %+v", late)
 	}
 	core.recordUpdate(late)
-	if len(notices) != 1 || notices[0] != updates.LevelWebChanged {
-		t.Fatalf("release notices = %v, want only the web update", notices)
+	if len(notices) != 1 || notices[0] != updates.LevelHostChanged {
+		t.Fatalf("release notices = %v, want only the update", notices)
 	}
 }

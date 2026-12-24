@@ -10,7 +10,7 @@ import (
 )
 
 // Channel is a server channel, thread, DM or group DM. DMs from the State of package sdk have RecipientIDs and no
-// Recipients. Look the users up by ID.
+// Recipients, so look the users up by ID.
 type Channel struct {
 	ID                            snowflake.ID     `json:"id"`
 	Type                          int              `json:"type"`
@@ -71,7 +71,7 @@ func (c *Channel) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (c Channel) MarshalJSON() ([]byte, error) {
 	if len(c.Raw) > 0 {
 		return c.Raw, nil

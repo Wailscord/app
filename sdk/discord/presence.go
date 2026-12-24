@@ -35,7 +35,7 @@ func (p *Presence) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (p Presence) MarshalJSON() ([]byte, error) {
 	if len(p.Raw) > 0 {
 		return p.Raw, nil
@@ -95,7 +95,7 @@ type ActivityParty struct {
 }
 
 // ReadState says how far the user has read a channel or another list, such as the notification center. Channels use
-// MentionCount and LastMessageID. Other types use BadgeCount and LastAckedID.
+// MentionCount and LastMessageID, while other types use BadgeCount and LastAckedID.
 type ReadState struct {
 	ID               snowflake.ID `json:"id"`
 	ReadStateType    int          `json:"read_state_type,omitempty"`
@@ -121,7 +121,7 @@ func (r *ReadState) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (r ReadState) MarshalJSON() ([]byte, error) {
 	if len(r.Raw) > 0 {
 		return r.Raw, nil
@@ -164,7 +164,7 @@ func (s *GuildSettings) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (s GuildSettings) MarshalJSON() ([]byte, error) {
 	if len(s.Raw) > 0 {
 		return s.Raw, nil
@@ -221,7 +221,7 @@ func (v *VoiceState) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// MarshalJSON returns Raw when present so unmodelled fields survive.
+// MarshalJSON returns Raw when present so unmodeled fields survive.
 func (v VoiceState) MarshalJSON() ([]byte, error) {
 	if len(v.Raw) > 0 {
 		return v.Raw, nil

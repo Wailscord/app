@@ -60,7 +60,7 @@ export declare function StickerImage(props: StickerImageProps): ReactElement;
 export interface CopyButtonProps {
   /** What it copies. */
   text: string;
-  /** Visible label. Without one it shows only an icon. */
+  /** The visible label. Without one the button shows only an icon. */
   label?: string;
   variant?: ButtonVariant;
   size?: "tiny" | "small" | "medium" | "large";
@@ -297,7 +297,7 @@ export interface ModalProps {
   "aria-label"?: string;
   children?: ReactNode;
 }
-/** A dialog. Return it from the function you pass to `ctx.ui.openModal`. */
+/** A dialog to return from the function you pass to `ctx.ui.openModal`. */
 export declare function Modal(props: ModalProps): ReactNode;
 export interface ConfirmModalProps {
   title: ReactNode;
@@ -328,7 +328,7 @@ export interface PopoutProps {
   renderPopout: (props: { closePopout: () => void }) => ReactNode;
   position?: "top" | "bottom" | "left" | "right";
   align?: "left" | "center" | "right" | "top" | "bottom";
-  /** Controls visibility. Leave it out to toggle on click. */
+  /** Whether the panel shows. Leave it out to toggle it on click. */
   shouldShow?: boolean;
   onRequestOpen?: () => void;
   onRequestClose?: () => void;

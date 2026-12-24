@@ -39,7 +39,7 @@ const (
 // ToolAccess is the access to an object that a tool needs.
 type ToolAccess string
 
-// Kinds of access. Write is what a member does in a channel. Manage is what a moderator does.
+// Kinds of access. Write is what a member does in a channel, and manage is what a moderator does.
 const (
 	AccessRead   ToolAccess = "read"
 	AccessWrite  ToolAccess = "write"
@@ -73,7 +73,7 @@ type ToolTarget struct {
 	IDs  []snowflake.ID `json:"ids"`
 	// GuildID is the server that owns an emoji or sticker.
 	GuildID snowflake.ID `json:"guildId,omitzero"`
-	// ChannelID is the channel of an event. Zero means it takes place elsewhere.
+	// ChannelID is the channel of an event, or zero if it takes place elsewhere.
 	ChannelID snowflake.ID `json:"channelId,omitzero"`
 	// ApplicationID is the app assigned to a channel.
 	ApplicationID snowflake.ID `json:"applicationId,omitzero"`

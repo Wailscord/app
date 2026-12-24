@@ -14,7 +14,6 @@ const (
 	acceptEncoding      = "gzip, deflate, br, zstd"
 	acceptEncodingMedia = "identity;q=1, *;q=0"
 	acceptImage         = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
-	acceptDocument      = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
 	acceptStyle         = "text/css,*/*;q=0.1"
 )
 
@@ -47,9 +46,6 @@ func referrer(id *identity.Identity, u *url.URL) string {
 }
 
 func browserHeaders(id *identity.Identity, s headerSpec) []field {
-	if s.kind == kindNavigate {
-		return navigationHeaders(id, s)
-	}
 	values := map[string]string{
 		"sec-ch-ua":          id.SecCHUA(),
 		"sec-ch-ua-mobile":   id.SecCHUAMobile(),
@@ -149,29 +145,9 @@ func priorityFor(k requestKind) string {
 		return "u=1, i"
 	case kindFont, kindStyle:
 		return "u=0"
-	case kindNavigate:
-		return "u=0, i"
 	default:
 		return "i"
 	}
-}
-
-func navigationHeaders(id *identity.Identity, s headerSpec) []field {
-	out := []field{
-		{"upgrade-insecure-requests", "1"},
-		{"user-agent", id.UserAgent()},
-		{"accept", acceptDocument},
-		{"sec-fetch-site", "none"},
-		{"sec-fetch-mode", "navigate"},
-		{"sec-fetch-user", "?1"},
-		{"sec-fetch-dest", "document"},
-		{"accept-encoding", acceptEncoding},
-		{"accept-language", id.NetworkAcceptLanguage()},
-	}
-	if s.cookie != "" {
-		out = append(out, field{"cookie", s.cookie})
-	}
-	return append(out, field{"priority", priorityFor(kindNavigate)})
 }
 
 func override(fields []field, extra []field) (rest []field) {

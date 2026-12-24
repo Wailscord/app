@@ -17,7 +17,7 @@ Wailscord starts required extensions first. If one is missing, it offers to inst
 
 ## Services of backends
 
-A backend can offer functions to others. Name the service in the manifest and register it:
+A backend can offer functions to other extensions as a service. Name the service in the manifest and register it:
 
 ```json
 "provides": ["translator.translate"]
@@ -36,11 +36,11 @@ var text string
 err := h.CallService(ctx, "translator.translate", "run", request, &text)
 ```
 
-If the dependency is optional, follow the service with `h.WatchService`. It tells you now and after every change whether the service is available.
+If the dependency is optional, use `h.WatchService`, which tells you right away and after every change whether the service is available.
 
 ## Services of frontends
 
-Frontends share JavaScript objects, separately from backends:
+Frontends share JavaScript objects with each other, separately from the services of backends:
 
 ```ts
 ctx.services.provide("translator.ui", { open });

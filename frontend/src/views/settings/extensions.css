@@ -1,4 +1,4 @@
-.extensionCard { background: var(--background-mod-subtle); border: 1px solid var(--border-muted); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.extensionCard { background: var(--background-mod-subtle); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 12px; padding: 20px; }
 .extensionHeader, .extensionName { align-items: center; display: flex; gap: 8px; }
 .extensionHeader { gap: 12px; }
 .extensionHeading { flex: 1; min-width: 0; }
@@ -12,7 +12,6 @@
 .extensionSearch > :first-child { flex: 1; min-width: 0; }
 .extensionLoading { display: grid; min-height: 160px; place-items: center; }
 .extensionStatus { align-items: center; align-self: flex-start; background: var(--background-mod-normal); border-radius: 12px; color: var(--text-muted); display: inline-flex; gap: 6px; padding: 2px 8px; text-transform: capitalize; }
-.extensionStatus.running { color: var(--text-feedback-positive); }
 .extensionStatus.failed, .extensionStatus.blocked { color: var(--text-feedback-critical); }
 .extensionStatusDot { background: currentColor; border-radius: 50%; height: 6px; width: 6px; }
 .extensionDependencies { display: flex; flex-direction: column; gap: 8px; }
@@ -35,7 +34,17 @@
 .extensionSettingInput > :first-child { flex: 1; }
 .extensionSettingInput > button { margin-top: 26px; }
 .extensionPages { display: flex; flex-wrap: wrap; gap: 8px; }
-.extensionPromptList { display: flex; flex-direction: column; gap: 12px; padding-block: 16px; }
+.extensionFlag { align-items: center; background: var(--background-feedback-mod-warning); border-radius: 12px; color: var(--text-feedback-warning); display: inline-flex; gap: 4px; padding: 2px 8px; }
+.extensionFlag.malicious { background: var(--background-feedback-mod-critical); color: var(--text-feedback-critical); }
+.extensionWarning { background: var(--background-feedback-mod-warning); border-radius: var(--radius-sm); color: var(--text-feedback-warning); display: flex; gap: 8px; padding: 12px; }
+.extensionWarning + .extensionWarning { margin-top: 8px; }
+.extensionWarning + :not(.extensionWarning, .extensionPromptList) { margin-top: 16px; }
+.extensionWarning.malicious { background: var(--background-feedback-mod-critical); color: var(--text-feedback-critical); }
+.extensionWarning > svg { flex: none; margin-top: 2px; }
+.extensionWarning > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.extensionPromptList { display: flex; flex-direction: column; gap: 20px; padding-block: 16px; }
+.extensionPromptList .extensionDependencies { gap: 4px; }
+.extensionPromptList > div > .extensionDependencies { margin-top: 12px; }
 .extensionsFolderHint { align-items: center; color: var(--text-muted); display: flex; gap: 12px; padding-top: 16px; }
 .extensionsFolderHint > :nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone .extensionCard { padding: 16px; }
