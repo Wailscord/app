@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnchoredLayer, Avatar, Button, ContextMenu, Heading, MenuItem, MenuSeparator, Modal, Popout, Spinner, Text } from "@/components/common";
+import type { SlotProps } from "@/extensions/api";
 import { ACCOUNT_LIMIT } from "@/extensions/clientOptions";
 import { applyHooks } from "@/extensions/hooks";
 import { showToast } from "@/extensions/registry";
+import { Slot } from "@/extensions/Slot";
 import { t } from "@/i18n";
 import { ChevronSmallRightIcon, CircleCheckIcon, CircleErrorIcon, MoreHorizontalIcon, UserCircleIcon } from "@/icons";
 import { AppService, errorText } from "@/platform/native";
@@ -105,6 +107,40 @@ export function AccountSwitchButton({ onClose }: { onClose: () => void }) {
   </div></li>;
 }
 
+function useTokenLogin(currentId: string) {
+  const opened = useRef<AbortController>(null);
+  useEffect(() => {
+    const controller = opened.current = new AbortController();
+    return () => controller.abort();
+  }, [currentId]);
+  const logIn = useCallback<SlotProps["accounts.actions"]["logIn"]>(async (token, stop) => {
+    const signal = AbortSignal.any([opened.current?.signal ?? AbortSignal.abort(), ...stop ? [stop] : []]);
+    signal.throwIfAborted();
+    if (needsUpdateGate(currentId)) throw new Error("Review the Discord update first.");
+    const prompt = await AppService.beginAddAccount(currentId);
+    const cancel = () => { void AppService.cancelAddAccount(prompt).catch((err: unknown) => console.error("[accounts] cancel token login", err)); };
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      if (signal.aborted) cancel();
+      signal.throwIfAborted();
+      const { done, error } = await AppService.loginWithToken(token, prompt);
+      if (!done) throw new Error(error);
+    } catch (err) {
+      cancel();
+      throw err;
+    } finally {
+      signal.removeEventListener("abort", cancel);
+    }
+  }, [currentId]);
+  return { logIn, stop: () => opened.current?.abort() };
+}
+
+function Switcher({ currentId, onClose, addButton, children }: { currentId: string; onClose: () => void; addButton: ReactNode; children: ReactNode }) {
+  const { logIn, stop } = useTokenLogin(currentId);
+  return <Modal title={t("WbFpq4")} subtitle={t("+1Uk3c")} onClose={onClose} onClosing={stop}
+    footer={<><Slot name="accounts.actions" props={{ logIn }} />{addButton}</>}>{children}</Modal>;
+}
+
 type AccountListProps = { currentId: string; onClose: () => void; onAdd: () => void } | { currentId: ""; onClose?: undefined; onAdd: (hasAccounts: boolean) => void };
 
 export function AccountList({ currentId, onClose, onAdd }: AccountListProps) {
@@ -179,7 +215,7 @@ export function AccountList({ currentId, onClose, onAdd }: AccountListProps) {
       </div>}
   </>;
   const addButton = <Button variant="secondary" disabled={!!busy || accounts == null} onClick={addNew}>{t("9g2mqT")}</Button>;
-  if (onClose) return <Modal title={t("WbFpq4")} subtitle={t("+1Uk3c")} onClose={onClose} footer={addButton}>{list}</Modal>;
+  if (onClose) return <Switcher currentId={currentId} onClose={onClose} addButton={addButton}>{list}</Switcher>;
   return <section className="authBox accounts-chooser" data-theme="dark">
     <div className="centeringWrapper">
       <Heading variant="heading-xl/semibold" level={1} className="authTitle">{t("bVbB63")}</Heading>

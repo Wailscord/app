@@ -109,6 +109,17 @@ test.each(["retry", "captcha-unavailable"])("SMS delivery (%s) cannot sign in or
   expect(send).toThrow(/expired/);
 });
 
+test("a token logs in only while its prompt is open, and a refused one changes nothing", async () => {
+  const { appCall, saved, connection } = await open();
+  const prompt = appCall("BeginAddAccount", [saved[0].id]);
+  expect(() => appCall("LoginWithToken", ["token", ""])).toThrow(/expired/);
+  expect(appCall("LoginWithToken", ["wrong", prompt])).toMatchObject({ done: false, error: expect.stringContaining("accept") });
+  expect(appCall("SavedAccounts", [])).toEqual(saved);
+  expect(connection).not.toHaveBeenCalled();
+  expect(appCall("LoginWithToken", ["token", prompt])).toEqual({ done: true });
+  expect(connection).toHaveBeenCalledWith({ state: "logged-out", switching: true });
+});
+
 test("a passkey-only prompt cannot send texts or accept a code", async () => {
   const { appCall, saved, connection } = await open();
   const prompt = appCall("BeginAddAccount", [saved[0].id]);

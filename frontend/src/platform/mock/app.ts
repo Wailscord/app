@@ -575,8 +575,9 @@ function accountCall(method: string, args: unknown[]) {
       checkPrompt(args[2]);
       return resetPassword(args[0] as PasswordReset, startChallenge, completeLogin);
     case "LoginWithToken": {
-      checkPrompt("");
-      if (String(args[0] ?? "").trim() === "") return { done: false, error: "A token is required." };
+      checkPrompt(args[1]);
+      if (args[0] === "") return { done: false, error: "Token is required." };
+      if (args[0] === "wrong") return { done: false, error: "Discord didn't accept this token." };
       return completeLogin();
     }
     case "LoginWithBrowser":

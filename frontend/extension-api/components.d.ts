@@ -286,7 +286,10 @@ export declare function Heading(props: HeadingProps): ReactElement;
 export interface ModalProps {
   title?: ReactNode;
   subtitle?: ReactNode;
+  /** Runs after the closing animation. Remove the dialog here. */
   onClose: () => void;
+  /** Runs as soon as the dialog starts to close, for example to cancel a request. */
+  onClosing?: () => void;
   size?: "small" | "medium" | "large" | "dynamic" | "xxl";
   /** Usually buttons. */
   footer?: ReactNode;

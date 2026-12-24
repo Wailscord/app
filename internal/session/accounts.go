@@ -19,6 +19,8 @@ var (
 	errAccountChanged = errors.New("the current account changed")
 	errAccountLimit   = errors.New("you can't save more accounts")
 	errLoginExpired   = errors.New("session expired. Log in again")
+
+	ErrLoginRefused = errors.New("login refused by Discord. Log in again")
 )
 
 type SavedAccount struct {
@@ -176,6 +178,9 @@ func (s *Session) PrepareAccount(ctx context.Context, current, target, token str
 	if err != nil {
 		if api, ok := errors.AsType[*httpx.APIError](err); ok && !api.Cloudflare && !api.IsCaptcha() {
 			if api.Status == http.StatusUnauthorized || api.Status == http.StatusForbidden && api.Code != 40117 {
+				if target == "" {
+					return LoginChoice{}, errors.Join(ErrLoginRefused, s.expireLogin(current, target, token))
+				}
 				return LoginChoice{}, errors.Join(errLoginExpired, s.expireLogin(current, target, token))
 			}
 		}

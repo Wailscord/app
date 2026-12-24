@@ -216,6 +216,12 @@ export interface SlotProps {
   "friends.add": Record<string, never>;
   /** Icon buttons in the account panel, beside the microphone. */
   "account.panel.buttons": Record<string, never>;
+  /**
+   * Buttons in the account switcher, beside the one that adds an account. `logIn` signs in with an account's token, saves
+   * the account and switches to it. It rejects with a message for the user if Discord refuses the token. It works only
+   * while the account switcher is open, and `signal` cancels it.
+   */
+  "accounts.actions": { logIn(token: string, signal?: AbortSignal): Promise<void> };
   /** Buttons in the Application Test Mode notice. They mount again for each new authorization. */
   "testMode.actions": { application: TestModeApplication };
   /** Below the controls of the user's stream, in the panel over the account. */

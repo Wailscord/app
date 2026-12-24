@@ -172,6 +172,22 @@ func TestAccountValidationFailure(t *testing.T) {
 	}
 }
 
+func TestRefusedNewLoginKeepsEveryAccount(t *testing.T) {
+	s := savedSession(t, twoLogins())
+	s.rest = rest.New(settingsDoer(func(context.Context, *httpx.Request) (*httpx.Response, error) {
+		return nil, &httpx.APIError{Status: http.StatusUnauthorized}
+	}))
+	for _, token := range []string{"wrong", "a-secret"} {
+		if _, err := s.PrepareAccount(t.Context(), "10", "", token); !errors.Is(err, ErrLoginRefused) {
+			t.Fatalf("refused login: %v", err)
+		}
+	}
+	book, err := s.readAccounts()
+	if err != nil || book.Selected != "10" || !s.MatchesLogin("10") || len(book.Users) != 2 || book.Users[0].Token != "a-secret" || book.Users[0].Invalid {
+		t.Fatalf("a refused login changed the saved accounts: %+v, %v", book, err)
+	}
+}
+
 func TestLateAccountValidationFailure(t *testing.T) {
 	s := savedSession(t, twoLogins())
 	s.rest = rest.New(settingsDoer(func(context.Context, *httpx.Request) (*httpx.Response, error) {

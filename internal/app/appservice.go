@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -241,15 +242,22 @@ func (c *Core) stopRemoteAuthLocked() {
 	}
 }
 
-func (s *AppService) LoginWithToken(ctx context.Context, token string) (LoginResult, error) {
-	if token == "" {
-		return LoginResult{Error: "Token is required."}, nil
-	}
-	attempt, err := s.c.beginLogin("", "")
+func (s *AppService) LoginWithToken(ctx context.Context, token, prompt string) (LoginResult, error) {
+	attempt, err := s.c.beginLogin(prompt, "")
 	if err != nil {
 		return LoginResult{}, err
 	}
-	return s.c.finishLogin(ctx, attempt, session.LoginResult{Token: token})
+	if token == "" {
+		return LoginResult{Error: "Token is required."}, nil
+	}
+	if strings.ContainsFunc(token, func(r rune) bool { return r <= ' ' || r > '~' }) {
+		return LoginResult{Error: "This isn't a Discord token."}, nil
+	}
+	result, err := s.c.finishLogin(ctx, attempt, session.LoginResult{Token: token})
+	if errors.Is(err, session.ErrLoginRefused) {
+		return LoginResult{Error: "Discord didn't accept this token."}, nil
+	}
+	return result, err
 }
 
 func (c *CaptchaSolution) headers() *rest.Captcha {

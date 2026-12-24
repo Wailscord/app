@@ -418,7 +418,7 @@ export const AppService = {
   boot: () => bootCall("Boot"),
   acknowledgeUpdate: (releaseSince: string, ignore: boolean) => bootCall("AcknowledgeUpdate", releaseSince, ignore),
   checkUpdates: () => call<UpdateStatus>("AppService", "CheckUpdates"),
-  loginWithToken: (token: string) => call<LoginResult>("AppService", "LoginWithToken", token),
+  loginWithToken: (token: string, prompt = "") => call<LoginResult>("AppService", "LoginWithToken", token, prompt),
   savedAccounts: () => call<SavedAccount[]>("AppService", "SavedAccounts"),
   switchAccount: (currentId: string, targetId: string) => call<void>("AppService", "SwitchAccount", currentId, targetId),
   removeAccount: (currentId: string, targetId: string) => call<void>("AppService", "RemoveAccount", currentId, targetId),

@@ -284,7 +284,7 @@ func TestUpdateInterruptsSignIn(t *testing.T) {
 	core := NewCore(Options{Bus: &bus.Bus{}, Session: sess})
 	app := AppService{c: core}
 	ctx := t.Context()
-	if _, err := app.LoginWithToken(ctx, "pending"); !errors.Is(err, errUpdateGate) {
+	if _, err := app.LoginWithToken(ctx, "pending", ""); !errors.Is(err, errUpdateGate) {
 		t.Fatalf("login before the initial check: %v", err)
 	}
 	if _, err := app.SavedAccounts(); !errors.Is(err, errUpdateGate) {
@@ -312,7 +312,7 @@ func TestUpdateInterruptsSignIn(t *testing.T) {
 	if err := app.StartRemoteAuth("", "panel"); !errors.Is(err, errUpdateGate) {
 		t.Fatalf("QR login with an unconfirmed release: %v", err)
 	}
-	if _, err := app.LoginWithToken(ctx, "blocked"); !errors.Is(err, errUpdateGate) {
+	if _, err := app.LoginWithToken(ctx, "blocked", ""); !errors.Is(err, errUpdateGate) {
 		t.Fatalf("token login with an unconfirmed release: %v", err)
 	}
 	if _, err := app.Login(ctx, "", "", nil, "", false); !errors.Is(err, errUpdateGate) {
@@ -331,11 +331,19 @@ func TestUpdateInterruptsSignIn(t *testing.T) {
 	if _, err := core.finishLogin(ctx, attempt, late); !errors.Is(err, context.Canceled) {
 		t.Fatalf("stale login: got %v, want context.Canceled", err)
 	}
-	if _, err := app.LoginWithToken(qr, "cancelled"); !errors.Is(err, context.Canceled) {
+	if _, err := app.LoginWithToken(qr, "cancelled", ""); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancelled login: got %v, want context.Canceled", err)
 	}
-	if _, err := app.LoginWithToken(ctx, "fresh"); !errors.Is(err, locked) {
+	if _, err := app.LoginWithToken(ctx, "fresh", ""); !errors.Is(err, locked) {
 		t.Fatalf("fresh login: got %v, want %v", err, locked)
+	}
+	if _, err := app.LoginWithToken(ctx, "fresh", "closed dialog"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("login from a closed dialog: got %v, want context.Canceled", err)
+	}
+	for _, token := range []string{"", "a b", "a\r\nX-Other: b", "a\u00a0b"} {
+		if r, err := app.LoginWithToken(ctx, token, ""); err != nil || r.Done || r.Error == "" {
+			t.Fatalf("token %q = %+v, %v; want a message", token, r, err)
+		}
 	}
 }
 

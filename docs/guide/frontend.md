@@ -53,6 +53,7 @@ The package `@wailscord/api` contains only types. The template already depends o
 | `friends.add` | Below the form that adds a friend |
 | `voice.stream` | On the stream the user shares in a call |
 | `account.panel.buttons` | Beside the microphone button |
+| `accounts.actions` | In the account switcher, beside the button that adds an account |
 | `guild.header.menu` | At the end of a server's menu |
 | `testMode.actions` | In the notice of Application Test Mode |
 | `app.overlays` | Above everything, for floating panels |
