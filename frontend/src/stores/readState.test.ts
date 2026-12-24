@@ -4,12 +4,13 @@ import { DiscordService } from "@/platform/native";
 import { markMessageUnread } from "@/views/chat/message/actions";
 import { emit, getChannel, getGuild, getUser, select } from "./index";
 import { bulkAck, unreadChannelIds } from "./actions/channels";
+import "./actions/messages";
 import * as phoneModule from "@/platform/phone";
 import { showPane } from "@/router/panes";
 import * as rs from "./readState";
 
 vi.mock("@/platform/native", () => ({
-  DiscordService: { request: vi.fn(async () => ({ status: 200, body: { token: "t1" } })) },
+  DiscordService: { request: vi.fn(async () => ({ status: 200, body: { token: "t1" } })), fetchMessages: vi.fn(), gatewaySend: vi.fn(async () => undefined) },
   AppService: { setLocation: vi.fn(async () => undefined) },
   proxied: (u: string) => u,
 }));
@@ -30,7 +31,7 @@ function ready(overrides: { muted?: boolean; channelMuted?: boolean; ackAt?: num
         data_mode: "full",
         joined_at: new Date(T0 - 1000).toISOString(),
         properties: { id: "g", name: "G", icon: null, owner_id: "other", features: [] },
-        roles: [{ id: "g", name: "@everyone", color: 0, hoist: false, position: 0, permissions: String(1n << 10n), managed: false, mentionable: false }],
+        roles: [{ id: "g", name: "@everyone", color: 0, hoist: false, position: 0, permissions: String(1n << 10n | 1n << 16n), managed: false, mentionable: false }],
         channels: [
           { id: "c1", type: 0, guild_id: "g", last_message_id: id(T0 + 5000) },
           { id: "c2", type: 0, guild_id: "g", last_message_id: id(T0 + 1000) },
@@ -82,6 +83,7 @@ describe("read states", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     request.mockClear();
+    vi.mocked(DiscordService.fetchMessages).mockReset();
   });
 
   afterEach(() => {
@@ -561,6 +563,110 @@ describe("read states", () => {
     await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
     expect(request).toHaveBeenCalledTimes(1);
     expect(rs.getReadState("c1")).toMatchObject({ ackMessageId: id(T0), mentionCount: 1 });
+  });
+
+  const summary = (ms: number) => emit("PASSIVE_UPDATE_V2", { guild_id: "g", updated_channels: [{ id: "c1", last_message_id: id(T0 + ms) }] });
+  const ackedIds = () => request.mock.calls.map(([, path]) => path.split("/").at(-2));
+
+  test("messages the client learns about by loading them are read too, and a later summary changes nothing", async () => {
+    ready({ ackAt: T0 + 5000 });
+    select("g", "c1");
+    rs.channelSelected("c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(8000), history(5000)] });
+    expect(rs.hasUnread("c1")).toBe(true);
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(ackedIds()).toEqual([id(T0 + 8000)]);
+    select("g", "c2");
+    summary(8000);
+    expect(rs.hasUnread("c1")).toBe(false);
+  });
+
+  test("a summary with newer messages for the open channel loads and reads them", async () => {
+    ready({ ackAt: T0 + 5000 });
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(5000)] });
+    rs.setAtBottom("c1", true);
+    vi.mocked(DiscordService.fetchMessages).mockResolvedValue({ status: 200, body: [history(9000)] });
+    summary(9000);
+    expect(rs.hasUnread("c1")).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(DiscordService.fetchMessages).toHaveBeenCalledExactlyOnceWith("c1", expect.objectContaining({ after: id(T0 + 5000) }));
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(ackedIds()).toEqual([id(T0 + 9000)]);
+  });
+
+  test("the first message of an empty open channel is loaded before it is read", async () => {
+    ready({ ackAt: T0 + 5000 });
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [] });
+    rs.setAtBottom("c1", true);
+    vi.mocked(DiscordService.fetchMessages).mockResolvedValue({ status: 200, body: [history(9000)] });
+    summary(9000);
+    expect(rs.hasUnread("c1")).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(DiscordService.fetchMessages).toHaveBeenCalledOnce();
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(ackedIds()).toEqual([id(T0 + 9000)]);
+  });
+
+  test("messages that failed to load stay unread until they load", async () => {
+    ready({ ackAt: T0 + 5000 });
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(5000)] });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(DiscordService.fetchMessages).mockResolvedValueOnce({ status: 500, body: {} });
+    summary(9000);
+    await vi.advanceTimersByTimeAsync(0);
+    rs.setAtBottom("c1", true);
+    rs.setWindowFocused(true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(rs.hasUnread("c1")).toBe(true);
+    expect(request).not.toHaveBeenCalled();
+    vi.mocked(DiscordService.fetchMessages).mockResolvedValue({ status: 200, body: [history(9000)] });
+    summary(9000);
+    await vi.advanceTimersByTimeAsync(0);
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(ackedIds()).toEqual([id(T0 + 9000)]);
+  });
+
+  test("a channel whose last message was deleted can be read", async () => {
+    ready();
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(4000), history(0)] });
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(rs.hasUnread("c1")).toBe(false);
+    expect(DiscordService.fetchMessages).not.toHaveBeenCalled();
+  });
+
+  test("a page of older messages doesn't count as the newest", () => {
+    ready();
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "around", around: id(T0), limit: 2, messages: [history(7000), history(0)] });
+    expect(rs.getReadState("c1").lastMessageId).toBe(id(T0 + 5000));
+  });
+
+  test("opening a channel again reads it after a failed attempt or a manual unread", async () => {
+    ready();
+    select("g", "c1");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", kind: "initial", limit: 50, messages: [history(5000), history(0)] });
+    request.mockResolvedValueOnce({ status: 500, body: {} });
+    rs.setAtBottom("c1", true);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(rs.hasUnread("c1")).toBe(true);
+    const reopen = () => { rs.setAtBottom("c1", false); select("g", "c2"); select("g", "c1"); rs.channelSelected("c1"); rs.setAtBottom("c1", true); };
+    reopen();
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(rs.hasUnread("c1")).toBe(false);
+    emit("MESSAGE_ACK", { channel_id: "c1", message_id: id(T0), manual: true });
+    rs.setAtBottom("c1", true);
+    expect(rs.hasUnread("c1")).toBe(true);
+    reopen();
+    expect(rs.hasUnread("c1")).toBe(false);
   });
 
   test("a failed auto-ack restores the arriving ping and does not retry on viewport updates", async () => {

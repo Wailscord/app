@@ -13,11 +13,15 @@ import { getChannel } from "../channel";
 import { isLurkingGuild } from "../guild";
 import { guildVerification } from "../guildVerification";
 import { canReadHistory, channelBarrier } from "../channelAccess";
+import { afterBatch } from "../core";
 import { getChannelMessages, getMessage, type ClientMessage, type LoadKind } from "../message";
+import type { PassiveUpdate } from "../normalize";
 import { canManageOfficialMessages } from "../officialMessages";
 import { can } from "../permission";
+import { missedMessages } from "../readState";
 import { getRolePreview } from "../rolePreview";
 import { checkDowntimeDenial, downtimeLogin } from "../restrictedHours";
+import { getSelectedChannelId } from "../selected";
 import { explainSendFailure } from "../sendFailures";
 import { startSlowmode } from "../slowmode";
 import { canSendSticker, knownSticker } from "../stickerAccess";
@@ -195,6 +199,12 @@ export async function loadMessages(channelId: string, o: LoadOptions = {}): Prom
   const guildId = getChannel(channelId)?.guild_id;
   if (guildId != null) requestMembers(guildId, res.body.flatMap((m) => [m.author.id, ...m.mentions.map((u) => u.id)]));
 }
+
+on<PassiveUpdate>("PASSIVE_UPDATE_V2", ({ updated_channels }) => afterBatch(() => {
+  const id = getSelectedChannelId();
+  const missed = id && updated_channels?.some((c) => c.id === id) ? missedMessages(id) : undefined;
+  if (id && missed) loadMessages(id, missed).catch((err: unknown) => console.error("[messages] missed messages", err));
+}));
 
 export async function ensureMessages(channelId: string): Promise<void> {
   const cm = getChannelMessages(channelId);

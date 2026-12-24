@@ -415,7 +415,29 @@ function firstUnread(channelId: string, ack: string) {
   return getChannelMessages(channelId).messages.find((m) => isHistoryMessage(m) && compareIds(m.id, ack) > 0)?.id;
 }
 
+const newestLoaded = (channelId: string) => getChannelMessages(channelId).messages.findLast(isHistoryMessage)?.id;
+
+function catchUp(channelId: string) {
+  const rs = state().states.get(channelId), history = getChannelMessages(channelId);
+  const newest = history.cached || history.hasMoreAfter ? undefined : newestLoaded(channelId);
+  if (!rs || !newest || compareIds(newest, rs.lastMessageId) <= 0) return;
+  rs.lastMessageId = newest;
+  touch(useReadStateStore);
+}
+
+function isBehind(channelId: string) {
+  const { lastMessageId } = getReadState(channelId), newest = newestLoaded(channelId);
+  return lastMessageId != null && (!newest || compareIds(newest, lastMessageId) < 0);
+}
+
+export function missedMessages(channelId: string): { after?: string } | undefined {
+  const { ready, cached, liveOnly, loading, hasMoreAfter } = getChannelMessages(channelId);
+  if (!ready || cached || liveOnly || loading != null || hasMoreAfter || !isBehind(channelId)) return;
+  return { after: newestLoaded(channelId) };
+}
+
 on<{ channelId: string; kind?: LoadKind }>("LOAD_MESSAGES_SUCCESS", ({ channelId, kind }) => afterBatch(() => {
+  if (channelId === getSelectedChannelId()) catchUp(channelId);
   const rs = state().states.get(channelId);
   if (!rs || !hasUnread(channelId)) return;
   const history = getChannelMessages(channelId);
@@ -430,6 +452,8 @@ on<{ channelId: string; kind?: LoadKind }>("LOAD_MESSAGES_SUCCESS", ({ channelId
 
 export function channelSelected(channelId: string): void {
   const rs = getReadState(channelId);
+  pausedAutoAck.delete(rs);
+  catchUp(channelId);
   rs.lastViewed = Math.ceil((Date.now() - DISCORD_EPOCH) / DAY);
   rs.ackAtSelect = rs.ackMessageId ?? idFromTimestamp(getAckTimestamp(rs));
   if (hasUnread(channelId)) {
@@ -470,7 +494,7 @@ usePanes.subscribe(ackSelected);
 function maybeAutoAck(channelId: string): AckSnapshot | undefined {
   if (!isChatFocused() || getSelectedChannelId() !== channelId || !atBottom.has(channelId)) return;
   const cm = getChannelMessages(channelId);
-  if (!cm.ready || cm.loading != null || cm.hasMoreAfter) return;
+  if (!cm.ready || cm.loading != null || cm.hasMoreAfter || (cm.error || cm.cached) && isBehind(channelId)) return;
   if (!hasUnread(channelId) && getMentionCount(channelId) === 0) return;
   const rs = getReadState(channelId);
   if (pausedAutoAck.get(rs) === rs.lastMessageId || !ackChannel(channelId)) return;
@@ -564,6 +588,8 @@ on<Channel>(["CHANNEL_CREATE", "THREAD_CREATE"], recordChannel);
 
 on<PassiveUpdate>("PASSIVE_UPDATE_V2", (d) => {
   for (const c of d.updated_channels ?? []) if (getChannel(c.id)?.guild_id === d.guild_id) recordChannel(c);
+  const selected = getSelectedChannelId();
+  if (selected && d.updated_channels?.some((c) => c.id === selected) && !missedMessages(selected)) maybeAutoAck(selected);
 });
 
 on<Message>("MESSAGE_CREATE", (m) => {
