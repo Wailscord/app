@@ -231,20 +231,36 @@ function useDirectReview(ready: boolean, key: string, review: () => void) {
 
 const showError = (node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" });
 
+function PurchaseProblem({ children, onRetry, onBrowser }: { children: ReactNode; onRetry?(): void; onBrowser?(): void }) {
+  return <div role="alert" className="nitroOrbsError" ref={showError}>{children}
+    {onBrowser && <Button variant="secondary" size="small" onClick={onBrowser}>Subscribe in your browser</Button>}
+    {onRetry && <Button variant="secondary" onClick={onRetry}>{t("w3ND8L")}</Button>}
+  </div>;
+}
+
 type Stage = "tier" | "plan" | "browser" | "add";
+function useStages(first: Stage, setError: (error: unknown) => void) {
+  const [stage, setStage] = useState(first);
+  const [payHere, setPayHere] = useState<Stage>("add");
+  const [browserLoad] = useState(() => crypto.randomUUID());
+  return {
+    stage, setStage, browserLoad,
+    payInBrowser(returnTo: Stage) { setPayHere(returnTo); setError(""); setStage("browser"); },
+    leaveBrowser(problem?: unknown) { setStage(payHere); if (problem) setError(problem); },
+  };
+}
+
 export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, guild, chooseTier = false }: PurchaseProps) {
   const { account, credits, lost, verified } = usePurchaseOwner(onClose);
   const offers = useNitroOffer();
   const [sku, setSKU] = useState(initialSKU);
-  const [stage, setStage] = useState<Stage>(chooseTier ? "tier" : "plan");
-  const [payHere, setPayHere] = useState<Stage>("add");
   const [bought, setBought] = useState<NitroCheckout>();
   const [downgrading, setDowngrading] = useState(false);
   const { delivery, accepted, setAccepted } = useNitroConsent();
   const [checkout, setCheckout] = useState<NitroCheckout>();
   const [error, setError, errorContent] = useBillingError(undefined, onClose, !!checkout && nitroCurrencies(checkout).length > 1);
   const [sent, setSent] = useState(false);
-  const [browserLoad] = useState(() => crypto.randomUUID());
+  const { stage, setStage, browserLoad, payInBrowser, leaveBrowser } = useStages(chooseTier ? "tier" : "plan", setError);
   const [pending, setPending] = useState(() => account ? pendingNitroPurchase(account) : undefined);
   const { billing, setBilling, plans, plan, setPlan, retry } = useNitroBilling(verified && !pending, sku, planId, offers, (error) => {
     if (error instanceof ExternalSubscriptionError) { onClose(); showExternalNitro(error.gateway); }
@@ -291,13 +307,11 @@ export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, gui
   const payable = !!checkout && (!!checkout.paymentSourceId || creditCovers(checkout));
   const change = checkout && changeKind(checkout), button = checkout && change ? purchaseButton(checkout, change) : "";
   const back = !checkout ? undefined : chooseTier && direct ? () => { reset(); forgetReview(); setStage("tier"); } : direct ? undefined : reset;
-  const payInBrowser = (returnTo: Stage) => { setPayHere(returnTo); setError(""); setStage("browser"); };
   const addSource = () => { if (billing?.active || trial) setStage("add"); else payInBrowser("add"); setAccepted(!delivery); };
   let content: ReactNode;
   if (!billing) content = !error && <Spinner aria-label={t("pfChQr")} />;
   else if (stage === "tier") content = <NitroTierSelect billing={billing} onSelect={(next) => { setSKU(next); setStage("plan"); }} />;
-  else if (stage === "browser") content = <BrowserCheckout account={account} planId={plan} loadId={browserLoad} onDone={onClose}
-    onPayHere={(problem) => { setStage(payHere); if (problem) setError(problem); }} />;
+  else if (stage === "browser") content = <BrowserCheckout account={account} planId={plan} loadId={browserLoad} onDone={onClose} onPayHere={leaveBrowser} />;
   else if (stage === "add") content = <AddPaymentSource checkout={{ guildId: null, account }} busy={busy} onBusyChange={setBusy} onSaved={async (source) => { await review(source.id); }} onCancel={() => setStage("plan")} />;
   else if (checkout && change) content = <NitroReview checkout={checkout} change={change} button={button} offer={offer} busy={busy} accepted={accepted}
     choice={oneStep && change !== "resume" ? { plans, sku, onPlan: changePlan } : undefined} onTerms={setAccepted} onSource={(id) => void run(() => review(id))}
@@ -311,8 +325,7 @@ export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, gui
   </>}>
     {(stage === "plan" || stage === "add") && <BillingWarning />}
     {content}
-    {error && <div role="alert" className="nitroOrbsError" ref={showError}>{errorContent}
-      {checkout && stage === "plan" && !checkout.active && !checkout.trial && !nitroReserved() && <Button variant="secondary" size="small" onClick={() => payInBrowser("plan")}>Subscribe in your browser</Button>}
-      {!billing && <Button variant="secondary" onClick={() => { setError(""); retry(); }}>{t("w3ND8L")}</Button>}</div>}
+    {error && <PurchaseProblem onRetry={billing ? undefined : () => { setError(""); retry(); }}
+      onBrowser={checkout && stage === "plan" && !checkout.active && !checkout.trial && !nitroReserved() ? () => payInBrowser("plan") : undefined}>{errorContent}</PurchaseProblem>}
   </Modal>;
 }

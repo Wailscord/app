@@ -6,7 +6,7 @@ import { getCurrentUser, getEmojis, getGuilds } from "@/stores";
 import { emojiAccess, replyEmojiAllowed } from "@/stores/actions/activityReply";
 import { convertEmoticons } from "@/stores/userSettings";
 import { customEmoji } from "@/views/expression/emojiData";
-import { markdownLeaves } from "./editor/markdown";
+import { literalAt } from "./editor/markdown";
 
 const EMOTICONS: Record<string, string> = {
   ":)": "slight_smile", ":(": "slight_frown", ";)": "wink", ":d": "smiley",
@@ -16,7 +16,7 @@ const EMOTICONS: Record<string, string> = {
   "<3": "heart", "</3": "broken_heart",
 };
 
-const EMOJI = /(?<!<a?):([\w+-]{2,32}):(?!\d)|(?<![^\s*_~|])(?:[>o]?:'?-?[()dop/|*]|;-?[)p]|8-?\)|xd|<\/?3)(?=$|[\s!?,.*_~|])/gi;
+const EMOJI = /(?<!<a?):([\p{L}\p{M}\w+-]{1,100}):(?!\d)|(?<![^\s*_~|])(?:[>o]?:'?-?[()dop/|*]|;-?[)p]|8-?\)|xd|<\/?3)(?=$|[\s!?,.*_~|])/giu;
 
 export function messageFile(text: string, extension = "txt") {
   return new File([text], `message.${extension}`, { type: "text/plain" });
@@ -63,16 +63,18 @@ export function outgoingContent(text: string, guildId: string | null, target: Ta
   return content && applyHooks("message.content", content, target);
 }
 
+export function typedEmoji(name: string, channel: Channel): string | undefined {
+  const text = `:${name}:`, emoji = prepareContent(text, channel.guild_id ?? null, { channel, locked() {} });
+  return emoji === text ? undefined : emoji;
+}
+
 export function prepareContent(content: string, guildId: string | null, context?: EmojiContext): string {
   if (!/[:;8]|<\/?3|xd/i.test(content)) return content;
   const convert = convertEmoticons();
   const custom = guildId == null ? [] : getEmojis(guildId);
-  const leaves = markdownLeaves(content);
-  let index = 0;
-  let end = leaves[0].content.length;
+  const literal = literalAt(content);
   return content.replaceAll(EMOJI, (whole, name: string | undefined, offset: number) => {
-    while (end <= offset) end += leaves[++index].content.length;
-    if (leaves[index].literal) return whole;
+    if (literal(offset)) return whole;
     if (name == null) {
       const emoji = convert && EMOTICONS[whole.toLowerCase().replace("-", "")];
       return emoji ? nameToSurrogate(emoji) : whole;

@@ -64,7 +64,7 @@ test("only an accepted immediate sticker reply updates usage, without submitting
   expect(useUIState.getState().replies[room.id]).toBeUndefined();
 });
 
-test.each(["rejected", "reauthenticated", "reconnected"])("a %s send does not write sticker history or clear the reply", async (outcome) => {
+test.each(["rejected", "reauthenticated", "reconnected"])("a %s send does not write sticker history, and a new reply stays", async (outcome) => {
   if (outcome === "rejected") service.sendMessage.mockResolvedValueOnce({ status: 403, body: { code: 50013 } });
   const sending = submitDraft(room, { sticker: getStickers(source)[0] });
   if (outcome === "reauthenticated") emit("AUTH_SESSION_CHANGE", {});
@@ -72,10 +72,10 @@ test.each(["rejected", "reauthenticated", "reconnected"])("a %s send does not wr
     ready();
     useUIState.getState().setReply(room.id, reply);
   }
-  await expect(sending).resolves.toBe(false);
+  await expect(sending).resolves.toBe(outcome === "rejected" ? undefined : false);
   expect(service.sendMessage).toHaveBeenCalledOnce();
   expect(service.loadFrecencySettings).not.toHaveBeenCalled();
-  expect(useUIState.getState().replies[room.id]).toBe(reply);
+  expect(useUIState.getState().replies[room.id]).toBe(outcome === "reconnected" ? reply : undefined);
 });
 
 test.each([false, true])("permission loss, grant loss and replaced stickers block submission (scheduled: %s)", async (scheduled) => {

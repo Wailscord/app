@@ -11,7 +11,7 @@ import { useChatPicker } from "@/views/chat/emojiPackTarget";
 import { EmojiButton } from "@/views/composer/Buttons";
 import { emojiText, handleInputKey, insertSuggestion, Suggestions, useAutocomplete } from "@/views/composer/MessageInput";
 import type { AutocompleteAction } from "@/views/composer/autocomplete/Autocomplete";
-import { pasteLongText, prepareContent } from "@/views/composer/content";
+import { pasteLongText, prepareContent, typedEmoji } from "@/views/composer/content";
 import { Editor, type EditorHandle } from "@/views/composer/editor/Editor";
 import { registerComposerShortcuts, registerEditor, toggleCombinedPicker, useComposerStore } from "@/views/composer/store";
 import { ExpressionPicker } from "@/views/expression";
@@ -95,6 +95,7 @@ export function PostEditor({ channel, value, editor, disabled, preview, limit, s
         editor.current = handle;
         if (!description) registerEditor(channel.id, disabled ? null : handle);
       }} value={value} onChange={(next, at) => { setCaret(at); onChange(next); }} onCaret={setCaret} compose
+        resolveEmoji={description ? (name) => typedEmoji(name, channel) : undefined}
         disabled={disabled} guildId={channel.guild_id ?? null} placeholder={placeholder} ariaLabel={description ? t("/mEbGf") : placeholder}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} soundmoji={soundmoji}
         highlightOverflowAfter={value.length > limit ? limit : undefined}

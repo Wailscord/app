@@ -35,6 +35,21 @@ export function commandLeaves(commands: ApplicationCommand[]): SlashCommand[] {
 }
 
 export type CommandFields = ReadonlyMap<string, string | File>;
+
+export function typedFields(command: SlashCommand, argument: string): Map<string, string> {
+  const fields = new Map<string, string>();
+  const options = command.options.filter(({ type }) => type !== 11);
+  if (!argument) return fields;
+  const find = (label: string) => options.find(({ name, name_localized: localized }) => name === label || localized === label);
+  const labels = [...argument.matchAll(/(?<!\S)([\p{L}\p{M}\p{N}_-]+):/gu)].filter(([, label]) => find(label));
+  if (labels[0]?.index !== 0) return fields.set(options[0]?.name ?? "", argument);
+  labels.forEach((match, i) => {
+    const option = find(match[1]);
+    if (option) fields.set(option.name, argument.slice(match.index + match[0].length, labels[i + 1]?.index).trim());
+  });
+  return fields;
+}
+
 export interface OptionError {
   name: string;
   message: string;

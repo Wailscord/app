@@ -121,7 +121,7 @@ export function loadSuccess(cm: ChannelMessages, r: LoadResult): ChannelMessages
   }
   if (r.kind === "before") hasMoreAfter = cm.hasMoreAfter;
   if (r.kind === "after") hasMoreBefore = cm.hasMoreBefore;
-  const previous = r.kind === "initial" ? keepOnRefresh(cm, page) : r.kind === "around" ? [] : cm.messages;
+  const previous = r.kind === "initial" ? keepOnRefresh(cm, page) : r.kind === "around" ? cm.messages.filter((m) => m.state != null) : cm.messages;
   const arrived = r.kind === "after" && !hasMoreAfter ? cm.arrivedDuringLoad ?? [] : [];
   return {
     ...cm,

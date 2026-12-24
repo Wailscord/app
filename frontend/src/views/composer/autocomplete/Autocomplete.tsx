@@ -32,6 +32,7 @@ import type { CommandFields, SlashCommand } from "./commands";
 import type { OptionChoices } from "./optionChoices";
 import { installedGroups, useInstalledIndexes } from "../launcherCommands";
 import { suggestedCommands } from "./suggestedCommands";
+import type { TypedCommands } from "./typedCommands";
 import { gameMentionsEnabled, queryChannels, queryEmojis, queryMentions, type MentionResults } from "./queries";
 import { builtinCommands } from "./builtins";
 import type { AutocompleteTrigger } from "./trigger";
@@ -250,6 +251,16 @@ function reactionResults(channel: Channel, query: string, packs?: readonly Emoji
   return { title: title("o1Nmpc", "sMOuuS", `+:${query}`, query), rows };
 }
 
+const commandRows = (commands: readonly SlashCommand[]) => commands.map((c): Row => ({
+  key: `${c.root.id}:${c.name}`,
+  action: { kind: "command", command: c },
+  content: <Content icon={<SlashIcon size="xs" color="currentColor" className="icon" />} heading={
+    <>{`/${c.displayName}`}<CommandPreview options={c.options} /></>
+  } secondary={c.description} />,
+}));
+
+export const typedResults = ({ commands }: TypedCommands): AutocompleteResults => ({ title: t("0hKkS+"), rows: commandRows(commands) });
+
 function commandResults(channel: Channel, commands: SlashCommand[], query: string, botName?: string): AutocompleteResults {
   const q = query.toLocaleLowerCase();
   const matches = botName == null ? builtinCommands(channel, q) : commands;
@@ -260,14 +271,8 @@ function commandResults(channel: Channel, commands: SlashCommand[], query: strin
       matches.push(command);
     }
   }
-  const rows = matches.map((c, i) => ({
-    key: `${c.root.id}:${c.name}`,
-    groupTitle: builtinCount && i === builtinCount ? t("0hKkS+") : undefined,
-    action: { kind: "command", command: c } as const,
-    content: <Content icon={<SlashIcon size="xs" color="currentColor" className="icon" />} heading={
-      <>{`/${c.displayName}`}<CommandPreview options={c.options} /></>
-    } secondary={c.description} />,
-  }));
+  const rows = commandRows(matches);
+  if (builtinCount && rows.length > builtinCount) rows[builtinCount].groupTitle = t("0hKkS+");
   const title = botName == null ? t(builtinCount ? "fI5MTa" : "0hKkS+") : tx("HFRoZR", { prefix: `@${botName} ${query}` });
   const trailing = setting("textAndImages", "useLegacyChatInput") === true
     ? <button type="button" className="anchor body-xs/normal" onClick={openLegacyInputNotice}>{t("8a0P0y")}</button> : undefined;

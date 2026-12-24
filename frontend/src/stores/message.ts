@@ -89,12 +89,14 @@ on<{ channelId: string }>("OPEN_LIVE_STREAM", ({ channelId }) => {
 
 on<ReadyPayload>("READY", (raw) => {
   const s = state();
+  const unsent = [...s.channels.values()].flatMap((cm) => cm.messages.filter((m) => m.pendingSend && m.author.id === raw.user.id));
   s.generation++;
   s.channels.clear();
   for (const [channelId, msgs] of Object.entries(raw.cached_messages ?? {})) {
     const cm = list.loadSuccess(list.emptyChannel(channelId), { messages: msgs, kind: "initial", limit: 50 });
-    state().channels.set(channelId, { ...cm, cached: true });
+    s.channels.set(channelId, { ...cm, cached: true });
   }
+  for (const message of unsent) s.channels.set(message.channel_id, list.receive(getChannelMessages(message.channel_id), message));
   touch(useMessageStore);
 });
 

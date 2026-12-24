@@ -15,6 +15,7 @@ const optional = new Set<HookName>(["status.device", "sticker.text", "composer.d
 function fits(name: HookName, value: unknown, next: unknown): boolean {
   if (elements.has(name)) return next !== undefined;
   if (optional.has(name)) return next === undefined || typeof next === "string";
+  if (name === "command.typed") return next === undefined || typeof next === "object" && next !== null;
   return typeof next === typeof value && Array.isArray(next) === Array.isArray(value) && (next === null) === (value === null);
 }
 

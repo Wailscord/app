@@ -6,6 +6,7 @@ import { isMac } from "@/keybinds";
 import { EmojiPicker } from "@/views/expression";
 import type { AutocompleteAction } from "./autocomplete/Autocomplete";
 import { EmojiButton } from "./Buttons";
+import { typedEmoji } from "./content";
 import { Editor, type EditorHandle } from "./editor/Editor";
 import { emojiText, handleInputKey, insertSuggestion, Suggestions, useAutocomplete } from "./MessageInput";
 import { CharacterCount } from "./MessageLength";
@@ -73,7 +74,7 @@ export function EditInput({ channel, value, max, mode, disabled, onChange, submi
     <div className="scrollableContainer themedBackground">
       <div className="inner">
         <div className="textArea textAreaSlate">
-          <Editor ref={editor} value={value} soundmoji={soundmoji} onChange={(text, at) => { onChange(text); setCaret(at); }} onCaret={setCaret} onKeyDown={keyDown}
+          <Editor ref={editor} value={value} soundmoji={soundmoji} resolveEmoji={(name) => typedEmoji(name, channel)} onChange={(text, at) => { onChange(text); setCaret(at); }} onCaret={setCaret} onKeyDown={keyDown}
             singleLine={status} placeholder={status ? t("DUXxBh", { channelName: channel.name }) : note ? t("IAcEEn") : mode === "forward" ? t("ZroO3G") : ""}
             ariaLabel={t(status ? "Fq5lwN" : note ? "IAcEEn" : mode === "forward" ? "ZroO3G" : "ZXE1s4")} guildId={guildId} disabled={disabled}
             activeSuggestion={ac.open ? ac.selected : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />

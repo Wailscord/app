@@ -2,7 +2,7 @@ import type { Channel, Emoji, StickerItem } from "@/discord/types";
 import { t } from "@/i18n";
 import type { PostMessageInput, UploadedAttachment } from "@/platform/types";
 import { UploadRefused } from "@/platform/uploadRefused";
-import { can, getChannel, getCurrentUser, getCurrentUserId, getDraft, getGuild, isBlocked, isPrivateChannel, isThread, isUnavailable, setDraft } from "@/stores";
+import { can, getChannel, getChannelMessages, getCurrentUser, getCurrentUserId, getDraft, getGuild, isBlocked, isPrivateChannel, isThread, isUnavailable, setDraft } from "@/stores";
 import type { VoiceRecording } from "@/views/audio/recording";
 import { MessageFlags } from "@/views/chat/constants";
 import { messageContent, sendMessage } from "@/stores/actions/messages";
@@ -18,6 +18,7 @@ import { canPostExpression, canSendSticker, stickerText } from "@/stores/sticker
 import { reportGifSelection } from "@/views/expression/gifSource";
 import { validGif } from "@/utils/gif";
 import { Permissions } from "@/utils/permissions";
+import { createNonce } from "@/utils/snowflake";
 import { recordStickerUse } from "@/views/expression/pickerSettings";
 import { fileLimitMB, fileProblem } from "@/views/forum/files";
 import { useUIState, type PendingReply } from "@/views/uiState";
@@ -216,7 +217,16 @@ function clearSubmitted(id: string, { text, reply, uploads, sticker }: Submitted
   if (text !== undefined && getDraft(id) === text) setDraft(id, "");
 }
 
-export async function submitDraft(channel: Channel, input?: DraftInput) {
+const isShown = (id: string, nonce: string) => getChannelMessages(id).messages.some((message) => message.nonce === nonce);
+
+function exceedsLimit(id: string, content: string, maximum: number, command?: TextCommand) {
+  if (content.length <= maximum) return false;
+  if (command) throw new Error(t("ycEPx/", { maximum }));
+  useComposerStore.getState().setUploadIssue(id, { message: t("l8rYLt"), retry: false });
+  return true;
+}
+
+export async function submitDraft(channel: Channel, input?: DraftInput, onShown?: () => void) {
   const { id } = channel;
   const author = getCurrentUser();
   const store = useComposerStore.getState();
@@ -233,11 +243,7 @@ export async function submitDraft(channel: Channel, input?: DraftInput) {
   if (!content && !uploads?.length && !sticker) return false;
   const revision = authRevision;
   const current = () => useScheduledMessages.getState().drafts === drafts && authRevision === revision && getCurrentUserId() === author.id;
-  if (content.length > messageLengthLimit(author.premium_type)) {
-    if (command) throw new Error(t("ycEPx/", { maximum: messageLengthLimit(author.premium_type) }));
-    store.setUploadIssue(id, { message: t("l8rYLt"), retry: false });
-    return false;
-  }
+  if (exceedsLimit(id, content, messageLengthLimit(author.premium_type), command)) return false;
   if (timestamp != null) {
     const problem = scheduleError(timestamp, scheduleRange());
     if (problem) throw new Error(problem);
@@ -279,15 +285,19 @@ export async function submitDraft(channel: Channel, input?: DraftInput) {
       if (drafts.get(id) === timestamp) setDraftTime(id);
       return timestamp;
     }
-    const result = sendMessage(id, content, { attachments, messageReference, allowedMentions, stickers: sticker && [sticker], tts });
-    if (locked?.length) explainLockedEmoji(channel, locked);
-    if (attachments) clearSubmitted(id, submitted);
-    const sent = await result;
-    if (!attachments) {
-      if (!sent || !current()) return false;
-      recordExpressionUse(sticker, gif);
+    const nonce = createNonce();
+    const result = sendMessage(id, content, { nonce, attachments, messageReference, allowedMentions, stickers: sticker && [sticker], tts });
+    const shown = isShown(id, nonce);
+    if (shown) {
       clearSubmitted(id, submitted);
+      onShown?.();
     }
+    if (locked?.length) explainLockedEmoji(channel, locked);
+    const sent = await result;
+    if (!current() || !sent && !shown) return false;
+    if (!sent) return;
+    if (!shown) clearSubmitted(id, submitted);
+    if (!attachments) recordExpressionUse(sticker, gif);
   } finally {
     if (uploads && useComposerStore.getState().uploading[id]?.files === uploads) {
       useComposerStore.setState((s) => ({ uploading: { ...s.uploading, [id]: undefined } }));

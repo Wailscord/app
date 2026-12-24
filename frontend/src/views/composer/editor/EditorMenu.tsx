@@ -14,7 +14,7 @@ import { spellingTarget } from "./spelling";
 import type { TokenRange } from "./tokens";
 
 type Selection = [number, number];
-type Replace = (text: string, range: Selection) => void;
+type Replace = (text: string, range: Selection, pasted?: boolean) => void;
 interface MenuProps {
   selection: Selection;
   text: string;
@@ -54,7 +54,7 @@ export function useEditorMenu({ value, disabled, onPasteFiles, onPasteText, comp
     openContextMenu(event, (close) => <EditorMenu close={close} signal={signal} target={target}
       text={value.slice(a, b)} selection={selection} compose={compose === true}
       replace={(text, range) => { if (current()) replace(text, range); }}
-      pasteText={(text) => { if (current() && !onPasteText?.(text)) replace(text.replaceAll(/\r\n?/g, "\n"), selection); }}
+      pasteText={(text) => { if (current() && !onPasteText?.(text)) replace(text.replaceAll(/\r\n?/g, "\n"), selection, true); }}
       attach={onPasteFiles && ((files) => { if (current()) onPasteFiles(files); })} />);
   };
 }

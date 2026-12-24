@@ -54,6 +54,15 @@ export function markdownLeaves(source: string): Leaf[] {
   return parseLeaves(source, { inline: true, allowLinks: true, allowHeading: true }) as Leaf[];
 }
 
+export function literalAt(source: string): (offset: number) => boolean {
+  const leaves = markdownLeaves(source);
+  let index = 0, end = leaves[0].content.length;
+  return (offset) => {
+    while (end <= offset) end += leaves[++index].content.length;
+    return leaves[index].literal === true;
+  };
+}
+
 export function codeAt(source: string, caret: number): "inline" | "block" | null {
   if (!source.includes("`")) return null;
   let mode: "inline" | "block" | null = null;

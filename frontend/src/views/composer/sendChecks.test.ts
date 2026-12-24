@@ -3,8 +3,10 @@ import { ChannelType, type Channel, type Sticker } from "@/discord/types";
 import type { SendMessageInput } from "@/platform/types";
 import { emit, getChannel, getDraft, getMessages, setDraft } from "@/stores";
 import { sendMessage } from "@/stores/actions/messages";
+import { useRolePreviewStore } from "@/stores/rolePreview";
 import { indexStickerPacks } from "@/stores/stickerAccess";
 import { slowmodeRemaining } from "@/stores/slowmode";
+import { useUIState } from "@/views/uiState";
 import { useSendWarning } from "./sendChecks";
 import { useComposerStore } from "./store";
 import { submitDraft } from "./submit";
@@ -71,6 +73,66 @@ test("a mention inside code or a direct message needs no answer, a leaked token 
   expect(warning()).toBeDefined();
   warning()?.answer(false);
   expect(await sending).toBe(false);
+});
+
+test("the text leaves the message box at once, and a failed message stays in the chat", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  send.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+  const reply = { messageId: "77", author: user, mention: true };
+  useUIState.getState().setReply(dm.id, reply);
+  setDraft(dm.id, "hello");
+  const sending = submitDraft(live(dm.id));
+  expect(getDraft(dm.id)).toBe("");
+  expect(useUIState.getState().replies[dm.id]).toBeUndefined();
+  setDraft(dm.id, "next");
+  answer({ status: 500, body: {} });
+  await sending;
+  expect(getDraft(dm.id)).toBe("next");
+  expect(getMessages(dm.id)).toEqual([expect.objectContaining({ content: "hello", state: "SEND_FAILED" })]);
+});
+
+test("the text stays if the chat never showed the message", async () => {
+  setDraft(text.id, "hello");
+  useRolePreviewStore.getState().byGuild.set("10", { userId: "1", roleIds: [] });
+  const sending = submitDraft(live(text.id));
+  await expect(sending).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  expect(getDraft(text.id)).toBe("hello");
+});
+
+test("messages go out in the order they were written, also after one fails", async () => {
+  const answers: ((value: unknown) => void)[] = [];
+  send.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+  const texts = () => send.mock.calls.map(([, body]) => (body as SendMessageInput).content);
+  const all = ["one", "two", "three"].map((content) => {
+    setDraft(dm.id, content);
+    return submitDraft(live(dm.id));
+  });
+  expect(getMessages(dm.id).map(({ content }) => content)).toEqual(["one", "two", "three"]);
+  expect(texts()).toEqual(["one"]);
+  answers[0]({ status: 500, body: {} });
+  await vi.waitFor(() => expect(texts()).toEqual(["one", "two"]));
+  answers[1]({ status: 200, body: { id: "202", channel_id: dm.id, author: user, content: "two", mentions: [], attachments: [], type: 0 } });
+  await vi.waitFor(() => expect(texts()).toEqual(["one", "two", "three"]));
+  answers[2]({ status: 500, body: {} });
+  await Promise.all(all);
+});
+
+test("a failed message survives a new session and a jump to old messages, but not another account", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  send.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+  setDraft(dm.id, "hello");
+  const sending = submitDraft(live(dm.id));
+  const reconnect = (me: typeof user) => emit("READY", { user: me, session_id: "again", private_channels: [dm], guilds: [] });
+  reconnect(user);
+  answer({ status: 500, body: {} });
+  await sending;
+  const failed = () => getMessages(dm.id).filter((message) => message.state === "SEND_FAILED").map(({ content }) => content);
+  expect(failed()).toEqual(["hello"]);
+  emit("LOAD_MESSAGES_SUCCESS", { channelId: dm.id, kind: "around", around: "150", limit: 2, messages: [{ id: "150", channel_id: dm.id, author: user, content: "old", mentions: [] }] });
+  expect(failed()).toEqual(["hello"]);
+  reconnect({ ...user, id: "2" });
+  expect(getMessages(dm.id)).toEqual([]);
 });
 
 test("a rejected send explains itself", async () => {

@@ -61,13 +61,13 @@ async function startThread(channel: Channel, name: string, message: string) {
   void sendMessage(thread.id, content, { location: "thread_creation" }).catch((error: unknown) => console.error("[composer] thread starter failed", error));
 }
 
-export async function runBuiltin(source: Channel, name: Exclude<BuiltinName, "schedule" | "leave" | "sticker" | "gif">, options: CommandOptionValue[]) {
+export async function runBuiltin(source: Channel, name: Exclude<BuiltinName, "schedule" | "leave" | "sticker" | "gif">, options: CommandOptionValue[], onShown?: () => void) {
   const channel = requireBuiltin(source, name);
   const text = (field: string) => {
     const option = options.find((o) => o.name === field);
     return option && "value" in option && typeof option.value === "string" ? option.value : "";
   };
-  if (isTextCommand(name)) return submitDraft(channel, { command: name, message: text("message") });
+  if (isTextCommand(name)) return submitDraft(channel, { command: name, message: text("message") }, onShown);
   if (name === "msg") return sendPrivate(channel, text("user"), text("message"));
   if (name === "thread") return startThread(channel, text("name"), text("message"));
   const { users } = useUserStore.getState();

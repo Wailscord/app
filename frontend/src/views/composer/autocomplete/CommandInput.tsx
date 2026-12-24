@@ -14,12 +14,13 @@ import { recordAppCommand } from "@/views/expression/pickerSettings";
 import { registerComposerShortcuts, useComposerStore } from "../store";
 import { uploadFiles } from "../fileTransfer";
 import { executeCommand, type CommandOption, type CommandOptionValue } from "@/stores/actions/composer";
+import { typedEmoji } from "../content";
 import { Editor, type EditorHandle } from "../editor/Editor";
 import { openGroupDMModal } from "@/views/menus/groupDM";
 import { scheduledToast } from "../Schedule";
 import { submitDraft, type Expression } from "../submit";
 import { Autocomplete, optionResults, useAutocompleteResults, type AutocompleteAction } from "./Autocomplete";
-import { commandArguments, type OptionError, type SlashCommand } from "./commands";
+import { commandArguments, typedFields, type OptionError, type SlashCommand } from "./commands";
 import { requireBuiltin } from "./builtins";
 import { ExpressionResults } from "./ExpressionResults";
 import { runBuiltin } from "./runBuiltin";
@@ -31,6 +32,7 @@ import { findTrigger } from "./trigger";
 
 interface CommandInputProps {
   command: SlashCommand;
+  argument: string;
   showEmoji: boolean;
   channel: Channel;
   onInsertGif(url: string): void;
@@ -80,9 +82,9 @@ function useCommandSubmit(props: CommandInputProps, root: React.RefObject<HTMLDi
       } else if (builtin === "gif" || builtin === "sticker") {
         if (!expression) throw new Error(t("xi5aah"));
         requireBuiltin(channel, builtin);
-        result = await submitDraft(channel, expression);
+        result = await submitDraft(channel, expression, onClose);
       } else if (builtin) {
-        result = await runBuiltin(channel, builtin, args.options);
+        result = await runBuiltin(channel, builtin, args.options, onClose);
       } else {
         await sendApplicationCommand(props, args, mounted);
       }
@@ -100,11 +102,12 @@ function useCommandSubmit(props: CommandInputProps, root: React.RefObject<HTMLDi
 
 function useCommandFields(props: CommandInputProps) {
   const { command, channel, onClose } = props;
+  const [typed] = useState(() => typedFields(command, props.argument));
   const [fields, setFields] = useState(() => new Map<string, string | File>(
-    command.options.filter((o) => o.required || (command.builtin && o.type === 3 && command.options.length === 1)).map((o) => [o.name, ""]),
+    command.options.filter((o) => o.required || typed.has(o.name) || (command.builtin && o.type === 3 && command.options.length === 1)).map((o) => [o.name, typed.get(o.name) ?? ""]),
   ));
-  const [name, setName] = useState(() => fields.keys().next().value ?? "");
-  const [query, setQuery] = useState("");
+  const [name, setName] = useState(() => [...typed.keys()].at(-1) ?? fields.keys().next().value ?? "");
+  const [query, setQuery] = useState(typed.get("") ?? "");
   const [error, setError] = useState<OptionError | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const resolve = useRef<(name: string, label: string) => string | number | undefined>(undefined);
@@ -230,6 +233,7 @@ export function CommandInput(props: CommandInputProps) {
   const { expression, index, results, rows, selected, setCaret, setDismissed, setFocused, setSelected, text, trigger } = useCommandSuggestions(props, state);
   const editor = useRef<EditorHandle>(null);
   useEscapeLayer(() => { if (rows?.length) setDismissed(true); else onClose(); }, usePhone());
+  useLayoutEffect(() => { if (text) editor.current?.insert("", [text.length, text.length]); }, []);
 
   function pick(action: AutocompleteAction) {
     if (action.kind === "option") {
@@ -272,6 +276,7 @@ export function CommandInput(props: CommandInputProps) {
     if (option?.type === 11) return <AttachmentValue file={v} types={option.file_types} disabled={sending} onFocus={() => setName(field)} onSelect={(file) => { update(field, file); move(1); }} />;
     return <Editor ref={!sending && name === field ? (h) => { editor.current = h; setEditorRef(h); } : undefined}
       ariaLabel={option?.name_localized ?? option?.name ?? t("+1H47t")} placeholder="" disabled={sending} guildId={channel.guild_id ?? null}
+      resolveEmoji={option?.type === 3 && !option.choices?.length ? (name) => typedEmoji(name, channel) : undefined}
       activeSuggestion={name === field && rows?.length ? index : undefined}
       value={typeof v === "string" ? v : ""} onChange={(next, at) => { update(field, next); setCaret(at); }} onCaret={setCaret}
       onFocus={() => { setName(field); setFocused(true); }} onBlur={() => setFocused(false)} />;

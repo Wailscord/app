@@ -32,7 +32,7 @@ test.each(["rejected", "replaced"])("a %s GIF send cannot report a selection", a
   if (state === "rejected") service.sendMessage.mockResolvedValueOnce({ status: 403, body: { code: 50013 } });
   const sending = submitDraft(dm, pick);
   if (state === "replaced") emit("AUTH_SESSION_CHANGE", {});
-  await expect(sending).resolves.toBe(false);
+  await expect(sending).resolves.toBe(state === "rejected" ? undefined : false);
   expect(service.request).not.toHaveBeenCalled();
 });
 

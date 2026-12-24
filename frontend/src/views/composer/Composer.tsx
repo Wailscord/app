@@ -45,12 +45,14 @@ import { setReaction } from "@/stores/actions/reactions";
 import { showActionError } from "@/views/menus/alert";
 import { useScheduledMessages } from "@/stores/scheduledMessages";
 import { canPostExpression, canSendSticker, stickerText } from "@/stores/stickerAccess";
+import { useHasHook } from "@/extensions/hooks";
 import { showToast } from "@/extensions/registry";
 import { registerCommandTarget } from "./commandTargets";
 import { launcherAllowed, useLaunchedApp } from "./appLauncher";
 import { CommandInput } from "./autocomplete/CommandInput";
 import type { SlashCommand } from "./autocomplete/commands";
 import { isTextCommand, requireBuiltin, typedBuiltin } from "./autocomplete/builtins";
+import { loadTypedCommands, typedArgument, useTypedCommands, type TypedCommands } from "./autocomplete/typedCommands";
 import { runBuiltin } from "./autocomplete/runBuiltin";
 import { ExpressionResults } from "./autocomplete/ExpressionResults";
 import { Permissions, displayName, privateChannelName } from "@/utils";
@@ -67,7 +69,7 @@ import { CharacterCount, showMessageLimit } from "./MessageLength";
 import { AttachButton, ChatButtons } from "./Buttons";
 import { useChatBarButtons } from "./chatBar";
 import { messageLengthLimit } from "@/discord/nitroPerk";
-import { pasteLongText } from "./content";
+import { pasteLongText, typedEmoji } from "./content";
 import { Editor, type EditorHandle, type EditorProps } from "./editor/Editor";
 import { useEntityDrop } from "./entityDrag";
 import { sendDroppedFiles, submitDraft, type Expression } from "./submit";
@@ -151,6 +153,17 @@ function editLastMessage(channelId: string) {
   if (last != null) useUIState.getState().setEditing(channelId, last.id);
 }
 
+function handleIdleKey(e: KeyboardEvent<HTMLElement>, channelId: string, value: string, replying: boolean) {
+  if (e.defaultPrevented || e.altKey || e.shiftKey) return;
+  if (e.key === "ArrowUp" && !value) {
+    e.preventDefault();
+    editLastMessage(channelId);
+  } else if (e.key === "Escape" && replying) {
+    e.preventDefault();
+    useUIState.getState().setReply(channelId, undefined);
+  }
+}
+
 export function Composer({ channel }: ComposerProps) {
   const me = useCurrentUser();
   const member = useMember(channel.guild_id, me?.id);
@@ -180,6 +193,7 @@ function useCommandSelection(channel: Channel, state: SendState) {
   }, [channel.id]);
   const [focused, setFocused] = useState(false);
   const [command, setCommand] = useState<SlashCommand | null>(null);
+  const [argument, setArgument] = useState("");
   const restoreFocus = useRef(false);
   useLayoutEffect(() => {
     if (!command && restoreFocus.current) {
@@ -195,8 +209,9 @@ function useCommandSelection(channel: Channel, state: SendState) {
     const draft = getDraft(channel.id);
     editor.current?.insert("/", [0, draft.match(/^\s*\//)?.[0].length ?? 0]);
   };
-  const selectCommand = useCallback((next: SlashCommand) => {
+  const selectCommand = useCallback((next: SlashCommand, typed = "") => {
     setCommand(next);
+    setArgument(typed);
     setFocused(false);
     stopTyping(channel.id);
   }, [channel.id]);
@@ -209,9 +224,13 @@ function useCommandSelection(channel: Channel, state: SendState) {
     }
     if (command || !state.canLaunch) return;
     const context = { id, guild_id, type };
-    return registerCommandTarget({ channel: context, mentions: state.canUseCommands, select: selectCommand });
+    return registerCommandTarget({ channel: context, mentions: state.canUseCommands, select: (next) => selectCommand(next) });
   }, [id, guild_id, type, acceptsCommands, state.canUseCommands, state.canLaunch, state.legacy, command, selectCommand]);
-  return { focused, setFocused, command, selectCommand, closeCommand, acceptsCommands, editor, setEditorRef, onUseApps };
+  const openTyped = useCallback((next: SlashCommand, value: string) => {
+    setDraft(id, "");
+    selectCommand(next, typedArgument(next, value));
+  }, [id, selectCommand]);
+  return { focused, setFocused, command, argument, openTyped, selectCommand, closeCommand, acceptsCommands, editor, setEditorRef, onUseApps };
 }
 
 function useAddFiles(channelId: string, { disabled, blocked, canAttach, maxMB }: SendState) {
@@ -229,7 +248,44 @@ function attachesSticker(id: string, value: string, trigger?: AutocompleteTrigge
   return (trigger ? value.slice(0, trigger.start) + value.slice(trigger.end) : value).trim() !== "";
 }
 
-function useDraftSubmit(channel: Channel, state: SendState, value: string, command: SlashCommand | null, editor: RefObject<EditorHandle | null>) {
+function refuseCommand(reason: string) {
+  showToast(`${reason} To send it as text, put a space before the slash.`, { kind: "error" });
+  return true;
+}
+
+function useCommandGuard(channel: Channel, legacy: boolean, value: string, typed: TypedCommands | undefined, open: (command: SlashCommand, value: string) => void) {
+  const { id } = channel;
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const guarded = useHasHook("command.typed") && !legacy && /^\/[\p{L}\p{M}\p{N}_-]+(?:\s|$)/u.test(value);
+  return !guarded ? undefined : async () => {
+    let found = typed;
+    try {
+      found ??= await loadTypedCommands(channel, value);
+    } catch {
+      return refuseCommand("The commands didn't load, so nothing was sent.");
+    }
+    if (!mounted.current || getDraft(id) !== value) return true;
+    if (!found) return false;
+    const command = found.chosen ?? found.commands[0];
+    const busy = !!useUIState.getState().replies[id] || useScheduledMessages.getState().drafts.has(id);
+    if (!command.builtin && (busy || !command.available?.())) return refuseCommand(busy ? "Commands don't work in replies and scheduled messages." : "You can't use this command here.");
+    open(command, value);
+    return true;
+  };
+}
+
+function useTypedOpening(channel: Channel, { legacy, canLaunch }: SendState, value: string, active: boolean, open: (command: SlashCommand, value: string) => void) {
+  const typed = useTypedCommands(channel, active && !legacy ? value : "", canLaunch);
+  const chosen = typed?.chosen;
+  useLayoutEffect(() => { if (chosen) open(chosen, value); }, [chosen, value, open]);
+  return { typed, openCommand: useCommandGuard(channel, legacy, value, typed, open) };
+}
+
+function useDraftSubmit(channel: Channel, state: SendState, value: string, command: SlashCommand | null, editor: RefObject<EditorHandle | null>, openCommand?: () => Promise<boolean>) {
   const [sending, setSending] = useState(false);
   const typed = state.legacy ? typedBuiltin(value) : undefined;
   const gifQuery = typed?.name === "gif" && /^\s*\/gif\s/i.test(value) ? typed.argument : null;
@@ -249,6 +305,11 @@ function useDraftSubmit(channel: Channel, state: SendState, value: string, comma
       showMessageLimit(channel, value.length, state.maxLength, state.canAttach);
       return;
     }
+    if (openCommand && !expression) {
+      setSending(true);
+      const opened = await openCommand().finally(() => setSending(false));
+      if (opened) return;
+    }
     const media = expression || placed ? undefined : postMediaFiles(channel);
     if (media) return openAddPostMedia(channel, media, () => void doSubmit(undefined, undefined, true));
     const { drafts } = useScheduledMessages.getState();
@@ -266,12 +327,13 @@ function useDraftSubmit(channel: Channel, state: SendState, value: string, comma
       if (typed?.name === "nick" && !expression) {
         await runBuiltin(channel, "nick", [{ type: 3, name: "new_nick", value: typed.argument }]);
       } else {
-        const scheduled = await submitDraft(channel, expression);
+        const clearTrigger = () => {
+          if (trigger && field && editor.current?.element() === field && getDraft(channel.id) === value) editor.current.insert("", [trigger.start, trigger.end]);
+        };
+        const scheduled = await submitDraft(channel, expression, clearTrigger);
         if (!current() || scheduled === false) return;
         if (typeof scheduled === "string") scheduledToast(scheduled);
-        if (trigger && field && editor.current?.element() === field && getDraft(channel.id) === value) {
-          editor.current.insert("", [trigger.start, trigger.end]);
-        }
+        clearTrigger();
         if (!legacySend) return;
       }
       if (current() && getDraft(channel.id) === value) setDraft(channel.id, "");
@@ -307,12 +369,13 @@ function useLengthLimit(value: string, { maxLength, legacy }: SendState, editor:
 function useComposerEditor(channel: Channel, state: SendState) {
   const value = useDraft(channel.id);
   const [caret, setCaret] = useState(value.length);
-  const { focused, setFocused, command, selectCommand, closeCommand, acceptsCommands, editor, setEditorRef, onUseApps } = useCommandSelection(channel, state);
+  const { focused, setFocused, command, argument, openTyped, selectCommand, closeCommand, acceptsCommands, editor, setEditorRef, onUseApps } = useCommandSelection(channel, state);
   const reply = useUIState((s) => s.replies[channel.id]);
-  const { doSubmit, gifQuery, sending } = useDraftSubmit(channel, state, value, command, editor);
   const editing = command == null && acceptsCommands;
   const active = focused && editing;
-  const { ac, soundmoji } = useAutocomplete(channel, editing ? value : "", caret, active && gifQuery == null, state.canLaunch ? "compose" : "builtins");
+  const { typed, openCommand } = useTypedOpening(channel, state, value, active, openTyped);
+  const { doSubmit, gifQuery, sending } = useDraftSubmit(channel, state, value, command, editor, openCommand);
+  const { ac, soundmoji } = useAutocomplete(channel, editing ? value : "", caret, active && gifQuery == null, state.canLaunch ? "compose" : "builtins", typed);
   const onChange = (next: string, at: number) => {
     setDraft(channel.id, next);
     setCaret(at);
@@ -323,6 +386,7 @@ function useComposerEditor(channel: Channel, state: SendState) {
     if (action.kind === "command") {
       if (!acceptsCommands || (!action.command.builtin && (!state.canLaunch || !action.command.available?.()))) return;
       if (state.legacy) return editor.current?.insert(`/${action.command.name} `, [0, ac.trigger.end]);
+      if (typed) return openTyped(action.command, value);
       const suffix = value.slice(ac.trigger.end);
       if (!suffix.trim() || !typedBuiltin(value)) setDraft(channel.id, suffix);
       selectCommand(action.command);
@@ -340,14 +404,7 @@ function useComposerEditor(channel: Channel, state: SendState) {
       return onChange("", 0);
     }
     handleInputKey(e, { ac, pick, doSubmit, value, caret });
-    if (e.defaultPrevented || e.altKey || e.shiftKey) return;
-    if (e.key === "ArrowUp" && !value) {
-      e.preventDefault();
-      editLastMessage(channel.id);
-    } else if (e.key === "Escape" && reply) {
-      e.preventDefault();
-      useUIState.getState().setReply(channel.id, undefined);
-    }
+    handleIdleKey(e, channel.id, value, !!reply);
   };
 
   const timeHint = ac.trigger?.type === "timestamps" ? <TimeHint invalid={!!ac.trigger.query.trim() && !ac.open} /> : null;
@@ -356,6 +413,7 @@ function useComposerEditor(channel: Channel, state: SendState) {
     ref: state.disabled ? undefined : setEditorRef,
     value: state.disabled ? "" : value,
     soundmoji,
+    resolveEmoji: (name) => typedEmoji(name, channel),
     onChange,
     onCaret: setCaret,
     activeSuggestion: ac.open ? ac.selected : undefined,
@@ -382,7 +440,7 @@ function useComposerEditor(channel: Channel, state: SendState) {
     ? <ExpressionResults channel={channel} kind="gif" query={gifQuery} sending={sending} onSelect={doSubmit} onInsertGif={insertGif} onClose={() => onChange("", 0)} />
     : <Suggestions ac={ac} pick={pick} />;
   const sendDisabled = sending || gifQuery != null;
-  return { command, closeCommand, onUseApps, editor, editorProps, setEditorRef, suggestions, timeHint, insertGif, remaining, selectOverflow, reply, addFiles, doSubmit, sendDisabled };
+  return { command, argument, closeCommand, onUseApps, editor, editorProps, setEditorRef, suggestions, timeHint, insertGif, remaining, selectOverflow, reply, addFiles, doSubmit, sendDisabled };
 }
 
 const AppLauncherPanel = lazy(() => import("./AppLauncherPanel"));
@@ -442,7 +500,7 @@ function ComposerPicker({ channel, picker, commanding, anchor, editor, onSubmit 
 function TextComposer({ channel }: ComposerProps) {
   const { id } = channel;
   const state = useSendState(channel);
-  const { command, closeCommand, onUseApps, editor, editorProps, setEditorRef, suggestions, timeHint, insertGif, remaining, selectOverflow, reply, addFiles, doSubmit, sendDisabled } = useComposerEditor(channel, state);
+  const { command, argument, closeCommand, onUseApps, editor, editorProps, setEditorRef, suggestions, timeHint, insertGif, remaining, selectOverflow, reply, addFiles, doSubmit, sendDisabled } = useComposerEditor(channel, state);
   const container = useRef<HTMLDivElement>(null);
   const buttons = useChatBarButtons(container, state.blocked, !!state.recipient?.bot);
   const form = useRef<HTMLFormElement>(null);
@@ -476,7 +534,7 @@ function TextComposer({ channel }: ComposerProps) {
           {acceptsFiles && <UploadTray channelId={channel.id} />}
           <div className={cx("inner", state.disabled && "innerDisabled")}>
             {command != null && !state.disabled && container.current != null
-              ? <CommandInput command={command} channel={channel} setEditorRef={setEditorRef} onClose={closeCommand} onInsertGif={insertGif} container={container.current} bar={commandBar} showEmoji={buttons.emoji} />
+              ? <CommandInput command={command} argument={argument} channel={channel} setEditorRef={setEditorRef} onClose={closeCommand} onInsertGif={insertGif} container={container.current} bar={commandBar} showEmoji={buttons.emoji} />
               : <InputRow channel={channel} state={state} onUpload={addFiles} onUseApps={onUseApps} picker={picker?.view ?? null} buttons={buttons}
                   onSubmit={doSubmit} sendDisabled={sendDisabled} hasText={!!editorProps.value.trim()}>
                   <Editor {...editorProps} />

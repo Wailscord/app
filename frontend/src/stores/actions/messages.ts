@@ -245,6 +245,15 @@ export function outgoingMessageFlags(channelId: string, flags = 0) {
 let sending = 0;
 export const sendQueueFull = () => sending > 5;
 
+const sends = new Map<string, Promise<unknown>>();
+function inOrder<T>(channelId: string, send: () => Promise<T>): Promise<T> {
+  const before = sends.get(channelId);
+  const result = before ? before.then(send) : send();
+  const settled = result.catch(() => undefined).then(() => { if (sends.get(channelId) === settled) sends.delete(channelId); });
+  sends.set(channelId, settled);
+  return result;
+}
+
 type PendingSend = NonNullable<ClientMessage["pendingSend"]>;
 
 function optimistic(channelId: string, body: PendingSend, author: User): ClientMessage {
@@ -358,20 +367,22 @@ async function sendPrepared(channelId: string, body: PendingSend, showPending: b
     emit("MESSAGE_CREATE_OPTIMISTIC", message);
   }
   const login = downtimeLogin();
-  let res: APIResponse<Message & DiscordError>;
+  const stale = () => epoch !== sessionEpoch && (me == null || getCurrentUser()?.id !== me.id);
+  const post = () => DiscordService.sendMessage<Message & DiscordError>(channelId, body);
+  let res: APIResponse<Message & DiscordError> | null;
   sending++;
   try {
     res = clipSignal ? await DiscordService.sendClips<Message & DiscordError>(channelId, body, clipSignal) :
-      await DiscordService.sendMessage<Message & DiscordError>(channelId, body);
+      me == null ? await post() : await inOrder(channelId, async () => stale() ? null : post());
   } catch (err) {
-    if (epoch !== sessionEpoch) return null;
+    if (stale()) return null;
     if (me != null) emit("MESSAGE_SEND_FAILED", { channelId, nonce, message: wave ? t("Q0x94X") : String(err) });
     if (wave) return null;
     throw err;
   } finally {
     sending--;
   }
-  if (epoch !== sessionEpoch || (current && !current())) return null;
+  if (!res || stale() || (current && !current())) return null;
   if (res.status === 0 || res.status >= 400) {
     checkDowntimeDenial(login, res);
     if (body.content_inventory_entry || body.checkpoint_audience || body.clip_audience) throw new DiscordAPIError(res.status, { code: res.body?.code, retry_after: res.body?.retry_after });

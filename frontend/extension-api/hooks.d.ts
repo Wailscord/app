@@ -22,6 +22,17 @@ export interface TimestampSuggestion {
   divider?: boolean;
 }
 
+/** A slash command that the user can run in a channel. */
+export interface TypedCommand {
+  id: string;
+  /** ID of its app, or "-1" for a command of the client itself. */
+  applicationId: string;
+  /** The full name, for example "role add". */
+  name: string;
+  /** `type` is Discord's type of the option, for example 3 for text. */
+  options: { name: string; type: number; required: boolean }[];
+}
+
 /** A part of the client that isn't needed to chat. */
 export type ClientPart =
   /** Entries above the DM list. */
@@ -195,6 +206,13 @@ export interface Hooks {
   "stream.unlocked"(unlocked: boolean): boolean;
   /** Suggestions for what the user typed after @time. */
   "timestamp.suggestions"(found: TimestampSuggestion[], context: { query: string }): TimestampSuggestion[];
+  /**
+   * The command that opens although the user only typed its name and never chose it from the list. `matches` are the
+   * commands with that name, and `argument` is the text after it, which goes into the first option. While an extension
+   * uses this hook, the list stays open after the name, and the client doesn't send a command as a message. A space
+   * before the slash still does.
+   */
+  "command.typed"(command: TypedCommand | undefined, context: { channelId: string; matches: readonly TypedCommand[]; argument: string }): TypedCommand | undefined;
   /**
    * The text to insert when the user drops a person, channel or server on a chat, which is possible only while an
    * extension uses this hook.

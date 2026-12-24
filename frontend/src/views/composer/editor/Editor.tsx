@@ -8,6 +8,7 @@ import { learnedRanges } from "./spelling";
 import { domToOffset, placeSelection, readCaret, readValue, selectionRange, ZERO_WIDTH } from "./dom";
 import { FormatToolbar } from "./FormatToolbar";
 import { indentCode, toggleFormat, type Format } from "./formatting";
+import { convertEmojiNames } from "./emojiNames";
 import { deleteAt, overflowStart, replaceRange, snapCaret, snapRange, type DeleteUnit, type EditResult } from "./ops";
 import { pastedFiles } from "./pastedFiles";
 import { Pill } from "./Pill";
@@ -28,6 +29,7 @@ export interface EditorProps {
   onKeyDown?(e: KeyboardEvent<HTMLElement>): void;
   activeSuggestion?: number;
   soundmoji?: SoundmojiDraft;
+  resolveEmoji?(name: string): string | undefined;
   onPasteFiles?(files: File[]): void;
   onPasteText?(text: string): boolean;
   highlightOverflowAfter?: number;
@@ -117,6 +119,7 @@ interface Ctx {
   pendingSelection: { current: EditorChange | null };
   history: { current: History };
   onChange(value: string, caret: number): void;
+  resolveEmoji: EditorProps["resolveEmoji"];
   disabled: boolean;
 }
 
@@ -149,6 +152,13 @@ function commit(ctx: Ctx, next: EditorChange, coalesce = false, before = current
     placeSelection(ctx.root.current, next.start ?? next.caret, next.caret);
   }
   ctx.onChange(next.value, next.caret);
+}
+
+function insertTyped(ctx: Ctx, text: string, [a, b]: [number, number], coalesce = false) {
+  const typed = replaceRange(ctx.valueRef.current, a, b, text);
+  const converted = ctx.resolveEmoji && convertEmojiNames(typed, a, ctx.resolveEmoji);
+  commit(ctx, converted ?? typed, coalesce && !converted, [a, b]);
+  if (converted) ctx.history.current.past.push(typed);
 }
 
 function followKeyboard(ctx: Ctx) {
@@ -209,7 +219,7 @@ function handleBeforeInput(ctx: Ctx, e: InputEvent) {
   const [a, b] = range;
   if (e.inputType.startsWith("insert")) {
     const text = e.inputType === "insertParagraph" || e.inputType === "insertLineBreak" ? "\n" : (e.data ?? e.dataTransfer?.getData("text/plain") ?? "");
-    if (text !== "") commit(ctx, replaceRange(v, a, b, text.replaceAll(/\r\n?/g, "\n")), e.inputType === "insertText", range);
+    if (text !== "") insertTyped(ctx, text.replaceAll(/\r\n?/g, "\n"), range, e.inputType === "insertText");
     return;
   }
   if (!e.inputType.startsWith("delete")) return;
@@ -293,8 +303,9 @@ function useSurfaceHandlers(ctx: Ctx, props: EditorProps) {
     onContextMenu: (event: React.MouseEvent<HTMLDivElement>) => {
       if (ctx.composition.current) return;
       const selection = currentRange(ctx);
-      menu(event, selection, ctx.ranges, (text, [a, b]) => {
-        commit(ctx, replaceRange(ctx.valueRef.current, a, b, text), false, selection);
+      menu(event, selection, ctx.ranges, (text, [a, b], pasted) => {
+        if (pasted) insertTyped(ctx, text, [a, b]);
+        else commit(ctx, replaceRange(ctx.valueRef.current, a, b, text), false, selection);
       });
     },
     onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
@@ -324,8 +335,7 @@ function useSurfaceHandlers(ctx: Ctx, props: EditorProps) {
       const raw = e.clipboardData.getData("text/plain");
       if (props.onPasteText?.(raw)) return;
       const text = raw.replaceAll(/\r\n?/g, "\n");
-      const [a, b] = currentRange(ctx);
-      if (text !== "") commit(ctx, replaceRange(ctx.valueRef.current, a, b, text));
+      if (text !== "" && !ctx.composition.current) insertTyped(ctx, text, currentRange(ctx));
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => e.preventDefault(),
     onCopy: (e: ClipboardEvent<HTMLDivElement>) => copySelection(e.clipboardData, ctx.valueRef.current, currentRange(ctx), e),
@@ -495,6 +505,7 @@ function SlateEditor(props: EditorProps) {
     pendingSelection: useRef<EditorChange | null>(null),
     history: useRef<History>({ past: [], future: [], lastPush: 0, typingCaret: null }),
     onChange: props.onChange,
+    resolveEmoji: rich ? props.resolveEmoji : undefined,
     disabled: props.disabled === true,
   };
   useEditorValue(ctx, props);

@@ -8,6 +8,7 @@ vi.mock("@/platform/native", () => ({
 
 import { findTrigger } from "./autocomplete/trigger";
 import { atomicRanges, segmentLine, serializeToken } from "./editor/tokens";
+import { convertEmojiNames } from "./editor/emojiNames";
 import { deleteAt, snapCaret } from "./editor/ops";
 import { prepareContent } from "./content";
 import { registerComposerShortcuts, runComposerShortcut, toggleCombinedPicker, useComposerStore } from "./store";
@@ -89,6 +90,15 @@ describe("findTrigger", () => {
     expect(findTrigger(":smile:", 7)).toBeNull();
   });
 
+  it("starts a word after an emoji, a mention or a bracket like Discord", () => {
+    expect(findTrigger("\u{1F600}:smi", 6)).toEqual({ type: "emojis", query: "smi", start: 2, end: 6 });
+    expect(findTrigger(`<:blob:${EMOJI}>:smi`, EMOJI.length + 12)).toMatchObject({ type: "emojis", query: "smi", start: EMOJI.length + 8 });
+    expect(findTrigger(`<@${USER}>@al`, USER.length + 6)).toMatchObject({ type: "mentions", query: "al" });
+    expect(findTrigger("see (:smi", 9)).toMatchObject({ type: "emojis", query: "smi", start: 5 });
+    expect(findTrigger("hello:smi", 9)).toBeNull();
+    expect(findTrigger("\u{1F600}", 2)).toBeNull();
+  });
+
   it("uses the word before the caret, not the end of the value", () => {
     expect(findTrigger("@ali tail", 4)).toEqual({ type: "mentions", query: "ali", start: 0, end: 4 });
   });
@@ -129,6 +139,21 @@ describe("mention serialization", () => {
     expect(deleteAt(value, value.length, false, "char")).toEqual({ value: "a ", caret: 2 });
     expect(snapCaret(value, 5)).toBe(2);
     expect(snapCaret(value, value.length - 2)).toBe(value.length);
+  });
+
+  it("sends names with a single letter as emoji too", () => {
+    expect(prepareContent(":b: :x: :q: 12:30:45 pi\u00F1ata", null)).toBe("\u{1F171}\uFE0F \u274C :q: 12:30:45 pi\u00F1ata");
+  });
+
+  it("turns a name into its emoji as soon as the last colon is there", () => {
+    const names: Record<string, string> = { b: "\u{1F171}\uFE0F", smile: "\u{1F604}", blob: `<:blob:${EMOJI}>` };
+    const type = (value: string, from: number, caret = value.length) => convertEmojiNames({ value, caret }, from, (name) => names[name]);
+    expect(type(":b:", 2)).toEqual({ value: names.b, caret: names.b.length });
+    expect(type("a :blob: c", 7, 8)).toEqual({ value: `a ${names.blob} c`, caret: 2 + names.blob.length });
+    expect(type("x:b: y", 1, 2)).toEqual({ value: `x${names.b} y`, caret: 1 + names.b.length });
+    expect(type("\u00E1 :b: and :smile::b:", 0)).toEqual({ value: `\u00E1 ${names.b} and ${names.smile}${names.b}`, caret: 9 + names.b.length * 2 });
+    expect(type(":nope:b:", 7)).toEqual({ value: `:nope${names.b}`, caret: 5 + names.b.length });
+    for (const [value, from] of [[":b: ", 3], ["`:b:`", 4], ["a `:b:", 5], ["``x :b:", 6], ["```\n:b:", 6], [":q:", 2], ["fe80::a:", 7], ["1:100:", 5], [`<:b:`, 3], [":b", 1]] as const) expect(type(value, from)).toBeUndefined();
   });
 
   it("keeps code untouched when converting emoji names", () => {
