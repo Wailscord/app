@@ -12,11 +12,12 @@ interface SettingsModalState {
   applicationId?: string;
   scrollToGameServers?: boolean;
   serverMemberships?: boolean;
+  showUpdates?: boolean;
 }
 
 export const useSettingsModal = create<SettingsModalState>(() => ({ open: false, requested: null, nonce: 0, query: "", guildId: null }));
 
-export function openSettings(section?: string, options?: { guildId?: string; adoptTag?: string; nameStyleDraft?: SettingsModalState["nameStyleDraft"]; applicationId?: string; scrollToGameServers?: boolean; serverMemberships?: boolean }): void {
+export function openSettings(section?: string, options?: { guildId?: string; adoptTag?: string; nameStyleDraft?: SettingsModalState["nameStyleDraft"]; applicationId?: string; scrollToGameServers?: boolean; serverMemberships?: boolean; showUpdates?: boolean }): void {
   useSettingsModal.setState((s) => ({
     open: true,
     requested: section ?? null,
@@ -28,12 +29,13 @@ export function openSettings(section?: string, options?: { guildId?: string; ado
     applicationId: section === "authorized-apps" ? options?.applicationId : undefined,
     scrollToGameServers: section === "subscriptions" ? options?.scrollToGameServers : undefined,
     serverMemberships: section === "subscriptions" ? options?.serverMemberships : undefined,
+    showUpdates: options?.showUpdates,
   }));
 }
 
 export function closeSettings(): void {
   if (useSettingsModal.getState().open) useSettingsModal.setState({ open: false, query: "", requested: null, guildId: null,
-    adoptTag: undefined, nameStyleDraft: undefined, applicationId: undefined, scrollToGameServers: undefined, serverMemberships: undefined });
+    adoptTag: undefined, nameStyleDraft: undefined, applicationId: undefined, scrollToGameServers: undefined, serverMemberships: undefined, showUpdates: undefined });
 }
 
 export function setSettingsQuery(query: string): void {

@@ -131,7 +131,7 @@ export function ExtensionCard({ info, path, stars, featured, flag, busy, update,
   const failure = useContributions((s) => s.frontendFailures.get(id));
   const pages = useContributions((s) => s.settings).filter((page) => page.ext === id);
   return (
-    <section className="extensionCard" aria-label={name}>
+    <section className="extensionCard" aria-label={name} data-update={update}>
       <CardHeader info={info} path={path} stars={stars} featured={featured} flag={flag} busy={busy} onToggle={onToggle} />
       <FlagReason flag={flag} />
       {description && <Text variant="body-sm/normal" color="text-subtle">{description}</Text>}
@@ -144,7 +144,7 @@ export function ExtensionCard({ info, path, stars, featured, flag, busy, update,
         {pages.map((page) => <Button key={page.id} variant="secondary" size="small" onClick={() => openSettings(page.id)}>
           {pages.length > 1 ? page.label : "More Settings"}
         </Button>)}
-        {update && <Button size="small" disabled={busy} onClick={onUpdate}>Update to {update}</Button>}
+        {update && <Button size="small" className="extensionUpdate" disabled={busy} onClick={onUpdate}>Update to {update}</Button>}
         <Button variant="critical-secondary" size="small" disabled={busy} onClick={onRemove}>Remove</Button>
       </div>
     </section>

@@ -14,7 +14,7 @@ export function ExtensionUpdateNotice() {
   const [{ manifest }] = updates;
   return <div className="notice_notice notice_colorInfo" role="status">
     {updates.length === 1 ? `${manifest.name} ${manifest.version} is available.` : `${updates.length} extensions have updates.`}
-    <button className="notice_button" onClick={() => openSettings("wailscord-extensions")}>View</button>
+    <button className="notice_button" onClick={() => openSettings("wailscord-extensions", { showUpdates: true })}>View</button>
     <button className="notice_closeButton" aria-label={t("WAI6xu")} onClick={() => {
       localStorage.setItem(dismissedKey, versions.join(" "));
       setDismissed(versions);

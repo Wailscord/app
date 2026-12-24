@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ConfirmModal, CopyButton, EmptyState, SearchBar, TabBar, Text } from "@/components/common";
+import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { FolderIcon, RefreshIcon } from "@/icons";
 import { ExtensionService, errorText, isMock } from "@/platform/native";
 import { isAndroid } from "@/platform/phone";
@@ -14,6 +15,7 @@ import { Catalog } from "./ExtensionCatalog";
 import { FlagWarnings, riskyAction } from "./ExtensionFlags";
 import { carryOut, dependencyPrompt, extensionKey, flagFor, flaggedAmong, flaggedSteps, installPlan, newPermissions, offerFor, searchInstalled, sortInstalled, updateFor, type DependencyPrompt, type InstallStep } from "./extensionForm";
 import { useKnownOffers } from "./extensionUpdates";
+import { useSettingsModal } from "./store";
 import "./extensions.css";
 
 const SEARCH_FROM = 9;
@@ -111,10 +113,33 @@ async function install({ manifest }: CatalogEntry, steps: InstallStep[]) {
 
 async function updateAll(steps: InstallStep[]) {
   await carryOut(steps, apply);
-  showToast(`Updated ${steps.filter((step) => step.info && step.offer).length} extensions`, { kind: "success" });
+  showToast(`Updated ${extensionCount(steps.filter(isUpdate).length)}`, { kind: "success" });
 }
 
 const isUpdate = ({ info, offer }: InstallStep) => info != null && offer != null;
+const extensionCount = (count: number) => count === 1 ? "1 extension" : `${count} extensions`;
+
+function needsReview(steps: InstallStep[], flags: ExtensionFlag[]): boolean {
+  return flaggedSteps(flags, steps).length > 0 || steps.some((step) => !isUpdate(step) || (step.turnOn && !step.info?.enabled) ||
+    (step.info != null && step.offer != null && newPermissions(step.info, step.offer).length > 0));
+}
+
+function useShownUpdate() {
+  const list = useRef<HTMLDivElement>(null);
+  const requested = useSettingsModal((s) => s.showUpdates ? s.nonce : undefined);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (requested == null) return;
+    const frame = requestAnimationFrame(() => {
+      const card = list.current?.querySelector<HTMLElement>("[data-update]");
+      card?.scrollIntoView({ block: "center" });
+      card?.querySelector<HTMLElement>(".extensionUpdate")?.focus({ preventScroll: true });
+      if (!reduced) card?.animate([{ boxShadow: "0 0 0 2px var(--brand-500)" }, { boxShadow: "0 0 0 2px var(--brand-500)", offset: .6 }, { boxShadow: "0 0 0 2px transparent" }], 2000);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [requested, reduced]);
+  return list;
+}
 
 function Additions({ steps }: { steps: InstallStep[] }) {
   return <div className="extensionPromptList">
@@ -141,10 +166,10 @@ function UpdateAllModal({ steps, flags, close, run }: { steps: InstallStep[]; fl
   const updates = steps.filter(isUpdate);
   const others = steps.filter((step) => !isUpdate(step));
   const asksForMore = updates.some(({ info, offer }) => info && offer && newPermissions(info, offer).length > 0);
-  return <ConfirmModal title={`Update ${updates.length} extensions?`} {...riskyAction(flagged, "Update All")} onClose={close}
+  return <ConfirmModal title={`Update ${extensionCount(updates.length)}?`} {...riskyAction(flagged, "Update All")} onClose={close}
     onConfirm={async () => { await run(UPDATE_ALL, () => updateAll(steps)); }}>
     <FlagWarnings flagged={flagged} />
-    {!asksForMore && <Text>None of them asks for more permissions.</Text>}
+    {!asksForMore && <Text>{updates.length === 1 ? "It doesn’t ask for more permissions." : "None of them asks for more permissions."}</Text>}
     <Updates steps={updates} />
     {others.length > 0 && <><Text>The new versions also need these extensions.</Text><Additions steps={others} /></>}
   </ConfirmModal>;
@@ -257,15 +282,22 @@ function InstalledCard({ info, list }: { info: ExtensionInfo; list: ExtensionLis
 }
 
 function Installed({ list }: { list: ExtensionList }) {
-  const { all, entries, busy, isFeatured, open } = list;
+  const { all, entries, flags, busy, isFeatured, run, open } = list;
   const [query, setQuery] = useState("");
+  const cards = useShownUpdate();
   const searchable = all.length >= SEARCH_FROM;
-  const shown = sortInstalled(searchable ? searchInstalled(all, query) : all, isFeatured);
+  const sorted = sortInstalled(searchable ? searchInstalled(all, query) : all, isFeatured);
+  const shown = [...sorted.filter((info) => updateFor(info, entries)), ...sorted.filter((info) => !updateFor(info, entries))];
   const updates = all.flatMap((info) => updateFor(info, entries) ?? []);
-  return <div className="extensionCatalog">
-    {(searchable || updates.length > 1) && <div className="extensionTools">
+  const update = () => {
+    const steps = installPlan(updates, entries, all);
+    if (needsReview(steps, flags)) open({ kind: "update-all", steps });
+    else void run(UPDATE_ALL, () => updateAll(steps));
+  };
+  return <div className="extensionCatalog" ref={cards}>
+    {(searchable || updates.length > 0) && <div className="extensionTools">
       {searchable && <SearchBar query={query} onChange={setQuery} placeholder="Search installed extensions" aria-label="Search installed extensions" />}
-      {updates.length > 1 && <Button size="small" disabled={busy != null} submitting={busy === UPDATE_ALL} onClick={() => open({ kind: "update-all", steps: installPlan(updates, entries, all) })}>Update All</Button>}
+      {updates.length > 0 && <Button size="small" disabled={busy != null} submitting={busy === UPDATE_ALL} onClick={update}>Update All</Button>}
     </div>}
     {shown.map((info) => <InstalledCard key={keyOf(info)} info={info} list={list} />)}
     {all.length > 0 && shown.length === 0 && <EmptyState title="No extensions found">Try another search.</EmptyState>}
