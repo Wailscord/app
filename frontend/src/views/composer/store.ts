@@ -84,6 +84,11 @@ function thumbnailName(name: string) {
   return name.trim().replace(/^(?:SPOILER_\s*)+/, "");
 }
 
+function withEndingOf(name: string, other: string) {
+  const ending = /\.[^.]*$/;
+  return name.replace(ending, "") + (ending.exec(other)?.[0] ?? "");
+}
+
 function revoke(list: TrayUpload[] | undefined) {
   for (const u of list ?? []) if (u.preview != null) URL.revokeObjectURL(u.preview);
 }
@@ -170,16 +175,19 @@ export const useComposerStore = create<ComposerState>()((set, get) => ({
   replaceUpload: (channelId, file, next, maxMB) => {
     const list = get().uploads[channelId];
     const index = list?.findIndex((u) => u.file === file) ?? -1;
-    if (!list || index < 0) return false;
+    if (!list || index < 0 || get().uploading[channelId]) return false;
     const old = list[index];
-    const problem = fileProblem([next], list.length - 1, maxMB, trayBytes(list, old));
+    const accepted = next.size > 0 && next.size <= file.size;
+    const problem = accepted ? null : fileProblem([next], list.length - 1, maxMB, trayBytes(list, old));
     if (problem) {
       openUploadError(problem);
       return false;
     }
     if (old.preview) URL.revokeObjectURL(old.preview);
-    const { description, spoiler, isThumbnail } = old;
-    const added = { ...pendingUpload(withImageType(next)), description, spoiler, isThumbnail };
+    const { id, description, spoiler, isThumbnail } = old;
+    const nameOf = ({ name }: File) => isThumbnail ? thumbnailName(name) : name;
+    const filename = old.filename === nameOf(file) ? nameOf(next) : withEndingOf(old.filename, next.name);
+    const added = { ...pendingUpload(withImageType(next)), id, filename, description, spoiler, isThumbnail };
     set((s) => changeTray(s, channelId, list.with(index, added)));
     return true;
   },
