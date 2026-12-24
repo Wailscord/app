@@ -54,6 +54,7 @@ import { callURL, useCanCallUser, watchPrivateCall } from "@/views/audio/calls";
 import { CallModal } from "@/views/channelHeader/CallActions";
 import { insertComposerText } from "@/views/composer";
 import { canModerateMember } from "@/views/composer/autocomplete/moderationCommands";
+import { channelMuteEntry } from "@/views/menus/notifications";
 import { pinEntry } from "@/views/menus/pins";
 import { useOpenInNewTab } from "@/views/menus/openInNewTab";
 import { useAppCommands } from "@/views/menus/appCommands";
@@ -449,6 +450,7 @@ export function UserContextMenu({ user, guildId, channelId, onClose, friendRow =
     { type: "group", items: games.length ? [...games, ...spotify] : spotify },
     ...(!newTab ? [{ type: "group" as const, items: pinEntry(dm) }] : []),
     { type: "group", items: [...(invite != null ? [invite] : []), ...(apps ? [apps] : manage), ...gameFriends, ...social] },
+    { type: "group", items: dm ? [channelMuteEntry(dm, `@${displayName(user, undefined, relationship)}`)] : [] },
     { type: "group", items: mod },
     { type: "group", items: voice },
     { type: "group", items: favorites.remove },
