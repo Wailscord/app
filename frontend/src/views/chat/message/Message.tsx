@@ -114,6 +114,6 @@ export const Message = memo(function Message({ message, channel, guildId = chann
     {!system && !isEditing && message.content === "" && !compact && <EditedMarker message={message} />}
     <Slot name="message.accessories" props={ctx} />
     {ephemeral && <EphemeralNotice message={message} />}
-    {!isEditing && !deleted && !phone && (hovered || focused) && <Toolbar message={message} channel={channel} isHeader={header} hasReply={reply} />}
+    {!isEditing && !deleted && !phone && (hovered || focused) && <Toolbar message={message} channel={channel} />}
   </div>;
 });

@@ -61,7 +61,7 @@ function BookmarkButton({ message, channel }: { message: ClientMessage; channel:
   return <ToolbarButton label={t(saved ? "LHUP9D" : "9p3D9p")} icon={saved ? BookmarkIcon : BookmarkOutlineIcon} disabled={entry.disabled} action={() => entry.action?.()} />;
 }
 
-export function Toolbar({ message, channel, isHeader, hasReply }: { message: ClientMessage; channel: Channel; isHeader: boolean; hasReply: boolean }) {
+export function Toolbar({ message, channel }: { message: ClientMessage; channel: Channel }) {
   const me = useCurrentUser();
   const own = message.author.id === me?.id;
   const publish = usePublishAction(message, channel, own);
@@ -85,7 +85,7 @@ export function Toolbar({ message, channel, isHeader, hasReply }: { message: Cli
     const bounds = event.currentTarget.getBoundingClientRect();
     openContextMenu(event, (close) => <MenuPositionContext.Provider value={{ x: bounds.left - 228, y: bounds.top }}><MessageContextMenu message={message} channelId={channel.id} onClose={close} /></MenuPositionContext.Provider>);
   };
-  return <div className={cx("buttonContainer messageToolbar", isHeader && "isHeader", hasReply && "isReply")} role="group" aria-label={t("Lv7LxN")}><div className="buttonsInner wrapper popover">
+  return <div className="buttonContainer messageToolbar" role="group" aria-label={t("Lv7LxN")}><div className="buttonsInner wrapper popover">
     {message.state === "SEND_FAILED" ? <>
       <ToolbarButton label={t("5911Lb")} icon={RetryIcon} action={() => messageAction(retrySend(message))} />
       {canDelete && <ToolbarButton label={t("oyYWHE")} icon={TrashIcon} danger action={() => confirmDeleteMessage(message, channel)} />}
