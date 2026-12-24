@@ -84,7 +84,7 @@ export const Message = memo(function Message({ message, channel, guildId = chann
     style={official?.style} aria-description={official && t("GzDTxY")}
     role="article" aria-roledescription={t("BAB0yK")} aria-labelledby={labels} tabIndex={-1} data-message-id={message.id}
     onMouseEnter={(event) => { trackShiftKey(event); setHovered(true); }} onMouseLeave={() => setHovered(false)}
-    onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+    onFocus={(event) => setFocused(event.target.matches(":focus-visible"))} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     onClick={(event) => {
       if (!event.altKey || event.defaultPrevented || isEditing || deleted || !canMarkMessageUnread(message)) return;
       const target = event.target;
