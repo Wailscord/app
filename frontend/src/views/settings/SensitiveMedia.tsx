@@ -6,7 +6,7 @@ import { familyIsManaged, useFamilyCenter } from "@/stores/familyCenter";
 import { getCurrentUser, useCurrentUser } from "@/stores/user";
 import { setting, useUserSetting } from "@/stores/userSettings";
 import { useDataRestrictions } from "@/stores/dataRestrictions";
-import { updateUserSettings } from "@/stores/actions/misc";
+import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { AgeVerification, type FamilyVerificationHost } from "@/views/familyCenter/AgeVerification";
 import { settingError } from "./prefs";
 import { SettingRow } from "./ui";
@@ -26,7 +26,7 @@ export class SensitiveMediaVerificationRequired extends Error {
 }
 
 export function setSensitiveMedia(kind: SensitiveMediaKind, scope: SensitiveMediaScope, value: number): Promise<void> {
-  return updateUserSettings(() => {
+  return editUserSettings(() => {
     const policy = currentMediaPolicy();
     if (policy.managed) throw new Error(t("6Af/cw"));
     if (sensitiveMediaDisabled(policy, scope) || !sensitiveMediaOptions(policy, scope).includes(value)) throw new Error(t("Wu8BK2"));

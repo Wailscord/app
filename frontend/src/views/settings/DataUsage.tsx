@@ -18,7 +18,7 @@ import { RegisteredGamesLink } from "./RegisteredGamesLink";
 import { AssignmentPicker } from "../guilds/settings/AssignmentPicker";
 import { EyeSlashIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
-import { updateUserSettings } from "@/stores/actions/misc";
+import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContentDismissed } from "@/stores/discovery";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useUserSetting, setting } from "@/stores";
@@ -167,10 +167,10 @@ function SponsoredDataToggles({ category }: { category?: boolean }) {
   const thirdPartyOptedOut = useUserSetting(() => setting("privacy", "quests3pDataOptedOut") === true);
   return <>
     <ToggleSetting title={t("sJYh5t")} subtitle={category ? tx("cf9mvV", questsArticle) : t("w4fvxe")} value={!optedOut} disabled={managed || adsDisabled}
-      onChange={(v) => setSponsoredData("dropsOptedOut", v).catch(settingError)} />
+      onChange={(v) => setSponsoredData("dropsOptedOut", v, editUserSettings).catch(settingError)} />
     <ToggleSetting title={t("CyLYKZ")} subtitle={tx(category ? "2QFDU/" : "md5l4/", questsArticle)}
       value={!thirdPartyOptedOut} disabled={managed || adsDisabled || optedOut}
-      onChange={(v) => setSponsoredData("quests3pDataOptedOut", v).catch(settingError)} />
+      onChange={(v) => setSponsoredData("quests3pDataOptedOut", v, editUserSettings).catch(settingError)} />
   </>;
 }
 
@@ -181,7 +181,7 @@ function SponsoredTopics() {
   const hidden: unknown[] = Array.isArray(raw) ? raw : [];
   const ids = useFieldIds();
   function change(selected: string[]) {
-    updateUserSettings(() => {
+    editUserSettings(() => {
       const current = setting("privacy", "adTopicOptOuts");
       const topics = Array.isArray(current) ? current.filter((topic) => topic !== adTopic) : [];
       return { privacy: { adTopicOptOuts: selected.length ? [...topics, adTopic] : topics } };

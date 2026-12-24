@@ -10,6 +10,7 @@ import {
     dmDefaultRestricted, FriendSource, friendSources, messagePermissions, restrictedServers, setFriendSource,
     setMessageDefault, setServerPermission, spamFilter, useHideFriendRequestNotes, type DMSetting,
 } from "@/stores/actions/privacy";
+import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { guildIconURL } from "@/utils";
 import { guildAcronym } from "@/views/guilds/ordering";
 import { MessageAgeNotice, MessageCategoryNotice } from "./AgeNotice";
@@ -40,7 +41,7 @@ export function FriendRequests() {
   function toggle(key: FriendSource, title: string, subtitle?: string) {
     const mask = FriendSource[key];
     return <ToggleSetting title={title} subtitle={subtitle} value={(flags & mask) === mask} disabled={managed}
-      onChange={(value) => setFriendSource(key, value).catch(settingError)} />;
+      onChange={(value) => setFriendSource(key, value, editUserSettings).catch(settingError)} />;
   }
   return <Category title={t("5gxWrt")} subtitle={t("QVbF3l")} id="friend-requests">
     {managed && <FamilyManagedNotice />}
@@ -107,7 +108,7 @@ interface DefaultChange { key: DMSetting; allow: boolean }
 function ApplyDefault({ change, close }: { change: DefaultChange; close: () => void }) {
   const messages = change.key === "messages";
   function apply(existing: boolean) {
-    setMessageDefault(change.key, change.allow, existing).catch(settingError);
+    setMessageDefault(change.key, change.allow, existing, editUserSettings).catch(settingError);
     close();
   }
   return <Modal title={t(messages ? "uUr+GR" : "yAfu1p")} size="small" onClose={close} footer={<>
@@ -132,7 +133,7 @@ function MessageControls({ guildId }: { guildId: string | null }) {
   const note = guildId == null ? (friends ? "XXGmuB" : "wbYDfT") : hub ? "V0ka0Q" : friends ? "F9WY3f" : "G7c3Xo";
   function edit(key: DMSetting, allow: boolean) {
     if (key === "requests" && !allow && confirmAge) return setVerify(true);
-    if (guildId) setServerPermission(guildId, key, allow).catch(settingError);
+    if (guildId) setServerPermission(guildId, key, allow, editUserSettings).catch(settingError);
     else setChange({ key, allow });
   }
   return <>
@@ -151,8 +152,8 @@ export function ServerPermissions({ guildId }: { guildId: string }) {
   return <>
     <MessageControls guildId={guildId} />
     <ToggleSetting title={t("WhdCGP")} subtitle={t("UQ9RHJ")} value={activity}
-      onChange={(allow) => setServerPermission(guildId, "activity", allow).catch(settingError)} />
+      onChange={(allow) => setServerPermission(guildId, "activity", allow, editUserSettings).catch(settingError)} />
     <ToggleSetting title={t("T+nevN")} subtitle={tx("jXKQCu", { $link: helpLink, helpdeskArticle: "7931156448919" })} value={joining}
-      onChange={(allow) => setServerPermission(guildId, "joining", allow).catch(settingError)} />
+      onChange={(allow) => setServerPermission(guildId, "joining", allow, editUserSettings).catch(settingError)} />
   </>;
 }

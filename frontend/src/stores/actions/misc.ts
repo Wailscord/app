@@ -13,7 +13,7 @@ import { checkDowntimeDenial, downtimeLogin } from "../restrictedHours";
 import { startSlowmode } from "../slowmode";
 import { getCurrentUserId } from "../user";
 import { getChannelOverrides, queueGuildSettings, type GuildEdit } from "../userGuildSettings";
-import { mergeSettingsLocal, settingsDataVersion, useUserSettingsStore, type ProtoJSON } from "../userSettings";
+import { mergeSettingsLocal, readSaved, settingsDataVersion, useUserSettingsStore, type ProtoJSON } from "../userSettings";
 import { api, DiscordAPIError } from "./messages";
 
 let lastTypingChannel: string | null = null;
@@ -108,7 +108,7 @@ export async function updateUserSettings(edit: ProtoJSON | (() => ProtoJSON | nu
   const checkSession = settingsSession();
   async function save() {
     const accountId = checkSession();
-    const patch = typeof edit === "function" ? edit() : edit;
+    const patch = typeof edit === "function" ? readSaved(edit) : edit;
     if (!patch) return;
     const before = settingsRevision, login = downtimeLogin();
     const result = await DiscordService.updateUserSettings<ProtoJSON>(accountId, patch).finally(checkSession);

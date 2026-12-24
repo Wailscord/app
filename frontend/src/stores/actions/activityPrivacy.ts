@@ -69,8 +69,8 @@ export function profileActivitySync(previous: ProfileVisibility, next: ProfileVi
   return sync && { ...sync, activity };
 }
 
-export function applyActivitySync({ restricting, guildIds, activity }: ActivitySync) {
-  return updateUserSettings(() => {
+export function applyActivitySync({ restricting, guildIds, activity }: ActivitySync, save = updateUserSettings) {
+  return save(() => {
     const ids = restrictedActivity();
     for (const id of guildIds) {
       if (restricting) ids.add(id);
@@ -80,8 +80,8 @@ export function applyActivitySync({ restricting, guildIds, activity }: ActivityS
   });
 }
 
-export function setAllServerActivity(share: boolean) {
-  return updateUserSettings(() => ({ privacy: { activityRestrictedGuildIds: share ? [] : orderedGuildIds() } }));
+export function setAllServerActivity(share: boolean, save = updateUserSettings) {
+  return save(() => ({ privacy: { activityRestrictedGuildIds: share ? [] : orderedGuildIds() } }));
 }
 
 export function activitySyncCopy({ restricting, activity }: ActivitySync, setting: ActivityDefault | ProfileVisibility) {

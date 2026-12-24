@@ -4,7 +4,7 @@ import { t, tx } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { useUserSetting } from "@/stores";
 import { settingTitle } from "../settings/renamed";
-import { updateUserSettings } from "@/stores/actions";
+import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { volumeSetting } from "@/utils/volume";
 import { settingError } from "@/views/settings/prefs";
 import { useCurrentUser } from "@/stores/user";
@@ -33,7 +33,7 @@ function Volume({ soundmoji, compact }: { soundmoji?: boolean; compact?: boolean
     changed.current = false;
     const request = ++revision.current;
     const volume = volumeSetting(value);
-    void updateUserSettings({ voiceAndVideo: soundmoji ? { soundmojiVolume: volume } : { soundboardSettings: { volume } } })
+    void editUserSettings({ voiceAndVideo: soundmoji ? { soundmojiVolume: volume } : { soundboardSettings: { volume } } })
       .catch(settingError).finally(() => {
         if (request === revision.current && !changed.current) setDraft(undefined);
       });

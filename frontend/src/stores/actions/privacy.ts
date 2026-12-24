@@ -15,8 +15,8 @@ export function friendSources() {
   return typeof value === "number" ? value : FriendSource.everyone;
 }
 
-export function setFriendSource(source: FriendSource, allow: boolean) {
-  return updateUserSettings(() => {
+export function setFriendSource(source: FriendSource, allow: boolean, save = updateUserSettings) {
+  return save(() => {
     if (familyIsManaged()) throw new Error("A parent or guardian manages friend requests.");
     const flags = friendSources();
     const mask = FriendSource[source];
@@ -67,8 +67,8 @@ export function messagePermissions(guildId: string | null) {
   return { messages, locked, requests: forced || ((messages || locked) && filter), forced, confirmAge };
 }
 
-export function setServerPermission(guildId: string, key: ServerSetting, allow: boolean) {
-  return updateUserSettings(() => {
+export function setServerPermission(guildId: string, key: ServerSetting, allow: boolean, save = updateUserSettings) {
+  return save(() => {
     if (!getGuild(guildId)) throw new Error("This server is no longer available.");
     if (key === "requests") checkRequests(guildId, allow);
     const { guilds, unavailable } = useGuildStore.getState();
@@ -93,8 +93,8 @@ export function setJoinPermissions(guildId: string, messages: boolean, activity:
   });
 }
 
-export function setMessageDefault(key: DMSetting, allow: boolean, existing: boolean) {
-  return updateUserSettings(() => {
+export function setMessageDefault(key: DMSetting, allow: boolean, existing: boolean, save = updateUserSettings) {
+  return save(() => {
     if (familyIsManaged()) throw new Error("A parent or guardian manages messaging defaults.");
     if (key === "requests") checkRequests(null, allow);
     const privacy: Record<string, unknown> = { [defaults[key]]: !allow };
@@ -112,8 +112,8 @@ export function setMessageDefault(key: DMSetting, allow: boolean, existing: bool
   });
 }
 
-export function setSponsoredData(key: "dropsOptedOut" | "quests3pDataOptedOut", enabled: boolean) {
-  return updateUserSettings(() => {
+export function setSponsoredData(key: "dropsOptedOut" | "quests3pDataOptedOut", enabled: boolean, save = updateUserSettings) {
+  return save(() => {
     if (familyIsManaged() || useDataRestrictions.getState().adsDisabled ||
       (key === "quests3pDataOptedOut" && setting("privacy", "dropsOptedOut") === true)) {
       throw new DOMException("This data setting is no longer available", "AbortError");

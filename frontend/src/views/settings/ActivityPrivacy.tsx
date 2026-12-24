@@ -4,8 +4,8 @@ import type { Guild } from "@/discord/types";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, ShieldLockIcon } from "@/icons";
 import { activityDefault, orderedGuildIds, setAllServerActivity, type ActivityDefault } from "@/stores/actions/activityPrivacy";
-import { updateUserSettings } from "@/stores/actions/misc";
 import { restrictedServers, setServerPermission } from "@/stores/actions/privacy";
+import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { useDataRestrictions } from "@/stores/dataRestrictions";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useGuilds } from "@/stores/guild";
@@ -32,7 +32,7 @@ function ServerRow({ guild, sharing, row }: { guild: Guild; sharing: boolean; ro
       <Text id={id} variant="body-md/medium" color="text-strong" lineClamp={1}><bdi>{guild.name}</bdi></Text>
       <Text variant="body-sm/normal" color="text-subtle">{t("cI3aQA", { count: guild.member_count ?? 0 })}</Text>
     </div>
-    <Switch aria-labelledby={id} checked={sharing} onChange={(allow) => setServerPermission(guild.id, "activity", allow).catch(settingError)} />
+    <Switch aria-labelledby={id} checked={sharing} onChange={(allow) => setServerPermission(guild.id, "activity", allow, editUserSettings).catch(settingError)} />
   </li>;
 }
 
@@ -89,7 +89,7 @@ function ServerActivity() {
           <Text tag="span" variant="body-sm/medium" color="text-subtle">{t(orderNames[sort.order])}</Text><ChevronSmallDownIcon size="xs" color="var(--text-subtle)" />
         </button>
       </Popout>
-      <Button variant="link" size="small" onClick={() => setAllServerActivity(restricted.size > 0).catch(settingError)}>{t(restricted.size ? "7lxcLO" : "zh6UEs")}</Button>
+      <Button variant="link" size="small" onClick={() => setAllServerActivity(restricted.size > 0, editUserSettings).catch(settingError)}>{t(restricted.size ? "7lxcLO" : "zh6UEs")}</Button>
     </div>}
     <div role="region" aria-live="polite" className="hiddenVisually">{t("EvzDff", { count: shown.length })}</div>
     <ServerList guilds={shown} query={query} restricted={restricted} id={id} />
@@ -101,7 +101,7 @@ function DefaultActivity() {
   const value = useUserSetting(activityDefault);
   function change(next: ActivityDefault) {
     const previous = activityDefault();
-    updateUserSettings({ privacy: { defaultGuildsActivityRestrictedV2: next } }).catch(settingError);
+    editUserSettings({ privacy: { defaultGuildsActivityRestrictedV2: next } }).catch(settingError);
     openActivitySync(previous, next);
   }
   return <RadioSetting title={t("/LHVbt")} subtitle={t("L5IdzV")} value={value} onChange={change} options={[

@@ -45,6 +45,9 @@
 .settingsContentHeader.hasButton { padding-inline-start: 8px; }
 .settingsContentHeaderLeft { align-items: center; display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .settingsContentBody { flex: 1; min-height: 0; overflow: hidden; }
+.settingsDraftNotice { align-items: center; background: var(--background-surface-higher); border-radius: var(--radius-sm); bottom: 16px; box-shadow: var(--shadow-high); display: flex; flex-wrap: wrap; gap: 8px; inset-inline: 16px; justify-content: end; padding: 12px; position: absolute; visibility: visible; z-index: 3; }
+.settingsDraftNotice > [data-text-variant] { flex: 1 1 160px; }
+.settingsContentBody:has(+ .settingsDraftNotice) .settingsBottomMarker { height: 88px; }
 .settingsBreadcrumbs { align-items: center; display: flex; flex-wrap: nowrap; gap: 12px; list-style: none; margin: 0; padding: 0; }
 .settingsBreadcrumbs li { display: flex; gap: 12px; min-width: 0; }
 .settingsSidebarFooter { display: flex; flex-direction: column; gap: 8px; }

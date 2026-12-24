@@ -8,9 +8,10 @@ export type ProtoJSON = Record<string, unknown>;
 interface UserSettingsState extends Versioned {
   settings: ProtoJSON;
   frecency: ProtoJSON;
+  draft: ProtoJSON | null;
 }
 
-export const useUserSettingsStore = defineStore<UserSettingsState>(() => ({ v: 0, settings: {}, frecency: {} }));
+export const useUserSettingsStore = defineStore<UserSettingsState>(() => ({ v: 0, settings: {}, frecency: {}, draft: null }));
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v != null && !Array.isArray(v);
@@ -25,8 +26,31 @@ function unwrap(v: unknown): unknown {
   return isRecord(v) && Object.keys(v).length === 1 && "value" in v ? v.value : v;
 }
 
+export function mergeSections(base: ProtoJSON, patch: ProtoJSON): ProtoJSON {
+  const next: ProtoJSON = { ...base };
+  for (const [k, v] of Object.entries(patch)) next[k] = isRecord(v) && isRecord(base[k]) ? { ...base[k], ...v } : v;
+  return next;
+}
+
+let savedOnly = false;
+let preview: { settings: ProtoJSON; draft: ProtoJSON; merged: ProtoJSON } | undefined;
+
+export function readSaved<T>(read: () => T): T {
+  const previous = savedOnly;
+  savedOnly = true;
+  try { return read(); }
+  finally { savedOnly = previous; }
+}
+
+function visibleSettings(): ProtoJSON {
+  const { settings, draft } = useUserSettingsStore.getState();
+  if (!draft || savedOnly) return settings;
+  if (preview?.settings !== settings || preview.draft !== draft) preview = { settings, draft, merged: mergeSections(settings, draft) };
+  return preview.merged;
+}
+
 export function setting(...path: string[]): unknown {
-  let cur: unknown = useUserSettingsStore.getState().settings;
+  let cur: unknown = visibleSettings();
   for (const k of path) {
     if (!isRecord(cur)) return undefined;
     cur = cur[k];
@@ -197,9 +221,7 @@ on<{ settings?: { type: number }; decoded?: ProtoJSON; partial?: boolean }>("USE
 
 export function mergeSettingsLocal(patch: ProtoJSON, type: 1 | 2 = 1): void {
   const s = useUserSettingsStore.getState();
-  const base = type === 1 ? s.settings : s.frecency;
-  const next: ProtoJSON = { ...base };
-  for (const [k, v] of Object.entries(patch)) next[k] = isRecord(v) && isRecord(base[k]) ? { ...base[k], ...v } : v;
+  const next = mergeSections(type === 1 ? s.settings : s.frecency, patch);
   useUserSettingsStore.setState(type === 1 ? { settings: next } : { frecency: next });
   touch(useUserSettingsStore);
 }

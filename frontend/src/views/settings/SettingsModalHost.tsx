@@ -19,6 +19,9 @@ import { userAvatarURL } from "@/utils";
 import { ExtensionBoundary } from "@/extensions/Boundary";
 import { useContributions } from "@/extensions/registry";
 import { useShowClipsSettings } from "@/views/clips/library";
+import { resetSettingsDraft } from "@/stores/actions/settingsDraft";
+import { useNativeAppIcon } from "./AppIcon";
+import { SettingsDraftNotice, useSettingsDraftGuard } from "./SettingsDraftNotice";
 import { ApplyLocalPrefs, useLocalPrefs } from "./prefs";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
 import { closeSettings, openSettings, setSettingsQuery, useSettingsModal } from "./store";
@@ -232,7 +235,10 @@ function SettingsDialog({ groups, ageSection }: { groups: SettingsGroup[]; ageSe
     showList(false);
     setTarget({ page: id, category: category ?? undefined, subpage: subpage ?? undefined });
   }, [groups, results]);
-  const close = useCallback(() => setClosingNonce(nonce), [nonce]);
+  const { notice, blocksClose } = useSettingsDraftGuard();
+  const close = useCallback(() => {
+    if (!blocksClose()) setClosingNonce(nonce);
+  }, [nonce, blocksClose]);
   const back = () => {
     if (target.subpage && !list) navigate(pageId);
     else if (phone && !list) showList(true);
@@ -262,8 +268,8 @@ function SettingsDialog({ groups, ageSection }: { groups: SettingsGroup[]; ageSe
         </ExtensionBoundary>
       </Category></Panel> : <Page key={`${pageId}:${target.subpage ?? ""}`} />)}
       </VisibleCategories>
-    </div></div></div></div></SettingsNavigationContext>
-    {logout && <LogoutModal onClose={() => setLogout(false)} onLogout={close} />}
+    </div><SettingsDraftNotice ref={notice} /></div></div></div></SettingsNavigationContext>
+    {logout && <LogoutModal onClose={() => setLogout(false)} onLogout={() => { resetSettingsDraft(); close(); }} />}
   </div></div></Layer>;
 }
 
@@ -301,6 +307,7 @@ export function SettingsModalHost() {
   const open = useSettingsModal((s) => s.open);
   const ageSection = useAgeSection();
   const groups = useSettingsGroups(open);
+  useNativeAppIcon();
   useEffect(() => NativeEvents.onOpenSettings(({ section, update }) => {
     if (update) recordRelease(update);
     openSettings(section || undefined);

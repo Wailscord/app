@@ -4,6 +4,7 @@ import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
 import { ChevronLargeRightIcon } from "@/icons";
 import { activitySync, activitySyncCopy, applyActivitySync, profileActivitySync, type ActivityDefault, type ActivitySync, type ProfileVisibility } from "@/stores/actions/activityPrivacy";
+import { editUserSettings, isEditingSettings } from "@/stores/actions/settingsDraft";
 import { getGuild } from "@/stores/guild";
 import { useUserStore } from "@/stores/user";
 import { openModal } from "@/views/menus/shared";
@@ -39,7 +40,10 @@ function SyncDialog({ sync, value, close }: { sync: ActivitySync; value: Activit
   return <ConfirmModal title={t(copy.title)} subtitle={tx(copy.body, { settingName: copy.name })} confirmText={t(copy.confirm)} cancelText={t("X1rGEm")}
     onClose={close} onConfirm={async () => {
       if (useUserStore.getState().authSession !== owner) return;
-      try { await applyActivitySync(sync); showToast(t(copy.done), { kind: "success" }); }
+      try {
+        await applyActivitySync(sync, editUserSettings);
+        if (!isEditingSettings()) showToast(t(copy.done), { kind: "success" });
+      }
       catch (error) { settingError(error); }
     }}>
     <SyncServers sync={sync} onOpen={sync.activity && (() => { close(); openSettings("activity-privacy"); })} />

@@ -56,6 +56,7 @@ Most stores come from `defineStore` and hold Maps with a version counter `v`.
 - An optimistic change needs a way back. `applyOwnPollVotes` returns a function that reverts it. The gateway repeats the change, and it must not count twice.
 - Messages use their nonce to match the sent message with its gateway event. A retry keeps the nonce.
 - `updateUserSettings` takes a patch of the settings. Go adds the unchanged fields of the section.
+- `editUserSettings` does the same outside the settings window. Inside it, the patch goes into a draft that `setting()` already returns, and the bar at the bottom saves the whole draft in one request. Use it for every control that a settings page shows.
 - `subscribeToGuild` and `subscribeChannel` ask the gateway for typing events and member list ranges. Without them those events don't arrive.
 
 ## Router

@@ -8,10 +8,11 @@ import type { ZoomAction } from "@/keybinds";
 import { isMock } from "@/platform/native";
 import { isCompact, setting, useUserSetting, type ProtoJSON } from "@/stores";
 import { updateUserSettings } from "@/stores/actions";
+import { editUserSettings, isEditingSettings, onSettingsReset } from "@/stores/actions/settingsDraft";
 import { readJSON, writeJSON } from "@/stores/core";
 import { on } from "@/stores/dispatcher";
 import type { MotionSetting } from "@/stores/motionOverrides";
-import { clearMotionOverride, getTheme, overrideMotionSettings, useUserSettingsStore, type Theme } from "@/stores/userSettings";
+import { clearMotionOverride, getTheme, overrideMotionSettings, readSaved, useUserSettingsStore, type Theme } from "@/stores/userSettings";
 import { readColors, type ClientTheme, type CustomColors } from "@/utils/clientTheme";
 import { themePreset, type ThemePreset } from "@/utils/themePresets";
 import { getCurrentUser, useCurrentUser } from "@/stores/user";
@@ -27,13 +28,17 @@ export function settingError(err: unknown): void {
 }
 
 export function saveSetting(path: readonly string[], value: unknown): void {
-  updateUserSettings(protoPatch(path, value)).catch(settingError);
+  editUserSettings(protoPatch(path, value)).catch(settingError);
+}
+
+function restoresDefault(path: readonly string[], value: unknown, fallback: unknown): boolean {
+  return isEditingSettings() && path.length === 2 && value === fallback && readSaved(() => setting(...path)) == null;
 }
 
 export function useProto<T>(path: readonly string[], fallback: T): [T, (value: T) => void] {
   const raw = useUserSetting(() => setting(...path));
   const value = raw == null || typeof raw !== typeof fallback ? fallback : (raw as T);
-  return [value, (v: T) => saveSetting(path, v)];
+  return [value, (v: T) => saveSetting(path, restoresDefault(path, v, fallback) ? undefined : v)];
 }
 
 export const FONT_SIZES = [12, 14, 15, 16, 18, 20, 24] as const;
@@ -311,12 +316,12 @@ export async function saveColorTheme(choice: ClientTheme | ThemePreset, current:
     if (canSave()) saveDeviceTheme({ theme, darkSidebar: configuredDarkSidebar(), custom, presetId });
     return;
   }
-  await updateUserSettings(() => {
+  await editUserSettings(() => {
     if (!canSave() || !hasThemePerk() || useLocalPrefs.getState().deviceTheme) throw new DOMException("Theme selection changed", "AbortError");
     const clientThemeSettings = custom ? { customUserThemeSettings: { ...custom, gradientColorStops: [] } } : { backgroundGradientPresetId: presetId };
     return { appearance: { theme: theme.toUpperCase(), clientThemeSettings } };
   });
-  if (canSave() && !useLocalPrefs.getState().deviceTheme && useLocalPrefs.getState().useSystemTheme) setLocalPrefs({ useSystemTheme: false });
+  if (canSave() && !useLocalPrefs.getState().deviceTheme) followSystemTheme(false);
 }
 
 function themeSnapshot() {
@@ -364,8 +369,15 @@ on<{ isSwitchingAccount?: boolean } | null>("LOGOUT", (payload) => {
   writeJSON(ACCOUNT_THEME, null);
 });
 
-function saveTheme(theme: Theme): void {
-  if (theme !== getTheme()) saveSetting(["appearance", "theme"], theme.toUpperCase());
+function followSystemTheme(useSystemTheme: boolean): void {
+  const previous = useLocalPrefs.getState().useSystemTheme;
+  if (previous === useSystemTheme) return;
+  onSettingsReset(() => setLocalPrefs({ useSystemTheme: previous }));
+  setLocalPrefs({ useSystemTheme });
+}
+
+function saveTheme(theme: Theme, save = editUserSettings): void {
+  if (theme !== getTheme()) save(protoPatch(["appearance", "theme"], theme.toUpperCase())).catch(settingError);
 }
 
 export function watchOfficialMessageStyle() {
@@ -382,22 +394,22 @@ export function watchSystemThemeSync(): () => void {
   const media = systemScheme();
   const onChange = () => {
     const { deviceTheme, useSystemTheme } = useLocalPrefs.getState();
-    if (deviceTheme == null && useSystemTheme && getForcedColors() !== "enabled") saveTheme(getEffectiveTheme());
+    if (deviceTheme == null && useSystemTheme && getForcedColors() !== "enabled") saveTheme(getEffectiveTheme(), updateUserSettings);
   };
   media.addEventListener("change", onChange);
   return () => media.removeEventListener("change", onChange);
 }
 
 export function selectTheme(theme: Theme | "system"): void {
-  const { deviceTheme, useSystemTheme } = useLocalPrefs.getState();
+  const { deviceTheme } = useLocalPrefs.getState();
   if (deviceTheme != null) {
     saveDeviceTheme({ theme, darkSidebar: deviceTheme.darkSidebar });
     return;
   }
-  if (useSystemTheme !== (theme === "system")) setLocalPrefs({ useSystemTheme: theme === "system" });
+  followSystemTheme(theme === "system");
   const next = theme === "system" ? getEffectiveTheme() : theme;
   if (setting("appearance", "clientThemeSettings") != null) {
-    void updateUserSettings({ appearance: { theme: next.toUpperCase(), clientThemeSettings: null } }).catch(settingError);
+    void editUserSettings({ appearance: { theme: next.toUpperCase(), clientThemeSettings: null } }).catch(settingError);
   } else saveTheme(next);
 }
 
