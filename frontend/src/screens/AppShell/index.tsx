@@ -480,6 +480,10 @@ function Page() {
   return <StaticPage name="empty-guild" />;
 }
 
+const SIDEBAR_KEY = "wailscord-sidebar-width-2";
+const SIDEBAR_WIDTH = 375;
+const clampSidebar = (width: number) => Math.min(432, Math.max(264, width));
+
 export default function AppShell() {
   useLibraryConnection();
   useMemberActivityPreference();
@@ -492,7 +496,7 @@ export default function AppShell() {
   const hideAccount = useLiveVoice((s) => application && !s.call);
   const previewing = useThemeEditor((s) => !!(s.draft || s.preview));
   const darkSidebar = useSyncExternalStore(subscribeAppearance, () => !previewing && getEffectiveTheme() === "light" && getDarkSidebar() && !getPreset() && !getCustomColors());
-  const [sidebarWidth, setSidebarWidth] = useState(() => Math.min(432, Math.max(264, Number(localStorage.getItem("wailscord-sidebar-width")) || 268)));
+  const [sidebarWidth, setSidebarWidth] = useState(() => clampSidebar(Number(localStorage.getItem(SIDEBAR_KEY)) || SIDEBAR_WIDTH));
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => { if (inbox) setCollapsed(false); }, [inbox]);
   const sidebar = useRef<HTMLDivElement>(null);
@@ -516,12 +520,15 @@ export default function AppShell() {
     const initial = sidebarWidth;
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
-    function move(event: globalThis.PointerEvent) { setSidebarWidth(Math.min(432, Math.max(264, initial + event.clientX - start))); }
+    function move(event: globalThis.PointerEvent) { setSidebarWidth(clampSidebar(initial + event.clientX - start)); }
     function stop() { target.removeEventListener("pointermove", move); target.removeEventListener("pointerup", stop); }
     target.addEventListener("pointermove", move);
     target.addEventListener("pointerup", stop, { once: true });
   }
-  useEffect(() => { localStorage.setItem("wailscord-sidebar-width", String(sidebarWidth)); }, [sidebarWidth]);
+  useEffect(() => {
+    if (sidebarWidth === SIDEBAR_WIDTH) localStorage.removeItem(SIDEBAR_KEY);
+    else localStorage.setItem(SIDEBAR_KEY, String(sidebarWidth));
+  }, [sidebarWidth]);
   const phone = usePhone();
   const pane = usePanes((s) => phone ? s.pane : undefined);
   const content = useRef<HTMLDivElement>(null);
@@ -538,7 +545,7 @@ export default function AppShell() {
         : favorites ? <FavoritesSidebar /> : guildId == null ? <PrivateSidebar /> : <GuildSidebar guildId={guildId} />}</div>}
       {!hideAccount && <section className="lay_panels" aria-label={t("vTl6Lk")}><Part name="quests.bar"><QuestBar /></Part><ClipReminders /><SpotifyListeners /><AccountPanel /></section>}
       {!application &&
-      <div className="lay_sidebarResizeHandle" role="separator" tabIndex={0} aria-label="Resize Sidebar" aria-orientation="vertical" aria-valuenow={sidebarWidth} aria-valuemin={264} aria-valuemax={432} onPointerDown={resize} onDoubleClick={() => setCollapsed((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter") setCollapsed((v) => !v); else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); setSidebarWidth((v) => e.key === "Home" ? 264 : e.key === "End" ? 432 : Math.min(432, Math.max(264, v + (e.key === "ArrowLeft" ? -10 : 10)))); } }} />
+      <div className="lay_sidebarResizeHandle" role="separator" tabIndex={0} aria-label="Resize Sidebar" aria-orientation="vertical" aria-valuenow={sidebarWidth} aria-valuemin={264} aria-valuemax={432} onPointerDown={resize} onDoubleClick={() => setCollapsed((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter") setCollapsed((v) => !v); else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); setSidebarWidth((v) => e.key === "Home" ? 264 : e.key === "End" ? 432 : clampSidebar(v + (e.key === "ArrowLeft" ? -10 : 10))); } }} />
       }
     </div><main className="lay_page" inert={pane === "list"}><GameCommunityLurkerHost><Page key={activeTab} /></GameCommunityLurkerHost><ModViewHost /></main></div>
     </FriendsDockProvider>
