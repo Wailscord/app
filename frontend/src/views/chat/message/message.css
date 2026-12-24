@@ -24,7 +24,7 @@
 .chatMessage .avatar { position: absolute; inset-inline-start: 16px; margin-top: 2px; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; cursor: pointer; -webkit-user-select: none; user-select: none; z-index: 1; }
 .chatMessage .avatar:hover { filter: drop-shadow(var(--elevation-medium)); }
 .chatMessage .avatar:active { transform: translateY(1px); }
-.chatMessage .avatarDecoration { position: absolute; width: 48px; height: 48px; inset-inline-start: 12px; margin-top: -2px; z-index: 1; pointer-events: none; }
+.chatMessage .avatar + .avatarDecoration { position: absolute; top: auto; width: 48px; height: 48px; inset-inline-start: 12px; margin-top: -2px; z-index: 1; pointer-events: none; }
 .chatMessage .roleIcon { width: 20px; height: 20px; margin-inline-start: 4px; position: relative; top: 1px; vertical-align: top; }
 .chatMessage .botTag { position: relative; top: .1rem; }
 .chatMessage .botTagCozy { margin-inline-start: 4px; }
@@ -88,7 +88,7 @@
 .chatMessage.messagePreview.continuation { min-height: 22px; }
 .chatMessage.messagePreview .timestamp.alt { width: 48px; }
 .chatMessage.messagePreview.compact { padding-inline: 16px; min-height: 0; }
-.chatMessage.messagePreview .avatarDecoration { inset-inline-start: 4px; }
+.chatMessage.messagePreview .avatar + .avatarDecoration { inset-inline-start: 4px; }
 .chatMessage.messagePreview:hover { background: transparent; }
 .messagePreview .chatAccessories .pollContainer, .messagePreview .chatAccessories .gridContainer { min-width: 0; }
 .messagePreview .chatAccessories .embed, .messagePreview .chatAccessories .embed .grid:not(.hasThumbnail) { grid-template-columns: minmax(0, 1fr); }
