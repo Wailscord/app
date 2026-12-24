@@ -248,19 +248,19 @@ function useEditorEffects(ctx: Ctx, onCaret: ((caret: number) => void) | undefin
     const el = ctx.root.current;
     if (el == null) return;
     const controller = new AbortController();
-    el.ownerDocument.addEventListener(
-      "selectionchange",
-      () => {
-        if (el !== el.ownerDocument.activeElement || ctx.composition.current != null) return;
-        const r = selectionRange(el);
-        if (r == null) return;
-        ctx.lastRange.current = r;
-        const snapped = snapCaret(ctx.valueRef.current, r[1], ctx.ranges);
-        if (r[0] === r[1] && snapped !== r[1]) placeSelection(el, snapped);
-        onCaret?.(snapped);
-      },
-      { signal: controller.signal },
-    );
+    const outsideLines = () => el.ownerDocument.getSelection()?.anchorNode === el;
+    const settle = () => {
+      if (el !== el.ownerDocument.activeElement || ctx.composition.current != null) return;
+      const r = selectionRange(el);
+      if (r == null) return;
+      ctx.lastRange.current = r;
+      const snapped = snapCaret(ctx.valueRef.current, r[1], ctx.ranges);
+      if (r[0] === r[1] && (outsideLines() || snapped !== r[1])) placeSelection(el, snapped);
+      onCaret?.(snapped);
+    };
+    if (outsideLines()) settle();
+    el.ownerDocument.addEventListener("selectionchange", settle, { signal: controller.signal });
+    el.addEventListener("focus", settle, { signal: controller.signal });
     el.addEventListener("beforeinput", (e) => handleBeforeInput(ctx, e), { signal: controller.signal });
     return () => controller.abort();
   });
