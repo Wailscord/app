@@ -60,7 +60,10 @@ function reconcileHistory(): void {
   for (const [id, cm] of channels) {
     const channel = getChannel(id);
     if (!channel || channelBarrier(channel, channel.guild_id ?? null)) {
-      channels.delete(id);
+      const unsent = channel ? [] : cm.messages.filter((m) => m.pendingSend);
+      if (unsent.length && unsent.length === cm.messages.length) continue;
+      if (unsent.length) channels.set(id, { ...list.emptyChannel(id), messages: unsent, ready: true, cached: true });
+      else channels.delete(id);
     } else if (canReadHistory(channel)) {
       if (!cm.liveOnly) continue;
       channels.set(id, { ...cm, cached: true, liveOnly: false });

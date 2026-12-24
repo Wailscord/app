@@ -70,8 +70,12 @@ function pendingUpload(file: File): PendingUpload {
     filename: file.name,
     description: "",
     spoiler: false,
-    preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+    preview: previewURL(file),
   };
+}
+
+function previewURL(file: File) {
+  return file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
 }
 
 export function trayBytes(items: TrayUpload[], replace?: TrayUpload) {
@@ -229,15 +233,21 @@ export function toggleCombinedPicker(channelId: string) {
   togglePicker(channelId, picker?.view ?? (saved === "gif" || saved === "sticker" || saved === "soundmoji" ? saved : "emoji"));
 }
 
-export function finishUpload(channelId: string, submitted: TrayUpload[]) {
-  const store = useComposerStore.getState();
-  if (store.uploading[channelId]?.files !== submitted) return;
-  const list = store.uploads[channelId];
+export function takeUploads(channelId: string, submitted: TrayUpload[]) {
   revoke(submitted);
-  useComposerStore.setState({
-    uploading: { ...store.uploading, [channelId]: undefined },
-    uploads: { ...store.uploads, [channelId]: list === submitted ? undefined : list?.slice(submitted.length) },
+  useComposerStore.setState((s) => {
+    const list = s.uploads[channelId];
+    return changeTray(s, channelId, list === submitted ? undefined : list?.slice(submitted.length));
   });
+}
+
+export function finishUpload(channelId: string, submitted: TrayUpload[]) {
+  if (useComposerStore.getState().uploading[channelId]?.files === submitted) takeUploads(channelId, submitted);
+}
+
+export function restoreUploads(channelId: string, files: PendingUpload[]) {
+  const restored = files.map((item) => ({ ...item, preview: previewURL(item.file) }));
+  useComposerStore.setState((s) => changeTray(s, channelId, restored));
 }
 
 on("READY", () => useComposerStore.setState({ uploading: {} }));

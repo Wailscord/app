@@ -3,18 +3,34 @@ import { applyHooks } from "@/extensions/hooks";
 import { t } from "@/i18n";
 import { DiscordService, isMock } from "@/platform/native";
 import type { AttachmentFile, ChannelUpload } from "@/platform/types";
-import { getChannel, getCurrentUser } from "@/stores";
+import { can, getChannel, getCurrentUser, isBlocked, isPrivateChannel, isThread, isUnavailable } from "@/stores";
 import { codedLinkSession } from "@/stores/codedLinks";
 import { getGuild } from "@/stores/guild";
+import { guildVerification } from "@/stores/guildVerification";
 import { useLurkingStore } from "@/stores/lurking";
 import { base64 } from "@/utils/mediaBytes";
+import { Permissions } from "@/utils/permissions";
 import { fileLimitMB, fileSelectionError } from "@/views/forum/files";
 import { toBase64 } from "./toBase64";
 
 const chunk = 1 << 20;
-type Source = { file: File; filename?: string; spoiler?: boolean; description?: string };
+export type Source = { file: File; filename?: string; spoiler?: boolean; description?: string };
 type Options = { check(): void; signal: AbortSignal; advance?(bytes: number): void; keepNames?: boolean };
 type Send<T> = (files: AttachmentFile[], input: string | undefined, signal: AbortSignal) => Promise<T>;
+
+export function uploadDenied(id: string, voice = false) {
+  const channel = getChannel(id);
+  if (!channel) return t("IYKTTc");
+  if (isPrivateChannel(channel)) {
+    const recipient = channel.recipient_ids?.[0] ?? channel.recipients?.[0]?.id;
+    return channel.type === 1 && recipient && isBlocked(recipient) ? t("9T6N5/") : null;
+  }
+  if (!channel.guild_id || isUnavailable(channel.guild_id) || guildVerification(channel.guild_id) ||
+    !can(Permissions.VIEW_CHANNEL | Permissions.SEND_MESSAGES, channel)) return t("IYKTTc");
+  if (isThread(channel) && !can(Permissions.SEND_MESSAGES_IN_THREADS, channel)) return t("IYKTTc");
+  if (voice && !can(Permissions.SEND_VOICE_MESSAGES, channel)) return t("quj4DY");
+  return can(Permissions.ATTACH_FILES, channel) ? null : t("SgmSo9");
+}
 
 export function uploadAudience(channel: Channel): ChannelUpload["audience"] {
   return { type: channel.type, guildId: channel.guild_id, recipientIds: channel.recipient_ids?.slice() ?? channel.recipients?.map(user => user.id) };

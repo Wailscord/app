@@ -87,6 +87,32 @@ func TestAttachmentInputBoundaries(t *testing.T) {
 	}
 }
 
+func TestAttachmentInputSlowReader(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var inputs attachmentInputs
+		id, _ := inputs.open(t.Context(), uploadTestScope, 3, func() bool { return true })
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		p := inputs.claim(id, uploadTestScope, 3, cancel)
+		p.check = func() error { return nil }
+		go func() { _ = p.write(ctx, 0, "YWJj") }()
+		for i := range 3 {
+			if n, err := p.Read(make([]byte, 1)); err != nil || n != 1 {
+				t.Fatalf("byte %d: read %d bytes, %v", i, n, err)
+			}
+			time.Sleep(50 * time.Second)
+		}
+		if ctx.Err() != nil {
+			t.Fatal("a slow but active upload was stopped")
+		}
+		time.Sleep(11 * time.Second)
+		synctest.Wait()
+		if ctx.Err() == nil {
+			t.Fatal("an idle upload was not stopped")
+		}
+	})
+}
+
 func TestAttachmentInputRevocation(t *testing.T) {
 	for _, cause := range []string{"idle", "login", "permission", "call", "window"} {
 		t.Run(cause, func(t *testing.T) {

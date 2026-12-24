@@ -9,7 +9,7 @@ import { restrictedRequest } from "@/stores/requests";
 import { t } from "@/i18n";
 import { Markdown } from "@/markdown";
 import type { GameShopLink } from "@/markdown/gameShopLinks";
-import { animateStickers, useCurrentUser, useUserSetting } from "@/stores";
+import { animateStickers, useCurrentUser, useUserSetting, type ClientMessage } from "@/stores";
 import { useDeadline } from "@/components/common/useDeadline";
 import { snowflake, timestampFromId } from "@/utils/snowflake";
 import { getForumParent, isMessageRequest } from "@/stores/channel";
@@ -23,6 +23,7 @@ import { InteractionStore } from "./InteractionStore";
 import { useMessageMarkup, type AppMessageLink, type ServerShopLink, type SocialLink } from "../message/markup";
 import { soundRenderer } from "../message/MessageSoundmoji";
 import { Attachments } from "./attachments";
+import { PendingFiles } from "./PendingFiles";
 import { MessageEmbed } from "./embeds";
 import { embedAlbums } from "./gallery";
 import { ActivityInvitation, AppDirectoryEmbeds } from "./AppDirectoryEmbeds";
@@ -58,7 +59,7 @@ import "./accessories.css";
 const QuestEmbeds = lazy(() => import("@/views/quests/QuestEmbeds"));
 
 export interface MessageAccessoriesProps {
-  message: Message;
+  message: ClientMessage;
   channel: Channel;
   compact?: boolean;
   isEditing?: boolean;
@@ -155,8 +156,7 @@ export function MessageAccessories({ message, channel, compact = false, onSticke
   const noticeAfterEmbeds = hidden && message.attachments.length + message.embeds.length > 0;
   return <div className={className} data-message-id={message.id}>
     {snapshots}
-    {!forwarded && !preview && hasFlag(message.flags, MessageFlags.FAILED_TO_MENTION_SOME_ROLES_IN_THREAD) &&
-      <ThreadRoleWarning message={message} />}
+    {!forwarded && !preview && hasFlag(message.flags, MessageFlags.FAILED_TO_MENTION_SOME_ROLES_IN_THREAD) && <ThreadRoleWarning message={message} />}
     {message.poll && <MessagePoll message={message} poll={message.poll} />}
     {!forwarded && !preview && !isEditing && !message.message_snapshots?.length && channel.id === message.channel_id &&
       message.shared_client_theme != null && <SharedTheme message={message} guildId={channel.guild_id} />}
@@ -186,6 +186,7 @@ export function MessageAccessories({ message, channel, compact = false, onSticke
       <CollectibleEmbeds links={collectibleLinks} message={forwarded ?? message} channel={channel} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
     {embedsVisible && shopLinks && !isEditing && !preview &&
       <GameShopEmbeds links={shopLinks} message={forwarded ?? message} channel={channel} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
+    {local && message.state != null && <PendingFiles message={message} />}
     {!componentsV2 && !message.poll && message.attachments.length > 0 && <Attachments attachments={message.attachments}
       voice={hasFlag(message.flags, MessageFlags.IS_VOICE_MESSAGE)} source={preview || isEditing || forwarded ? undefined : message} />}
     {embedsVisible && !forwarded && !isEditing && !preview && message.embeds.map((embed, index) => embed.type === "post_preview" && embed.url &&

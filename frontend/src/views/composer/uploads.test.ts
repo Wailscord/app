@@ -3,10 +3,13 @@ import { ChannelType, type Channel } from "@/discord/types";
 import type { SendMessageInput } from "@/platform/types";
 import { emit, getDraft, getMessages, setDraft } from "@/stores";
 import { deleteFailedMessage, retrySend, sendMessage } from "@/stores/actions/messages";
+import { useChatUploads } from "@/stores/chatUploads";
+import { slowmodeRemaining } from "@/stores/slowmode";
+import { UploadRefused } from "@/platform/uploadRefused";
 import { useUIState } from "@/views/uiState";
 import { useComposerStore } from "./store";
 import { pasteLongText } from "./content";
-import { draftFileAction, sendRecording, submitDraft } from "./submit";
+import { draftFileAction, sendDroppedFiles, sendRecording, submitDraft } from "./submit";
 
 const { upload, send } = vi.hoisted(() => ({ upload: vi.fn(), send: vi.fn() }));
 vi.mock("@/platform/native", () => ({
@@ -145,7 +148,169 @@ test("clipboard threshold is independent of draft length and preserves the exact
   expect(send).not.toHaveBeenCalled();
 });
 
-test("read, upload and incomplete upload failures keep editable attachments and reply until successful retry", async () => {
+const chatUploads = () => Object.values(useChatUploads.getState()).filter((item) => item != null);
+
+function pendingUpload() {
+  let finish!: (value: typeof uploaded) => void;
+  upload.mockImplementationOnce((...args: unknown[]) => new Promise((resolve, reject) => {
+    finish = resolve;
+    const signal = args[3] as AbortSignal;
+    signal.addEventListener("abort", () => reject(signal.reason as Error));
+  }));
+  return { finish: () => finish(uploaded) };
+}
+
+test("sending files empties the box at once and shows the message until the upload is done", async () => {
+  const transfer = pendingUpload();
+  setDraft(dm.id, "caption");
+  useUIState.getState().setReply(dm.id, reply);
+  tray().addUploads(dm.id, [file]);
+  const sending = submitDraft(dm);
+  expect(getDraft(dm.id)).toBe("");
+  expect(tray().uploads[dm.id]).toBeUndefined();
+  expect(useUIState.getState().replies[dm.id]).toBeUndefined();
+  const [message] = getMessages(dm.id);
+  expect(message).toMatchObject({ state: "SENDING", content: "caption", type: 19 });
+  expect(useChatUploads.getState()[message.id]).toMatchObject({ filenames: ["image.png"], totalBytes: file.size });
+  await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
+  expect(send).not.toHaveBeenCalled();
+  transfer.finish();
+  await sending;
+  expect(send).toHaveBeenCalledExactlyOnceWith(dm.id, expect.objectContaining({ nonce: message.id, content: "caption", attachments: uploaded }));
+  expect(getMessages(dm.id).map((m) => [m.id, m.state])).toEqual([["201", undefined]]);
+  expect(chatUploads()).toEqual([]);
+});
+
+test("canceling an upload puts text, files and reply back, but never over something newer", async () => {
+  const answer = { ...reply, messageId: "88" };
+  for (const newer of ["nothing", "text", "reply", "logout"]) {
+    pendingUpload();
+    setDraft(dm.id, "caption");
+    useUIState.getState().setReply(dm.id, reply);
+    tray().addUploads(dm.id, [file]);
+    const sending = submitDraft(dm);
+    if (newer === "text") setDraft(dm.id, "newer");
+    if (newer === "reply") useUIState.getState().setReply(dm.id, answer);
+    await vi.waitFor(() => expect(upload).toHaveBeenCalled());
+    chatUploads()[0].cancel?.();
+    if (newer === "logout") emit("LOGOUT", null);
+    await sending;
+    const restored = newer === "nothing";
+    expect(getMessages(dm.id)).toEqual([]);
+    expect(chatUploads()).toEqual([]);
+    expect(getDraft(dm.id)).toBe(restored ? "caption" : newer === "text" ? "newer" : "");
+    expect(tray().uploads[dm.id]?.map((item) => item.file)).toEqual(restored ? [file] : undefined);
+    if (newer !== "logout") expect(useUIState.getState().replies[dm.id]).toBe(restored ? reply : newer === "reply" ? answer : undefined);
+    tray().clearUploads(dm.id);
+    setDraft(dm.id, "");
+    useUIState.setState({ replies: {} });
+    upload.mockClear();
+  }
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("a slow upload holds up neither later text nor another upload", async () => {
+  const slow = pendingUpload();
+  const submit = (text: string, files: File[] = []) => {
+    setDraft(dm.id, text);
+    tray().addUploads(dm.id, files);
+    return submitDraft(dm);
+  };
+  const first = submit("slow", [file]);
+  await submit("text");
+  await submit("fast", [new File(["b"], "b.txt")]);
+  expect(send.mock.calls.map(([, body]) => body.content)).toEqual(["text", "fast"]);
+  slow.finish();
+  await first;
+  expect(send.mock.calls.map(([, body]) => body.content)).toEqual(["text", "fast", "slow"]);
+});
+
+test("a reconnect during an upload keeps the message with its files for a retry", async () => {
+  pendingUpload();
+  setDraft(dm.id, "caption");
+  tray().addUploads(dm.id, [file]);
+  const sending = submitDraft(dm);
+  await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
+  ready();
+  await sending;
+  const [failed] = getMessages(dm.id);
+  expect(failed).toMatchObject({ state: "SEND_FAILED", content: "caption" });
+  await retrySend(failed);
+  expect(send).toHaveBeenCalledExactlyOnceWith(dm.id, expect.objectContaining({ nonce: failed.id, content: "caption", attachments: uploaded }));
+});
+
+const forum = { id: "300", type: ChannelType.GUILD_TEXT, guild_id: "200", rate_limit_per_user: 60 };
+const post: Channel = { id: "301", type: ChannelType.PUBLIC_THREAD, guild_id: "200", parent_id: "300", rate_limit_per_user: 60 };
+const joinServer = (channels: Channel[] = [forum]) => emit("READY", { user, session_id: "here", guilds: [{ id: "200", channels,
+  roles: [{ id: "200", permissions: String(1n << 10n | 1n << 11n | 1n << 15n | 1n << 16n | 1n << 38n) }], members: [{ user, roles: [] }] }] });
+
+test("a reconnect that doesn't list the thread keeps the unsent message and its files", async () => {
+  joinServer();
+  emit("THREAD_CREATE", post);
+  pendingUpload();
+  setDraft(post.id, "caption");
+  tray().addUploads(post.id, [file]);
+  const sending = submitDraft(post);
+  await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
+  emit("CONNECTION_CLOSED", null);
+  joinServer();
+  await sending;
+  expect(getMessages(post.id)).toMatchObject([{ state: "SEND_FAILED", content: "caption" }]);
+  emit("THREAD_CREATE", post);
+  await retrySend(getMessages(post.id)[0]);
+  expect(send).toHaveBeenCalledExactlyOnceWith(post.id, expect.objectContaining({ content: "caption", attachments: uploaded }));
+  expect(chatUploads()).toEqual([]);
+});
+
+test("slowmode runs during an upload but ends when the message isn't sent", async () => {
+  joinServer();
+  const transfer = pendingUpload();
+  send.mockResolvedValueOnce({ status: 500, body: {} });
+  tray().addUploads(forum.id, [file]);
+  const sending = submitDraft(forum);
+  expect(slowmodeRemaining(forum)).toBeGreaterThan(0);
+  await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
+  transfer.finish();
+  await sending;
+  expect(slowmodeRemaining(forum)).toBe(0);
+  await retrySend(getMessages(forum.id)[0]);
+  expect(upload).toHaveBeenCalledOnce();
+  expect(slowmodeRemaining(forum)).toBeGreaterThan(0);
+});
+
+test("leaving the server stops its uploads", async () => {
+  joinServer();
+  pendingUpload();
+  tray().addUploads(forum.id, [file]);
+  const sending = submitDraft(forum);
+  await vi.waitFor(() => expect(upload).toHaveBeenCalledOnce());
+  emit("GUILD_DELETE", { id: "200", unavailable: true });
+  expect(chatUploads()).toHaveLength(1);
+  emit("GUILD_DELETE", { id: "200" });
+  await sending;
+  expect(chatUploads()).toEqual([]);
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("a refused file explains why and stays in the chat, a dropped file is sent without the tray", async () => {
+  upload.mockRejectedValueOnce(new UploadRefused(40005));
+  setDraft(dm.id, "keep");
+  tray().addUploads(dm.id, [file]);
+  const kept = tray().uploads[dm.id];
+  await sendDroppedFiles(dm.id, [file]);
+  expect(shown).toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+  const [failed] = getMessages(dm.id);
+  expect(failed.state).toBe("SEND_FAILED");
+  deleteFailedMessage(failed);
+  expect(chatUploads()).toEqual([]);
+  await sendDroppedFiles(dm.id, [file]);
+  expect(send).toHaveBeenCalledExactlyOnceWith(dm.id, expect.objectContaining({ content: "", attachments: uploaded }));
+  expect(tray().uploads[dm.id]).toBe(kept);
+  expect(getDraft(dm.id)).toBe("keep");
+});
+
+test("read, upload and incomplete upload failures keep the edited files, text and reply until a retry works", async () => {
   const revoke = vi.spyOn(URL, "revokeObjectURL");
   vi.spyOn(file, "arrayBuffer").mockRejectedValueOnce(new Error("unreadable"));
   upload.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce([]);
@@ -155,25 +320,22 @@ test("read, upload and incomplete upload failures keep editable attachments and 
   const image = tray().uploads[dm.id]?.[0];
   expect.assert(image);
   tray().updateUpload(dm.id, image.id, { filename: "test.png", description: "drawing", spoiler: true });
-  const original = tray().uploads[dm.id];
-  for (let i = 0; i < 3; i++) {
-    await submitDraft(dm);
-    expect(send).not.toHaveBeenCalled();
-    expect(tray().uploads[dm.id]).toBe(original);
-    expect(tray().uploadIssues[dm.id]?.retry).toBe(true);
-    expect(revoke).not.toHaveBeenCalled();
-    expect(getDraft(dm.id)).toBe("caption");
-    expect(useUIState.getState().replies[dm.id]).toBe(reply);
-  }
   await submitDraft(dm);
+  setDraft(dm.id, "next");
+  for (let i = 0; i < 3; i++) {
+    const [failed] = getMessages(dm.id);
+    expect(failed).toMatchObject({ state: "SEND_FAILED", content: "caption" });
+    expect(send).not.toHaveBeenCalled();
+    expect(chatUploads()).toHaveLength(1);
+    await retrySend(failed);
+  }
   expect(upload).toHaveBeenLastCalledWith(dm.id, [{ name: "test.png", description: "drawing", spoiler: true, contentType: "image/png", data: "dGVzdA==" }],
     expect.objectContaining({ kind: "message", account_id: user.id, session_id: "here", audience: { type: 1, recipientIds: ["9"] } }), expect.any(AbortSignal));
   expect(send.mock.calls[0][1]).toMatchObject({ content: "caption", message_reference: { message_id: "77" }, allowed_mentions: { replied_user: false }, attachments: uploaded });
-  expect(getDraft(dm.id)).toBe("");
-  expect(useUIState.getState().replies[dm.id]).toBeUndefined();
+  expect(getDraft(dm.id)).toBe("next");
+  expect(chatUploads()).toEqual([]);
   expect(tray().uploads[dm.id]).toBeUndefined();
-  expect(tray().uploadIssues[dm.id]).toBeUndefined();
-  expect(revoke).toHaveBeenCalledExactlyOnceWith(original?.[0].preview);
+  expect(revoke).toHaveBeenCalledExactlyOnceWith(image.preview);
 });
 
 test("a second submit cannot duplicate a pending upload or erase a newer draft in either channel", async () => {
@@ -201,14 +363,12 @@ test("a second submit cannot duplicate a pending upload or erase a newer draft i
   expect(tray().uploads["102"]?.[0].file).toBe(file);
 });
 
-test("a removed file or a logout stops an outstanding upload even if the same account signs back in", async () => {
-  for (const action of ["remove", "logout"]) {
+test("a deleted message or a logout stops an outstanding upload even if the same account signs back in", async () => {
+  for (const action of ["delete", "logout"]) {
     tray().addUploads(dm.id, [file]);
     const pending = submitDraft(dm);
-    if (action === "remove") {
-      const image = tray().uploads[dm.id]?.[0];
-      expect.assert(image);
-      tray().removeUpload(dm.id, image.id);
+    if (action === "delete") {
+      deleteFailedMessage(getMessages(dm.id)[0]);
     } else {
       emit("LOGOUT", null);
       ready();
@@ -216,8 +376,8 @@ test("a removed file or a logout stops an outstanding upload even if the same ac
     }
     await pending;
     expect(send).not.toHaveBeenCalled();
-    expect(tray().uploading[dm.id]).toBeUndefined();
-    expect(tray().uploadIssues[dm.id]).toBeUndefined();
+    expect(chatUploads()).toEqual([]);
+    expect(getMessages(dm.id)).toEqual([]);
   }
   expect(getDraft(dm.id)).toBe("fresh");
 });

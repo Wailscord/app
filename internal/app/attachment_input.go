@@ -12,7 +12,10 @@ import (
 	"github.com/Wailscord/app/sdk/snowflake"
 )
 
-const inputChunk = 1 << 20
+const (
+	inputChunk = 1 << 20
+	maxInputs  = 32
+)
 
 var errAttachment = errors.New("attachment upload unavailable")
 
@@ -49,7 +52,7 @@ type attachmentInput struct {
 func (a *attachmentInputs) open(lifetime context.Context, scope uploadScope, size int64, current func() bool) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if len(a.streams) >= 4 || size <= 0 || size > 1<<30 || scope.channel == 0 || lifetime.Err() != nil {
+	if len(a.streams) >= maxInputs || size <= 0 || size > 1<<30 || scope.channel == 0 || lifetime.Err() != nil {
 		return "", errAttachment
 	}
 	if a.streams == nil {
@@ -113,10 +116,14 @@ func (p *attachmentInput) write(ctx context.Context, offset int64, encoded strin
 		return errAttachment
 	case p.chunks <- chunk:
 		p.offset += int64(len(chunk))
-		if !p.idle.Reset(time.Minute) {
-			p.idle.Stop()
-		}
+		p.active()
 		return nil
+	}
+}
+
+func (p *attachmentInput) active() {
+	if !p.idle.Reset(time.Minute) {
+		p.idle.Stop()
 	}
 }
 
@@ -141,5 +148,6 @@ func (p *attachmentInput) Read(dst []byte) (int, error) {
 	n := copy(dst, p.pending)
 	p.pending = p.pending[n:]
 	p.remaining -= int64(n)
+	p.active()
 	return n, nil
 }

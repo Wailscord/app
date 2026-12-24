@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ChannelType, type Channel } from "@/discord/types";
 import { addHook } from "@/extensions/hooks";
-import { emit, getDraft, setDraft } from "@/stores";
+import { emit, getDraft, getMessages, setDraft } from "@/stores";
+import { retrySend } from "@/stores/actions/messages";
+import { useChatUploads } from "@/stores/chatUploads";
 import { unbase64 } from "@/utils/mediaBytes";
 import { murmurhash3 } from "@/utils/murmurhash";
 import { uploadFiles } from "./fileTransfer";
 import { useComposerStore } from "./store";
 import { submitDraft } from "./submit";
-import { useTrayProgress } from "./transferProgress";
 
 const native = vi.hoisted(() => ({
   openAttachmentInput: vi.fn(), writeAttachmentChunk: vi.fn(), cancelAttachmentInput: vi.fn(),
@@ -74,7 +75,7 @@ test.each(["cancel", "failed write", "recipients", "replacement login", "short f
   setDraft(id, "caption");
   native.writeAttachmentChunk.mockImplementationOnce(() => {
     if (cause === "failed write") throw new Error("private");
-    if (cause === "cancel") useTrayProgress.getState()[id]?.cancel();
+    if (cause === "cancel") Object.values(useChatUploads.getState())[0]?.cancel?.();
     if (cause === "recipients") emit("CHANNEL_UPDATE", { ...dm, recipient_ids: ["8", "10"] });
     if (cause === "replacement login") ready();
   });
@@ -83,10 +84,16 @@ test.each(["cancel", "failed write", "recipients", "replacement login", "short f
   expect(native.cancelAttachmentInput).toHaveBeenCalledWith("handle");
   expect(native.sendMessage).not.toHaveBeenCalled();
   expect(tray().uploading[id]).toBeUndefined();
-  expect(useTrayProgress.getState()[id]).toBeUndefined();
-  if (cause !== "replacement login") {
+  if (cause === "cancel") {
+    expect(getMessages(id)).toEqual([]);
     expect(tray().uploads[id]?.[0].file).toBe(file);
     expect(getDraft(id)).toBe("caption");
+  } else {
+    expect(getMessages(id)).toMatchObject([{ state: "SEND_FAILED", content: "caption" }]);
+    expect(getDraft(id)).toBe("");
+    native.sendMessage.mockResolvedValue({ status: 200, body: { id: "201", channel_id: id, author: user, content: "caption", mentions: [] } });
+    await retrySend(getMessages(id)[0]);
+    expect(native.sendMessage).toHaveBeenCalledOnce();
   }
 });
 

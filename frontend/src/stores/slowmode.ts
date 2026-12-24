@@ -27,6 +27,16 @@ export function startSlowmode(channelId: string, wait?: number) {
   });
 }
 
+export function holdSlowmode(channelId: string) {
+  const before = useSlowmode.getState().channels[channelId];
+  startSlowmode(channelId);
+  const held = useSlowmode.getState().channels[channelId];
+  return () => {
+    const { channels } = useSlowmode.getState();
+    if (held !== before && channels[channelId] === held) useSlowmode.setState({ channels: { ...channels, [channelId]: before } });
+  };
+}
+
 export function emphasizeSlowmode() {
   useSlowmode.setState((s) => ({ emphasis: s.emphasis + 1 }));
 }

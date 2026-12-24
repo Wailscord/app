@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, Tooltip, cx } from "@/components/common";
 import type { IconButtonProps } from "@/extensions/api";
 import { Slot } from "@/extensions/Slot";
 import { AttachmentPreview, ModifyAttachment } from "@/views/chat/ModifyAttachment";
 import { EyeIcon, EyeSlashIcon, PencilIcon, TrashIcon, XLargeIcon, XSmallIcon } from "@/icons";
-import { useChannelMessages } from "@/stores";
-import { retrySend } from "@/stores/actions/messages";
 import { t, tx } from "@/i18n";
 import { openModal } from "@/views/menus/shared";
 import { assetURL, formatFileSize } from "@/utils";
@@ -202,25 +200,13 @@ function UploadStatus({ channelId, files, issue }: { channelId: string; files: T
 export function UploadFeedback({ channelId, onRetry, disabled }: { channelId: string; onRetry(): void; disabled: boolean }) {
   const uploading = useComposerStore((s) => s.uploading[channelId]);
   const issue = useComposerStore((s) => s.uploadIssues[channelId]);
-  const messages = useChannelMessages(channelId)?.messages;
-  const failed = useMemo(() => messages?.findLast((m) => m.state === "SEND_FAILED" && m.pendingSend?.attachments?.length), [messages]);
-  const [dismissed, setDismissed] = useState<string>();
-  const status = uploading && <UploadStatus channelId={channelId} files={uploading.files} issue={!!issue} />;
-  if (!issue && (uploading || !failed || failed.id === dismissed)) return status ?? null;
-  const retry = issue
-    ? issue.retry ? onRetry : undefined
-    : failed && (() => void retrySend(failed).catch((err: unknown) => console.error("[composer] retry failed", err)));
-  const dismiss = () => {
-    if (issue) useComposerStore.getState().setUploadIssue(channelId);
-    else setDismissed(failed?.id);
-  };
   return <>
-    {status}
-    <div className="uploadFeedback body-sm/medium" role="alert">
-      <span>{issue?.message ?? `${t("Q0x94X")}: ${failed?.pendingSend?.attachments?.map((a) => a.filename).join(", ")}`}</span>
-      {retry && <Button size="small" variant="secondary" disabled={disabled} onClick={retry}>{t("5911Lb")}</Button>}
-      <button type="button" className="dismissUploadIssue" aria-label={t("SlM9wZ")} onClick={dismiss}><XLargeIcon size="xs" color="currentColor" /></button>
-    </div>
+    {uploading && <UploadStatus channelId={channelId} files={uploading.files} issue={!!issue} />}
+    {issue && <div className="uploadFeedback body-sm/medium" role="alert">
+      <span>{issue.message}</span>
+      {issue.retry && <Button size="small" variant="secondary" disabled={disabled} onClick={onRetry}>{t("5911Lb")}</Button>}
+      <button type="button" className="dismissUploadIssue" aria-label={t("SlM9wZ")} onClick={() => useComposerStore.getState().setUploadIssue(channelId)}><XLargeIcon size="xs" color="currentColor" /></button>
+    </div>}
   </>;
 }
 

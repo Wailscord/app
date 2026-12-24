@@ -1,0 +1,11 @@
+.pendingFilesHeader { align-items: baseline; display: flex; gap: 8px; }
+.pendingFilesHeader .fileSize { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.pendingFilesName { color: var(--interactive-text-active); font-size: 16px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pendingFilesRow { align-items: center; display: flex; gap: 4px; height: 16px; }
+.pendingFilesTrack { background: var(--background-mod-strong); border-radius: 4px; flex: 1; height: 8px; overflow: hidden; }
+.pendingFilesTrack > div { background: var(--brand-500); border-radius: inherit; height: 100%; transition: width .2s linear; }
+.pendingFilesProcessing { flex: 1; }
+.pendingFilesCancel { background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; display: flex; margin: -8px; padding: 8px; }
+.pendingFilesCancel:hover { color: var(--interactive-text-hover); }
+.chatAccessories .pendingFilesError { color: var(--text-feedback-critical); }
+@media (prefers-reduced-motion: reduce) { .pendingFilesTrack > div { transition: none; } }

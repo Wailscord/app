@@ -10,6 +10,7 @@ import { emit, on } from "../dispatcher";
 import { announce } from "@/components/common/announce";
 import { autoModText, isAutoModBlock, setAutoModNotice } from "../autoModNotices";
 import { getChannel } from "../channel";
+import { dropChatUpload, getChatUpload } from "../chatUploads";
 import { isLurkingGuild } from "../guild";
 import { guildVerification } from "../guildVerification";
 import { canReadHistory, channelBarrier } from "../channelAccess";
@@ -23,7 +24,7 @@ import { getRolePreview } from "../rolePreview";
 import { checkDowntimeDenial, downtimeLogin } from "../restrictedHours";
 import { getSelectedChannelId } from "../selected";
 import { explainSendFailure } from "../sendFailures";
-import { startSlowmode } from "../slowmode";
+import { holdSlowmode, startSlowmode } from "../slowmode";
 import { canSendSticker, knownSticker } from "../stickerAccess";
 import { getCurrentUser, useUserStore } from "../user";
 import { requestMembers } from "./members";
@@ -283,10 +284,11 @@ function optimistic(channelId: string, body: PendingSend, author: User): ClientM
 
 export async function sendMessage(channelId: string, text: string, o: SendOptions = {}): Promise<Message | null> {
   const { content, flags } = messageContent(text, o.flags);
-  if (content === "" && o.messageReference?.type !== 1 && !o.stickers?.length && !o.attachments?.length) return null;
+  const nonce = o.nonce ?? createNonce();
+  if (content === "" && o.messageReference?.type !== 1 && !o.stickers?.length && !o.attachments?.length && !getChatUpload(nonce)) return null;
   return sendPrepared(channelId, {
     content,
-    nonce: o.nonce ?? createNonce(),
+    nonce,
     tts: o.tts ?? false,
     flags: outgoingMessageFlags(channelId, flags),
     message_reference: o.messageReference,
@@ -342,6 +344,29 @@ export async function sendActivityMessage(channelId: string, text: string, nonce
   }, false, undefined, current);
 }
 
+async function uploadFirst(channelId: string, body: PendingSend, stale: () => boolean): Promise<boolean> {
+  const { nonce } = body;
+  const upload = getChatUpload(nonce);
+  if (!upload || body.attachments) return true;
+  const release = holdSlowmode(channelId);
+  try {
+    const attachments = await upload.send();
+    if (stale()) return false;
+    if (attachments) {
+      body.attachments = attachments;
+      return getChatUpload(nonce) != null;
+    }
+    emit("MESSAGE_DELETE", { id: nonce, channel_id: channelId });
+  } catch (err) {
+    if (stale()) return false;
+    emit("MESSAGE_SEND_FAILED", { channelId, nonce, message: String(err) });
+    if (!getMessage(channelId, nonce)) dropChatUpload(nonce);
+  } finally {
+    release();
+  }
+  return false;
+}
+
 async function sendPrepared(channelId: string, body: PendingSend, showPending: boolean,
   stickers?: Message["sticker_items"], current?: () => boolean, clipSignal?: AbortSignal): Promise<Message | null> {
   const channel = getChannel(channelId);
@@ -349,7 +374,7 @@ async function sendPrepared(channelId: string, body: PendingSend, showPending: b
   if (guildVerification(channel?.guild_id)) throw new DiscordAPIError(403, { code: 50013, message: t("U/uodt") });
   if (channel?.guild_id && getRolePreview(channel.guild_id) &&
     (channelBarrier(channel, channel.guild_id) || !can(Permissions.SEND_MESSAGES, channel) ||
-      ((body.attachments?.length || body.local_clips?.length) && !can(Permissions.ATTACH_FILES, channel)) || (body.tts && !can(Permissions.SEND_TTS_MESSAGES, channel)))) {
+      ((body.attachments?.length || body.local_clips?.length || getChatUpload(body.nonce)) && !can(Permissions.ATTACH_FILES, channel)) || (body.tts && !can(Permissions.SEND_TTS_MESSAGES, channel)))) {
     throw new DiscordAPIError(403, { code: 50013, message: t("RW4lJz") });
   }
   const epoch = sessionEpoch;
@@ -368,6 +393,7 @@ async function sendPrepared(channelId: string, body: PendingSend, showPending: b
   }
   const login = downtimeLogin();
   const stale = () => epoch !== sessionEpoch && (me == null || getCurrentUser()?.id !== me.id);
+  if (me && getChatUpload(nonce) && !await uploadFirst(channelId, body, stale)) return null;
   const post = () => DiscordService.sendMessage<Message & DiscordError>(channelId, body);
   let res: APIResponse<Message & DiscordError> | null;
   sending++;

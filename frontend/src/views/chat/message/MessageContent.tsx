@@ -11,6 +11,7 @@ import { UserPopout } from "@/views/profile";
 import { ChangelogCopy } from "@/views/settings/ChangelogCopy";
 import { EditMessage } from "./EditMessage";
 import { useAutoModNotices } from "@/stores/autoModNotices";
+import { useChatUploads } from "@/stores/chatUploads";
 import { AutoModNoticeRow, RevertedMarker } from "./AutoModNotice";
 import { EditedMarker } from "./Header";
 import { InteractionStatus, interactionStatus } from "./InteractionStatus";
@@ -35,6 +36,7 @@ export function MessageContent({ message, channel, guildId, compact, animate, is
   useEscapeLayer(close, mention != null);
   useClickOutside(refs, close, mention != null, ".menuLayer");
   const notice = useAutoModNotices((s) => s[message.id]);
+  const hasFiles = useChatUploads((s) => s[message.id] != null);
   if (isEditing) return <EditMessage key={message.id} message={message} channel={channel} />;
   const { nodes, gameServers, revealSpoilers } = markup;
   const props: MarkdownProps = { nodes, channelId: channel.id, guildId, animateEmoji: animate, revealSpoilers,
@@ -48,7 +50,7 @@ export function MessageContent({ message, channel, guildId, compact, animate, is
         : gameServers && isHistoryMessage(message) && !hasFlag(message.flags, MessageFlags.SUPPRESS_EMBEDS) && !hasFlag(message.flags, MessageFlags.IS_COMPONENTS_V2)
         ? <ServerMarkdown key={message.edited_timestamp} servers={gameServers} {...props} />
         : <Markdown key={message.edited_timestamp} {...props} />}
-      {message.state === "SEND_FAILED" && !message.content && !message.interaction && !notice && <span role="alert">{t("Q0x94X")}</span>}
+      {message.state === "SEND_FAILED" && !message.content && !message.interaction && !notice && !hasFiles && <span role="alert">{t("Q0x94X")}</span>}
       {notice?.edit ? <RevertedMarker message={message} /> : (message.content !== "" || compact) && <EditedMarker message={message} />}
     </div>
     {notice && <AutoModNoticeRow message={message} notice={notice} compact={compact} />}
