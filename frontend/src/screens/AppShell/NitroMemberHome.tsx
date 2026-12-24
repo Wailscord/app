@@ -8,6 +8,7 @@ import { fetchUserProfile, type UserProfile } from "@/stores/actions/misc";
 import { nitroWishlistSku } from "@/stores/actions/wishlist";
 import { countdownValues, formatCopy, placeCards, useNitroHomeCards } from "@/stores/marketing";
 import { useCurrentUser } from "@/stores/user";
+import { BillingWarning } from "@/views/billing/BillingWarning";
 import { openGiftSelection } from "@/views/billing/gifting/openGiftSelection";
 import { WishlistButton } from "@/views/profile/WishlistButton";
 import { NitroMemberHero } from "./NitroMemberHero";
@@ -157,6 +158,7 @@ export function NitroMemberHome({ search }: { search: string }) {
   return <Scroller className="nm-page" type="auto" aria-label={t("Ipxkog")}>
     <img className="nm-gradient" alt="" src={proxied(light ? "/assets/2ee0f277372e56e4.svg" : "/assets/3ebfa123a3805f56.svg")} />
     <Header />
+    <BillingWarning />
     {settled ? <>
       <NitroMemberHero />
       <Perks key={search} profile={profile} search={search} />

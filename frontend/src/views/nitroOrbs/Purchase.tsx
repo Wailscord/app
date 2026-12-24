@@ -7,12 +7,13 @@ import { useCountryCode, useCurrentUser } from "@/stores/user";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useLurkingStore } from "@/stores/lurking";
 import { resendVerificationEmail } from "@/stores/actions/account";
-import { billingMoney, planCurrencies, planRate, requiresImmediateDelivery } from "@/views/billing/data";
+import { billingMoney, nitroReserved, planCurrencies, planRate, requiresImmediateDelivery } from "@/views/billing/data";
 import { billingPeriodEnd } from "@/views/billing/interval";
 import { RecurringTerms, type ReducedTerms } from "@/views/billing/RecurringTerms";
 import { roleTrialPeriod } from "@/views/roleSubscriptions/data";
 import { useBillingError } from "@/views/billing/BillingNotice";
 import { AddPaymentSource } from "@/views/billing/AddPaymentSource";
+import { BillingWarning } from "@/views/billing/BillingWarning";
 import { BrowserCheckout } from "@/views/billing/BrowserCheckout";
 import { CheckoutItem, CheckoutNotice, CheckoutTotal, OrderSummary, SubscriptionDetails } from "@/views/billing/OrderSummary";
 import { NeedsSource, PaymentMethodSelect, payButtonText } from "@/views/billing/PaymentMethodSelect";
@@ -141,21 +142,22 @@ function NitroVerification({ busy, sent, error, onClose, onSend }: { busy: boole
     {claimed && <Button submitting={busy} onClick={onSend}>{t("lm1UKt")}</Button>}
   </>}><p>{t(claimed ? "0LgOKH" : "7btfmI")}</p>{sent && <p role="status">{t("LykQYk")}</p>}{error && <p role="alert">{error}</p>}</Modal>;
 }
-function NitroPendingPurchase({ transaction, onClose, onReview, onComplete }: { transaction: NitroPurchaseTransaction; onClose(): void; onReview(): void; onComplete(): void }) {
+function NitroPendingPurchase({ transaction, failure, onClose, onReview, onComplete }: { transaction: NitroPurchaseTransaction; failure: ReactNode; onClose(): void; onReview(problem: unknown): void; onComplete(): void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError, errorContent] = useBillingError(undefined, onClose);
   const running = useRef(false);
   const verify = async () => {
     if (running.current) return;
     running.current = true; setBusy(true); setError("");
+    let problem: unknown = "";
     try { await transaction.verify(); if (transaction.state === "complete") onComplete(); }
-    catch (error) { setError(error); }
-    finally { running.current = false; setBusy(false); if (transaction.state === "review") onReview(); }
+    catch (error) { problem = error; setError(error); }
+    finally { running.current = false; setBusy(false); if (transaction.state === "review") onReview(problem); }
   };
   return <Modal title={t("TfxqUO")} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
     <Button submitting={busy} onClick={() => void verify()}>{t("w3ND8L")}</Button>
-  </>}><p role="status">{t("TfxqUO")}</p>{error && <p role="alert">{errorContent}</p>}</Modal>;
+  </>}><p role="status">{t("TfxqUO")}</p>{(error || failure) && <div role="alert" className="nitroOrbsError">{error ? errorContent : failure}</div>}</Modal>;
 }
 function DowngradeWarning({ tier, onContinue, onClose }: { tier: 1 | 2; onContinue(): void; onClose(): void }) {
   return <Modal title={t("7VcWW0")} subtitle={tx("Qk34Ik", { subscriptionName: t(tier === 1 ? "FSOz78" : "lG6a5x") })} onClose={onClose} footer={<>
@@ -227,12 +229,15 @@ function useDirectReview(ready: boolean, key: string, review: () => void) {
   return () => { reviewed.current = ""; };
 }
 
+const showError = (node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" });
+
 type Stage = "tier" | "plan" | "browser" | "add";
 export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, guild, chooseTier = false }: PurchaseProps) {
   const { account, credits, lost, verified } = usePurchaseOwner(onClose);
   const offers = useNitroOffer();
   const [sku, setSKU] = useState(initialSKU);
   const [stage, setStage] = useState<Stage>(chooseTier ? "tier" : "plan");
+  const [payHere, setPayHere] = useState<Stage>("add");
   const [bought, setBought] = useState<NitroCheckout>();
   const [downgrading, setDowngrading] = useState(false);
   const { delivery, accepted, setAccepted } = useNitroConsent();
@@ -259,7 +264,7 @@ export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, gui
   const selected = plans.find((row) => row.id === plan);
   const oneStep = !trial && !isSquadPlan(plan) && !!billing?.sources.some((source) => !source.invalid);
   const direct = oneStep || !!planId;
-  const forgetReview = useDirectReview(direct && stage === "plan" && !!selected && !checkout && !busy, sku, () => void run(() => review()));
+  const forgetReview = useDirectReview(direct && stage === "plan" && !!selected && !checkout && !busy && !error, sku, () => void run(() => review()));
   const reset = () => { setCheckout(undefined); setAccepted(!delivery); setError(""); };
   const changePlan = (id: string) => {
     setPlan(id);
@@ -281,15 +286,18 @@ export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, gui
   if (!verified) return <NitroVerification busy={busy} sent={sent} error={error} onClose={close} onSend={() => void run(async () => { await resendVerificationEmail(account); if (active.current) setSent(true); })} />;
   const tier = billing?.active && nitroPlanTier(billing.active.items);
   if (stage !== "tier" && sku === basicSKU && !downgrading && (tier === 1 || tier === 2)) return <DowngradeWarning tier={tier} onClose={onClose} onContinue={() => setDowngrading(true)} />;
-  if (pending) return <NitroPendingPurchase transaction={pending} onClose={onClose} onComplete={() => setBought(pending.checkout)} onReview={() => { setPending(undefined); setAccepted(!delivery); }} />;
+  if (pending) return <NitroPendingPurchase transaction={pending} failure={error && errorContent} onClose={onClose} onComplete={() => setBought(pending.checkout)}
+    onReview={(problem) => { setPending(undefined); setAccepted(!delivery); setError(problem); }} />;
   const payable = !!checkout && (!!checkout.paymentSourceId || creditCovers(checkout));
   const change = checkout && changeKind(checkout), button = checkout && change ? purchaseButton(checkout, change) : "";
   const back = !checkout ? undefined : chooseTier && direct ? () => { reset(); forgetReview(); setStage("tier"); } : direct ? undefined : reset;
-  const addSource = () => { setStage(billing?.active || trial ? "add" : "browser"); setAccepted(!delivery); };
+  const payInBrowser = (returnTo: Stage) => { setPayHere(returnTo); setError(""); setStage("browser"); };
+  const addSource = () => { if (billing?.active || trial) setStage("add"); else payInBrowser("add"); setAccepted(!delivery); };
   let content: ReactNode;
   if (!billing) content = !error && <Spinner aria-label={t("pfChQr")} />;
   else if (stage === "tier") content = <NitroTierSelect billing={billing} onSelect={(next) => { setSKU(next); setStage("plan"); }} />;
-  else if (stage === "browser") content = <BrowserCheckout account={account} planId={plan} loadId={browserLoad} onDone={onClose} onPayHere={() => setStage("add")} />;
+  else if (stage === "browser") content = <BrowserCheckout account={account} planId={plan} loadId={browserLoad} onDone={onClose}
+    onPayHere={(problem) => { setStage(payHere); if (problem) setError(problem); }} />;
   else if (stage === "add") content = <AddPaymentSource checkout={{ guildId: null, account }} busy={busy} onBusyChange={setBusy} onSaved={async (source) => { await review(source.id); }} onCancel={() => setStage("plan")} />;
   else if (checkout && change) content = <NitroReview checkout={checkout} change={change} button={button} offer={offer} busy={busy} accepted={accepted}
     choice={oneStep && change !== "resume" ? { plans, sku, onPlan: changePlan } : undefined} onTerms={setAccepted} onSource={(id) => void run(() => review(id))}
@@ -301,7 +309,10 @@ export function NitroPurchase({ onClose, sku: initialSKU = nitroSKU, planId, gui
     {checkout ? <NeedsSource missing={!payable}><Button submitting={busy} disabled={!accepted || !payable} onClick={() => void run(submit)}>{button}</Button></NeedsSource> :
       <Button submitting={busy} disabled={!selected} onClick={() => void run(() => review())}>{selected ? trial ? t("cRCCJ3") : purchaseLabel(selected, !!tier) : t("3PatSz")}</Button>}
   </>}>
+    {(stage === "plan" || stage === "add") && <BillingWarning />}
     {content}
-    {error && <div role="alert">{errorContent}{!billing && <Button variant="secondary" onClick={() => { setError(""); retry(); }}>{t("w3ND8L")}</Button>}</div>}
+    {error && <div role="alert" className="nitroOrbsError" ref={showError}>{errorContent}
+      {checkout && stage === "plan" && !checkout.active && !checkout.trial && !nitroReserved() && <Button variant="secondary" size="small" onClick={() => payInBrowser("plan")}>Subscribe in your browser</Button>}
+      {!billing && <Button variant="secondary" onClick={() => { setError(""); retry(); }}>{t("w3ND8L")}</Button>}</div>}
   </Modal>;
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ME } from "@/platform/mock/fixtures/users";
 import { emit } from "@/stores/dispatcher";
-import { billingError, type InvoicePreview, type PaymentSource } from "@/views/billing/data";
+import { billingError, nitroReserved, type InvoicePreview, type PaymentSource } from "@/views/billing/data";
 import type { BoostPlan } from "@/views/guildSpace/boosts/checkoutData";
 import type { BoostSubscription } from "@/views/guildSpace/boosts/policy";
 import { classicSKU, loadNitroBilling, nitroSKU, NitroPriceChanged, NitroPurchaseTransaction, pendingNitroPurchase, prepareNitroCheckout } from "./checkout";
@@ -12,6 +12,7 @@ vi.mock("@/views/billing/isolatedStripe", () => ({ IsolatedStripe: { create: ser
 vi.mock("@/views/billing/isolatedStripeAPI", () => ({ readStripePaymentIntent: service.readStripePaymentIntent }));
 vi.mock("@wailsio/runtime", () => ({ Browser: { OpenURL: service.openURL } }));
 const plan: BoostPlan = { id: "511651880837840896", sku_id: nitroSKU, price: 999, currency: "usd", interval: 1, interval_count: 1 };
+let invoiceItems = 0;
 let sources: PaymentSource[], subscriptions: BoostSubscription[], plans: BoostPlan[];
 let total: number, subtotal: number, currency: string, status: number, availablePrice: number, authentication: number | undefined, barePending: boolean;
 let writes: Record<string, unknown>[], credits: { id: string; sku_id: string; parent_id: string; consumed: boolean }[];
@@ -37,7 +38,7 @@ beforeEach(() => {
     if (path.endsWith("/preview")) {
       const invoice: InvoicePreview = { total, subtotal, tax: total - subtotal, tax_inclusive: false, currency,
         subscription_period_start: "2026-12-18T12:00:00Z", subscription_period_end: "2027-01-18T12:00:00Z",
-        invoice_items: [{ subscription_plan_id: plan.id, amount: subtotal, quantity: 1 }],
+        invoice_items: [{ id: String(++invoiceItems), subscription_plan_id: plan.id, amount: subtotal, quantity: 1 }],
         checkout_context: { available_plans: plans.map((row) => ({ id: row.id, price: { amount: row === plan ? availablePrice : row.price, currency } })), payment_sources: sources.map((source) => ({ id: source.id, enabled: !source.invalid })) } };
       return { status: 200, body: invoice };
     }
@@ -205,6 +206,22 @@ test.each([100029, 100047])("Nitro authentication %s cannot complete before auth
   subscriptions = [receipt(writes[0])];
   await purchase.verify();
   expect(purchase.state).toBe("complete");
+});
+
+test.each([[408, 0], [400, 100029], [400, 100047]])("an unclear answer (%s, code %s) keeps the purchase pending and blocks another one", async (status, code) => {
+  const checkout = await prepareNitroCheckout(plan.id), answer = service.request.getMockImplementation();
+  service.request.mockImplementation(async (...args: unknown[]) => args[0] === "POST" && args[1] === "/users/@me/billing/subscriptions" ? { status, body: { code, message: "" } } : answer?.(...args));
+  const purchase = new NitroPurchaseTransaction(checkout);
+  await expect(purchase.submit(true)).rejects.toMatchObject({ status, code });
+  expect(purchase.state).toBe("pending");
+  expect(nitroReserved()).toBe(true);
+  await expect(new NitroPurchaseTransaction(checkout).submit(true)).rejects.toThrow("Payment progress");
+});
+test("a clear refusal frees the purchase for another try", async () => {
+  const checkout = await prepareNitroCheckout(plan.id);
+  authentication = 100166;
+  await expect(new NitroPurchaseTransaction(checkout).submit(true)).rejects.toMatchObject({ code: 100166 });
+  expect(nitroReserved()).toBe(false);
 });
 
 test("missing recurring metadata blocks final confirmation rather than guessing a price", async () => {

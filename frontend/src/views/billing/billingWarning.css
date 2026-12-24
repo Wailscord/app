@@ -1,0 +1,13 @@
+.billingWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--background-feedback-mod-warning), var(--background-feedback-mod-warning)) var(--background-surface-high);
+}
+.billingWarning > svg { flex-shrink: 0; }
+.billingWarning > div { text-wrap: pretty; }
+.nm-page > .billingWarning { width: fit-content; max-width: calc(100% - 64px); margin: 24px auto 0; }
+.nitro-hero > .billingWarning { max-width: min(600px, 100% - 32px); }

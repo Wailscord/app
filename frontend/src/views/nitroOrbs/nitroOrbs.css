@@ -33,6 +33,7 @@
 .nitroOrbsXbox h3 { margin-bottom: 8px; color: var(--text-strong); }
 .nitroOrbsXbox progress { width: 100%; margin-top: 12px; accent-color: var(--brand-500); }
 .nitroOrbsLegal { display: grid; gap: 12px; font-size: 12px; line-height: 1.4; color: var(--text-subtle); }
+.nitroOrbsError { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; color: var(--text-feedback-critical); }
 .nitroOrbsCheckout .modalBodyInner { display: grid; gap: 16px; }
 @container nitro (max-width: 680px) { .nitroOrbsSection { grid-template-columns: 1fr; } .nitroOrbsMarketing { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .nitroOrbsArt img, .nitroOrbsCardContent > button { transition: none; } }

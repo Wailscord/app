@@ -72,6 +72,7 @@ export function reserveNitro(order: object) {
   if (nitroOwner && nitroOwner !== order) throw new Error(t("TfxqUO"));
   nitroOwner = order;
 }
+export const nitroReserved = () => nitroOwner !== undefined;
 export function releaseNitro(order: object) {
   if (nitroOwner === order) nitroOwner = undefined;
 }
@@ -184,7 +185,7 @@ function requestErrorKey({ status, code, body }: DiscordAPIError): MessageKey | 
   const known = billingErrorKeys.get(code);
   if (known) return known;
   if (status === 429) return "sUWxgR";
-  if (code === 0 || status === 0 || status >= 500 || !code && !body.message) return "5mlOCW";
+  if (code === 0 || status === 0 || status >= 500 || !body.message) return "5mlOCW";
   return status === 400 && "captcha_key" in body ? "3s/vDN" : undefined;
 }
 export function billingError(error: unknown): string {

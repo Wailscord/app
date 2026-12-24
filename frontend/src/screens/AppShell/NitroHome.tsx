@@ -8,6 +8,7 @@ import {
 import { proxied } from "@/platform/native";
 import { useCurrentUser } from "@/stores";
 import { nitroWishlistSku } from "@/stores/actions/wishlist";
+import { BillingWarning } from "@/views/billing/BillingWarning";
 import { openGiftSelection } from "@/views/billing/gifting/openGiftSelection";
 import type { BoostPlan } from "@/views/guildSpace/boosts/checkoutData";
 import { NitroOrbsSection, openNitroPurchase } from "@/views/nitroOrbs";
@@ -79,6 +80,7 @@ function Hero({ plan, signedIn, cheapest }: { plan: NitroPlan; signedIn: boolean
     <div className="nitro-trinkets" aria-hidden>
       <StarIcon /><GameControllerIcon /><BoostGemIcon /><NitroWheelIcon />
     </div>
+    <BillingWarning />
     {plan && <Text variant="body-md/semibold" color="text-strong">{planStatus(plan)}</Text>}
     <h1>{t(plan ? "83Pukx" : "YCZldK")}</h1>
     {!plan && signedIn && <NitroPitch cheapest={cheapest} />}

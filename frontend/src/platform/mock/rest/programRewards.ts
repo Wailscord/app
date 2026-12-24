@@ -80,7 +80,7 @@ function preview(req: Req, s: MockState): { invoice: InvoicePreview; items: Subs
   return { current: current ?? null, items, recurring, offerId: offer?.id, invoice: { subtotal, tax, tax_inclusive: false, total: subtotal + tax, currency,
     subscription_period_start: iso(trial ? start : ends),
     subscription_period_end: trial ? iso(ends) : (req.body.renewal !== true && current?.current_period_end) || billingPeriodEnd(nitro, ends).toISOString(),
-    invoice_items: items.map((item, index) => ({ subscription_plan_id: item.plan_id, amount: amounts[index], quantity: item.quantity })),
+    invoice_items: items.map((item, index) => ({ id: crypto.randomUUID(), subscription_plan_id: item.plan_id, amount: amounts[index], quantity: item.quantity })),
     checkout_context: { available_plans: available, payment_sources: s.paymentSources.map((source) => ({ id: source.id, enabled: !source.invalid })) } } };
 }
 function applyPurchase(s: MockState, payment: PendingNitroPayment) {

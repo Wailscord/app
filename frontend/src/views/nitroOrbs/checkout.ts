@@ -124,13 +124,15 @@ export async function prepareNitroCheckout(planId: string, sourceId?: string | n
 export class NitroPriceChanged extends Error {
   constructor(readonly checkout: NitroCheckout) { super(t("UqJCz6")); }
 }
+const itemPrices = ({ invoice_items }: InvoicePreview) => JSON.stringify(invoice_items?.map(({ subscription_plan_id, subscription_plan_price, quantity, amount, discounts }) =>
+  [subscription_plan_id, subscription_plan_price, quantity, amount, discounts?.map(({ type, amount, discount_id }) => [type, amount, discount_id])]));
 function sameQuote(a: NitroCheckout, b: NitroCheckout) {
   return a.trial?.id === b.trial?.id && a.credit === b.credit && a.active?.id === b.active?.id && a.active?.status === b.active?.status && a.plan.id === b.plan.id && a.paymentSourceId === b.paymentSourceId &&
     JSON.stringify(a.items) === JSON.stringify(b.items) && a.invoice.total === b.invoice.total && a.invoice.subtotal === b.invoice.subtotal && a.invoice.tax === b.invoice.tax &&
     a.invoice.tax_inclusive === b.invoice.tax_inclusive && a.invoice.currency === b.invoice.currency &&
     a.renewal.total === b.renewal.total && a.renewal.subtotal === b.renewal.subtotal && a.renewal.tax === b.renewal.tax &&
     a.renewal.tax_inclusive === b.renewal.tax_inclusive && a.renewal.currency === b.renewal.currency &&
-    JSON.stringify(a.renewal.invoice_items) === JSON.stringify(b.renewal.invoice_items) && nitroRenewalPrice(a).amount === nitroRenewalPrice(b).amount;
+    itemPrices(a.renewal) === itemPrices(b.renewal) && nitroRenewalPrice(a).amount === nitroRenewalPrice(b).amount;
 }
 function completed(subscription: BoostSubscription, checkout: NitroCheckout) {
   return subscription.user_id === checkout.account && subscription.type === 1 && subscription.status === 1 && typeof subscription.id === "string" &&
@@ -138,6 +140,7 @@ function completed(subscription: BoostSubscription, checkout: NitroCheckout) {
     (checkout.paymentSourceId === null || subscription.currency === checkout.invoice.currency) && (subscription.payment_source_id ?? null) === checkout.paymentSourceId && Date.parse(subscription.current_period_end) > Date.now() &&
     checkout.items.length === subscription.items.length && checkout.items.every((expected) => subscription.items.some((item) => item.plan_id === expected.plan_id && item.quantity === expected.quantity));
 }
+const needsAuthentication = ({ code }: DiscordAPIError) => code === 100029 || code === 100047;
 const transactions = new Map<string, NitroPurchaseTransaction>();
 on(["READY", "LOGOUT", "CONNECTION_CLOSED", "AUTH_SESSION_CHANGE"], () => transactions.clear());
 export const pendingNitroPurchase = (account: string) => transactions.get(account);
@@ -209,12 +212,12 @@ export class NitroPurchaseTransaction {
         if (response.status !== 202 && response.body && completed(response.body, fresh)) await this.verify();
       } catch (error) {
         assertNitroBilling(fresh);
-        if (error instanceof DiscordAPIError && (error.code === 100029 || error.code === 100047) && typeof error.body.payment_id === "string") {
+        if (error instanceof DiscordAPIError && needsAuthentication(error) && typeof error.body.payment_id === "string") {
           this.authentication = { id: error.body.payment_id, redirect: typeof error.body.adyen_redirect_url === "string" ? error.body.adyen_redirect_url : undefined, initialized: false };
           await this.authenticate();
           await this.verify();
         } else {
-          if (error instanceof DiscordAPIError && error.status >= 400 && error.status < 500) this.state = "review";
+          if (error instanceof DiscordAPIError && error.status >= 400 && error.status < 500 && error.status !== 408 && !needsAuthentication(error)) this.state = "review";
           throw error;
         }
       }
