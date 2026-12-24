@@ -67,7 +67,7 @@
   .modalOuterContainer:has(> .illustratedModal) { height: 100dvh; padding: 0; }
   .illustratedModal.modalContainer { --custom-border-radius: 0; --custom-modal-padding-top: var(--custom-modal-padding-sm); border: none; height: 100%; }
   .illustratedModal .modalScroller { overflow-x: hidden; overflow-y: auto; }
-  .platform-linux .illustratedModal.modalContainer, .platform-osx .illustratedModal.modalContainer, .platform-win .illustratedModal.modalContainer { --custom-modal-padding-top: calc(var(--custom-app-top-bar-height) + var(--custom-modal-padding-sm)); }
+  .platform-android .illustratedModal.modalContainer, .platform-linux .illustratedModal.modalContainer, .platform-osx .illustratedModal.modalContainer, .platform-win .illustratedModal.modalContainer { --custom-modal-padding-top: calc(var(--custom-app-top-bar-height) + var(--custom-modal-padding-sm)); }
 }
 @media (max-height: 550px) {
   .illustratedModal .modalScroller { overflow-x: hidden; overflow-y: auto; }

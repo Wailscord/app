@@ -46,7 +46,8 @@
 .phone.reduce-motion .lay_page { transition: none; }
 
 .phone .tbar_bar { padding-inline: 4px; }
-.phone .tbar_title { inset-inline: 56px; }
+.phone .tbar_aboveRail { padding-inline-start: calc(var(--custom-guild-list-width) / 2 - 22px); }
+.phone .tbar_title { inset-inline: 64px; }
 .phone .ttl_title { min-width: 0; }
 .phone .ttl_title > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone .tbar_leading, .phone .tbar_trailing { flex: none; }

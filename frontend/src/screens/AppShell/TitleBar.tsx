@@ -40,7 +40,7 @@ function LocationTitle() {
 function PhoneTitleBar() {
   const page = usePanes((s) => s.pane === "page");
   const placement = useExperimentStore(notificationPlacement);
-  return <div className="tbar_bar" data-window-chrome="true">
+  return <div className={cx("tbar_bar", !page && "tbar_aboveRail")} data-window-chrome="true">
     <div className="tbar_title"><LocationTitle /></div>
     <div className="tbar_leading">{page
       ? <button className="bfw_button" aria-label={t("B9vzIP")} onClick={goBack}><ArrowLargeLeftIcon size="sm" /></button>
