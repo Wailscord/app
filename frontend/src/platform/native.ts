@@ -487,6 +487,7 @@ export const AppService = {
   setFocused: (focused: boolean) => call<void>("AppService", "SetFocused", focused),
   recordActivity: () => call<void>("AppService", "RecordActivity"),
   setWindowColor: (color: string) => call<void>("AppService", "SetWindowColor", color),
+  setAppIcon: (png: string | null) => call<void>("AppService", "SetAppIcon", png),
   setViewport: (width: number, height: number) => call<void>("AppService", "SetViewport", width, height),
 };
 

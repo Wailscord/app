@@ -486,7 +486,7 @@ export function appCall(method: string, args: unknown[]): unknown {
     case "StopSpotify": return stopSpotifyPlayer(args[1] === true);
     case "RecognizedGames": return recognizedGames(mockState().registered);
     case "Notify": case "SetReleaseAlerts": case "SetCallAttention":
-    case "SetBadge": case "SetViewport": case "SetWindowColor": return undefined;
+    case "SetBadge": case "SetViewport": case "SetWindowColor": case "SetAppIcon": return undefined;
     case "SetLocation": locationPath = String(args[0]); retainMockQuery(); return undefined;
     case "SetFocused": focused = Boolean(args[0]); return undefined;
     default: return accountCall(method, args);

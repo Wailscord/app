@@ -2,13 +2,18 @@ import { create } from "zustand";
 import type { MessageKey } from "@/i18n";
 import { readJSON, writeJSON } from "@/stores/core";
 import { getCurrentUser, useUserStore } from "@/stores/user";
+import { assetURL } from "@/utils";
 import { closeSettings, openSettings } from "./store";
+import wailscord from "./wailscord.png";
 
-const icon = (id: string, file: string, name: MessageKey) => ({ id, file: `${file}.webp`, name });
+export interface AppIcon { id: string; file?: string; name: MessageKey | "Wailscord" | "Blurple" }
+
+const icon = (id: string, file: string, name: AppIcon["name"]): AppIcon => ({ id, file: `${file}.webp`, name });
 
 export const DEFAULT_ICON = "AppIcon";
-export const APP_ICONS = [
-  icon(DEFAULT_ICON, "5926a37cee0904ce", "ANxkLy"),
+export const APP_ICONS: readonly AppIcon[] = [
+  { id: DEFAULT_ICON, name: "Wailscord" },
+  icon("BlurpleIcon", "5926a37cee0904ce", "Blurple"),
   icon("BrandDarkIcon", "e8396e79419904ca", "gZEUBl"),
   icon("MangaIcon", "2d62663c4b493f8e", "hGBbF8"),
   icon("MatteDarkIcon", "28f89b5f78dd6f80", "NkshQt"),
@@ -32,7 +37,8 @@ export const APP_ICONS = [
   icon("MidnightPrismIcon", "7ebbc1790864207a", "nshUZZ"),
   icon("ColorWaveIcon", "7ce5a942a5cc7cba", "MWRYqh"),
 ];
-export type AppIcon = (typeof APP_ICONS)[number];
+
+export const appIconImage = ({ file }: AppIcon) => file ? assetURL(file) : wailscord;
 
 const key = "AppIconPersistedStoreState";
 const canUse = () => getCurrentUser()?.premium_type === 2;

@@ -28,7 +28,8 @@ import { usePrivateSidebar } from "@/stores/sidebar";
 import { usePendingFriendCount } from "@/stores/startupFacts";
 import { useUnseenOffers } from "@/views/nitroSubscription/offers";
 import { useHomeIcon } from "@/views/settings/AppIcon";
-import { assetURL, channelIconURL, guildIconURL, privateChannelName, userAvatarURL } from "@/utils";
+import { appIconImage } from "@/views/settings/inAppIcons";
+import { channelIconURL, guildIconURL, privateChannelName, userAvatarURL } from "@/utils";
 import { ChannelContextMenu, GuildContextMenu } from "@/views/menus";
 import { UserContextMenu } from "@/views/profile";
 import { flattenRail, folderName, guildAcronym, orderRail, type RailNode } from "./ordering";
@@ -291,7 +292,7 @@ export function GuildRail() {
   const home = route.name !== "guild-discovery" && route.name !== "member-verification" && route.name !== "conjure" && !(route.name === "channel" && (route.inbox || route.favorites)) && routeGuildId(route) == null;
   const [hovered, setHovered] = useState(false);
   const icon = useHomeIcon();
-  const homeIcon = useHook("guilds.homeIcon", icon ? <img className="gic_homeIcon" src={assetURL(icon.file)} width={48} alt={t("N4YDao")} draggable={false} /> : <ClydeIcon width={24} height={24} size="custom" />);
+  const homeIcon = useHook("guilds.homeIcon", icon ? <img className="gic_homeIcon" src={appIconImage(icon)} width={48} alt={t("N4YDao")} draggable={false} /> : <ClydeIcon width={24} height={24} size="custom" />);
   const unreadDMs = useMemo(() => privateChannels.filter((c) => (useReadStateStore.getState().states.get(c.id)?.mentionCount ?? 0) > 0), [privateChannels, readVersion]);
   const ownCall = useVoiceStateStore(() => getLocalVoiceState(null)?.channel_id);
   const callDM = ownCall ? privateChannels.find((c) => c.id === ownCall) : undefined;
