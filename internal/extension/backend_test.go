@@ -34,6 +34,9 @@ func (d fakeDiscord) Request(ctx context.Context, method, path string, _ url.Val
 	if path == "/fail" {
 		return nil, &sdk.APIError{Status: 403, Code: 50001, Message: "Missing Access"}
 	}
+	if path == "/empty" {
+		return json.RawMessage{}, nil
+	}
 	login, _ := sdk.LoginOf(ctx)
 	return json.Marshal([]string{method, path, sdk.ReasonOf(ctx), login.AccountID.String()})
 }
@@ -184,6 +187,7 @@ func testBackend(t *testing.T, r *Registry, events chan emitted) {
 	}
 	call("request", `{"method":"PATCH","path":"/x"}`, `["PATCH","/x","because","9"]`)
 	call("request", `{"path":"/fail"}`, `50001`)
+	call("request", `{"method":"PUT","path":"/empty"}`, `null`)
 	call("settings", `null`, `true`)
 	call("channel", `null`, `["general",true]`)
 	call("store", `{"a":"<@1>&"}`, `{"a":"<@1>&"}`)
@@ -472,6 +476,10 @@ func TestFrontendHostCalls(t *testing.T) {
 	}
 	if out, err := r.CallHost(t.Context(), "ui", "discord.request", json.RawMessage(`{"path":"/a"}`)); err != nil || !strings.Contains(string(out.(json.RawMessage)), "/a") {
 		t.Fatalf("read = %v, %v", out, err)
+	}
+	empty, err := r.CallHost(t.Context(), "ui", "discord.request", json.RawMessage(`{"path":"/empty"}`))
+	if raw, encodeErr := json.Marshal(empty); err != nil || encodeErr != nil || string(raw) != "null" {
+		t.Fatalf("answer without a body = %s, %v, %v", raw, err, encodeErr)
 	}
 	for _, call := range [][2]string{{"discord.request", `{"method":"DELETE","path":"/a"}`}, {"storage.get", `{"key":"a"}`}, {"fetch", `{"url":"https://example.com"}`}} {
 		if _, err := r.CallHost(t.Context(), "ui", call[0], json.RawMessage(call[1])); !errors.Is(err, sdk.ErrPermission) {

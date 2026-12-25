@@ -72,7 +72,11 @@ var methods = map[string]method{
 		return r.discord.SessionID(), nil
 	}},
 	"discord.request": {"", with(func(ctx context.Context, r request, in sdk.RequestParams) (any, error) {
-		return r.discord.Request(sdk.WithReason(in.Login.Context(ctx), in.Reason), requestMethod(in), in.Path, in.Query, in.Body)
+		out, err := r.discord.Request(sdk.WithReason(in.Login.Context(ctx), in.Reason), requestMethod(in), in.Path, in.Query, in.Body)
+		if len(out) == 0 {
+			out = json.RawMessage("null")
+		}
+		return out, err
 	})},
 	"discord.updateUserSettings": {sdk.PermDiscordWrite, with(func(ctx context.Context, r request, in sdk.SettingsParams) (any, error) {
 		ctx = in.Login.Context(ctx)
