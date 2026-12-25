@@ -93,7 +93,7 @@ export const Message = memo(function Message({ message, channel, guildId = chann
       event.preventDefault();
       void messageAction(markMessageUnread(channel, message.id));
     }}
-    onContextMenu={contextMenu}>
+    onContextMenu={(event) => { if (event.target instanceof Node && event.currentTarget.contains(event.target)) contextMenu(event); }}>
     {!system && reply && <ReplyLine message={message} channel={channel} compact={compact} />}
     {!system && <InteractionHeader message={message} channel={channel} />}
     <div className="contents">
