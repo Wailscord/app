@@ -1,5 +1,5 @@
 .memberActionBar { margin-inline: 8px; }
-.memberActionBanner { align-items: center; background: var(--background-base-lowest); border: 0; border-start-end-radius: var(--radius-sm); border-start-start-radius: var(--radius-sm); display: flex; font: inherit; gap: 8px; padding: 16px; text-align: start; width: 100%; }
+.memberActionBanner { align-items: center; background: var(--background-base-lowest); border: 0; border-start-end-radius: var(--radius-sm); border-start-start-radius: var(--radius-sm); display: flex; font: inherit; gap: 8px; padding: 16px 16px 32px; text-align: start; width: 100%; }
 .memberActionBar.forum .memberActionBanner { border-radius: var(--radius-sm); }
 .memberActionBanner.next { cursor: pointer; }
 .memberActionBanner svg { color: var(--channel-icon); }
