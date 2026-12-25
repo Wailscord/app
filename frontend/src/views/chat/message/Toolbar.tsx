@@ -33,13 +33,16 @@ export function reactionEmoji(emoji: PickerEmoji): Emoji {
   return emoji.type === "unicode" ? { id: null, name: emoji.surrogates } : { id: emoji.id, name: emoji.name, animated: emoji.animated };
 }
 
-export function QuickReaction({ emoji, message, contextMenu }: { emoji: PickerEmoji; message: ClientMessage; contextMenu?: boolean }) {
+export function QuickReaction({ emoji, message, onClose }: { emoji: PickerEmoji; message: ClientMessage; onClose?: () => void }) {
   const value = reactionEmoji(emoji);
   const selected = message.reactions?.some((reaction) => reaction.me && sameEmoji(reaction.emoji, value));
   const name = emojiName(emoji);
-  return <Tooltip labelChild={false} text={contextMenu ? `:${name}:` : <><strong>:{name}:</strong><div>{t(selected ? "wunKKA" : "XVx5BN")}</div></>}>
-    <button className="button hoverBarButton" aria-label={t(contextMenu ? "/iYSo6" : selected ? "vjeruO" : "L1JQwE", { emojiName: name })}
-      onClick={() => void reactToMessage(message, value, !selected, false, contextMenu ? "Message Context Menu" : "Message Hover Bar")}>
+  return <Tooltip labelChild={false} text={onClose ? `:${name}:` : <><strong>:{name}:</strong><div>{t(selected ? "wunKKA" : "XVx5BN")}</div></>}>
+    <button className="button hoverBarButton" aria-label={t(selected ? "vjeruO" : onClose ? "/iYSo6" : "L1JQwE", { emojiName: name })} aria-pressed={selected}
+      onClick={() => {
+        void reactToMessage(message, value, !selected, false, onClose ? "Message Context Menu" : "Message Hover Bar");
+        onClose?.();
+      }}>
       <img className="icon" src={emoji.type === "unicode" ? emojiImageURL(emoji.surrogates) : emojiURL(emoji.id, emoji.animated, 32)} alt={emojiName(emoji)} />
     </button>
   </Tooltip>;

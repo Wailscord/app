@@ -196,7 +196,7 @@ function ChannelMessageMenu(props: ResolvedProps) {
   const reactions: MenuEntry[] = [];
   if (react === "create" && !failed) {
     if (!selection) reactions.push({ type: "control", id: "quick-react", control: () => <div className="messageQuickReactions">
-      {frequent.slice(0, 4).map((emoji) => <QuickReaction key={emoji.type === "custom" ? emoji.id : emoji.index} emoji={emoji} message={message} contextMenu />)}
+      {frequent.slice(0, 4).map((emoji) => <QuickReaction key={emoji.type === "custom" ? emoji.id : emoji.index} emoji={emoji} message={message} onClose={props.onClose} />)}
     </div> });
     reactions.push(item("add-reaction", t("lfIHs4"), undefined, { icon: ReactionIcon, children: [
       ...frequent.map((emoji) => item(`react-${emoji.type === "custom" ? emoji.id : emoji.index}`, `:${emojiName(emoji)}:`,

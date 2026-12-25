@@ -8,3 +8,4 @@
 .phone .menu.messageContextMenu { width: 100%; }
 .phone .messageQuickReactions .button { width: 48px; height: 48px; padding: 10px; border-radius: 50%; background: var(--background-mod-subtle); }
 .phone .messageQuickReactions .icon { width: 28px; height: 28px; }
+.messageQuickReactions .button[aria-pressed="true"] { background: var(--reaction-background-reacted-default); box-shadow: inset 0 0 0 1px var(--reaction-border-reacted-default, var(--brand-500)); }
