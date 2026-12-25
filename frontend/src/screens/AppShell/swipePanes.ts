@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { captureFocus, closeTopLayer } from "@/components/common/layer/Layer";
 import { ownsSwipe, swipeAxis, swipeCompletes, swipeVelocity, type TouchSample } from "@/platform/swipe";
 import { getSideOpener, showPane, usePanes } from "@/router/panes";
+import { endTextSelection } from "@/views/chat/message/TextSelection";
 
 const SETTLE_MS = 200;
 const SIDE_PANELS = ".chatPage > .content > :not(.chat), .forumMain > :not(.forumScroller), .hubMain > :not(.hubScroller), .voice-room-body > .searchResultsPanel";
@@ -81,10 +82,6 @@ function pickDrag(content: HTMLElement, forward: boolean): Drag | undefined {
   return getSideOpener() ? dragPanel(content, true) : undefined;
 }
 
-function selectsText(): boolean {
-  return document.getSelection()?.isCollapsed === false;
-}
-
 export function installSwipePanes(content: HTMLElement): () => void {
   let start: { x: number; y: number; target: Element; held?: boolean } | undefined;
   let drag: { by: Drag; origin: number; sign: number; progress: number; samples: TouchSample[] } | undefined;
@@ -105,14 +102,15 @@ export function installSwipePanes(content: HTMLElement): () => void {
   }
   function lock(event: TouchEvent, x: number, y: number) {
     if (!start) return;
-    start.held ??= !selectsText() && !ownsSwipe(start.target, content);
+    start.held ??= !ownsSwipe(start.target, content);
     if (!start.held || !event.cancelable) return void (start = undefined);
     const axis = swipeAxis(x - start.x, y - start.y);
     if (!axis) return event.preventDefault();
     const sign = Math.sign(x - start.x);
     const by = axis === "x" ? pickDrag(content, sign !== direction()) : undefined;
-    if (by) drag = { by, origin: x, sign, progress: 0, samples: [] };
-    else start = undefined;
+    if (!by) return void (start = undefined);
+    endTextSelection();
+    drag = { by, origin: x, sign, progress: 0, samples: [] };
   }
   function move(event: TouchEvent) {
     if (!start) return;
@@ -134,6 +132,7 @@ export function installSwipePanes(content: HTMLElement): () => void {
   content.addEventListener("touchmove", move, { passive: false, signal });
   content.addEventListener("touchend", end, { signal });
   content.addEventListener("touchcancel", () => void finish(false), { signal });
+  content.addEventListener("contextmenu", () => void finish(false), { capture: true, signal });
   return () => {
     void finish(false);
     controller.abort();
