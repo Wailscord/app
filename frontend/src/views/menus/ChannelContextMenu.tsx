@@ -28,6 +28,7 @@ import { useFavoriteEntries } from "@/views/favorites/menus";
 import { useThreadVoiceEntries } from "@/views/audio/GameVoice";
 import { moveChannelEntry } from "@/views/guilds/ChannelMove";
 import { dmRecipientIds } from "@/views/guilds/dmRecipients";
+import { closeDMEntry } from "./closeDM";
 import { groupDMName, openGroupDMModal } from "./groupDM";
 import { openGroupInvites } from "./GroupInvites";
 import { EditGroupModal } from "@/views/channelHeader/GroupDMTitle";
@@ -248,7 +249,7 @@ export function ChannelContextMenu({ channel: initial, split = false, includeTop
     [channelMuteEntry(channel), ...(notifications == null ? [] : [notifications])],
     reporting?.id === "report-call" ? [reporting] : [],
     !inside && current && guild && !isUnavailable(guild.id) ? moveChannelEntry(current) : [],
-    ...group ? groupEntries(current, account) : [inside ? [] : adminEntries],
+    ...group ? groupEntries(current, account) : [closeDMEntry(current), inside ? [] : adminEntries],
     favorites.remove,
     ext,
     developer ? [{ type: "item", id: "copy-channel-id", label: t(channel.type === ChannelType.GUILD_CATEGORY ? "2visC6" : thread ? "DQ797g" : "gFHI3k"), action: () => copyText(channel.id) }] : [],

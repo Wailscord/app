@@ -54,6 +54,7 @@ import { callURL, useCanCallUser, watchPrivateCall } from "@/views/audio/calls";
 import { CallModal } from "@/views/channelHeader/CallActions";
 import { insertComposerText } from "@/views/composer";
 import { canModerateMember } from "@/views/composer/autocomplete/moderationCommands";
+import { closeDMEntry } from "@/views/menus/closeDM";
 import { channelMuteEntry } from "@/views/menus/notifications";
 import { pinEntry } from "@/views/menus/pins";
 import { useOpenInNewTab } from "@/views/menus/openInNewTab";
@@ -416,6 +417,7 @@ export function UserContextMenu({ user, guildId, channelId, onClose, friendRow =
     ...(ring ? [ring] : []),
     ...(!self && !hideNotes ? [item("note", t(note.loading ? "WLKx/9" : note.value ? "sHHsOM" : "Dglxrf"), () => openPeopleModal((close) => <NoteModal userId={user.id} onClose={close} />), { subtext: t("r1BOdd") })] : []),
     ...(type === RelationshipType.FRIEND ? [item("friend-nickname", t(relationship?.nickname ? "8pOYUE" : "BGYkaH"), () => openPeopleModal((close) => <NicknameModal user={user} onClose={close} />))] : []),
+    ...closeDMEntry(dm),
   ];
   const invite = self ? null : inviteEntries(user, guildId);
   const guest = ((member?.flags ?? 0) & 16) !== 0;

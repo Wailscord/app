@@ -4,13 +4,11 @@ import { ChannelType, RelationshipType, type Channel } from "@/discord/types";
 import { Part } from "@/extensions/Part";
 import { useHook } from "@/extensions/hooks";
 import { Slot } from "@/extensions/Slot";
-import { showToast } from "@/extensions/registry";
 import { AtIcon, DenyIcon, EyeSlashIcon, InventoryIcon, MoreHorizontalIcon, PinIcon, PlusMediumIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { channelPath, navigate, useRoute } from "@/router";
 import { animateEmoji, getChannel, isChannelMuted, isPinned, isSystemDM, setting, useIsIgnored, useMentionCount, useRelationship, useStatus, useUser, useUserGuildSettingsStore, useUserSetting } from "@/stores";
 import { useHasLibrary } from "@/stores/library";
-import { closePrivateChannel } from "@/stores/actions";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserStore } from "@/stores/user";
 import { usePrivateSidebar } from "@/stores/sidebar";
@@ -18,6 +16,7 @@ import { displayName } from "@/utils";
 import { openQuickSwitcher } from "@/screens/AppShell/QuickSwitcher";
 import { useActiveCall } from "@/views/channelHeader/CallActions";
 import { ChannelContextMenu } from "@/views/menus";
+import { closeDM } from "@/views/menus/closeDM";
 import { groupDMName, openGroupDMModal } from "@/views/menus/groupDM";
 import { UserContextMenu } from "@/views/profile";
 import { InactiveGroupsModal } from "./InactiveGroupsModal";
@@ -85,11 +84,8 @@ const DMRow = memo(function DMRow({ channel, selected, animate, emojis }: {
     </RowMenu>);
   }
 
-  function closeDM() {
-    if (group) return openGroupDMModal(channel.id, "leave");
-    void closePrivateChannel(channel.id).catch(() => showToast(t("ndXVI5"), { kind: "error" }));
-  }
-  const close = <button type="button" className={cx("dm_closeButton", plated && "dm_closeButtonPlated")} aria-label={t(group ? "26C4oi" : "jsvgc3")} onClick={closeDM}>
+  const close = <button type="button" className={cx("dm_closeButton", plated && "dm_closeButtonPlated")} aria-label={t(group ? "26C4oi" : "jsvgc3")}
+    onClick={() => group ? openGroupDMModal(channel.id, "leave") : closeDM(channel.id)}>
     <div className={cx("dm_innerCloseButton", plated && "dm_innerCloseButtonPlated")}>
       <XSmallIcon size="sm" className={cx("dm_closeIcon", plated && "dm_closeIconPlated")} />
     </div>
