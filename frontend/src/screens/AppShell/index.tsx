@@ -32,6 +32,7 @@ import { holdTalkKey, pushToMute, toggleVoiceMute, useLiveVoice } from "@/views/
 import { InputNotice } from "@/views/audio/InputNotice";
 import { setPushToTalk, toggleDeafen, useAudio } from "@/views/audio/media";
 import { ChatView } from "@/views/chat";
+import { TextSelectionHost } from "@/views/chat/message/TextSelection";
 import { channelBarrier, useChannelBarrier } from "@/stores/channelAccess";
 import { focusComposer, runComposerShortcut } from "@/views/composer/store";
 import { setDraftTime, useScheduledMessages } from "@/stores/scheduledMessages";
@@ -550,5 +551,5 @@ export default function AppShell() {
     </div><main className="lay_page" inert={pane === "list"}><GameCommunityLurkerHost><Page key={activeTab} /></GameCommunityLurkerHost><ModViewHost /></main></div>
     </FriendsDockProvider>
     {guildId && route.name !== "onboarding" && <ApprovalNotice key={guildId} guildId={guildId} />}
-  </div><ThemeEditor /><AppIconPreview /><PartyHost channelId={route.name === "channel" ? route.channelId : null} /><SDKTools /></div><SuppressWarning /><CallPicture /><CallWindows /><MediaHosts /></div></IncomingCalls><EmbeddedActivitiesHost /><ConsoleConnectionAuthorizationHost /><ParentalConsentWarningLayer /><TutorialTips /><RequiredActionHost />{route.name === "channel" && route.guildId && <HubNicknamePrompt key={route.guildId} guildId={route.guildId} />}<UrgentMessage /><RecommendationSurvey /><SettingsModalHost /><QuickSwitcherHost /><InteractionModalHost /><ExtensionOverlays /><ContextMenuHost /><KeyboardDragHelp /><MessageLabels /><Toasts /></div></RestrictedHoursLayer></div>;
+  </div><ThemeEditor /><AppIconPreview /><PartyHost channelId={route.name === "channel" ? route.channelId : null} /><SDKTools /></div><SuppressWarning /><CallPicture /><CallWindows /><MediaHosts /></div></IncomingCalls><EmbeddedActivitiesHost /><ConsoleConnectionAuthorizationHost /><ParentalConsentWarningLayer /><TutorialTips /><RequiredActionHost />{route.name === "channel" && route.guildId && <HubNicknamePrompt key={route.guildId} guildId={route.guildId} />}<UrgentMessage /><RecommendationSurvey /><SettingsModalHost /><QuickSwitcherHost /><InteractionModalHost /><ExtensionOverlays /><ContextMenuHost /><TextSelectionHost /><KeyboardDragHelp /><MessageLabels /><Toasts /></div></RestrictedHoursLayer></div>;
 }

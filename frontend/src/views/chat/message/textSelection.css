@@ -1,0 +1,42 @@
+.platform-android .chatMessage,
+.platform-android :is(.chatMessage:not(.messagePreview), .searchResult) :not([data-selecting], [data-selecting] *, [contenteditable], [contenteditable] *, input, textarea) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-selecting]::selection, [data-selecting] ::selection { background: color-mix(in srgb, var(--brand-500) 50%, transparent); }
+.textSelectionHandle {
+  height: 40px;
+  pointer-events: auto;
+  position: absolute;
+  touch-action: none;
+  width: 40px;
+}
+.textSelection[data-held="true"] .textSelectionHandle { pointer-events: none; }
+.textSelectionHandle::before {
+  background: var(--brand-500);
+  border-radius: 50%;
+  content: "";
+  height: 22px;
+  position: absolute;
+  top: 0;
+  width: 22px;
+}
+.textSelectionHandle[data-side="left"] { translate: -100%; }
+.textSelectionHandle[data-side="left"]::before { border-top-right-radius: 0; right: 0; }
+.textSelectionHandle[data-side="right"]::before { border-top-left-radius: 0; left: 0; }
+.textSelectionBar {
+  background: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-high);
+  box-sizing: border-box;
+  display: flex;
+  height: 44px;
+  overflow: hidden;
+  pointer-events: auto;
+  position: absolute;
+  translate: -50%;
+  width: max-content;
+}
+.textSelectionBar button { color: var(--text-strong); font-size: 14px; padding-inline: 16px; }
+.textSelectionBar button:active { background: var(--interactive-background-active); }

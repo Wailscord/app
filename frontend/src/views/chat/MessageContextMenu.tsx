@@ -21,6 +21,7 @@ import { canDownloadMedia, useAccess } from "@/stores/channelAccess";
 import { useUserStore } from "@/stores/user";
 import { useUsablePacks } from "@/stores/emojiPacks";
 import { emojiName, quickReactions } from "@/views/expression";
+import { isAndroid } from "@/platform/phone";
 import { copyText, openModal } from "@/views/menus/shared";
 import { useAppCommands } from "@/views/menus/appCommands";
 import { CommandType } from "@/views/composer/launcherCommands";
@@ -47,6 +48,7 @@ import { useAutoModFilter } from "./message/autoModMenu";
 import { emojiDetails, useInteractionInfo } from "./message/infoMenu";
 import { QuickReaction, reactionEmoji } from "./message/Toolbar";
 import { ReactionUsers } from "./message/ReactionUsers";
+import { messageTextElement, selectTextItem } from "./message/TextSelection";
 import { confirmReactionClear, reactToMessage, reactionTarget } from "./message/ReactionPicker";
 import { AccessoryEmoji } from "./accessories/emoji";
 import "./message/contextMenu.css";
@@ -112,8 +114,8 @@ export function linkMenuItems(href: string, developer: boolean): MenuEntry[] {
   return actions;
 }
 
-export function SearchMessageMenu({ message, channel, position, selection, link, gif, resolve, confirm, onClose }: Omit<ResolvedProps, "sticker" | "attachment"> & {
-  position: MenuPosition; resolve: () => ClientMessage | undefined; confirm: (change: MessageChange) => void;
+export function SearchMessageMenu({ message, channel, position, selection, content, link, gif, resolve, confirm, onClose }: Omit<ResolvedProps, "sticker" | "attachment"> & {
+  position: MenuPosition; content?: HTMLElement | null; resolve: () => ClientMessage | undefined; confirm: (change: MessageChange) => void;
 }) {
   const developer = useUserSetting(isDeveloperMode);
   const linksAllowed = useAccess(() => !!link && canDownloadMedia(channel.id));
@@ -124,6 +126,7 @@ export function SearchMessageMenu({ message, channel, position, selection, link,
     if (shift) void changeMessage(message, change);
     else confirm(change);
   }, resolve);
+  if (isAndroid) actions.unshift(...selectTextItem(content));
   if (deletion) actions.push(deletion);
   const groups: MenuEntry[] = [];
   if (selection) groups.push({ type: "group", items: selectionItems(selection) });
@@ -262,6 +265,7 @@ function ResolvedMessageMenu({ message, channel, link, sticker, attachment, gif,
   const actions: MenuEntry[] = [];
   const text = messageText(message, "copy");
   if (text) actions.push(item("copy-text", t("JrGD7E"), () => copyText(text), { icon: CopyIcon }));
+  if (text && isAndroid) actions.push(...selectTextItem(messageTextElement(message.id)));
   if (channelItems) actions.push(...channelItems.actions);
   if (apps && channelItems) actions.push({ ...apps, icon: AppsIcon });
   const speak = messageSpeechAction(message);

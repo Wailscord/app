@@ -101,5 +101,4 @@
 
 .messageParts { display: contents; }
 
-.phone .chatMessage { padding-inline-end: 16px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.phone .chatMessage :is([contenteditable], input, textarea) { -webkit-user-select: text; user-select: text; }
+.phone .chatMessage { padding-inline-end: 16px; -webkit-touch-callout: none; }

@@ -128,6 +128,7 @@ interface HitMenu {
   hit: Message;
   position: MenuPosition;
   selection: string;
+  content: HTMLElement | null;
   link?: string;
   gif?: Gif;
   change?: MessageChange;
@@ -180,7 +181,7 @@ function SearchGroup({ group, total, offset, expanded, highlightText, jump }: Pi
       const embed = hit.embeds.find((entry) => entry.type === "gifv" && (entry.video?.url === media || entry.image?.url === media));
       gif = file ? animatedImage(file) : embed ? gifVideo(embed) : undefined;
     }
-    setMenu({ hit, position: { x: event.clientX, y: event.clientY }, selection: selectedText(row), link: hitLink(target, media), gif });
+    setMenu({ hit, position: { x: event.clientX, y: event.clientY }, selection: selectedText(row), content: row.querySelector(".messageContent"), link: hitLink(target, media), gif });
   }
   return <section className="searchResultGroup" aria-label={parent ? `${name}, ${parent.name}` : name}>
     <ChannelHeading channel={channel} parent={parent} name={name} highlightText={highlightText} jump={(id) => jump(group.hits[0], id)} />
@@ -196,7 +197,7 @@ function SearchGroup({ group, total, offset, expanded, highlightText, jump }: Pi
     {menu && (change
       ? <MessageConfirmation message={menu.hit} channel={channel} change={change} hint onClose={close}
           onConfirm={() => changeMessage(menu.hit, change)} />
-      : <SearchMessageMenu message={menu.hit} channel={channel} position={menu.position} selection={menu.selection} link={menu.link} gif={menu.gif}
+      : <SearchMessageMenu message={menu.hit} channel={channel} position={menu.position} selection={menu.selection} content={menu.content} link={menu.link} gif={menu.gif}
           resolve={() => visible.current?.includes(menu.hit) ? menu.hit : undefined}
           confirm={(change) => {
             if (change !== "pin" || asksBeforePin(menu.hit)) return setMenu({ ...menu, change });

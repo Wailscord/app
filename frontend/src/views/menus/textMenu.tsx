@@ -1,6 +1,7 @@
 import { ContextMenu, openContextMenu, type MenuEntry } from "@/components/common";
 import { t } from "@/i18n";
 import { openContentLink } from "@/markdown/links";
+import { isAndroid } from "@/platform/phone";
 import { linkMenuItems } from "@/views/chat/MessageContextMenu";
 import { copyText } from "./shared";
 
@@ -11,6 +12,7 @@ export function openTextMenu(event: MouseEvent) {
   const href = target.closest<HTMLAnchorElement>("a[href]")?.href;
   const link = href && /^https?:/.test(href) && !href.startsWith(location.origin) ? href : undefined;
   if (!text && !link) return event.preventDefault();
+  if (isAndroid && !link) return;
   const items: MenuEntry[] = link ? linkMenuItems(link, false) : [
     { type: "item", id: "search-google", label: t("Rd/Mko"), action: () => openContentLink(`https://www.google.com/search?q=${encodeURIComponent(text)}`) },
     { type: "separator" },
