@@ -3,7 +3,7 @@ import { compareIds } from "@/utils/snowflake";
 import { getActiveThreads, getChannel, isThread, isVoiceChannel } from "./channel";
 import { isThreadListed } from "./channelAccess";
 import { canSeeFavorite, getFavorites, isThreadFavorite, type Favorite } from "./favorites";
-import { getChannelUnreadState, getMentionCount } from "./readState";
+import { getMentionCount, getSidebarUnread } from "./readState";
 import { getSelectedChannelId } from "./selected";
 import { isChannelMuted } from "./userGuildSettings";
 
@@ -40,8 +40,7 @@ function listedThreads(channel: Channel, selected: Channel | undefined, open: bo
   return getActiveThreads(channel.guild_id, channel.id).filter((thread) => {
     if (!isThreadListed(thread, selected?.id)) return false;
     if (open || thread.id === selected?.id) return true;
-    const { unread, mentionCount } = getChannelUnreadState(thread.id);
-    return unread || mentionCount > 0;
+    return getMentionCount(thread.id) > 0 || !isChannelMuted(thread.guild_id, thread.id) && getSidebarUnread(thread).unread;
   });
 }
 
@@ -54,7 +53,7 @@ export function shownFavorites(connected?: string | null): FavoriteGroup[] {
       const open = channel.id === connected || channel.id === selected?.id || selected?.parent_id === channel.id;
       const threads = listedThreads(channel, selected, open || !category?.collapsed);
       const hidden = category?.collapsed && !open && !threads.length && !getMentionCount(channel.id) &&
-        (isVoiceChannel(channel) || isChannelMuted(channel.guild_id, channel.id) || !getChannelUnreadState(channel.id).unread);
+        (isChannelMuted(channel.guild_id, channel.id) || !getSidebarUnread(channel).unread);
       if (!hidden) shown.push({ ...row, threads });
     }
     return { category, rows: shown };

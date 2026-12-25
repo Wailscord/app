@@ -6,7 +6,7 @@ import { ChatIcon, CircleErrorIcon, DoorExitIcon, HeadphonesDenyIcon, Headphones
 import { t } from "@/i18n";
 import { channelPath, navigate } from "@/router";
 import { preventTabAutoscroll, tabClick } from "@/router/channelTabs";
-import { computePermissions, getChannel, getChannelUnreadState, getVoiceStatesForChannel, hasJoinedThread, isCategoryOrChannelMuted, isForumLike, isGuildOrCategoryOrChannelMuted, isMuted, isThread, isVoiceChannel, resolveUnreadSetting, UnreadSetting, useActiveThreads, useCan, useMember, useSelectedChannelId, useUser, useVoiceStateStore } from "@/stores";
+import { computePermissions, getChannel, getChannelUnreadState, getSidebarUnread, getVoiceStatesForChannel, hasJoinedThread, isChannelMuted, isForumLike, isThread, isVoiceChannel, resolveUnreadSetting, UnreadSetting, useActiveThreads, useCan, useMember, useSelectedChannelId, useUser, useVoiceStateStore } from "@/stores";
 import { activeChannelEvent } from "@/stores/actions/eventLifecycle";
 import { closeMainActivity, useMainActivityStore } from "@/stores/actions/mainActivity";
 import { getLocalVoiceState, useVoiceSessionId } from "@/stores/actions/voiceStatus";
@@ -98,27 +98,28 @@ function channelTabGesture(event: MouseEvent<HTMLAnchorElement>, path: string) {
   tabClick(event, path);
 }
 
-function rowMode({ id, guild_id }: Channel, unread: boolean, selected: boolean, voice?: VoiceRowState) {
+function rowMode(selected: boolean, muted: boolean, important: boolean, voice?: VoiceRowState) {
   if (selected) return "ch_modeSelected vc_selectedChannel";
   if (voice?.connected) return "ch_modeConnected";
   if (voice?.locked) return "ch_modeLocked";
-  if (isCategoryOrChannelMuted(guild_id, id)) return "ch_modeMuted";
-  if (unread && !isMuted(guild_id)) return "ch_modeUnreadImportant";
+  if (muted) return "ch_modeMuted";
+  if (important) return "ch_modeUnreadImportant";
 }
 
 function Row({ channel, guild, thread = false, last = true, rooms = noRooms, collapsed = false, favorite, suggested = false, voice }: RowProps & { voice?: VoiceRowState }) {
   const selectedId = useSelectedChannelId();
   const selected = selectedId === channel.id;
-  const { unread: unmutedUnread, mentionCount: mentions, highImportanceMentionCount } = getChannelUnreadState(channel.id);
-  const unread = unmutedUnread || mentions > 0;
-  const muted = isGuildOrCategoryOrChannelMuted(guild.id, channel.id);
+  const { mentionCount: mentions, highImportanceMentionCount } = getChannelUnreadState(channel.id);
+  const news = getSidebarUnread(channel);
+  const unread = news.unread || mentions > 0, important = news.important || mentions > 0;
+  const muted = isChannelMuted(guild.id, channel.id);
   const canManage = useAccess(() => canEditChannel(channel));
   const canOpen = useAccess(() => canOpenChannelSettings(channel));
   const canInvite = useCan(Permissions.CREATE_INSTANT_INVITE, channel);
   const active = useActiveThreads(guild.id, channel.id);
   const threads = favorite ? favorite.threads : active.length ? active.filter((c) => isThreadListed(c, selectedId) || suggested && hasJoinedThread(c)) : active;
   const [editing, setEditing] = useState(false);
-  const mode = rowMode(channel, unread, selected, voice);
+  const mode = rowMode(selected, muted, important, voice);
   const roomTarget = useRef<HTMLDivElement>(null);
   const preview = !voice && rooms.length > 0;
   const badges = !mentions && rooms.length ? <RoomBadges rooms={rooms} /> : null;
@@ -132,12 +133,12 @@ function Row({ channel, guild, thread = false, last = true, rooms = noRooms, col
   const openTab = (event: MouseEvent<HTMLAnchorElement>) => channelTabGesture(event, path);
   return <>
     <li className={cx("vc_containerDefault", occupied && voice.treatment === 1 && "vc_highlight")} data-channel-row={channel.id} data-voice-row={isVoiceChannel(channel) || undefined} data-move-row={thread ? undefined : channel.id}
-      data-unread={unread && !selected && !muted} data-mentions={mentions}>
+      data-unread={important && !selected && !muted} data-mentions={mentions}>
       {thread && <svg className="spine_spine" width={10} height={19} viewBox="0 0 10 19" fill="none" aria-hidden><path d="M0 13H2c0 1.6569 1.3432 3 3 3v2c-2.7614 0-5-2.2386-5-7ZM0 2H2V13H0V2ZM2 2H0C0 1.4477.4477 1 1 1c.5523 0 1 .4477 1 1ZM6 18V16H9v2H6Zm3 0V16s1 0 1 1-1 1-.989 1.004ZM6 16v2H5V16H6Z" fill="currentColor" /></svg>}
       {thread && !last && <svg className="spine_spine spine_invertedSpine" style={{ transform: "rotateX(180deg) translateY(-9px)" }} width={10} height={19} aria-hidden><path d="M1 0V19" stroke="currentColor" strokeWidth={2} /></svg>}
       <div ref={roomTarget} className={cx("ch_wrapper vc_iconVisibility", thread && "ch_typeThread", voice?.connected && "vc_connected", mode)}
         onContextMenu={(e) => openContextMenu(e, (close) => <ChannelContextMenu channel={channel} onClose={close} />)}>
-        {unread && !selected && !muted && <div className="ch_unread ch_unreadImportant" />}
+        {unread && !muted && !(thread && selected) && <div className={cx("ch_unread", important && "ch_unreadImportant")} />}
         <a className="ch_link" draggable={!thread && (favorite != null || canManage)} href={voice ? undefined : path} tabIndex={voice ? 0 : undefined}
           onClickCapture={openTab} onAuxClick={openTab} onMouseDown={preventTabAutoscroll}
           data-list-item-id={`channels___${channel.id}`} role="treeitem" aria-current={selected ? "page" : undefined} aria-selected={selected}

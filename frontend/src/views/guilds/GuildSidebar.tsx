@@ -10,7 +10,7 @@ import { showToast } from "@/extensions/registry";
 import { Slot } from "@/extensions/Slot";
 import { channelPath, navigate, useRoute } from "@/router";
 import {
-  can, getActiveThreads, getChannelUnreadState, getGuild, getVoiceStatesForChannel, isCategoryCollapsed, isChannelMuted, isOptInEnabled, isThread, isVoiceChannel,
+  can, getActiveThreads, getChannelUnreadState, getGuild, getSidebarUnread, getVoiceStatesForChannel, isCategoryCollapsed, isCategoryOrChannelMuted, isChannelMuted, isOptInEnabled, isThread, isVoiceChannel,
   useCan, useChannel, useChannelStore, useCurrentUser, useGuild, useMember, useReadStateStore,
   useSelectedChannelId, useUserGuildSettingsStore, useUserSetting, useVoiceStateStore,
 } from "@/stores";
@@ -238,6 +238,10 @@ interface ChannelGroupProps {
   selectedVoice: string | null | undefined;
 }
 
+function staysListed(channel: Channel, muted: boolean) {
+  return getChannelUnreadState(channel.id).mentionCount > 0 || !muted && getSidebarUnread(channel).unread;
+}
+
 function ChannelGroup({ guild, group: { category, channels, pinned }, listing, selectedRow, selectedVoice }: ChannelGroupProps) {
   const showCategory = category && can(Permissions.VIEW_CHANNEL, category);
   const collapsed = showCategory && isCategoryCollapsed(guild.id, category.id);
@@ -247,13 +251,8 @@ function ChannelGroup({ guild, group: { category, channels, pinned }, listing, s
     {pinned && <li className="cat_containerDefault"><div className="cat_wrapperCommon"><h3 className="cat_name">{t("mlPMCy")}</h3></div></li>}
     {showCategory && <Category channel={category} guild={guild} />}
     {listed.map((channel) => {
-      if (collapsed && selectedRow !== channel.id && selectedVoice !== channel.id) {
-        const state = getChannelUnreadState(channel.id);
-        if (!state.unread && !state.mentionCount && !getActiveThreads(guild.id, channel.id).some((thread) => {
-          const child = getChannelUnreadState(thread.id);
-          return child.mentionCount > 0 || (child.unread && isThreadListed(thread));
-        })) return null;
-      }
+      if (collapsed && selectedRow !== channel.id && selectedVoice !== channel.id && !staysListed(channel, isCategoryOrChannelMuted(guild.id, channel.id)) &&
+        !getActiveThreads(guild.id, channel.id).some((thread) => isThreadListed(thread) && staysListed(thread, isChannelMuted(guild.id, thread.id)))) return null;
       return <ChannelRow key={channel.id} channel={channel} guild={guild} rooms={listing.get(channel.id)} collapsed={!!collapsed} />;
     })}
     {collapsed && listed.some(isVoiceChannel) && <CategoryVoiceSummary guildId={guild.id} channels={listed} selected={selectedRow} connected={selectedVoice} />}

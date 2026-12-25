@@ -144,6 +144,11 @@ export function getChannelUnreadState(channelId: string) {
   return { unread, mentionCount, highImportanceMentionCount: highImportanceCount(channelId, mentionCount) };
 }
 
+export function getSidebarUnread(channel: Channel) {
+  const unread = !isVoiceChannel(channel) && (!isThread(channel) || channel.member != null) && canTrackUnreads(channel.id) && hasUnread(channel.id);
+  return { unread, important: unread && ugs.resolveUnreadSetting(channel) === ugs.UnreadSetting.ALL_MESSAGES };
+}
+
 function guildChannelCounts(c: Channel, guildMuted: boolean, mutedOverrides: (id: string | null | undefined) => boolean) {
   const muted = guildMuted || mutedOverrides(c.id) || mutedOverrides(c.parent_id);
   const mentions = getMentionCount(c.id);
