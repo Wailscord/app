@@ -22,7 +22,7 @@ import { getLocalVoiceState } from "./actions/voiceStatus";
 import { Active } from "./events";
 import { getGuild, getGuilds, getRole, useGuildStore } from "./guild";
 import { getMember, useMemberStore } from "./member";
-import { getGuildUnreadState, getPrivateMentionCount, isChatFocused, isWindowFocused, mentionsUser, useReadStateStore } from "./readState";
+import { getGuildUnreadState, getPrivateMentionCount, isChatFocused, isWindowFocused, mentionsUser, useAlwaysMarkRead, useReadStateStore } from "./readState";
 import { getRelationship, isBlockedOrIgnored, useRelationshipStore } from "./relationship";
 import { getPendingFriendCount, useStartupFacts } from "./startupFacts";
 import { getSelectedChannelId } from "./selected";
@@ -382,9 +382,11 @@ function clearRead() {
   const accountId = getCurrentUserId();
   if (!accountId) return;
   const { states } = useReadStateStore.getState();
+  const readUnseen = useAlwaysMarkRead.getState().on && !coveredByPush();
   for (const [channelId, messageId] of notified) {
     const read = messageId !== "" && compareIds(states.get(channelId)?.ackMessageId, messageId) >= 0;
-    if (!read && !(isChatFocused() && isViewingChannel(channelId))) continue;
+    const viewing = isViewingChannel(channelId);
+    if (!(viewing && isChatFocused()) && (!read || (viewing && readUnseen))) continue;
     notified.delete(channelId);
     AppService.clearNotifications(accountId, channelId).catch((err: unknown) => console.error("[notifications] clearing failed", err));
   }

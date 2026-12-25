@@ -19,7 +19,7 @@ import { watchVoiceAlerts } from "@/views/audio/voiceAlerts";
 import { navigate, onRouteChange, startRouter } from "@/router";
 import { startNotificationClicks } from "@/router/notificationClicks";
 import { startDesktopLinks } from "@/router/desktopLinks";
-import { emit, onDispatch, setWindowFocused, startNotifications } from "@/stores";
+import { ackSelected, emit, onDispatch, setWindowFocused, startNotifications } from "@/stores";
 import { createSnapshotStream } from "@/stores/snapshot";
 import { resumeGatewaySession, useLurkingStore } from "@/stores/lurking";
 import { startBlockedDomains } from "@/stores/blockedDomains";
@@ -121,6 +121,7 @@ function useWindowFocus(): void {
     const controller = new AbortController();
     window.addEventListener("focus", report, { signal: controller.signal });
     window.addEventListener("blur", report, { signal: controller.signal });
+    document.addEventListener("visibilitychange", ackSelected, { signal: controller.signal });
     window.addEventListener("resize", reportViewport, { signal: controller.signal });
     report();
     reportViewport();

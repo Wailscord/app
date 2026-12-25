@@ -4,7 +4,7 @@ import { DiscordService } from "@/platform/native";
 import { Permissions } from "@/utils/permissions";
 import { DISCORD_EPOCH, compareIds, idFromTimestamp, timestampFromId } from "@/utils/snowflake";
 import { hasFlag, isHistoryMessage, MessageType } from "@/views/chat/constants";
-import { afterBatch, batch, createMemo, defineStore, getOrCreate, num, touch, type Versioned } from "./core";
+import { afterBatch, batch, createMemo, defineStore, getOrCreate, num, readJSON, touch, writeJSON, type Versioned } from "./core";
 import { on } from "./dispatcher";
 import { getActiveThreadsForGuild, getChannel, getGuildChannels, getPrivateChannels, isActiveThread, isListedConversation, isPrivateChannel, isThread, isVoiceChannel, useChannelStore } from "./channel";
 import { restrictedSpace } from "./channelAccess";
@@ -20,6 +20,7 @@ import * as ugs from "./userGuildSettings";
 import { getCurrentUser, getCurrentUserId, useUserStore } from "./user";
 
 const DAY = 86_400_000;
+const ALWAYS_READ_KEY = "alwaysMarkRead";
 export const ACK_DEBOUNCE_MS = 3000;
 
 export interface ReadState {
@@ -44,6 +45,7 @@ interface ReadStateState extends Versioned {
 }
 
 export const useReadStateStore = defineStore<ReadStateState>(() => ({ v: 0, states: new Map() }));
+export const useAlwaysMarkRead = defineStore(() => ({ v: 0, on: readJSON<boolean>(ALWAYS_READ_KEY, false) }));
 
 const state = () => useReadStateStore.getState();
 const memo = createMemo<unknown>();
@@ -489,7 +491,13 @@ export function setWindowFocused(focused: boolean): void {
   ackSelected();
 }
 
-function ackSelected() {
+export function setAlwaysMarkRead(on: boolean): void {
+  writeJSON(ALWAYS_READ_KEY, on);
+  useAlwaysMarkRead.setState({ on });
+  ackSelected();
+}
+
+export function ackSelected(): void {
   const id = getSelectedChannelId();
   if (id != null) maybeAutoAck(id);
 }
@@ -497,7 +505,8 @@ function ackSelected() {
 usePanes.subscribe(ackSelected);
 
 function maybeAutoAck(channelId: string): AckSnapshot | undefined {
-  if (!isChatFocused() || getSelectedChannelId() !== channelId || !atBottom.has(channelId)) return;
+  const seen = windowFocused || (useAlwaysMarkRead.getState().on && globalThis.document?.visibilityState !== "hidden");
+  if (!seen || !isPageInFront() || getSelectedChannelId() !== channelId || !atBottom.has(channelId)) return;
   const cm = getChannelMessages(channelId);
   if (!cm.ready || cm.loading != null || cm.hasMoreAfter || (cm.error || cm.cached) && isBehind(channelId)) return;
   if (!hasUnread(channelId) && getMentionCount(channelId) === 0) return;

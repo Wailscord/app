@@ -20,7 +20,7 @@ const { dispatch, emit } = await import("./dispatcher");
 await import("./index");
 const n = await import("./notifications");
 const { select } = await import("./selected");
-const { setWindowFocused, ackChannel, getGuildUnreadState, getChannelUnreadState, getPrivateMentionCount } = await import("./readState");
+const { setWindowFocused, ackChannel, getGuildUnreadState, getChannelUnreadState, getPrivateMentionCount, hasUnread, setAlwaysMarkRead, setAtBottom } = await import("./readState");
 const { AppService } = await import("@/platform/native");
 const { getChannel } = await import("./channel");
 function storeChannel(id: string) {
@@ -753,6 +753,35 @@ describe("message handling and badge", () => {
       await vi.waitFor(() => expect(AppService.clearNotifications).toHaveBeenCalledWith("me", "loose"));
     } finally {
       stop();
+    }
+  });
+
+  test("a message read in an unfocused window keeps its notification until the window is focused", async () => {
+    const router = await import("@/router");
+    const route = vi.spyOn(router, "getRoute").mockReturnValue({ name: "channel", guildId: null, channelId: "dm", threadId: null, messageId: null });
+    vi.mocked(AppService.clearNotifications).mockClear();
+    const stop = n.startNotifications();
+    try {
+      select(null, "dm");
+      emit("LOAD_MESSAGES_SUCCESS", { channelId: "dm", messages: [], kind: "initial", limit: 50 });
+      emit("MESSAGE_ACK", { channel_id: "dm", message_id: msg("dm").id });
+      setAtBottom("dm", true);
+      setAlwaysMarkRead(true);
+      setWindowFocused(false);
+      emit("MESSAGE_CREATE", msg("dm"));
+      expect(hasUnread("dm")).toBe(false);
+      expect(AppService.notify).toHaveBeenCalledOnce();
+      await vi.mocked(AppService.notify).mock.results[0].value;
+      expect(AppService.clearNotifications).not.toHaveBeenCalled();
+      setWindowFocused(true);
+      emit("MESSAGE_CREATE", msg("general"));
+      await vi.waitFor(() => expect(AppService.clearNotifications).toHaveBeenCalledWith("me", "dm"));
+    } finally {
+      stop();
+      setAtBottom("dm", false);
+      setAlwaysMarkRead(false);
+      setWindowFocused(true);
+      route.mockRestore();
     }
   });
 

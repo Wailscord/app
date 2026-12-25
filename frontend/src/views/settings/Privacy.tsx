@@ -15,6 +15,7 @@ import { removeRelationship } from "@/stores/actions";
 import { unignoreUser } from "@/stores/actions/people";
 import { useSafetySetting } from "@/stores/actions/directSafety";
 import { useNotificationSettingsStore, setNotificationSettings } from "@/stores/notifications";
+import { setAlwaysMarkRead, useAlwaysMarkRead } from "@/stores/readState";
 import { speechSupported } from "@/stores/speech";
 import { userAvatarURL, userTag } from "@/utils";
 import { openProfileActivitySync } from "./ActivitySync";
@@ -41,6 +42,7 @@ import { useFamilyCenter, showDowntimeSettings, familyIsManaged, initializeDownt
 import { refreshed } from "@/stores/copyRefresh";
 
 export const mentionBadgeTitle = "Show the number of mentions on the app icon";
+export const alwaysReadTitle = "Always mark new messages as read";
 
 function ProfileVisibilitySetting() {
   const status = useCurrentUser()?.age_verification_status;
@@ -209,6 +211,7 @@ function UnreadExperiment() {
 
 function NotificationOverview() {
   const local = useNotificationSettingsStore((s) => s.settings);
+  const alwaysRead = useAlwaysMarkRead((s) => s.on);
   const showDowntime = useFamilyCenter(showDowntimeSettings);
   const available = useSettingsRuntime((s) => s.boot?.desktopNotifications);
   const enabled = local.desktopType === "ALL";
@@ -231,6 +234,8 @@ function NotificationOverview() {
       <ProtoSelect path={["notifications", "reactionNotifications"]} title={t("Wxj9Hp")} fallback="NOTIFICATIONS_ENABLED" options={[{ value: "NOTIFICATIONS_ENABLED", label: t("9x/RtT") }, { value: "ONLY_DMS", label: t("fJAbQd") }, { value: "NOTIFICATIONS_DISABLED", label: t("xu+UDU") }]} />
     </FieldSet>
     <UnreadExperiment />
+    <ToggleSetting title={alwaysReadTitle} subtitle="Marks messages in the open channel as read while you're scrolled to the bottom and can see the window, even when you're using another app. You still get notifications for them."
+      value={alwaysRead} onChange={setAlwaysMarkRead} />
     {showDowntime && <>
       <ProtoToggle path={["notifications", "enableScreenDowntimeScheduleNotifications"]} title={t("onrAy7")} subtitle={t("/071J7")} fallback />
       <ToggleSetting title={t("z9h8Ym")} subtitle={t("TummoQ")} value={local.screenDowntimeReminder}

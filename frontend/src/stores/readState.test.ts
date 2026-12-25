@@ -266,6 +266,37 @@ describe("read states", () => {
     phone.mockRestore();
   });
 
+  test("an unfocused window reads the open channel only with the setting on and while it is visible", () => {
+    const page = { visibilityState: "visible" };
+    vi.stubGlobal("document", page);
+    try {
+      ready({ ackAt: T0 + 5000 });
+      select("g", "c1");
+      emit("LOAD_MESSAGES_SUCCESS", { channelId: "c1", messages: [], kind: "initial", limit: 50 });
+      rs.setAtBottom("c1", true);
+      rs.setWindowFocused(false);
+      incoming(6000);
+      expect(rs.hasUnread("c1")).toBe(true);
+      rs.setAlwaysMarkRead(true);
+      expect(rs.hasUnread("c1")).toBe(false);
+      incoming(7000);
+      expect(rs.getReadState("c1")).toMatchObject({ ackMessageId: id(T0 + 7000), mentionCount: 0 });
+      page.visibilityState = "hidden";
+      incoming(8000);
+      expect(rs.hasUnread("c1")).toBe(true);
+      page.visibilityState = "visible";
+      rs.ackSelected();
+      expect(rs.hasUnread("c1")).toBe(false);
+      rs.setAtBottom("c1", false);
+      incoming(9000);
+      expect(rs.hasUnread("c1")).toBe(true);
+    } finally {
+      rs.setAlwaysMarkRead(false);
+      rs.setWindowFocused(true);
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("a manual ack echo keeps the divider between messages in the same millisecond", async () => {
     ready({ ackAt: T0 + 5000 });
     const channel = getChannel("c1");

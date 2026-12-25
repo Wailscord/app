@@ -12,7 +12,7 @@ import { UpdatesPage } from "./Updates";
 import { ExtensionUpdatesBadge } from "./extensionUpdates";
 import { AccountPage } from "./Account";
 import type { AgeSection } from "./AccountAgeGroup";
-import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles, mentionBadgeTitle } from "./Privacy";
+import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles, alwaysReadTitle, mentionBadgeTitle } from "./Privacy";
 import { ActivityPrivacyPage } from "./ActivityPrivacy";
 import { soundTitles } from "./SoundSettings";
 import { isDeveloperMode } from "@/stores/userSettings";
@@ -64,7 +64,7 @@ function voiceCategories(soundmoji: boolean, rooms: boolean, drawing: boolean): 
 }
 
 function notificationCategories(showDowntime: boolean): SettingsCategory[] {
-  const overview = titles("/0WCll", "xSmFQG", "FSNIvs", "NjOMvh", "sQQgFj", "k51K1+", "G8NPz6", "xBLMhQ", "Wxj9Hp");
+  const overview = [...titles("/0WCll", "xSmFQG", "FSNIvs", "NjOMvh", "sQQgFj", "k51K1+", "G8NPz6", "xBLMhQ", "Wxj9Hp"), alwaysReadTitle];
   if (showDowntime) overview.push(t("onrAy7"), t("z9h8Ym"));
   return [
     { id: "notifications-overview", label: t("/dp6yY"), controls: overview, terms: [...titles("hi4dSk"), ...(isAndroid ? notificationAccessTerms : [])] },
