@@ -35,6 +35,7 @@
 .mediaViewerActions, .mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails { transition: opacity .15s ease-out; }
 .mouse-mode .chatMediaViewer:has(.zoomed) :is(.mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails, .mediaViewerActions:not(:focus-within)) { opacity: 0; pointer-events: none; }
 .mouse-mode .chatMediaViewer:has(.zoomed) .mediaViewerDescription { pointer-events: none; }
+.videoWrapper, .durationTimeDisplay, .voiceTime, .voiceMessage .playbackSpeed { -webkit-user-select: none; user-select: none; }
 .videoWrapper { background: #000; border-radius: 8px; overflow: hidden; position: relative; max-width: 100%; min-width: 0; container-type: inline-size; }
 .videoWrapper .video { width: 100%; height: 100%; object-fit: contain; display: block; }
 .clipHeader { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; gap: var(--space-12); padding: 12px 12px 30px; color: white; pointer-events: none; user-select: none; }

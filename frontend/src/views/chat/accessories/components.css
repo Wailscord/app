@@ -7,6 +7,7 @@
 .chatAccessories .componentButtonLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--button-secondary-background, var(--background-mod-subtle)); color: var(--text-strong); padding: 2px 16px; border-radius: 3px; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; box-sizing: border-box; }
 .chatAccessories .componentButtonLink:hover { background: var(--background-mod-normal); }
 .chatAccessories .componentButtonLink.disabled { opacity: .5; cursor: not-allowed; }
+.componentButtonLink, .componentSelect[data-placeholder="true"] { -webkit-user-select: none; user-select: none; }
 .chatAccessories .componentSelectWrapper { width: 400px; max-width: 100%; }
 .chatAccessories .componentSelect { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; width: 100%; background: var(--input-background, var(--background-base-lowest)); color: var(--text-default); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 8px 12px; font-size: 14px; text-align: start; cursor: pointer; }
 .chatAccessories .componentSelect > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

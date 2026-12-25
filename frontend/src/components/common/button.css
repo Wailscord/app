@@ -19,6 +19,8 @@
   position: relative;
   text-align: start;
   transition: background-color 50ms ease-in, color 50ms ease-in, border-color 50ms ease-in, opacity 50ms ease-in;
+  -webkit-user-select: none;
+  user-select: none;
   width: min-content;
 }
 .button:hover {

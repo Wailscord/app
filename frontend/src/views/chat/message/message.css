@@ -38,7 +38,7 @@
 .chatMessage:hover .timestampVisibleOnHover, .chatMessage:focus-within .timestampVisibleOnHover { opacity: 1; }
 .chatTimestampTooltip { max-width: none; white-space: nowrap; }
 .chatMessage .timestamp.isEdited { margin: 0; font-size: 10px; height: auto; }
-.chatMessage .edited { font-size: 10px; font-weight: 400; }
+.chatMessage .edited { font-size: 10px; font-weight: 400; -webkit-user-select: none; user-select: none; }
 .chatMessage .badgesContainer { display: inline-flex; color: var(--text-muted); margin-inline-start: 4px; vertical-align: middle; }
 .chatMessage .messageContent { position: relative; color: var(--text-default); text-indent: 0; }
 .chatMessage .messageContent:empty { display: none; }

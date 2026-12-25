@@ -4,6 +4,8 @@
   max-width: 100%;
   vertical-align: middle;
   text-indent: 0;
+  -webkit-user-select: none;
+  user-select: none;
   flex-direction: column;
 }
 .soundmojiPlay, .soundmojiAction, .soundmojiSample {

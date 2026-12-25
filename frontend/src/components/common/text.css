@@ -42,6 +42,8 @@ h6.defaultHeading {
   overflow: hidden;
   padding: 0;
   position: absolute;
+  -webkit-user-select: none;
+  user-select: none;
   white-space: nowrap;
   width: 1px;
 }

@@ -66,7 +66,6 @@
   background-position: 100% 0;
 }
 .styledName[data-effect="8"] { font-kerning: none; font-variant-ligatures: none; }
-.styledName .hiddenVisually { -webkit-user-select: none; user-select: none; }
 .up-displayName .styledName-word { display: inline-block; max-width: 100%; vertical-align: top; }
 .styledName[data-animate] { --name-timing: 4s cubic-bezier(.44,.29,.48,1) var(--name-loops, infinite) forwards; }
 .styledName[data-animate][data-effect="3"] { animation: name-neon 4s cubic-bezier(.24,.31,.36,.93) var(--name-loops, infinite) forwards; }
