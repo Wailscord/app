@@ -32,9 +32,8 @@
 .game-community-error { display: flex; align-items: center; gap: 12px; }
 .game-community-preview-host { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
 .game-community-preview-content { display: flex; flex: 1; min-height: 0; min-width: 0; }
-.game-community-preview-notice, .game-community-return { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 12px 16px; background: var(--background-surface-high); }
-.game-community-preview-notice > .text, .game-community-return > .text { flex: 1; }
-.game-community-preview-notice { background: var(--brand-500); color: white; }
+.game-community-return { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 12px 16px; background: var(--background-surface-high); }
+.game-community-return > .text { flex: 1; }
 .game-community-return { margin: 8px 16px 16px; border-radius: 8px; }
 @keyframes game-community-pulse { from { opacity: .4; } to { opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .game-community-skeleton { animation: none; } }

@@ -2,7 +2,7 @@ import { setImmediate } from "node:timers/promises";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, sendMessage } from "@/stores/actions/messages";
 import { joinInvite } from "@/stores/actions/guilds";
-import { joinPreviewedGuild, previewDiscoveredGuild, previewForwardedMessage, previewGameCommunity, stopLurkingGuild } from "@/stores/actions/lurking";
+import { joinPreviewedGuild, previewDiscoveredGuild, previewForwardedMessage, previewGameCommunity, stopLeftPreviews, stopLurkingGuild } from "@/stores/actions/lurking";
 import { emit } from "@/stores/dispatcher";
 import { getGuild, getGuilds, isJoinedGuild, isLurkingGuild } from "@/stores/guild";
 import { getChannel } from "@/stores/channel";
@@ -249,6 +249,27 @@ test("leaving a preview retains it on failure and never leaves a joined server",
   await stopLurkingGuild(guild.id);
   expect(getGuilds().map((value) => value.id)).toEqual([guild.id]);
   expect(service.request).toHaveBeenCalledTimes(2);
+});
+
+test("moving on ends only the previews this window opened", async () => {
+  service.requestWithOptions.mockImplementationOnce(async () => { preview(); return { status: 200, body: { id: guild.id } }; });
+  await previewDiscoveredGuild(guild.id);
+  emit("GUILD_CREATE", { ...guild, id: "200", name: "Previewed by an agent", channels: [{ ...channel, id: "201", guild_id: "200" }] });
+  await stopLeftPreviews();
+  expect(service.request).not.toHaveBeenCalled();
+  navigate("/channels/@me");
+  service.request.mockResolvedValueOnce({ status: 503, body: { message: "Offline leave failed" } });
+  await expect(stopLeftPreviews()).rejects.toThrow("Offline leave failed");
+  service.request.mockResolvedValue({ status: 204, body: null });
+  await stopLeftPreviews();
+  await stopLeftPreviews();
+  expect(service.request.mock.calls).toEqual(Array(2).fill(["DELETE", "/users/@me/guilds/100", null, { lurking: true }]));
+  expect(isLurkingGuild("200")).toBe(true);
+  navigate("/channels/200/201");
+  await stopLeftPreviews();
+  navigate("/channels/@me");
+  await stopLeftPreviews();
+  expect(isLurkingGuild("200")).toBe(false);
 });
 
 test("manual approval navigates to the real application without promoting preview membership", async () => {

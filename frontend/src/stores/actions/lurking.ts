@@ -145,6 +145,7 @@ async function previewGuild(guildId: string, { loadId, game, forward }: PreviewO
   if (getGuild(guildId)) return openGuild();
   const promise = (async () => {
     state.pending.add(guildId);
+    state.opened.add(guildId);
     touch(useLurkingStore);
     try {
       const location = game ? "Game Profile Communities" : loadId ? "Guild Discovery" : undefined;
@@ -200,9 +201,13 @@ export async function stopLurkingGuild(guildId: string): Promise<void> {
   }
 }
 
-export async function stopOtherLurkingGuilds(): Promise<void> {
+export async function stopLeftPreviews(): Promise<void> {
   const route = getRoute();
-  const keep = "guildId" in route ? route.guildId : null;
-  const ids = [...useGuildStore.getState().guilds.values()].filter((guild) => guild.id !== keep && isLurkingGuild(guild.id)).map((guild) => guild.id);
-  await Promise.all(ids.map(stopLurkingGuild));
+  const current = "guildId" in route ? route.guildId : null;
+  const { opened, pending } = useLurkingStore.getState();
+  if (current && isLurkingGuild(current)) opened.add(current);
+  await Promise.all([...opened].filter((id) => id !== current).map(async (id) => {
+    await stopLurkingGuild(id);
+    if (!isLurkingGuild(id) && !pending.has(id)) opened.delete(id);
+  }));
 }

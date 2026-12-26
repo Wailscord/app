@@ -10,7 +10,8 @@ import { changeStageVoice, useStageAge } from "@/stores/actions/stage";
 import { getLocalVoiceState } from "@/stores/actions/voiceStatus";
 import { getChannel } from "@/stores/channel";
 import { readJSON, writeJSON } from "@/stores/core";
-import { isLurkingGuild, useGuild } from "@/stores/guild";
+import { isJoinedGuild, isLurkingGuild, useGuild } from "@/stores/guild";
+import { useLurkingStore } from "@/stores/lurking";
 import { useRelationshipStore } from "@/stores/relationship";
 import { useSpotifyPlayer } from "@/stores/spotifyPlayer";
 import { getStage, idleStage, stageRole } from "@/stores/stage";
@@ -21,6 +22,7 @@ import { joinVoiceShortcut } from "@/views/audio/GuildVoiceJoin";
 import { guardArticle, useVideoBlocked } from "@/views/audio/videoGuard";
 import { restrictedPeers } from "@/views/audio/voicePeers";
 import { voiceJoinRequest } from "@/views/audio/voiceTargets";
+import { showJoinFailure } from "@/views/guilds/joinFailure";
 import { openSettings } from "@/views/settings/store";
 import { stageFailure } from "@/views/stage/stageFailure";
 import { verifyAge } from "@/views/stage/StageControls";
@@ -51,17 +53,21 @@ function SpeakInvitation({ channelId }: { channelId: string }) {
 }
 
 function PreviewNotice({ guildId, name }: { guildId: string; name: string }) {
-  const [joining, setJoining] = useState(false);
-  function join() {
-    setJoining(true);
-    joinPreviewedGuild(guildId).catch((error: unknown) => {
-      showToast(error instanceof Error ? error.message : String(error), { kind: "error" });
-    }).finally(() => setJoining(false));
+  const busy = useLurkingStore((s) => s.pending.has(guildId) || s.leaving.has(guildId));
+  async function join() {
+    const { generation } = useLurkingStore.getState();
+    try {
+      await joinPreviewedGuild(guildId);
+      if (isJoinedGuild(guildId)) useLurkingStore.setState({ welcome: guildId });
+    } catch (error) {
+      if (generation !== useLurkingStore.getState().generation || error instanceof DOMException && error.name === "AbortError" || showJoinFailure(error)) return;
+      showToast(error instanceof Error ? error.message : t("+XstB0"), { kind: "error" });
+    }
   }
   return <div className="previewNotice theme-dark" role="status">
     <Button size="small" variant="overlay-secondary" icon={ArrowSmallLeftIcon} onClick={() => goInHistory(-1)}>{t("13/7kX")}</Button>
     <Text variant="body-sm/normal">{t("N/y2WE")}</Text>
-    <Button size="small" variant="overlay-secondary" submitting={joining} onClick={join}>{t("uHN7ny", { guild: name })}</Button>
+    <Button size="small" variant="overlay-secondary" submitting={busy} onClick={() => void join()}>{t("uHN7ny", { guild: name })}</Button>
   </div>;
 }
 

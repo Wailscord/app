@@ -4,11 +4,13 @@ import type { ReadyPayload } from "./normalize";
 
 export const useLurkingStore = defineStore(() => ({
   v: 0, generation: 0, sessionId: "", connected: false,
-  pending: new Set<string>(), leaving: new Set<string>(),
+  pending: new Set<string>(), leaving: new Set<string>(), opened: new Set<string>(),
+  welcome: undefined as string | undefined,
 }));
 let generation = 0;
 on<ReadyPayload>("READY", (ready) => {
-  useLurkingStore.setState({ generation: ++generation, sessionId: ready.session_id ?? "", connected: true, pending: new Set(), leaving: new Set() });
+  useLurkingStore.setState({ generation: ++generation, sessionId: ready.session_id ?? "", connected: true, pending: new Set(), leaving: new Set(),
+    opened: new Set(), welcome: undefined });
 });
 on(["LOGOUT", "CONNECTION_CLOSED"], () => {
   useLurkingStore.setState({ generation: ++generation, sessionId: "", connected: false, pending: new Set(), leaving: new Set() });
