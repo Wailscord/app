@@ -13,11 +13,12 @@ import type { ClientMessage } from "@/stores/messageList";
 import { compareIds } from "@/utils";
 import { conversationName } from "@/views/search/resolver";
 import { useUIState } from "@/views/uiState";
-import { isHistoryMessage } from "./constants";
+import { isHistoryMessage, MessageType } from "./constants";
 import { buildChannelStream, countUnread, indexOfMessage, type MessageItem } from "./grouping";
 import { Message } from "./message/Message";
 import { isOfficialMessage, useOfficialMessages } from "./message/official";
 import { AnniversaryReminder } from "./message/system/PremiumNotice";
+import { ThreadStarter } from "./message/system/ThreadStarter";
 import { HistorySkeleton, useSkeletonSpec } from "./list/HistorySkeleton";
 import { JumpToBottomButton, JumpToPresentBar, MessagesErrorBar, NewMessagesBar, ReplyReturnBar } from "./list/HistoryBars";
 import { MessageDivider } from "./list/MessageDivider";
@@ -75,13 +76,15 @@ function useMessageRenderer(channel: Channel, guildId: string | null, compact: b
   const { selected: conversation, colors } = conversations;
   return (row: MessageItem, revealed = false) => {
     const color = revealed ? undefined : colors?.get(row.key);
+    const body = <Message message={row.message} channel={channel} guildId={guildId} groupStart={row.groupId === row.key || row.message.type === 19}
+      official={official && isOfficialMessage(row.message, channel) ? official : undefined}
+      compact={compact} highlighted={highlighted === row.key} isEditing={editingId === row.key} pinnedGamePost={row.key === pinnedId} />;
     return <li className={cx("messageListItem", revealed && "revealedGroup")} id={`chat-messages-${channel.id}-${row.key}`} key={row.key} aria-setsize={-1}
       style={color ? { backgroundColor: color } : undefined}>
       {!revealed && selected && row.key === selected.startId && <TopicDivider row={selected} />}
       {!revealed && conversation?.startId === row.key && <ConversationBanner row={conversation} onToggle={() => void conversations.choose(conversation.id)} />}
-      <Message message={row.message} channel={channel} guildId={guildId} groupStart={row.groupId === row.key || row.message.type === 19}
-        official={official && isOfficialMessage(row.message, channel) ? official : undefined}
-        compact={compact} highlighted={highlighted === row.key} isEditing={editingId === row.key} pinnedGamePost={row.key === pinnedId} />
+      {row.message.type === MessageType.THREAD_STARTER_MESSAGE
+        ? <ThreadStarter message={row.message} highlighted={highlighted === row.key} fallback={body} /> : body}
       {!revealed && selected && row.key === selected.endId && <TopicDivider row={selected} end />}
     </li>;
   };

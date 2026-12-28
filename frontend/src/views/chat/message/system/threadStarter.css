@@ -1,0 +1,13 @@
+.threadStarterMessage { position: relative; }
+.threadStarterMessage .chatMessage.messagePreview { margin-top: var(--message-group-spacing, 16px); padding-inline-end: 48px; }
+.threadStarterMessage .chatMessage.messagePreview.compact { margin-top: var(--message-group-spacing, 0px); padding-inline-start: 80px; }
+.threadStarterMessage .chatMessage.messagePreview.cozy { padding-inline-start: 72px; }
+.threadStarterMessage .chatMessage.messagePreview.cozy .avatar { inset-inline-start: 16px; }
+.threadStarterMessage .chatMessage.messagePreview .avatar + .avatarDecoration { inset-inline-start: 12px; }
+.threadStarterMessage:hover .chatMessage.messagePreview { background: var(--message-background-hover); }
+.threadStarterJump {
+  background: var(--background-base-lowest); border: 0; border-radius: 3px; color: var(--text-default); cursor: pointer; font-size: 12px;
+  font-weight: var(--font-weight-medium); inset-inline-end: 16px; opacity: 0; padding: 4px; position: absolute; top: 0;
+}
+.threadStarterMessage:hover .threadStarterJump, .threadStarterJump:focus-visible, .phone .threadStarterJump { opacity: 1; }
+.threadStarterJump:hover { color: var(--interactive-text-hover); }

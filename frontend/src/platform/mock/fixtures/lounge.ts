@@ -342,7 +342,7 @@ function generalReactions(msgs: Message[]): void {
   if (wall != null) wall.reactions = [reaction(E.heart, 9, { me: true, burst: 3, colors: ["#ff5c8a", "#ffd1dc"] })];
 }
 
-function makeGeneral(): { messages: Message[]; release: Channel } {
+function makeGeneral(): { messages: Message[]; release: Channel; starter: Message } {
   const w = new Writer(g.ch.general, g);
   generalFiller(w);
   generalMarkdown(w);
@@ -375,11 +375,12 @@ function makeGeneral(): { messages: Message[]; release: Channel } {
   } else if (channelActivity && channelActivity !== "dm") {
     w.say(0, "nova", "", { application: orbitApp, activity_instance: { id: `gc:${g.ch.general}:810` } });
   }
-  return { messages: w.out, release };
+  return { messages: w.out, release, starter };
 }
 
-function releaseThread(t: Channel): Message[] {
+function releaseThread(t: Channel, starter: Message): Message[] {
   const w = new Writer(t.id, g);
+  w.say(800, "kai", "", { ...replyTo(starter), type: 21 });
   w.say(799, "kai", "Scope: member list, forum view, settings search");
   w.say(780, "nova", "I'd add the update gate too");
   w.say(770, "milo", "+1, and the QR login");
@@ -570,9 +571,9 @@ function smallChannels(out: Map<string, Message[]>): void {
 
 export function loungeMessages(): Map<string, Message[]> {
   const out = new Map<string, Message[]>();
-  const { messages, release } = makeGeneral();
+  const { messages, release, starter } = makeGeneral();
   out.set(g.ch.general, messages);
-  out.set(release.id, releaseThread(release));
+  out.set(release.id, releaseThread(release, starter));
   const { posts, messages: postMessages } = forum();
   for (const [id, msgs] of postMessages) out.set(id, msgs);
   const modId = sf(NOW - 90 * MINUTE, 600);
