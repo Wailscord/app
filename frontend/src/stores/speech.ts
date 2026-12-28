@@ -14,7 +14,7 @@ import { getRole } from "./guild";
 import { getMember } from "./member";
 import { getMessage } from "./message";
 import { getRelationship, isBlockedOrIgnored } from "./relationship";
-import { getSelectedChannelId, useSelectedChannelStore } from "./selected";
+import { getSelectedChannelId, isSideThread, useSelectedChannelStore } from "./selected";
 import { getUser } from "./user";
 
 export const useSpeechStore = defineStore(() => {
@@ -35,7 +35,7 @@ export function isViewingChannel(channelId: string) {
   const selected = getSelectedChannelId();
   const route = getRoute();
   if (route.name !== "channel") return false;
-  if (selected === channelId) return true;
+  if (selected === channelId || isSideThread(channelId)) return true;
   if (!selected || route.channelId !== selected || route.threadId !== channelId) return false;
   const thread = getChannel(channelId);
   return thread != null && isThread(thread) && thread.parent_id === selected;

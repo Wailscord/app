@@ -266,6 +266,34 @@ describe("read states", () => {
     phone.mockRestore();
   });
 
+  test("a thread beside its channel is read at the bottom until its panel closes", async () => {
+    ready();
+    const thread = { id: id(T0 + 2000), type: 11, guild_id: "g", parent_id: "c2", last_message_id: id(T0 + 5000), thread_metadata: { archived: false } };
+    emit("THREAD_CREATE", thread);
+    const message = { ...history(5000), channel_id: thread.id };
+    select("g", "c2");
+    emit("LOAD_MESSAGES_SUCCESS", { channelId: thread.id, messages: [message], kind: "initial", limit: 50 });
+    rs.setAtBottom(thread.id, true);
+    expect(rs.hasUnread(thread.id)).toBe(true);
+    const close = rs.openSideThread(thread.id);
+    rs.setAtBottom(thread.id, false);
+    rs.ackSelected();
+    expect(rs.hasUnread(thread.id)).toBe(true);
+    rs.setAtBottom(thread.id, true);
+    expect(rs.hasUnread(thread.id)).toBe(false);
+    await vi.advanceTimersByTimeAsync(rs.ACK_DEBOUNCE_MS);
+    expect(request).toHaveBeenCalledExactlyOnceWith("POST", `/channels/${thread.id}/messages/${message.id}/ack`, null, expect.anything());
+    rs.setWindowFocused(false);
+    emit("MESSAGE_CREATE", { ...message, id: id(T0 + 6000) });
+    expect(rs.hasUnread(thread.id)).toBe(true);
+    rs.setWindowFocused(true);
+    expect(rs.hasUnread(thread.id)).toBe(false);
+    close();
+    emit("MESSAGE_CREATE", { ...message, id: id(T0 + 7000) });
+    expect(rs.hasUnread(thread.id)).toBe(true);
+    rs.setAtBottom(thread.id, false);
+  });
+
   test("an unfocused window reads the open channel only with the setting on and while it is visible", () => {
     const page = { visibilityState: "visible" };
     vi.stubGlobal("document", page);

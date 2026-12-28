@@ -23,6 +23,7 @@ import { NotificationsButton } from "@/views/channelHeader/NotificationsButton";
 import { ChannelContextMenu } from "@/views/menus";
 import { useUIState } from "@/views/uiState";
 import { isModeratorReportChannel } from "@/stores/channel";
+import { openSideThread } from "@/stores/readState";
 import { openModView } from "@/views/guilds/modView/state";
 import "./threads.css";
 
@@ -255,6 +256,11 @@ function AppThread({ guildId, threadId }: { guildId: string; threadId: string })
   return null;
 }
 
+function ThreadMessages({ thread }: { thread: Channel }) {
+  useLayoutEffect(() => openSideThread(thread.id), [thread.id]);
+  return <MessageList channelId={thread.id} guildId={thread.guild_id ?? null} />;
+}
+
 export function ThreadPanel({ parentChannelId, threadId }: { parentChannelId: string; threadId: string }) {
   const thread = useChannel(threadId);
   const parent = useChannel(parentChannelId);
@@ -288,7 +294,7 @@ export function ThreadPanel({ parentChannelId, threadId }: { parentChannelId: st
       <HeaderIcon icon={XLargeIcon} label={t("DiGJy3")} onClick={close} />
     </header>
     <ThreadNotice key={thread.id} thread={thread} />
-    <MessageList channelId={thread.id} guildId={thread.guild_id ?? null} />
+    <ThreadMessages thread={thread} />
     <Composer channel={thread} />
   </aside>;
 }

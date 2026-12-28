@@ -14,7 +14,7 @@ import { getChannelMessages, type LoadKind } from "./message";
 import { ChannelUnread, entriesOf, isPartial, normalizeReady, PassiveUpdate, type GatewayGuild, type ReadyPayload, type ReadySupplemental } from "./normalize";
 import { can } from "./permission";
 import { isBlockedOrIgnored } from "./relationship";
-import { getSelectedChannelId } from "./selected";
+import { getOpenChannelIds, holdSideThread, isChannelOpen } from "./selected";
 import { checkDowntimeDenial, downtimeLogin } from "./restrictedHours";
 import * as ugs from "./userGuildSettings";
 import { getCurrentUser, getCurrentUserId, useUserStore } from "./user";
@@ -444,7 +444,7 @@ export function missedMessages(channelId: string): { after?: string } | undefine
 }
 
 on<{ channelId: string; kind?: LoadKind }>("LOAD_MESSAGES_SUCCESS", ({ channelId, kind }) => afterBatch(() => {
-  if (channelId === getSelectedChannelId()) catchUp(channelId);
+  if (isChannelOpen(channelId)) catchUp(channelId);
   const rs = state().states.get(channelId);
   if (!rs || !hasUnread(channelId)) return;
   const history = getChannelMessages(channelId);
@@ -470,6 +470,12 @@ export function channelSelected(channelId: string): void {
     rs.oldestUnreadMessageId = null;
   }
   touch(useReadStateStore);
+}
+
+export function openSideThread(threadId: string): () => void {
+  const close = holdSideThread(threadId);
+  channelSelected(threadId);
+  return close;
 }
 
 export function setAtBottom(channelId: string, bottom: boolean): void {
@@ -498,15 +504,14 @@ export function setAlwaysMarkRead(on: boolean): void {
 }
 
 export function ackSelected(): void {
-  const id = getSelectedChannelId();
-  if (id != null) maybeAutoAck(id);
+  for (const id of getOpenChannelIds()) maybeAutoAck(id);
 }
 
 usePanes.subscribe(ackSelected);
 
 function maybeAutoAck(channelId: string): AckSnapshot | undefined {
   const seen = windowFocused || (useAlwaysMarkRead.getState().on && globalThis.document?.visibilityState !== "hidden");
-  if (!seen || !isPageInFront() || getSelectedChannelId() !== channelId || !atBottom.has(channelId)) return;
+  if (!seen || !isPageInFront() || !isChannelOpen(channelId) || !atBottom.has(channelId)) return;
   const cm = getChannelMessages(channelId);
   if (!cm.ready || cm.loading != null || cm.hasMoreAfter || (cm.error || cm.cached) && isBehind(channelId)) return;
   if (!hasUnread(channelId) && getMentionCount(channelId) === 0) return;
@@ -602,8 +607,9 @@ on<Channel>(["CHANNEL_CREATE", "THREAD_CREATE"], recordChannel);
 
 on<PassiveUpdate>("PASSIVE_UPDATE_V2", (d) => {
   for (const c of d.updated_channels ?? []) if (getChannel(c.id)?.guild_id === d.guild_id) recordChannel(c);
-  const selected = getSelectedChannelId();
-  if (selected && d.updated_channels?.some((c) => c.id === selected) && !missedMessages(selected)) maybeAutoAck(selected);
+  for (const id of getOpenChannelIds()) {
+    if (d.updated_channels?.some((c) => c.id === id) && !missedMessages(id)) maybeAutoAck(id);
+  }
 });
 
 on<Message>("MESSAGE_CREATE", (m) => {

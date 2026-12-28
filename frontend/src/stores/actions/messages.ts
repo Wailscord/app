@@ -22,7 +22,7 @@ import { can } from "../permission";
 import { missedMessages } from "../readState";
 import { getRolePreview } from "../rolePreview";
 import { checkDowntimeDenial, downtimeLogin } from "../restrictedHours";
-import { getSelectedChannelId } from "../selected";
+import { getOpenChannelIds } from "../selected";
 import { explainSendFailure } from "../sendFailures";
 import { holdSlowmode, startSlowmode } from "../slowmode";
 import { canSendSticker, knownSticker } from "../stickerAccess";
@@ -202,9 +202,10 @@ export async function loadMessages(channelId: string, o: LoadOptions = {}): Prom
 }
 
 on<PassiveUpdate>("PASSIVE_UPDATE_V2", ({ updated_channels }) => afterBatch(() => {
-  const id = getSelectedChannelId();
-  const missed = id && updated_channels?.some((c) => c.id === id) ? missedMessages(id) : undefined;
-  if (id && missed) loadMessages(id, missed).catch((err: unknown) => console.error("[messages] missed messages", err));
+  for (const id of getOpenChannelIds()) {
+    const missed = updated_channels?.some((c) => c.id === id) ? missedMessages(id) : undefined;
+    if (missed) loadMessages(id, missed).catch((err: unknown) => console.error("[messages] missed messages", err));
+  }
 }));
 
 export async function ensureMessages(channelId: string): Promise<void> {

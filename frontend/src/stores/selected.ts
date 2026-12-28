@@ -40,6 +40,21 @@ export function select(guildId: string | null, channelId: string | null, view?: 
 
 export const getSelectedGuildId = () => useSelectedGuildStore.getState().guildId;
 export const getSelectedChannelId = () => useSelectedChannelStore.getState().channelId;
+const sideThreads = new Set<string>();
+
+export function holdSideThread(threadId: string): () => void {
+  sideThreads.add(threadId);
+  return () => { sideThreads.delete(threadId); };
+}
+
+export const isSideThread = (threadId: string) => sideThreads.has(threadId);
+export const isChannelOpen = (channelId: string) => getSelectedChannelId() === channelId || isSideThread(channelId);
+
+export function getOpenChannelIds(): string[] {
+  const selected = getSelectedChannelId();
+  return selected == null ? [...sideThreads] : [selected, ...sideThreads];
+}
+
 export const getLastChannel = (guildId: string | null) => useSelectedChannelStore.getState().lastByGuild[guildId ?? "@me"];
 
 export const useSelectedGuildId = () => useSelectedGuildStore((s) => s.guildId);
