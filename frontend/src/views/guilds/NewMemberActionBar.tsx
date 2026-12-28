@@ -5,7 +5,7 @@ import { t } from "@/i18n";
 import { ArrowSmallRightIcon, CircleCheckIcon } from "@/icons";
 import { channelPath, navigate } from "@/router";
 import { isForumLike, useChannel, useGuild } from "@/stores";
-import { getMemberActions, useMemberActions, type MemberActions } from "@/stores/actions/memberActions";
+import { useNewcomerActions, type MemberActions } from "@/stores/actions/memberActions";
 import { ChannelIcon } from "./ChannelIcon";
 import { guideThumbnail } from "./guideMedia";
 import "./newMemberActionBar.css";
@@ -35,8 +35,7 @@ function NextStep({ step }: { step: Step }) {
 }
 
 function StepBar({ channel, guildId }: { channel: Channel; guildId: string }) {
-  const entry = useMemberActions(() => getMemberActions(guildId));
-  useMemberActions((state) => state.v);
+  const entry = useNewcomerActions(guildId);
   const step = entry?.steps.find(({ channelId }) => channelId === channel.id);
   const completed = entry?.completed.has(channel.id) ?? false;
   const [wasOpen] = useState(!completed);

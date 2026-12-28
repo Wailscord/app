@@ -15,8 +15,10 @@ export function canUseMemberPages(guildId: string): boolean {
     !getRolePreview(guildId) && !getMember(guildId, account)?.pending;
 }
 
+export const guideEnd = (member: Member | undefined) => Date.parse(member?.joined_at ?? "") + 7 * 86_400_000;
+
 export function isGuideNewcomer(member: Member | undefined, now = Date.now()) {
-  return !!member?.joined_at && !((member.flags ?? 0) & (1 << 6)) && now - Date.parse(member.joined_at) < 7 * 86_400_000;
+  return !((member?.flags ?? 0) & (1 << 6)) && now < guideEnd(member);
 }
 
 export function canViewCommunity(guildId: string, page: CommunitySection) {

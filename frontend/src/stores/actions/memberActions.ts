@@ -1,11 +1,13 @@
 import { useEffect } from "react";
+import { useDeadline } from "@/components/common/useDeadline";
 import type { Message } from "@/discord/types";
 import { fetchGuide } from "@/views/guilds/guide";
 import { getChannel, isForumLike } from "../channel";
+import { useAccess } from "../channelAccess";
 import { defineStore, touch } from "../core";
 import { on } from "../dispatcher";
-import { canViewCommunity, isGuideNewcomer } from "../guildPages";
-import { getMember } from "../member";
+import { canViewCommunity, guideEnd, isGuideNewcomer } from "../guildPages";
+import { getMember, useMember } from "../member";
 import { getRolePreview } from "../rolePreview";
 import { getCurrentUserId } from "../user";
 import type { GuideEmoji } from "./serverOnboardingGuide";
@@ -30,7 +32,16 @@ export function getMemberActions(guildId: string): MemberActions | undefined {
 }
 
 function eligible(guildId: string) {
-  return !getRolePreview(guildId) && canViewCommunity(guildId, "@home") && isGuideNewcomer(getMember(guildId, getCurrentUserId()));
+  return isGuideNewcomer(getMember(guildId, getCurrentUserId())) && !getRolePreview(guildId) && canViewCommunity(guildId, "@home");
+}
+
+export function useNewcomerActions(guildId: string): MemberActions | undefined {
+  const entry = useMemberActions(() => getMemberActions(guildId));
+  useMemberActions((state) => state.v);
+  const active = useAccess(() => eligible(guildId));
+  const member = useMember(guildId, getCurrentUserId());
+  useDeadline(active ? guideEnd(member) : Infinity);
+  return active ? entry : undefined;
 }
 
 export async function loadMemberActions(guildId: string): Promise<MemberActions | undefined> {
@@ -71,7 +82,7 @@ async function complete(guildId: string, channelId: string, type: number) {
 }
 
 export function useMemberActionProgress(guildId: string, channelId: string | null | undefined) {
-  const entry = useMemberActions(() => getMemberActions(guildId));
+  const entry = useNewcomerActions(guildId);
   useEffect(() => { void loadMemberActions(guildId); }, [guildId]);
   useEffect(() => {
     if (channelId && getChannel(channelId)?.guild_id === guildId) void complete(guildId, channelId, VIEW);
@@ -89,7 +100,7 @@ on<{ guild_id: string; user?: { id: string }; user_id?: string; flags?: number }
 });
 
 on<Message & { guild_id?: string }>("MESSAGE_CREATE", (message) => {
-  if (!message.guild_id || message.author.id !== getCurrentUserId() || !getMemberActions(message.guild_id)) return;
+  if (!message.guild_id || message.author.id !== getCurrentUserId()) return;
   const parent = getChannel(getChannel(message.channel_id)?.parent_id);
   if (parent && isForumLike(parent)) void complete(message.guild_id, parent.id, CHAT);
   void complete(message.guild_id, message.channel_id, CHAT);
