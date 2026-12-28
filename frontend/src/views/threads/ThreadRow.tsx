@@ -11,6 +11,7 @@ import { messageRestriction } from "@/views/chat/restrictions";
 import { InlinePreviewIcon, useInlinePreview } from "@/views/chat/message/inlinePreview";
 import { ChannelContextMenu } from "@/views/menus";
 import { useLocalPrefs } from "@/views/settings/prefs";
+import { ThreadUnreadDot } from "./ThreadUnreadDot";
 
 function ThreadAuthor({ thread, author, archived }: { thread: Channel; author: User; archived: boolean }) {
   const member = useMember(thread.guild_id, author.id);
@@ -89,7 +90,7 @@ export function ThreadRow({ thread, open, channelName }: { thread: Channel; open
     }}
     onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={thread} onClose={close} />)}>
     <div className="threadRowMain">
-      <Text variant="heading-sm/semibold">{thread.name}{channelName && <Text tag="span" className="threadRowChannel" variant="body-sm/medium" color="text-muted">{channelName}</Text>}</Text>
+      <Text variant="heading-sm/semibold"><ThreadUnreadDot threadId={thread.id} />{thread.name}{channelName && <Text tag="span" className="threadRowChannel" variant="body-sm/medium" color="text-muted">{channelName}</Text>}</Text>
       <Text variant="body-sm/normal" className="threadActivity">
         {spoiler ? t("5uaI/7") : !readable ? <em>{t("aBNTxl")}</em> : isArchivedThread(thread) ? <ArchivedActivity thread={thread} /> : <ActiveActivity thread={thread} />}
       </Text>

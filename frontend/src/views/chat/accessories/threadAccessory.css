@@ -1,5 +1,5 @@
 .chatAccessories .threadAccessory { align-self: start; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: 4px; cursor: pointer; display: block; justify-self: start; margin-top: 8px; max-width: min(100%, 480px); min-width: 0; padding: 8px; }
-.threadAccessoryTop { display: flex; }
+.threadAccessoryTop { align-items: center; display: flex; }
 .threadAccessoryName { margin-inline-end: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .threadAccessoryCount { flex-shrink: 0; }
 .threadAccessory:hover .threadAccessoryCount { text-decoration: underline; }

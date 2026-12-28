@@ -11,6 +11,7 @@ import { shortMessageAge } from "@/utils/dates";
 import { openModal } from "@/views/menus/shared";
 import { latestActivity, openListedThread } from "./browser";
 import { ThreadsPopout } from "./index";
+import { ThreadUnreadDot } from "./ThreadUnreadDot";
 import "./moreThreads.css";
 
 function openBrowser(channel: Channel) {
@@ -24,7 +25,7 @@ function MoreRow({ thread, close }: { thread: Channel; close(): void }) {
     if (thread.guild_id && thread.parent_id) openListedThread(thread.guild_id, thread.parent_id, thread.id, event.shiftKey);
   }}>
     <Avatar size={16} aria-hidden src={displayAvatarURL(owner ?? { id: thread.owner_id ?? "0", discriminator: "0", avatar: null }, undefined, null)} />
-    <span className="moreThreads-name body-sm/normal">{thread.name}</span>
+    <span className="moreThreads-name body-sm/normal"><ThreadUnreadDot threadId={thread.id} />{thread.name}</span>
     <Text tag="span" variant="body-sm/normal" color="text-muted">{shortMessageAge(thread.last_message_id ?? thread.id)}</Text>
   </Clickable>;
 }

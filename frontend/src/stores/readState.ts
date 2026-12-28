@@ -219,6 +219,8 @@ export const useChannelUnread = (channelId: string) =>
     const r = getChannelUnreadState(channelId);
     return r.unread ? (r.mentionCount > 0 ? 2 : 1) : r.mentionCount > 0 ? 3 : 0;
   });
+export const useThreadUnread = (threadId: string) =>
+  useReadStateStore(() => canTrackUnreads(threadId) && hasUnread(threadId) && !ugs.isChannelMuted(null, threadId));
 export const useMentionCount = (channelId: string) => useReadStateStore(() => getMentionCount(channelId));
 export const useGuildUnread = (guildId: string) => {
   useChannelStore((s) => s.v);

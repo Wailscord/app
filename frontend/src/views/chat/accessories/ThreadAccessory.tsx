@@ -7,6 +7,7 @@ import { channelPath, navigate } from "@/router";
 import { relativeTime, timestampFromId } from "@/utils";
 import { compareIds } from "@/utils/snowflake";
 import { ThreadSnippet } from "@/views/threads/ThreadRow";
+import { ThreadUnreadDot } from "@/views/threads/ThreadUnreadDot";
 import { ChannelContextMenu } from "@/views/menus";
 import { openMessageThread } from "../message/dialogs";
 import "@/views/threads/threads.css";
@@ -42,6 +43,7 @@ export function ThreadAccessory({ message, channel }: { message: ClientMessage; 
   return <Clickable className="threadAccessory" aria-roledescription={t("8ipxiY")} onClick={open}
     onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={thread} onClose={close} />)}>
     <span className="threadAccessoryTop">
+      <ThreadUnreadDot threadId={thread.id} />
       <Text tag="span" variant="body-sm/semibold" color="text-strong" className="threadAccessoryName">{thread.name}</Text>
       <Text tag="span" variant="body-sm/semibold" color="text-link" className="threadAccessoryCount" aria-hidden={!thread.message_count}>{threadMessageCount(thread.id, thread.message_count)}</Text>
     </span>
