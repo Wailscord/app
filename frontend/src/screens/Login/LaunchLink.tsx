@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Avatar, Button, Heading, Text } from "@/components/common";
+import { Button, Heading, Text, TextButton } from "@/components/common";
 import { GiftIcon } from "@/icons";
 import { t } from "@/i18n";
 import { AppService, errorText, NativeEvents } from "@/platform/native";
@@ -77,7 +77,7 @@ export function LinkLogin({ onResult, onCancel }: { onResult: (result: LoginResu
     <Text className="recoveryText">Continue only if you asked Discord for a login link. A link from someone else can sign you in to their account.</Text>
     {error && <Text variant="body-md/normal" color="text-feedback-critical" role="alert">{error.text}</Text>}
     <div className="linkLoginButtons">
-      {!error?.refused && <Button fullWidth autoFocus submitting={busy} disabled={busy} onClick={() => void logIn()}>{t("3PatSz")}</Button>}
+      {!error?.refused && <Button fullWidth autoFocus submitting={busy} onClick={() => void logIn()}>{t("3PatSz")}</Button>}
       <Button fullWidth variant="secondary" disabled={busy} onClick={onCancel}>{t("ETE/oC")}</Button>
     </div>
   </div>;
@@ -88,7 +88,7 @@ function Unusable({ title, text, help, helpURL, onContinue }: { title: string; t
     <Heading variant="heading-xl/semibold" level={1} color="text-strong" className="authTitle">{title}</Heading>
     <Text className="recoveryText">{text}</Text>
     <Button fullWidth autoFocus onClick={onContinue}>{t("fIv16B")}</Button>
-    <div className="launchHelp"><button type="button" className="authLinkButton" onClick={() => void Browser.OpenURL(helpURL)}>{help}</button></div>
+    <div className="launchHelp"><TextButton textVariant="body-sm/normal" onClick={() => void Browser.OpenURL(helpURL)}>{help}</TextButton></div>
   </div>;
 }
 
@@ -103,13 +103,13 @@ function giftName({ name, plan }: GiftDetails) {
 
 function giftImage({ style, skuId, applicationId, image, user }: Gift): ReactNode {
   if (style) return <Suspense fallback={null}><GiftArt style={style} selected size={100} /></Suspense>;
-  if (user) return <Avatar size={80} src={userAvatarURL(user, false, 160)} />;
+  if (user) return <img className="giftSender" width={100} height={100} src={userAvatarURL(user, false, 256)} alt="" />;
   const src = storeAssetURL(applicationId, image, 200) || giftIcon(skuId);
   return src ? <img width={80} height={80} src={src} alt="" /> : <GiftIcon width={80} height={80} />;
 }
 
 export function GiftHeader({ gift }: { gift: Gift }) {
-  return <div className="inviteHeader">
+  return <div className="inviteHeader giftHeader">
     {giftImage(gift)}
     <Text variant="body-md/normal">{gift.sender ? t("TjWdPc", { username: gift.sender }) : t("lTGZAl")}</Text>
     <Heading variant="heading-xl/semibold" level={1} className="inviteHeaderTitle">{giftName(gift)}</Heading>

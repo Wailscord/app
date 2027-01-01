@@ -9,7 +9,8 @@
 .requiredVerificationBody { align-items: center; display: flex; flex-direction: column; gap: 16px; max-width: calc(100% - 32px); width: 500px; }
 .requiredVerificationText { display: grid; gap: 4px; text-align: center; }
 .requiredVerificationFooter { display: grid; gap: 8px; text-align: center; }
-.requiredVerificationFooter > div { display: flex; gap: 16px; justify-content: center; }
+.requiredVerificationFooter > div { align-items: center; display: flex; gap: 8px; justify-content: center; }
 .illustratedModal .modalBodyInner > :is(.verifyEmailForm, .agreements) { padding-inline: var(--custom-modal-padding); }
 .illustratedModal .modalBody:has(.agreements) { overflow-x: hidden; overflow-y: auto; }
 .shell-layer[inert] { content-visibility: hidden; }
+.requiredVerificationBullet { opacity: .3; }

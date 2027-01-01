@@ -17,6 +17,12 @@ const rows: Record<AddressLayout, readonly (readonly AddressField[])[]> = {
   settingsInternational: [["name"], ["line_1", "line_2"], ["city"], ["state", "postal_code"], ["country"]],
   settingsInternationalWithoutName: [["line_1", "line_2"], ["city"], ["state", "postal_code"], ["country"]],
 };
+const settingsWidth: Record<AddressField, number> = { name: 60, country: 75, line_1: 60, line_2: 40, city: 50, state: 25, postal_code: 25 };
+function fieldWidth(field: AddressField, layout: AddressLayout): number {
+  if (layout.startsWith("modal")) return (field === "state" || field === "postal_code") && layout.startsWith("modalUS") ? 50 : 100;
+  if (layout === "settingsInternational") return field === "city" ? 60 : field === "state" || field === "postal_code" ? 30 : settingsWidth[field];
+  return settingsWidth[field];
+}
 const allCountries = countries.map((country) => country.alpha2).filter((code) => code !== "KP" && code !== "SY");
 const autoComplete: Record<AddressField, string> = {
   name: "name", line_1: "address-line1", line_2: "address-line2", city: "address-level2", state: "address-level1",
@@ -81,15 +87,15 @@ export function BillingAddressFields({ address, onChange, disabled, countries: a
     const { label, placeholder } = fieldText(field, address.country);
     const regions = field === "state" ? regionOptions(address.country) : undefined;
     const value = address[field];
-    if (field === "country") return <PickerField key={field} label={t(label)} error={errors.country} value={value} options={options}
+    if (field === "country") return <PickerField label={t(label)} error={errors.country} value={value} options={options}
       helperText={locked && layout.startsWith("modal") ? t("Pg2hU0") : undefined} disabled={disabled || mode === "edit" || options.length === 1}
       onChange={(next) => change(field, next)} />;
-    if (regions && (!value || regions.some((region) => region.value === value))) return <PickerField key={field} label={t(label)}
+    if (regions && (!value || regions.some((region) => region.value === value))) return <PickerField label={t(label)}
       error={errors.state} value={value} options={regions} disabled={disabled} onChange={(next) => change(field, next)} />;
-    return <TextInput key={field} name={field} label={t(label)} placeholder={placeholder && t(placeholder)} value={value} error={errors[field]}
+    return <TextInput name={field} label={t(label)} placeholder={placeholder && t(placeholder)} value={value} error={errors[field]}
       autoComplete={autoComplete[field]} disabled={disabled} onChange={(next) => change(field, next)} />;
   };
   return <div className="billingAddress" data-layout={layout} onBlur={blur}>
-    {rows[layout].map((fields) => <div key={fields[0]} className="billingAddressRow">{fields.map(input)}</div>)}
+    {rows[layout].map((fields) => <div key={fields[0]} className="billingAddressRow">{fields.map((field) => <div key={field} style={{ width: `${fieldWidth(field, layout)}%` }}>{input(field)}</div>)}</div>)}
   </div>;
 }

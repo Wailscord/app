@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Button, Select, TextInput } from "@/components/common";
+import { Button, Select, Text, TextInput } from "@/components/common";
 import { getLocale, t, tx } from "@/i18n";
 import { api } from "@/stores/actions/messages";
+import { InlineNotice } from "@/views/settings/ui";
 import { billingAccess, billingError, billingSessionId, type PaymentSource } from "./data";
 import { PaymentEnrollmentPending } from "./enrollment";
 import { euroCountries, giftCardBody } from "./giftCards";
@@ -58,12 +59,12 @@ export function GiftCardEnrollment({ checkout, storeCountry, busy, onBusyChange,
     finally { onBusyChange(false); }
   }}>
     <h3>{t("26tjwd")}</h3>
-    <TextInput label={t("Bn/CZQ")} value={pin} onChange={setPin} required disabled={busy} autoComplete="off" />
-    {isEuro ? <label>{t("eDdrAD")}<Select aria-label={t("eDdrAD")} value={country} disabled={busy} onChange={setCountry}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
+    <TextInput label={t("Bn/CZQ")} placeholder={t("dSPkHo")} value={pin} onChange={setPin} required disabled={busy} autoComplete="off" />
+    {isEuro ? <label>{t("eDdrAD")}<Select aria-label={t("eDdrAD")} placeholder={t("eDdrAD")} value={country} disabled={busy} onChange={setCountry}
       options={euroCountries.map((value) => ({ value, label: names.of(value) ?? value }))} /></label> :
-      <TextInput label={t("3jjweL")} value={postalCode} onChange={setPostalCode} required disabled={busy} autoComplete="postal-code" />}
-    <p>{tx("CCVlIb", { giftCardTermsUrl: "https://discord.com/terms/gift-card-terms", walletTermsUrl: "https://discord.com/terms/wallet-terms" })}</p>
-    {error && <div role="alert">{error}</div>}
+      <TextInput label={t("3jjweL")} placeholder={t("B+/GvM")} value={postalCode} onChange={setPostalCode} required disabled={busy} autoComplete="postal-code" />}
+    <Text variant="body-xs/normal" color="text-muted">{tx("CCVlIb", { giftCardTermsUrl: "https://discord.com/terms/gift-card-terms", walletTermsUrl: "https://discord.com/terms/wallet-terms" })}</Text>
     <div className="billingButtons"><Button variant="secondary" onClick={onCancel} disabled={busy}>{t("4gTnU0")}</Button>
       <Button type="submit" submitting={busy}>{t("hnRau6")}</Button></div>
   </form>;

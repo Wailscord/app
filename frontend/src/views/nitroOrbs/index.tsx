@@ -130,13 +130,13 @@ function XboxOrbBenefits({ onClose }: { onClose(): void }) {
   if (closed) return null;
   return <Modal title={t("cRLw2a")} onClose={onClose} className="nitroOrbsXbox" footer={<Button onClick={() => { onClose(); openNitroPurchase(); }}>{t("4CdlUW")}</Button>}>
     <img alt="Xbox Game Pass" src={proxied("https://cdn.discordapp.com/assets/content/be9c8221486fa97b56c4cb1c1392cb39d07ebd5836fe23f068f39cccef49c16f.png")} />
-    <p>{tx("70kyQr", { learnMoreLink: "https://support.discord.com/hc/en-us/articles/40387273783831", $link: link })}</p>
+    <Text variant="body-sm/medium" color="text-subtle">{tx("70kyQr", { learnMoreLink: "https://support.discord.com/hc/en-us/articles/40387273783831", $link: link })}</Text>
     <div><h3>{t("+tdDeK")}</h3>
       {reward && view.passesGeneralUIInvariant && view.daysUntilReward != null && reward.reward_amount != null && <p>{t("ZYc6Hv", { orbAmount: reward.reward_amount, days: Math.max(0, view.daysUntilReward) })}</p>}
       {view.passesProgressBarInvariant && view.totalDays != null && view.daysUntilReward != null && <progress aria-label={t("+tdDeK")} max={view.totalDays} value={view.totalDays - view.daysUntilReward} />}
     </div>
     <div><h3>{t("++kzl5")}</h3><p>{t("kc3Kvs", { multiplier: "1.2" })}</p></div>
-    <div><h3>{t("a+PtZt")}</h3><p>{tx("WgkpKK", { onClick: (children, key) => <Button key={key} variant="link" onClick={() => { onClose(); navigate("/shop"); }}>{children}</Button> })}</p></div>
+    <div><h3>{t("a+PtZt")}</h3><p>{tx("WgkpKK", { onClick: (children, key) => <Anchor key={key} onClick={() => { onClose(); navigate("/shop"); }}>{children}</Anchor> })}</p></div>
   </Modal>;
 }
 function OrbMultiplierInfo({ multiplier, eligibility, onClose }: { multiplier: number; eligibility: "NITRO" | "UPSELL" | "XBOX_GAME_PASS"; onClose(): void }) {
@@ -150,7 +150,7 @@ function OrbMultiplierInfo({ multiplier, eligibility, onClose }: { multiplier: n
       <Anchor className="wc-focus-ring" href="https://support.discord.com/hc/en-us/articles/30593690165783#h_01KKYTZQ8C3VZN6SPPHS7ZPGHQ">{t("hvVgAZ")}</Anchor>}
   </> : <>
     <Button variant="secondary" onClick={() => { onClose(); navigate("/store"); }}>{t("PcTCB7")}</Button>
-    <Button icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+    <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
   </>}>
     <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/6a45cf480a4894d29a155fbc23df4dca701a69e7f09227ef964a61bdb6e5833a.png")} />
     <p>{t(xbox ? "UkrcSH" : subscribed ? "NpUfej" : "G5k+lZ", { bonusOrbMultiplier: multiplier })}</p>

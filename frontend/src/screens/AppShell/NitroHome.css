@@ -64,20 +64,42 @@
 }
 .nitro-page > #nitro-new { margin-top: 24px; }
 .nitro-hero h1 {
-  font: italic 900 clamp(28px, 6.5cqi, 64px)/.95 var(--font-nitro);
+  font: italic 700 clamp(28px, 6.5cqi, 58px)/1 var(--font-nitro);
   text-transform: uppercase;
   color: var(--text-strong);
-  width: min(70%, 800px);
   text-wrap: balance;
-  text-align: center;
-  letter-spacing: -.02em;
+  letter-spacing: -1.16px;
 }
-.nitro-trinkets { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.nitro-trinkets svg { position: absolute; width: min(8cqi, 104px); height: auto; filter: drop-shadow(0 5px 0 #552893) drop-shadow(0 10px 24px #a243f65c); }
-.nitro-trinkets svg:nth-child(1) { left: 9%; top: 24%; transform: rotate(-18deg); color: #ffce58; }
-.nitro-trinkets svg:nth-child(2) { left: 13%; bottom: 12%; transform: rotate(22deg); color: #c5a1ff; width: min(12cqi, 144px); }
-.nitro-trinkets svg:nth-child(3) { right: 12%; top: 20%; transform: rotate(16deg); color: #ff8ce2; }
-.nitro-trinkets svg:nth-child(4) { right: 5%; bottom: 9%; transform: rotate(-20deg); color: #9dc9ff; width: min(17cqi, 210px); }
+.nitro-headline { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; width: min(800px, 100% - 48px); text-align: center; }
+.nitro-headline > h1 { margin-bottom: -4px; }
+.nitro-headline > :not(.nitro-trinkets) { position: relative; z-index: 1; }
+.nitro-headline > div:last-child { max-width: 400px; }
+.nitro-trinkets { position: absolute; inset: 0; pointer-events: none; }
+.nitro-trinkets > img { position: absolute; }
+.nitro-trinket-wumpus { inset-inline-end: -155px; top: 130px; height: 293px; z-index: 2; }
+.nitro-trinket-bolt { inset-inline-end: -250px; top: 45px; }
+.nitro-trinket-car { inset-inline-start: 40px; top: 200px; }
+.nitro-trinket-hammer { inset-inline-end: 90px; top: -10px; }
+.nitro-trinket-key { inset-inline-start: -70px; top: 280px; }
+.nitro-trinket-star { inset-inline-start: -135px; top: 40px; }
+.nitro-trinkets > img:not(.nitro-trinket-wumpus) { width: 84px; }
+.nitro-trinkets-footer > .nitro-trinket-wumpus { inset-inline: 0; top: -300px; height: 283px; margin-inline: auto; }
+.nitro-trinkets-footer > .nitro-trinket-bolt { inset-inline: 0 auto; top: 200px; }
+.nitro-trinkets-footer > .nitro-trinket-car { inset-inline: auto 90px; top: -80px; }
+.nitro-trinkets-footer > .nitro-trinket-hammer { inset-inline: -65px auto; top: 40px; }
+.nitro-trinkets-footer > .nitro-trinket-key { inset-inline: auto 50px; top: 185px; }
+.nitro-trinkets-footer > .nitro-trinket-star { inset-inline-start: 50px; top: -200px; }
+@container nitro (max-width: 960px) {
+  .nitro-headline .nitro-trinket-wumpus { inset-inline-end: -40px; top: 100px; height: 200px; }
+  .nitro-headline .nitro-trinket-bolt { inset-inline-end: -40px; top: 255px; }
+  .nitro-headline :is(.nitro-trinket-car, .nitro-trinket-key, .nitro-trinket-star) { transform: translate(60px, -50px); }
+}
+@container nitro (max-width: 720px) {
+  .nitro-trinkets > img:not(.nitro-trinket-wumpus) { width: 60px; }
+  .nitro-headline .nitro-trinket-wumpus { top: 110px; height: 150px; }
+  .nitro-headline :is(.nitro-trinket-key, .nitro-trinket-star) { transform: translate(110px, -50px); }
+}
+@container nitro (max-width: 540px) { .nitro-headline > .nitro-trinkets { display: none; } }
 .nitro-friends { display: flex; align-items: center; gap: 8px; }
 .nitro-friends > div { display: flex; }
 .nitro-friends .avatarWrapper + .avatarWrapper { margin-inline-start: -6px; }
@@ -115,13 +137,15 @@
 .nitro-page summary svg { flex: none; }
 .nitro-discord { font-size: 14px; font-weight: 600; }
 .nitro-comparison { padding-bottom: 80px; }
-.nitro-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 96px; }
-.nitro-comparison th, .nitro-comparison td { padding: 20px 4px; vertical-align: middle; text-align: center; font-weight: 500; border-bottom: 1px solid var(--border-strong); }
+.nitro-tableFrame { position: relative; isolation: isolate; margin-bottom: 96px; }
+.nitro-tableColumn { position: absolute; z-index: -1; top: -31px; inset-inline-end: 0; width: 180px; height: calc(100% + 31px); border: 2px solid transparent; border-radius: var(--radius-md); background: radial-gradient(ellipse 140px 100px at 50% 0, color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 80%, transparent), transparent) padding-box, radial-gradient(ellipse 160px 190px at 50% 0, color-mix(in srgb, var(--expressive-gradient-nitro-pink-end) 75%, transparent), transparent) padding-box, linear-gradient(var(--background-base-lowest), var(--background-base-lowest)) padding-box, linear-gradient(180deg, var(--pink-49), var(--premium-tier-0-purple)) border-box; box-sizing: border-box; }
+.nitro-tableColumn > .nitro-popular { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+.nitro-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.nitro-comparison th, .nitro-comparison td { padding: 24px 4px; vertical-align: middle; text-align: center; font-size: 16px; font-weight: 500; line-height: 20px; border-bottom: 1px solid var(--border-strong); }
 .nitro-comparison th:first-child { text-align: start; }
-.nitro-comparison thead th { background: var(--background-base-lowest); position: sticky; top: var(--custom-channel-header-height); z-index: 1; width: 172px; font-weight: 700; }
+.nitro-comparison thead th { width: 172px; padding-block: 0 16px; }
 .nitro-comparison thead th:first-child { width: auto; }
 .nitro-comparison th[scope="rowgroup"] { padding: 42px 4px 4px; font-size: 20px; font-weight: 600; border: 0; color: var(--text-strong); }
-.nitro-comparison td:last-child, .nitro-comparison thead th:last-child { background-color: color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 25%, var(--background-base-lowest)); }
 .nitro-comparison summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; }
 .nitro-comparison summary::-webkit-details-marker { display: none; }
 .nitro-comparison summary:hover { color: var(--text-strong); }
@@ -132,21 +156,17 @@
 .nitro-faq summary { justify-content: space-between; font-weight: 600; }
 .nitro-faq p + * { margin-top: 12px; display: inline-flex; gap: 6px; align-items: center; }
 @container nitro (max-width: 860px) {
-  .nitro-comparison thead th { width: 21%; }
+  .nitro-comparison thead th, .nitro-tableColumn { width: 21%; }
 }
 @container nitro (max-width: 680px) {
   .nitro-nav { gap: 12px; padding: 0 12px; }
   .nitro-nav > div:first-of-type { gap: 12px; }
-  .nitro-nav .nitro-subscriptions-label { display: none; }
   .nitro-nav-actions > button { min-width: 32px; }
-  .nitro-trinkets svg:nth-child(2) { left: 4%; }
-  .nitro-trinkets svg:nth-child(4) { right: 2%; }
   .nitro-page > section > h2 { font-size: 26px; }
   .nitro-comparison table { font-size: 14px; }
 }
 @container nitro (max-width: 540px) {
-  .nitro-nav > svg, .nitro-trinkets svg:nth-child(even) { display: none; }
-  .nitro-hero h1 { width: 92%; }
+  .nitro-nav > svg { display: none; }
   .nitro-actions { gap: 8px; }
   .nitro-grid, .nitro-grid article.nitro-wide { grid-template-columns: 1fr; }
   .nitro-grid .nitro-wide:nth-child(even) .nitro-copy { order: 0; }
@@ -155,7 +175,6 @@
 .nitro-comparison thead th { vertical-align: bottom; }
 .nitro-comparison thead th > span { display: block; }
 .nitro-comparison thead th > .nitro-column { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; }
-.nitro-comparison thead th > .nitro-popular { width: max-content; margin: 0 auto 8px; }
 .nitro-popular, .nitro-offerPill {
   padding: 4px 12px;
   border: 1px solid var(--border-normal);
@@ -165,8 +184,9 @@
 }
 .nitro-offerPill { padding: 8px 12px; text-transform: capitalize; }
 .nitro-referrer { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--border-muted); border-radius: var(--radius-md); background: var(--background-mod-normal); }
-.nitro-page > .nitro-footer { display: grid; place-items: center; min-height: clamp(280px, 40cqi, 560px); margin-top: 0; }
-.nitro-page > .nitro-footer > h2 { margin: 0; font-size: clamp(32px, 7cqi, 72px); line-height: 1; letter-spacing: -.02em; max-width: 800px; }
+.nitro-page > .nitro-footer { position: relative; display: grid; place-items: center; width: min(800px, 100% - 80px); min-height: 650px; margin-top: 100px; }
+.nitro-footer > div { position: relative; width: 100%; text-align: center; }
+.nitro-footer h2 { position: relative; margin: 0; font-size: clamp(32px, 7cqi, 72px); font-weight: 700; line-height: 1; letter-spacing: -1.28px; }
 .nitro-floating { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; height: 0; pointer-events: none; }
 .nitro-floating > div {
   position: absolute;

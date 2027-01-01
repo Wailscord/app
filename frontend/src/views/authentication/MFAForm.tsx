@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { Anchor, Button, Clickable, Heading, Text, TextInput } from "@/components/common";
-import { ChevronSmallRightIcon, LinkExternalSmallIcon } from "@/icons";
+import { Anchor, Button, ButtonGroup, Clickable, Heading, Text, TextInput } from "@/components/common";
+import { ChevronSmallRightIcon, LinkExternalSmallIcon, XLargeIcon } from "@/icons";
 import { errorText } from "@/platform/native";
 import { t, tx, type MessageKey } from "@/i18n";
 import "./mfa.css";
@@ -47,10 +47,10 @@ function BackupWarning({ onSwitch, onConfirm }: { onSwitch?: () => void; onConfi
       <Text>{tx("Nixbli")}</Text>
       <Text tabularNumbers role="timer">{seconds > 0 ? tx("tsWkAE", { countdown: seconds }) : t("GK/Qfd")}</Text>
     </div>
-    <div className="mfaFooter mfaWarningActions">
-      {onSwitch && <Button fullWidth variant="secondary" onClick={onSwitch}>{t("Tot4EC")}</Button>}
-      <Button fullWidth disabled={seconds > 0} submitting={seconds > 0} onClick={onConfirm}>{t("oyjspn")}</Button>
-    </div>
+    <ButtonGroup fullWidth className="mfaFooter">
+      {onSwitch && <Button variant="secondary" onClick={onSwitch}>{t("Tot4EC")}</Button>}
+      <Button disabled={seconds > 0} submitting={seconds > 0} onClick={onConfirm}>{t("oyjspn")}</Button>
+    </ButtonGroup>
   </>;
 }
 
@@ -122,22 +122,22 @@ function CodeForm({ method, verify, sendSMS, signal, onSwitch, busy, setBusy, hi
   };
   return <form onSubmit={(event) => void submit(event)}>
     <div className="mfaContent">
-      {method === "sms" && (sending || smsSent) && <Text variant="body-sm/normal" role="status" className="mfaSmsNotice">
+      {method === "sms" && (sending || smsSent) && <Heading variant="heading-lg/semibold" role="status" className="mfaSmsNotice">
         {sending ? t("LQdCQE") : phone && !hidePhone ? tx("8r6h7+", { phoneNumber: phone }) : t("4qMI6A")}
-      </Text>}
+      </Heading>}
       <div className={method === "sms" ? "mfaSMSField" : undefined}>
         <TextInput label={t(form.label)} placeholder={form.placeholder && t(form.placeholder)} type={form.type} revealable={method === "password"}
           value={code} onChange={(value) => { setCode(value); setError(undefined); }} minLength={form.length}
           maxLength={method === "sms" ? 10 : method === "backup" ? 11 : form.length} autoComplete={form.autoComplete}
           spellCheck={false} disabled={busy || signal?.aborted} autoFocus />
-        {method === "sms" && <Button variant="secondary" submitting={sending} disabled={sending || busy} onClick={() => void send(true)}>{t("ZF29L6")}</Button>}
+        {method === "sms" && <Button variant="secondary" submitting={sending} disabled={busy} onClick={() => void send(true)}>{t("ZF29L6")}</Button>}
       </div>
       {error != null && <Text className="mfaError" variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}
     </div>
-    <div className="mfaFooter">
+    <ButtonGroup fullWidth className="mfaFooter">
       {onSwitch && <Button variant="secondary" disabled={busy || sending} onClick={onSwitch}>{t("Tot4EC")}</Button>}
-      <Button type="submit" disabled={!ready || busy || sending || signal?.aborted} submitting={busy}>{t("cY+Oob")}</Button>
-    </div>
+      <Button type="submit" disabled={!ready || sending || signal?.aborted} submitting={busy}>{t("cY+Oob")}</Button>
+    </ButtonGroup>
   </form>;
 }
 
@@ -175,8 +175,11 @@ export function MFAForm({ methods, verify, sendSMS, cancel, signal, hidePhone = 
   if (aborted) return null;
   return <div className="mfaStep">
     {(!stepUp || method == null || method === "backup") && <div className="mfaHeader">
-      {!stepUp && <Heading variant="heading-xl/semibold" color="text-strong">{t("saHocI")}</Heading>}
-      {(method == null || method === "backup") && <Heading variant="heading-lg/semibold" color="text-default">{method === "backup" ? t("c5J7O0") : t("XQaT+8")}</Heading>}
+      {!stepUp && <>
+        <Heading variant="heading-xl/semibold" color="text-strong">{t("saHocI")}</Heading>
+        <Button className="mfaClose" variant="icon-only" size="small" icon={XLargeIcon} aria-label={t("1MrpWO")} disabled={busy || cancelling} onClick={() => void back()} />
+      </>}
+      {(method == null || method === "backup") && <Heading variant="heading-lg/semibold" color="text-strong">{method === "backup" ? t("c5J7O0") : t("XQaT+8")}</Heading>}
     </div>}
     {method == null ? <div className="mfaContent">{usable.map((entry) => <Clickable key={entry} className="mfaListItem" disabled={cancelling} onClick={() => setMethod(entry)}>
       <Text variant="body-md/semibold" color="text-strong">{t(METHOD_LABEL[entry])}</Text>
@@ -189,9 +192,8 @@ export function MFAForm({ methods, verify, sendSMS, cancel, signal, hidePhone = 
           : "A passkey signs you in to Discord in your browser only. It won't sign you in to Wailscord."}</Text>
         <Anchor href={stepUp ? "https://discord.com/app" : "https://discord.com/login"}>{t("q5jLJB")} <LinkExternalSmallIcon size="xs" /></Anchor>
       </div>
-      {switchMethod && <div className="mfaFooter"><Button variant="secondary" onClick={switchMethod}>{t("Tot4EC")}</Button></div>}
+      {switchMethod && <ButtonGroup fullWidth className="mfaFooter"><Button variant="secondary" onClick={switchMethod}>{t("Tot4EC")}</Button></ButtonGroup>}
     </> : <CodeForm key={method} method={method === "backup_ack" ? "backup" : method} verify={verify} sendSMS={requestSMS} signal={signal} onSwitch={switchMethod} busy={busy} setBusy={setVerifying} hidePhone={hidePhone} />}
     {cancelError && <Text className="mfaError" color="text-feedback-critical" role="alert">{cancelError}</Text>}
-    {!stepUp && <div className="mfaBackLink"><button type="button" className="mfaLinkButton" disabled={busy || cancelling} onClick={() => void back()}>{t("1MrpWO")}</button></div>}
   </div>;
 }

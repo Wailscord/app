@@ -1,6 +1,7 @@
 .quest-video-dialog { width: min(960px, 100%); overflow: hidden; }
 .quest-video-dialog > .modalScroller > .modalHeader { position: absolute; z-index: 3; top: 0; inset-inline-end: 0; }
 .quest-video-dialog .modalBodyInner { position: relative; padding: 0; }
+.quest-video-dialog > .modalScroller { padding-block: 0; }
 .quest-video { position: relative; }
 .quest-video-frame { position: relative; background: #000; }
 .quest-video video { display: block; width: 100%; max-height: min(540px, 65vh); background: #000; }

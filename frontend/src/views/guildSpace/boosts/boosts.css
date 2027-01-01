@@ -2,14 +2,44 @@
 .boostPowerup p, .boostCheckout p, .boostConfigure p { font-size: 14px; line-height: 20px; }
 .boostPowerupImage { width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; }
 .boostLevelArtwork { position: relative; width: 100%; aspect-ratio: 16 / 9; }
-.boostCost { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--guild-boosting-pink, #ff73fa); font-weight: 600; }
-.boostFeatures { display: grid; gap: 12px; margin-block: 20px; }
-.boostFeatures p { margin: 0; }
-.boostNotice { color: var(--text-muted); }
+.perkDialog .modalBodyInner { padding: 0; }
+.perkDialog .modalScroller { padding-top: 0; }
+.perkDialog .modalBody { border-radius: inherit; }
+.perkDialog .boostError { padding: 16px 24px 8px; }
+.perkDialog .modalScroller:not(:has(> .modalFooter)) { padding-bottom: 0; }
+.perkDialogArt > svg { width: 56px; height: 56px; }
+.perkDialog.size-xl { max-width: 850px; }
+.perkDialog .modalHeader { position: absolute; top: 0; inset-inline-end: 0; z-index: 1; border: 0; }
+.perkDialogBody { display: flex; }
+.perkDialogSide { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.perkDialogArt { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 200px; }
+.perkDialogArt > .boostPowerupImage { width: auto; max-width: min(350px, 100%); }
+.perkDialogText { display: flex; flex-direction: column; gap: 8px; padding: 24px var(--custom-modal-padding) 16px; }
+.perkDialogSide .boostFeatures { margin-top: 8px; }
+.boostCooldown { display: flex; align-items: center; gap: 4px; }
+.boostDisableArt { min-height: 0; border-radius: var(--radius-sm); background: var(--background-base-lowest); overflow: hidden; }
+.boostDisableArt > .boostPowerupImage { max-height: 205px; }
+.perkDialogExample { position: relative; display: flex; flex: 0 1 460px; align-items: center; justify-content: center; min-height: 460px; background: var(--background-base-lowest); }
+.boostExampleBody { display: flex; flex-direction: column; gap: 8px; width: min(381px, calc(100% - 32px)); }
+.boostExampleNote { position: absolute; inset: auto 16px 40px; text-align: center; font-style: italic; }
+.boostSample { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--background-mod-muted); overflow-wrap: anywhere; }
+.boostSample > div:last-child > div:first-child { display: flex; align-items: center; gap: 4px; }
+.boostSampleTag { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; border-radius: var(--radius-xs); background: var(--background-mod-normal); }
+.boostSwatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.boostSwatches > button { height: 48px; padding: 0; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+.boostSwatches > .boostBadge { display: flex; align-items: center; justify-content: center; background: var(--background-mod-subtle); }
+.boostSwatches > [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--background-base-lowest), 0 0 0 2px var(--brand-500); }
+.phone .perkDialogBody { flex-direction: column; }
+.phone .perkDialogExample { flex: none; min-height: 260px; }
+.boostCost { display: flex; align-items: center; gap: 2px; }
+.boostCatalogSelect .boostCost { justify-content: center; }
+.boostFeatures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border-radius: var(--radius-sm); background: var(--background-base-lowest); }
+.boostFeatures > div { display: flex; gap: 4px; }
+.boostFeatures svg { flex: none; }
 .boostBalance { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; align-items: baseline; gap: 8px; padding: 16px; background: var(--background-mod-subtle); border-radius: 8px; }
 .boostBalance dd { margin: 0 12px 0 0; font-weight: 600; }
-.boostWarning { padding: 16px; background: var(--background-mod-subtle); border-radius: 8px; }
-.boostWarning strong, .boostError { color: var(--text-feedback-critical); }
+.boostWarning { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding: 16px; border: 1px solid var(--border-muted); border-radius: var(--radius-sm); background: var(--background-mod-subtle); box-shadow: var(--shadow-low); }
+.boostError { color: var(--text-feedback-critical); }
 .boostError { margin-block: 16px; display: flex; gap: 12px; align-items: center; }
 .boostCatalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .boostCatalogCard { padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; color: var(--text-default); background: var(--background-surface-high); border: 0; border-radius: 8px; cursor: pointer; }
@@ -17,8 +47,6 @@
 .boostCatalogSelect { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; font: inherit; }
 .boostCatalogCard:has(.boostCatalogSelect:focus-visible) { outline: 2px solid var(--focus-primary); outline-offset: 2px; }
 .boostCatalogSelect:focus-visible { outline: none; }
-.boostVanity { display: grid; gap: 8px; }
-.boostVanity > div:first-child { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); overflow-wrap: anywhere; }
 .boostLegal p { font-size: 12px; line-height: 16px; color: var(--text-muted); }
 .boostConfiguration { display: flex; flex-direction: column; gap: 16px; }
 .boostConfiguration label { display: flex; flex-direction: column; gap: 8px; }

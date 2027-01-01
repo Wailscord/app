@@ -65,7 +65,7 @@ export function CollectCard({ offer, condensed }: { offer: CollectOffer; condens
   return <div className={condensed ? "shopCollect is-condensed" : `shopCollect theme-${card.theme}`} style={background ? { backgroundImage: `url("${background}")` } : undefined}>
     {src && (ring ? <ProgressRing {...ring} color={color} label={progressText}>{art}</ProgressRing> : art)}
     <div className="shopCollect-text">
-      {heading && <Heading variant={condensed ? "heading-md/semibold" : "heading-lg/semibold"}><MarkdownNodes nodes={parseEmbedDescription(heading)} /></Heading>}
+      {heading && <Heading variant={condensed ? "heading-sm/semibold" : "heading-lg/semibold"}><MarkdownNodes nodes={parseEmbedDescription(heading)} /></Heading>}
       {!condensed && card.description && <Text tag="div" variant="body-sm/medium" color="text-subtle"><MarkdownNodes nodes={parseEmbedDescription(card.description)} /></Text>}
       {condensed ? <>{time}<RewardAction offer={offer} card={card} /></> : <div className="shopCollect-pills">
         {progressText && <span className="shopCollect-pill"><i style={{ background: color ?? filled }} /><Text tag="span" variant="body-xs/medium" color="none">{progressText}</Text></span>}

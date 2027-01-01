@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Anchor, Button, Scroller, Text } from "@/components/common";
 import { t, type MessageKey } from "@/i18n";
-import {
-  BoostGemIcon, CheckmarkSmallBoldIcon, ChevronSmallDownIcon, GameControllerIcon, GiftIcon,
-  LinkExternalSmallIcon, NitroWheelIcon, StarIcon, SubscriptionIcon, XSmallIcon,
-} from "@/icons";
+import { BoostGemIcon, CheckmarkSmallBoldIcon, ChevronSmallDownIcon, GiftIcon, LinkExternalSmallIcon, NitroWheelIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useCurrentUser } from "@/stores";
 import { nitroWishlistSku } from "@/stores/actions/wishlist";
@@ -22,7 +19,8 @@ import { NitroPlanTable } from "./NitroPlanTable";
 import { cardPlans, listPrice, loadNitroPlans, priceText } from "./nitroPlanPrices";
 import { useShopRequest } from "./useShopRequest";
 import { NitroMemberHome } from "./NitroMemberHome";
-import { NitroPitch, SubscribeButton } from "./NitroPitch";
+import { NitroPitch, OfferPill, SubscribeButton } from "./NitroPitch";
+import { NitroTrinkets } from "./NitroTrinkets";
 import { FavoritePerks, SmallerPlanNotice } from "./NitroSettingsPerks";
 import "./NitroHome.css";
 
@@ -66,27 +64,25 @@ function NitroNavigation({ settings }: { settings: boolean }) {
   return <nav ref={nav} className="nitro-nav" aria-label={t("O9MiXY")}>
     <NitroWheelIcon aria-label={t("Ipxkog")} />
     <div>{sections.filter(({ id }) => !settings || id !== "nitro-new").map(({ id, label }) => <button key={id} className="wc-focus-ring" aria-controls={id}
-      aria-current={active === id ? "location" : undefined} onClick={() => jumpTo(id)}>{t(label)}</button>)}</div>
+      aria-current={active === id ? "location" : undefined} onClick={() => jumpTo(id)}><Text tag="span" variant="body-sm/medium" color="text-strong">{t(label)}</Text></button>)}</div>
     <div className="nitro-nav-actions">
       {signedIn && <WishlistButton skuId={nitroWishlistSku} productName={t("lG6a5x")} size="sm" />}
-      <Button size="small" variant="secondary" icon={SubscriptionIcon} aria-label={t("trSpHX")}
-        onClick={() => openSettings("subscriptions")}><span className="nitro-subscriptions-label">{t("trSpHX")}</span></Button>
+      <Button size="small" variant="overlay-secondary" icon={GiftIcon} onClick={openGiftSelection}>{t("Ve9Ge6")}</Button>
     </div>
   </nav>;
 }
 
 function Hero({ plan, signedIn, cheapest }: { plan: NitroPlan; signedIn: boolean; cheapest?: string }) {
   return <section id="nitro-home" className="nitro-hero">
-    <div className="nitro-trinkets" aria-hidden>
-      <StarIcon /><GameControllerIcon /><BoostGemIcon /><NitroWheelIcon />
-    </div>
     <BillingWarning />
-    {plan && <Text variant="body-md/semibold" color="text-strong">{planStatus(plan)}</Text>}
-    <h1>{t(plan ? "83Pukx" : "YCZldK")}</h1>
-    {!plan && signedIn && <NitroPitch cheapest={cheapest} />}
-    <div className="nitro-actions">
-      <Button onClick={() => jumpTo(plan ? "nitro-best" : "nitro-plans")}>{t(plan ? "xQKkE8" : "vLz3Zs")}</Button>
-      <Button variant="secondary" onClick={() => jumpTo("nitro-compare")}>{t("DbPgAd")}</Button>
+    <div className="nitro-headline">
+      <NitroTrinkets />
+      {plan ? <Text variant="body-md/semibold" color="text-strong">{planStatus(plan)}</Text> : signedIn && <OfferPill />}
+      <h1>{t(plan ? "83Pukx" : "YCZldK")}</h1>
+      {!plan && signedIn ? <NitroPitch cheapest={cheapest} /> : <div className="nitro-actions">
+        <Button onClick={() => jumpTo(plan ? "nitro-best" : "nitro-plans")}>{t(plan ? "xQKkE8" : "vLz3Zs")}</Button>
+        <Button variant="secondary" onClick={() => jumpTo("nitro-compare")}>{t("DbPgAd")}</Button>
+      </div>}
     </div>
   </section>;
 }
@@ -145,12 +141,11 @@ function ComparisonTable({ title, listings, pill = false }: { title: MessageKey;
   const excluded = <XSmallIcon aria-label={t("l4qZrp")} color="var(--icon-muted)" />;
   return <>
     <Text tag="h2" variant="nitro-md" color="text-strong">{t(title)}</Text>
-    <table aria-label={t(title)}>
+    <div className="nitro-tableFrame"><div className="nitro-tableColumn" aria-hidden>{pill && <Text tag="span" className="nitro-popular" variant="body-xs/semibold" color="none">{t(popular)}</Text>}</div><table aria-label={t(title)}>
       <thead><tr><th scope="col"><Text tag="span" variant="heading-xl/semibold" color="text-strong">{t("ED4UVD")}</Text></th>
         {plans.map(({ id }) => <th key={id} scope="col">
-          {pill && id === "nitro" && <Text tag="span" className="nitro-popular" variant="body-xs/semibold" color="none">{t(popular)}</Text>}
-          <span className="nitro-column"><NitroWheelIcon size="refresh_sm" aria-hidden />{t(id === "basic" ? "tUbSDK" : planNames[id])}</span>
-          <span>{priceText(listPrice(listings, cardPlans[id === "basic" ? basicSKU : nitroSKU].month))}</span>
+          <Text tag="span" variant="heading-xs/semibold" color="text-strong" className="nitro-column"><NitroWheelIcon size="refresh_sm" aria-hidden />{t(id === "basic" ? "tUbSDK" : planNames[id])}</Text>
+          <Text tag="span" variant="heading-xs/semibold" color="text-strong">{priceText(listPrice(listings, cardPlans[id === "basic" ? basicSKU : nitroSKU].month))}</Text>
         </th>)}
       </tr></thead>
       {comparisonGroups().map(({ title, rows }) => <tbody key={title}>
@@ -164,7 +159,7 @@ function ComparisonTable({ title, listings, pill = false }: { title: MessageKey;
           <td>{uploads ? t("EaBfeq") : included}</td>
         </tr>)}
       </tbody>)}
-    </table>
+    </table></div>
   </>;
 }
 
@@ -193,9 +188,9 @@ function Comparison({ listings, settings }: { listings?: readonly BoostPlan[]; s
 
 function Footer({ plan, away }: { plan: NitroPlan; away: boolean }) {
   return <>
-    <section className="nitro-footer"><Text tag="h2" variant="nitro-md" color="text-strong">{t("lEw32m")}</Text></section>
+    <section className="nitro-footer"><div><NitroTrinkets footer /><Text tag="h2" variant="nitro-md" color="text-strong">{t("lEw32m")}</Text></div></section>
     <div className="nitro-floating" data-shown={away || undefined} inert={!away}><div>
-      {plan ? <Button icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("IJI7yk")}</Button> : <SubscribeButton short />}
+      {plan ? <Button variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("IJI7yk")}</Button> : <SubscribeButton short />}
       <Button variant="secondary" icon={GiftIcon} onClick={openGiftSelection}>{t("Ve9Ge6")}</Button>
     </div></div>
   </>;

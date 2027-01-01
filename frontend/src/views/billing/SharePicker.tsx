@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Anchor, Avatar, Button, Checkbox, Modal, Spinner, TextInput } from "@/components/common";
+import { Anchor, Avatar, Button, Checkbox, Modal, Spinner, Text, TextButton, TextInput } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { ChatIcon, XLargeIcon } from "@/icons";
@@ -63,7 +63,7 @@ function Results({ session, rows, close, allowance, classic }: { session: Privat
     })}</p>
     {rows.map(({ user, sent }) => <div key={user.id} className="squadResult" data-error={!sent || undefined}>
       <Avatar size={32} src={userAvatarURL(user)} />
-      <div><strong>{name(user)}</strong>{!sent && <p>{t(allowance ? "RO3T4B" : "Y/oMwY", { userName: name(user) })}</p>}</div>
+      <div><strong>{name(user)}</strong>{!sent && <Text variant={allowance ? "body-md/medium" : "body-xs/normal"}>{t(allowance ? "RO3T4B" : "Y/oMwY", { userName: name(user) })}</Text>}</div>
       {(sent || allowance) && <Button variant="secondary" size="small" icon={ChatIcon} disabled={busy} onClick={() => message(user.id)}>{t(classic ? "xkVQPN" : "g33r/P")}</Button>}
     </div>)}
     {error && <p role="alert">{t("rTU7/z")}</p>}
@@ -106,13 +106,13 @@ function Candidates({ session, classic, scope, query, selected, disabled, toggle
     setLoading(true);
     setIndex(next);
   }
-  if (failed) return <div className="squadSearchFeedback" role="alert"><strong>{t(classic ? "a9HOKg" : allowance ? "lcuio4" : "54lM5y")}</strong><p>{t(classic ? "JjjeZb" : allowance ? "x09+CD" : "zrtwpV")}</p></div>;
+  if (failed) return <div className="squadSearchFeedback" role="alert"><Text variant="heading-xl/semibold" color="text-strong">{t(classic ? "a9HOKg" : allowance ? "lcuio4" : "54lM5y")}</Text><Text variant="body-md/medium">{t(classic ? "JjjeZb" : allowance ? "x09+CD" : "zrtwpV")}</Text></div>;
   const empty = !rows.length && next == null && !loading;
   return <div className="squadCandidates scroller-base scroller-thin" onScroll={({ currentTarget: list }) => {
     if (list.scrollHeight - list.scrollTop - list.clientHeight < 60) more();
   }}>
-    {empty && allowance && <div className="squadSearchFeedback"><strong>{t(query ? classic ? "PFp+aJ" : "8+ywHD" : "2YigPp")}</strong>
-      <p>{query ? t(classic ? "eBIGB4" : "CgQmY2") : tx("OOCbz8", help)}</p></div>}
+    {empty && allowance && <div className="squadSearchFeedback"><Text variant="heading-xl/semibold" color="text-strong">{t(query ? classic ? "PFp+aJ" : "8+ywHD" : "2YigPp")}</Text>
+      <Text variant="body-md/medium">{query ? t(classic ? "eBIGB4" : "CgQmY2") : tx("OOCbz8", help)}</Text></div>}
     {empty && !allowance && <div className="squadSearchFeedback"><strong>{t(query ? "gaamNe" : "ONaJLH")}</strong>
       <p>{query ? t("nQcM39") : tx("0LHbPc", { helpCenterLink: squadHelp, $link: (children, key) => <Anchor key={key} href={squadHelp}>{children}</Anchor> })}</p></div>}
     {rows.filter((row) => available(row.user.id)).map((row) => {
@@ -124,7 +124,7 @@ function Candidates({ session, classic, scope, query, selected, disabled, toggle
         <Checkbox checked={checked} displayOnly />
       </button>;
     })}
-    {loading ? <Spinner /> : next !== null && <Button variant="link" onClick={more} disabled={disabled}>{t("F4MCUO")}</Button>}
+    {loading ? <Spinner /> : next !== null && <TextButton onClick={more} disabled={disabled}>{t("F4MCUO")}</TextButton>}
   </div>;
 }
 

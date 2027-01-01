@@ -35,5 +35,5 @@ export function NitroOfferBanner({ children }: { children: ReactNode }) {
 
 export function NitroButton({ children, sku = nitroSKU, short = false, ...props }: ButtonProps & { sku?: string; short?: boolean }) {
   const offer = useNitroOffer();
-  return <Button icon={NitroWheelIcon} {...props}>{offerAction(offer, sku, short) ?? children}</Button>;
+  return <Button variant="expressive" icon={NitroWheelIcon} {...props}>{offerAction(offer, sku, short) ?? children}</Button>;
 }

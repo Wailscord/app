@@ -18,14 +18,14 @@ function StudentHubs({ loadId }: { loadId: string }) {
   const hubs = useGuilds().filter((guild) => guild.features.includes("HUB"));
   const [joining, setJoining] = useState(false);
   return <>
-    {hubs.length > 0 && <h2>{t("2DfZIQ")}</h2>}
+    {hubs.length > 0 && <Heading level={2} variant="heading-lg/semibold">{t("2DfZIQ")}</Heading>}
     <div className="discovery-grid">
       {hubs.map((guild) => <DiscoveryCard key={guild.id} guild={guild} loadId={loadId} hub />)}
       <div className="discovery-addHub">
         <div><HubIcon size="md" /></div>
         <Text variant="body-lg/semibold" color="text-strong">{t(hubs.length ? "hsSHh8" : "Wf6iij")}</Text>
         <Text variant="body-sm/normal">{t(hubs.length ? "FZ2J3Y" : "TvHcv6")}</Text>
-        <Button fullWidth variant={hubs.length ? "secondary" : "brand"} onClick={() => setJoining(true)}>{t(hubs.length ? "IyjHD9" : "KU/aN4")}</Button>
+        <Button fullWidth variant={hubs.length ? "secondary" : "success"} onClick={() => setJoining(true)}>{t(hubs.length ? "IyjHD9" : "KU/aN4")}</Button>
       </div>
     </div>
     <div className="discovery-hubDisclaimer">
@@ -58,7 +58,7 @@ function SearchFilters() {
       onChange={(code) => filterServerSearch(search.category, code)} />
     <div className="discovery-categories">
       {options.map(({ id, name, count }) => <button key={id} aria-pressed={search.category === id} onClick={() => filterServerSearch(id)}>
-        <span>{name}</span><span>{count.toLocaleString(locale)}</span>
+        <Text tag="span" variant="body-sm/medium">{name}</Text><Text tag="span" variant="body-sm/normal" color="text-muted">{count.toLocaleString(locale)}</Text>
       </button>)}
     </div>
     <div className="discovery-categorySelect"><Text variant="body-sm/medium" color="text-subtle">{t("f09BQJ")}</Text>

@@ -5,7 +5,7 @@ import {
   ClosedCaptionsIcon, ClosedCaptionsOutlineIcon, FullscreenEnterIcon, PaperIcon, PauseIcon, PlayIcon, RetryIcon, SkipBackwardIcon, SkipForwardIcon,
   VoiceNormalIcon, VoiceXIcon, type IconProps,
 } from "@/icons";
-import { mediaTime } from "@/views/chat/accessories/media";
+import { mediaTime } from "@/views/chat/accessories/mediaTime";
 
 const SKIP_SECONDS = 10;
 

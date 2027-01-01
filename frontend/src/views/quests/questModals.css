@@ -21,6 +21,7 @@
 .quest-split-tools { position: absolute; z-index: 2; top: 12px; inset-inline-end: 12px; display: flex; gap: 8px; }
 .quest-split-loading { display: flex; height: 100%; width: 100%; align-items: center; justify-content: center; }
 .quest-reward-pill { display: flex; align-self: flex-start; max-width: 100%; box-sizing: border-box; align-items: center; padding: 4px 12px; border-radius: var(--radius-round); background: var(--background-mod-subtle); }
+.quest-reward-pill { white-space: nowrap; }
 .quest-reward-pill > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quest-reward-divider { height: 12px; margin: 0 4px; border-inline-start: 1px solid var(--border-subtle); }
 .quest-reward-preview { flex: 1; display: grid; place-items: center; }
@@ -66,8 +67,12 @@
 .quest-sheet-game:hover { box-shadow: 0 0 25px 0 rgb(145 101 255 / 0.25); }
 .quest-sheet-empty { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--border-subtle) 50%, transparent calc(50% + 1px)), var(--background-surface-high); }
 .quest-split { width: 754px; }
-.quest-split > .modalScroller > .modalHeader { position: absolute; z-index: 3; top: 0; inset-inline-end: 0; }
-.quest-split .modalBodyInner { padding: 0; }
+.quest-split > .modalScroller > .modalHeader { position: absolute; z-index: 3; top: 12px; inset-inline-end: 12px; padding: 0; border: 0; }
+.quest-split .modalHeaderTrailing { margin: 0; padding: 0; }
+.quest-split .modalHeaderTrailing .button { width: 24px; min-width: 24px; height: 24px; min-height: 24px; padding: 0; border-color: var(--control-overlay-secondary-border-default); background-color: var(--control-overlay-secondary-background-default); color: var(--control-overlay-secondary-text-default); }
+.quest-split .modalHeaderTrailing .button:hover { background-color: var(--control-overlay-secondary-background-hover); }
+.quest-split .modalHeaderTrailing .button svg { width: 12px; height: 12px; }
+.quest-split .modalBodyInner, .quest-split > .modalScroller:not(:has(> .modalFooter)) { padding: 0; }
 .quest-helper-heading, .quest-helper-row header, .quest-helper-row > div, .quest-helper-heading > [role=button] { display: flex; align-items: center; gap: 8px; }
 .quest-helper-heading { justify-content: space-between; margin-bottom: 8px; }
 .quest-helper-heading > [role=button] { gap: 4px; color: var(--text-muted); cursor: pointer; }

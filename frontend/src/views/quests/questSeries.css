@@ -1,43 +1,61 @@
 .quest-hero:has(+ .quest-series) { margin-bottom: 0; border-end-end-radius: 0; border-end-start-radius: 0; }
-.quest-series {
-  margin: 0 0 64px;
-  container-type: inline-size;
-  background: var(--background-mod-subtle);
-  border: 1px solid var(--border-subtle);
-  border-top: 0;
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-}
+.quest-series { position: relative; isolation: isolate; margin: 0 0 64px; padding-bottom: 16px; overflow: clip; border: 1px solid var(--border-subtle); border-top: 0; border-radius: 0 0 var(--radius-xl) var(--radius-xl); container-type: inline-size; }
+.quest-series::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(farthest-corner at 0 0, var(--background-brand), transparent); opacity: .3; pointer-events: none; }
 .quest-series-checklist, .quest-series-reward, .quest-series-ring { box-sizing: border-box; }
-.quest-series > header { display: flex; padding: 12px 20px; align-items: center; gap: 12px; }
+.quest-series > header { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 12px 20px; }
+.quest-series > header > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .quest-series-task, .quest-series-badge { appearance: none; padding: 0; background: transparent; color: var(--text-strong); }
 .quest-series-badge { display: flex; border-radius: 50%; }
 .quest-series-task { border-radius: var(--radius-sm); }
 .quest-series-task:hover { background: var(--background-mod-subtle); }
-.quest-series > header h2 { font-size: 20px; font-weight: 700; color: var(--text-strong); }
-.quest-series-time { display: inline-flex; gap: 4px; align-items: center; margin-inline-start: auto; border-radius: var(--radius-round); padding: 4px 8px; background: var(--background-surface-high); font-size: 13px; white-space: nowrap; }
-.quest-series-shelf { display: flex; overflow-x: auto; gap: 16px; padding: 16px 24px 12px; scroll-padding-inline: 24px; scrollbar-width: thin; }
-.quest-series-shelf > * { flex: none; border-radius: var(--radius-lg); }
-.quest-series-shelf > [data-selected="true"] { outline: 2px solid var(--brand-500); outline-offset: 3px; }
-.quest-series-checklist { display: flex; width: min(586px, 100%); height: 355px; background-color: var(--background-base-low); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-low); overflow: clip; }
-.quest-series-card { width: min(395px, 95%); }
+.quest-series > header h2 { text-transform: none; }
+.textBadge.quest-series-time { margin-inline-start: auto; }
+.quest-series-shelf > .carousel-rail { padding: 4px 20px 8px; scroll-padding-inline: 20px; }
+.quest-series-shelf > .carousel-rail > * { border-radius: var(--radius-lg); }
+.quest-series-shelf > .carousel-rail > [data-selected="true"] { outline: 2px solid var(--brand-500); outline-offset: 3px; }
+.quest-series-checklist { display: flex; width: min(586px, 100cqw - 40px); height: 355px; background-color: var(--background-base-low); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-low); overflow: clip; }
+.quest-series-tile { position: relative; box-sizing: border-box; width: 300px; height: 355px; overflow: clip; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--background-base-low); box-shadow: var(--shadow-low); }
+.quest-series-banner { position: absolute; inset: 0 0 auto; height: 130px; mask-image: radial-gradient(160% 110% at 50% 0, #000 35%, transparent 85%); }
+.quest-series-blend { position: absolute; inset: 0; background: radial-gradient(130% 140% at 50% calc(100% + 42px), var(--background-base-low) 60%, transparent 84%); }
+.quest-series-badges, .quest-series-menu { position: absolute; top: 16px; }
+.quest-series-badges { inset-inline-start: 16px; }
+.quest-series-menu { inset-inline-end: 16px; z-index: 2; opacity: 0; }
+.quest-series-menu:has([aria-expanded=true]), [data-hovered] > .quest-series-menu { opacity: 1; }
+.quest-series-body { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 56px 16px 16px; }
+.quest-series-area { display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-height: 36px; margin-bottom: 16px; }
+.quest-series-name { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.quest-series-name > svg { flex: none; }
+.quest-series-reveal { position: relative; }
+.quest-series-reveal > div { position: absolute; top: 8px; inset-inline: 0; display: flex; flex-direction: column; gap: 8px; opacity: 0; transform: translateY(8px); visibility: hidden; }
+.quest-series-promoted { display: flex; align-items: center; gap: 8px; height: 16px; }
+.quest-series-actions { display: flex; gap: 8px; margin-top: 4px; }
+[data-hovered] > .quest-series-banner { opacity: .3; }
+[data-hovered] > .quest-series-badges, [data-hovered] .quest-series-publisher { opacity: 0; }
+[data-hovered] > .quest-series-body { padding-top: 16px; }
+[data-hovered] .quest-series-reveal > div { opacity: 1; transform: none; visibility: visible; }
+.full-motion .quest-series-tile :is(.quest-series-banner, .quest-series-badges, .quest-series-menu, .quest-series-body, .quest-series-publisher, .quest-series-reveal, .quest-series-reveal > div, .quest-series-area > div) { transition: all .25s ease; }
 .quest-series-reward { border-inline-end: 1px solid var(--border-subtle); padding: 16px; width: 237px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
-.quest-series-reward > div:last-child { width: 100%; }
+.quest-series-reward > :first-child, .quest-series-reward > :last-child { margin-top: auto; }
+.quest-series-reward > :last-child { width: 100%; }
 .quest-series-ring { display: inline-flex; border-radius: 50%; flex: none; width: 41px; height: 41px; padding: 2px; }
 .quest-series-ring > span { display: grid; position: relative; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--background-base-lowest); }
 .quest-series-ring img { width: 100%; height: 100%; object-fit: cover; }
 .quest-series-reward .quest-series-ring { width: 116px; height: 116px; padding: 4px; }
 .quest-series-reward .quest-series-ring svg { width: 50%; height: 50%; }
-.quest-series-count, .quest-series-done { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 55%); color: white; font-size: 16px; font-weight: 500; }
+.quest-series-count, .quest-series-done { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--background-scrim); color: var(--text-strong); font-size: 18px; font-weight: 500; line-height: 24px; }
+.quest-series-count { background: color-mix(in srgb, var(--background-base-lowest) 75%, transparent); opacity: 0; }
+.quest-series-ring:hover .quest-series-count { opacity: 1; }
+.full-motion .quest-series-count { transition: opacity .2s ease; }
 .quest-series-done { color: var(--status-positive); }
-.quest-series-tasks { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 16px; padding: 24px 0 0; }
-.quest-series-tasks > :first-child { padding-inline: 24px; }
+.quest-series-tasks { display: flex; flex: 1; min-width: 0; flex-direction: column; padding: 24px 0 0; }
+.quest-series-tasks > :not(:last-child) { padding-inline: 24px; }
+.quest-series-tasks > :nth-child(2) { padding-block: 22px 8px; }
 .quest-series-list { display: flex; flex-direction: column; gap: 16px; padding: 4px 24px 16px; overflow-y: auto; scrollbar-width: thin; }
 .quest-series-task { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; }
 .quest-series-task > span:last-child { min-width: 0; }
 .quest-series-task > span:last-child > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quest-series-task:not(:hover, :focus-visible) .quest-series-completed + .quest-series-task-reward,
 .quest-series-task:is(:hover, :focus-visible) :is(.quest-series-done, .quest-series-completed) { display: none; }
-@media (prefers-reduced-motion: no-preference) { .quest-series-shelf { scroll-behavior: smooth; } }
 @container (max-width: 560px) {
   .quest-series-checklist { flex-direction: column; height: 406px; }
   .quest-series-reward { flex-direction: row; flex-wrap: wrap; width: 100%; border-inline-end: 0; border-bottom: 1px solid var(--border-subtle); }

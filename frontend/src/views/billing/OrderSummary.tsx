@@ -40,7 +40,7 @@ export function OrderSummary({ lines, currency, label = t("eoXh7B"), defaultOpen
   if (shown.length === 1) return <div className="checkoutSummary"><Line line={shown[0]} currency={currency} /></div>;
   return <details className="checkoutSummary" open={defaultOpen}>
     <summary className="wc-focus-ring"><span>{label}</span>
-      {savings && <span className="checkoutSavings">{t(savings.adjusted ? "i3Q/6S" : "pDVleg", { amount: billingMoney(savings.amount, currency) })}</span>}
+      {savings && <Text tag="span" variant="body-md/medium" color="text-feedback-positive" className="checkoutSavings">{t(savings.adjusted ? "i3Q/6S" : "pDVleg", { amount: billingMoney(savings.amount, currency) })}</Text>}
       <ChevronSmallDownIcon size="sm" aria-hidden /></summary>
     <div>{shown.map((line) => <Line key={line.id} line={line} currency={currency} />)}</div>
   </details>;

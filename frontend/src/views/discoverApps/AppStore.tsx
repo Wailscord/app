@@ -229,11 +229,11 @@ function CatalogView(props: CatalogProps) {
           onCompleted={() => { completed.current = true; }} onClose={() => finish(completed.current)} />}
     </Suspense> : skuId && (selected ? <Modal onClose={close} size="large" className="apps-productModal" aria-label={app.name}
       title={openStore ? <button className="apps-storeTitle wc-focus-ring" onClick={openStore}>{heading}</button> : <span className="apps-storeTitle">{heading}</span>}
-      footer={<><StoreTerms app={app} /><div className="apps-productButtons">
+      footerInput={<StoreTerms app={app} />} footer={<>
         <CopyStoreLink appId={app.id} skuId={skuId} />
         {preview || sandbox && selected.scope ? <Text variant="body-md/semibold">{productLabel(selected, true)}</Text> :
           <Button disabled={selected.state !== "available"} onClick={() => purchase(selected)}>{productLabel(selected)}</Button>}
-      </div></>}>
+      </>}>
       <ProductDetails row={selected} />
     </Modal> : <Modal onClose={close} title={t("0Bf80I")} size="small" footer={<Button onClick={close}>{t("BddRzS")}</Button>}>
       <Text variant="body-md/normal">{t("omH3bq")}</Text>

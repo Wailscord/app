@@ -32,7 +32,7 @@ export function useNitroCredits() {
 }
 
 function CallToAction({ perk, locked, light }: { perk: NitroPerk; locked: boolean; light: boolean }) {
-  if (locked) return <Button icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("sEAnVH")}</Button>;
+  if (locked) return <Button variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("sEAnVH")}</Button>;
   return <Button variant={!perk.background && light ? "brand" : "overlay-primary"} onClick={perk.action}>{perk.cta}</Button>;
 }
 

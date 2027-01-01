@@ -96,7 +96,7 @@ function WinbackHero({ winback: { session, membership, offer }, reload }: { winb
     <Text tag="h1" variant="nitro-lg" color="text-strong">{t("3yZP0G", { percent: Number(discount.amount) })}</Text>
     {price && <Text variant="body-md/medium">{t("3Q4wCy", { discountedPrice: billingMoney(price.discounted, membership.subscription.currency),
       billingPeriod: t(discount.user_usage_limit_interval === 4 ? "tfqrhj" : "FPybU7"), numMonths: discount.user_usage_limit_interval_count })}</Text>}
-    <div className="nm-actions"><Button icon={NitroWheelIcon} onClick={() => setClaiming(true)}>{t("zrCzVB")}</Button><GiftNitro /></div>
+    <div className="nm-actions"><Button variant="expressive" icon={NitroWheelIcon} onClick={() => setClaiming(true)}>{t("zrCzVB")}</Button><GiftNitro /></div>
     <TrialSharing />
     {claiming && <CancelFlow session={session} membership={membership} initialStep="discount" close={(changed) => { setClaiming(false); if (changed) reload(); }} />}
   </Frame>;
@@ -108,7 +108,7 @@ function TrialHero() {
     <Pill text={t("yhldRB")} />
     {credit && <Text tag="h1" variant="nitro-lg" color="text-strong">{t("FwjP6W", { days: freeWeekDays(credit) })}</Text>}
     <Text variant="body-md/medium">{t("Jf8KrT")}</Text>
-    <div className="nm-actions"><Button icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("2+luBl")}</Button>
+    <div className="nm-actions"><Button variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("2+luBl")}</Button>
       <Button variant="secondary" onClick={() => openSettings("subscriptions")}>{t("Af7ye6")}</Button></div>
   </Frame>;
 }
@@ -125,9 +125,9 @@ function Greeting() {
     <Text tag="h1" variant="nitro-md" color="text-default">{t(greeting(new Date().getHours()))}</Text>
     <div className="nm-identity">
       <Avatar size={56} src={userAvatarURL(user, !reduced, 112)} decoration={avatarDecorationURL(user.avatar_decoration_data?.asset, 96, !reduced)} aria-label={name} />
-      <Text variant="display-lg" color="text-strong"><StyledName name={name} styles={user.display_name_styles} effects animated={!reduced} /></Text>
+      <Text variant="heading-xxl/semibold" className="nm-displayName"><StyledName name={name} styles={user.display_name_styles} effects animated={!reduced} /></Text>
     </div>
-    {credit && <div className="nm-actions"><Button icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("2pG5Ga")}</Button><GiftNitro /></div>}
+    {credit && <div className="nm-actions"><Button variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("2pG5Ga")}</Button><GiftNitro /></div>}
     <TrialSharing />
   </Frame>;
 }

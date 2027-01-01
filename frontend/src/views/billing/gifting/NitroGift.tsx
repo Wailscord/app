@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Avatar, Button, Checkbox, Modal, Spinner } from "@/components/common";
+import { Avatar, Button, Checkbox, Heading, Modal, Spinner, Text, TextButton } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { useExperimentBucket } from "@/stores/experiments";
@@ -100,21 +100,34 @@ export function giftThanks({ months, sku }: Pick<GiftPlan, "months" | "sku">, se
   return t(key, { intervalCount: year ? 1 : months, skuName: giftTier(sku) });
 }
 
-function Receipt({ purchase, panel, recipient, busy, onBusy, refresh, onClose, inventory, sent, onSent, failed, onFailed, error }: {
-  purchase: GiftPurchase; panel: GiftPanel; recipient?: User; busy: boolean; onBusy(value: boolean): void; refresh(): void;
+interface ReceiptProps {
+  purchase: GiftPurchase; panel: GiftPanel; recipient?: User; title: string; busy: boolean; onBusy(value: boolean): void; refresh(): void;
   onClose(): void; inventory(): void; sent: boolean; onSent(): void; failed: boolean; onFailed(failed: boolean): void; error: ReactNode;
-}) {
+}
+
+function Delivered({ purchase, code, panel, recipient, title, onBusy, onClose, sent, onSent, failed, onFailed }: ReceiptProps & { code: string }) {
+  return <div className="giftConfirmation">
+    <GiftArt style={purchase.style} selected size={110} />
+    <Heading variant="heading-lg/semibold">{title}</Heading>
+    {sent && recipient && <div className="giftConfirmationRecipient"><Avatar src={userAvatarURL(recipient)} size={24} aria-hidden />
+      <Text variant="heading-lg/semibold" color="text-strong">{getFriendNickname(recipient.id) ?? displayName(recipient)}</Text></div>}
+    <p role={failed ? "alert" : undefined}>{failed ? t("qB8aya") : giftThanks(purchase.plan, sent)}</p>
+    {!sent && <GameCommerceGiftDelivery onFailed={onFailed} target={panel} giftCode={code} onBusyChange={onBusy} onClose={recipient ? onSent : onClose} />}
+    {purchase.rewardSkuId && <CollectReward skuId={purchase.rewardSkuId} />}
+  </div>;
+}
+
+function Receipt(props: ReceiptProps) {
+  const { purchase, panel, recipient, busy, refresh, onClose, inventory, error } = props;
   return <>
-    {purchase.matches(panel) && <>
+    {purchase.matches(panel) && (purchase.state === "pending" ? <>
       <div className="giftReviewHeading"><GiftArt style={purchase.style} selected size={110} />
         <strong>{giftTier(purchase.plan.sku)} - {giftDuration(purchase.plan)}</strong></div>
-      {purchase.state === "pending" ? <><div role="status">{t("y7F0Re")}</div><Invoice preview={purchase.preview} plan={purchase.plan} known={!!recipient} />
-        {purchase.canCheck && <Button submitting={busy} onClick={refresh}>{t("wzzjk9")}</Button>}</> :
-        purchase.code && <><p role={failed ? "alert" : undefined}>{failed ? t("qB8aya") : giftThanks(purchase.plan, sent)}</p>{purchase.rewardSkuId && <CollectReward skuId={purchase.rewardSkuId} />}{!sent && <GameCommerceGiftDelivery onFailed={onFailed} target={panel} giftCode={purchase.code} onBusyChange={onBusy}
-          onClose={recipient ? onSent : onClose} />}</>}
-    </>}
+      <div role="status">{t("y7F0Re")}</div><Invoice preview={purchase.preview} plan={purchase.plan} known={!!recipient} />
+      {purchase.canCheck && <Button submitting={busy} onClick={refresh}>{t("wzzjk9")}</Button>}</> :
+      purchase.code && <Delivered {...props} code={purchase.code} />)}
     {error && <div role="alert">{error}</div>}
-    <div className="giftButtons"><Button variant="link" disabled={busy} onClick={inventory}>{t("jcSP+g")}</Button>
+    <div className="giftButtons"><TextButton disabled={busy} onClick={inventory}>{t("jcSP+g")}</TextButton>
       <Button disabled={busy} onClick={onClose}>{t("cpT0Cq")}</Button></div>
   </>;
 }
@@ -148,8 +161,7 @@ export default function NitroGift({ panel, recipient, onClose, onExisting }: Pro
   const [wrap, setWrap] = useState<Wrapping>({ style: 4 });
   const [quote, setQuote] = useState<GiftQuote>();
   const [version, setVersion] = useState(0);
-  const [adding, setAdding] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false), [busy, setBusy] = useState(false);
   const [error, setError, errorContent] = useBillingError(undefined, onClose);
   const [purchase, setPurchase] = useState(() => pendingGift(panel));
   const [sent, setSent] = useState(false), [failed, setFailed] = useState(false);
@@ -189,14 +201,15 @@ export default function NitroGift({ panel, recipient, onClose, onExisting }: Pro
   const pending = purchase && purchase.state !== "complete";
   const title = purchase ? t(pending ? "TfxqUO" : failed ? "d1lrmU" : sent ? "zOmK9N" : purchase.code ? "/s1xR7" : "eJU906") : stepTitle(!!recipient, adding, !!quote, selected);
   const start = !purchase && !selected;
+  const delivered = !!purchase?.code && !pending && purchase.matches(panel);
   const matching = !purchase || purchase.matches(panel);
   const options = plans?.find(([plan]) => plan.sku === selected?.sku), monthly = options?.find((plan) => plan.months === 1);
   const percentOff = quote && !purchase && !adding ? giftSaving(quote.plan, monthly) : 0;
-  return <Modal key={purchase ? "receipt" : adding ? "add" : quote ? "review" : selected ? "plan" : "start"} title={percentOff > 0 ? <span className="checkoutTitle">{title}<span>{t("Mi5BH/", { percentOff })}</span></span> : title}
+  return <Modal key={purchase ? "receipt" : adding ? "add" : quote ? "review" : selected ? "plan" : "start"} aria-label={delivered ? title : undefined} title={delivered ? undefined : percentOff > 0 ? <span className="checkoutTitle">{title}<span>{t("Mi5BH/", { percentOff })}</span></span> : title}
     size={start ? "large" : "medium"} dismissable={!busy} onClose={close} className="nitroGiftModal">
     <div className="nitroGiftBody">
-      {recipient && matching && !(quote && !purchase && !adding) && <GiftTo user={recipient} sent={sent} />}
-      {purchase ? <Receipt purchase={purchase} panel={panel} recipient={recipient} busy={busy} onBusy={setBusy} refresh={() => void pay()}
+      {recipient && matching && !delivered && !(quote && !purchase && !adding) && <GiftTo user={recipient} sent={sent} />}
+      {purchase ? <Receipt title={title} purchase={purchase} panel={panel} recipient={recipient} busy={busy} onBusy={setBusy} refresh={() => void pay()}
         onClose={close} inventory={inventory} sent={sent} onSent={() => setSent(true)} failed={failed} onFailed={setFailed} error={errorContent} /> :
         !verified ? <p role="alert">{t("0LgOKH")}</p> : quote ? adding ?
         <AddPaymentSource checkout={{ guildId: null, account: panel.account }} busy={busy} onBusyChange={setBusy} onCancel={() => setAdding(false)}
@@ -214,12 +227,12 @@ export default function NitroGift({ panel, recipient, onClose, onExisting }: Pro
             <Button submitting={busy} onClick={() => rewards.length ? chooseReward() : void review()}>{t("3PatSz")}</Button></div>
         </> : <>
           {plans ? <div className="giftTiers">{plans.map((rows) => <GiftTier key={rows[0].sku} plans={rows} onSelect={() => setSelected(rows[0])} />)}</div> :
-            failure ? <div role="alert">{failure.message}<Button variant="link" onClick={retry}>{t("w3ND8L")}</Button></div> :
+            failure ? <div role="alert">{failure.message}<TextButton onClick={retry}>{t("w3ND8L")}</TextButton></div> :
               <Spinner aria-label={t("pfChQr")} />}
           {recipient && plans?.[0]?.[0].sku === nitroSKU && <GiftWishlist recipient={recipient} onNitro={() => setSelected(plans[0][0])} onClose={close} />}
         </>}
-      {start && <div className="giftButtons">{recipient && onExisting && <Button variant="link" onClick={onExisting}>{t("qS+yMo")}</Button>}
-        <Button variant="link" onClick={inventory}>{t("jcSP+g")}</Button></div>}
+      {start && <div className="giftButtons">{recipient && onExisting && <TextButton onClick={onExisting}>{t("qS+yMo")}</TextButton>}
+        <TextButton onClick={inventory}>{t("jcSP+g")}</TextButton></div>}
     </div>
   </Modal>;
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Anchor, Button, NewBadge, Text } from "@/components/common";
+import { Anchor, Button, Heading, NewBadge, Text } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -8,7 +8,7 @@ import { proxied } from "@/platform/native";
 import { readJSON, writeJSON } from "@/stores/core";
 import { DiscoveryContent, dismissDiscoveryContent } from "@/stores/discovery";
 import { gifAutoPlay, useCurrentUser, useMember, useMemberColor, useUserSetting } from "@/stores";
-import { displayName } from "@/utils";
+import { displayName, guildIconURL } from "@/utils";
 import { openGuildSettings } from "@/views/guilds/settings";
 import { billingMoney } from "../billing/data";
 
@@ -25,14 +25,15 @@ function QuestionMark() {
 }
 
 export function ShopPreviewNotice({ kind, onRemove }: { kind: PreviewKind; onRemove: () => void }) {
-  return <div className="shopPreviewNotice"><EyeSlashIcon size="xs" /><Text variant="body-sm/normal">{t(kind === "tab" ? "F4Z0nV" : "pzTFpM")}</Text>
+  return <div className="shopPreviewNotice"><div><EyeSlashIcon size="xs" /><Text variant="body-sm/normal">{t(kind === "tab" ? "F4Z0nV" : "pzTFpM")}</Text></div>
     <Button size="small" variant="secondary" onClick={() => { dismissPreview(); onRemove(); }}>{t(kind === "tab" ? "YF35pV" : "r30bky")}</Button></div>;
 }
 
 export function ShopPreviewHero({ guild, account, kind }: { guild: Guild; account: string; kind: PreviewKind }) {
   const user = useCurrentUser(), member = useMember(guild.id, account), color = useMemberColor(guild.id, account);
   return <section className="serverShopHero">
-    <div><h2>{t("rtgp7q")}</h2>
+    <img className="serverShopIcon" alt="" src={guildIconURL(guild, 64) ?? asset("default-guild-icon.png")} />
+    <div><Heading level={2} variant="heading-xl/semibold" lineClamp={2}>{t("rtgp7q")}</Heading>
       <p>{tx("7JwrlH", { username: displayName(user, member), usernameHook: (children, key) => <span key={key} style={{ color: color?.color }}>{children}</span> })}</p>
       <p>{t(kind === "tab" ? "LvXy/H" : "XyqKh8")}</p></div>
     <img alt="" src={asset("default-header.png")} />
@@ -54,8 +55,8 @@ export function ShopPreviewContent({ guild }: { guild: Guild }) {
         <footer><div>{billingMoney(0, "usd")}<small>{t("ih4QMU")}</small></div></footer><QuestionMark /></article>
       <section className="shopPreviewIdeas">
         <div><div className="shopPreviewPills">{ideas.map((row) => <div key={row[0]}>{row.map((key) => <Text tag="span" key={key} variant="body-sm/normal">{t(key)}</Text>)}</div>)}</div>
-          <Text variant="body-lg/medium" color="text-strong">{t("67arYL")}</Text>
-          <Button icon={ArrowSmallRightIcon} iconPosition="end" onClick={() => openGuildSettings(guild.id, "products")}>{t("oyzLpD")}</Button></div>
+          <div className="shopPreviewStart"><Text variant="body-lg/medium" color="text-strong">{t("67arYL")}</Text>
+            <Button icon={ArrowSmallRightIcon} iconPosition="end" onClick={() => openGuildSettings(guild.id, "products")}>{t("oyzLpD")}</Button></div></div>
         <img alt="" src={asset("preview-mural.png")} />
       </section>
     </div>

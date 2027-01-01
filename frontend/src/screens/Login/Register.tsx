@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Anchor, Button, Checkbox, Heading, Text, TextInput, Tooltip } from "@/components/common";
+import { Anchor, Button, Checkbox, Heading, Text, TextButton, TextInput, Tooltip, cx } from "@/components/common";
 import { ChevronSmallLeftIcon, LinkExternalSmallIcon } from "@/icons";
 import { t, tx, type TagHandler } from "@/i18n";
 import { AppService, errorText } from "@/platform/native";
@@ -165,14 +165,14 @@ type Model = ReturnType<typeof useRegistration>;
 
 function Agreement({ rules, model, onLogin }: { rules: RegistrationRules; model: Model; onLogin: () => void }) {
   const { busy } = model, ready = rules.consentRequired != null && model.consented;
-  const button = <Button type="submit" fullWidth submitting={busy} disabled={busy || model.locked || !ready}>{t("825cFy")}</Button>;
+  const button = <Button type="submit" fullWidth submitting={busy} disabled={model.locked || !ready}>{t("825cFy")}</Button>;
   return <>
     {rules.consentRequired ? <Checkbox labelType="secondary" checked={model.consented} onChange={model.setConsent} className="authCheckbox">
       {tx("qMDAP0", { ...links, $link: externalLink })}</Checkbox>
       : <Text variant="body-sm/normal" color="text-subtle" className="authTerms">{tx("KI+BSb", { ...links, $link: externalLink })}</Text>}
     <div className="registerSubmit">{rules.consentRequired && !model.consented ? <Tooltip text={t("AY4IVA")} labelChild={false}><div>{button}</div></Tooltip> : button}</div>
-    {model.message && <Text variant="body-xs/normal" color="text-feedback-critical" className="authError" role="alert">{model.message}</Text>}
-    <div className="registerLogin"><button type="button" className="authLinkButton" disabled={busy} onClick={onLogin}>{t("1lWxux")}</button></div>
+    {model.message && <Text variant="body-xs/normal" color="text-feedback-critical" className="registerError" role="alert">{model.message}</Text>}
+    <div className="registerLogin"><TextButton textVariant="body-sm/normal" disabled={busy} onClick={onLogin}>{t("1lWxux")}</TextButton></div>
   </>;
 }
 
@@ -181,18 +181,19 @@ export function InviteRegister({ rules, launch: { invite, code }, onLogin, onRes
 }) {
   const model = useRegistration(rules, "", onResult, { invite: code });
   if (model.underage) return <Underage minimumAge={rules.minimumAge} />;
+  const event = invite.guild_scheduled_event != null;
   return <>
     {model.challenge.screen}
-    <form hidden={!!model.challenge.screen} className="registerForm" noValidate onSubmit={(event) => void model.submit(event)}>
+    <form hidden={!!model.challenge.screen} className={cx("registerForm", event ? "eventRegister" : "inviteRegister")} noValidate onSubmit={(event) => void model.submit(event)}>
       <InviteHeader invite={invite} register />
       <div className="authBlock">
         <div className="authField"><TextInput label={t(refreshed("9AjdkD", "rbfW2g"))} name="global_name" autoComplete="off" autoFocus maxLength={32}
           placeholder={t("09Q8yp")} helperText={t("330TCc")} value={model.form.global_name} onChange={(value) => model.change("global_name", value)} error={model.errors.global_name ?? model.errors.username} /></div>
-        <div className="authField"><BirthdayFields label={t("rhBeKe")} required value={model.birthday} change={model.changeBirthday} error={model.errors.date_of_birth} /></div>
+        <div className="authField"><BirthdayFields value={model.birthday} change={model.changeBirthday} error={model.errors.date_of_birth} /></div>
         <Agreement rules={rules} model={model} onLogin={onLogin} />
       </div>
     </form>
-    {invite.guild_scheduled_event && invite.guild && <InvitePresenter invite={invite} />}
+    {event && invite.guild && <InvitePresenter invite={invite} />}
   </>;
 }
 

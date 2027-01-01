@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Modal, Popout, Text, TextArea } from "@/components/common";
+import { Button, Modal, Popout, Text, TextArea, TextButton } from "@/components/common";
 import { SearchableSelect } from "@/components/common/Select";
 import type { User } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
@@ -122,6 +122,6 @@ export function GiftCustomization({ product, recipientId, onContinue, onClose }:
   const check = useCallback((recipient: string) => canReceive(recipient, product.sku_id), [product.sku_id]);
   return <GiftStep recipientId={recipientId} check={check} onContinue={onContinue} onClose={onClose} item={(recipient, error) => <>
     <GiftTile product={product} recipient={recipient} error={error} />
-    {recipientId && <Button variant="link" className="shopGiftView" onClick={() => { onClose(); navigate(`/shop#itemSkuId=${product.sku_id}`); }}>{t("J82mpK")}</Button>}
+    {recipientId && <TextButton textVariant="body-sm/medium" className="shopGiftView" onClick={() => { onClose(); navigate(`/shop#itemSkuId=${product.sku_id}`); }}>{t("J82mpK")}</TextButton>}
   </>} />;
 }

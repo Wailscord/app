@@ -11,7 +11,7 @@ import { fetchConnections, updateConnection } from "@/stores/actions/connections
 import { updateUserSettings } from "@/stores/actions/misc";
 import { restrictedServers, setServerPermission } from "@/stores/actions/privacy";
 import { useProviderConnection } from "@/views/connections/useProviderConnection";
-import { ToggleSetting } from "@/views/settings/ui";
+import { ButtonSetting, ControlItem, ToggleSetting } from "@/views/settings/ui";
 import { useFamilyCenter, familyIsManaged } from "@/stores/familyCenter";
 import { openAlert } from "@/views/menus/alert";
 
@@ -78,7 +78,7 @@ export function PrivacyError({ music = false }: { music?: boolean }) {
   return <div className="hubWidgetState"><Text role="alert" color="text-feedback-critical">{error}</Text><Button variant="secondary" size="small" onClick={() => void loadWidgetPrivacy(music)}>{t("w3ND8L")}</Button></div>;
 }
 
-export function ContributionDialog({ guildId, music, games, onClose }: { guildId: string; music: boolean; games?: boolean; onClose: () => void }) {
+export function ContributionDialog({ guildId, music, games, widgetName, onClose }: { guildId: string; music: boolean; games?: boolean; widgetName: string; onClose: () => void }) {
   const privacy = useContribution(guildId, true, music);
   const managed = useFamilyCenter(familyIsManaged);
   const savingConsent = useDataConsents((state) => state.saving);
@@ -98,18 +98,14 @@ export function ContributionDialog({ guildId, music, games, onClose }: { guildId
       accounts: privacy.spotify.map((item) => updated.find((next) => next.id === item.id) ?? item),
     });
   }
-  return <Modal title={t("3LJ1u9")} subtitle={t(music ? "BeCUHZ" : games ? "e7pD5m" : "PJn0ih", { widgetName: t("ZdPp2q") })} onClose={onClose} dismissable={!pending}>
+  return <Modal title={t(music ? "WhdCGP" : "3LJ1u9")} subtitle={t(music ? "BeCUHZ" : games ? "e7pD5m" : "PJn0ih", { widgetName })} onClose={onClose} dismissable={!pending}>
     <div className="hubWidgetForm">
       {!privacy.fetched ? <><PrivacyError music={music} />{privacy.status !== "error" && <Spinner />}</> : <>
         {music && <>
-          <Text>{t("B39UTK")}</Text>
-          <Text variant="body-sm/normal" color="text-subtle">{t("bZ0yGQ")}</Text>
-          {privacy.spotify.length ? <Text>{t("LV+CXH")}</Text> : <>
-            <Button variant="secondary" disabled={pending || !account || !!connection.pending} submitting={!!connection.pending}
-              onClick={() => void connection.connect("spotify")}>{t("V5eNx6")}</Button>
-            {connection.error && <Text role="alert" color="text-feedback-critical">{connection.error}</Text>}
-          </>}
-          <Button variant="secondary" size="small" disabled={pending} onClick={() => void loadWidgetPrivacy(true)}>{t("w3ND8L")}</Button>
+          {privacy.spotify.length ? <ControlItem title={t("B39UTK")} description={t("bZ0yGQ")} trailing={<Text variant="body-md/medium">{t("LV+CXH")}</Text>} /> :
+            <ButtonSetting title={t("B39UTK")} subtitle={t("bZ0yGQ")} label={t("V5eNx6")} disabled={pending || !account || !!connection.pending}
+              onClick={() => void connection.connect("spotify")} />}
+          {connection.error && <Text role="alert" color="text-feedback-critical">{connection.error}</Text>}
           <ToggleSetting title={t("6u6J0q", { platform: "Spotify" })} value={privacy.spotify.some((item) => item.settings.show_activity)} disabled={pending || !privacy.spotify.length} onChange={(enabled) => void save(() => spotifyActivity(enabled))} />
         </>}
         {!music && <ToggleSetting title={t("2uUp8B")} value={privacy.global} disabled={pending} onChange={(enabled) => void save(() => updateUserSettings({ status: { showCurrentGame: enabled } }))} />}
@@ -120,14 +116,14 @@ export function ContributionDialog({ guildId, music, games, onClose }: { guildId
   </Modal>;
 }
 
-export function ContributionPrompt({ guildId, music, games, empty = false }: { guildId: string; music: boolean; games?: boolean; empty?: boolean }) {
+export function ContributionPrompt({ guildId, music, games, empty = false, widgetName = t("ZdPp2q") }: { guildId: string; music: boolean; widgetName?: string; games?: boolean; empty?: boolean }) {
   const privacy = useContribution(guildId, true, music);
   const [open, setOpen] = useState(false);
   if (!privacy.fetched) return <PrivacyError music={music} />;
   if (music ? privacy.music : privacy.games) return null;
   return <div className="hubContribution">
-    <div><Text variant="body-sm/semibold">{t("WhdCGP")}</Text><Text variant="body-xs/normal" color="text-subtle">{t(music ? privacy.spotify.length ? "49Jv0I" : "y1neEe" : privacy.global && privacy.guild ? "uQOR1j" : "wyK5KO", { widgetName: t("ZdPp2q") })}</Text></div>
+    <div><Text variant="heading-xs/semibold" lineClamp={1}>{t("WhdCGP")}</Text><Text variant="body-xs/medium" color="text-subtle" lineClamp={2}>{t(music ? privacy.spotify.length ? "49Jv0I" : "y1neEe" : privacy.global && privacy.guild ? "uQOR1j" : "wyK5KO", { widgetName })}</Text></div>
     <Button size="small" variant="secondary" onClick={() => setOpen(true)}>{t(empty ? "A4ZMJL" : music ? privacy.spotify.length ? "KY0ilj" : "jB1fWC" : privacy.personalization && !(privacy.global && privacy.guild) ? "fMbgeZ" : "3/IlR0")}</Button>
-    {open && <ContributionDialog guildId={guildId} music={music} games={games} onClose={() => setOpen(false)} />}
+    {open && <ContributionDialog guildId={guildId} music={music} games={games} widgetName={widgetName} onClose={() => setOpen(false)} />}
   </div>;
 }

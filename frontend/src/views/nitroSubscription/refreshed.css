@@ -1,13 +1,20 @@
-.refreshedNitro { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); border-radius: var(--radius-md); background: linear-gradient(120deg, var(--background-surface-high), color-mix(in oklab, var(--premium-tier-2-purple) 30%, var(--background-surface-high))); }
-.refreshedNitro[data-quiet] { background: var(--background-mod-subtle); }
-.refreshedNitro > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
-.refreshedNitro > header > :last-child:not(:first-child) { margin-inline-start: auto; }
-.refreshedNitro > header svg { vertical-align: middle; }
+.refreshedNitro { position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; padding: 15px 23px 23px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-base-lowest); }
+.refreshedNitro:not([data-quiet])::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(270deg, var(--expressive-gradient-nitro-pink-end), var(--expressive-gradient-nitro-pink-start)); mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, #000 100%); }
+.theme-light .refreshedNitro::before { mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, var(--background-base-lowest) 220%); }
+.refreshedNitro > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; box-sizing: border-box; min-height: 36px; padding-bottom: var(--space-12); border-bottom: 1px solid var(--border-subtle); }
+.refreshedNitro > header > .nitro-xs { min-height: 24px; align-content: center; font-weight: 900; }
+.refreshedNitro > header > div:last-child { margin-inline-start: auto; }
 .refreshedNitroBadge { padding: 0 var(--space-8); border-radius: var(--radius-round); color: var(--white-500); background: var(--brand-500); }
-.refreshedNitro > header > .refreshedNitroBadge:last-child { margin-inline-start: 0; }
-.refreshedNitroBody { display: flex; align-items: center; gap: var(--space-24); }
+.refreshedNitroBody { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-20); min-width: 0; }
 .refreshedNitroBody > div { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); min-width: 0; }
-.refreshedNitroBody > img { flex: none; width: 160px; max-width: 35%; }
-.refreshedNitroBody svg { margin-inline-end: var(--space-8); vertical-align: middle; }
-.refreshedNitroButtons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.refreshedNitroButtons svg { margin: 0; }
+.refreshedNitro[data-quiet] .refreshedNitroBody > div { max-width: 500px; }
+.refreshedNitroBody > img { flex: 0 1 auto; width: 244px; min-width: 0; max-width: 40%; height: auto; }
+.refreshedNitroBody .defaultHeading > svg { margin-inline-end: var(--space-8); vertical-align: middle; }
+.refreshedNitroButtons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding-top: var(--space-8); }
+.refreshedNitroButtons:empty { display: none; }
+@container (width < 640px) { .refreshedNitroBody > img { display: none; } .refreshedNitroBody > div { max-width: 500px; } }
+@container (width < 480px) { .refreshedNitroButtons { flex-direction: column; align-items: stretch; } .refreshedNitroButtons > span > .button { width: 100%; } }
+.refreshedDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+.refreshedDetails > div { display: flex; flex-direction: column; align-items: start; gap: var(--space-8); min-width: 0; padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-mod-subtle); }
+.refreshedDetails .nitroPayment { width: 100%; }
+@media (max-width: 720px) { .refreshedDetails { grid-template-columns: 1fr; } }

@@ -37,8 +37,8 @@ export function NitroPlanTable({ title, creditsOnly = false }: { title: MessageK
       {title === "FIbMh9" && <Text tag="span" className="planTablePill" variant="body-xs/semibold" color="none">{t("o/oRJB")}</Text>}
       <table aria-label={t(title)}>
         <thead><tr><th scope="col"><Text tag="span" variant="heading-lg/semibold" color="text-strong">{t("ED4UVD")}</Text></th>
-          <th scope="col"><Text tag="span" variant="nitro-sm" color="text-strong">{t("t9uG/o")}</Text></th>
-          <th scope="col"><Text tag="span" variant="nitro-sm" color="text-strong">{t("lG6a5x")}</Text></th></tr></thead>
+          <th scope="col"><Text tag="span" variant="nitro-md" color="text-strong">{t("t9uG/o")}</Text></th>
+          <th scope="col"><Text tag="span" variant="nitro-md" color="text-strong">{t("lG6a5x")}</Text></th></tr></thead>
         <tbody>
           <tr><th scope="row">{t("09yRK3")}</th><td>{strong(monthly(data, cardPlans[basicSKU].month))}</td><td>{strong(monthly(data, cardPlans[nitroSKU].month))}</td></tr>
           {rows().filter((row) => !creditsOnly || !row.boosts).map(({ label, values, basic, nitro, both }) => <tr key={label}><th scope="row">{t(label, values)}</th>

@@ -62,7 +62,7 @@ function RelocationWarning({ context }: { context: CheckoutSource | undefined })
 export interface PaymentMethodSelectProps {
   sources: readonly PaymentSource[];
   contexts?: readonly CheckoutSource[];
-  value: string | null | undefined; disabled?: boolean; trial?: boolean; label?: string;
+  value: string | null | undefined; disabled?: boolean; trial?: boolean; label?: string; hideLabel?: boolean;
   optional?: boolean;
   unavailable?(source: PaymentSource): boolean;
   currency?: { value: string; allowed: readonly string[]; onChange(currency: string): void };
@@ -77,9 +77,10 @@ function PixOffer({ sources, disabled, onAdd }: Pick<PaymentMethodSelectProps, "
   return <button type="button" className="checkoutPix wc-focus-ring" disabled={disabled} onClick={onAdd}><PlusSmallIcon size="sm" color="currentColor" aria-hidden />{t("JPRQ9L")}</button>;
 }
 
-export function PaymentMethodSelect({ sources, contexts = [], value, disabled, optional, trial = false, label = t("u+Cw58"), unavailable, currency, offerPix, onChange, onAdd }: PaymentMethodSelectProps) {
+export function PaymentMethodSelect({ sources, contexts = [], value, disabled, optional, trial = false, label = t("u+Cw58"), hideLabel, unavailable, currency, offerPix, onChange, onAdd }: PaymentMethodSelectProps) {
   const balance = useGiftCardBalance(sources.find((source) => source.type === 19)?.id);
-  if (!sources.length) return <div className="checkoutPayment"><Text variant="body-md/medium" color="text-strong">{label}</Text>
+  const heading = !hideLabel && <Text variant="body-md/medium" color="text-strong">{label}</Text>;
+  if (!sources.length) return <div className="checkoutPayment">{heading}
     <Button fullWidth variant={optional ? "secondary" : "brand"} disabled={disabled} onClick={onAdd}>{t(optional ? "IGU7El" : "eQ2bLp")}</Button>
     {offerPix && <PixOffer sources={sources} disabled={disabled} onAdd={onAdd} />}</div>;
   const selected = sources.find((source) => source.id === value);
@@ -93,7 +94,7 @@ export function PaymentMethodSelect({ sources, contexts = [], value, disabled, o
       </span> };
   });
   return <div className="checkoutPayment">
-    <Text variant="body-md/medium" color="text-strong">{label}</Text>
+    {heading}
     <Select aria-label={label} value={selected?.id} placeholder={t("rNF29q")} disabled={disabled} fullWidth
       options={[...options, { value: addOption, label: t("rNF29q") }]} onChange={(id) => { if (id === addOption) onAdd(); else onChange(id); }} />
     {notice && <Text variant="body-xs/normal" color="none" className="checkoutPaymentNotice"><CircleInformationIcon size="xs" aria-hidden /><span>{notice}</span></Text>}

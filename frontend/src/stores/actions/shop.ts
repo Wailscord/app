@@ -57,6 +57,7 @@ export interface ShopProduct extends Listing {
   is_first_party?: boolean;
   variants?: ShopProduct[];
   variant_label?: string;
+  variant_value?: string;
   bundled_products?: Listing[];
   preview_assets?: Preview;
 }
@@ -82,7 +83,7 @@ interface StoreSku {
   prices?: ShopProduct["prices"];
   preview_asset_paths?: Preview;
   selected_options?: { option_value: string }[];
-  tenant_metadata?: { collectibles?: { type: number; item?: ShopItem; premium_type?: number } };
+  tenant_metadata?: { collectibles?: { type: number; item?: ShopItem; premium_type?: number; option_selector_display_value?: string } };
   bundled_skus?: StoreSku[];
 }
 
@@ -166,7 +167,7 @@ function fromSku(sku: StoreSku): ShopProduct[] {
   if (bundled && bundled.length !== sku.bundled_skus?.length) return [];
   return [{
     sku_id: sku.id, type: data.type, name: sku.name, summary: sku.summary, premium_type: data.premium_type,
-    prices: sku.prices, preview_assets: sku.preview_asset_paths, variant_label: sku.selected_options?.[0]?.option_value,
+    prices: sku.prices, preview_assets: sku.preview_asset_paths, variant_label: sku.selected_options?.[0]?.option_value, variant_value: data.option_selector_display_value,
     bundled_products: bundled,
     items: data.item ? [{ ...data.item, sku_id: sku.id }] : bundled?.flatMap((p) => p.items ?? []),
   }];

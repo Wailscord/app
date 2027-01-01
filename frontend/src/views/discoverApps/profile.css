@@ -11,7 +11,7 @@
 .apps-actions .apps-small, .apps-actions .apps-tiny, .apps-infoPanel .apps-panelTitle { display: none; }
 .apps-columns { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px 48px; padding: 0 32px 32px; }
 .apps-columns[data-section=store] { grid-template-columns: minmax(0, 1fr); }
-.apps-main, .apps-about, .apps-about section, .apps-infoPanel, .apps-infoPanel > div, .apps-box, .apps-related, .apps-similar, .apps-review, .apps-target {
+.apps-main, .apps-about, .apps-about section, .apps-infoPanel, .apps-infoPanel > div, .apps-box, .apps-related, .apps-similar, .apps-target {
   display: flex;
   flex-direction: column;
 }
@@ -52,6 +52,9 @@
 .apps-infoPanel section > :first-child { margin-bottom: 12px; }
 .apps-tags { flex-wrap: wrap; gap: 8px; }
 .apps-command { gap: 16px; align-items: baseline; overflow-wrap: anywhere; }
+.apps-command > :first-child { background-color: var(--background-base-lowest); border: 1px solid var(--border-subtle); border-radius: 4px; font-size: 14px; font-weight: 400; padding: 2px 4px; }
+.apps-box.apps-dataAccess { gap: 8px; }
+.apps-intents { border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 16px; margin-bottom: 8px; padding-bottom: 16px; }
 .apps-intent { gap: 16px; }
 .apps-intent svg { flex: none; }
 .apps-intent > div > :first-child { margin-bottom: 4px; }
@@ -132,17 +135,6 @@
 .apps-targetRows button > div > div { display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .apps-targetRows svg { flex: none; }
 .apps-targetRows button > svg { padding: 4px; }
-.apps-consentContent { margin-top: 24px; padding: 16px; background: var(--background-mod-subtle); border: 1px solid var(--border-muted); border-radius: 8px; }
-.apps-scopes, .apps-review, .apps-guildPicker { display: flex; flex-direction: column; gap: 16px; }
-.apps-scopes, .apps-review { padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); }
-.apps-scopes .consoleConnectionScope { gap: 12px; }
-.apps-scopes .consoleConnectionScope svg { width: 20px; height: 20px; color: var(--text-muted); }
-.apps-guildPicker { gap: 8px; margin-top: 16px; }
-.apps-review { gap: 24px; }
-.apps-review .checkboxOption, .apps-denied { margin-top: 16px; }
-.apps-denied { display: flex; align-items: center; gap: 8px; }
-.apps-denied svg { flex: none; background: var(--background-feedback-mod-critical); color: var(--white); border-radius: 10%; width: 18px; height: 18px; }
-.apps-consentContent .consoleConnectionApplicationDetails { padding-top: 24px; }
 .apps-installed { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
 .apps-installed img { max-width: 100%; height: auto; margin-bottom: 8px; }
 .apps-installed > div { max-width: 274px; }

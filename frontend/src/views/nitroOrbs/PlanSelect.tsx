@@ -149,7 +149,7 @@ export function NitroPlanSelect(props: PlanRadioProps) {
     {country === "HR" && price?.currency.toLowerCase() === "eur" && <Text variant="body-sm/normal">
       {t("9hnZoK", { kunaPriceWithCurrency: billingMoney(Math.round(price.amount * 7.5345), "hrk") })}</Text>}
     {hasOffer && <Text variant="body-xs/normal">{tx("BHtnqA", { link: cancelArticle, $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</Text>}
-    {!hasOffer && <Text variant="body-sm/normal" color="text-subtle">{recurring ? t("jHqrJW") : tx("Om31w8", {
+    {!hasOffer && <Text variant={recurring ? "body-xs/medium" : "body-sm/normal"} color={recurring ? "text-muted" : "text-subtle"}>{recurring ? t("jHqrJW") : tx("Om31w8", {
       $link: (children, key) => <Anchor key={key} href="https://support.discord.com/hc/articles/4407269525911">{children}</Anchor> })}</Text>}
   </div>;
 }

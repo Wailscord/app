@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, ContextMenu, EmptyState, MenuGroup, MenuItem, MenuRadioItem, Modal, Popout, Scroller, Spinner } from "@/components/common";
+import { Button, ContextMenu, EmptyState, Heading, MenuGroup, MenuItem, MenuRadioItem, Modal, Popout, Scroller, Spinner, Text } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Guild } from "@/discord/types";
-import { ArrowsUpDownIcon, GiftIcon, LinkIcon, MoreHorizontalIcon, ShopIcon, SubscriptionIcon } from "@/icons";
+import { ArrowsUpDownIcon, ChevronSmallRightIcon, GiftIcon, LinkIcon, MoreHorizontalIcon, ShopIcon, SubscriptionIcon } from "@/icons";
 import { t, tx, type MessageKey } from "@/i18n";
 import { proxied } from "@/platform/native";
 import { channelPath, navigate, type Route } from "@/router";
@@ -13,7 +13,7 @@ import { isJoinedGuild } from "@/stores/guild";
 import { DiscoveryContent, useDiscoveryContentDismissed } from "@/stores/discovery";
 import { useLurkingStore } from "@/stores/lurking";
 import { useRolePreview } from "@/stores/rolePreview";
-import { displayName, Permissions } from "@/utils";
+import { displayName, guildIconURL, Permissions } from "@/utils";
 import { billingMoney } from "../billing/data";
 import { GameCommerceCheckout } from "../gameProfile/commerce/Checkout";
 import { copyText } from "../menus/shared";
@@ -53,10 +53,11 @@ function Hero({ guild, account, settings }: { guild: Guild; account: string; set
     return () => observer.disconnect();
   }, [description]);
   return <section className="serverShopHero">
-    <div><h2>{t("NZeik9", { guildName: guild.name })}</h2>
+    <img className="serverShopIcon" alt="" src={guildIconURL(guild, 64) ?? proxied("https://cdn.discordapp.com/assets/server_products/storefront/default-guild-icon.png")} />
+    <div><Heading level={2} variant="heading-xl/semibold" lineClamp={2}>{t("NZeik9", { guildName: guild.name })}</Heading>
       <p>{tx("7JwrlH", { username: displayName(user, member), usernameHook: (children, key) => <span key={key} style={{ color: color?.color }}>{children}</span> })}</p>
       <p ref={ref}>{description}</p>
-      {overflow && <button className="wc-focus-ring" onClick={() => expand(true)}>{t("J4cw1q")}</button>}
+      {overflow && <button className="wc-focus-ring" onClick={() => expand(true)}><Text tag="span" variant="body-sm/medium" color="text-strong">{t("J4cw1q")}</Text><ChevronSmallRightIcon size="xs" /></button>}
     </div>
     <ShopCover settings={settings} />
     {expanded && <Modal title={t("xPum5Q")} aria-label={t("D98gRz")} onClose={() => expand(false)}
@@ -115,9 +116,9 @@ export function ProductCard({ product, guild, selected, disabled, onPurchased }:
     </Popout>}
     <footer><div>{price(product)}<small>{productType(product)}</small></div><Action item={product} buy={buy} disabled={disabled} /></footer>
     {open && !checkout && <Modal title={product.name} subtitle={t("xImSei", { productType: productType(product), personName: guild.name })}
-      onClose={() => details(false)} footer={<div className="serverProductFooter">{price(product)}<Action item={product} buy={buy} disabled={disabled} /></div>}>
+      onClose={() => details(false)} footerInput={<Text variant="heading-xl/semibold" color="text-strong">{price(product)}</Text>} footer={<Action item={product} buy={buy} disabled={disabled} />}>
       <ProductBanner product={product} /><ProductContents product={product} />
-      <div className="serverProductDescription"><h3>{t("TNnDJs")}</h3><p>{product.description}</p></div>
+      <div className="serverProductDescription"><Heading level={3} variant="heading-lg/medium">{t("TNnDJs")}</Heading><p>{product.description}</p></div>
     </Modal>}
     {checkout && !disabled && <GameCommerceCheckout applicationId={checkout.product.application_id} skuId={checkout.product.id} gift={false} catalog={checkout}
       onCompleted={() => { purchased.current = true; }}
@@ -171,7 +172,7 @@ function Catalog({ guild, account, productId, subscriptions, products, startOnRo
   const active = chosen ?? (productId ? "products" : startOnRoles ? "subscriptions" : preview?.section ?? tabs[0]?.id);
   return <>
     {active === "teaser" ? <ShopPreviewHero guild={guild} account={account} kind="tab" /> : <Hero guild={guild} account={account} settings={data.settings} />}
-    <section className="serverShopCategories"><h3>{t("GF433I")}</h3>
+    <section className="serverShopCategories"><Heading level={3} variant="heading-xs/semibold">{t("GF433I")}</Heading>
       <div><div>{tabs.map(({ id, label, caption, Icon }) => <button key={id} className="wc-focus-ring" aria-pressed={id === active} onClick={() => select(id)}>
         <span><Icon width={20} height={20} /></span><div><strong>{label}</strong><small>{caption}</small></div>
       </button>)}

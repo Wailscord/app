@@ -71,7 +71,7 @@ function CallQuestCard({ quest, playing }: { quest: Quest; playing: boolean }) {
   const warning = useQuestWarning(quest, questPlatform(quest, chosen))?.text, tile = questThemedAsset(quest.id, quest.config.assets, "game_tile", theme);
   const reward = <QuestRewardTile quest={quest} size={enrolled ? 40 : 64} playing={active} />;
   return <section className="quest-call-card" aria-label={questTitle(quest)} onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)}>
-    {!enrolled && <div className="quest-call-reward"><Text variant="body-xs/medium">{t("o6FLcF")}</Text>{reward}</div>}
+    {!enrolled && <div className="quest-call-reward"><Text variant="footnote/medium">{t("o6FLcF")}</Text>{reward}</div>}
     <div className="quest-call-body">
       <header>{enrolled && playing ? reward : tile && <img src={tile} alt={quest.config.messages.game_title} />}
         <div><Text variant="heading-sm/semibold" color="text-strong">{playing ? progressCheer(quest) : t("EQa7os", { questName: quest.config.messages.quest_name })}</Text>

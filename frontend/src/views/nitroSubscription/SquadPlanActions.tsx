@@ -20,7 +20,7 @@ function Actions({ session, membership, offer, invite, refresh, onOfferApplied }
     (canceled || membership.subscription.status === SubscriptionStatus.ACTIVE && membership.subscription.renewal_mutations != null);
   useEffect(() => { onOfferApplied(claimed); }, [claimed, onOfferApplied]);
   return <>
-    {canceled && !continuing || claimed ? <Button variant="brand" submitting={actions.busy} disabled={claimed} onClick={actions.resubscribe}>{t("EFTJMQ")}</Button> :
+    {canceled && !continuing || claimed ? <Button variant="expressive" submitting={actions.busy} disabled={claimed} onClick={actions.resubscribe}>{t("EFTJMQ")}</Button> :
       <div className="squadActions">{invite}
         {canceled && eligible ? <Button fullWidth variant="secondary" onClick={actions.claimDiscount}>{t("eZa6K/", { percent })}</Button> :
           <Button fullWidth variant="secondary" disabled={canceled} onClick={actions.cancel}>{eligible ? t("JsnZTi", { percent }) : t("oO0EYw")}</Button>}</div>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Anchor, Avatar, Button, Heading, Spinner, Text } from "@/components/common";
+import { Anchor, Avatar, Heading, Spinner, Text, TextButton } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import { LinkExternalSmallIcon } from "@/icons";
 import { AppService, errorText, NativeEvents } from "@/platform/native";
@@ -38,7 +38,7 @@ function Pending({ view }: { view: Extract<View, { kind: "loading" | "qr" }> }) 
         {tx("Qq+A6i")}
       </Text>
       <div className="qrPasskey">
-        <Anchor href="https://discord.com/login" className="authLinkButton" title="Passkeys sign you in to Discord in your browser only.">
+        <Anchor href="https://discord.com/login" title="Passkeys sign you in to Discord in your browser only.">
           {t("/kpMDt")} <LinkExternalSmallIcon size="xs" />
         </Anchor>
       </div>
@@ -49,7 +49,7 @@ function Pending({ view }: { view: Extract<View, { kind: "loading" | "qr" }> }) 
 function Scanned({ user, restart }: { user: RemoteAuthUser; restart: () => void }) {
   return (
     <>
-      <Avatar src={avatarURL(user)} size={120} className="qrAvatar" aria-label={user.username} />
+      <Avatar src={avatarURL(user)} size={120} status="online" device="mobile" className="qrAvatar" aria-label={user.username} />
       <Heading variant="heading-xl/semibold" color="text-strong" className="authTitle">
         {t("apGCUT")}
       </Heading>
@@ -57,9 +57,7 @@ function Scanned({ user, restart }: { user: RemoteAuthUser; restart: () => void 
         {t("Cbl5JK", { username: user.username })}
       </Text>
       <div className="startOverButton">
-        <button type="button" className="authLinkButton" onClick={restart}>
-          {t("nOOhwo")}
-        </button>
+        <TextButton textVariant="body-sm/normal" onClick={restart}>{t("nOOhwo")}</TextButton>
       </div>
     </>
   );
@@ -104,7 +102,7 @@ function ActivePanel({ prompt, restart }: { prompt?: LoginPrompt; restart: () =>
   if (view.kind === "error") return (
     <>
       <Text role="alert" variant="body-md/normal" color="text-feedback-critical">{view.message}</Text>
-      <Button variant="link" onClick={restart}>{t("hxmQ/e")}</Button>
+      <TextButton textVariant="body-sm/normal" onClick={restart}>{t("hxmQ/e")}</TextButton>
     </>
   );
   return <Pending view={view} />;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@/components/common";
+import { Clickable, Text } from "@/components/common";
 import { t } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@/icons";
 import { Markdown, parseBio } from "@/markdown";
@@ -19,7 +19,7 @@ export function AppDescription({ description, picker }: { description: string; p
   const Chevron = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
   return <div className="apps-bioContainer">
     <div className="markup apps-bio" ref={body} data-expanded={expanded}><Markdown nodes={nodes} /></div>
-    {(expanded || overflow) && <Button variant="link" size="small" aria-expanded={expanded} icon={picker ? Chevron : undefined}
-      iconPosition="end" onClick={() => setExpanded(!expanded)}>{t(expanded ? "u4YJ8g" : "N/tajD")}</Button>}
+    {(expanded || overflow) && <Clickable className="apps-bioToggle wc-focus-ring" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      <Text tag="span" variant="body-sm/semibold" color="text-brand">{t(expanded ? "u4YJ8g" : "N/tajD")}</Text>{picker && <Chevron size="xs" color="var(--text-brand)" />}</Clickable>}
   </div>;
 }

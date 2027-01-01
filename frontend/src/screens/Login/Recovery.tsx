@@ -37,7 +37,7 @@ export function BlockedAccount({ status, busy, onRestore, onReturn }: BlockedPro
     <Heading variant="heading-xl/semibold" color="text-strong" className="authTitle">{title}</Heading>
     <Text className="recoveryText">{subtitle}</Text>
     <Button fullWidth autoFocus disabled={busy} onClick={onReturn}>{t("JhDw5o")}</Button>
-    <Text variant="body-sm/normal" color="text-muted" className="recoveryRestore">{tx("js2rr5", { $link: inlineLink(onRestore, busy) })}</Text>
+    <Text variant="body-md/normal" color="text-subtle" className="recoveryRestore">{tx("js2rr5", { $link: inlineLink(onRestore, busy) })}</Text>
   </div>;
 }
 
@@ -152,8 +152,8 @@ export function ResetPassword({ prompt, token, hidePhone, onResult, onCancel }: 
         <div className="authField"><TextInput label={t("8dM4FO")} name="password" type="password" revealable required autoFocus autoComplete="new-password" disabled={busy}
           value={password} onChange={setPassword} error={error} /></div>
         <div className="resetPasswordActions">
-          <Button type="submit" fullWidth submitting={busy} disabled={busy}>{t("FRep5/")}</Button>
-          <Button variant="secondary" fullWidth disabled={busy} onClick={onCancel}>{t("ETE/oC")}</Button>
+          <Button type="submit" fullWidth submitting={busy}>{t("FRep5/")}</Button>
+          <Button variant="secondary" fullWidth submitting={busy} onClick={onCancel}>{t("ETE/oC")}</Button>
         </div>
       </div>
     </form>

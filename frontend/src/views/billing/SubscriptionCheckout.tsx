@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Anchor, Button, Checkbox, Modal, Select, Spinner } from "@/components/common";
+import { Anchor, Button, Checkbox, Modal, Select, Spinner, Text } from "@/components/common";
 import { getLocale, t, tx } from "@/i18n";
 import { TagIcon } from "@/icons";
 import { useCountryCode, useCurrentUser, useExperimentBucket } from "@/stores";
@@ -42,7 +42,7 @@ function Review({ checkout, guildName, busy, acceptedTerms, onTerms, onSource, o
     {hosting ? <>
       <CheckoutItem label={t("6AKZvg", { gameName: checkout.order.gameName })} description={checkout.order.planName} price={planRate(checkout.plan)} />
       {!checkout.active && <p>{checkout.order.serverName} ({checkout.order.regionId})</p>}
-      {downgrade && <p role="status">{t("MmcIbA")}</p>}
+      {downgrade && <Text variant="body-sm/medium" color="text-muted" role="status">{t("MmcIbA")}</Text>}
     </> : "offer" in checkout ? <>
       <h3>{t("8CVUrV")}</h3>
       <div className="subscriptionPaymentSource"><span>{t("ZCsqqJ")}</span>
@@ -171,13 +171,13 @@ export function SubscriptionCheckout({ initial, guildName, onClose, onChanged, o
   return <Modal title={checkoutTitle(checkout, completion, guildName)}
     onClose={close} dismissable={!busy} className="subscriptionCheckout" footer={addingSource ? undefined : completion === "review" ? <>
       <Button variant="secondary" onClick={onBack ?? close} disabled={busy}>{t(onBack ? "13/7kX" : "4gTnU0")}</Button>
-      <NeedsSource missing={missingSource}><Button onClick={() => void submit()} submitting={busy} disabled={!acceptedTerms || hosting && !paidTerms || missingSource}>
+      <NeedsSource missing={missingSource}><Button variant={app || hosting ? "success" : "brand"} onClick={() => void submit()} submitting={busy} disabled={!acceptedTerms || hosting && !paidTerms || missingSource}>
         {subscriptionButton(checkout)}
       </Button></NeedsSource>
     </> : completion === "pending" ? <>
       <Button variant="secondary" onClick={close} disabled={busy}>{t("ti7FrI")}</Button>
       <Button submitting={busy} onClick={() => void verify()}>{t("w3ND8L")}</Button>
-    </> : <Button onClick={close}>{t(app || trial || hosting ? "JtWl+a" : "Ph+ecI")}</Button>}>
+    </> : <Button variant={app ? "secondary" : "brand"} onClick={close}>{t(app || trial || hosting ? "JtWl+a" : "Ph+ecI")}</Button>}>
     {addingSource ? <AddPaymentSource checkout={checkout} eligiblePaymentGateways={app ? checkout.tier.sku.eligible_payment_gateways : undefined}
       busy={busy} onBusyChange={setBusy} onSaved={(source) => selectSource(source.id, source)} onCancel={() => setAddingSource(false)} /> : completion === "review" ?
       <>

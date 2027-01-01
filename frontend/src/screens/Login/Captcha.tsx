@@ -5,7 +5,7 @@ import type { CaptchaSolution, DiscordError } from "@/platform/types";
 import { t } from "@/i18n";
 import { mountCaptcha, type ChallengeState } from "./captchaFrame";
 
-const GRAPHIC = "https://discord.com/assets/a1c385fb82c39bab.svg";
+export const captchaGraphic = () => proxied("https://discord.com/assets/a1c385fb82c39bab.svg");
 
 export interface CaptchaProps {
   challenge: DiscordError;
@@ -17,7 +17,9 @@ export interface CaptchaProps {
   busy: boolean;
 }
 
-export function Captcha({ challenge, loginPrompt, ticket, signal, onSolved, onCancel, busy }: CaptchaProps) {
+type ChallengeProps = Omit<CaptchaProps, "onCancel">;
+
+export function CaptchaChallenge({ challenge, loginPrompt, ticket, signal, onSolved, busy }: ChallengeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<ChallengeState>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -28,20 +30,24 @@ export function Captcha({ challenge, loginPrompt, ticket, signal, onSolved, onCa
   }, [challenge, loginPrompt, ticket, signal, busy, attempt]);
 
   const loading = busy || state === "loading";
+  return <div className="captchaContainer">
+    <div className={state === "expanded" ? "captchaFrame captchaFrameExpanded" : "captchaFrame"} ref={ref} />
+    {loading && <Spinner type="spinningCircle" aria-label={t("pfChQr")} />}
+    {!loading && (state === "unsupported" || state === "failed") && <>
+      <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t(state === "unsupported" ? "hxaxdR" : "HQdHg6")}</Text>
+      {state === "failed" && <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t("w3ND8L")}</Button>}
+    </>}
+  </div>;
+}
+
+export function Captcha({ onCancel, ...challenge }: CaptchaProps) {
   return <div className="captchaStep centeringWrapper">
-    <img className="captchaGraphic" src={proxied(GRAPHIC)} alt="" />
+    <img className="captchaGraphic" src={captchaGraphic()} alt="" />
     <Heading variant="heading-xl/semibold" className="authTitle">{t("FpoiHe")}</Heading>
     <Text variant="body-md/normal" color="text-muted">{t("/CidxO")}</Text>
-    <div className="captchaContainer">
-      <div className={state === "expanded" ? "captchaFrame captchaFrameExpanded" : "captchaFrame"} ref={ref} />
-      {loading && <Spinner type="spinningCircle" aria-label={t("pfChQr")} />}
-      {!loading && (state === "unsupported" || state === "failed") && <>
-        <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t(state === "unsupported" ? "hxaxdR" : "HQdHg6")}</Text>
-        {state === "failed" && <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t("w3ND8L")}</Button>}
-      </>}
-    </div>
+    <CaptchaChallenge {...challenge} />
     <div className="mfaFooter">
-      <Button variant="secondary" onClick={onCancel} disabled={busy}>{t("1MrpWO")}</Button>
+      <Button variant="secondary" onClick={onCancel} disabled={challenge.busy}>{t("1MrpWO")}</Button>
     </div>
   </div>;
 }

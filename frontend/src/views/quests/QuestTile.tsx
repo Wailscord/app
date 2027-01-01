@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Button, Select, Text, TextBadge, Tooltip, cx } from "@/components/common";
+import { Button, Select, Text, TextBadge, Tooltip, TextButton, cx } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { refreshed } from "@/stores/copyRefresh";
 import { CheckmarkSmallBoldIcon, CircleErrorIcon, CircleInformationIcon, CloudIcon, GameControllerIcon, LinkExternalMediumIcon, MoreHorizontalIcon, OrbsIcon, PlayIcon, ScreenIcon } from "@/icons";
@@ -39,8 +39,8 @@ function Hint({ quest }: { quest: Quest }) {
   const Icon = error ? CircleErrorIcon : CircleInformationIcon;
   return <div className="quest-tile-hint" role="status">
     <div><Icon size="xs" color={error ? "var(--icon-feedback-critical)" : "currentColor"} aria-hidden /><Text variant="body-xs/medium" color="text-muted">{text}</Text></div>
-    {error && <Button variant="link" size="small" onClick={() => openConnectionHelper(quest)}>{t("yKJi+/")}</Button>}
-    {!error && warning?.register && <Button variant="link" size="small" onClick={() => openSettings("registered-games")}>{t("AVDyEj")}</Button>}
+    {error && <TextButton textVariant="body-sm/semibold" onClick={() => openConnectionHelper(quest)}>{t("yKJi+/")}</TextButton>}
+    {!error && warning?.register && <TextButton textVariant="body-sm/semibold" onClick={() => openSettings("registered-games")}>{t("AVDyEj")}</TextButton>}
   </div>;
 }
 
@@ -57,7 +57,7 @@ function Header({ quest, layout, place, featured, hovered }: { quest: Quest; lay
         <div className="quest-tile-pills">
           {featured && !expired && <TextBadge expressive>{t("Jt6u7B")}</TextBadge>}
           {quest.preview && <TextBadge>{t("SKNnqq")}</TextBadge>}
-          {place === "shelf" ? <QuestBadge quest={quest} /> : (leading != null || layout.duration) && <QuestBadge quest={quest} content={{ leading, task: layout.duration }} />}
+          {(leading != null || layout.duration) && <QuestBadge quest={quest} content={{ leading, task: layout.duration }} />}
         </div>
         {isVideoQuest(quest) && <Tooltip text={watch}><button className="quest-round-button wc-focus-ring" aria-label={t("RscU7I")} onClick={() => openVideoQuest(quest, surface)}><PlayIcon aria-hidden /></button></Tooltip>}
         <QuestMenu quest={quest} surface={surface} more={false}><button className="quest-round-button wc-focus-ring" aria-label={t("DEoVWZ")}><MoreHorizontalIcon aria-hidden /></button></QuestMenu>
@@ -130,7 +130,6 @@ function showsSponsor(quest: Quest): boolean {
 function Footer({ quest, layout, place }: { quest: Quest; layout: TileLayout; place: CTAPlace }) {
   const blocked = useQuestStore((state) => state.enrollmentBlockedUntil != null), state = questState(quest), launch = useQuestActivity(quest);
   const cta = <QuestCTA quest={quest} place={place} size="medium" />, name = sponsorLabel(quest), active = state === "enrolled" || state === "incomplete";
-  if (place === "shelf") return cta;
   if (place === "embed") return blocked ? <><Button variant="secondary" disabled fullWidth>{t("V293qn")}</Button><Button fullWidth onClick={openBlockedDialog}>{t("vY9GgG")}</Button></>
     : <><Button variant="secondary" fullWidth onClick={() => state.startsWith("expired") && state !== "expiredClaimable" ? openSponsor(quest) : navigate(`/quest-home#${quest.id}`)}>{state.startsWith("expired") && state !== "expiredClaimable" ? name : t("LLLLPD")}</Button>{cta}</>;
   if (state === "unenrolled" && blocked) return <><Button variant="secondary" disabled fullWidth>{t("8LKchl")}</Button><Button fullWidth onClick={openBlockedDialog}>{t("vY9GgG")}</Button></>;
@@ -148,7 +147,7 @@ function ConsoleChoice({ quest, cta }: { quest: Quest; cta: ReactNode }) {
 }
 
 export const tileId = (id: string) => `quest-tile-${id}`;
-export function QuestTile({ quest, place = "tile", featured = false, highlighted = false, id }: { quest: Quest; place?: "tile" | "shelf" | "embed"; featured?: boolean; highlighted?: boolean; id?: string }) {
+export function QuestTile({ quest, place = "tile", featured = false, highlighted = false, id }: { quest: Quest; place?: "tile" | "embed"; featured?: boolean; highlighted?: boolean; id?: string }) {
   const layout = useTileLayout(), [hovered, setHovered] = useState(false), headingId = `${id ?? tileId(quest.id)}-title`;
   return <article id={id ?? tileId(quest.id)} tabIndex={-1} className={cx("quest-tile", layout.shorter && "quest-tile-shorter", highlighted && "quest-tile-highlight")}
     aria-labelledby={layout.title ? headingId : undefined} aria-label={layout.title ? undefined : quest.config.messages.quest_name}

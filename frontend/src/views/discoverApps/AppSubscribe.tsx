@@ -27,7 +27,7 @@ function ServerSelection({ ids, select, close, preferred }: { ids: string[]; sel
     const icon = guildIconURL(guild, 32);
     return [{ value: id, label: <span className="apps-subscriptionGuild">
       {icon ? <img alt="" src={icon} width={24} height={24} /> : <ServerIcon size="md" />}
-      <span>{guild.name}{id === current && <Text variant="body-xs/normal" color="text-muted">{t("RjtuAI")}</Text>}</span>
+      <span>{guild.name}{id === current && <Text variant="body-xs/normal">{t("RjtuAI")}</Text>}</span>
     </span> }];
   });
   const index = options.findIndex(({ value }) => value === current);

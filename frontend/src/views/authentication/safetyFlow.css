@@ -1,16 +1,18 @@
 .safetyFlow { background-position: center; background-size: cover; }
-.safetyFlowCard { background: var(--background-surface-higher); border-radius: var(--radius-lg); box-shadow: var(--shadow-high); display: flex; max-width: calc(100% - 32px); min-height: 480px; overflow: hidden; width: 760px; }
+.safetyFlowCard { background: var(--background-surface-higher); border-radius: var(--radius-lg); box-shadow: var(--shadow-border), var(--shadow-high); box-sizing: border-box; display: flex; gap: 16px; height: 520px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow: hidden; padding: 16px; width: 750px; }
 .safetyFlowSteps { background: var(--background-surface-highest); box-sizing: border-box; display: flex; flex: 0 0 240px; flex-direction: column; justify-content: space-between; padding: 32px 32px 40px; }
-.safetyFlowSteps ol { display: grid; gap: 12px; list-style: none; margin: 24px 0 0; padding: 0; }
-.safetyFlowSteps li { align-items: center; display: flex; gap: 8px; }
-.safetyFlowNumber { align-items: center; background: var(--background-mod-strong); border-radius: 50%; color: var(--text-default); display: flex; flex: none; font-size: 12px; height: 24px; justify-content: center; width: 24px; }
-[data-done] > .safetyFlowNumber { background: var(--status-positive); color: var(--white); }
+.safetyFlowSteps .display-md { text-transform: capitalize; }
+.safetyFlowSteps ol { list-style: none; margin: 16px 0 0; padding: 0; }
+.safetyFlowSteps li { align-items: center; border-bottom: 1px solid var(--border-muted); display: flex; gap: 16px; padding: 16px 0; }
+.safetyFlowSteps li:last-child { border-bottom: 0; }
+.safetyFlowSteps li[data-done] > :last-child { text-decoration: line-through; }
+.safetyFlowNumber { align-items: center; background: var(--background-mod-subtle); border-radius: 50%; color: var(--icon-feedback-positive); display: flex; flex: none; height: 32px; justify-content: center; width: 32px; }
 .safetyFlowStep { display: flex; flex: 1; flex-direction: column; gap: 24px; min-width: 0; padding: 32px 32px 40px; }
 .safetyFlowText { display: grid; gap: 16px; }
-.safetyFlowStep footer { display: flex; justify-content: flex-end; margin-top: auto; }
-.safetyFlowFailed { align-items: center; box-sizing: border-box; flex-direction: column; gap: 8px; justify-content: center; min-height: 0; padding: 32px; text-align: center; width: 440px; }
+.safetyFlowStep footer { border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; margin-top: auto; padding-top: 16px; }
+.safetyFlowFailed { align-items: center; flex-direction: column; gap: 4px; justify-content: center; height: auto; padding: 32px; text-align: center; width: 384px; }
 .safetyFlowFailed > div:last-child { display: flex; gap: 8px; margin-top: 16px; width: 100%; }
-.guardianStep { align-items: center; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-high); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-height: calc(100% - 64px); max-width: calc(100% - 32px); overflow: auto; padding: 24px; text-align: center; width: 520px; }
+.guardianStep { align-items: center; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-high); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-height: calc(100% - 64px); max-width: calc(100% - 32px); overflow: auto; padding: 24px; text-align: center; width: 480px; }
 .guardianBack { align-self: flex-start; }
 .guardianRequests { background: var(--background-surface-highest); border-radius: var(--radius-lg); list-style: none; margin: 0; padding: 0; width: 100%; }
 .guardianRequest { align-items: center; display: flex; gap: 8px; padding: 12px 16px; text-align: start; }

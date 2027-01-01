@@ -21,11 +21,11 @@
 .billingSDKChallenge > .billingSDKFrame { flex: 1; }
 .billingHostedMethod > select { width: 100%; padding: 12px; color: var(--text-strong); background: var(--input-background-default); border: 1px solid var(--input-border-default); border-radius: var(--radius-sm); }
 .billingMethodGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.billingMethodGrid > button { justify-content: start; }
-.billingAddress, .billingReceipt { display: flex; flex-direction: column; gap: 16px; }
-.billingAddressRow { display: flex; gap: 16px; }
-.billingAddressRow > * { flex: 1 1 0; min-width: 0; }
-.billingAddress[data-layout^="settings"] > .billingAddressRow:last-child { max-width: 75%; }
+.billingGiftCard { display: flex; align-items: center; gap: var(--space-4); width: max-content; padding: 0; background: none; cursor: pointer; }
+.billingAddress, .billingReceipt { display: flex; flex-direction: column; gap: 20px; }
+.billingAddressRow { display: flex; }
+.billingAddressRow > div { box-sizing: border-box; min-width: 0; }
+.billingAddressRow > div + div { padding-inline-start: 20px; }
 .billingReceipt > [role="alert"] { color: var(--text-feedback-critical); }
 .paymentSourceSummary, .paymentSourceTitle { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .paymentSourceSummary { gap: 12px; }
@@ -36,7 +36,8 @@
 .billingButtons { display: flex; justify-content: end; gap: 12px; margin-block: 16px; flex-wrap: wrap; }
 @media (max-width: 480px) {
   .billingMethodGrid { grid-template-columns: 1fr; }
-  .billingAddressRow { flex-direction: column; }
+  .billingAddressRow { flex-direction: column; gap: 20px; }
+  .billingAddressRow > div { width: 100% !important; padding: 0 !important; }
 }
 .browserCheckout { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 24px; text-align: center; }
 .browserCheckout > button { margin-top: 12px; }

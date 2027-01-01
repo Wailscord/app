@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Checkbox, Modal, Spinner, TextInput } from "@/components/common";
+import { Button, Checkbox, Modal, Spinner, Text, TextInput } from "@/components/common";
 import { t } from "@/i18n";
 import { useCurrentUser, useGuild } from "@/stores";
 import { api } from "@/stores/actions/messages";
@@ -16,14 +16,14 @@ const themePresets = [[1, "+k8Q/o", "#69426A", "#111731"], [9, "tXRcxU", "#5359A
 function ThemeConfiguration({ value, change, disabled }: { value: GuildTheme; change: (value: GuildTheme) => void; disabled: boolean }) {
   return <div className="boostConfiguration">
     <Checkbox checked={value.enabled} disabled={disabled} onChange={(enabled) => change({ ...value, enabled })}>{t("aZpFFn")}</Checkbox>
-    <fieldset disabled={disabled} className="boostThemePresets"><legend>{t("jSrqR2")}</legend>{themePresets.map(([id, label, first, second]) =>
+    <fieldset disabled={disabled} className="boostThemePresets"><legend><Text tag="span" variant="body-sm/semibold">{t("jSrqR2")}</Text></legend>{themePresets.map(([id, label, first, second]) =>
       <button type="button" key={id} aria-pressed={value.preset_id === id} style={{ background: `linear-gradient(${first}, ${second})` }}
         onClick={() => change({ enabled: true, preset_id: id, custom_user_theme_settings: null })}>{t(label)}</button>)}</fieldset>
     <TextInput type="color" label={t("zSbMdX")} disabled={disabled} value={value.custom_user_theme_settings?.colors[0] ?? "#5865F2"}
       onChange={(color) => change({ enabled: true, preset_id: null, custom_user_theme_settings: {
         colors: [color], gradient_color_stops: [], gradient_angle: 0, base_mix: 74,
       } })} />
-    <p>{t("HkvkHP")}</p>
+    <Text variant="body-xs/medium" color="text-muted">{t("HkvkHP")}</Text>
   </div>;
 }
 export function PowerupConfiguration({ guildId, account, powerup, onClose }: { guildId: string; account: string; powerup: GuildSpacePowerup; onClose: () => void }) {

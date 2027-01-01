@@ -16,3 +16,5 @@
 .nm-countdown > div:last-child > div + div::before { content: ":"; position: absolute; top: 6px; inset-inline-start: -12px; color: var(--text-strong); font-size: 18px; }
 .nm-countdown span { display: flex; gap: 2px; }
 .nm-countdown span > span { display: grid; place-items: center; width: 24px; height: 36px; border-radius: 6px; background: var(--background-mod-normal); }
+.nm-displayName.heading-xxl\/semibold { max-width: 380px; overflow: hidden; font-size: 44px; line-height: normal; text-overflow: ellipsis; white-space: nowrap; }
+.nm-displayName:has([data-effect], [style*="font-family"]) { overflow: visible; }

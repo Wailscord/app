@@ -1,7 +1,7 @@
 import { Avatar, Button, Modal, Spinner, Text } from "@/components/common";
 import { t } from "@/i18n";
-import { DenyIcon, EyeSlashIcon, GameControllerIcon } from "@/icons";
-import { errorText } from "@/platform/native";
+import { CrownIcon, DenyIcon, EyeSlashIcon, GameControllerIcon, UserIcon } from "@/icons";
+import { errorText, proxied } from "@/platform/native";
 import { isBlocked, isBlockedOrIgnored, isIgnored, useCurrentUser, useMember, useRelationshipStore, useUser } from "@/stores";
 import { requestMembers } from "@/stores/actions/members";
 import { applicationIconURL, displayName, userAvatarURL } from "@/utils";
@@ -51,7 +51,18 @@ export function useFloatingSelf(...content: unknown[]) {
   return { ownRow, scroller, floatingSelf };
 }
 
-export function WidgetIdentity({ guildId, userId, suffix = false, secondary, rank, children }: { guildId: string; userId: string; suffix?: boolean; secondary?: ReactNode; rank?: number | null; children?: ReactNode }) {
+const medalArt = [
+  ["2babfb296a4477affb8d33a3373319a8d5032f7bbaa5c679f35aa3a879547499", "40875baf2ee95e3a3565c352102de84f40e14d109c20f9624b5121b8bd26cf71"],
+  ["f86a84ce3eb0d44fa03c308be330f508fbcdec9528cd7969c8f7530cdd058898", "61de4c8a747fbce4c3772d27eeffbea00e3f3fbefd2a972d9d25b96d7116f042"],
+  ["e87b249cc95509b720aae7d01a178fa3b37853797f9ad0b87c93c78934854c1f", "4b18fe6b4c48532112a9ea66da62f20f7690a0de57378da9d92f091eba06f2f5"],
+].map((files) => files.map((file) => proxied(`https://cdn.discordapp.com/assets/content/${file}.png`)));
+
+export function RankMedal({ rank, className }: { rank: number; className?: string }) {
+  const [small, large] = medalArt[rank - 1];
+  return <img className={className} width={24} height={24} src={small} srcSet={`${small} 1x, ${large} 2x`} alt={t("I4JiAQ", { rank })} />;
+}
+
+export function WidgetIdentity({ guildId, userId, suffix = false, secondary, rank, medals = false, label = false, crown = false, children }: { guildId: string; userId: string; suffix?: boolean; medals?: boolean; label?: boolean; crown?: boolean; secondary?: ReactNode; rank?: number | null; children?: ReactNode }) {
   const user = useUser(userId);
   const member = useMember(guildId, userId);
   useRelationshipStore((state) => state.v);
@@ -61,10 +72,10 @@ export function WidgetIdentity({ guildId, userId, suffix = false, secondary, ran
   if (!user && !hidden) return null;
   return <div className="hubUserRow" data-self={suffix || undefined}>
     <button className="hubIdentity" type="button" disabled={!user || hidden} onClick={() => openUserProfileModal(userId, guildId, "activity")}>
-      {rank === null && <span className="hubRank" aria-label={t("oHdW+u")}>?</span>}
-      {rank != null && <span className="hubRank" aria-label={t("I4JiAQ", { rank })}>{rank}</span>}
-      {hidden ? <span className="hubRedacted">{blocked ? <DenyIcon size="sm" /> : <EyeSlashIcon size="sm" />}</span> : <Avatar size={32} src={user ? userAvatarURL(user, false, 64) : undefined} aria-hidden />}
-      <span className="hubIdentityText"><Text tag="span" variant="body-sm/semibold">{suffix && !hidden ? t("subXXA", { name }) : name}</Text>{!hidden && secondary}</span>
+      {rank === null && <span className="hubRank" aria-label={t("oHdW+u")}><Text tag="span" variant="body-sm/semibold" color="text-muted">?</Text></span>}
+      {rank != null && (rank <= 3 && medals ? <RankMedal rank={rank} className="hubRank" /> : <span className="hubRank" aria-label={t("I4JiAQ", { rank })}><Text tag="span" variant="body-sm/semibold" color="text-muted">{rank}</Text></span>)}
+      {hidden ? <span className="hubRedacted">{blocked ? <DenyIcon size="xs" /> : <EyeSlashIcon size="xs" />}</span> : <span className="hubAvatar"><Avatar size={32} src={user ? userAvatarURL(user, false, 64) : undefined} aria-hidden />{crown && <CrownIcon size="xxs" aria-hidden />}</span>}
+      <span className="hubIdentityText"><Text tag="span" variant="heading-xs/semibold" color={hidden ? "text-subtle" : "text-default"} lineClamp={1}>{label && suffix && !hidden ? t("subXXA", { name }) : name}</Text>{!hidden && secondary}</span>
     </button>
     {!hidden && children}
   </div>;
@@ -89,7 +100,7 @@ export function Players({ guildId, userIds, total, label }: { guildId: string; u
   const visible = userIds.filter((id) => !isBlockedOrIgnored(id)).slice(0, 5);
   const overflow = Math.max(0, total - visible.length);
   return <>
-    <Button size="small" variant="secondary" disabled={!visible.length} aria-label={label} onClick={() => setOpen(true)}>{total}</Button>
+    <button type="button" className="hubPlayers" disabled={!visible.length} aria-label={label} onClick={() => setOpen(true)}><UserIcon size="custom" width={14} height={14} color="var(--icon-subtle)" aria-hidden /><Text tag="span" variant="body-sm/medium" color="text-subtle">{total}</Text></button>
     {open && <Modal title={label} onClose={() => setOpen(false)} size="small"><div className="hubWidgetList">{visible.map((id) => <WidgetIdentity key={id} guildId={guildId} userId={id} />)}{overflow > 0 && <Text color="text-subtle">{t("F6iMs4", { count: overflow })}</Text>}</div></Modal>}
   </>;
 }

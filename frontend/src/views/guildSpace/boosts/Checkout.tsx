@@ -198,7 +198,7 @@ export function BoostPurchase({ guildId, account, required, onClose, onComplete,
       {step === "slots" && <Button submitting={busy} onClick={() => void run(() => finish(free.slice(0, selected).map((slot) => slot.id)))}>{t("ZU5x5w", { slotCount: selected })}</Button>}
       {step === "quantity" && <Button submitting={busy} disabled={!choice} onClick={() => { if (full) void run(() => review()); else setStep("upsell"); }}>{t("3PatSz")}</Button>}
       {step === "review" && <NeedsSource missing={!checkout?.paymentSourceId}>
-        <Button submitting={busy} disabled={!accepted || !checkout?.paymentSourceId} onClick={() => void run(submit)}>{checkout ? boostButton(checkout) : t("eUEeCt")}</Button></NeedsSource>}
+        <Button variant="success" submitting={busy} disabled={!accepted || !checkout?.paymentSourceId} onClick={() => void run(submit)}>{checkout ? boostButton(checkout) : t("eUEeCt")}</Button></NeedsSource>}
       {step === "pending" && <Button submitting={busy} onClick={() => void run(verify)}>{t("w3ND8L")}</Button>}
     </>}>
     {step === "loading" && !error && <Spinner aria-label={t("pfChQr")} />}

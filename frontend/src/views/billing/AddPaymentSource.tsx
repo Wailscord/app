@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Button, Heading, Spinner, Text, TextInput } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t, type MessageKey } from "@/i18n";
-import { PaymentTypeCashAppIcon, PaymentTypePayPalIcon, PaymentTypeVenmoIcon } from "@/icons";
+import { PaymentTypeCashAppIcon, PaymentTypePayPalIcon, PaymentTypeVenmoIcon, PlusSmallIcon } from "@/icons";
 import { isMock } from "@/platform/native";
 import { useExperimentBucket } from "@/stores/experiments";
 import { AddCard } from "./AddCard";
@@ -242,11 +242,12 @@ export function AddPaymentSource({ checkout, busy, onBusyChange, onSaved, onCanc
     onSaved={complete} onCancel={(abandon) => abandon ? onCancel() : setMethod(undefined)} />;
   const methods = allowedEnrollmentMethods(context, eligiblePaymentGateways);
   return <div className="billingEnrollment"><h3>{t("tywMsW")}</h3>
-    <div className="billingMethodGrid">{methods.map((method) => <Button key={method.type} variant="secondary" disabled={busy}
+    <div className="billingMethodGrid">{methods.map((method) => <Button key={method.type} variant="secondary" fullWidth disabled={busy}
       onClick={() => { setError(""); setMethod(method); }}>{method.type === 99 ? "Apple Pay / Google Pay / Link" : t(method.label)}</Button>)}</div>
     {methods.length === 0 && <p role="status">{t("6d44F5")}</p>}
     {giftCardsEnabled && (!eligiblePaymentGateways?.length || eligiblePaymentGateways.includes(10)) &&
-      <Button variant="secondary" onClick={() => setGiftCard(true)}>{t("iBFPMf")}</Button>}
+      <button type="button" className="billingGiftCard wc-focus-ring" disabled={busy} onClick={() => setGiftCard(true)}>
+        <PlusSmallIcon color="var(--text-brand)" /><Text tag="span" variant="body-sm/medium" color="text-brand">{t("iBFPMf")}</Text></button>}
     <p>{t("h6V3uK")}</p><div className="billingButtons"><Button variant="secondary" onClick={onCancel}>{t("4gTnU0")}</Button></div>
   </div>;
 }

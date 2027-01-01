@@ -69,7 +69,7 @@ function PlanCard({ sku, plan, offer, listings, subscription }: CardProps) {
   const reduced = choices.some(({ id, oldPrice }) => id === selected && oldPrice);
   const { label, disabled, hint } = cardAction(sku, plan, offer.discount && !reduced ? {} : offer, samePlanTier(sku, current));
   const trial = nitro && offer.trial?.subscription_trial.sku_id === sku ? offer.trial.subscription_trial : undefined;
-  const button = <Button fullWidth icon={NitroWheelIcon} variant={nitro && selected ? "brand" : "secondary"} disabled={disabled || !selected}
+  const button = <Button fullWidth icon={NitroWheelIcon} variant={nitro && selected ? "expressive" : "secondary"} disabled={disabled || !selected}
     onClick={() => { if (selected) openNitroPlan(sku, selected); }}>{label}</Button>;
   return <article className="planCard" data-plan={nitro ? "nitro" : "basic"}>
     {nitro && <img className="planCardWumpus" alt="" src={proxied(wumpus)} />}

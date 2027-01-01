@@ -62,8 +62,7 @@ button.apps-storeTitle:hover { text-decoration: underline; }
 .apps-benefit { display: flex; gap: 16px; width: 100%; }
 .apps-benefit > span { flex: 0 0 24px; height: 24px; font-size: 24px; line-height: 24px; }
 .apps-productModal .modalBodyInner { padding: 0; }
-.apps-productModal .modalActionBarTrailing { width: 100%; align-items: center; justify-content: space-between; }
-.apps-productButtons { flex-wrap: wrap; margin-inline-start: auto; }
+.apps-productModal .modalActionBarTrailing { align-items: center; }
 .apps-subscriptionGuild { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .apps-serverSubscribed { display: flex; align-items: center; gap: 5px; }
 .apps-subscriptionGuild > img, .apps-serverSubscribed > img { border-radius: 50%; }

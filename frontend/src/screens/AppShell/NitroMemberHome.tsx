@@ -20,7 +20,7 @@ import "./nitroMemberHome.css";
 const content = "https://cdn.discordapp.com/assets/content/";
 function Header() {
   return <nav className="nm-nav" aria-label={t("Ipxkog")}>
-    <Text variant="nitro-sm" color="text-strong" className="nm-brand"><NitroWheelIcon size="md" />{t("Ipxkog")}</Text>
+    <Text variant="nitro-xs" color="text-strong" className="nm-brand"><NitroWheelIcon size="md" />{t("Ipxkog")}</Text>
     <div>
       <WishlistButton skuId={nitroWishlistSku} productName={t("lG6a5x")} size="sm" />
       <Button size="small" variant="overlay-secondary" icon={GiftIcon} onClick={openGiftSelection}>{t("Ve9Ge6")}</Button>

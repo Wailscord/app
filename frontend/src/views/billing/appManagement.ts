@@ -106,7 +106,7 @@ export async function managedApp(session: PrivatePanelSession, target: AppMember
     details.renewal = { ...details.renewal, currency: invoice.currency, price: next.amount };
   }
   const currencies = invoice?.checkout_context?.allowed_currencies?.filter((value) => /^[a-z]{3}$/i.test(value)) ?? [];
-  return { ...details, target, price, priceCurrency: invoice?.currency, currencies, sourceId: sub.payment_source_id,
+  return { ...details, target, price, priceCurrency: invoice?.currency, total: invoice?.total, currencies, sourceId: sub.payment_source_id,
     gateways: sub.eligible_payment_gateways ?? undefined,
     methods: methods.map(({ id, last_4, brand, email, username, bank, type, payment_gateway }) => ({ id, last_4, brand, email, username, bank, type, payment_gateway,
       disabled: invoice?.checkout_context?.payment_sources?.some((entry) => entry.id === id && !entry.enabled) })),

@@ -93,8 +93,8 @@ function LoseStep({ membership, go, close, offer, california }: StepProps & { of
       <Button variant="secondary" onClick={() => close(false)}>{t("rzVN6j")}</Button>}
     <Button onClick={() => go("confirm")}>{t(california ? "PfnxqD" : "3PatSz")}</Button>
   </>}>
-    <div className="nitroDialogStack"><LossList tier={tier} onClose={() => close(false)} />
-      {discount && <OfferCard membership={membership} offer={discount} state="available" />}</div>
+    <LossList tier={tier} onClose={() => close(false)} />
+    {discount && <div className="nitroPreview"><OfferCard membership={membership} offer={discount} state="available" /></div>}
   </Modal>;
 }
 
@@ -112,7 +112,7 @@ function ConfirmStep({ session, membership, go, close }: StepProps) {
   return <Modal title={t(squad ? "qbDPGM" : "LZunzZ")} subtitle={subtitle} onClose={() => close(false)} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("rzVN6j")}</Button>
     {more ? <Button variant="danger" onClick={() => go("preview")}>{t("PDTjLN")}</Button> :
-      <Button submitting={busy} onClick={() => void run(async () => { await cancelNitro(session, membership); close(true); })}>{t("cY+Oob")}</Button>}
+      <Button variant="danger" submitting={busy} onClick={() => void run(async () => { await cancelNitro(session, membership); close(true); })}>{t("cY+Oob")}</Button>}
   </>}><Failure error={error} /></Modal>;
 }
 
@@ -127,7 +127,7 @@ function PreviewStep({ session, membership, close }: FlowProps) {
   const rows = invoice ? renewalRows(invoice, plans) : [];
   return <Modal title={t("LZunzZ")} subtitle={subtitle} onClose={() => close(false)} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("rzVN6j")}</Button>
-    <Button submitting={busy} disabled={!invoice} onClick={() => void run(async () => { await cancelNitro(session, membership); close(true); })}>
+    <Button variant="danger" submitting={busy} disabled={!invoice} onClick={() => void run(async () => { await cancelNitro(session, membership); close(true); })}>
       {t("yxFzdO", { planPremiumType: t(tierNames[planTier(subscription) ?? "nitro"]) })}</Button>
   </>}>
     {!invoice && !error ? <Spinner aria-label={t("pfChQr")} /> : <div className="nitroDialogStack"><Text variant="body-md/semibold">{t("iqhIp4")}</Text>
@@ -147,7 +147,7 @@ function DiscountStep({ session, membership, close, go, offer }: StepProps & { o
       paidURL: paidTerms, helpdeskArticle: paidTerms })}
     onClose={() => close(false)} dismissable={!busy} footer={<>
       <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("zl7LZp")}</Button>
-      <Button icon={NitroWheelIcon} submitting={busy} onClick={() => void run(async () => { await redeemOffer(session, subscription, offer); go("applied"); })}>{t("CKSuZJ")}</Button>
+      <Button submitting={busy} onClick={() => void run(async () => { await redeemOffer(session, subscription, offer); go("applied"); })}>{t("CKSuZJ")}</Button>
     </>}>
     <div className="nitroModalBody"><OfferCard membership={membership} offer={offer} state="confirming" /><Failure error={error} /></div>
   </IllustratedModal>;

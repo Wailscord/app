@@ -1,9 +1,11 @@
-.boostNotices { display: grid; gap: 12px; }
+.boostNotices { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
 .boostNotices:not(:has(> :nth-child(2))) { display: none; }
-.boostLevelsNotice, .boostLosing { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-md); background: var(--background-surface-high); }
-.boostLosing { border: 1px solid var(--border-feedback-warning); }
-.boostFilmCard { position: relative; overflow: clip; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-surface-high); }
-.boostFilmCard > div:last-child:not([role]) { display: grid; gap: 4px; padding: 12px; }
+.boostLevelsNotice { padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.boostLosing { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px; border: 1px solid var(--background-feedback-mod-warning); border-radius: var(--radius-sm); background: var(--background-feedback-mod-warning); text-align: center; }
+.boostLosing > svg { margin-bottom: 4px; }
+aside > .boostFilmCard { flex: none; margin: 0 16px 16px; }
+.boostFilmCard { position: relative; overflow: clip; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--background-base-lower); }
+.boostFilmCard > div:last-child:not([role]) { display: grid; gap: 4px; padding: 16px; text-align: center; }
 .boostFilmPreview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; cursor: pointer; }
 .boostFilmPreview > img { width: 100%; height: 100%; object-fit: cover; }
 .boostFilmPreview > span:first-of-type { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; width: 48px; height: 48px; border-radius: 50%; background: #0009; color: #fff; }

@@ -1,30 +1,54 @@
 .mfaHeader {
   display: grid;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  padding-inline-end: 24px;
   text-align: start;
+}
+.mfaClose {
+  inset-inline-end: 12px;
+  position: absolute;
+  top: 12px;
+}
+.authBox:has(.mfaStep) {
+  padding: 24px;
+}
+.mfaModal .modalHeaderTitle {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.mfaModal .modalBodyInner {
+  padding-block: 16px 8px;
 }
 .mfaContent {
   text-align: start;
 }
 .mfaListItem {
   align-items: center;
-  background-color: var(--background-mod-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-strong);
+  background-color: var(--background-base-low);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-sizing: border-box;
   cursor: pointer;
   display: flex;
+  height: 52px;
   justify-content: space-between;
   margin-bottom: 8px;
-  padding: 16px;
+  padding-inline: 16px;
   width: 100%;
-  box-sizing: border-box;
+}
+.mfaListItem:last-child {
+  margin-bottom: 0;
 }
 .mfaListItem:hover {
-  background-color: var(--background-mod-normal);
+  background-color: var(--interactive-background-hover);
+}
+.mfaListItem:active {
+  background-color: var(--interactive-background-active);
 }
 .mfaListItemArrow {
-  color: var(--icon-subtle);
+  color: var(--interactive-text-default);
+  flex: none;
 }
 .mfaError {
   margin-top: 8px;
@@ -47,40 +71,15 @@
   flex: 1 1 220px;
   min-width: 0;
 }
-.mfaSmsNotice, .mfaWarning p {
+.mfaSmsNotice {
+  margin-bottom: 24px;
+}
+.mfaWarning p {
   margin: 0 0 12px;
 }
 .mfaFooter {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: flex-end;
   margin-top: 24px;
-}
-.mfaWarningActions .button {
-  height: auto;
-  min-height: 38px;
-}
-.mfaWarningActions .buttonChildren {
-  padding-block: 8px;
-  text-align: center;
-  white-space: normal;
-}
-.mfaBackLink {
-  margin-top: 16px;
-  text-align: center;
-}
-.mfaLinkButton {
-  background: none;
-  color: var(--text-link);
-  font-size: 14px;
-  line-height: 18px;
-  padding: 0;
-}
-.mfaLinkButton:hover:not(:disabled) {
-  text-decoration: underline;
-}
-.mfaLinkButton:disabled {
-  cursor: not-allowed;
-  opacity: .5;
 }

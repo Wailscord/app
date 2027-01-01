@@ -1,5 +1,6 @@
-.trialTip { position: relative; width: 240px; overflow: hidden; border-radius: var(--radius-sm); background: linear-gradient(140deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)), var(--background-surface-high); box-shadow: var(--shadow-high); color: var(--white); }
-.trialTip > img { display: block; width: 100%; }
-.trialTip > div { display: grid; gap: 8px; padding: 12px; padding-inline-end: 40px; }
-.trialTip > .button { position: absolute; top: 8px; inset-inline-end: 8px; color: inherit; }
-.trialTipNitro { display: flex; align-items: center; gap: 4px; }
+.trialTip { position: relative; width: 300px; overflow: hidden; border-radius: var(--radius-lg); background: var(--background-surface-high); box-shadow: var(--shadow-border), var(--shadow-high); filter: drop-shadow(0 0 12px #a944b0); }
+.trialTip > img { display: block; width: 100%; background: var(--black); }
+.trialTip > div { padding: 12px; }
+.trialTipClose { position: absolute; top: 12px; inset-inline-end: 12px; display: flex; padding: 4px; border: 0; border-radius: var(--radius-round); background: rgb(0 0 0 / .44); cursor: pointer; }
+.trialTipNitro { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.trialTipEmoji { box-sizing: border-box; max-width: 272px; padding: 8px 12px; border: 1px solid var(--border-normal); border-radius: var(--radius-sm); background: var(--background-surface-high); box-shadow: var(--shadow-high); text-align: center; }

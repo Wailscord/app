@@ -104,10 +104,9 @@ export function BoostNitroUpsell({ billing, choice, busy, error, onBack, onSkip,
     [UploadIcon, refreshed || uploads ? t("3MdBF7", { maxFileSize: uploads ? "1GB" : "500MB" }) : t("cBorIy")],
   ];
   const action = trial ? "Gd/XHF" : !refreshed ? "p2moip" : premium === 1 || premium === 3 ? "IJI7yk" : "pj0XBN";
-  return <Modal aria-label={t(action)} onClose={onClose} dismissable={!busy} className="boostNitroUpsell" footer={<>
-    <Button variant="secondary" disabled={busy} onClick={onBack}>{t("13/7kX")}</Button><span />
+  return <Modal aria-label={t(action)} onClose={onClose} dismissable={!busy} className="boostNitroUpsell" footerInput={<Button variant="secondary" disabled={busy} onClick={onBack}>{t("13/7kX")}</Button>} footer={<>
     <Button variant="secondary" submitting={busy} onClick={onSkip}>{t("SI/adm")}</Button>
-    <Button icon={NitroWheelIcon} disabled={busy} onClick={() => { onClose(); openNitroPurchase(); }}>{t(action)}</Button>
+    <Button variant={trial ? "success" : "expressive"} icon={trial ? undefined : NitroWheelIcon} disabled={busy} onClick={() => { onClose(); openNitroPurchase(); }}>{t(action)}</Button>
   </>}>
     <img src={proxied(upsellArt)} alt="" />
     <Text variant="body-md/medium">{trial ? t("AoSzEr") : tx("7vePZb", { monthlyPrice: price && billingMoney(price.amount, price.currency) })}</Text>

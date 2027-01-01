@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Scroller } from "@/components/common";
+import { Scroller, TextButton, Heading } from "@/components/common";
 import { BoostGemIcon, BoostGemSlashIcon } from "@/icons";
 import { t } from "@/i18n";
 import { api } from "@/stores/actions/messages";
@@ -43,8 +43,8 @@ export function RecentBoosts({ guildId, count }: { guildId: string; count: numbe
   }, [guildId, count, attempt]);
   if (!failed && !events?.length) return null;
   return <section className="guildBoostActivity">
-    <h2>{t("yM9Krm")}</h2>
-    {failed ? <div role="alert">{t("R0RpRX")} <Button variant="link" onClick={() => setAttempt((n) => n + 1)}>{t("w3ND8L")}</Button></div> :
+    <Heading level={2} variant="heading-sm/semibold">{t("yM9Krm")}</Heading>
+    {failed ? <div role="alert">{t("R0RpRX")} <TextButton onClick={() => setAttempt((n) => n + 1)}>{t("w3ND8L")}</TextButton></div> :
       <Scroller type="thin" fade className="guildBoostEvents"><ul>{events?.map((event) => <Contribution key={event.id} guildId={guildId} event={event} />)}</ul></Scroller>}
   </section>;
 }

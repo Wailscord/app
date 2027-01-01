@@ -72,7 +72,7 @@
 .quest-ring circle:last-child { transition: stroke-dashoffset 0.35s; }
 .reduce-motion .quest-ring circle:last-child { transition: none; }
 .quest-ring-text { position: absolute; inset: 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--text-strong); background: color-mix(in srgb, var(--background-base-lowest) 75%, transparent); opacity: 0; transition: opacity 0.2s; }
-:is(.quest-tile, .quest-bar):is(:hover, :focus-within) .quest-ring-text { opacity: 1; }
+:is(.quest-tile, .quest-bar, .quest-shelf-tile, .quest-series-area):is(:hover, :focus-within) .quest-ring-text { opacity: 1; }
 .quest-multiplier { display: inline-flex; height: 19px; align-items: center; gap: 4px; padding: 0 8px; border-radius: var(--radius-round); color: white; background: linear-gradient(90deg, color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 50%, transparent), color-mix(in srgb, var(--expressive-gradient-tenure-badge-diamond-end) 50%, transparent) 120%); cursor: pointer; }
 .theme-light .quest-multiplier { background-color: var(--neutral-90, #121214); }
 .quest-multiplier-xbox { background: var(--background-brand); }

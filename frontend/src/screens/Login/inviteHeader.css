@@ -16,7 +16,26 @@
   display: flex;
   gap: 6px;
   justify-content: center;
+}
+.eventHeader {
+  align-items: stretch;
+  text-align: start;
+}
+.eventHeader .inviteHeaderTitle {
+  justify-content: start;
+}
+.giftHeader .inviteHeaderTitle {
+  gap: 8px;
+}
+.giftSender {
+  border-radius: 50%;
+}
+.inviteHeader .contentInviteCounts {
+  color: var(--text-default);
   margin-top: 4px;
+}
+.giftHeader > :first-child {
+  margin-bottom: 12px;
 }
 .inviteHeaderTitle img {
   border-radius: var(--radius-sm);
@@ -38,7 +57,7 @@
 .invitePresenter > div {
   align-items: center;
   display: flex;
-  gap: 12px;
+  gap: 20px;
 }
 .invitePresenter img {
   border-radius: 12px;

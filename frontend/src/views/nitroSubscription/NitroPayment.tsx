@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { Anchor, Button, Modal, Select, Text } from "@/components/common";
-import { t, tx } from "@/i18n";
+import { Anchor, Modal, Select, Text } from "@/components/common";
+import { t } from "@/i18n";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { refreshed } from "@/stores/copyRefresh";
 import { AddPaymentSource } from "@/views/billing/AddPaymentSource";
 import { currencyOptions } from "@/views/billing/currencies";
-import { billingMoney, externalSubscription, planCurrencies, type InvoicePreview, type PaymentSource } from "@/views/billing/data";
-import { PaymentSourceSummary } from "@/views/billing/PaymentSourceSummary";
+import { externalSubscription, planCurrencies, type InvoicePreview, type PaymentSource } from "@/views/billing/data";
+import { PaymentMethodSelect } from "@/views/billing/PaymentMethodSelect";
+import { PriceChange } from "@/views/billing/PriceChange";
 import { useAction } from "./CancelFlow";
 import { changeCurrency, changeSource, previewRenewal, type NitroMembership } from "./data";
 import { gatewayLinks, gatewayName } from "./model";
 
 interface Quote { invoice: InvoicePreview; source?: PaymentSource }
-const pricingHelp = "https://support.discord.com/hc/articles/4407269525911";
 
 function sourceOptions({ sources, renewal }: NitroMembership) {
   const enabled = renewal.checkout_context?.payment_sources;
@@ -46,19 +46,12 @@ export function NitroPayment({ session, membership, reload, onPay }: { session: 
     if (source && source.id !== current?.id) void run(() => change({ source }));
   };
   return <div className="nitroPayment"><Text variant="body-md/semibold">{t("iRzXKd")}</Text>
-    {sources.length > 0 && <Select aria-label={t("iRzXKd")} value={current?.id ?? null} placeholder={t("iA5vA1")} disabled={busy} onChange={onPay ?? pick}
-      options={sources.map((source) => ({ value: source.id, label: <PaymentSourceSummary source={source} /> }))} />}
-    <Button size="small" variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t("CpOiEO")}</Button>
+    <PaymentMethodSelect hideLabel label={t("iRzXKd")} sources={sources} value={current?.id} disabled={busy} onChange={onPay ?? pick} onAdd={onPay ?? (() => setAdding(true))} />
     {current && current.type !== 19 && allowed.length > 1 && <label className="nitroCurrency"><Text variant="body-sm/normal">{t("0YjaXf")}</Text>
       <Select aria-label={t("0YjaXf")} value={subscription.currency} disabled={busy} options={currencyOptions(allowed)}
         onChange={(currency) => { if (currency !== subscription.currency) void run(() => change({ currency })); }} /></label>}
     {error && !quote && <Text role="alert" variant="body-sm/normal">{error}</Text>}
-    {quote && <Modal title={t("eZFTbu")} onClose={() => setQuote(undefined)} dismissable={!busy} footer={<>
-      <Button variant="secondary" disabled={busy} onClick={() => setQuote(undefined)}>{t("gm1Vej")}</Button>
-      <Button submitting={busy} onClick={() => void run(() => apply(quote))}>{t("p89ACt")}</Button>
-    </>}><Text>{tx("oZBduD", { newCurrencyAndPrice: `${billingMoney(quote.invoice.total, quote.invoice.currency)} (${quote.invoice.currency.toUpperCase()})`, helpCenterLink: pricingHelp,
-      $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</Text>
-      {error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}</Modal>}
+    {quote && <PriceChange price={quote.invoice} busy={busy} error={error} onConfirm={() => void run(() => apply(quote))} onClose={() => setQuote(undefined)} />}
     {adding && <Modal title={t("eQ2bLp")} onClose={() => setAdding(false)} dismissable={!saving}>
       <AddPaymentSource checkout={{ guildId: null, account: session.account }} busy={saving} onBusyChange={setSaving} onCancel={() => setAdding(false)}
         onSaved={async (source) => { setAdding(false); await run(() => change({ source })); }} /></Modal>}

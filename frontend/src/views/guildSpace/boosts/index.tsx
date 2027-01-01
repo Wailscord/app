@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { Anchor, Button, Modal, Spinner, Text, TextInput } from "@/components/common";
-import { BadgeIcon, BoostGemIcon, BoostGemSlashIcon, FileUpIcon, LinkIcon, PaintPaletteIcon, TagIcon } from "@/icons";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { Anchor, Button, cx, Heading, Modal, Spinner, Text } from "@/components/common";
+import { BadgeIcon, BoostGemIcon, BoostGemSlashIcon, CircleInformationIcon, FileUpIcon, GifIcon, HeadphonesIcon, ImagesIcon, LinkIcon, PaintPaletteIcon, ReactionIcon, ScreenArrowIcon, ShieldUserIcon, SoundboardIcon, StarIcon, StickerIcon, TagIcon, UploadIcon } from "@/icons";
 import { getLocale, t, tx } from "@/i18n";
 import { proxied } from "@/platform/native";
 import { useCurrentUser, useGuild } from "@/stores";
@@ -15,9 +15,11 @@ import { openModal } from "@/views/menus/shared";
 import { BoostsRequired, refreshBoostContext, togglePowerup } from "./actions";
 import { BoostPurchase } from "./Checkout";
 import { PowerupConfiguration } from "./Configure";
+import { perkExample } from "./PerkExample";
 import { LevelArtwork } from "./LevelArtwork";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { availableForPowerup, boostActivation, boostBalance, boostBlocker, boostLevelName, boostSKUs, configurablePowerup, type BoostBalance } from "./model";
+import type { TierPerk } from "./tierPerks";
 import "./boosts.css";
 
 export function PowerupImage({ powerup, animate = true }: { powerup: GuildSpacePowerup; animate?: boolean }) {
@@ -35,49 +37,62 @@ export function PowerupImage({ powerup, animate = true }: { powerup: GuildSpaceP
 export function LevelFeatures({ powerup }: { powerup: GuildSpacePowerup }) {
   const features = powerup.features;
   if (!features) return null;
-  const labels: Record<string, string> = {
-    VIDEO_QUALITY_1080_60FPS: t("y4ft4D"), AUDIO_BITRATE_128_KBPS: t("zoT1ZE", { bitrate: 128 }),
-    AUDIO_BITRATE_256_KBPS: t("zoT1ZE", { bitrate: 256 }), AUDIO_BITRATE_384_KBPS: t("zoT1ZE", { bitrate: 384 }),
-    INVITE_SPLASH: t("Qwlpov"), ANIMATED_ICON: t("PbAyub"), ROLE_ICONS: t("6PV6Qc"),
-    MAX_FILE_SIZE_50_MB: t("aFRl53", { uploadSizeLimit: t("M6qV8j") }), BANNER: t("1a5rjl"), ANIMATED_BANNER: t("1+Vmh9"),
-    VANITY_URL: t("5XZKy/"), MAX_FILE_SIZE_100_MB: t("aFRl53", { uploadSizeLimit: t("yMOW8D") }),
+  const labels: Record<string, TierPerk> = {
+    VIDEO_QUALITY_1080_60FPS: { icon: ScreenArrowIcon, text: t("y4ft4D") }, AUDIO_BITRATE_128_KBPS: { icon: HeadphonesIcon, text: t("zoT1ZE", { bitrate: 128 }) },
+    AUDIO_BITRATE_256_KBPS: { icon: HeadphonesIcon, text: t("zoT1ZE", { bitrate: 256 }) }, AUDIO_BITRATE_384_KBPS: { icon: HeadphonesIcon, text: t("zoT1ZE", { bitrate: 384 }) },
+    INVITE_SPLASH: { icon: ImagesIcon, text: t("Qwlpov") }, ANIMATED_ICON: { icon: GifIcon, text: t("PbAyub") }, ROLE_ICONS: { icon: ShieldUserIcon, text: t("6PV6Qc") },
+    MAX_FILE_SIZE_50_MB: { icon: UploadIcon, text: t("aFRl53", { uploadSizeLimit: t("M6qV8j") }) }, BANNER: { icon: ImagesIcon, text: t("1a5rjl") }, ANIMATED_BANNER: { icon: GifIcon, text: t("1+Vmh9") },
+    VANITY_URL: { icon: StarIcon, text: t("5XZKy/") }, MAX_FILE_SIZE_100_MB: { icon: UploadIcon, text: t("aFRl53", { uploadSizeLimit: t("yMOW8D") }) },
   };
-  return <div className="boostFeatures">
-    <p>{t("NXvV0+", { totalEmojis: features.total_emoji_slots, additionalEmojis: features.additional_emoji_slots })}</p>
-    <p>{t("ZEvvPz", { totalStickers: features.total_sticker_slots, additionalStickers: features.additional_sticker_slots })}</p>
-    <p>{t("s9u/E7", { totalSoundboards: features.total_sound_slots, additionalSoundboards: features.additional_sound_slots })}</p>
-    {features.features.filter((feature) => labels[feature]).map((feature) => <p key={feature}>{labels[feature]}</p>)}
-  </div>;
+  const perks: TierPerk[] = [
+    { icon: ReactionIcon, text: t("NXvV0+", { totalEmojis: features.total_emoji_slots, additionalEmojis: features.additional_emoji_slots }) },
+    { icon: StickerIcon, text: t("ZEvvPz", { totalStickers: features.total_sticker_slots, additionalStickers: features.additional_sticker_slots }) },
+    { icon: SoundboardIcon, text: t("s9u/E7", { totalSoundboards: features.total_sound_slots, additionalSoundboards: features.additional_sound_slots }) },
+    ...features.features.flatMap((feature) => labels[feature] ?? []),
+  ];
+  return <div className="boostFeatures">{perks.map(({ icon: Icon, text }) => <div key={text}><Icon size="custom" width={20} height={20} aria-hidden /><Text variant="body-sm/medium">{text}</Text></div>)}</div>;
 }
 const shortDate = (date: string) => new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(new Date(date));
 
-function VanityPreview() {
-  const [code, setCode] = useState("");
-  return <div className="boostVanity">
-    <div aria-hidden><LinkIcon size="sm" color="var(--icon-muted)" /><Text tag="span" color="text-muted">discord.gg/<Text tag="span" color="text-link">{code || "wumpus"}</Text></Text></div>
-    <TextInput aria-label={t("5XZKy/")} value={code} maxLength={25} placeholder="wumpus" onChange={(value) => setCode(value.replaceAll(/[^\w-]/g, ""))} />
-    <Text variant="body-xs/normal" color="text-muted">{t("u5iNbz")}</Text>
-  </div>;
-}
-function PowerupDetails({ powerup, active, level, balance }: { powerup: GuildSpacePowerup; active: boolean; level: string; balance?: BoostBalance }) {
+function PowerupNotes({ powerup, active, level, balance }: { powerup: GuildSpacePowerup; active: boolean; level: string; balance?: BoostBalance }) {
   const removal = active && powerup.storeRemovalDate ? shortDate(powerup.storeRemovalDate) : undefined;
   return <>
-    {removal && <p>{tx("jd8fki", { startDate: removal, endDate: removal, perkName: powerup.title, boostCount: powerup.cost })}</p>}
+    {!!powerup.deactivationCooldownPeriodDays && powerup.deactivationCooldownPeriodDays > 0 && <div className="boostCooldown"><CircleInformationIcon size="xs" color="var(--text-muted)" aria-hidden />
+      <Text variant="body-sm/medium" color="text-muted">{t("GMhQcE", { cooldownDays: powerup.deactivationCooldownPeriodDays })}</Text></div>}
+    {powerup.storeRemovalDate && <Text variant="body-sm/semibold" color="text-feedback-warning">{t("6e2ry1", { dateString: shortDate(powerup.storeRemovalDate) })}</Text>}
+    {removal && <Text variant="body-sm/normal">{tx("jd8fki", { startDate: removal, endDate: removal, perkName: powerup.title, boostCount: powerup.cost })}</Text>}
     {powerup.skuId === boostSKUs.vanity && <>
-      <VanityPreview />
-      <p>{t("NAFGkH", { level })}</p>
-      <p>{tx("fXE30d", { helpDeskArticle: "https://support.discord.com/hc/articles/115001542132", $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</p>
+      <Text variant="body-sm/normal">{t("NAFGkH", { level })}</Text>
+      <Text variant="body-sm/medium">{tx("fXE30d", { helpDeskArticle: "https://support.discord.com/hc/articles/115001542132", $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</Text>
     </>}
     {balance && <dl className="boostBalance"><dt>{t("BdRXZA")}</dt><dd>{balance.available}</dd><dt>{t("xvgIVG")}</dt><dd>{balance.spent}</dd><dt>{t("/F7Z2y")}</dt><dd>{balance.total}</dd></dl>}
   </>;
 }
-function PowerupDescription({ powerup }: { powerup: GuildSpacePowerup }) {
-  return <><PowerupImage powerup={powerup} />
-    <p className="boostCost"><BoostGemIcon size="sm" />{powerup.type === "level" ?
-      t("pob/cL", { subscriptions: [2, 7, 14][boostSKUs.levels.findIndex((id) => id === powerup.skuId)] ?? 0 }) : t("gDsyB9", { numSubscriptions: powerup.cost })}</p>
-    {powerup.type === "level" ? <LevelFeatures powerup={powerup} /> : <p>{powerup.description}</p>}
-    {!!powerup.deactivationCooldownPeriodDays && powerup.deactivationCooldownPeriodDays > 0 && <p className="boostNotice">{t("GMhQcE", { cooldownDays: powerup.deactivationCooldownPeriodDays })}</p>}
-    {powerup.storeRemovalDate && <p className="boostNotice">{t("6e2ry1", { dateString: shortDate(powerup.storeRemovalDate) })}</p>}
+function PowerupCost({ powerup }: { powerup: GuildSpacePowerup }) {
+  return <div className="boostCost"><BoostGemIcon width={20} height={20} color="var(--guild-boosting-pink)" aria-hidden /><Text variant="heading-md/medium" color="text-muted">{powerup.type === "level" ?
+    t("pob/cL", { subscriptions: [2, 7, 14][boostSKUs.levels.findIndex((id) => id === powerup.skuId)] ?? 0 }) : t("gDsyB9", { numSubscriptions: powerup.cost })}</Text></div>;
+}
+function PowerupDescription({ powerup, children }: { powerup: GuildSpacePowerup; children?: ReactNode }) {
+  const example = perkExample(powerup.skuId);
+  return <div className="perkDialogBody">
+    <div className="perkDialogSide">
+      <div className="perkDialogArt"><PowerupImage powerup={powerup} /></div>
+      <div className="perkDialogText"><div><Heading variant="heading-xl/semibold">{powerup.title}</Heading><PowerupCost powerup={powerup} /></div>
+        {powerup.type === "level" ? <LevelFeatures powerup={powerup} /> : <Text variant="body-md/normal">{powerup.description}</Text>}
+        {children}</div>
+    </div>
+    {example && <div className="perkDialogExample">{example}</div>}
+  </div>;
+}
+function DeactivateWarning({ powerup, vanity, members }: { powerup: GuildSpacePowerup; vanity: boolean; members?: number | null }) {
+  const perk = powerup.title;
+  return <>
+    {powerup.type === "level" ? <LevelFeatures powerup={powerup} /> : <div className="perkDialogArt boostDisableArt"><PowerupImage powerup={powerup} /></div>}
+    <div className="boostWarning"><Text variant="body-sm/medium" color="text-feedback-critical">{t("OVt5CC")}</Text>
+      <Text variant="body-sm/medium">{powerup.skuId === boostSKUs.vanity ? t(vanity ? "hN75yb" : "Du91Rb") :
+        boostSKUs.badgePacks.some((id) => id === powerup.skuId) ? t("Vf2ZcR") : members ? t("4jSvr1", { perk, memberCount: members }) : t("cavtEo", { perk })}</Text>
+      {powerup.skuId === boostSKUs.levels[2] && vanity && <Text variant="body-sm/semibold" color="text-feedback-critical">{t("M4XL5n")}</Text>}
+      <Text variant="body-sm/medium">{t("5HQUzD", { boostCount: powerup.cost })}</Text></div>
   </>;
 }
 function BoostCatalog({ guildId, onSelect }: { guildId: string; onSelect: (id: string) => void }) {
@@ -206,8 +221,10 @@ export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, 
   const loading = !loaded || entry.powerupStatus === "loading" || entry.powerupStatus === "idle";
   const unavailable = !loading && (entry.powerupStatus !== "success" || !!skuId && !powerup);
   const balance = fromCatalog ? undefined : boostBalance(guild, entry.powerupEntitlements);
-  return <Modal title={stage === "success" && powerup ? t("lFuOFF", { perkName: powerup.title }) : stage === "deactivate" && powerup ? t("iEBw1M", { perk: powerup.title }) : powerup?.title ?? t("hjvcLO")}
-    onClose={close} dismissable={!busy} className="boostPowerup" size={powerup?.type === "level" ? "medium" : "large"}
+  const titled = !powerup || stage !== "detail";
+  return <Modal title={stage === "success" && powerup ? t("lFuOFF", { perkName: powerup.title }) : stage === "deactivate" && powerup ? t("iEBw1M", { perk: powerup.title }) : titled ? powerup?.title ?? t("hjvcLO") : undefined}
+    subtitle={stage === "deactivate" && powerup ? t("7o0K+2", { perk: powerup.title }) : undefined} aria-label={titled ? undefined : powerup?.title}
+    onClose={close} dismissable={!busy} className={cx("boostPowerup", !titled && "perkDialog")} size={!powerup ? "large" : stage === "deactivate" ? powerup.type === "level" ? "medium" : "small" : stage === "detail" && perkExample(powerup.skuId) ? "dynamic" : "medium"}
     footer={stage === "success" ? <Button onClick={powerup && configurablePowerup(powerup.skuId) ? configure : close}>{t(powerup && configurablePowerup(powerup.skuId) ? "g5Ds69" : "cpT0Cq")}</Button> :
       stage === "pending" ? <Button submitting={busy} onClick={() => void verifyPowerup()}>{t("w3ND8L")}</Button> :
       stage === "deactivate" ? <><Button variant="secondary" disabled={busy} onClick={() => setStage("detail")}>{t("ETE/oC")}</Button><Button variant="danger" submitting={busy} onClick={() => void toggle(false)}>{t("PYPdl4")}</Button></> :
@@ -219,12 +236,10 @@ export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, 
         {!admin && <Button onClick={() => { setRequired(Math.max(1, powerup.cost - availableForPowerup(guild, powerup, entry.powerupEntitlements, entry.powerups))); setStage("purchase"); }}>{t("pkK7iZ")}</Button>}
       </> : undefined}>
     {loading && !displayError ? <Spinner aria-label={t("pfChQr")} /> : unavailable || displayError && !powerup ? <div role="alert" className="boostError">{displayError || entry.powerupError || t("ZF3EfP")}<Button variant="secondary" onClick={retry}>{t("w3ND8L")}</Button></div> : powerup ? <>
-      <PowerupDescription powerup={powerup} />
-      {stage === "detail" && <PowerupDetails powerup={powerup} active={activation !== "inactive"} level={entry.powerups.get(boostSKUs.levels[2])?.title ?? boostLevelName(3)} balance={balance} />}
-      {stage === "detail" && admin && reason && <p role="status">{reason}</p>}
-      {stage === "deactivate" && <div className="boostWarning"><p>{t("7o0K+2", { perk: powerup.title })}</p><strong>{t("OVt5CC")}</strong><p>{powerup.skuId === boostSKUs.vanity ? t(guild.vanity_url_code ? "hN75yb" : "Du91Rb") :
-        boostSKUs.badgePacks.some((id) => id === powerup.skuId) ? t("Vf2ZcR") : guild.member_count ? t("4jSvr1", { perk: powerup.title, memberCount: guild.member_count }) : t("cavtEo", { perk: powerup.title })}</p>
-        {powerup.skuId === boostSKUs.levels[2] && guild.vanity_url_code && <p>{t("M4XL5n")}</p>}<p>{t("5HQUzD", { boostCount: powerup.cost })}</p></div>}
+      {stage === "deactivate" ? <DeactivateWarning powerup={powerup} vanity={!!guild.vanity_url_code} members={guild.member_count} /> : <PowerupDescription powerup={powerup}>
+        {stage === "detail" && <PowerupNotes powerup={powerup} active={activation !== "inactive"} level={entry.powerups.get(boostSKUs.levels[2])?.title ?? boostLevelName(3)} balance={balance} />}
+        {stage === "detail" && admin && reason && <Text role="status" variant="body-sm/normal">{reason}</Text>}
+      </PowerupDescription>}
       {stage === "pending" && <p role="status">{t("TfxqUO")}</p>}
       {stage === "success" && configurablePowerup(powerup.skuId) && <p>{t("y3wHot", { perkName: powerup.title })}</p>}
       {displayError && <div role="alert" className="boostError">{displayError}</div>}

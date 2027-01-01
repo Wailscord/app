@@ -55,7 +55,7 @@ export function VerifyEmail({ user, canChange, onClose }: { user: CurrentUser; c
     : t(credentialFieldError(error, "username") ? "TGg/2k" : "R0RpRX");
   const subtitle = editing ? t("KW5DEh") : resent && user.email ? tx("JqLgQL", { email: user.email }) : t("tSXg8O");
   return <IllustratedModal title={t("1MPz27")} subtitle={subtitle} graphic={proxied(graphic)} onClose={onClose} footer={editing
-    ? <Button type="submit" form="verify-email" fullWidth submitting={busy} disabled={busy || !email || !password}>{t("v740sh")}</Button>
+    ? <Button type="submit" form="verify-email" fullWidth submitting={busy} disabled={!email || !password}>{t("v740sh")}</Button>
     : <>
       <Button variant="secondary" fullWidth onClick={() => void resend()}>{t("WnX4J2")}</Button>
       {canChange && <Button fullWidth onClick={change}>{t("Vm8akB")}</Button>}

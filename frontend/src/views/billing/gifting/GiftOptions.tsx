@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Avatar, Button, Popout, Text, TextArea } from "@/components/common";
+import { Avatar, Button, Popout, Text, TextArea, TextButton } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { SoundboardSound, User } from "@/discord/types";
 import { t } from "@/i18n";
@@ -138,8 +138,8 @@ export function GiftOptions({ plans, selected, select, channelId, recipient, val
       <GiftEffects channelId={channelId} value={value} change={(effects) => change({ ...value, ...effects })} />
       {value.message !== undefined && <TextArea rows={2} maxLength={190} showCharacterCount value={value.message} label={t("B3miE8")}
         onChange={(message) => { setNote(message); change({ ...value, message }); }} />}
-      <Button variant="link" onClick={() => change({ ...value, message: value.message === undefined ? note : undefined })}>
-        {t(value.message === undefined ? "RoS6FI" : "MhoLHy")}</Button>
+      <TextButton variant={value.message === undefined ? "primary" : "critical"} onClick={() => change({ ...value, message: value.message === undefined ? note : undefined })}>
+        {t(value.message === undefined ? "RoS6FI" : "MhoLHy")}</TextButton>
     </>}
   </fieldset>;
 }

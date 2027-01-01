@@ -1,8 +1,16 @@
 .tutorialTip { height: 36px; position: fixed; width: 36px; z-index: 999; }
-.tutorialMarker { background: var(--tutorial-outer) center / 36px no-repeat; border-radius: 50%; height: 36px; position: relative; width: 36px; }
-.tutorialMarker::before { background: var(--tutorial-inner) center / 30px no-repeat; content: ""; inset: 0; position: absolute; }
-.tutorialMarker.important::after { background: var(--tutorial-mark) center top / 9px 22px no-repeat, var(--tutorial-dot) center bottom / 8px no-repeat; content: ""; height: 32px; inset-inline-start: 14px; position: absolute; top: -10px; width: 9px; }
-.full-motion .tutorialMarker { animation: tutorial-pulse 1.5s ease-in-out infinite; }
-.tutorialPopout { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-high); display: flex; flex-direction: column; gap: 12px; padding: 16px; width: 280px; }
-.tutorialPopout > img { align-self: center; max-width: 100%; }
-@keyframes tutorial-pulse { 50% { opacity: .5; } }
+.tutorialMarker { --inner-glow: .25; --outer-glow: .2; border-radius: 50%; height: 36px; position: relative; width: 36px; }
+.tutorialMarker.important { --inner-glow: .5; --outer-glow: .4; }
+.tutorialMarker > span { background-position: center; background-repeat: no-repeat; background-size: contain; position: absolute; }
+.tutorialOuter { background-image: var(--tutorial-outer); inset: 0; opacity: .1; }
+.tutorialInner { background-image: var(--tutorial-inner); inset: 3px; opacity: .1; }
+.tutorialMark { background-image: var(--tutorial-mark); height: 22px; inset-inline-start: 18.5px; top: -10px; width: 9px; }
+.tutorialDot { background-image: var(--tutorial-dot); height: 8px; inset-inline-start: 14px; top: 14px; width: 8px; }
+.full-motion .tutorialOuter { animation: tutorial-outer 1.5s infinite; }
+.full-motion .tutorialInner { animation: tutorial-inner 1.5s infinite; }
+.full-motion .tutorialMark { animation: tutorial-mark 1.5s ease-in-out infinite; }
+.full-motion .tutorialDot { animation: tutorial-dot 1.5s ease-in-out infinite; }
+@keyframes tutorial-outer { 0%, 100% { opacity: 0; transform: scale(1.1); } 51% { opacity: var(--outer-glow); transform: scale(.9); } }
+@keyframes tutorial-inner { 0%, 100% { opacity: .1; transform: scale(1.1); } 42% { opacity: var(--inner-glow); transform: scale(.9); } }
+@keyframes tutorial-mark { 0%, 46%, 51%, 100% { transform: none; } 21%, 72% { transform: translateY(-4px); } }
+@keyframes tutorial-dot { 0%, 44%, 49%, 95%, 100% { transform: none; } 19%, 70% { transform: translateY(-5px); } }

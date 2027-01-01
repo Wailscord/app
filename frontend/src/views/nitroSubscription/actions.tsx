@@ -80,7 +80,7 @@ function PayInvoice({ session, membership, invoice, close }: DialogProps & { inv
   const source = sources.find((row) => row.id === selected);
   return <Modal title={t("LvcUx4")} onClose={() => close(false)} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("ETE/oC")}</Button>
-    <Button submitting={busy} disabled={!source} onClick={() => source && void run(async () => { await payInvoice(session, membership, invoice, source); showToast(t("t+xzd8"), { kind: "success" }); close(true); })}>{t("eUEeCt")}</Button>
+    <Button variant="success" submitting={busy} disabled={!source} onClick={() => source && void run(async () => { await payInvoice(session, membership, invoice, source); showToast(t("t+xzd8"), { kind: "success" }); close(true); })}>{t("eUEeCt")}</Button>
   </>}>
     <div className="nitroDialogStack">
       <InlineNotice type="warning">{t("yrk+N6")}</InlineNotice>

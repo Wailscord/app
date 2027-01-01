@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Avatar, Heading, Text } from "@/components/common";
+import { Avatar, Heading, Text, cx } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { CurrentUser, User } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
@@ -50,9 +50,9 @@ function usePreviewProfile(user: CurrentUser, product: ShopProduct, active: Shop
   }, [user, avatar, profile, pronouns, palette, product, active]);
 }
 
-function Neighbor({ member }: { member: keyof typeof members }) {
+function Neighbor({ member, tone }: { member: keyof typeof members; tone?: "Blue" | "Green" }) {
   const { name, src } = members[member];
-  return <div className="shopNeighbor" aria-hidden>
+  return <div className={cx("shopNeighbor", tone && `shopNeighbor${tone}`)} aria-hidden>
     <Avatar src={proxied(content + src)} size={32} status="online" />
     <Text tag="span" variant="body-md/medium" color="currentColor">{t(name)}</Text>
   </div>;
@@ -63,7 +63,7 @@ function MemberList({ profile }: { profile: PreviewProfile }) {
   const { user, name, avatar, decoration, styles } = profile;
   const label = user.collectibles?.nameplate?.label ?? "";
   return <div className="shopMemberList" role="img" aria-label={t("95pCSf", { a11y_text: label })}>
-    <Neighbor member="mallow" />
+    <Neighbor member="mallow" tone="Blue" />
     <Text variant="body-sm/semibold" className="shopMemberGroup">{t("yzW/fZ")} - 3</Text>
     <Neighbor member="phibi" />
     <div className="shopNeighbor shopNeighborSelf">
@@ -73,8 +73,8 @@ function MemberList({ profile }: { profile: PreviewProfile }) {
     </div>
     <Neighbor member="locke" />
     <Text variant="body-sm/semibold" className="shopMemberGroup">{t("NG43/6")} - 12</Text>
-    <Neighbor member="boom" />
-    <Neighbor member="cherry" />
+    <Neighbor member="boom" tone="Green" />
+    <Neighbor member="cherry" tone="Green" />
   </div>;
 }
 

@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode, type RefObject } from "react";
-import { AnchoredLayer, Button, Text, useEscapeLayer } from "@/components/common";
+import { useEffect, type RefObject } from "react";
+import { AnchoredLayer, Text, useEscapeLayer } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { NitroWheelIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
@@ -12,17 +12,24 @@ import "./trialTip.css";
 const streamArt = "https://cdn.discordapp.com/assets/premium/roadblocks/hd_streaming.png";
 type TipContent = typeof DiscoveryContent.TRIAL_NUX_EMOJI_BUTTON | typeof DiscoveryContent.TRIAL_NUX_STREAM_COACH_MARK;
 
-function Tip({ target, image, children, onClose }: { target: RefObject<HTMLElement | null>; image?: string; children: ReactNode; onClose(): void }) {
+function StreamTip({ target, onClose }: { target: RefObject<HTMLElement | null>; onClose(): void }) {
   useEscapeLayer(onClose);
   return <AnchoredLayer target={target} position="top" spacing={12}>
     {() => <div className="trialTip" role="status">
-      {image && <img src={proxied(image)} alt="" />}
-      <Button variant="icon-only" size="tiny" icon={XSmallIcon} aria-label={t("cpT0Cq")} onClick={onClose} />
+      <img src={proxied(streamArt)} alt="" />
+      <button type="button" className="trialTipClose wc-focus-ring" aria-label={t("cpT0Cq")} onClick={onClose}><XSmallIcon size="xs" color="white" /></button>
       <div>
-        <Text variant="body-sm/medium" color="currentColor">{children}</Text>
-        <Text variant="body-sm/medium" color="currentColor" className="trialTipNitro"><NitroWheelIcon size="xs" aria-hidden />{t("BMw+7I")}</Text>
+        <Text variant="body-sm/medium">{tx("ruvD7i")}</Text>
+        <Text variant="body-sm/medium" className="trialTipNitro"><NitroWheelIcon size="xs" aria-hidden />{t("BMw+7I")}</Text>
       </div>
     </div>}
+  </AnchoredLayer>;
+}
+
+function EmojiTip({ target, onClose }: { target: RefObject<HTMLElement | null>; onClose(): void }) {
+  useEscapeLayer(onClose);
+  return <AnchoredLayer target={target} position="top" spacing={12}>
+    {() => <div className="trialTipEmoji" role="status"><Text variant="body-sm/normal">{tx("/7R4q4")}</Text></div>}
   </AnchoredLayer>;
 }
 
@@ -37,5 +44,6 @@ export function TrialTip({ target, content, enabled }: { target: RefObject<HTMLE
     button.addEventListener(used, dismiss, { once: true });
     return () => button.removeEventListener(used, dismiss);
   }, [shown, emoji, target]);
-  return shown && <Tip target={target} image={emoji ? undefined : streamArt} onClose={dismiss}>{tx(emoji ? "/7R4q4" : "ruvD7i")}</Tip>;
+  const Tip = emoji ? EmojiTip : StreamTip;
+  return shown && <Tip target={target} onClose={dismiss} />;
 }

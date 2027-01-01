@@ -1,5 +1,5 @@
 import { Children, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Heading, Text, cx } from "@/components/common";
+import { Button, Heading, Text, cx } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { canOpenGameProfile, type GameRecord } from "@/discord/games";
 import { t } from "@/i18n";
@@ -111,8 +111,8 @@ export function ShelfList({ title, children }: { title?: string; children: React
       }}>
       {Children.map(children, (child) => child && <div role="listitem">{child}</div>)}
     </div>
-    <button ref={prev} className="gameShelf-prev" disabled={!edges.left} aria-label={t("FQx1Ru")} aria-controls={id} onClick={() => move(-1)}><ArrowLargeLeftIcon size="sm" /></button>
-    <button ref={next} className="gameShelf-next" disabled={!edges.right} aria-label={t("H4hwjn")} aria-controls={id} onClick={() => move(1)}><ArrowLargeRightIcon size="sm" /></button>
+    <Button ref={prev} className="gameShelf-prev" variant="overlay-secondary" icon={ArrowLargeLeftIcon} disabled={!edges.left} aria-label={t("FQx1Ru")} aria-controls={id} onClick={() => move(-1)} />
+    <Button ref={next} className="gameShelf-next" variant="overlay-secondary" icon={ArrowLargeRightIcon} disabled={!edges.right} aria-label={t("H4hwjn")} aria-controls={id} onClick={() => move(1)} />
   </div>;
 }
 

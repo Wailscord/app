@@ -44,9 +44,9 @@ function Actions(props: CardActionProps) {
   const { action, purchase, giftable } = useCardAction(props);
   return <div className="shopCardActions">
     <div>
-      <Button fullWidth icon={action.icon} submitting={purchase.busy} aria-label={t("5UYoSr", { ctaLabel: action.text, productLabel: props.label })}
+      <Button fullWidth variant={action.icon ? "expressive" : "brand"} icon={action.icon} submitting={purchase.busy} aria-label={t("5UYoSr", { ctaLabel: action.text, productLabel: props.label })}
         onClick={action.run}>{action.content ?? action.text}</Button>
-      {giftable && <GiftButton variant="secondary" productLabel={props.label} animate={props.active} onClick={() => purchase.open("gift")} />}
+      {giftable && <GiftButton productLabel={props.label} animate={props.active} onClick={() => purchase.open("gift")} />}
     </div>
     {purchase.ui}
   </div>;

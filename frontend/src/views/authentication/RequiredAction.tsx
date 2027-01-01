@@ -42,7 +42,7 @@ function Agreements({ userId }: { userId: string }) {
     finally { session.close(); }
   }
   return <IllustratedModal title={t("7glvXu")} subtitle={t("+USXQE")} graphic={proxied(agreementsGraphic)} dismissable={false} onClose={() => undefined}
-    footer={<Button fullWidth autoFocus submitting={busy} disabled={busy} onClick={() => void agree()}>{t("+TBKL1")}</Button>}>
+    footer={<Button fullWidth autoFocus submitting={busy} onClick={() => void agree()}>{t("+TBKL1")}</Button>}>
     <div className="agreements">
       <Text className="agreementsText">{tx("CN0Hvb", { url: "https://discord.com/safety/important-policy-updates", $link: link })}</Text>
       <ul className="agreementsLinks">{agreements.map(([key, url]) => <li key={key}>{tx(key, { url, $link: link })} <LinkExternalSmallIcon size="sm" /></li>)}</ul>
@@ -91,6 +91,7 @@ function VerificationScreen({ user, types }: { user: CurrentUser; types: Verific
         <Text variant="body-sm/normal" color="text-muted">{t("qqYun3")}</Text>
         <div>
           <Text variant="body-sm/semibold">{tx("WL51ZR", { supportURL, $link: link })}</Text>
+          <Text color="text-muted" className="requiredVerificationBullet">•</Text>
           <Text variant="body-sm/semibold">{tx("Hv7ztc", { $link: logOut })}</Text>
         </div>
       </div>

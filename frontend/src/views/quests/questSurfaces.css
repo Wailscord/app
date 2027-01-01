@@ -23,18 +23,23 @@
 .quest-activity-popout { box-sizing: border-box; display: flex; width: 320px; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); }
 .quest-activity-popout > :is(header, div) { display: flex; align-items: center; gap: 12px; }
 .quest-activity-popout > header { justify-content: space-between; }
-.quest-bar { position: relative; height: 56px; }
+.quest-bar { position: relative; height: 56px; container-type: inline-size; }
 .quest-bar[data-enrolled=true] { height: 66px; }
 .quest-bar[data-completed=true] { height: 142px; }
 .quest-bar-surface { position: absolute; z-index: 1; bottom: 0; inset-inline: 0; min-height: 100%; box-sizing: border-box; overflow: hidden; border-radius: 8px 8px 0 0; background: var(--background-base-low); }
 .quest-bar[data-expanded=true] { z-index: 2; }
 .quest-bar[data-expanded=true] .quest-bar-surface { box-shadow: 0 -4px 10px rgb(0 0 0 / 0.2), 0 -2px 4px rgb(0 0 0 / 0.3); }
 .quest-bar-art { position: absolute; inset: 0; overflow: hidden; }
-.quest-bar-art > * { filter: brightness(0.6); }
+.quest-bar-art > * { filter: brightness(0.8); }
 .quest-bar[data-expanded=true] .quest-bar-art { height: 150px; mask-image: linear-gradient(#000 40%, transparent); }
 .quest-bar[data-expanded=true] .quest-bar-art > * { filter: none; }
 .quest-bar-offer { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 4px 8px; }
 .quest-bar-offer > div:nth-child(2) { flex: 1; min-width: 0; padding-top: 4px; }
+.quest-bar-cta { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: 4px; padding: 1px 8px; border-radius: var(--radius-xl); background: rgb(0 0 0 / .329); }
+@container (min-width: 326px) {
+  .quest-bar:not([data-expanded=true]) .quest-bar-offer > div:nth-child(2) { display: flex; align-items: center; align-self: stretch; gap: 8px; padding-top: 0; }
+  .quest-bar-cta { min-width: 0; margin-top: 0; padding: 7px 12px; }
+}
 .quest-bar-offer button { padding: 0; border: 0; background: none; }
 .quest-bar-offer > button { display: flex; min-height: 20px; align-items: center; }
 .quest-bar[data-expanded=true] .quest-bar-offer { padding-top: 8px; }

@@ -138,7 +138,7 @@ function NitroVerification({ busy, sent, error, onClose, onSend }: { busy: boole
   const user = useCurrentUser();
   const claimed = !!user?.email;
   return <Modal title={t(claimed ? "UZLrY1" : "Nn0Px8")} onClose={onClose} dismissable={!busy} footer={<>
-    <Button variant="secondary" disabled={busy} onClick={() => { onClose(); openSettings("account"); }}>{t(claimed ? "Vm8akB" : "ydw5nX")}</Button>
+    <Button variant={claimed ? "secondary" : "brand"} disabled={busy} onClick={() => { onClose(); openSettings("account"); }}>{t(claimed ? "Vm8akB" : "ydw5nX")}</Button>
     {claimed && <Button submitting={busy} onClick={onSend}>{t("lm1UKt")}</Button>}
   </>}><p>{t(claimed ? "0LgOKH" : "7btfmI")}</p>{sent && <p role="status">{t("LykQYk")}</p>}{error && <p role="alert">{error}</p>}</Modal>;
 }

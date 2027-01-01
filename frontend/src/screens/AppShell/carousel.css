@@ -1,0 +1,6 @@
+.carousel { position: relative; margin: -4px; padding: 4px; overflow: hidden; }
+.carousel-rail { display: grid; grid-auto-flow: column; gap: 24px; margin: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.carousel-actions { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 12px; pointer-events: none; }
+.carousel-actions > .button { pointer-events: auto; transition: opacity .1s linear; }
+.carousel-actions > .button:disabled { opacity: 0; pointer-events: none; }
+.full-motion .carousel-rail { scroll-behavior: smooth; }

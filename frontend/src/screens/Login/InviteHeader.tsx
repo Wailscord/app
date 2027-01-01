@@ -23,7 +23,7 @@ function Artwork({ invite, personal }: { invite: Invite; personal: boolean }) {
 
 function EventHeader({ event }: { event: ScheduledEvent }) {
   const image = eventImage(event, 512);
-  return <div className="inviteHeader">
+  return <div className="inviteHeader eventHeader">
     {image && <img className="inviteHeaderEvent" src={image} alt="" />}
     <EventTime event={event} />
     <Heading variant="heading-xl/semibold" level={1} className="inviteHeaderTitle"><bdi>{event.name}</bdi></Heading>

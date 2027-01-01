@@ -23,7 +23,7 @@ function MFAPrompt<T>({ challenge, verify, signal, cancel }: {
       queueMicrotask(() => { if (!mounted.current) cancel(); });
     };
   }, [cancel]);
-  return <Modal size="small" title={t("saHocI")} dismissable={!busy} onClosing={cancel} onClose={cancel}>
+  return <Modal className="mfaModal" size="small" title={t("saHocI")} dismissable={!busy} onClosing={cancel} onClose={cancel}>
     <MFAForm stepUp
       methods={challenge.methods.map((method) => method.type)}
       signal={signal}

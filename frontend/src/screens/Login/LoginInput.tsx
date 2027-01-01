@@ -19,7 +19,7 @@ function CountryList({ close }: { close: () => void }) {
       {matches.length === 0 && <Text className="phoneCountryEmpty" variant="body-sm/normal">{t("PoWNfe")}</Text>}
       {matches.map(({ country, label }) => <button key={`${country.alpha2}${country.code}`} type="button" className="phoneCountry wc-focus-ring"
         onClick={() => { choosePhoneCountry(country); close(); }}>
-        <span>{label}</span><span className="phoneCountryCode">{country.code}</span>
+        <span className="phoneCountryName">{label}</span><span className="phoneCountryCode">{country.code}</span>
       </button>)}
     </div>
   </div>;
@@ -38,6 +38,6 @@ export function LoginInput({ value, onChange, error, disabled, autoFocus }: Logi
   const prefix = isLocalPhone(value) ? <Popout position="top" align="left" renderPopout={({ closePopout }) => <CountryList close={closePopout} />}>
     <button type="button" className="phonePrefix wc-focus-ring" disabled={disabled}>{alpha2} {code.split(" ")[0]}</button>
   </Popout> : undefined;
-  return <TextInput label={t("tUjnxr")} required disabled={disabled} value={value} onChange={onChange} error={error} prefix={prefix}
+  return <TextInput className="loginInput" label={t("tUjnxr")} required disabled={disabled} value={value} onChange={onChange} error={error} prefix={prefix}
     autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} name="email" />;
 }

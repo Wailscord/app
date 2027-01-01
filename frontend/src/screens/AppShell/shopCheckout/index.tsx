@@ -65,23 +65,26 @@ function PurchaseActions({ product, owned, disabled = false, onOwnershipChange, 
   }
   const canBuy = owned && !isOwned && !product.premium_type && !product.bundled_products?.some((part) => owned.has(part.sku_id));
   const buy = fiat && <Button fullWidth variant={orbsFirst && !card ? "secondary" : "brand"} disabled={disabled || busy} onClick={() => open("fiat")}>{offer ?? t("cNSL/j", { price: billingMoney(fiat.amount, fiat.currency) })}</Button>;
+  const giftable = !!fiat && fiat.amount > 0 && !product.premium_type;
+  const gift = giftable && <GiftButton variant={orbsFirst && !isOwned ? "secondary" : undefined} disabled={disabled || busy} onClick={() => open("gift")} />;
+  const buyRow = buy && <div className="shopBuyRow">{buy}{gift}</div>;
   return <div className="shop-purchase-actions">
     {card ? <>
       <Button fullWidth variant="secondary" onClick={card.details}>{t("KLBTgF")}</Button>
       {canBuy && !disabled && (orbs ? <ChooseCurrency amount={orbs.amount} fiat={buy} redeem={() => open("orbs")} /> : buy)}
-      {fiat && fiat.amount > 0 && !product.premium_type && !disabled && <GiftButton onClick={() => open("gift")} />}
+      {giftable && !disabled && <GiftButton onClick={() => open("gift")} />}
     </> : !ownership && !owned && !failedOwnership ? <Spinner /> : failedOwnership ? <Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("hxmQ/e")}</Button> :
-      isOwned ? <Button submitting={busy} onClick={() => canApplyShopProduct(product) ? void act("apply") : openSettings("profiles")}>
+      isOwned ? <div className="shopBuyRow"><Button fullWidth submitting={busy} onClick={() => canApplyShopProduct(product) ? void act("apply") : openSettings("profiles")}>
         {canApplyShopProduct(product) ? t("MAS7uK") : t("2p2aYz")}
-      </Button> : product.premium_type === 2 ? user?.premium_type !== 2 ?
-        <Button fullWidth icon={NitroWheelIcon} disabled={disabled} onClick={() => openNitroPurchase()}>{t("sEAnVH")}</Button> :
+      </Button>{gift}</div> : product.premium_type === 2 ? user?.premium_type !== 2 ?
+        <Button fullWidth variant="expressive" icon={NitroWheelIcon} disabled={disabled} onClick={() => openNitroPurchase()}>{t("sEAnVH")}</Button> :
         <Button fullWidth submitting={busy} disabled={disabled}
           onClick={() => void act("claim")}>{t("zp6caO")}</Button> : <>
-        {ownedState !== "partial" && !orbsFirst && buy}
+        {ownedState !== "partial" && !orbsFirst && buyRow}
         {ownedState !== "partial" && orbs && <RedeemButton amount={orbs.amount} secondary={!!fiat && !orbsFirst} disabled={disabled} busy={busy} redeem={() => open("orbs")} />}
-        {ownedState !== "partial" && orbsFirst && buy}
+        {ownedState !== "partial" && orbsFirst && buyRow}
       </>}
-    {!card && fiat && !product.premium_type && <Button fullWidth icon={GiftIcon} disabled={disabled || busy} variant="secondary" onClick={() => open("gift")}>{t("gmnzqM")}</Button>}
+    {!card && ownedState === "partial" && giftable && <Button fullWidth icon={GiftIcon} disabled={disabled || busy} onClick={() => open("gift")}>{t("gmnzqM")}</Button>}
     {ui}
   </div>;
 }

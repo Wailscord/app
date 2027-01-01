@@ -24,14 +24,14 @@ function StillImage({ src, className }: { src: string; className: string }) {
   return <canvas ref={canvas} className={className} aria-hidden />;
 }
 
-export function GiftButton({ onClick, variant, productLabel, animate = true }: {
-  onClick: () => void; variant?: ButtonVariant; productLabel?: string; animate?: boolean;
+export function GiftButton({ onClick, variant, productLabel, disabled, animate = true }: {
+  onClick: () => void; variant?: ButtonVariant; productLabel?: string; disabled?: boolean; animate?: boolean;
 }) {
   const reduced = useReducedMotion();
   const animation = proxied(discordMediaURL(useGiftIconAnimation()));
   const label = t("JCFN/y");
   return <div className="shop-gift">
-    <Tooltip text={label} delay={250} labelChild={false}><Button icon={GiftIcon} variant={variant} onClick={onClick}
+    <Tooltip text={label} delay={250} labelChild={false}><Button icon={GiftIcon} variant={variant} disabled={disabled} onClick={onClick}
       aria-label={productLabel ? t("5UYoSr", { ctaLabel: label, productLabel }) : label} /></Tooltip>
     {animation && animate && (reduced ? <StillImage src={animation} className="shop-gift-trinket" /> :
       <img className="shop-gift-trinket" src={animation} alt="" />)}

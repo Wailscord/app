@@ -95,20 +95,6 @@
   margin-bottom: 20px;
   margin-top: 4px;
 }
-.authLinkButton {
-  background: none;
-  color: var(--text-link);
-  font-size: 14px;
-  line-height: 18px;
-  padding: 0;
-}
-.authLinkButton:hover:not(:disabled) {
-  text-decoration: underline;
-}
-.authLinkButton:disabled {
-  cursor: not-allowed;
-  opacity: .5;
-}
 .authSubmit {
   margin-bottom: 8px;
 }
@@ -116,10 +102,12 @@
   color: var(--text-muted);
   font-size: 14px;
   line-height: 16px;
+  margin-top: 4px;
 }
 .smallRegisterLink {
   display: inline-block;
   margin-inline-start: 4px;
+  vertical-align: bottom;
 }
 .authError {
   margin-top: 8px;
@@ -158,8 +146,22 @@
 .authCheckbox, .authTerms {
   margin-top: 8px;
 }
-.registerSubmit, .registerLogin, .recoveryText {
+.registerSubmit, .registerLogin, .registerError {
   margin-top: 20px;
+}
+.inviteRegister .authBlock {
+  margin-top: 32px;
+}
+.eventRegister .authBlock {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+:is(.inviteRegister, .eventRegister) .authField:nth-of-type(2) {
+  margin-bottom: 32px;
+}
+:is(.inviteRegister, .eventRegister) .registerSubmit {
+  margin-top: 8px;
 }
 .underageGate .underageText, .phoneCodeText {
   margin-bottom: 24px;
@@ -197,54 +199,90 @@
 }
 .resetPasswordImage {
   margin-bottom: 20px;
+  max-height: 120px;
+  max-width: 186px;
+  width: 100%;
 }
 .resetPasswordActions {
   display: grid;
   gap: 8px;
   margin-top: 20px;
 }
+.loginInput .inputWrapper:not([data-error=true]) {
+  --custom-input-focus-border-color: var(--text-link);
+}
+.loginInput .inputWrapper:not([data-read-only=true]):has(input:focus) {
+  outline: none;
+}
+.loginInput .inputWrapper[data-error=true] {
+  border-width: 2px;
+}
+.loginInput .textInputIcon {
+  aspect-ratio: auto;
+  border: none;
+  height: auto;
+}
 .phonePrefix {
   background: none;
-  color: var(--text-default);
+  border-inline-end: 1px solid var(--border-subtle);
+  color: inherit;
   font: inherit;
-  padding: 0 8px 0 0;
+  margin-inline-end: 4px;
+  padding: 0 12px 0 4px;
   white-space: nowrap;
 }
 .phoneCountries {
   background: var(--background-surface-high);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-high);
-  padding: 8px;
-  width: 280px;
+  border-radius: 5px;
+  box-shadow: var(--legacy-elevation-border), var(--legacy-elevation-low);
+  box-sizing: border-box;
+  height: 240px;
+  overflow: hidden;
+  padding: 10px 10px 0;
+  width: 220px;
 }
 .phoneCountryList {
+  border-top: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  height: 190px;
   margin-top: 8px;
-  max-height: 240px;
   overflow-y: auto;
+  padding-block: 8px 10px;
 }
 .phoneCountryEmpty {
-  padding: 8px;
-  text-align: center;
+  color: var(--text-strong);
+  padding: 8px 10px 0;
 }
 .phoneCountry {
+  align-items: center;
   background: none;
-  border-radius: var(--radius-xs);
-  color: var(--text-default);
+  border-radius: 3px;
+  box-sizing: border-box;
   display: flex;
-  font-size: 14px;
-  gap: 8px;
+  font-size: 13px;
+  height: 34px;
   justify-content: space-between;
-  padding: 8px;
+  line-height: 18px;
+  margin-block: 2px;
+  padding: 8px 10px;
   text-align: start;
-  width: 100%;
+  width: calc(100% - 4px);
 }
-.phoneCountry:hover {
+.phoneCountry:is(:hover, :focus) {
   background: var(--interactive-background-hover);
 }
-.phoneCountryCode {
+.phoneCountryName {
   color: var(--text-muted);
+  font-weight: var(--font-weight-normal);
+  margin-inline-end: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.phoneCountryCode {
+  color: var(--text-strong);
+  flex: none;
+  font-weight: var(--font-weight-semibold);
 }
 .tokenLogin {
   display: flex;
@@ -254,9 +292,8 @@
   margin-top: 16px;
   text-align: center;
 }
-.tokenLogin .authLinkButton {
+.tokenLogin .textButton {
   color: var(--text-muted);
-  font-size: 12px;
 }
 .goBackButton {
   margin-bottom: 16px;
@@ -273,10 +310,6 @@
 }
 .addAccountModal .authLinkRow {
   margin-bottom: 0;
-}
-.addAccountModal .modalActionBarTrailing {
-  justify-content: space-between;
-  width: 100%;
 }
 @container modal-container (max-width: 575px) {
   .addAccountModal .qrLogin {
@@ -312,17 +345,26 @@
   position: relative;
   width: 176px;
 }
+.qrLogin .qrCodeLogo {
+  height: 50px;
+  width: 50px;
+}
 .qrCodeOverlay .spinner .item {
   background-color: var(--brand-500);
 }
 .qrAvatar {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 .startOverButton {
   margin-top: 16px;
 }
 .qrPasskey {
-  margin-top: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  padding: 8px;
+}
+.qrPasskey a {
+  color: var(--text-brand);
 }
 
 
@@ -365,8 +407,6 @@
 .phone .characterBackground { padding: 48px 8px 8px; }
 .phone .loginBrand { inset-inline: 16px; top: 12px; }
 .phone .authBox { max-width: 480px; padding: 24px 16px; width: 100%; }
-.phone .authLinkButton { min-height: 40px; }
-.phone .authLinkRow { margin-block: 0 8px; }
 .phone .codeInput { gap: 8px; }
 .phone .codeInputDigit { flex: 1 1 0; margin: 0; max-width: 48px; min-width: 0; padding: 0; }
 .phone .codeInputDigit:nth-child(3) { margin-inline-end: 8px; }

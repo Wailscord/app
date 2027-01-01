@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { Button, Heading, Modal, Spinner, Text, TextInput } from "@/components/common";
+import { Button, Heading, Modal, Spinner, Text, TextButton, TextInput } from "@/components/common";
 import { ChevronSmallLeftIcon } from "@/icons";
 import { AppService, errorText, proxied } from "@/platform/native";
 import { usePhone } from "@/platform/phone";
@@ -28,14 +28,6 @@ const ARTWORK = "https://discord.com/assets/d8680b1c1576ecc8.svg";
 export interface LoginPrompt {
   id: string;
   signal: AbortSignal;
-}
-
-function LinkButton({ children, onClick, disabled }: { children: string; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button type="button" className="authLinkButton" onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  );
 }
 
 interface FormProps {
@@ -80,30 +72,28 @@ function LoginForm({ id, hidden, passwordReset, login, password, setLogin, setPa
         <div className="authField">
           <LoginInput disabled={busy} value={login} onChange={setLogin} error={fieldErrors.login ?? fieldErrors.email} autoFocus />
         </div>
-        <div className="authField">
-          <TextInput label={t("CIGa+7")} required disabled={busy} type="password" revealable value={password} onChange={setPassword} error={fieldErrors.password} autoComplete="current-password" spellCheck={false} name="password" />
-        </div>
+        <TextInput label={t("CIGa+7")} required disabled={busy} type="password" revealable value={password} onChange={setPassword} error={fieldErrors.password} autoComplete="current-password" spellCheck={false} name="password" />
         <div className="authLinkRow">
-          <LinkButton disabled={busy} onClick={() => {
+          <TextButton textVariant={standalone ? "body-sm/normal" : undefined} disabled={busy} onClick={() => {
             form.current?.querySelector<HTMLInputElement>("input[name=email]")?.focus();
             onForgot();
-          }}>{t("wWIufs")}</LinkButton>
+          }}>{t("wWIufs")}</TextButton>
         </div>
         {standalone && <>
           <div className="authSubmit">
-            <Button type="submit" fullWidth submitting={busy} disabled={busy}>
+            <Button type="submit" fullWidth submitting={busy}>
               {t("dKhVQN")}
             </Button>
           </div>
           <div className="needAccount">
             <span>{t("tmE73r")}</span>
             <span className="smallRegisterLink">
-              <LinkButton disabled={busy} onClick={standalone.onRegister}>{t("pV8xeR")}</LinkButton>
+              <TextButton textVariant="body-sm/normal" disabled={busy} onClick={standalone.onRegister}>{t("pV8xeR")}</TextButton>
             </span>
           </div>
           <div className="tokenLogin">
-            <LinkButton onClick={standalone.onBrowser} disabled={busy}>Log in with your browser</LinkButton>
-            <LinkButton onClick={standalone.onToken} disabled={busy}>Log in with token</LinkButton>
+            <TextButton variant="secondary" textVariant="body-xs/normal" onClick={standalone.onBrowser} disabled={busy}>Log in with your browser</TextButton>
+            <TextButton variant="secondary" textVariant="body-xs/normal" onClick={standalone.onToken} disabled={busy}>Log in with token</TextButton>
           </div>
         </>}
       </div>
@@ -117,6 +107,7 @@ function TokenForm({ onBack, onResult }: { onBack: () => void; onResult: (r: Log
   const [error, setError] = useState<string | undefined>(undefined);
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(undefined);
     try {
@@ -144,7 +135,7 @@ function TokenForm({ onBack, onResult }: { onBack: () => void; onResult: (r: Log
           <TextInput label="Token" required type="password" revealable value={token} onChange={setToken} error={error} autoComplete="off" spellCheck={false} autoFocus />
         </div>
         <div className="authSubmit">
-          <Button type="submit" fullWidth submitting={busy} disabled={busy || token.trim() === ""}>
+          <Button type="submit" fullWidth submitting={busy} disabled={token.trim() === ""}>
             Log In
           </Button>
         </div>
@@ -274,15 +265,14 @@ function AddAccountDialog({ modal, flow, formId, wide, form, busy, onBack, child
   const { step } = flow;
   const blocked = step.kind === "blocked" ? blockedText(step.status) : undefined;
   const title = form ? t("bPP34Q") : blocked?.title;
-  let footer;
-  if (form) footer = <>
-    <Button variant="secondary" onClick={onBack}>{t("13/7kX")}</Button>
-    <Button type="submit" form={formId} disabled={!modal.prompt || busy} submitting={busy}>{t("3PatSz")}</Button>
-  </>;
-  else if (blocked) footer = <>
-    <Text color="text-subtle">{tx("js2rr5", { $link: inlineLink(flow.onRestore, busy) })}</Text>
-    <Button disabled={busy} onClick={() => flow.reset()}>{t("JhDw5o")}</Button>
-  </>;
+  let footer, footerInput;
+  if (form) {
+    footerInput = <TextButton variant="secondary" onClick={onBack}>{t("13/7kX")}</TextButton>;
+    footer = <Button type="submit" form={formId} disabled={!modal.prompt} submitting={busy}>{t("3PatSz")}</Button>;
+  } else if (blocked) {
+    footerInput = <Text color="text-subtle">{tx("js2rr5", { $link: inlineLink(flow.onRestore, busy) })}</Text>;
+    footer = <Button disabled={busy} onClick={() => flow.reset()}>{t("JhDw5o")}</Button>;
+  }
   return <Modal
     className="addAccountModal"
     size={wide ? "large" : "medium"}
@@ -292,6 +282,7 @@ function AddAccountDialog({ modal, flow, formId, wide, form, busy, onBack, child
     onClose={modal.onClose}
     onClosing={modal.onClosing}
     footer={footer}
+    footerInput={footerInput}
   >
     {children}
   </Modal>;

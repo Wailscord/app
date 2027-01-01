@@ -45,7 +45,7 @@ export function BoostServerPicker({ transfer = false, selectedGuildIds = [], onC
     navigate("/discovery/servers");
   }
   return <Modal title={t(transfer ? "IB13DV" : "cQYceV")} onClose={onClose} className="boostServerPicker">
-    <SearchBar query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("vf3ZTa")} aria-label={t("vf3ZTa")} />
+    <div className="boostServerSearch"><SearchBar query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("vf3ZTa")} aria-label={t("vf3ZTa")} /></div>
     {!matches.length && <Text variant="body-md/normal" className="boostServerEmpty">{ordered.length ? t("w3GLl9") :
       tx("E3tB6+", { publicGuildDirectoryHook: (children, key) => <button key={key} type="button" className="guildBoostLearn" onClick={discover}>{children}</button> })}</Text>}
     {matches.map((guild) => <button type="button" key={guild.id} className="boostServerOption" onClick={() => onSelect(guild)}>

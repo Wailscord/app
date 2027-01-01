@@ -53,7 +53,16 @@
 .giftReviewHeading strong { color: var(--text-strong); font-size: 18px; }
 .giftReviewHeading > div { min-width: 0; padding-block: 10px; }
 .giftReviewHeading blockquote { margin: 8px 0 0; white-space: pre-wrap; }
-.nitroGiftBody .gameCommerceGiftLink { overflow-wrap: anywhere; }
+.giftConfirmation { display: flex; flex-direction: column; align-items: center; padding: 0 16px 8px; }
+.giftConfirmation > h2, .giftConfirmation > h3 { margin-top: 24px; text-align: center; }
+.giftConfirmationRecipient { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.nitroGiftBody .giftConfirmation > p { max-width: 360px; margin-top: 10px; color: var(--text-default); font-size: 16px; line-height: 1.44; text-align: center; }
+.nitroGiftBody .gameCommerceGiftLink { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: end; width: 100%; margin-top: 40px; overflow-wrap: anywhere; text-align: start; }
+.giftConfirmation .gameCommerceGiftLink > label { display: grid; gap: 8px; font-size: 16px; line-height: 20px; color: var(--text-strong); font-weight: var(--font-weight-medium); }
+.nitroGiftBody .gameCommerceGiftLink > :is(p, span, div) { grid-column: 1 / -1; }
+.nitroGiftBody .gameCommerceGiftLink > p { color: var(--text-muted); font-size: 12px; line-height: 14px; }
+.giftConfirmation .gameCommerceGiftLink > span { font-size: 16px; line-height: 20px; margin-top: 10px; padding-top: 20px; border-top: 1px solid var(--border-subtle); color: var(--text-strong); font-weight: var(--font-weight-medium); }
+.giftConfirmation .gameCommerceGiftLink > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 2px 12px; border: 1px solid var(--input-border-default); border-radius: var(--radius-sm); background: var(--input-background-default); }
 .giftNoRecipient { display: flex; align-items: center; gap: 8px; }
 .giftRewards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .giftReward { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--background-mod-subtle); color: var(--text-default); text-align: start; cursor: pointer; }

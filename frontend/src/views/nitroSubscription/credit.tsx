@@ -3,8 +3,10 @@ import { Text } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { privatePanelSession } from "@/stores/actions/privatePanelSession";
 import { useLurkingStore } from "@/stores/lurking";
+import { assetURL } from "@/utils/cdn";
 import { useCurrentUser } from "@/stores/user";
 import { loadNitroCredits, partialNitro, roundedTime, timeLeft, type PartialNitro } from "@/views/settings/nitroCreditData";
+import { InlineNotice } from "@/views/settings/ui";
 import type { TrialOffer } from "@/platform/native";
 import { trialEnd, trialPeriod } from "./offers";
 
@@ -32,9 +34,11 @@ export const creditLeft = (credit: PartialNitro) => timeLeft(Math.max(0, credit.
 export function CreditBanner({ credit, trial, freeWeek = false }: { credit: PartialNitro; trial?: TrialOffer; freeWeek?: boolean }) {
   const total = Math.ceil(Math.max(0, credit.end - Date.now()) / HOUR);
   const whole = total % 24 === 23 ? total + 1 : total, days = Math.floor(whole / 24), hours = whole % 24;
-  if (freeWeek) return <Text variant="body-sm/medium" className="nitroCreditBanner">{t("rzTJXq", { days: Math.max(1, days) })}</Text>;
+  if (freeWeek) return <InlineNotice>{t("rzTJXq", { days: Math.max(1, days) })}</InlineNotice>;
   if (!days && !hours) return null;
   const values = { days, hours, trialPeriod: trial && trialPeriod(trial), trialEnd: trial && trialEnd(trial) };
   const keys = trial ? ["8VIDrU", "5e2wY0", "sQcCKt"] as const : ["6r9LLp", "c2BbVA", "8Xm6uL"] as const;
-  return <Text variant="body-sm/medium" className="nitroCreditBanner">{tx(keys[days && hours ? 0 : days ? 1 : 2], values)}</Text>;
+  const text = tx(keys[days && hours ? 0 : days ? 1 : 2], values);
+  return trial ? <Text variant="body-sm/normal" className="nitroCreditTrial">{text}</Text> :
+    <div className="nitroCreditBanner"><img src={assetURL("3a86a8f56102a71f.svg")} alt="" /><Text variant="body-sm/medium">{text}</Text></div>;
 }

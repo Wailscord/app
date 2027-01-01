@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Button, Modal } from "@/components/common";
+import { Button, Heading, Modal, Text } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { ArrowLargeRightIcon, ChevronSmallDownIcon, DownloadIcon, GiftIcon, ImageFileIcon, LockIcon } from "@/icons";
 import { useRole } from "@/stores/guild";
@@ -34,7 +34,7 @@ export function ProductContents({ product }: { product: GuildProduct }) {
   if (!product.attachments?.length) return <ProductRole product={product} />;
   return <div className="serverProductContents">
     <button className="wc-focus-ring" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
-      {t(expanded ? "DKNxgB" : "ESEKua")} <ChevronSmallDownIcon size="sm" /></button>
+      <Text tag="span" variant="body-sm/medium">{t(expanded ? "DKNxgB" : "ESEKua")}</Text><ChevronSmallDownIcon size="sm" /></button>
     {expanded && <div id={id}><h4>{t("DWYJua")}</h4><FileList product={product} />
       {product.role_id && <><h4>{t("o9xphc")}</h4><ProductRole product={product} /></>}
     </div>}
@@ -79,9 +79,13 @@ export function ServerReceipt({ order, total, onClose }: { order: ServerPurchase
       <p>{tx("X6yvvo", { productName: product.name, emphasisHook: (children, key) => <strong key={key}>{children}</strong> })}</p>
       <p>{!!product.attachments?.length && t("A/RnkK")} {role && tx("IeJDKs", { roleName: role.name, emphasisHook: (children, key) => <strong key={key}>{children}</strong> })}</p>
       <p>{t("9S3QHF")}</p>
-      <div><strong>{product.name}</strong> <span>{t("5dWOZX")} {total}</span></div>
-      {!!product.attachments?.length && <><h4>{t("HOkHPB")}</h4><FileList product={product} /><ProductDownload product={product} /></>}
-      {product.role_id && <><h4>{t("gWBNet")}</h4><ProductRole product={product} /></>}
+      <div className="serverProductSummary"><ProductBanner product={product} />
+        <div><Text variant="body-md/medium" color="text-strong">{product.name}</Text><Text variant="body-xs/normal" color="text-muted" lineClamp={1}>{product.description}</Text></div>
+        <div><Text variant="body-md/medium" color="text-strong">{total}</Text><Text variant="body-xs/normal" color="text-muted">{t("5dWOZX")}</Text></div></div>
+      {(!!product.attachments?.length || product.role_id) && <div className="serverProductBenefits">
+        {!!product.attachments?.length && <section><Heading level={4} variant="heading-sm/semibold">{t("HOkHPB")}</Heading><FileList product={product} /><ProductDownload product={product} /></section>}
+        {product.role_id && <section><Heading level={4} variant="heading-sm/semibold">{t("gWBNet")}</Heading><ProductRole product={product} /></section>}
+      </div>}
     </div>
   </Modal>;
 }

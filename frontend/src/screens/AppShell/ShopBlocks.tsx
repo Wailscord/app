@@ -1,9 +1,9 @@
-import { useEffect, useId, useState, type CSSProperties } from "react";
-import { Anchor, Button, Heading, Text } from "@/components/common";
+import { Fragment, useEffect, useId, useState, type CSSProperties } from "react";
+import { Anchor, Button, Clickable, Heading, Text, cx } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { XLargeIcon } from "@/icons";
+import { XSmallIcon } from "@/icons";
 import { navigate } from "@/router";
 import { shopImage, type ShopBlock, type ShopCategory, type ShopTile } from "@/stores/actions/shop";
 import { DiscoveryContent, dismissDiscoveryContent, dismissVersion, SHOP_WIDE_BANNER, useDiscoveryContentDismissed, useVersionDismissed } from "@/stores/discovery";
@@ -23,7 +23,7 @@ function remaining(end: number) {
   return { days: Math.floor(seconds / 86400), hours: Math.floor(seconds / 3600) % 24, minutes: Math.floor(seconds / 60) % 60, seconds: seconds % 60 };
 }
 
-export function ShopCountdown({ end, showSeconds = false }: { end: number; showSeconds?: boolean }) {
+export function ShopCountdown({ end, showSeconds = false, tiles = false }: { end: number; showSeconds?: boolean; tiles?: boolean }) {
   const [, tick] = useState(0);
   const { days, hours, minutes, seconds } = remaining(end);
   const over = end <= Date.now();
@@ -33,8 +33,11 @@ export function ShopCountdown({ end, showSeconds = false }: { end: number; showS
     return () => clearInterval(timer);
   }, [over, showSeconds]);
   const parts = showSeconds ? [...(days ? [days] : []), hours, minutes, seconds] : [days, hours, minutes];
-  return <div className="shopCountdown" role="timer">
-    {parts.map((part, index) => <span key={index} aria-hidden>{pad(part)}</span>)}
+  return <div className={tiles ? "shopCountdown shopCountdown-tiles" : "shopCountdown"} role="timer">
+    {parts.map((part, index) => <Fragment key={index}>
+      {index > 0 && <i aria-hidden>{tiles ? "" : ":"}</i>}
+      <span aria-hidden>{tiles ? [...pad(part)].map((digit, place) => <b key={place}>{digit}</b>) : pad(part)}</span>
+    </Fragment>)}
     <span className="hiddenVisually">{t("j6IyVe", { days, hours, minutes })}</span>
   </div>;
 }
@@ -45,10 +48,22 @@ export function CollectionSale({ collection, onShop }: { collection: Pick<ShopCa
   useDeadline(sale?.endsAt ?? Infinity);
   if (!sale) return null;
   return <div className="shopSale" data-style={sale.style} data-side={sale.left ? "start" : "end"}>
-    <ShopCountdown end={sale.endsAt} showSeconds />
+    <ShopCountdown end={sale.endsAt} showSeconds tiles />
     <Text variant="body-md/semibold" color="currentColor">{t(pricing ? "97Qza2" : "ibsiKg", { percent: sale.percent, collectionName: collection.name })}</Text>
     {sale.cta && onShop && <Button fullWidth variant="overlay-primary" onClick={onShop}>{t("5GoOlx")}</Button>}
   </div>;
+}
+
+interface TileProps { image?: string; label?: string; title?: string; color?: string; cta?: string; limited?: boolean; className?: string; onOpen?: () => void }
+
+export function ShopTileCard({ image, label, title, color, cta = t("jVcuVY"), limited, className, onOpen }: TileProps) {
+  const id = useId();
+  return <Clickable className={cx("shopTile wc-focus-ring", className)} aria-label={label ?? cta} aria-describedby={title ? id : undefined} disabled={!onOpen} onClick={onOpen}
+    style={image ? { backgroundImage: `url("${image}")` } : undefined}>
+    <div className="shopTile-badge">{limited && <Text tag="span" variant="body-xs/semibold" color="none" className="textBadge shopBadge">{t("h/uBCR")}</Text>}</div>
+    <div className="shopTile-title">{title && <Text id={id} variant="heading-sm/medium" color="text-overlay-light" lineClamp={4} style={color ? { color } : undefined}>{title}</Text>}</div>
+    {cta && <Button variant="overlay-primary" tabIndex={-1} aria-hidden>{cta}</Button>}
+  </Clickable>;
 }
 
 export function FeaturedTiles({ tiles, categories, open }: { tiles: ShopTile[]; categories: ShopCategory[]; open(category: Pick<ShopCategory, "sku_id" | "is_orbs_exclusive">): void }) {
@@ -59,13 +74,8 @@ export function FeaturedTiles({ tiles, categories, open }: { tiles: ShopTile[]; 
     if (!id) return null;
     const expiry = category?.unpublished_at ? Date.parse(category.unpublished_at) : NaN;
     const image = shopImage(tile.asset_url) ?? shopImage(category?.catalog_banner_url);
-    return <button key={id} type="button" className="shopTile wc-focus-ring" aria-label={name && t("frSHlf", { destination: name })}
-      onClick={() => open(category ?? { sku_id: id })}>
-      {image && <img src={image} alt="" loading="lazy" />}
-      {Number.isFinite(expiry) && daysUntil(expiry) <= 60 && <Text tag="span" variant="body-xs/semibold" color="none" className="textBadge shopBadge">{t("h/uBCR")}</Text>}
-      {tile.body_text && <Text tag="span" variant="heading-sm/medium" color="currentColor" style={{ color: tile.banner_text_color }}>{tile.body_text}</Text>}
-      <span className="shopTileAction">{t("jVcuVY")}</span>
-    </button>;
+    return <ShopTileCard key={id} image={image} label={name && t("frSHlf", { destination: name })} title={tile.body_text} color={tile.banner_text_color}
+      limited={Number.isFinite(expiry) && daysUntil(expiry) <= 60} onOpen={() => open(category ?? { sku_id: id })} />;
   })}</div>;
 }
 
@@ -100,7 +110,7 @@ export function WideBanner({ block, orbs }: { block: ShopBlock; orbs: boolean })
         {logo && <img src={logo} alt="" />}
       </div>}
     </div>
-    {block.is_dismissible && <Button className="shopBannerClose" variant="overlay-secondary" size="tiny" icon={XLargeIcon} aria-label={t("WAI6xu")}
+    {block.is_dismissible && <Button className="shopBannerClose" variant="overlay-secondary" size="small" icon={XSmallIcon} aria-label={t("WAI6xu")}
       onClick={() => { hide(true); void dismissVersion(SHOP_WIDE_BANNER, version).catch(saveFailed); }} />}
   </div>;
 }
@@ -122,7 +132,7 @@ export function HostingBanner({ block }: { block: ShopBlock }) {
       </div>
       <Button variant="overlay-primary" onClick={open}>{t("jVcuVY")}</Button>
     </div>
-    {block.is_dismissible && <Button className="shopBannerClose" variant="overlay-secondary" size="tiny" icon={XLargeIcon} aria-label={t("WAI6xu")}
+    {block.is_dismissible && <Button className="shopBannerClose" variant="overlay-secondary" size="small" icon={XSmallIcon} aria-label={t("WAI6xu")}
       onClick={() => { hide(true); void dismissDiscoveryContent(content).catch(saveFailed); }} />}
   </div>;
 }

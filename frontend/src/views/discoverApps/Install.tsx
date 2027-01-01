@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Checkbox, Heading, Modal, Select, Spinner, Text } from "@/components/common";
+import { Button, Checkbox, Field, Heading, Modal, Select, Spinner, Text, useFieldIds } from "@/components/common";
 import { ApplicationFlag, applicationFlags } from "@/discord/applicationFlags";
 import type { AppInstallLink } from "@/discord/appInstallLink";
 import { gameIsRestricted } from "@/discord/games";
@@ -7,8 +7,9 @@ import { t, tx, useLocale } from "@/i18n";
 import { ChevronSmallRightIcon, ServerIcon, UserPlusIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { navigateToGuild } from "@/router";
-import { beginAppInstall, installPermissions, useAppInstallState, useInstallGuilds, type AppConsent, type AppInstall } from "@/stores/actions/appInstall";
+import { beginAppInstall, installPermissions, OAuthErrorPage, useAppInstallState, useInstallGuilds, type AppConsent, type AppInstall } from "@/stores/actions/appInstall";
 import { invalidateCommandIndexes } from "@/stores/actions/composer";
+import { DiscordAPIError } from "@/stores/actions/messages";
 import type { DirectoryApplication } from "@/stores/appDirectory";
 import { useAccess } from "@/stores/channelAccess";
 import { isJoinedGuild } from "@/stores/guild";
@@ -18,7 +19,8 @@ import { getCurrentUser, useUserStore } from "@/stores/user";
 import { Permissions } from "@/utils/permissions";
 import { useAppLauncher } from "@/views/composer/appLauncher";
 import { launcherAccess } from "@/views/composer/launcherCommands";
-import { OAuthApplicationDetails, OAuthConsentHeader, OAuthReviewButton, OAuthScopes } from "@/views/connections/OAuthConsent";
+import { OAuthApplicationDetails, OAuthConsentHeader, OAuthFrame, OAuthReviewButton, OAuthScopes } from "@/views/connections/OAuthConsent";
+import { OAuthError } from "@/views/connections/OAuthStatus";
 import { installPermissionLabel } from "@/views/guilds/permissionLabels";
 import { AppIcon } from "./AppCard";
 import { AppDescription } from "./AppDescription";
@@ -59,7 +61,7 @@ function Installed({ application, receipt, close }: { application: DirectoryAppl
   const channelId = useSelectedChannelId();
   const launch = useAppLauncher(acknowledged && !guild && channelId ? channelId : undefined);
   const title = t(acknowledged ? "se5gLj" : "4P+Xgt");
-  return <Modal aria-label={title} size="small" onClose={close} footer={<>
+  return <Modal aria-label={title} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("cpT0Cq")}</Button>
     {acknowledged && guild && joined && <Button onClick={() => { close(); if (isJoinedGuild(guild.id)) navigateToGuild(guild.id); }}>
       {guild.name.length > 30 ? t("M35zFB") : tx("UdYYP3", { guildName: guild.name })}
@@ -82,6 +84,7 @@ function Installed({ application, receipt, close }: { application: DirectoryAppl
 function WebhookChannel({ guildId, load, value, disabled, onChange }: {
   guildId?: string; load: NonNullable<AppConsent["webhook"]>; value?: string; disabled: boolean; onChange: (id?: string) => void;
 }) {
+  const ids = useFieldIds();
   const [channels, setChannels] = useState<{ guildId: string; rows: Awaited<ReturnType<typeof load>> }>();
   useEffect(() => {
     let active = true;
@@ -91,11 +94,25 @@ function WebhookChannel({ guildId, load, value, disabled, onChange }: {
   }, [guildId, load]);
   if (!guildId) return null;
   const rows = channels?.guildId === guildId ? channels.rows : [];
-  return <div className="apps-guildPicker">
-    <Text variant="body-sm/semibold">{t("8qKd+J")}</Text>
+  return <Field ids={ids} label={t("8qKd+J")} helperText={t("kQXMfN")} disabled={disabled}>
     <Select aria-label={t("8qKd+J")} placeholder={t("Re/64R")} disabled={disabled} maxVisibleItems={5} value={value}
       options={rows.map(({ id, name }) => ({ label: name, value: id }))} onChange={onChange} />
-    <Text variant="body-xs/normal" color="text-muted">{t("kQXMfN")}</Text>
+  </Field>;
+}
+
+function BotPermissions({ application, guild, allowed, blocked, denied, disabled, onChange }: {
+  application: string; guild: string; allowed: bigint; blocked: bigint; denied: bigint; disabled: boolean; onChange: (denied: bigint) => void;
+}) {
+  return <div className="oauthSection oauthPermissions">
+    {allowed !== 0n && <div>
+      <Text variant="body-sm/medium">{tx("sOaT2j", { applicationName: application, guildName: guild })}</Text>
+      <ul>{installPermissions(allowed).map((name) => <li key={name}><Checkbox disabled={disabled} checked={!(denied & Permissions[name])}
+        onChange={(checked) => onChange(checked ? denied & ~Permissions[name] : denied | Permissions[name])}>{installPermissionLabel(name)}</Checkbox></li>)}</ul>
+    </div>}
+    {blocked !== 0n && <div>
+      <Text variant="body-sm/medium">{tx("fsOkF4", { applicationName: application })}</Text>
+      <ul>{installPermissions(blocked).map((name) => <li key={name}><span className="oauthDenied"><XSmallIcon size="sm" color="currentColor" /></span><Text>{installPermissionLabel(name)}</Text></li>)}</ul>
+    </div>}
   </div>;
 }
 
@@ -111,7 +128,8 @@ interface ApproveProps {
 }
 
 export function Approve({ consent, back, close, fail, answer, onClosing, preferredGuildId, onUserInstall }: ApproveProps) {
-  const { application, permissions } = consent;
+  const { application, permissions, restricted } = consent;
+  const ids = useFieldIds();
   const guilds = useInstallGuilds(consent.guilds);
   const [guildId, setGuildId] = useState(() => consent.lockedGuildId ?? guilds.find((row) => row.id === preferredGuildId)?.id);
   const [channelId, setChannelId] = useState<string>();
@@ -128,7 +146,7 @@ export function Approve({ consent, back, close, fail, answer, onClosing, preferr
   const next = !review && permissions !== 0n;
   const missing = consent.needsGuild && !guild || !!consent.webhook && !channelId;
   async function submit() {
-    if (sending || missing) return;
+    if (sending || missing || restricted) return;
     if (next) { setReviewed(allowed); return; }
     setSending(true);
     try {
@@ -147,36 +165,23 @@ export function Approve({ consent, back, close, fail, answer, onClosing, preferr
   }
   if (added) return <Installed application={application} receipt={added} close={close} />;
   const previous = review ? () => setReviewed(undefined) : back;
-  return <Modal aria-label={application.name} size="small" className="nativeOAuthConsentModal" onClose={close} onClosing={onClosing} dismissable={!sending} footer={<>
+  return <Modal aria-label={application.name} className="nativeOAuthConsentModal" onClose={close} onClosing={onClosing} dismissable={!sending} footer={<>
     <Button disabled={sending} variant="secondary" onClick={previous ?? (() => void deny())}>{t(previous ? "13/7kX" : "ETE/oC")}</Button>
-    <OAuthReviewButton key={review ? "permissions" : "scopes"} disabled={missing} submitting={sending} onClick={submit}>
+    <OAuthReviewButton key={review ? "permissions" : "scopes"} disabled={missing || restricted} submitting={sending} onClick={submit}>
       {t(missing ? "BwwiSM" : next ? "3PatSz" : "y+/PE9")}
     </OAuthReviewButton>
   </>}>
-    <OAuthConsentHeader application={application} verifiedBot={consent.verifiedBot} scopes={consent.scopes} />
-    <div className="apps-consentContent">
-      {review ? <div className="apps-review">
-        {allowed !== 0n && <div>
-          <Text variant="body-sm/medium">{tx("sOaT2j", { applicationName: application.name, guildName: guild.name })}</Text>
-          {installPermissions(allowed).map((name) => <Checkbox key={name} disabled={sending} checked={!!(selected & Permissions[name])}
-            onChange={(checked) => setDenied((mask) => checked ? mask & ~Permissions[name] : mask | Permissions[name])}>{installPermissionLabel(name)}</Checkbox>)}
-        </div>}
-        {blocked !== 0n && <div>
-          <Text variant="body-sm/medium">{tx("fsOkF4", { applicationName: application.name })}</Text>
-          {installPermissions(blocked).map((name) => <Text key={name} className="apps-denied"><XSmallIcon size="sm" />{installPermissionLabel(name)}</Text>)}
-        </div>}
-      </div> : <>
-        {consent.scopes.length > 0 && <div className="apps-scopes"><OAuthScopes external application={application} scopes={consent.scopes} userInstall={consent.type === 1} /></div>}
-        {consent.needsGuild && <div className="apps-guildPicker">
-          <Text variant="body-sm/semibold">{t("1DXFFd")}</Text>
+    <OAuthFrame restricted={restricted} header={<OAuthConsentHeader application={application} verifiedBot={consent.verifiedBot} scopes={consent.scopes} />}>
+      {review ? <BotPermissions application={application.name} guild={guild.name} allowed={allowed} blocked={blocked} denied={denied} disabled={sending} onChange={setDenied} /> : <>
+        {consent.scopes.length > 0 && <OAuthScopes external application={application} scopes={consent.scopes} userInstall={consent.type === 1} />}
+        {consent.needsGuild && <Field ids={ids} label={t("1DXFFd")} helperText={tx("t9Jm9o")} disabled={sending || !!consent.lockedGuildId}>
           <Select aria-label={t("1DXFFd")} placeholder={t("oM4E1A")} disabled={sending || !!consent.lockedGuildId} maxVisibleItems={5} value={guild?.id}
             options={guilds.map(({ id, name }) => ({ label: name, value: id }))} onChange={(id) => { setGuildId(id); setDenied(0n); }} />
-          <Text variant="body-xs/normal" color="text-muted">{tx("t9Jm9o")}</Text>
-        </div>}
+        </Field>}
         {consent.webhook && <WebhookChannel load={consent.webhook} guildId={guild?.id} value={channelId} disabled={sending} onChange={setChannelId} />}
       </>}
       {!next && <OAuthApplicationDetails external application={application} redirect={consent.redirect} disclosures={consent.disclosures} scopes={consent.scopes} guildCount={consent.guildCount} />}
-    </div>
+    </OAuthFrame>
   </Modal>;
 }
 
@@ -201,7 +206,7 @@ function InstallDialog({ app, close, preferredGuildId, onUserInstall }: InstallP
   useLocale();
   const [install, setInstall] = useState<AppInstall>();
   const [consent, setConsent] = useState<AppConsent>();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<{ reason: unknown }>();
   const [loading, setLoading] = useState(true);
   const mounted = useRef(false);
   const availability = useAppInstallState(install?.application);
@@ -210,11 +215,11 @@ function InstallDialog({ app, close, preferredGuildId, onUserInstall }: InstallP
   useEffect(() => { if (expired) close(); }, [expired, close]);
   const onClosing = () => { mounted.current = false; };
   const cancel = () => { onClosing(); close(); };
-  const fail = () => setError(true);
+  const fail = (reason?: unknown) => setError({ reason: reason instanceof DiscordAPIError || reason instanceof OAuthErrorPage ? reason : undefined });
   async function select(target: AppInstall["targets"][number]) {
     setLoading(true);
     try { setConsent(await target.select()); setLoading(false); }
-    catch { fail(); }
+    catch (reason) { fail(reason); }
   }
   useEffect(() => {
     let active = true;
@@ -228,13 +233,11 @@ function InstallDialog({ app, close, preferredGuildId, onUserInstall }: InstallP
         else fail();
       } else if (info.targets.length === 1) void select(info.targets[0]);
       else setLoading(false);
-    }, () => { if (active) fail(); });
+    }, (reason: unknown) => { if (active) fail(reason); });
     return () => { active = false; mounted.current = false; };
   }, [app]);
   if (expired) return null;
-  if (error) return <Modal title={t("j2d6Km")} size="small" onClose={cancel} footer={<Button onClick={cancel}>{t("cpT0Cq")}</Button>}>
-    <Text role="alert">{t("mqn873")}</Text>
-  </Modal>;
+  if (error) return <OAuthError error={error.reason} close={cancel} />;
   if (install && consent) return <Approve consent={consent} preferredGuildId={preferredGuildId} onClosing={onClosing} onUserInstall={onUserInstall}
     close={cancel} fail={fail} back={!onUserInstall && install.targets.length > 1 ? () => setConsent(undefined) : undefined} />;
   return <Modal aria-label={install?.application.name ?? ("name" in app ? app.name : t("ZTNur7"))} size="small" onClose={cancel} onClosing={onClosing}>

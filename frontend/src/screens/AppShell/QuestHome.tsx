@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Checkbox, Popout, RadioGroup, Scroller, SearchBar, Spinner, TabBar, Text } from "@/components/common";
+import { Button, Checkbox, Popout, RadioGroup, Scroller, SearchBar, Spinner, TabBar, Text, Heading } from "@/components/common";
 import { useHook } from "@/extensions/hooks";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
@@ -24,6 +24,7 @@ import { openReward } from "@/views/quests/rewards";
 import { markDiscovered, questSections, readDiscovered } from "@/views/quests/sections";
 import { QuestContent, hasNitro, useLayoutTweak, useTileLayout } from "@/views/quests/state";
 import { settingError } from "@/views/settings/prefs";
+import { Carousel } from "./Carousel";
 import "@/views/quests/quests.css";
 
 const HIGHLIGHT_MS = 4000;
@@ -60,11 +61,11 @@ function FilterControl({ filters, update }: { filters: QuestFilter[]; update: Up
 
 interface PageProps { quests: Quest[]; highlighted: string | null }
 function Empty({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="quest-empty"><Text tag="h2" variant="heading-xl/semibold">{title}</Text><Text variant="body-md/normal" color="text-subtle">{children}</Text></div>;
+  return <div className="quest-empty"><Text tag="h2" variant="heading-xl/semibold" color="text-strong">{title}</Text><Text variant="body-md/normal" color="text-subtle">{children}</Text></div>;
 }
 function QuestGrid({ quests, highlighted, sort, filters, update }: PageProps & { sort: QuestSort; filters: QuestFilter[]; update: Update }) {
   return <>
-    <div className="quest-heading"><Text tag="h2" variant="heading-lg/medium">{t("giYD00")}</Text><div><SortControl sort={sort} update={update} /><FilterControl filters={filters} update={update} /></div></div>
+    <div className="quest-heading"><Text tag="h2" variant="heading-lg/medium" color="text-strong">{t("giYD00")}</Text><div><SortControl sort={sort} update={update} /><FilterControl filters={filters} update={update} /></div></div>
     {quests.length ? <div className="quest-grid">{quests.map((quest) => <QuestTile key={quest.id} quest={quest} highlighted={highlighted === quest.id} />)}</div>
       : filters.length ? <Empty title={t("PBfFnx")}>{tx("LdYS1H", { $link: (children, key) => <button key={key} className="anchor anchorUnderlineOnHover" onClick={() => update({ filter: null })}>{children}</button> })}</Empty>
         : <Empty title={t("NqFP6z")}>{t("LhD4yH")}</Empty>}
@@ -75,12 +76,12 @@ function QuestSectionList({ quests, highlighted, now, discovered }: PageProps & 
   const target = highlighted && sections.findLast((section) => section.quests.some((quest) => quest.id === highlighted))?.id;
   if (!sections.length) return <Empty title={t("NqFP6z")}>{t("LhD4yH")}</Empty>;
   return <div className="quest-sections" data-wide={wide}>{sections.map(({ id, title, quests: rows }) => <section key={id}>
-    <Text tag="h2" variant="heading-lg/semibold">{t(title)}</Text>
-    <div className="quest-carousel">{rows.map((quest) => <QuestTile key={quest.id} quest={quest} featured={id === "featured"} highlighted={target === id && highlighted === quest.id} id={`${tileId(quest.id)}-${id}`} />)}</div>
+    <Heading level={2} variant="heading-lg/semibold">{t(title)}</Heading>
+    <Carousel className="quest-carousel" variant="secondary">{rows.map((quest) => <QuestTile key={quest.id} quest={quest} featured={id === "featured"} highlighted={target === id && highlighted === quest.id} id={`${tileId(quest.id)}-${id}`} />)}</Carousel>
   </section>)}</div>;
 }
 function SearchResults({ quests, highlighted }: PageProps) {
-  return <><Text tag="h2" variant="heading-lg/medium">{t("giYD00")} ({quests.length})</Text>
+  return <><Text tag="h2" variant="heading-lg/medium" color="text-strong">{t("giYD00")} ({quests.length})</Text>
     {quests.length ? <div className="quest-grid">{quests.map((quest) => <QuestTile key={quest.id} quest={quest} highlighted={highlighted === quest.id} />)}</div>
       : <Empty title={t("Xe+fJM")}>{t("Tc/Ndl")}</Empty>}</>;
 }
@@ -151,15 +152,14 @@ export function QuestHome({ questId, search = "" }: { questId?: string | null; s
   const hero = getActiveQuestHero(now), series = claimedTab || searching ? null : activeQuestSeries(now);
   const open = (id: string) => { if (filters.length || sort !== "suggested") update({ filter: null, sort: null }); reveal(id); };
   return <div className="quest-home">
-    <header className="quest-home-header"><QuestsIcon /><h1>{t("JALI2K")}</h1>
+    <header className="quest-home-header"><QuestsIcon size="md" aria-hidden /><h1 className="hiddenVisually">{t("JALI2K")}</h1>
       <TabBar selected={claimedTab ? "claimed" : "all"} onSelect={showTab} items={[{ id: "all", label: t(sectioned ? "Jt6u7B" : "0SzXmi") }, { id: "claimed", label: t(sectioned ? "3TVY/R" : "zyNYNB") }]} />
       <div className="quest-home-tools">{sectioned && <SearchBar size="sm" query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("y10TI2")} aria-label={t("y10TI2")} />}
         <WalletButton onQuests={() => showTab("all")} /></div>
     </header>
     <Scroller ref={scroller} className="quest-home-scroll" fade><div className="quest-home-content">
       {!claimedTab && !searching && (hero ? <QuestHeroBanner hero={hero} quests={state.quests} series={!!series} onOpen={open} /> : state.heroFetchedAt != null && <DefaultBanner />)}
-      {series && <QuestSeriesShelf key={`${series.hero.id}:${series.reward.id}`} series={series} now={now} taskLabel={(quest) => plainInstruction(quest, hasNitro(user))}
-        card={(quest) => <QuestTile quest={quest} place="shelf" id={`quest-series-${quest.id}`} />} openReward={() => openReward(series.reward, QuestContent.Home, series)} />}
+      {series && <QuestSeriesShelf key={`${series.hero.id}:${series.reward.id}`} series={series} now={now} taskLabel={(quest) => plainInstruction(quest, hasNitro(user))} openReward={() => openReward(series.reward, QuestContent.Home, series)} />}
       {!online ? <Empty title={t("k4z4er")}>Connect to Discord to use Quests.</Empty>
         : state.error ? <div className="quest-empty" role="alert"><Text variant="body-md/normal">{t("xSCvBf")}</Text><Button onClick={() => void fetchQuests().catch(() => undefined)}>{t("H0vjGc")}</Button></div>
         : !state.loaded ? <div className="quest-loading" role="status" aria-label={t("ZTNur7")}><Spinner /></div>

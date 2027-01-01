@@ -19,7 +19,9 @@ export interface HostingChangeReview {
   change: HostingChange;
   price?: { amount: number; currency: string; total: number };
 }
-interface Options { methods: PaymentSource[]; sourceId?: string | null; currencies: string[]; gateways?: number[] | null }
+interface Options {
+  methods: PaymentSource[]; sourceId?: string | null; currencies: string[]; gateways?: number[] | null; price: NonNullable<HostingChangeReview["price"]>;
+}
 interface Renewal extends InvoicePreview {
   checkout_context?: InvoicePreview["checkout_context"] & { allowed_currencies?: string[] };
 }
@@ -130,9 +132,9 @@ export async function hostingPaymentOptions(session: PrivatePanelSession, member
   displayed.set(member, entry);
   const sub = await current(session, member);
   access(session, member.target, "source");
-  const { methods, invoice } = await quote(session, member);
+  const { methods, invoice, price } = await quote(session, member);
   if (displayed.get(member) !== entry) throw invalid();
-  const options = { methods: methods.filter((row) => eligible(row, sub, invoice)).map(identity), sourceId: sub.payment_source_id,
+  const options = { methods: methods.filter((row) => eligible(row, sub, invoice)).map(identity), sourceId: sub.payment_source_id, price,
     currencies: invoice.checkout_context?.allowed_currencies?.filter((value) => /^[a-z]{3}$/i.test(value)) ?? [], gateways: sub.eligible_payment_gateways };
   Object.freeze(options.methods);
   Object.freeze(options.currencies);

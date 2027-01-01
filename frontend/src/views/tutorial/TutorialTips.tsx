@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { Button, Heading, Popout, Text } from "@/components/common";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Button } from "@/components/common";
+import { DiscoveryCoachmark } from "@/components/common/DiscoveryCoachmark";
 import { ChannelType } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { GroupPlusIcon } from "@/icons";
@@ -80,18 +81,19 @@ function usePosition(place: Place) {
 function Tip({ tip, serverName }: { tip: TutorialTip; serverName: string }) {
   const place = places[tip], point = usePosition(place), graphic = graphics[tip];
   const [open, setOpen] = useState(false);
+  const marker = useRef<HTMLButtonElement>(null);
   if (!point) return null;
   const [title, body] = copy(tip, serverName);
+  const confirm = () => void confirmTutorialTip(tip).catch(() => undefined);
   return <div className="tutorialTip" style={{ ...art, ...point }}>
-    <Popout position={place.popout ?? place.side} shouldShow={open} onRequestOpen={() => setOpen(true)} onRequestClose={() => setOpen(false)} renderPopout={() => <div className="tutorialPopout" role="dialog" aria-label={String(title)}>
-      {graphic && <img alt="" src={proxied(cdn + graphic)} />}
-      <Heading variant="heading-md/semibold">{title}</Heading>
-      <Text variant="body-sm/normal">{body}</Text>
-      <Button fullWidth onClick={() => void confirmTutorialTip(tip).catch(() => undefined)}>{t("+IrDzN")}</Button>
-      {!graphic && <Button fullWidth variant="secondary" onClick={() => void skipTutorial().catch(() => undefined)}>{t("33wtxt")}</Button>}
-    </div>}>
-      <button type="button" className={place.important ? "tutorialMarker important" : "tutorialMarker"} aria-label={t("IyCzIF")} />
-    </Popout>
+    <button ref={marker} type="button" className={place.important ? "tutorialMarker important" : "tutorialMarker"} aria-label={t("IyCzIF")} aria-haspopup="dialog" aria-expanded={open}
+      onClick={() => setOpen(!open)}><span className="tutorialOuter" /><span className="tutorialInner" />
+      {place.important && <><span className="tutorialMark" /><span className="tutorialDot" /></>}</button>
+    <DiscoveryCoachmark target={marker} shown={open} position={place.popout ?? place.side} title={title} body={body} onClose={() => setOpen(false)}
+      graphic={graphic && <img alt="" src={proxied(cdn + graphic)} />} actions={<>
+        <Button fullWidth onClick={confirm}>{t("+IrDzN")}</Button>
+        {!graphic && <Button fullWidth variant="secondary" onClick={() => void skipTutorial().catch(() => undefined)}>{t("33wtxt")}</Button>}
+      </>} />
   </div>;
 }
 

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Checkbox, ContextMenu, EmptyState, MenuItem, Popout, Scroller, Select, Spinner, Tooltip } from "@/components/common";
+import { Button, Checkbox, ContextMenu, Heading, MenuItem, Popout, Scroller, Select, Spinner, Text, Tooltip } from "@/components/common";
 import { t, type MessageKey } from "@/i18n";
 import {
-  BurgerIcon, CheckmarkSmallBoldIcon, ChevronSmallDownIcon, ClipsGalleryIcon, DyingRoseIcon, FiltersHorizontalIcon, JoystickIcon,
+  BurgerIcon, CheckmarkLargeBoldIcon, ChevronSmallDownIcon, ClipsGalleryIcon, DyingRoseIcon, FiltersHorizontalIcon, JoystickIcon,
   MagicDoorIcon, NatureIcon, PawPrintIcon, TeacupIcon, ThemeMidnightIcon, VeinIcon,
 } from "@/icons";
 import {
   fetchShop, searchShop, shopCatalogPageSize, shopSort, type ShopCategory, type ShopFilters, type ShopHit, type ShopSort,
 } from "@/stores/actions/shop";
+import { assetURL } from "@/utils/cdn";
 import { DiscoveryPages } from "./DiscoveryPages";
+import { ShopFailure } from "./ShopCard";
 import { useShopRequest } from "./useShopRequest";
 import "./discovery.css";
 import "./ShopCatalog.css";
@@ -100,7 +102,7 @@ function FilterPanel({ filters, change, clear }: {
       const selected = filters.colors.includes(token);
       return <Tooltip key={name} text={t(label)}><button aria-pressed={selected} aria-label={t(label)} className="wc-focus-ring"
         onClick={() => toggle("colors", token)} style={{ backgroundColor: color }}>
-        {selected && <CheckmarkSmallBoldIcon size="xs" color={name === "WHITE" || name === "YELLOW" ? "#222" : "white"} />}
+        {selected && <CheckmarkLargeBoldIcon size="xs" color={name === "WHITE" || name === "YELLOW" ? "#222" : "white"} />}
       </button></Tooltip>;
     })}</div></section>
     <section><h3>{t("YieJl5")}</h3><div className="shop-themes">{themes.map(([name, label, Icon]) => {
@@ -197,10 +199,14 @@ export function ShopCatalog({ query, clearQuery, initialType, renderCategory, re
           <Button ref={button} variant="secondary" icon={FiltersHorizontalIcon} iconPosition="end" aria-expanded={visible}
             onClick={() => show(!visible)}>{t(visible ? "fYtm6f" : "TeTYE+")}</Button>
         </div>
-        {failed && <div className="shop-status" role="alert">{t("F8FvUy")}<Button onClick={retry}>{t("+hivLW")}</Button></div>}
+        {failed && <ShopFailure retry={retry} />}
         {loading && <div className="shop-status"><Spinner /></div>}
         {data && "categories" in data && data.categories.map(renderCategory)}
-        {hits?.length === 0 && <EmptyState title={t("oezC3x")}>{t("Tc/Ndl")}</EmptyState>}
+        {hits?.length === 0 && <div className="shop-nothing">
+          <img width={209} height={101} alt="" src={assetURL("content/a72233587aaf964fc327663677974641a235719ad6445da58f931094cb799f66.png")} />
+          <Heading level={2} variant="heading-xl/semibold">{t("oezC3x")}</Heading>
+          <Text variant="body-md/medium">{t("Tc/Ndl")}</Text>
+        </div>}
         <div className="shop-hits" ref={grid}>{hits?.map(renderHit)}</div>
         <DiscoveryPages current={page} last={last} onChange={(page) => setState({ ...state, page })} />
       </div>

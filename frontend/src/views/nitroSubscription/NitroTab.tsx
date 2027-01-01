@@ -108,7 +108,7 @@ function WinbackCoachmark({ target, shown, offer }: { target: RefObject<HTMLElem
   const { amount, user_usage_limit_interval: interval, user_usage_limit_interval_count: numMonths } = offer.discount;
   return <DiscoveryCoachmark target={target} shown={shown && !!price} gradient="nitro-pink" title={t("3yZP0G", { percent: Number(amount) })}
     body={t("3Q4wCy", { discountedPrice: price, billingPeriod: t(interval === 4 ? "tfqrhj" : "FPybU7"), numMonths })} onClose={close}
-    actions={<Button variant="brand" icon={NitroWheelIcon} onClick={() => { close(); navigate("/store"); }}>{t("zrCzVB")}</Button>} />;
+    actions={<Button variant="expressive" icon={NitroWheelIcon} onClick={() => { close(); navigate("/store"); }}>{t("zrCzVB")}</Button>} />;
 }
 
 const TRIAL_ART = "https://cdn.discordapp.com/assets/content/60fb932c6ca2a353188680784e8689fa8384d04e7b7abbb8660c25dbb70afb9c.svg";

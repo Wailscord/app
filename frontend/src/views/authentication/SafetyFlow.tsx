@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Button, ConfirmModal, Heading, Spinner, Text, useFocusLock } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t, tx, type MessageKey, type TagHandler } from "@/i18n";
-import { CheckmarkLargeIcon, LinkExternalSmallIcon } from "@/icons";
+import { CheckmarkLargeBoldIcon, LinkExternalSmallIcon } from "@/icons";
 import { openContentLink } from "@/markdown/links";
 import { AppService, errorText } from "@/platform/native";
 import { completeSafetyTask, fetchSafetyTask, type SafetyTask } from "@/stores/actions/safetyFlow";
@@ -21,10 +21,10 @@ function Steps({ task, logOut }: { task: SafetyTask; logOut: TagHandler }) {
   const current = tasks.findIndex((step) => step.task_type === task.task_type);
   return <aside className="safetyFlowSteps">
     <div>
-      <Heading variant="heading-xl/semibold">{t("/OpRAP")}</Heading>
+      <Text tag="h2" variant="display-md" color="text-strong">{t("/OpRAP")}</Text>
       {task.task_type !== revokedType && <ol>{tasks.map(({ task_type: type }, index) => <li key={type} data-done={index < current || undefined} aria-current={index === current ? "step" : undefined}>
-        <span className="safetyFlowNumber">{index < current ? <CheckmarkLargeIcon size="xs" /> : index + 1}</span>
-        <Text variant="body-md/medium" color={index === current ? "text-strong" : "text-muted"}>{titles[type] && t(titles[type])}</Text>
+        <span className="safetyFlowNumber">{index < current ? <CheckmarkLargeBoldIcon size="sm" /> : <Text tag="span" variant="heading-sm/semibold" color="text-brand">{index + 1}</Text>}</span>
+        <Text variant="body-md/semibold" color="text-strong">{titles[type] && t(titles[type])}</Text>
       </li>)}</ol>}
     </div>
     <Text variant="body-md/normal" color="text-subtle">{tx("0DHxym", { $link: logOut })}</Text>

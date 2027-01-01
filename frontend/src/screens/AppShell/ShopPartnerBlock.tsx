@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Anchor, Button, Heading, Text } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import { t, tx } from "@/i18n";
-import { ClockIcon } from "@/icons";
+import { ClockIcon, NitroWheelIcon } from "@/icons";
 import { navigate } from "@/router";
 import { api } from "@/stores/actions/messages";
 import { shopImage, type ShopBlock } from "@/stores/actions/shop";
@@ -29,7 +29,7 @@ function PartnerAction({ applicationId, kind }: { applicationId: string; kind: S
     api<{ name: string }>("GET", `/applications/${applicationId}/public`, undefined, { with_guild: ["false"] }, undefined, signal), [applicationId]);
   const { data } = useShopRequest(kind === "none" ? null : load);
   if (kind === "none") return null;
-  if (kind === "nitro" && !nitro) return <Button size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</Button>;
+  if (kind === "nitro" && !nitro) return <Button size="small" variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("pj0XBN")}</Button>;
   return <Button size="small" variant="overlay-primary" onClick={() => navigate(`/shop?tab=game-shops&applicationId=${applicationId}`)}>
     {data ? t("8OFeFD", { applicationName: data.name }) : t("apFNLU")}</Button>;
 }
@@ -67,7 +67,7 @@ export function PartnerBlock({ block, applicationId }: { block: ShopBlock; appli
       </div>
     </div>
     <div className="shopPartner-items" role="group" aria-label={t("kocF+6")}>
-      {shown.map((skuId) => <ProductCard key={skuId} storefront={storefront} skuId={skuId} onOpen={(id) => setSelection({ skuId: id })} />)}
+      {shown.map((skuId) => <ProductCard key={skuId} storefront={storefront} skuId={skuId} onOpen={(id, action) => setSelection({ skuId: id, action })} />)}
     </div>
     {selection && <ProductDialog storefront={storefront} selection={selection} select={setSelection} />}
   </section>;

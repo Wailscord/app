@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { Browser } from "@wailsio/runtime";
 import { Anchor, Button, Heading, Text, Tooltip } from "@/components/common";
 import { t, tx, type MessageKey } from "@/i18n";
 import { CircleErrorIcon, NitroWheelIcon } from "@/icons";
@@ -43,7 +44,7 @@ interface CardText { title: string; description?: ReactNode; expiry?: ReactNode 
 function warningText(warning: NonNullable<RefreshedView["warning"]>, pay?: () => void): CardText {
   if (warning.kind === "no-method") return { title: t("orTp0Q"), description: format("qs4eRA", { endDate: warning.end }) };
   if (warning.kind === "expired") return { title: t("eYCykm"), description: format(pay ? "0nbf/G" : "zxU0Kp", { daysPastDue: warning.days,
-    $link: (children: ReactNode, key: string) => <Button key={key} variant="link" onClick={pay}>{children}</Button> }) };
+    $link: (children: ReactNode, key: string) => <Anchor key={key} onClick={pay}>{children}</Anchor> }) };
   return { title: t(warning.kind === "hold" ? "eYCykm" : "FbyVpi"), description: format("KfUIO8", { endDate: warning.end, helpCenterLink: "https://support.discord.com/hc/articles/23082866222871" }) };
 }
 
@@ -88,29 +89,29 @@ function cardText(membership: NitroMembership, view: RefreshedView, freePremium:
 type Actions = ReturnType<typeof useNitroActions>;
 function Buttons({ subscription, view, actions }: { subscription: NitroSubscription; view: RefreshedView; actions: Actions }) {
   const { busy } = actions;
-  const primary = (key: MessageKey, onClick: () => void, nitro = false) => <Button variant="brand" icon={nitro ? NitroWheelIcon : undefined} disabled={busy} onClick={onClick}>{t(key)}</Button>;
+  const primary = (key: MessageKey, onClick: () => void, nitro = false) => <Button variant={nitro ? "expressive" : "overlay-primary"} icon={nitro ? NitroWheelIcon : undefined} disabled={busy} onClick={onClick}>{t(key)}</Button>;
   const secondary = (key: MessageKey, onClick: () => void) => <Button variant="secondary" disabled={busy} onClick={onClick}>{t(key)}</Button>;
-  if (externalSubscription(subscription.payment_gateway)) return <Anchor href={gatewayLinks(subscription.payment_gateway).manage}>{t("obRG6Y")}</Anchor>;
-  if (view.offer === "churn-offer") return <Button variant="brand" icon={NitroWheelIcon} disabled={busy} onClick={actions.claimDiscount}>{t("XIVblY", { percent: view.percent })}</Button>;
+  if (externalSubscription(subscription.payment_gateway)) return <Button variant="overlay-primary" onClick={() => void Browser.OpenURL(gatewayLinks(subscription.payment_gateway).manage)}>{t("obRG6Y")}</Button>;
+  if (view.offer === "churn-offer") return <Button variant="expressive" icon={NitroWheelIcon} disabled={busy} onClick={actions.claimDiscount}>{t("XIVblY", { percent: view.percent })}</Button>;
   if (view.canceled) return primary("lTCb0c", actions.resubscribe, true);
   const { warning } = view;
   const showPayment = () => document.getElementById("nitro-payment")?.scrollIntoView({ block: "center" });
   if (warning?.kind === "no-method" || warning?.kind === "expired") return <>{primary("7vRj5F", actions.payInvoice ?? showPayment)}{secondary("ETE/oC", actions.cancel)}</>;
   switch (subscription.status) {
-    case SubscriptionStatus.PAST_DUE: return <><Button variant="brand" icon={NitroWheelIcon} disabled={busy || !actions.payInvoice} onClick={actions.payInvoice}>{t("LvcUx4")}</Button>{secondary("ETE/oC", actions.cancel)}</>;
+    case SubscriptionStatus.PAST_DUE: return <><Button variant="expressive" icon={NitroWheelIcon} disabled={busy || !actions.payInvoice} onClick={actions.payInvoice}>{t("LvcUx4")}</Button>{secondary("ETE/oC", actions.cancel)}</>;
     case SubscriptionStatus.BILLING_RETRY: return secondary("ETE/oC", actions.cancel);
     case SubscriptionStatus.PAUSE_PENDING: return <>{primary("TgV5Qf", actions.resume)}{secondary("cM1H0K", actions.cancel)}</>;
     case SubscriptionStatus.PAUSED: if (!pausedForCredit(subscription)) return <>{primary("zpi5pg", actions.resume, true)}{secondary(availablePauses(subscription).length ? "jNHWt6" : "cM1H0K", actions.pause)}</>; break;
     case SubscriptionStatus.UNPAID: case SubscriptionStatus.ACCOUNT_HOLD: return null;
   }
-  const blocked = switchBlocked(subscription);
-  const change = <Button variant="overlay-primary" disabled={!!blocked || busy} onClick={actions.switchPlan}>{t("dylp/7")}</Button>;
+  const blocked = switchBlocked(subscription), upgradable = ["basic", "classic"].includes(planTier(subscription) ?? "");
+  const change = <Button variant="overlay-primary" icon={upgradable ? NitroWheelIcon : undefined} disabled={!!blocked || busy} onClick={actions.switchPlan}>{t("dylp/7")}</Button>;
   return <>{blocked?.reason ? <Tooltip text={t(blocked.reason)}><span>{change}</span></Tooltip> : change}{secondary("ETE/oC", actions.cancel)}</>;
 }
 
 function Card({ tier, text, image, quiet, critical, badge, children }: { tier: string; text: CardText; image?: string; quiet?: boolean; critical?: boolean; badge?: string; children: ReactNode }) {
   return <section className="refreshedNitro" data-quiet={quiet || undefined}>
-    <header><Text tag="span" variant="body-md/semibold" color="text-strong"><NitroWheelIcon size="xs" /> {tier}</Text>{badge && <Text tag="span" variant="body-xs/semibold" color="none" className="refreshedNitroBadge">{badge}</Text>}
+    <header><Text tag="span" variant="nitro-xs" color="text-strong">{tier}</Text>{badge && <Text tag="span" variant="body-xs/semibold" color="none" className="refreshedNitroBadge">{badge}</Text>}
       {text.expiry && <Text variant="body-sm/medium">{text.expiry}</Text>}</header>
     <div className="refreshedNitroBody"><div>
       <Heading variant="heading-xl/semibold">{quiet && <CircleErrorIcon size="md" color={critical ? "var(--icon-feedback-critical)" : "var(--icon-default)"} />}{text.title}</Heading>
@@ -130,7 +131,7 @@ function Body({ session, membership, primary, reload }: { session: PrivatePanelS
   const view = refreshedView(membership, { primary, freePremium, ready });
   const text = cardText(membership, view, freePremium, actions.payInvoice, offer?.expires_at);
   if (view.next && !externalSubscription(subscription.payment_gateway)) text.description = <>{text.description} {tx("mGezoP", {
-    keepPlan: (children, key) => <Button key={key} variant="link" onClick={actions.cancelPlanChange}>{children}</Button> })}</>;
+    keepPlan: (children, key) => <Anchor key={key} onClick={actions.cancelPlanChange}>{children}</Anchor> })}</>;
   const quiet = view.variant === "warning" || view.variant === "ending" || view.variant === "duplicate";
   const pausing = view.paused || view.pausing;
   return <div className="nitroMembership">
@@ -139,9 +140,9 @@ function Body({ session, membership, primary, reload }: { session: PrivatePanelS
       <Buttons subscription={subscription} view={view} actions={actions} /></Card>
     <BoostRow membership={membership} reload={reload} />
     {actions.error && <Text role="alert" variant="body-sm/normal">{actions.error}</Text>}
-    <Heading variant="heading-md/semibold">{t(subscription.status === SubscriptionStatus.ACCOUNT_HOLD ? refreshed("/gs+Pz", "jttrNh") : "Sb6wI1")}</Heading>
-    <div className="nitroBilling">
-      <div><Text variant="body-md/semibold">{t("KXQjfc")}</Text><Text variant="body-sm/normal">{view.warning ? warningText(view.warning, actions.payInvoice).description :
+    <Heading variant="heading-lg/semibold">{t(subscription.status === SubscriptionStatus.ACCOUNT_HOLD ? refreshed("/gs+Pz", "jttrNh") : "Sb6wI1")}</Heading>
+    <div className="refreshedDetails">
+      <div><Heading level={3} variant="heading-sm/semibold">{t("KXQjfc")}</Heading><Text variant="body-sm/normal">{view.warning ? warningText(view.warning, actions.payInvoice).description :
         billingInformation({ subscription, renewal: renewalWithCredit, openInvoice, sourceType: sources.find((row) => row.id === subscription.payment_source_id)?.type })}</Text></div>
       <div id={primary ? "nitro-payment" : undefined}><NitroPayment session={session} membership={membership} reload={reload} onPay={actions.payInvoice} /></div>
     </div>
@@ -163,7 +164,7 @@ function Unsubscribed({ credit }: { credit?: TrialCredit }) {
   const text: CardText = trial ? { title: t("4DlMr1"), description: credit && t("1xXyBR", { duration: trialLength(credit) }), expiry: credit && t("NDI1Xx", { date: new Date(credit.end) }) } :
     { title: t("UU5vc8"), description: t("BsiPak") };
   return <Card tier={t(trial ? "lG6a5x" : "hIVbiP")} text={text} image={trial ? images.offer : images.none}>
-    <Button variant="brand" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("YScQSF")}</Button>
+    <Button variant="expressive" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("YScQSF")}</Button>
     <Button variant="secondary" onClick={() => { closeSettings(); navigate("/store"); }}>{t("0Q61kF")}</Button>
   </Card>;
 }

@@ -18,7 +18,7 @@ export function GuildSpaceImageInput({ disabled, onChange }: { disabled: boolean
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return <>
-    <Button variant="overlay-secondary" icon={ImageIcon} disabled={disabled || busy} onClick={() => input.current?.click()}>{t("EN+0gW")}</Button>
+    <Button size="small" variant="overlay-secondary" icon={ImageIcon} disabled={disabled || busy} onClick={() => input.current?.click()}>{t("EN+0gW")}</Button>
     <input ref={input} hidden type="file" accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.avif" disabled={disabled || busy} onChange={async (event) => {
       const file = event.currentTarget.files?.[0];
       event.currentTarget.value = "";

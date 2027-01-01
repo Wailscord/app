@@ -24,7 +24,7 @@ function BoostFilm({ guild, onClose }: { guild: Guild; onClose(): void }) {
     openModal((close) => <BoostPurchase guildId={guild.id} account={account} required={1} onClose={close}
       onComplete={async () => { await refreshBoostContext(guild.id, account); close(); }} />);
   }
-  return <Modal title={t("0f1VCH")} size="xxl" onClose={onClose} footer={<Button icon={BoostGemIcon} onClick={boost}>{t("gKmQ1G")}</Button>}>
+  return <Modal title={t("0f1VCH")} size="xxl" onClose={onClose} footer={<Button variant="expressive" icon={BoostGemIcon} onClick={boost}>{t("gKmQ1G")}</Button>}>
     <video className="boostFilm" src={proxied(film)} poster={proxied(poster)} controls autoPlay playsInline />
   </Modal>;
 }

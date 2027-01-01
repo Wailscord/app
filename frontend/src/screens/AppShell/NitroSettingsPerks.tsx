@@ -31,7 +31,7 @@ export function FavoritePerks() {
   const largeUploads = useExperimentBucket("2026-09-nitro-file-upload-rollout") === 1;
   const premiumMaxSize = largeUploads ? "1GB" : "500MB";
   return <section id="nitro-best">
-    <Text tag="h2" variant="nitro-md" color="text-strong">{t("RGadQR")}</Text>
+    <Text tag="h2" variant="heading-xxl/semibold" color="text-strong">{t("RGadQR")}</Text>
     <div className="nitro-favorites">{favorites.map(({ title, body, art, light: lightArt }) => <article key={title}>
       <img alt="" loading="lazy" src={proxied(light && lightArt || art)} />
       <Text tag="h3" variant="heading-md/semibold" color="text-strong">{t(title, { premiumMaxSize })}</Text>

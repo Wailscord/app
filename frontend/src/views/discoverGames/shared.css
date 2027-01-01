@@ -19,15 +19,10 @@
 .gameShelf-row[data-left=true] { --shelf-left: transparent; }
 .gameShelf-row[data-right=true] { --shelf-right: transparent; }
 .gameShelf-row > [role=listitem] { display: grid; flex: none; max-width: 100%; }
-.gameShelf-prev, .gameShelf-next {
-  display: grid; place-items: center; width: 36px; height: 36px; position: absolute; top: calc(50% - 18px); z-index: 1;
-  padding: 0; border: 0; border-radius: 50%; color: var(--text-overlay-light); cursor: pointer;
-  background: color-mix(in srgb, var(--text-overlay-dark) 72%, transparent);
-}
-.gameShelf-prev { left: 12px; }
-.gameShelf-next { right: 12px; }
-.gameShelf-prev:hover, .gameShelf-next:hover { background: var(--text-overlay-dark); }
-.gameShelf-prev:disabled, .gameShelf-next:disabled { visibility: hidden; }
+.button:is(.gameShelf-prev, .gameShelf-next) { position: absolute; top: calc(50% - 20px); z-index: 1; }
+.button.gameShelf-prev { left: 12px; }
+.button.gameShelf-next { right: 12px; }
+.button:is(.gameShelf-prev, .gameShelf-next):disabled { visibility: hidden; }
 .gameShelf-loading { overflow: hidden; }
 .gameShelf-skeleton { display: flex; flex: none; flex-direction: column; gap: 8px; width: 180px; }
 .gameShelf-skeleton span, .gameShelf-titleSkeleton, .gamesTrending-loading, .gameShelf-friends { background: var(--background-mod-muted); border-radius: var(--radius-xs); }

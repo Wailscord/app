@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Heading, Modal, Spinner, Text } from "@/components/common";
+import { Button, Modal, Spinner, Text } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { NitroWheelIcon } from "@/icons";
 import { navigate } from "@/router";
@@ -55,12 +55,25 @@ function Uncancel({ days, classic, onClose }: { days: number; classic: boolean; 
     <Button variant="secondary" onClick={onClose}>{t("XDpS4K")}</Button><Button disabled={!state} submitting={busy} onClick={keep}>{t("2+luBl")}</Button>
   </>}>
     <LossList tier={classic ? "classic" : "nitro"} onClose={onClose} />
-    {state ? <Text variant="body-sm/normal">{reinstateText(state.membership, classic)}</Text> : !error && <Spinner aria-label={t("pfChQr")} />}
-    {error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}
+    <div className="nitroPreview">{error ? <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text> :
+      state ? <Text variant="body-sm/normal">{reinstateText(state.membership, classic)}</Text> : <Spinner aria-label={t("pfChQr")} />}</div>
   </Modal>;
 }
 export function openUncancelWinback(days: number, premiumType: number | undefined) {
   openModal((close) => <Uncancel days={days} classic={premiumType === 1} onClose={close} />);
+}
+
+function GiftEnding({ days, onClose }: { days: number; onClose(): void }) {
+  return <Modal title={t("WjvJ4R", { daysLeft: days })} subtitle={tx("JCzxmU")} onClose={onClose} footer={<>
+    <Button variant="secondary" onClick={onClose}>{t("WAI6xu")}</Button>
+    <Button onClick={() => { onClose(); openNitroPurchase(); }}>{t("YScQSF")}</Button>
+  </>}>
+    <LossList tier="nitro" onClose={onClose} />
+    <div className="nitroPreview"><Text variant="body-sm/normal">{t("j5nCPU")}</Text></div>
+  </Modal>;
+}
+export function openGiftEnding(days: number) {
+  openModal((close) => <GiftEnding days={days} onClose={close} />);
 }
 
 const artwork = "https://cdn.discordapp.com/assets/content/";
@@ -71,11 +84,11 @@ export function openReverseTrial(kind: "initial" | "followup", dismiss: () => vo
     const explore = () => { leave(); closeSettings(); navigate("/store"); };
     return <Modal aria-label={t(followup ? "M/ytwa" : "Xm5q5l")} onClose={leave} size="medium" paddingSize="lg" className="reverseTrial">
       <img alt="" src={proxied(`${artwork}${followup ? "f7cf8ffdd8a0357829b6e27c4ae850ad7601bcd454fa80d64ea21454351bfcc3" : "0fd43f7e4e4408e8dcd461685e82ba9be4aef3381402dd1b8dc3fcf20e42d8bb"}.png`)} />
-      <Heading variant="heading-xl/semibold">{t(followup ? "M/ytwa" : "Xm5q5l")}</Heading>
+      <Text tag="h2" variant="nitro-md" color="text-strong">{t(followup ? "M/ytwa" : "Xm5q5l")}</Text>
       <Text variant="body-md/normal" color="text-subtle">{followup ? t("xMkRkc", { price }) : t("svsMII")}</Text>
       <div className="reverseTrialActions">{followup ? <>
         <Button variant="secondary" onClick={explore}>{t("j7LkaR")}</Button>
-        <Button icon={NitroWheelIcon} onClick={() => { leave(); openNitroPurchase(); }}>{t("mPWeSh", { price })}</Button>
+        <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { leave(); openNitroPurchase(); }}>{t("mPWeSh", { price })}</Button>
       </> : <>
         <Button variant="secondary" onClick={() => window.open("https://support.discord.com/hc/articles/115000435108", "_blank")}>{t("WHWwCY")}</Button>
         <Button icon={NitroWheelIcon} onClick={explore}>{t("mHF+AF")}</Button>

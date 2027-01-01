@@ -1,24 +1,49 @@
+.boostPerks .modalHeader { position: absolute; top: 0; inset-inline-end: 0; z-index: 2; border: 0; }
 .guildBoostLearn { padding: 0; color: var(--text-link); background: transparent; border: 0; font: inherit; cursor: pointer; }
 .guildBoostLearn:hover { text-decoration: underline; }
-.boostPerks .modalBodyInner { padding: 0 32px 32px; }
-.boostPerksHero, .boostPerks section { text-align: center; padding: 32px 0; }
-.boostPerksHero { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--guild-boosting-pink) 18%, transparent), transparent 68%); }
-.boostPerksHero img { margin-bottom: 12px; border-radius: 20px; }
-.boostPerks h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 700; line-height: 1.15; margin: 12px auto; max-width: 640px; color: var(--text-strong); }
-.boostPerks h3 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0; }
-.boostPerks p { font-size: 14px; line-height: 20px; color: var(--text-subtle); }
-.boostPerksActions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
-.boostPerksGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 24px; }
-.boostPerksGrid article { padding: 16px; border-radius: var(--radius-md); background-color: var(--background-surface-higher); display: flex; flex-direction: column; gap: 12px; align-items: center; min-width: 0; }
-.boostPerksGrid article[data-active=true] { box-shadow: inset 0 0 0 1px var(--guild-boosting-pink); }
-.boostPerksGrid .boostFeatures { margin-block: 4px; }
-.boostPerksGrid .boostCost { margin-top: auto; flex-wrap: wrap; }
-.boostPerksGrid button { width: 100%; }
-.boostPerksGrid p { margin: 0; overflow-wrap: anywhere; }
-.boostPerksGrid .boostLevelArtwork { max-width: 216px; }
-.guildBoostCard .guildBoostArt > svg, .boostPowerup .modalBodyInner > svg, .boostPerksGrid .guildBoostArt > svg { width: 56px; height: 56px; margin-inline: auto; display: block; }
-.boostPowerup .modalBodyInner > svg { margin-block: 24px; }
-.guildBoostViewPacks { font-weight: 600; text-align: center; font-size: 14px; padding: 6px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.modal.boostPerks { background: var(--background-base-lowest); }
+.boostPerks .modalBodyInner { padding: 64px 32px 32px; background: radial-gradient(ellipse 100% 640px at 50% 0, rgb(156 89 209 / 60%), rgb(88 47 140 / 30%) 50%, transparent 80%); }
+.boostPerksHero { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-bottom: 40px; text-align: center; }
+.boostPerksHero > img { border: 1px solid rgb(255 255 255 / 16%); border-radius: 19px; box-shadow: 0 1.6px 6.4px rgb(0 0 0 / 14%); }
+.boostPerksHero > div:not(.boostPerksActions) { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: -12px; }
+.boostPerksCount { display: flex; align-items: center; gap: 2px; }
+.boostPerksHero > h1 { max-width: 770px; margin: 0; color: var(--text-strong); font: 700 42px/1.1 var(--font-headline); letter-spacing: -1.26px; text-transform: uppercase; text-shadow: 0 3px 0 rgb(0 0 0 / 10%); }
+.theme-light .boostPerksHero > h1 { text-shadow: none; }
+.boostPerksActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.boostPerks section { margin-top: 64px; text-align: center; }
+.boostPerks section > h2 { margin-bottom: 4px; font-size: 32px; line-height: 40px; }
+.boostPerksGrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 32px; }
+.boostPerkCard { position: relative; display: flex; flex: 1 0 max(260px, calc(33.33% - 16px)); flex-direction: column; align-items: center; gap: 24px; box-sizing: border-box; min-width: 0; padding: 24px; overflow: hidden; border: 1px solid hsl(240deg 4% 61% / 12%); border-radius: 16px; background: radial-gradient(ellipse 355px 208px at 50% -31.5px, rgb(86 22 138 / 50%), transparent), hsl(240deg 4% 61% / 8%); box-shadow: 0 1px 4px rgb(0 0 0 / 14%); }
+.boostPerkCard .guildBoostArt { width: 250px; max-width: 100%; height: 140px; }
+.boostPerkCard .guildBoostArt .boostPowerupImage { max-height: 140px; }
+.boostPerkText { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.boostPerkBadges { display: flex; gap: 12px; margin-top: 20px; }
+.boostPerkBadges > span { display: flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid hsl(240deg 4% 61% / 4%); border-radius: 8px; background: hsl(240deg 4% 61% / 8%); }
+.boostPerkBadges > [data-active] { color: var(--text-feedback-positive); }
+.boostPerkButtons { position: absolute; inset: auto 24px 24px; display: flex; gap: 8px; opacity: 0; transform: translateY(16px); pointer-events: none; }
+.boostPerkButtons > * { flex: 1 1 0; }
+.boostPerkCard:is(:hover, :focus-within) .boostPerkButtons { opacity: 1; transform: none; pointer-events: auto; }
+.boostPerkCard:is(:hover, :focus-within) .boostPerkBadges { opacity: 0; }
+.boostPerkCard:is(:hover, :focus-within) .guildBoostArt { transform: scale(.9); }
+.full-motion .boostPerkCard :is(.boostPerkButtons, .boostPerkBadges, .guildBoostArt) { transition: opacity .2s ease, transform .2s ease; }
+.boostLevelCards { display: flex; flex-wrap: wrap; gap: 24px; }
+.boostLevelCard { display: flex; flex: 1 1 220px; flex-direction: column; min-width: 0; padding-bottom: 24px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--background-mod-subtle); box-shadow: 0 1px 4px rgb(0 0 0 / 14%); }
+.boostLevelCard > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 24px 24px 12px; }
+.boostLevelCard > header > span { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); color: var(--text-muted); }
+.boostLevelCard > ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0 24px; list-style: none; }
+.boostLevelCard li { display: flex; align-items: center; gap: 8px; }
+.boostLevelCard li > svg { flex: none; }
+.boostLevelCard > .guildBoostTrack { height: 64px; }
+.boostLevelCard > .guildBoostTrack > i { top: 40px; height: 8px; }
+.boostLevelCard > .guildBoostTrack > span { top: 24px; inset-inline-start: 24px; width: 40px; height: 40px; }
+.boostLevelCard:first-child > .guildBoostTrack > i { inset-inline-start: 40px; border-radius: 100px 0 0 100px; }
+.boostLevelCard:last-child > .guildBoostTrack > i { inset-inline-end: 24px; border-radius: 0 100px 100px 0; }
+.guildBoostCard .guildBoostArt > svg, .boostPerkCard .guildBoostArt > svg { width: 56px; height: 56px; margin-inline: auto; display: block; }
+.guildBoostTrack { position: relative; display: block; height: 38px; pointer-events: none; }
+.guildBoostTrack > i { position: absolute; inset: 16px 0 auto; height: 6px; background: var(--background-mod-subtle); }
+.guildBoostTrack > span { position: absolute; top: 7px; inset-inline-start: 12px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(var(--background-mod-strong) 0 0), var(--background-base-lower); color: var(--icon-muted); }
+[data-active=true] > .guildBoostTrack > i { background: linear-gradient(90deg, #ff4ebb, rgb(255 78 187 / 40%)); }
+[data-active=true] > .guildBoostTrack > span { background: var(--guild-boosting-pink); color: white; }
 
 .guildBoostPage {
   display: flex;
@@ -32,70 +57,70 @@
 }
 .guildBoostPage > .boostError, .guildBoostPage > [role=status] { margin: auto; }
 .guildBoostLayout { display: flex; flex: 1; min-height: 0; }
-.guildBoostListings { flex: 1; min-width: 0; padding: 24px; }
-.guildBoostListings section + section { margin-top: 32px; }
-.guildBoostPage h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--text-strong); }
+.guildBoostListings { flex: 1; min-width: 0; padding: 24px 0; }
+.guildBoostListings section { box-sizing: border-box; width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 24px; container-type: inline-size; }
 .guildBoostPage p, .guildBoostPacks p { margin: 4px 0 16px; color: var(--text-muted); font-size: 14px; line-height: 18px; }
-.guildBoostLevelRow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; gap: 12px; padding: 4px 4px 8px; margin-inline: -4px; scrollbar-width: thin; }
-.guildBoostPerks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(204px, 100%), 1fr)); }
-.guildBoostCard {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  padding: 12px;
-  min-width: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  text-align: start;
-  font: inherit;
-  color: var(--text-default);
-  background-color: var(--background-surface-high);
-  overflow-wrap: anywhere;
-}
-.guildBoostCard:hover { border-color: var(--border-strong); background-color: var(--background-surface-higher); }
-.guildBoostCard:focus-visible, .guildBoostLevelRow:focus-visible { outline: 2px solid var(--focus-primary); outline-offset: 2px; }
-.guildBoostArt { display: grid; place-items: center; height: 110px; color: var(--guild-boosting-pink); }
-.guildBoostLevelRow .guildBoostArt { height: auto; aspect-ratio: 16 / 9; }
-.guildBoostArt .boostPowerupImage { width: 100%; max-height: 110px; }
-.guildBoostCard strong { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-strong); }
-.guildBoostCard[data-active=false] strong, .guildBoostDescription { color: var(--text-muted); }
-.guildBoostDescription { font-size: 14px; line-height: 18px; }
-.guildBoostStatus, .guildBoostActive, .guildBoostEnding, .guildBoostSummary header, .guildBoostSummary dd { display: flex; align-items: center; gap: 4px; }
-.guildBoostStatus { padding-top: 8px; margin-top: auto; justify-content: space-between; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
-.guildBoostActive { color: var(--text-feedback-positive); }
-.guildBoostEnding, .guildBoostEvent[data-phase=expiring] > svg { color: var(--text-feedback-warning); }
-.guildBoostLayout > aside {
-  display: flex;
-  flex-direction: column;
-  width: 300px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  padding: 16px;
-  gap: 24px;
-  border-inline-start: 1px solid var(--border-subtle);
-  overflow: auto;
-}
-.guildBoostLayout > aside h2 { font-size: 16px; line-height: 20px; }
-.guildBoostSummary { padding: 16px; border-radius: var(--radius-md); background-color: var(--background-surface-high); }
-.guildBoostSummary header { justify-content: space-between; font-size: 14px; }
-.guildBoostSummary > button { width: 100%; }
-.guildBoostSummary dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 16px 0; }
-.guildBoostSummary dt { font-size: 12px; color: var(--text-muted); }
-.guildBoostSummary dd { font-size: 20px; font-weight: 600; color: var(--text-strong); margin: 4px 0 0; }
-.guildBoostSummary dd svg { color: var(--guild-boosting-pink); }
-.guildBoostActivity { display: flex; flex-direction: column; min-height: 96px; gap: 8px; }
-.guildBoostEvents { min-height: 0; }
-.guildBoostEvent { display: flex; gap: 8px; align-items: baseline; padding-block: 8px; font-size: 14px; line-height: 18px; color: var(--text-default); }
-.guildBoostEvent > svg { position: relative; top: 2px; color: var(--icon-muted); flex-shrink: 0; }
+.guildBoostPerks, .guildBoostLevelRow { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 0 40px; }
+.guildBoostLevelRow { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: max(224px, calc((100cqw - 32px) / 3)); margin-top: -4px; padding-top: 20px; overflow-x: auto; scrollbar-width: thin; }
+.guildBoostLevelRow:focus-visible { outline: 2px solid var(--border-focus); }
+@container (max-width: 720px) { .guildBoostPerks { grid-template-columns: repeat(auto-fill, minmax(min(224px, 100%), 1fr)); } }
+.guildBoostCard { display: flex; min-width: 0; }
+.guildBoostCard > div { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--background-gradient-lower, var(--background-base-lower)); overflow-wrap: anywhere; }
+.guildBoostCard:is(:hover, :focus-within) > div { background: var(--background-gradient-low, var(--background-base-low)); box-shadow: var(--shadow-high); transform: translateY(-4px); }
+.guildBoostCard:is([data-active=true], [data-warning]) > div { background: var(--background-surface-high); }
+.guildBoostCard[data-active=true] > div { border-color: hsl(var(--green-360-hsl) / 35%); }
+.theme-light .guildBoostCard[data-active=true] > div { border-color: hsl(var(--green-400-hsl) / 35%); }
+.full-motion .guildBoostCard > div { transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
+.guildBoostSelect { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.guildBoostArt { display: grid; place-items: center; height: 180px; color: var(--guild-boosting-pink); }
+.guildBoostCard .guildBoostArt { background: linear-gradient(180deg, rgb(15 16 17 / 0%), rgb(15 16 17 / 40%)); }
+.theme-light .guildBoostCard .guildBoostArt { background: linear-gradient(180deg, rgb(15 16 17 / 0%), rgb(15 16 17 / 10%)); }
+.guildBoostArt .boostPowerupImage { width: 100%; max-height: 180px; border-radius: 0; }
+.guildBoostBody { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px; }
+.guildBoostStatus { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; min-height: 20px; margin-top: auto; padding-top: 26px; }
+.guildBoostStatus > span { display: flex; align-items: center; gap: 6px; }
+.guildBoostCard:is(:hover, :focus-within) .guildBoostStatus { opacity: 0; }
+.guildBoostAction { position: absolute; z-index: 2; inset: auto 16px 0; opacity: 0; }
+.guildBoostCard:is(:hover, :focus-within) .guildBoostAction { bottom: 16px; opacity: 1; }
+.full-motion .guildBoostAction { transition: bottom .2s ease, opacity .2s ease; }
+.guildBoostFeatures { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.guildBoostFeatures > li { display: flex; align-items: center; gap: 8px; }
+.guildBoostFeatures svg { flex: none; }
+.guildBoostLevel { position: relative; display: flex; }
+.guildBoostLevel > .guildBoostCard { flex: 1; }
+.guildBoostLevel .guildBoostBody { padding-top: 54px; }
+.guildBoostLevel > .guildBoostTrack { position: absolute; z-index: 1; top: 16px; inset-inline: 1px; }
+.guildBoostLevel[data-fill=full] > .guildBoostTrack > i { background: var(--guild-boosting-pink); }
+.guildBoostLevel[data-fill=half] > .guildBoostTrack > i { background: linear-gradient(90deg, var(--guild-boosting-pink), var(--background-mod-subtle)); }
+.guildBoostLevel:first-child > .guildBoostTrack > i { inset-inline-start: 16px; }
+.guildBoostLevel:last-child > .guildBoostTrack > i { inset-inline-end: 16px; border-radius: 0 100px 100px 0; }
+.full-motion .guildBoostLevel > .guildBoostTrack { transition: transform .2s ease; }
+.guildBoostLevel:is(:hover, :focus-within) > .guildBoostTrack { transform: translateY(-4px); }
+.guildBoostLayout > aside { display: flex; flex-direction: column; flex: none; box-sizing: border-box; width: min(375px, 42%); overflow: auto; border-inline-start: 1px solid var(--border-subtle); background: var(--background-gradient-lower, var(--background-base-lower)); }
+.guildBoostSummary { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.guildBoostSummary header { display: flex; align-items: center; justify-content: space-between; }
+.guildBoostSummary dl { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.guildBoostSummary dl > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border: 1px solid var(--border-muted); border-radius: var(--radius-sm); background: var(--background-mod-muted); box-shadow: var(--shadow-low); color: var(--text-muted); text-align: center; }
+.guildBoostSummary dl > [data-available] { color: var(--text-strong); }
+.guildBoostSummary dl > [data-available] svg { color: var(--guild-boosting-pink); }
+.guildBoostSummary dd { display: flex; align-items: center; gap: 4px; margin: 0; }
+.guildBoostSummary:not([data-compact]) > button svg { color: var(--guild-boosting-pink); }
+.guildBoostSummary[data-compact] { align-items: center; gap: 4px; margin: 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--background-gradient-lower, var(--background-base-lower)); box-shadow: var(--shadow-low); text-align: center; }
+.guildBoostSummary[data-compact] > button { margin-top: 12px; }
+.guildBoostActivity { display: flex; flex: 1; flex-direction: column; min-height: 96px; }
+.guildBoostActivity > h2 { padding: 8px 16px; }
+.guildBoostEvents { min-height: 0; padding: 0 16px 16px; }
+.guildBoostEvents ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.guildBoostEvent { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 20px; color: var(--text-default); }
+.guildBoostEvent > svg { color: var(--icon-muted); flex-shrink: 0; }
+.guildBoostEvent[data-phase=expiring] > svg { color: var(--text-feedback-warning); }
 .guildBoostEvent[data-phase=expired] > svg { color: var(--text-feedback-critical); }
 .guildBoostEvent span { flex: 1; min-width: 0; }
 .guildBoostEvent bdi { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; font-weight: 600; }
-.guildBoostEvent time { font-size: 12px; color: var(--text-muted); }
+.guildBoostEvent time { font-size: 12px; color: var(--text-subtle); opacity: .5; }
 @container (max-width: 760px) {
   .guildBoostLayout { display: block; overflow: auto; }
-  .guildBoostListings { padding: 16px; }
+  .guildBoostListings { padding: 16px 0; }
   .guildBoostLayout > aside { width: auto; border: 0; }
   .guildBoostActivity { min-height: auto; }
 }

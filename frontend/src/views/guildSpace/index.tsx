@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type RefCallback } from "react";
-import { Button, Modal, Spinner, Tooltip } from "@/components/common";
+import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type RefCallback, type ReactNode } from "react";
+import { Button, Modal, Spinner, Tooltip, Text, TextButton, Heading } from "@/components/common";
 import type { GuildSpace, GuildSpaceCatalogEntry, GuildSpaceWidget } from "@/discord/guildSpace";
-import { CirclePlusIcon, HomeIcon, SettingsIcon, TrashIcon } from "@/icons";
+import { BoostGemIcon, CircleInformationIcon, CirclePlusIcon, HomeIcon, PencilIcon, PlusLargeIcon, PlusMediumIcon, SettingsIcon, TrashIcon } from "@/icons";
+import { NoticeRegion, SaveBar } from "@/views/guilds/settings/SaveBar";
 import { t } from "@/i18n";
 import { useGuild } from "@/stores/guild";
 import { useCan } from "@/stores/permission";
@@ -87,15 +88,17 @@ function HubPage({ guildId, launchWhiteboard, openWidgetBoost }: GuildSpacePageP
     <div className="hubContent">
       {!published && canEdit && !editing && <UnpublishedNotice guildId={guildId} />}
       <HubHeader guildId={guildId} header={header} editing={editing} canEdit={canEdit} busy={busy} />
-      {entry.powerupStatus === "error" && canEdit && <div role="alert">{entry.powerupError}<Button variant="link" onClick={() => { void loadGuildSpacePowerups(guildId).catch(() => undefined); }}>{t("w3ND8L")}</Button></div>}
+      {entry.powerupStatus === "error" && canEdit && <div role="alert">{entry.powerupError}<TextButton onClick={() => { void loadGuildSpacePowerups(guildId).catch(() => undefined); }}>{t("w3ND8L")}</TextButton></div>}
       <HubWidgetGrid guildId={guildId} widgets={widgets} editing={editing} canEdit={canEdit} busy={busy} interactions={interactions}
         openCatalog={openCatalog} launchWhiteboard={launchWhiteboard} openWidgetBoost={openWidgetBoost} />
-      {editing && <div className="hubSaveBar"><Button variant="secondary" icon={CirclePlusIcon} disabled={busy || !!drag} onClick={() => openCatalog(0, widgets.filter((widget) => widget.position.column === 0).length)}>{t("L8Xfoo")}</Button>
-        <span role={entry.saveStatus === "error" ? "alert" : undefined}>{entry.saveError || t("hpAg80", { panelCount: widgets.length })}</span>
-        <Button variant="link" disabled={busy || !!drag} onClick={() => cancelGuildSpaceEdit(guildId)}>{t("yBZMsQ")}</Button>
-        <Button submitting={saving} disabled={busy || !!drag || !guildSpaceHasChanges(guildId)} onClick={() => { if (published) void saveGuildSpace(guildId); else setPublishModal(true); }}>{t("K344S7")}</Button>
-      </div>}
     </div>
+    <HubSaveBar>
+      <SaveBar open={editing} submitting={saving} disabled={busy || !!drag || !guildSpaceHasChanges(guildId)} locked={!!drag} onReset={() => cancelGuildSpaceEdit(guildId)}
+        onSave={() => { if (published) void saveGuildSpace(guildId); else setPublishModal(true); }} message={<span className="hubSaveMessage">
+          <Button size="small" variant="secondary" icon={PlusMediumIcon} disabled={busy || !!drag} onClick={() => openCatalog(0, widgets.filter((widget) => widget.position.column === 0).length)}>{t("L8Xfoo")}</Button>
+          <Text tag="span" variant="body-sm/medium" color={entry.saveError ? "text-feedback-critical" : "text-subtle"} lineClamp={1} role={entry.saveStatus === "error" ? "alert" : undefined}>{entry.saveError || t("hpAg80", { panelCount: widgets.length })}</Text>
+        </span>} />
+    </HubSaveBar>
     {catalogTarget && editing && <HubCatalog guildId={guildId} target={catalogTarget} onClose={() => setCatalogTarget(undefined)} />}
     {canEdit && <HubIntro guildId={guildId} published={published} />}
     {publishModal && canEdit && <PublishModal guildId={guildId} onClose={() => setPublishModal(false)} />}
@@ -231,8 +234,8 @@ function HubWidgetGrid({ guildId, widgets, editing, canEdit, busy, interactions,
     const columnWidgets = widgets.filter((widget) => widget.position.column === column);
     const insertion = (index: number) => editing && <div className={`hubInsertion${dropTarget?.column === column && dropTarget.index === index ? " hubDropTarget" : ""}`}
       data-hub-drop="" data-column={column} data-index={index}>
-      <Button size="small" variant="transparent" icon={CirclePlusIcon} disabled={busy || !!drag}
-        aria-label={t(column === 0 ? "xboFyi" : "h9P9H+", { positionNumber: index + 1 })} onClick={() => openCatalog(column, index)} />
+      {columnWidgets.length > 0 && <button type="button" disabled={busy || !!drag} aria-label={t(column === 0 ? "xboFyi" : "h9P9H+", { positionNumber: index + 1 })}
+        onClick={() => openCatalog(column, index)}><span><PlusLargeIcon size="xs" /></span></button>}
     </div>;
     return <div className="hubColumn" key={column} aria-label={t(column === 0 ? "KcdDyT" : "fWef0G")}>
       {insertion(0)}
@@ -253,13 +256,17 @@ function HubWidgetGrid({ guildId, widgets, editing, canEdit, busy, interactions,
           {insertion(index + 1)}
         </div>;
       })}
-      {editing && <div className={`hubColumnEnd${dropTarget?.column === column && dropTarget.index === columnWidgets.length ? " hubDropTarget" : ""}`}
+      {editing && <div className={`hubColumnEnd${columnWidgets.length ? "" : " hubColumnEmpty"}${dropTarget?.column === column && dropTarget.index === columnWidgets.length ? " hubDropTarget" : ""}`}
         data-hub-drop="" data-column={column} data-index={columnWidgets.length}>
-        <span>{t(columnWidgets.length ? column === 0 ? "KcdDyT" : "fWef0G" : "/OtM0k")}</span>
-        {!columnWidgets.length && <Button variant="secondary" disabled={busy || !!drag} aria-label={t(column === 0 ? "9Ctu9P" : "U0SqHk", { positionNumber: 1 })} onClick={() => openCatalog(column, 0)}>{t("L8Xfoo")}</Button>}
+        {!columnWidgets.length && <Text variant="body-sm/normal" color="text-muted">{t("/OtM0k")}</Text>}
+        {!columnWidgets.length && <Button size="small" variant="secondary" icon={PlusMediumIcon} disabled={busy || !!drag} aria-label={t(column === 0 ? "9Ctu9P" : "U0SqHk", { positionNumber: 1 })} onClick={() => openCatalog(column, 0)}>{t("L8Xfoo")}</Button>}
       </div>}
     </div>;
   })}</div>;
+}
+function HubSaveBar({ children }: { children: ReactNode }) {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  return <><div className="hubSaveBar" ref={setElement} /><NoticeRegion.Provider value={{ element, refused: 0 }}>{children}</NoticeRegion.Provider></>;
 }
 function KeyboardPosition({ widgets, id }: { widgets: GuildSpaceWidget[]; id: string }) {
   const widget = widgets.find((item) => item.id === id);
@@ -282,14 +289,15 @@ function HubHeader({ guildId, header, editing, canEdit, busy }: { guildId: strin
   const icon = guildIconURL(guild, 64);
   return <header className="hubHeader">
     {banner && <img className="hubBanner" src={banner} alt="" />}
+    <div className="hubScrim" aria-hidden />
     <div className="hubHeaderActions">{editing ? <>
       <GuildSpaceImageInput disabled={busy} onChange={(image) => changeGuildSpaceDraft(guildId, (draft) => ({ ...draft, header: { ...draft.header, custom_banner: image } }))} />
-      {customBanner && <Button variant="overlay-secondary" icon={TrashIcon} aria-label={t("CunK+J")} disabled={busy} onClick={() => changeGuildSpaceDraft(guildId, (draft) => ({ ...draft, header: { ...draft.header, custom_banner: null } }))} />}
-    </> : canEdit && <Button variant="overlay-secondary" onClick={() => beginGuildSpaceEdit(guildId)}>{t("KcOpCm")}</Button>}</div>
-    <div className="hubServerIdentity">{icon && <img src={icon} alt="" />}<div><h2>{guild.name}</h2><div className="hubStats">
-      {memberCount != null && <span>{t("rp7bx+", { count: memberCount })}</span>}
-      {onlineCount != null && <span>{t("G08ClG", { count: onlineCount })}</span>}
-      {guild.premium_subscription_count != null && <span>{t("DwFqrb", { count: guild.premium_subscription_count })}</span>}
+      {customBanner && <Tooltip text={t("CunK+J")}><Button size="small" variant="overlay-secondary" icon={TrashIcon} aria-label={t("CunK+J")} disabled={busy} onClick={() => changeGuildSpaceDraft(guildId, (draft) => ({ ...draft, header: { ...draft.header, custom_banner: null } }))} /></Tooltip>}
+    </> : canEdit && <Button size="small" icon={PencilIcon} onClick={() => beginGuildSpaceEdit(guildId)}>{t("KcOpCm")}</Button>}</div>
+    <div className="hubServerIdentity">{icon && <img src={icon} alt="" />}<div><Heading level={2} variant="heading-lg/semibold" color="currentColor" lineClamp={1}>{guild.name}</Heading><div className="hubStats">
+      {onlineCount != null && <Text tag="span" variant="body-xs/semibold" color="currentColor"><i className="hubOnline" />{t("G08ClG", { count: onlineCount })}</Text>}
+      {memberCount != null && <Text tag="span" variant="body-xs/semibold" color="currentColor"><i />{t("rp7bx+", { count: memberCount })}</Text>}
+      <Text tag="span" variant="body-xs/semibold" color="currentColor"><BoostGemIcon size="xs" aria-hidden />{t("DwFqrb", { count: guild.premium_subscription_count ?? 0 })}</Text>
     </div></div></div>
   </header>;
 }
@@ -297,7 +305,7 @@ function HubCatalog({ guildId, target, onClose }: { guildId: string; target: Hub
   const entry = guildSpaceEntry(guildId);
   return <Modal title={t("L8Xfoo")} subtitle={t("N8nJ+T")} onClose={onClose}>
     {entry.catalogStatus === "loading" && !entry.catalog && <Spinner />}
-    {entry.catalogStatus === "error" && <div role="alert">{entry.catalogError}<Button onClick={() => { void loadGuildSpaceCatalog(guildId).catch(() => undefined); }}>{t("w3ND8L")}</Button></div>}
+    {entry.catalogStatus === "error" && <div role="alert" className="hubCatalogError"><Text>{entry.catalogError}</Text><Button size="small" variant="secondary" onClick={() => { void loadGuildSpaceCatalog(guildId).catch(() => undefined); }}>{t("w3ND8L")}</Button></div>}
     <div className="hubCatalog">{availableCatalog(entry.catalog ?? [], entry.draft?.widgets ?? []).map((item) => <CatalogCard key={item.type} item={item} onAdd={() => {
       addGuildSpaceWidget(guildId, item.type, target.column, target.index); onClose();
     }} />)}</div>
@@ -306,9 +314,9 @@ function HubCatalog({ guildId, target, onClose }: { guildId: string; target: Hub
 function CatalogCard({ item, onAdd }: { item: GuildSpaceCatalogEntry; onAdd: () => void }) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const image = (!reduced ? item.assets?.catalog_image_animated_url : null) ?? item.assets?.catalog_image_static_url;
-  return <button type="button" className="hubCatalogCard" onClick={onAdd}>
-    <div className="hubCatalogImage">{image && <img src={image} alt="" />}<span className="hubCatalogAdd body-sm/semibold" aria-hidden><CirclePlusIcon size="xs" />{t("IuT87w")}</span></div>
-    <strong>{item.name}</strong><span>{item.boost_price != null && item.boost_price > 0 ? t("8wD0Un", { boostPrice: item.boost_price }) : t("Lx0P8k")}</span>
+  return <button type="button" className="hubCatalogCard wc-focus-ring" onClick={onAdd}>
+    <div className="hubCatalogImage">{image && <img src={image} alt="" />}<span className="hubCatalogAdd" aria-hidden><span><CirclePlusIcon /><Text tag="span" variant="body-sm/semibold">{t("IuT87w")}</Text></span></span></div>
+    <Text tag="span" variant="body-sm/semibold">{item.name}</Text><Text tag="span" variant="body-sm/normal" color="text-muted" className="hubCatalogPrice">{item.boost_price != null && item.boost_price > 0 ? <><BoostGemIcon size="sm" aria-hidden />{t("8wD0Un", { boostPrice: item.boost_price })}</> : t("Lx0P8k")}</Text>
   </button>;
 }
 function UnpublishedNotice({ guildId }: { guildId: string }) {
@@ -324,9 +332,8 @@ function UnpublishedNotice({ guildId }: { guildId: string }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
     finally { setBusy(false); }
   }
-  return <div className="hubNotice"><span>{t("Z2z85q")}</span>
-    <Button disabled={busy} submitting={busy} onClick={() => { void publish(); }}>{t("yul+0g")}</Button>
-    {error && <span role="alert">{error}</span>}
+  return <div className="hubNotice"><CircleInformationIcon size="sm" aria-hidden /><Text variant="body-sm/medium" color={error ? "text-feedback-critical" : "text-muted"} role={error ? "alert" : undefined}>{error || t("Z2z85q")}</Text>
+    <Button size="small" variant="secondary" submitting={busy} onClick={() => { void publish(); }}>{t("yul+0g")}</Button>
     <span className="hubVisuallyHidden" role="status">{announcement}</span>
   </div>;
 }
@@ -347,6 +354,6 @@ function PublishModal({ guildId, onClose }: { guildId: string; onClose: () => vo
   }
   return <Modal title={t("Q7s/fc")} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy || saved} onClick={() => { onClose(); void saveGuildSpace(guildId); }}>{t("18h03e")}</Button>
-    <Button disabled={busy} submitting={busy} onClick={() => { void saveAndPublish(); }}>{t("bu69qM")}</Button>
+    <Button submitting={busy} onClick={() => { void saveAndPublish(); }}>{t("bu69qM")}</Button>
   </>}><p>{t("G3eP3g")}</p>{error && <div role="alert">{error}</div>}</Modal>;
 }

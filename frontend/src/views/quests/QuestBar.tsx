@@ -54,7 +54,7 @@ function currentQuest(state: ReturnType<typeof useQuestStore.getState>): Quest |
 }
 
 function AcceptedHeader({ quest }: { quest: Quest }) {
-  return <div className="quest-bar-accepted"><Text variant="body-xs/medium" color="text-subtle">{t("pX+fmn", { expirationDate: shortDate(quest.config.expires_at) })}</Text>
+  return <div className="quest-bar-accepted"><Text variant="footnote/medium">{t("pX+fmn", { expirationDate: shortDate(quest.config.expires_at) })}</Text>
     <QuestMenu quest={quest} surface={surface} disclosure={false}><Button variant="icon-only" size="tiny" icon={MoreHorizontalIcon} aria-label={t("DEoVWZ")} /></QuestMenu></div>;
 }
 function Progress({ quest, expanded }: { quest: Quest; expanded: boolean }) {
@@ -75,7 +75,7 @@ function Launches({ quest, api }: { quest: Quest; api: ReturnType<typeof useCons
     {failed ? <>{hints.map((hint, index) => <Text key={index} role="status" variant="body-xs/normal" color="text-muted">{hint.type === "expired_credential"
       ? tx(reconnectKey(hint), { account_name: name(hint.connected_account_id), onClick: "", $link: (text, key) => <button key={key} className="anchor anchorUnderlineOnHover" onClick={() => void connectConsole(hintProvider(hint))}>{text}</button> }) : hint.message}</Text>)}
       <Text variant="body-xs/normal" color="text-muted">{howTo}</Text></>
-      : <Text variant="body-xs/normal" color="text-muted">{t(multi ? "bUyEZZ" : "GXqvC1", { gameTitle })}</Text>}
+      : <Text variant="footnote/normal" color="text-muted">{t(multi ? "bUyEZZ" : "GXqvC1", { gameTitle })}</Text>}
   </div>;
 }
 function ConsoleSteps({ quest }: { quest: Quest }) {
@@ -120,7 +120,7 @@ function Offer({ quest, expanded }: { quest: Quest; expanded: boolean }) {
         <QuestRewardTile quest={quest} size={expanded ? 64 : 48} playing={expanded} />
         <span className="body-xs/normal">{tx("DYAleT", { $p: (children, key) => <span key={key}>{children}</span> })}</span></button>
       <div><button className="wc-focus-ring" aria-label={sponsorLabel(quest)} onClick={() => openSponsor(quest)}><QuestBranding quest={quest} /></button>
-        {!expanded && <Text variant="body-xs/medium" color="text-overlay-light" lineClamp={1}>{t("3mgEQf")}</Text>}</div>
+        {!expanded && <span className="quest-bar-cta"><Text variant="body-xs/medium" color="text-overlay-light" lineClamp={1}>{t("3mgEQf")}</Text></span>}</div>
       <button className="quest-bar-promoted wc-focus-ring" onClick={() => openDisclosure(quest, surface)}><Text tag="span" variant="body-xs/normal" color="text-overlay-light">{t("o6FLcF")}</Text><CircleQuestionIcon size="xxs" color="white" aria-hidden /></button>
       <QuestMenu quest={quest} surface={surface}><button className="wc-focus-ring" aria-label={t("DEoVWZ")}><MoreHorizontalIcon size="xs" color="white" /></button></QuestMenu>
     </header>

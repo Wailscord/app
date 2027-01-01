@@ -42,8 +42,8 @@ export function nitroReceiptText({ plan, plans, active, sources, paymentSourceId
   const downgrade = isDowngrade({ plan, plans, active });
   const before = active && plans.find((item) => nitroPlanTier([{ plan_id: item.id }]) && active.items.some((row) => row.plan_id === item.id));
   if (credits && !downgrade) return <>
-    <p>{t(plan.sku_id === basicSKU ? "L9lcG/" : "UPpbP3")}</p>
-    <p>{tx("EoDFuN", { helpCenterLink: creditsArticle, $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</p>
+    <Text variant="body-md/medium" color="interactive-text-default">{t(plan.sku_id === basicSKU ? "L9lcG/" : "UPpbP3")}</Text>
+    <Text variant="body-md/medium" color="interactive-text-default">{tx("EoDFuN", { helpCenterLink: creditsArticle, $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</Text>
   </>;
   const later = sources.find((source) => source.id === paymentSourceId)?.type === paidLater;
   if (before) return changedPlanText(before, plan, later);

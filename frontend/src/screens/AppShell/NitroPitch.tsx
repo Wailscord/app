@@ -33,12 +33,16 @@ export function SubscribeButton({ short = false }: { short?: boolean }) {
   return <NitroButton short={short} sku={trial?.subscription_trial.sku_id} onClick={openNitroPurchase}>{t("2pG5Ga")}</NitroButton>;
 }
 
+export function OfferPill() {
+  const { trial, discount } = useNitroOffer();
+  const label = trial ? t(trial.referrer_id ? "gtNqJQ" : "IBYG5U") : discount && t("iiLbvu", { percent: Number(discount.discount.amount) });
+  return label ? <Text tag="span" className="nitro-offerPill" variant="body-sm/semibold" color="none">{label}</Text> : null;
+}
+
 export function NitroPitch({ cheapest }: { cheapest?: string }) {
   const { trial, discount } = useNitroOffer(), referrer = useReferrer();
   const offered = !!trial || !!discount;
-  const label = trial ? t(trial.referrer_id ? "gtNqJQ" : "IBYG5U") : discount && t("iiLbvu", { percent: Number(discount.discount.amount) });
   return <>
-    {label && <Text tag="span" className="nitro-offerPill" variant="body-sm/semibold" color="none">{label}</Text>}
     {referrer ? <div className="nitro-referrer"><Avatar size={32} src={userAvatarURL(referrer, false, 64)} aria-hidden />
       <Text variant="heading-xs/medium" color="text-strong">{t("IqxblS", { username: displayName(referrer) })}</Text></div> : <NitroFriends />}
     <div className="nitro-actions"><SubscribeButton />

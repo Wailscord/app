@@ -215,10 +215,12 @@ function DataAccess({ app }: Props) {
   const flags = applicationFlags(app);
   const enabled = intents.filter((row) => flags & row.mask);
   return <section><Text variant="heading-lg/semibold" color="text-strong">{t("QzDgMq")}</Text>
-    <div className="apps-box">
-      {!!enabled.length && <Text variant="heading-sm/semibold">{t("U6KH5S")}</Text>}
-      {enabled.map(({ icon: Icon, title, body }) => <div key={title} className="apps-intent"><Icon size="md" />
-        <div><Text variant="heading-sm/semibold">{t(title)}</Text><Text>{t(body)}</Text></div></div>)}
+    <div className="apps-box apps-dataAccess">
+      {!!enabled.length && <div className="apps-intents">
+        <Text variant="heading-sm/semibold">{t("U6KH5S")}</Text>
+        {enabled.map(({ icon: Icon, title, body }) => <div key={title} className="apps-intent"><Icon size="md" />
+          <div><Text variant="heading-sm/semibold">{t(title)}</Text><Text>{t(body)}</Text></div></div>)}
+      </div>}
       <Text>{tx("b6nqk0", { helpCenterUrl: `https://support.discord.com/hc/${locale.toLowerCase()}/articles/7933951485975` })}</Text>
       {app.privacy_policy_url && <Text>{tx("agYVY5", { $link: (children, key) => <a key={key} {...contentLink(app.privacy_policy_url)}>{children}</a> })}</Text>}
     </div>

@@ -6,7 +6,7 @@ import { t } from "@/i18n";
 import { CircleInformationIcon } from "@/icons";
 import { feedQuery, fetchFeed, fetchShelf, type FeedSort, type ShopBlock } from "@/stores/actions/shop";
 import { useDataConsents } from "@/stores/actions/consent";
-import { ShopCard, type Selection } from "./ShopCard";
+import { ShopCard, ShopSkeleton, type Selection } from "./ShopCard";
 import { useShopRequest } from "./useShopRequest";
 
 const recommendationHelp = "https://support.discord.com/hc/articles/21865322754327";
@@ -69,7 +69,7 @@ export function ShopFeed(props: FeedProps) {
     </header>
     <div className="shop-grid" ref={grid} aria-busy={!items}>
       {items ? items.slice(0, visible).map((entry) => <ShopCard key={entry.product.sku_id} selection={entry} owned={owned} orbs={orbs} open={open} />)
-        : failed ? <Text role="alert">{t("F8FvUy")}</Text> : Array.from({ length: 12 }, (_, index) => <div key={index} className="shop-skeleton" />)}
+        : failed ? <Text role="alert">{t("F8FvUy")}</Text> : Array.from({ length: 12 }, (_, index) => <ShopSkeleton key={index} />)}
     </div>
   </section>;
 }

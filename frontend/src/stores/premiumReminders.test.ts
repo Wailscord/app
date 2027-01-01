@@ -26,6 +26,18 @@ it("asks for a payment method only when nothing else covers the next month", () 
   expect(kinds(input({}))).toEqual([]);
 });
 
+it("warns that gifted Nitro is ending in its last three days, unless another gift follows it", () => {
+  const gift = (sub: Partial<PremiumSubscription> = {}, extra: Partial<ReminderInput> = {}) => input(
+    { payment_source_id: null, items: [{ plan_id: "511651880837840896", quantity: 1 }], current_period_end: at(2), ...sub }, { giftInvoice: "500", covered: true, ...extra });
+  const next = { id: "501", sku_id: "521847234246082599", type: 6, parent_id: "9", starts_at: at(1), ends_at: at(32) };
+  expect(kinds(gift())).toEqual(["giftEnding"]);
+  expect(kinds(gift({}, { giftInvoice: undefined }))).toEqual([]);
+  expect(kinds(gift({ current_period_end: at(4) }))).toEqual([]);
+  expect(kinds(gift({ payment_gateway: 1 }))).toEqual([]);
+  expect(kinds(gift({}, { entitlements: [next] }))).toEqual([]);
+  expect(kinds(gift({}, { entitlements: [{ ...next, id: "499" }] }))).toEqual(["giftEnding"]);
+});
+
 it("offers to come back between four and eleven days after the plan ended", () => {
   const user = { id: "1", premium_type: 0 } as unknown as CurrentUser;
   const ended = (days: number) => premiumReminders({ user, endedAt: now - days * DAY }, now).map((row) => row.kind);

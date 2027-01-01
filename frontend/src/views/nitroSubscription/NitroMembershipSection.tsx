@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Browser } from "@wailsio/runtime";
 import { Anchor, Button, Heading, Modal, Spinner, Text, Tooltip } from "@/components/common";
 import { t, tx, type MessageKey } from "@/i18n";
 import { BoostGemIcon, CircleErrorIcon } from "@/icons";
@@ -12,7 +13,7 @@ import { boostQuantity } from "@/views/guildSpace/boosts/policy";
 import { openNitroPurchase } from "@/views/nitroOrbs";
 import { onReverseTrial } from "@/views/settings/nitroCreditAccess";
 import { openSettings } from "@/views/settings/store";
-import { Category } from "@/views/settings/ui";
+import { LabeledSection } from "@/views/settings/ui";
 import { useNitroActions } from "./actions";
 import { useAction } from "./CancelFlow";
 import { boostUnitPrice, loadNitroMembership, pricedPlan, type NitroMembership } from "./data";
@@ -30,7 +31,7 @@ type Actions = ReturnType<typeof useNitroActions>;
 
 function SwitchPlans({ subscription, actions }: { subscription: NitroSubscription; actions: Actions }) {
   const blocked = switchBlocked(subscription);
-  const button = <Button size="small" variant="overlay-primary" disabled={blocked !== undefined || actions.busy} onClick={actions.switchPlan}>{t("dylp/7")}</Button>;
+  const button = <Button variant="overlay-primary" disabled={blocked !== undefined || actions.busy} onClick={actions.switchPlan}>{t("dylp/7")}</Button>;
   return blocked?.reason ? <Tooltip text={t(blocked.reason)}><span>{button}</span></Tooltip> : button;
 }
 
@@ -38,7 +39,7 @@ function CardButtons({ subscription, actions }: { subscription: NitroSubscriptio
   const { busy } = actions;
   const button = (key: MessageKey, onClick: () => void, variant: "overlay-primary" | "overlay-secondary" = "overlay-primary") =>
     <Button size="small" variant={variant} disabled={busy} onClick={onClick}>{t(key)}</Button>;
-  if (externalSubscription(subscription.payment_gateway)) return <Anchor href={gatewayLinks(subscription.payment_gateway).manage}>{t("obRG6Y")}</Anchor>;
+  if (externalSubscription(subscription.payment_gateway)) return <Button size="small" variant="overlay-primary" onClick={() => void Browser.OpenURL(gatewayLinks(subscription.payment_gateway).manage)}>{t("obRG6Y")}</Button>;
   if (isCanceled(subscription)) return button("iIvF2z", actions.resubscribe);
   const paused = subscription.status === SubscriptionStatus.PAUSED && !pausedForCredit(subscription);
   if (subscription.status === SubscriptionStatus.BILLING_RETRY) return button("ETE/oC", actions.cancel);
@@ -46,7 +47,7 @@ function CardButtons({ subscription, actions }: { subscription: NitroSubscriptio
   if (paused) return <>{button(availablePauses(subscription).length ? "jNHWt6" : "cM1H0K", actions.pause, "overlay-secondary")}{button("zpi5pg", actions.resume)}</>;
   if (subscription.status === SubscriptionStatus.UNPAID || subscription.status === SubscriptionStatus.ACCOUNT_HOLD) return null;
   return <>{button("ETE/oC", actions.cancel, "overlay-secondary")}
-    {subscription.status === SubscriptionStatus.PAST_DUE ? <Button size="small" variant="overlay-primary" disabled={busy || !actions.payInvoice} onClick={actions.payInvoice}>{t("LvcUx4")}</Button> :
+    {subscription.status === SubscriptionStatus.PAST_DUE ? <Button size="small" variant="expressive" disabled={busy || !actions.payInvoice} onClick={actions.payInvoice}>{t("LvcUx4")}</Button> :
       <SwitchPlans subscription={subscription} actions={actions} />}</>;
 }
 
@@ -103,7 +104,7 @@ function PaymentNotices({ membership, pay }: { membership: NitroMembership; pay?
     {!subscription.payment_source_id && renewalWithCredit.total > 0 && (daysLeft <= 7 || pastDue) && <Notice tone="warning">{t("xFHEMa")}</Notice>}
     {source?.invalid && pastDue && <Notice tone="critical">{t("j+nuQZ")}</Notice>}
     {pastDue && prepaidSource(source?.type) && <Notice tone="warning">{tx("0nbf/G", { daysPastDue,
-      $link: (children, key) => <Button key={key} variant="link" onClick={pay ?? openNitroPurchase}>{children}</Button> })}</Notice>}
+      $link: (children, key) => <Anchor key={key} onClick={pay ?? openNitroPurchase}>{children}</Anchor> })}</Notice>}
   </>;
 }
 
@@ -122,7 +123,7 @@ function MembershipBody({ session, membership, reload }: { session: PrivatePanel
     <BoostRow membership={membership} reload={reload} />
     {actions.error && <Text role="alert" variant="body-sm/normal">{actions.error}</Text>}
     <div className="nitroBilling">
-      <div><Text variant="body-md/semibold">{t("KXQjfc")}</Text><Text variant="body-md/normal" color="text-subtle">{billingInformation({ subscription, renewal: renewalWithCredit, openInvoice, sourceType: source?.type, lent })}</Text></div>
+      <div><Heading level={3} variant="heading-sm/semibold">{t("KXQjfc")}</Heading><Text variant="body-md/normal" color="text-subtle">{billingInformation({ subscription, renewal: renewalWithCredit, openInvoice, sourceType: source?.type, lent })}</Text></div>
       <NitroPayment session={session} membership={membership} reload={reload} onPay={actions.payInvoice} />
     </div>
     {actions.dialog}
@@ -148,10 +149,10 @@ export function NitroMembershipSection({ session, subscriptions, reload }: { ses
   if (!main) return null;
   const body = (membership: NitroMembership) => <MembershipBody session={session} membership={membership} reload={reload} />;
   return <>
-    <Category title={t(refreshed("/gs+Pz", "jttrNh"))} subtitle={t("D8UpUo")}>
+    <LabeledSection label={t(refreshed("/gs+Pz", "jttrNh"))} description={t("D8UpUo")}>
       {duplicates.length > 0 && <Notice tone="critical">{tx("6eXiiC", { $link: (children, key) => <Anchor key={key} href={duplicateHelp}>{children}</Anchor> })}</Notice>}
       <Membership session={session} subscription={main}>{body}</Membership>
-    </Category>
-    {duplicates.map((row) => <Category key={row.id} title="Duplicate Subscriptions"><Membership session={session} subscription={row}>{body}</Membership></Category>)}
+    </LabeledSection>
+    {duplicates.map((row) => <LabeledSection key={row.id} label="Duplicate Subscriptions"><Membership session={session} subscription={row}>{body}</Membership></LabeledSection>)}
   </>;
 }

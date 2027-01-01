@@ -58,8 +58,8 @@ function Slot({ id, index, expanded }: { id?: string; index: number; expanded: b
 
 function Reward({ reward, granted }: Progress) {
   if (!granted || !reward) return null;
-  return <Text className="trialReward" variant="body-sm/semibold" color="text-strong">
-    {reward === "orbs" ? <><OrbsIcon size="xs" />{(granted * 5000).toLocaleString(getLocale())} {t("UhguER")}</> :
+  return <Text className="trialReward" variant="body-sm/medium" color="text-strong">
+    {reward === "orbs" ? <><OrbsIcon size="xs" /><Text tag="span" variant="body-sm/semibold" color="text-strong">{(granted * 5000).toLocaleString(getLocale())}</Text> {t("UhguER")}</> :
       <><CheckmarkSmallIcon size="md" color="var(--text-feedback-positive)" />{t("P//01n", { discountPercent: 30, duration: granted })}</>}
   </Text>;
 }

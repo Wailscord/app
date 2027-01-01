@@ -111,9 +111,9 @@ function Confirm({ target, slots, account, onClose, onDone }: { target: Guild; s
     subtitle={transfer ? t("SSA2lu", { slotCount: count, guildCount: losing.length }) : t("yTlZV0")}
     footer={<Button submitting={busy} onClick={() => void confirm()}>{transfer ? t("PR0n//") : t("ZU5x5w", { slotCount: count })}</Button>}>
     <div className="boostApplyBody">
-      {transfer && <><Text variant="body-sm/medium">{t("5zQYEz", { guildCount: losing.length })}</Text>
+      {transfer && <><Text variant="body-xs/semibold">{t("5zQYEz", { guildCount: losing.length })}</Text>
         {losing.map(({ guild, boosts }) => <ServerCard key={guild.id} guild={guild} change={-boosts} />)}
-        <Text variant="body-sm/medium">{t("ct6oxD", { slotCount: count })}</Text></>}
+        <Text variant="body-xs/normal">{t("ct6oxD", { slotCount: count })}</Text></>}
       <ServerCard guild={target} change={count} highlighted={transfer} />
       {!transfer && <Text variant="body-md/normal">{t("KPnDlu", { days: 7, slotCount: count })}</Text>}
       {canceled > 0 && manage && <div className="boostPendingCancel"><CircleErrorIcon width={20} height={20} aria-hidden />
