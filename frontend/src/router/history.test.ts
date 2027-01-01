@@ -14,6 +14,7 @@ import { closeOtherTabs, closeTab, cycleTab, moveTab, openTab, pinTab, reopenTab
 import { Permissions } from "@/utils/permissions";
 import { murmurhash3 } from "@/utils/murmurhash";
 import type { ApexExperiments } from "@/discord/experiments";
+import { showPane, usePanes } from "./panes";
 import { backFromApps, canGoBack, canGoForward, dismissFamilyConnection, getAppDirectoryGuildId, getPath, getRoute, goInHistory, navigate, navigateToGuild, navigateToInviteChannel, openAppDirectory, openApps, openDiscovery, openNotification, parseRoute, startRouter, takeLibraryAction } from "./index";
 
 vi.mock("@/platform/native", () => ({
@@ -1637,6 +1638,36 @@ test("deleted threads return to their parent in split and full view without redi
   navigate("/channels/@me/20");
   dispatch({ t: "CHANNEL_DELETE", s: 4, d: { id: "20" } });
   expect(getPath()).toBe("/channels/@me");
+});
+
+test("closing the open DM selects the one above it, then the one below, then the friends list", () => {
+  open("/channels/@me");
+  for (const [id, last] of [["20", "300"], ["21", "200"], ["22", "100"]]) emit("CHANNEL_CREATE", { id, type: 1, last_message_id: last });
+  const close = (id: string) => dispatch({ t: "CHANNEL_DELETE", s: 1, d: { id } });
+  navigate("/channels/@me/21");
+  close("21");
+  expect(getPath()).toBe("/channels/@me/20");
+  close("20");
+  expect(getPath()).toBe("/channels/@me/22");
+  close("22");
+  expect(getPath()).toBe("/channels/@me");
+});
+
+test("closing a DM keeps the list or the page in front and leaves another open DM alone", () => {
+  open("/channels/@me");
+  for (const [id, last] of [["20", "300"], ["21", "200"], ["22", "100"]]) emit("CHANNEL_CREATE", { id, type: 1, last_message_id: last });
+  const close = (id: string) => dispatch({ t: "CHANNEL_DELETE", s: 1, d: { id } });
+  navigate("/channels/@me/21");
+  showPane("list");
+  const panes: string[] = [];
+  const off = usePanes.subscribe(({ pane }) => panes.push(pane));
+  close("22");
+  expect(getPath()).toBe("/channels/@me/21");
+  close("21");
+  expect(getPath()).toBe("/channels/@me/20");
+  off();
+  expect(panes).toEqual([]);
+  expect(usePanes.getState().pane).toBe("list");
 });
 
 test("a new account cannot select the old DM on startup or by browser traversal", () => {

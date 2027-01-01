@@ -40,6 +40,7 @@ import { openGameProfile } from "@/views/gameProfile/open";
 import { serverShopFeatures } from "@/views/serverShop/data";
 import { shopPreviewAvailable } from "@/views/serverShop/preview";
 import { closeSettings, openSettings } from "@/views/settings/store";
+import { adjacentDM } from "@/views/guilds/dmSections";
 import { showPane } from "./panes";
 import { directoryPath, directoryView, isDirectoryPath, type DirectoryView } from "./appDirectory";
 import { useLurkingStore } from "@/stores/lurking";
@@ -623,13 +624,14 @@ function openSettingsRoute(section: string | null) {
 }
 
 export function navigate(path: string, options?: NavigateOptions): void {
-  visit(options?.exact ? path : viewPath(path, options?.direct), options?.replace);
+  visit(options?.exact ? path : viewPath(path, options?.direct), options?.replace, false, undefined, options?.keepPane);
 }
 
 interface NavigateOptions {
   replace?: boolean;
   exact?: boolean;
   direct?: boolean;
+  keepPane?: boolean;
 }
 
 export function viewPath(path: string, direct = false) {
@@ -642,7 +644,7 @@ export function viewPath(path: string, direct = false) {
   return path.replace(/^\/channels\/[^/?#]+/, `/channels/${FAVORITES}`);
 }
 
-function visit(path: string, replace = false, previousView = false, appsGuildId?: string): void {
+function visit(path: string, replace = false, previousView = false, appsGuildId?: string, keepPane = false): void {
   let next = resolve(path);
   if (next.route.name === "not-found") return;
   const activation = next.route.name === "activate-application-test-mode" ? next.route : undefined;
@@ -653,7 +655,7 @@ function visit(path: string, replace = false, previousView = false, appsGuildId?
     next = resolve(routerDefaultPath);
   }
   if (next.route.name === "settings") return openSettingsRoute(next.route.section);
-  showPane("page");
+  if (!keepPane) showPane("page");
   if (!activation && next.path === currentPath) {
     if (entry && isApps(next.route) && !previousView && (entry.previousView || entry.appsGuildId !== appsGuildId)) {
       entry = { ...entry, previousView: false, appsGuildId };
@@ -924,6 +926,32 @@ function watchRouterAccount(defaultPath: string) {
   return () => { offTabs(); offUser(); };
 }
 
+function watchDeletions() {
+  let adjacent: string | undefined;
+  const offClosing = onDispatch(({ t, d }) => {
+    adjacent = undefined;
+    if (t !== "CHANNEL_DELETE" || current.name !== "channel" || routeView(current) != null) return;
+    const { id } = d as { id: string };
+    if (id === current.channelId) adjacent = adjacentDM(id);
+  }, true);
+  const offDeletes = onDispatch(({ t, d }) => {
+    if (current.name !== "channel" || (t !== "CHANNEL_DELETE" && t !== "GUILD_DELETE")) return;
+    const { id, unavailable } = d as { id: string; unavailable?: boolean };
+    const { channelId, guildId, threadId } = current;
+    if (t === "GUILD_DELETE") {
+      if (!unavailable && id === guildId) navigate(channelPath(current.inbox || current.favorites ? routeView(current) : null), { replace: true });
+    } else if (id === threadId) {
+      navigate(channelPath(routeView(current), channelId), { replace: true });
+    } else {
+      const selected = getChannel(channelId);
+      const lostParent = selected && isThread(selected) && selected.parent_id === id;
+      if (id !== channelId && !lostParent) return;
+      navigate(channelPath(routeView(current), adjacent), { replace: true, keepPane: adjacent != null });
+    }
+  });
+  return () => { offClosing(); offDeletes(); };
+}
+
 export function startRouter(defaultPath = "/channels/@me"): () => void {
   routerDefaultPath = defaultPath;
   mockSearch = isMock ? filterMockSearch(location.search, true) : "";
@@ -955,21 +983,7 @@ export function startRouter(defaultPath = "/channels/@me"): () => void {
       navigate(channelPath(current.guildId), { replace: true });
     }
   });
-  const offDeletes = onDispatch(({ t, d }) => {
-    if (current.name !== "channel" || (t !== "CHANNEL_DELETE" && t !== "GUILD_DELETE")) return;
-    const { id, unavailable } = d as { id: string; unavailable?: boolean };
-    const { channelId, guildId, threadId } = current;
-    if (t === "GUILD_DELETE") {
-      if (!unavailable && id === guildId) navigate(channelPath(current.inbox || current.favorites ? routeView(current) : null), { replace: true });
-    } else if (id === threadId) {
-      navigate(channelPath(routeView(current), channelId), { replace: true });
-    } else {
-      const selected = getChannel(channelId);
-      const lostParent = selected && isThread(selected) && selected.parent_id === id;
-      if (id !== channelId && !lostParent) return;
-      navigate(channelPath(routeView(current)), { replace: true });
-    }
-  });
+  const offDeletes = watchDeletions();
   function syncApplication() {
     if (current.name === "member-verification") navigate(currentPath, { replace: true });
   }

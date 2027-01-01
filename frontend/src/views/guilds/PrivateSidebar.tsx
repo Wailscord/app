@@ -30,6 +30,7 @@ import { DMAvatar } from "./DMAvatar";
 import { DMIdentity, DMNameplate, useDMNameplateEligible, watchFocus } from "./DMIdentity";
 import { DirectWave } from "./DirectWave";
 import { dmRecipientIds } from "./dmRecipients";
+import { recentSection, splitSections } from "./dmSections";
 import { privateTabLink } from "./privateTabLink";
 import { FriendsTab, NitroTab, ShopTab, SidebarTab } from "./SidebarTab";
 import "./private.css";
@@ -128,12 +129,9 @@ function ConversationSearch() {
 }
 
 function useSections(channels: readonly Channel[]) {
-  const base = useMemo(() => [{ id: "recent", channelIds: channels.map(({ id }) => id) }], [channels]);
+  const base = useMemo(() => recentSection(channels), [channels]);
   const sections = useHook("dms.sections", base);
-  return useMemo(() => ({
-    labeled: sections.filter(({ label, channelIds }) => label && channelIds.length > 0),
-    rest: sections.flatMap(({ label, channelIds }) => label ? [] : channelIds),
-  }), [sections]);
+  return useMemo(() => splitSections(sections), [sections]);
 }
 
 export function PrivateSidebar() {
