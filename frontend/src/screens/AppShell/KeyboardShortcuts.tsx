@@ -3,38 +3,19 @@ import { Heading, KeyCombo, Modal, Text } from "@/components/common";
 import { WindowImage } from "@/components/common/WindowImage";
 import { ArrowLargeDownIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, ArrowLargeUpIcon } from "@/icons";
 import { t, type MessageKey } from "@/i18n";
-import { defaultKeybinds, isTabBinding, keybindActions, resolveKeybind, shortcutFromEvent, tabShortcuts, useKeybinds } from "@/keybinds";
+import { defaultKeybinds, isTabBinding, keybindActions, resolveKeybind, shortcutFromEvent, useKeybinds } from "@/keybinds";
 import { useChannelTabs } from "@/router/channelTabs";
 import { isMock } from "@/platform/native";
 import { isSoundDisabled } from "@/stores/notifications";
-import { refreshed } from "@/stores/copyRefresh";
 import { assetURL } from "@/utils";
-import { messageShortcuts } from "@/views/chat/message/keyboard";
-import { voiceRecordingEnabled } from "@/views/composer/voiceDraft";
+import { shortcutGroups } from "@/views/settings/shortcutGroups";
 import { RagingDemon, useRagingDemon } from "./RagingDemon";
 import "./keyboardShortcuts.css";
 
-type Preset = (typeof defaultKeybinds)[number]["value"];
-const actionsByName = Object.fromEntries(defaultKeybinds.map((entry) => [entry.value, entry])) as {
-  [Entry in (typeof defaultKeybinds)[number] as Entry["value"]]: Entry;
-};
 const customLabels = Object.fromEntries([...defaultKeybinds, ...keybindActions].map((entry) => [entry.value, entry])) as {
   [Entry in (typeof defaultKeybinds | typeof keybindActions)[number] as Entry["value"]]: Entry;
 };
-type Row = Preset | "demon" | "focusText" | readonly [MessageKey, ...Preset[]];
-const groups: readonly { title: MessageKey; rows: Row[] }[] = [
-  { title: "yGE+jg", rows: [
-    ["bx4Uyz", "previousServer", "nextServer"], ["+Wem6h", "previousChannel", "nextChannel"], ["+2fcdz", "back", "forward"],
-    ["eVmj1H", "previousUnread", "nextUnread"], ["EcqS7Y", "previousMention", "nextMention"],
-    "toggleServer", ["yYsRlD", "switcher"], "createServer",
-  ] },
-  { title: "bI8F5u", rows: ["mute", "deafen", "answerCall", ["IcEW06", "readChannel"], "startCall", "soundboard", "returnToVoice"] },
-  { title: "hDhbb3", rows: [
-    "readServer", "readChannel", "createGroup", "createThread", "pins", "inbox", "readTop", "members", "emoji", "gif", "sticker",
-    ["L3RYYJ", "pageUp", "pageDown"], "firstUnread", "focusText", "recordVoice", "upload", "copyChannel",
-  ] },
-  { title: "cBdwqs", rows: ["help", "searchChannel", "search", "contextMenu", "demon", "settings", "breathingBreak"] },
-];
+const order: readonly MessageKey[] = ["5fpmX9", "yGE+jg", "4nzdSy", "bI8F5u", "hDhbb3", "cBdwqs"];
 
 const arrows = [
   { key: "ArrowLeft", label: "xFjIVC", sprite: "574907598f87a615.svg", sound: "585effa1b1c0adb6.mp3", Icon: ArrowLargeLeftIcon },
@@ -89,7 +70,7 @@ function ArrowKeys({ onClose }: { onClose: () => void }) {
   </div>;
 }
 
-function Combo({ label, shortcuts }: { label: string; shortcuts: string[] }) {
+function Combo({ label, shortcuts }: { label: string; shortcuts: readonly string[] }) {
   return <div className="combos-item">
     <Text variant="body-sm/normal">{label}</Text>
     <div>{shortcuts.map((shortcut) => <KeyCombo key={shortcut} shortcut={shortcut} />)}</div>
@@ -102,34 +83,22 @@ export function KeyboardShortcuts({ onClose }: { onClose: () => void }) {
   const [demon, setDemon] = useState(false);
   useRagingDemon(() => setDemon(true));
   if (demon) return <RagingDemon onClose={onClose} />;
+  const groups = shortcutGroups(tabs);
   const custom = bindings.filter(({ enabled, action, channelId }) => enabled && action !== "unassigned" && (action !== "switchVoice" || channelId) && (tabs || !isTabBinding(action)));
   return <Modal onClose={onClose} className="keyboardShortcuts" size="dynamic" aria-label={t("T9DA2K")}
-    title={<>{t("1BdUtx")}<KeyCombo shortcut={actionsByName.shortcuts.shortcut} /></>} subtitle={t("2t19lU")}>
+    title={<>{t("1BdUtx")}<KeyCombo shortcut="mod+/" /></>} subtitle={t("2t19lU")}>
     <ArrowKeys onClose={onClose} />
-    <section>
-      <Heading variant="heading-lg/semibold">{t("5fpmX9")}</Heading>
-      <Text variant="body-sm/normal" className="combos-hint">{t("iepGDn")}</Text>
-      <div className="combos-grid">{messageShortcuts.map(({ label, shortcut, ...copy }) => <Combo key={label} label={t("next" in copy ? refreshed(label, copy.next) : label)} shortcuts={[shortcut]} />)}</div>
-    </section>
-    {groups.map(({ title, rows }) => <section key={title}>
-      <Heading variant="heading-lg/semibold">{t(title)}</Heading>
-      <div className="combos-grid">{rows.map((row) => {
-        if (tabs && row === "createGroup" || row === "recordVoice" && !voiceRecordingEnabled()) return null;
-        if (row === "demon") return <Combo key={row} label={t("HnNtEI")} shortcuts={["H+H+right+N+K"]} />;
-        if (row === "focusText") return <Combo key={row} label={t("rrYBEu")} shortcuts={["any-character"]} />;
-        if (typeof row === "string") {
-          const entry = actionsByName[row];
-          return <Combo key={row} label={entry.label} shortcuts={[entry.shortcut]} />;
-        }
-        const [label, ...actions] = row;
-        return <Combo key={label} label={t(label)} shortcuts={actions.map((action) => actionsByName[action].shortcut)} />;
-      })}</div>
-    </section>)}
-    {tabs && <section>
-      <Heading variant="heading-lg/semibold">{t("4nzdSy")}</Heading>
-      <div className="combos-grid">{tabShortcuts.map((item) => <Combo key={item.value} label={t(item.label)}
-        shortcuts={"reverse" in item ? [item.shortcut, item.reverse] : [item.shortcut]} />)}</div>
-    </section>}
+    {order.map((key) => {
+      const group = groups.find(({ title }) => title === key);
+      return group && <section key={key}>
+        <Heading variant="heading-lg/semibold">{t(key)}</Heading>
+        {group.description && <Text variant="body-sm/normal" className="combos-hint">{t(group.description)}</Text>}
+        <div className="combos-grid">
+          {group.rows.map(({ label, shortcuts }) => <Combo key={label} label={t(label)} shortcuts={shortcuts} />)}
+          {key === "cBdwqs" && <Combo label={t("HnNtEI")} shortcuts={["H+H+right+N+K"]} />}
+        </div>
+      </section>;
+    })}
     {custom.length > 0 && <section>
       <Heading variant="heading-lg/semibold">{t("069nVT")}</Heading>
       <div className="combos-grid">{custom.map(({ action, shortcut }) =>

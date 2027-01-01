@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { cx } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
-import type { Collectibles, User } from "@/discord/types";
+import { useReducedMotion } from "@/components/common/useReducedMotion";
+import type { Collectibles, Member, User } from "@/discord/types";
 import { Part } from "@/extensions/Part";
 import { t } from "@/i18n";
 import { CheckmarkSmallBoldIcon } from "@/icons";
@@ -34,6 +35,15 @@ const palettes: Record<string, [string, string]> = {
   lemon: ["#f6cd12", "#fed400"], white: ["#fff", "#fff"], black: ["#000", "#000"],
 };
 
+export function plateStyle(plate: Plate, theme: string): CSSProperties {
+  const light = theme === "light", neutral = light ? "255 255 255" : "0 0 0";
+  const colors = Object.hasOwn(palettes, plate.palette) ? palettes[plate.palette] : undefined;
+  return {
+    "--custom-nameplate": colors ? `color-mix(in srgb, ${colors[light ? 1 : 0]} 20%, transparent)` : "transparent",
+    "--custom-nameplate-neutral": `rgb(${neutral} / .22)`, "--custom-nameplate-neutral-hovered": `rgb(${neutral} / .33)`,
+  } as CSSProperties;
+}
+
 export function watchFocus(change: () => void) {
   window.addEventListener("focus", change);
   window.addEventListener("blur", change);
@@ -43,8 +53,10 @@ export function watchFocus(change: () => void) {
   };
 }
 
-export function useDMNameplateEligible(user: User | undefined, active: boolean): boolean {
-  const plate = active ? user?.collectibles?.nameplate : undefined;
+type Plate = NonNullable<Collectibles["nameplate"]>;
+type Placement = "channel" | "member" | "account";
+
+function usePlateVisible(plate: Plate | null | undefined): boolean {
   const highContrast = useLocalPrefs((s) => s.highContrastMode);
   const expires = plate?.expires_at ?? Infinity;
   const deadline = expires < 1e12 ? expires * 1000 : expires;
@@ -53,27 +65,43 @@ export function useDMNameplateEligible(user: User | undefined, active: boolean):
   return visible;
 }
 
-function NameplateArt({ plate, animate }: { plate: NonNullable<Collectibles["nameplate"]>; animate: boolean }) {
+export const useDMNameplateEligible = (user: User | undefined, active: boolean): boolean => usePlateVisible(active ? user?.collectibles?.nameplate : undefined);
+
+export function useNameplate(user?: User, member?: Member): Plate | undefined {
+  const plate = member?.collectibles?.nameplate ?? user?.collectibles?.nameplate;
+  return usePlateVisible(plate) ? plate ?? undefined : undefined;
+}
+
+export function usePlateMotion(active: boolean) {
+  const focused = useSyncExternalStore(watchFocus, () => document.hasFocus(), () => false);
+  return !useReducedMotion() && focused && active;
+}
+
+function NameplateArt({ plate, animate, placement = "channel" }: { plate: Plate; animate: boolean; placement?: Placement }) {
   const [failed, setFailed] = useState<"animated" | "static">();
   const ref = useRef<HTMLDivElement>(null);
   const animated = animate && !failed;
   const src = failed !== "static" ? itemImage({ type: Kind.nameplate, sku_id: plate.sku_id }, animated) : undefined;
   useLayoutEffect(() => {
     const art = ref.current;
-    const content = art?.parentElement?.querySelector(".dmtext_layout");
+    const content = placement === "account" ? undefined : art?.parentElement?.querySelector(placement === "member" ? ".ml-layout" : ".dmtext_layout");
     if (!art || !content) return;
     const observer = new ResizeObserver(([entry]) => {
-      art.style.setProperty("--dm-art-start", `${entry.contentRect.width - 5}px`);
+      art.style.setProperty("--dm-art-start", `${entry.contentRect.width + (placement === "member" ? 10 : -5)}px`);
     });
     observer.observe(content);
     return () => observer.disconnect();
-  }, [failed === "static"]);
+  }, [failed === "static", placement]);
   if (!src) return null;
   const colors = Object.hasOwn(palettes, plate.palette) ? palettes[plate.palette] : undefined;
   const style = colors && { "--dm-art-dark": colors[0], "--dm-art-light": colors[1] } as CSSProperties;
-  return <div ref={ref} className="dm_nameplateArt" aria-hidden="true" style={style} data-animate={animate || undefined}>
+  return <div ref={ref} className="dm_nameplateArt" data-place={placement} aria-hidden="true" style={style} data-animate={animate || undefined}>
     <img key={src} alt="" src={src} onError={() => setFailed(animated ? "animated" : "static")} />
   </div>;
+}
+
+export function Nameplate({ plate, animate = false, placement }: { plate?: Plate; animate?: boolean; placement: Placement }) {
+  return plate && <Part name="user.nameplate"><NameplateArt key={plate.sku_id} plate={plate} animate={animate} placement={placement} /></Part>;
 }
 
 export function DMNameplate({ user, active, animate = false }: { user?: User; active: boolean; animate?: boolean }) {

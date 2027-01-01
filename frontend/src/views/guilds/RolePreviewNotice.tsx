@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Checkbox, Popout, Scroller, SearchBar, Text, Tooltip } from "@/components/common";
-import { t } from "@/i18n";
+import { t, type MessageKey } from "@/i18n";
 import { ArrowSmallLeftIcon, ChevronSmallDownIcon, CircleErrorIcon } from "@/icons";
 import { routeGuildId, useRoute } from "@/router";
 import { stopRolePreview, togglePreviewRole } from "@/stores/actions/rolePreview";
@@ -13,6 +13,8 @@ import { useRolePreview, type RolePreview } from "@/stores/rolePreview";
 import { intToHex } from "@/utils/colors";
 import { openGuildSettings } from "./settings";
 import "./rolePreview.css";
+
+const backLabels: Partial<Record<string, MessageKey>> = { subscriptions: "bRqiqa", onboarding: "qZpU3S", integrations: "k7LGdh" };
 
 function RolePicker({ guildId, preview }: { guildId: string; preview: RolePreview }) {
   const [query, setQuery] = useState("");
@@ -45,12 +47,13 @@ export function RolePreviewNotice() {
   if (!guildId || !preview) return null;
   const warning = preview.shop ? t("eummvd", { maxTiers: MAX_TIERS, maxProducts: MAX_PUBLISHED_PRODUCTS })
     : preview.newcomer ? t("mW4DUE") : undefined;
+  const section = preview.shop?.section ?? preview.section ?? (preview.newcomer ? "onboarding" : "roles");
   const back = () => {
     stopRolePreview(guildId);
-    openGuildSettings(guildId, preview.shop?.section ?? (preview.newcomer ? "onboarding" : "roles"));
+    openGuildSettings(guildId, section);
   };
   return <div className="notice_notice rolePreviewNotice">
-    <button className="wc-focus-ring" onClick={back}><ArrowSmallLeftIcon size="sm" />{t(preview.shop?.section === "subscriptions" ? "bRqiqa" : preview.newcomer ? "qZpU3S" : "MTIXhi")}</button>
+    <button className="wc-focus-ring" onClick={back}><ArrowSmallLeftIcon size="sm" />{t(backLabels[section] ?? "MTIXhi")}</button>
     <div className="rolePreviewSummary">
       <span role="status">{t(preview.newcomer ? "0PHahI" : "vMlK8t", { numRoles: preview.roleIds.length })}</span>
       <Popout key={guildId} spacing={4} renderPopout={() => <RolePicker guildId={guildId} preview={preview} />}>

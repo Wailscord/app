@@ -2,10 +2,15 @@ import { useState, type ReactNode } from "react";
 import { Button, Clickable, ConfirmModal, Text, Tooltip, cx } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t, tx, type MessageKey } from "@/i18n";
-import { CircleInformationIcon, EyeIcon, QuoteIcon, XSmallIcon } from "@/icons";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon, CircleInformationIcon, EyeIcon, QuoteIcon, XSmallIcon } from "@/icons";
 import { clearIncomingRequests } from "@/stores/actions";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "@/stores/discovery";
 import { getPendingIncomingCount, isIgnored, useRelationships } from "@/stores/relationship";
+import { TextButton } from "@/components/common/TextButton";
+import type { User } from "@/discord/types";
+import { userTag } from "@/utils/names";
+import { UserServerTag } from "@/views/guilds/ServerTag";
+import { StyledName } from "@/views/profile/StyledName";
 import { openModal } from "@/views/menus/shared";
 import { openSettings } from "@/views/settings/store";
 import type { FriendsTab } from "./filter";
@@ -30,6 +35,14 @@ export function ActionButton({ label, spoken, name = "", kind, children, onClick
     aria-label={spoken ? t(spoken, { action: label, name }) : label} onClick={(event) => { event.stopPropagation(); onClick(event); }}>{children}</button></Tooltip>;
 }
 
+export function FriendName({ user, name, identifier = false }: { user: User; name: string; identifier?: boolean }) {
+  return <div className="fp-discordTag">
+    <StyledName className="fp-username body-md/semibold" name={name} styles={user.display_name_styles} effects={false} />
+    <span className="fp-guildTag"><UserServerTag user={user} /></span>
+    {identifier && <span className="fp-accountIdentifier">{userTag(user)}</span>}
+  </div>;
+}
+
 export function RequestNote({ note }: { note: string }) {
   const [covered, setCovered] = useState(true);
   if (covered) return <button className="fp-noteReveal wc-focus-ring" onClick={(event) => { event.stopPropagation(); setCovered(false); }}>
@@ -48,7 +61,7 @@ export function RestrictedNotice() {
     <CircleInformationIcon size="md" />
     <Text variant="body-sm/medium" color="interactive-text-active">{tx("zqv4nV", { hook: (children, key) =>
       <button key={key} className="fp-noticeLink wc-focus-ring" onClick={() => openSettings("ignore-block")}>{children}</button> })}</Text>
-    <Clickable aria-label={t("WAI6xu")} onClick={() => run(dismissDiscoveryContent(DiscoveryContent.RESTRICTED_ACCOUNTS_SETTING_NOTICE))}><XSmallIcon size="sm" /></Clickable>
+    <Clickable className="fp-noticeClose" aria-label={t("WAI6xu")} onClick={() => run(dismissDiscoveryContent(DiscoveryContent.RESTRICTED_ACCOUNTS_SETTING_NOTICE))}><XSmallIcon size="md" /></Clickable>
   </div>;
 }
 
@@ -62,13 +75,11 @@ export function SectionTitle({ tab, index, count, anniversaries }: { tab: Friend
   const values = { count: count.toString() };
   const title = tab === "pending" ? t(index === 0 ? "g+3FIa" : "npJsRl", values) : tab === "online" ? t("BagU2U", { online: values.count })
     : tab === "suggestions" ? t("DYMZ/p", values) : t(anniversaries && index === 0 ? "rrZTqK" : "rHRrhC", values);
-  return <div className="fp-sectionTitle"><Text variant="body-sm/medium" color="text-default">{title}</Text>
-    {tab === "pending" && index === 0 && count >= 5 && <button className="fp-noticeLink wc-focus-ring" onClick={confirmClear}>
-      <Text variant="body-sm/medium">{t("O8k7O4")}</Text>
-    </button>}
+  return <div className="fp-sectionTitle"><Text tag="h2" variant="body-sm/medium">{title}</Text>
+    {tab === "pending" && index === 0 && count >= 5 && <TextButton textVariant="body-sm/medium" onClick={confirmClear}>{t("O8k7O4")}</TextButton>}
   </div>;
 }
 
 export function ShowAll({ expanded, toggle }: { expanded: boolean; toggle(): void }) {
-  return <div className="fp-showAll"><Button size="small" variant="secondary" onClick={toggle}>{t(expanded ? "6MwJo/" : "37C26f")}</Button></div>;
+  return <div className="fp-showAll"><Button size="small" variant="secondary" icon={expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon} onClick={toggle}>{t(expanded ? "6MwJo/" : "37C26f")}</Button></div>;
 }

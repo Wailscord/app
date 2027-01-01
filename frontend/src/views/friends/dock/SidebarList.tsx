@@ -207,8 +207,8 @@ function SectionHeader({ section, collapsed, closed, toggle, owner }: {
     if (current && !isApplicationRestricted(app, current.nsfw_allowed) && canOpenGameProfile(record, current.nsfw_allowed === true)) openGameProfile(record.id, { game: record });
   }
   const name = kind === "active" ? t("TxqPQR") : kind === "online" ? t("WbGtnH") : kind === "offline" ? t("Vv0abJ") : owner.safe(section.label ?? "#");
-  const icon = kind === "active" ? <svg className="fsb-dpad" width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-    {[0, 270, 180, 90].map(turn => <path key={turn} transform={`rotate(${turn} 8 8)`} d="M6 1Q6 0 7 0H9Q10 0 10 1V4L8 6L6 4Z" fill="currentColor" />)}
+  const icon = kind === "active" ? <svg className="fsb-dpad" width="16" height="16" viewBox="0 0 14 14" aria-hidden>
+    {[0, 270, 180, 90].map(turn => <path key={turn} transform={`rotate(${turn} 6.6667 6.6667)`} d="M8.276 4.057a1.333 1.333 0 0 0 .39-.943V1.333A1.333 1.333 0 0 0 7.333 0H6a1.333 1.333 0 0 0-1.333 1.333v1.781c0 .354.14.693.39.943l1.138 1.138a.667.667 0 0 0 .943 0Z" fill="currentColor" />)}
   </svg> : kind === "online" ? <span className="fsb-online"><FriendsIcon size="xs" color="var(--icon-muted)" /></span> :
     kind === "offline" ? <span className="fsb-status" /> : kind === "letter" ? <Text variant="body-sm/semibold">{name}</Text> :
       art ? <img className="fsb-gameIcon" alt="" src={art} width={18} height={18} /> : <GameControllerIcon size="xs" />;

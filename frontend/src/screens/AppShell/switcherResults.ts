@@ -133,10 +133,11 @@ export function switcherIndex({ hidePeople = false, picker = false } = {}): Swit
     forEachListedChannel(guild.id, (channel, category, parent) => {
       const name = channel.name ?? "";
       const categoryName = category && can(Permissions.VIEW_CHANNEL, category) ? category.name?.trim() : undefined;
-      const subtitle = [guild.name, categoryName, parent?.name].filter(Boolean).join(" / ");
+      const place = [guild.name, categoryName].filter(Boolean).join(" \xB7 ");
+      const subtitle = parent?.name ? `${place} \u203A ${parent.name}` : place;
       items.push({
         kind: isVoiceChannel(channel) ? "voice" : "text", id: channel.id, name, guild, channel,
-        aliases: [normalize(name)], context: normalize(`${subtitle} ${acronym}`), subtitle,
+        aliases: [normalize(name)], context: normalize(`${[guild.name, categoryName, parent?.name].filter(Boolean).join(" / ")} ${acronym}`), subtitle,
       });
       if (server.destination == null || channel.id === last) server.destination = channel.id;
     });

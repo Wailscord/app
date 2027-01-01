@@ -108,14 +108,14 @@ export function ResultRow({ item, selected, id, onHover, onPick, onMenu, join }:
   if (item.kind === "action") {
     const Icon = actionIcons[item.id];
     return <div {...row} className={cx("qs-result", selected && "qs-selected")} aria-disabled={!item.target}>
-      {picker ? <div className="qs-guild"><Icon size="sm" aria-hidden /></div> : <Icon size="xs" aria-hidden />}
-      <span>{name}</span>
+      <div className="qs-guild qs-glyph"><Icon size="sm" aria-hidden /></div>
+      <div className="qs-text"><div className="qs-title"><span>{name}</span></div></div>
     </div>;
   }
   if (item.kind === "game") {
     const icon = boardGameAsset(item.id, item.game.media?.icon, 32);
     return <div {...row} className={cx("qs-result", selected && "qs-selected")}>
-      {icon ? <img className="qs-guild" alt="" src={icon} loading="lazy" /> : <UnknownGameIcon size="md" />}
+      {icon ? <img className="qs-guild" alt="" src={icon} loading="lazy" /> : <div className="qs-guild"><UnknownGameIcon size="custom" width={32} height={32} /></div>}
       <div className="qs-text">
         <div className="qs-title"><span>{name}</span></div>
         <div className="qs-subtitle">{t("9CHfCO")}</div>
@@ -150,7 +150,6 @@ export function ResultRow({ item, selected, id, onHover, onPick, onMenu, join }:
         <div className="qs-subtitle">{subtitle}</div>
       </div>
       {item.kind === "voice" && <VoiceParticipants channelId={item.id} limit={picker ? 3 : 4} />}
-      {action && <span className="qs-subtitle">{action}</span>}
       {mentionCount > 0 && <Badge count={mentionCount} lowImportance={highImportanceMentionCount === 0} />}
     </div>
   );
@@ -222,11 +221,12 @@ function SwitcherTip({ id, onFilter }: { id: string; onFilter: (symbol: string) 
       <button type="button" className="qs-prefix" onClick={() => onFilter(symbol)}>{symbol}</button>
     </Tooltip>;
   }
-  return <div className="qs-protip" id={id} onKeyDownCapture={dismissShortcut}><strong>{t("DG+MXP")}</strong>{" "}
+  return <div className="qs-protip" id={id} onKeyDownCapture={dismissShortcut}><strong>{`${t("8tvIiN")}:`}</strong>{" "}
     {tx("BGHbLb", {
       userSymbolHook: prefix("@", "GQRCGn"), textChannelSymbolHook: prefix("#", "wrwhuZ"),
       voiceChannelSymbolHook: prefix("!", "jz+hJp"), guildSymbolHook: prefix("*", "WuwCWi"),
-      gameProfileSymbolHook: prefix("$", "MfbDzS"),
+      gameProfileSymbolHook: prefix("$", "MfbDzS"), helpdeskArticle: helpArticle,
+      $link: (text, key) => <Anchor key={key} href={helpArticle}>{text}</Anchor>,
     })}
   </div>;
 }
@@ -390,9 +390,9 @@ function QuickSwitcher({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal onClose={onClose} className="quickswitcher" aria-label={t("ZvKwYa")}>
+    <Modal onClose={onClose} size="large" className="quickswitcher" aria-label={t("ZvKwYa")}>
       <div className="qs-inputWrapper" onKeyDownCapture={dismissShortcut}>
-        <MagnifyingGlassIcon size="sm" />
+        <MagnifyingGlassIcon size="refresh_sm" />
         <input ref={input} className="qs-input" role="combobox" aria-label={t("ZvKwYa")} aria-expanded={items.length > 0}
           aria-autocomplete="list" aria-controls={listId} aria-activedescendant={optionId} aria-describedby={`${listId}-tip`}
           placeholder={t("VtvewW")} autoComplete="off" spellCheck={false} value={query} onChange={(e) => search(e.target.value)} onKeyDown={keyDown} />

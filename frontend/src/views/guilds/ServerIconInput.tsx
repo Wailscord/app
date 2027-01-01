@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Button, Text, TextInput } from "@/components/common";
+import { useEffect, useId, useRef, useState } from "react";
+import { Text, TextButton, TextInput } from "@/components/common";
 import { t, tx } from "@/i18n";
-import { CameraIcon, PlusSmallIcon } from "@/icons";
 import { contentLink } from "@/markdown/links";
 import { useUserStore } from "@/stores/user";
-import { UnreadableImage } from "@/utils/imageType";
-import { imageError } from "@/views/menus/imageError";
+import { CropImage } from "@/views/settings/ProfileImagePicker";
 import "./serverCreation.css";
 
 export function useServerSession(onClose: () => void, account?: string) {
@@ -22,59 +20,41 @@ export function useServerSession(onClose: () => void, account?: string) {
 interface IconProps {
   icon: string | null;
   onChange: (icon: string | null) => void;
-  onError: (message: string) => void;
-  setReading: (reading: boolean) => void;
   disabled: boolean;
 }
 
-async function readGuildIcon(file: File): Promise<string> {
-  if (file.size === 0) throw new Error(t("vBtxEK"));
-  if (file.size > 10 * 1024 * 1024) throw new Error(t("KNp9Md"));
-  const knownType = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
-  if (!knownType && !/\.(png|jpe?g|webp)$/i.test(file.name)) throw new Error(t("azO1Pe"));
-  const image = await createImageBitmap(file).catch((cause: unknown) => {
-    throw new UnreadableImage({ cause });
-  });
-  try {
-    const canvas = document.createElement("canvas");
-    const side = Math.min(image.width, image.height);
-    const size = Math.min(512, side);
-    canvas.width = canvas.height = size;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error(t("B2hGAG"));
-    context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
-    return canvas.toDataURL();
-  } finally {
-    image.close();
-  }
+function EmptyIcon() {
+  const mask = useId();
+  return <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+    <mask id={mask}><rect width="80" height="80" fill="white" /><circle cx="68" cy="12" r="15.6" fill="black" /></mask>
+    <circle cx="40" cy="40" r="39" fill="none" stroke="currentColor" strokeWidth="2" pathLength="32" strokeDasharray="1" strokeDashoffset=".5" mask={`url(#${mask})`} />
+    <circle cx="68" cy="12" r="12" fill="var(--brand-500)" />
+    <path d="M73.33 11.41h-4.74V6.67h-1.18v4.74h-4.74v1.18h4.74v4.74h1.18v-4.74h4.74v-1.18Z" fill="white" />
+    <g fill="currentColor">
+      <circle cx="40" cy="33" r="4" />
+      <path d="M48 26h-1.93c-.67 0-1.3-.33-1.66-.89l-.82-1.22A2 2 0 0 0 41.93 23h-3.86a2 2 0 0 0-1.66.89l-.82 1.22A2 2 0 0 1 33.93 26H32a2 2 0 0 0-2 2v11c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V28a2 2 0 0 0-2-2Zm-8 13a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z" />
+    </g>
+  </svg>;
 }
 
-export function ServerIconInput({ icon, onChange, onError, disabled, setReading }: IconProps) {
+export function ServerIconInput({ icon, onChange, disabled }: IconProps) {
   const fileInput = useRef<HTMLInputElement>(null);
-  async function upload(file: File) {
-    setReading(true);
-    onError("");
-    try {
-      onChange(await readGuildIcon(file));
-    } catch (error) {
-      onError(imageError(error));
-    } finally { setReading(false); }
-  }
+  const [file, setFile] = useState<File>();
   return <div className="guilds-iconInput">
-    <input type="file" hidden ref={fileInput} accept="image/png,image/jpeg,image/webp" onChange={(event) => {
-      const file = event.currentTarget.files?.[0];
+    <input type="file" hidden ref={fileInput} accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
+      setFile(event.currentTarget.files?.[0]);
       event.currentTarget.value = "";
-      if (file) void upload(file);
     }} />
     <button type="button" className="createServerIcon wc-focus-ring" disabled={disabled} aria-label={t("DWB2YZ")}
       onClick={() => fileInput.current?.click()}>
       {icon ? <img src={icon} width={80} height={80} alt={t("R5crQF")} /> : <>
-        <CameraIcon size="md" />
+        <EmptyIcon />
         <Text tag="span" variant="body-xs/semibold" color="none">{t("3UB9ad")}</Text>
-        <span className="createServerPlus"><PlusSmallIcon size="sm" /></span>
       </>}
     </button>
-    {icon && <Button variant="link" size="small" onClick={() => onChange(null)} disabled={disabled}>{t("x8AlTm")}</Button>}
+    {icon && <TextButton textVariant="body-sm/medium" onClick={() => onChange(null)} disabled={disabled}>{t("x8AlTm")}</TextButton>}
+    {file && <CropImage field="guild-icon" file={file} canAnimate={false} onClose={() => setFile(undefined)}
+      onApply={(next) => { onChange(next); setFile(undefined); }} />}
   </div>;
 }
 

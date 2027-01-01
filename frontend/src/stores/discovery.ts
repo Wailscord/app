@@ -30,6 +30,7 @@ export const DiscoveryContent = {
   DISPLAY_NAME_STYLES_FLYWHEEL_EDIT_PROFILE_NEW_BADGE: 773,
   APP_WIDGET_V2_PROFILE_UPSELL_SUGGESTED: 763, USER_PROFILE_WIDGET_SUGGESTIONS: 858,
   QUEST_HOME_ENTRYPOINT_ONBOARDING: 632, QUEST_ACTIVITY_HEADER_INTRO: 705, TINY_BRONCO: 812, TINY_BRONCO_SETTINGS: 820, TINY_BRONCO_NOTICE: 821,
+  ORB_WALLET_SHOP_CTA_CARD: 836, ORB_WALLET_NITRO_UPSELL_CTA_CARD: 837,
   GUILD_SPACE_COACHMARK: 834, GUILD_SPACE_NUX_MODAL: 835, GUILD_SPACE_ROW_HIGHLIGHT: 898,
   SCHEDULED_MESSAGES_DRAFT_COACHMARK: 814, ECLAIR_ANNOUNCEMENT: 917, ECLAIR_UPSELL: 918,
   CHANNEL_TABS_UPSELL_POPOVER: 914,
@@ -181,8 +182,8 @@ export function useDiscoveryContent(id: Content, enabled = true): boolean {
   useEffect(() => { if (visible && !isNotice(id)) markShown(id); }, [id, visible]);
   return visible;
 }
-export const SHOP_WIDE_BANNER = 650, NEW_BOOST_PERK = 564, SHOP_ENTRY_MARKETING = 422, SHOP_ENTRY_COACHMARK = 869, VOICE_LAUNCHER_BADGE = 558;
-type VersionedContent = typeof VOICE_LAUNCHER_BADGE | typeof SHOP_WIDE_BANNER | typeof NEW_BOOST_PERK | typeof SHOP_ENTRY_MARKETING | typeof SHOP_ENTRY_COACHMARK;
+export const SHOP_WIDE_BANNER = 650, NEW_BOOST_PERK = 564, SHOP_ENTRY_MARKETING = 422, SHOP_ENTRY_COACHMARK = 869, VOICE_LAUNCHER_BADGE = 558, CHANNEL_REORDER_PROMPT = 547;
+type VersionedContent = typeof VOICE_LAUNCHER_BADGE | typeof SHOP_WIDE_BANNER | typeof NEW_BOOST_PERK | typeof SHOP_ENTRY_MARKETING | typeof SHOP_ENTRY_COACHMARK | typeof CHANNEL_REORDER_PROMPT;
 export function useVersionDismissed(id: VersionedContent, version: number): boolean {
   const seen = useUserSettingsStore(() => setting("userContent", "recurringDismissibleContentStates", String(id), "lastDismissedVersion"));
   return seen != null && Number(seen) >= version;

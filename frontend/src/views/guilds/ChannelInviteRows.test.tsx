@@ -20,7 +20,7 @@ afterEach(() => {
 function render(invites: GuildInvite[], loading = false) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(now);
-  return renderToStaticMarkup(<ChannelInviteRows guildId="11" channel={channel} invites={invites}
+  return renderToStaticMarkup(<ChannelInviteRows guildId="11" linked={[channel]} invites={invites}
     paused={false} loading={loading} busy={false} onBusy={vi.fn()} revoke={vi.fn()} />);
 }
 
@@ -28,7 +28,7 @@ test("streamer mode removes the invite code and bypass hint, including from acce
   const row = { ...invite, flags: 8 };
   expect(render([row])).toContain("Bypass Join Applications");
   Object.assign(useStreamerMode.getInitialState(), { enabled: true, hideInstantInvites: true, hidePersonalInformation: true });
-  const hidden = renderToStaticMarkup(<ChannelInviteRows guildId="11" channel={channel} invites={[row]}
+  const hidden = renderToStaticMarkup(<ChannelInviteRows guildId="11" linked={[channel]} invites={[row]}
     paused={false} loading={false} busy={false} onBusy={vi.fn()} revoke={vi.fn()} />);
   expect(hidden).not.toContain(row.code);
   expect(hidden).not.toContain("Bypass Join Applications");

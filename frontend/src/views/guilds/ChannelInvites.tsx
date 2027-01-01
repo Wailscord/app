@@ -148,10 +148,10 @@ function InvitePanel(props: ChannelSettingsPanelProps) {
         <CircleErrorIcon size="custom" width={20} height={20} color="var(--icon-feedback-warning)" />
         <Text variant="body-sm/normal">{t(permanent ? "9GPbsV" : "2LLbj9")}</Text>
       </div>}
-      <Button variant="secondary" size="small" disabled={busy || loading} onClick={reload}>{t(error ? "w3ND8L" : "wzzjk9")}</Button>
     </div>
-    {error && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{error}</Text>}
-    {(loading || rows) && <ChannelInviteRows channel={channel} guildId={guild.id} invites={rows} loading={loading} paused={paused}
+    {error && <div className="guildSettingsFilter"><Text variant="body-sm/normal" className="guildSettingsName" role="alert" color="text-feedback-critical">{error}</Text>
+      <Button variant="secondary" size="small" disabled={busy || loading} onClick={reload}>{t("w3ND8L")}</Button></div>}
+    {(loading || rows) && <ChannelInviteRows linked={[channel]} guildId={guild.id} invites={rows} loading={loading} paused={paused}
       busy={busy} onBusy={setBusy} revoke={revoke} />}
     {opening && <Modal title={t("1UgGdm", { groupname: guild.name })} size="small" dismissable={false} onClose={() => setOpening(false)}>
       <Spinner type="spinningCircle" aria-label={t("pfChQr")} />

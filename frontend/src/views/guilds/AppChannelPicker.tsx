@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, FormItem, Text } from "@/components/common";
+import { Button, Field, Text, useFieldIds } from "@/components/common";
 import { SearchableSelect } from "@/components/common/Select";
 import { getLocale, t } from "@/i18n";
 import { appChannelPermissions, canConfigureAppChannel, loadChannelApps, type AppChannelTarget, type ChannelAppSelection } from "@/stores/actions/appChannels";
@@ -51,6 +51,7 @@ function missingPermissions(channelId: string | null) {
 
 export function AppChannelPicker(props: Props) {
   const { assigned, selection, editing, channelId, disabled, onChange } = props;
+  const ids = useFieldIds();
   const { allowed, result, retry } = useChoices(props);
   const permissionHelp = useAccess(() => !allowed && editing ? missingPermissions(channelId) : undefined);
   useEffect(() => {
@@ -64,9 +65,8 @@ export function AppChannelPicker(props: Props) {
   const label = t("oYTLIL");
   const selected = selection?.app ?? original;
   const empty = result?.rows.length === 0;
-  const text = selected?.name ?? assigned ?? t(empty ? "MlQm3T" : "F2FMFR");
-  return <FormItem title={label} required={!editing} description={permissionHelp}>
-    <SearchableSelect label={label} text={text} value={selected?.id ?? ""} disabled={disabled || !result || empty}
+  return <Field ids={ids} label={label} helperText={permissionHelp}>
+    <SearchableSelect label={label} text={selected?.name ?? assigned ?? ""} placeholder={t(empty ? "MlQm3T" : "F2FMFR")} value={selected?.id ?? ""} disabled={disabled || !result || empty}
       onChange={id => { const app = result?.select(id); if (app) onChange(app); }}
       options={query => {
         const needle = query.trim().toLowerCase();
@@ -82,5 +82,5 @@ export function AppChannelPicker(props: Props) {
       <Text variant="body-sm/normal" color="text-feedback-critical">{t("Sd9D/R")}</Text>
       <Button variant="secondary" size="small" onClick={retry} disabled={disabled}>{t("w3ND8L")}</Button>
     </div>}
-  </FormItem>;
+  </Field>;
 }

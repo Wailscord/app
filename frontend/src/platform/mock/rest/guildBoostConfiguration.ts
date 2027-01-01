@@ -31,6 +31,7 @@ function profile(req: Req, s: MockState) {
     custom_banner_hash: discovery_splash ?? null, traits: [], game_application_ids: [], brand_color_primary: null,
     badge: 6 as number | null, badge_color_primary: null as string | null, badge_color_secondary: null as string | null, ...saved,
     id, name, description, icon_hash: icon, features, online_count: Math.round(guild.memberCount * 0.3), member_count: guild.memberCount,
+    premium_tier: properties.premium_tier, premium_subscription_count: properties.premium_subscription_count,
     tag: properties.profile?.tag ?? null, badge_hash: properties.profile?.badge ?? null,
   };
   if (req.method === "GET") return ok(current);

@@ -21,11 +21,6 @@ import { SettingsLayer } from "./settings/SettingsShell";
 import "./settings/settings.css";
 import "./channelSettings.css";
 
-export function channelPermissionsLabel(channel: Channel, target: Channel, category: boolean) {
-  const title = t(category ? "PgkvDf" : "BAZMBn");
-  return isThread(channel) ? `${title} (${t("BjYvHO", { channelName: target.name ?? "" })})` : title;
-}
-
 export function canOpenChannelSettings(target: Channel | undefined) {
   const channel = getChannel(target?.id);
   if (!channel?.guild_id || isUnavailable(channel.guild_id) || isLurkingGuild(channel.guild_id)) return false;

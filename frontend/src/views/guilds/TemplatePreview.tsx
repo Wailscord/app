@@ -69,7 +69,7 @@ function Structure({ layout }: { layout: Layout }) {
         </div>;
       })}
     </div>
-    <Text variant="body-sm/normal" color="text-muted">{t("de7DpI")}</Text>
+    <Text variant="body-xs/normal" color="text-subtle">{t("de7DpI")}</Text>
     {roles.length > 0 && <>
       <Heading level={3} variant="heading-sm/semibold">{t("RJ1e/r")}</Heading>
       <ul className="templateRoles">{roles.map((role) => <li key={role.id} style={{ color: intToHex(role.color) ?? "var(--text-muted)" }}>
@@ -93,7 +93,6 @@ export function TemplatePreview({ code, account, close, saved, onCreated }: Prev
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [reading, setReading] = useState(false);
   const [icon, setIcon] = useState<string | null>(null);
   const [name, setName] = useState(() => t(featured.get(code)?.[4] ?? "Y6Qfju", { username: useUserStore.getState().users.get(account)?.username }));
   const formId = useId();
@@ -113,7 +112,7 @@ export function TemplatePreview({ code, account, close, saved, onCreated }: Prev
       <Button variant="secondary" onClick={() => { setError(""); setRetry(retry + 1); }}>{t("w3ND8L")}</Button>
     </div> : <Spinner type="spinningCircle" />}
   </Modal>;
-  const disabled = busy || reading || name.trim().length < 2;
+  const disabled = busy || name.trim().length < 2;
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     event.stopPropagation();
@@ -140,7 +139,7 @@ export function TemplatePreview({ code, account, close, saved, onCreated }: Prev
       <section className="templateSetup scroller-thin">
         <Heading variant="heading-xl/semibold">{t("UNFvtM")}</Heading>
         <form id={formId} onSubmit={submit} className="guilds-serverForm">
-          <ServerIconInput icon={icon} onChange={setIcon} onError={setError} setReading={setReading} disabled={busy || reading} />
+          <ServerIconInput icon={icon} onChange={setIcon} disabled={busy} />
           <ServerNameInput name={name} setName={setName} label={t(featured.get(code)?.[3] ?? "dBih7e")} disabled={busy} />
           {error && <p className="guilds-error" role="alert">{error}</p>}
         </form>

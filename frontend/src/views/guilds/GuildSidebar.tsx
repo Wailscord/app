@@ -41,13 +41,14 @@ import { guildBannerURL, Permissions } from "@/utils";
 import { EventsRow } from "@/views/events/GuildEvents";
 import { ServerShopRow } from "@/views/serverShop/ServerShopRow";
 import { GuildProjects } from "@/views/conjure/GuildProjects";
-import { ChannelContextMenu, GuildHeaderMenu, openCreateChannelModal, openInviteModal } from "@/views/menus";
+import { ChannelContextMenu, ChannelListMenu, GuildContextMenu, GuildHeaderMenu, openCreateChannelModal, openInviteModal } from "@/views/menus";
 import { CategoryVoiceSummary, ChannelRow } from "./ChannelRows";
 import { ChannelActivityPreview, RoomBadges } from "./ChannelActivityPreview";
 import { useChannelDrag } from "./ChannelMove";
 import { openSecurityActions } from "./SecurityActions";
 import { HubSidebarHeader } from "@/views/studentHub/HubSidebarHeader";
 import { closeHubPrivacyTip, HubPrivacyTip } from "@/views/studentHub/HubPrivacyTip";
+import { SlidingBar } from "./SlidingBar";
 import { useOnScreen, useUnreadIndicators } from "./useUnreadIndicators";
 import { InVoiceBar, SuggestedHeader, VoiceChannelSection } from "./OptInSections";
 import { BoostProgress, boostGoal, GuideProgress } from "./SidebarProgress";
@@ -71,7 +72,7 @@ function GuildHeader({ guild, open, setOpen, plain }: { guild: Guild; open: bool
   const hub = guild.features.includes("HUB");
   const pauseLabel = paused ? t(permanent ? "9GPbsV" : "2n0/Fk") : undefined;
   return <div className={cx("gh_container", banner != null && "gh_hasBanner gh_bannerVisible guilds-headerBanner")} data-has-banner={banner != null} data-banner-visible={banner != null} onMouseEnter={() => setAnimate(true)} onMouseLeave={() => setAnimate(false)}>
-    <header className="gh_header"><div className="gh_headerContent gh_primaryInfo">
+    <header className="gh_header" onContextMenu={(event) => openContextMenu(event, (close) => <GuildContextMenu guild={guild} onClose={close} />)}><div className="gh_headerContent gh_primaryInfo">
       <Popout shouldShow={open} onRequestOpen={() => { setOpen(true); if (hub) closeHubPrivacyTip(); }} onRequestClose={() => setOpen(false)} position="bottom" align="left" renderPopout={({ closePopout }) => <GuildHeaderMenu guild={guild} onClose={closePopout} />}>
         <Clickable className="gh_guildDropdown" aria-label={t("xMXpl3", { guildName: guild.name })} aria-expanded={open}>
           <div className="gh_guildBadgeAndName"><GuildBadge guild={guild} /><h2 className="gh_name">{guild.name}</h2></div>
@@ -219,15 +220,17 @@ function Category({ channel, guild }: { channel: Channel; guild: Guild }) {
 export function UnreadBar({ target, bottom = false, community = false, mentionCount = 0 }: {
   target: HTMLElement | null; bottom?: boolean; community?: boolean; mentionCount?: number;
 }) {
-  if (target == null) return null;
-  const mentions = Number(target.dataset.mentions) > 0;
-  if (community) return <div className={bottom ? "guilds-unreadAnchor guilds-bottomUnread" : "guilds-unreadAnchor"}><div className={cx("ubar_pillContainer", !bottom && "gcl_unreadTop")}>
-    <button type="button" className={cx("ubar_pill", mentions && "ubar_mentionPill")} onClick={() => target.scrollIntoView({ block: "center", behavior: "smooth" })}>
+  const anchor = bottom ? "guilds-unreadAnchor guilds-bottomUnread" : "guilds-unreadAnchor";
+  if (community) return <div className={anchor}><div className={cx("ubar_pillContainer", !bottom && "gcl_unreadTop")}>
+    <SlidingBar target={target} bottom={bottom} className="ubar_pill">{(mentions) => <>
       {!mentions && (bottom ? <ChevronSmallDownIcon size="custom" width={14} height={14} /> : <ChevronSmallUpIcon size="custom" width={14} height={14} />)}
-      <Text tag="span" variant="body-xs/semibold" color="none">{mentions ? t("EQcLyp", { count: mentionCount }) : t("FCRiT3")}</Text>
-    </button>
+      <Text tag="span" variant="body-xs/semibold" color="none" className={mentions ? "ubar_mentionText" : undefined}>{mentions ? t("EQcLyp", { count: mentionCount }) : t("FCRiT3")}</Text>
+    </>}</SlidingBar>
   </div></div>;
-  return <div className={bottom ? "guilds-unreadAnchor guilds-bottomUnread" : "guilds-unreadAnchor"}><div className={cx("ubar_container gcl_unread", !bottom && "gcl_unreadTop")}><button className={cx("ubar_bar gcl_unreadBar ubar_active", mentions ? "ubar_mention" : "ubar_unread")} onClick={() => target.scrollIntoView({ block: "center", behavior: "smooth" })}><span className="ubar_text">{t(mentions ? "8zH0LJ" : "FCRiT3")}</span></button></div></div>;
+  return <div className={anchor}><div className={cx("ubar_container gcl_unread", !bottom && "gcl_unreadTop")}>
+    <SlidingBar target={target} bottom={bottom} className="ubar_bar gcl_unreadBar ubar_active ubar_unread">{(mentions) =>
+      <span className={cx("ubar_text", mentions && "ubar_mentionText")}>{t(mentions ? "8zH0LJ" : "FCRiT3")}</span>}</SlidingBar>
+  </div></div>;
 }
 
 interface ChannelGroupProps {
@@ -280,8 +283,7 @@ export function GuildSidebar({ guildId }: { guildId: string }) {
   const selected = useChannel(useSelectedChannelId());
   const selectedRow = selected && isThread(selected) ? selected.parent_id : selected?.id;
   useMember(guildId, useCurrentUser()?.id);
-  const readVersion = useReadStateStore((s) => s.v);
-  const settingsVersion = useUserGuildSettingsStore((s) => s.v);
+  const readVersion = useReadStateStore((s) => s.v), settingsVersion = useUserGuildSettingsStore((s) => s.v);
   const groups = useChannelStore(() => getSidebarGroups(guildId));
   const listing = useChannelRooms(guildId);
   useHiddenNotices();
@@ -317,7 +319,8 @@ export function GuildSidebar({ guildId }: { guildId: string }) {
   const renderGroup = (group: SidebarGroup) => <ChannelGroup key={group.pinned ? "pinned" : group.category?.id ?? "uncategorized"}
     guild={guild} group={group} listing={listing} selectedRow={selectedRow} selectedVoice={selectedVoice} />;
   const showVoice = !bars.bottomMentions && inVoice && !voiceVisible;
-  return <nav className="guilds-sidebar" aria-label={t("nj5gAZ", { guildName: guild.name })}>
+  return <nav className="guilds-sidebar" aria-label={t("nj5gAZ", { guildName: guild.name })}
+    onContextMenu={(event) => openContextMenu(event, (close) => <ChannelListMenu guild={guild} onClose={close} />)}>
     <GuildHeader guild={guild} open={menuGuild === guildId} setOpen={(open) => setMenuGuild(open ? guildId : null)} plain={!!notice} />
     <SidebarNotice key={`notice-${guildId}`} guild={guild} notice={notice} />
     <span key={guildId} id={`pin-status-${guildId}`} className="hiddenVisually" role="status" />

@@ -72,7 +72,7 @@ export function openCreateChannelModal(guild: Guild, category = false, parentId?
 }
 
 export function openPrivacyModal(guild: Guild): void {
-  openModal((close) => <Modal title={t("BayiAo")} subtitle={guild.name} onClose={close} size="small"
+  openModal((close) => <Modal title={`${t("BayiAo")}—${guild.name}`} onClose={close} size="small"
     footer={<Button onClick={close}>{t("i4jeWR")}</Button>}>
     <div className="settingsStack">
       <ServerPermissions guildId={guild.id} />

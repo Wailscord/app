@@ -1,10 +1,11 @@
-import { FormItem, RadioGroup } from "@/components/common";
+import { RadioGroup } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { isThread, useCurrentUser } from "@/stores";
 import { channelVisibilityLocked, useAccess } from "@/stores/channelAccess";
 import type { channelSettingsForm, ChannelDraft } from "@/stores/actions/channelSettings";
-import { ToggleSetting } from "@/views/settings/ui";
+import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ControlField } from "./settings/fields";
 
 export function ChannelVisibility({ channel, form, change, disabled }: {
   channel: Channel; form: ReturnType<typeof channelSettingsForm>; change: (draft: ChannelDraft) => void; disabled: boolean;
@@ -13,7 +14,7 @@ export function ChannelVisibility({ channel, form, change, disabled }: {
   const me = useCurrentUser();
   if (!form.hasAgeRestriction) return isThread(channel) && <ToggleSetting title={t("TvUHTb")} subtitle={t("ddWXHa")} value={form.spoiler}
     disabled={disabled || locked} onChange={(spoiler) => change({ spoiler })} />;
-  return <FormItem title={t("yLB4y2")}>
+  return <ControlField label={t("yLB4y2")} className="channelVisibility" disabled={disabled || locked}>
     <RadioGroup<typeof form.visibility> aria-label={t("yLB4y2")} value={form.visibility}
       disabled={disabled || locked} onChange={(value) => change({ nsfw: value === "nsfw", spoiler: value === "spoiler" })}
       options={[
@@ -22,6 +23,6 @@ export function ChannelVisibility({ channel, form, change, disabled }: {
         ...(me?.nsfw_allowed !== false || form.nsfw
           ? [{ value: "nsfw" as const, label: t("Es25Yf"), description: t("9eUgwR") }] : []),
       ]} />
-    {channel.linked_lobby != null && <p>{t("EvavKG")}</p>}
-  </FormItem>;
+    {channel.linked_lobby != null && <InlineNotice type="warning">{t("EvavKG")}</InlineNotice>}
+  </ControlField>;
 }

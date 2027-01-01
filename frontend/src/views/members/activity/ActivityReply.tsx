@@ -201,7 +201,7 @@ function Reply(props: Props) {
     </div>
     {error && <div role="alert" className="activityReplyError body-sm/medium">{error}</div>}
     {status && <div className="activityReplyStatus" role="status">
-      <div className="toast">
+      <div className="activityReplyNotice">
         {status === "sent" ? <CircleCheckIcon size="xs" color="var(--icon-feedback-positive)" /> : <CircleInformationIcon size="xs" />}
         <Text variant="body-sm/medium" color="text-strong">{status === "sent" ? t("fjcCk5") : t("5z/hlE")}</Text>
       </div>

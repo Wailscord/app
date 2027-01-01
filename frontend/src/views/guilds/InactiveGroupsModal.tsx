@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Avatar, Button, ContextMenu, Modal, Popout, Scroller, Text } from "@/components/common";
+import { Avatar, Button, ContextMenu, Modal, Popout, Text } from "@/components/common";
+import { TextButton } from "@/components/common/TextButton";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { ArrowsUpDownIcon, CheckmarkSmallBoldIcon } from "@/icons";
@@ -8,6 +9,7 @@ import { useChannelStore } from "@/stores/channel";
 import { useReadStateStore } from "@/stores/readState";
 import { channelIconURL } from "@/utils";
 import { groupDMName } from "@/views/menus/groupDM";
+import { ModalList } from "@/views/menus/ModalList";
 import { dmRecipientIds } from "./dmRecipients";
 import "./inactiveGroups.css";
 
@@ -52,7 +54,7 @@ function GroupList({ rows, selected, busy, toggle }: Selection) {
     else if (top + rowHeight > node.scrollTop + node.clientHeight) node.scrollTop = top + rowHeight - node.clientHeight;
     setOffset(Math.floor(node.scrollTop / rowHeight));
   }
-  return <Scroller ref={list} className="groupCleanup-list" role="listbox" aria-label={t("YUU0RF")} tabIndex={0}
+  return <ModalList ref={list} className="groupCleanup-list" role="listbox" aria-label={t("YUU0RF")} tabIndex={0}
     aria-multiselectable aria-activedescendant={active >= start && active < end ? `${id}-${active}` : undefined}
     onKeyDown={keyDown} onScroll={event => setOffset(Math.floor(event.currentTarget.scrollTop / rowHeight))}>
     <div style={{ height: rows.length * rowHeight, paddingTop: start * rowHeight, boxSizing: "border-box" }}>
@@ -76,7 +78,7 @@ function GroupList({ rows, selected, busy, toggle }: Selection) {
         </div>;
       })}
     </div>
-  </Scroller>;
+  </ModalList>;
 }
 
 function firstBatch(rows: InactiveGroup[]) {
@@ -134,24 +136,24 @@ export function InactiveGroupsModal({ onClose }: { onClose(): void }) {
     showToast(t("b2r81u", { count }), { kind: "success" });
     onClose();
   }
-  return <Modal title={t("FrCK4r")} subtitle={t("2Cgdhl")} className="groupCleanup" onClose={onClose} dismissable={!busy}
+  return <Modal title={t("FrCK4r")} subtitle={t("2Cgdhl")} className={rows.length ? "groupCleanup listModal" : "groupCleanup"} onClose={onClose} dismissable={!busy}
     onClosing={() => { mounted.current = false; }} footer={!rows.length && !busy
       ? <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>
       : <Button variant="danger" disabled={!count} submitting={busy} onClick={() => void leave()}>{label}</Button>}>
     {rows.length ? <>
-      <div className="groupCleanup-controls">
+      <div className="groupCleanup-controls modalListControls">
         <Popout position="bottom" align="left" renderPopout={({ closePopout }) => <ContextMenu inline onClose={closePopout}
           aria-label={t("yySzqH")} items={[
             { type: "radio", id: "newest", label: t("VHmOpK"), checked: newest, action: () => setNewest(true) },
             { type: "radio", id: "oldest", label: t("NLTGck"), checked: !newest, action: () => setNewest(false) },
           ]} />}>
           <button type="button" className="groupCleanup-sort" aria-haspopup="menu" aria-label={t("yySzqH")} disabled={busy}>
-            {t("FLgBG/")}<ArrowsUpDownIcon size="xxs" />
+            <Text tag="span" variant="body-sm/medium" color="currentColor">{t("FLgBG/")}</Text><ArrowsUpDownIcon size="xxs" color="currentColor" />
           </button>
         </Popout>
-        <button type="button" disabled={busy} onClick={toggleAll}>
+        <TextButton textVariant="body-sm/medium" disabled={busy} onClick={toggleAll}>
           {all ? t("jxi9GF") : rows.length <= GROUP_LEAVE_LIMIT ? t("mKxGpP") : t("9oRyjg", { count: GROUP_LEAVE_LIMIT })}
-        </button>
+        </TextButton>
       </div>
       <GroupList key={String(newest)} rows={rows} selected={selected} toggle={toggle} busy={busy} />
     </> : <div className="groupCleanup-empty">

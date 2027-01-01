@@ -7,6 +7,7 @@ import { toggleFolder, useExpandedFoldersStore } from "@/stores";
 import { bulkAck, unreadChannelIds } from "@/stores/actions/channels";
 import { updateGuildFolders } from "@/stores/actions/guildFolders";
 import { hexToInt, intToHex } from "@/utils";
+import { moveFolderEntry } from "@/views/menus/GuildContextMenu";
 import { openModal } from "@/views/menus/shared";
 import type { RailNode } from "./ordering";
 import { guildPalette } from "./guildPalette";
@@ -21,7 +22,8 @@ function FolderSettings({ folder, onClose }: { folder: Folder; onClose: () => vo
   const custom = hex != null && !guildPalette.includes(hex);
   const dirty = (name.trim() || null) !== folder.name || color !== folder.color;
   async function save() {
-    if (!dirty || busy) return;
+    if (busy) return;
+    if (!dirty) return onClose();
     setBusy(true);
     setError(false);
     try {
@@ -32,12 +34,10 @@ function FolderSettings({ folder, onClose }: { folder: Folder; onClose: () => vo
       setBusy(false);
     }
   }
-  return <Modal title={t("Dx7im5")} onClose={onClose} dismissable={!busy} footer={<>
-    <Button variant="link" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
-    <Button disabled={!dirty || busy} submitting={busy} onClick={() => void save()}>{t("TY+auE")}</Button>
-  </>}>
+  return <Modal title={t("Dx7im5")} onClose={onClose} dismissable={!busy}
+    footer={<Button submitting={busy} onClick={() => void save()}>{t("i4jeWR")}</Button>}>
     <form className="guilds-form" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      <TextInput autoFocus label={t("tGRbjA")} placeholder={t("oFPfGk")} value={name} onChange={setName} maxLength={100} disabled={busy} />
+      <TextInput autoFocus label={t("tGRbjA")} placeholder={t("xV9hVh")} value={name} onChange={setName} maxLength={32} disabled={busy} />
       <FormItem title={t("xpurRF")} disabled={busy}>
         <div className="rail-folderColors">
           <Tooltip text={t("ERaS6f")}><button type="button" className="rail-folderDefault wc-focus-ring" aria-pressed={color == null}
@@ -61,16 +61,17 @@ export function FolderMenu({ folder, onClose }: { folder: Folder; onClose: () =>
   const count = useExpandedFoldersStore((s) => s.expanded.size);
   const unread = folder.guildIds.flatMap(unreadChannelIds);
   const entries: MenuEntry[] = [
-    { type: "item", id: "mark-folder-read", label: t("thzRJA"), disabled: unread.length === 0,
-      action: () => void bulkAck(unread).catch((error: unknown) => showToast(String(error), { kind: "error" })) },
-    { type: "separator" },
-    { type: "item", id: "folder-settings", label: t("Dx7im5"),
-      action: () => openModal((close) => <FolderSettings folder={folder} onClose={close} />) },
-    { type: "item", id: "close-folders", label: t("rCPsbo"), disabled: count === 0,
-      action: () => { for (const id of useExpandedFoldersStore.getState().expanded) toggleFolder(id); } },
-    { type: "separator" },
-    { type: "item", id: "ungroup", label: t("UmsXI4"), subtext: "Ungroup servers", icon: TrashIcon, color: "danger",
-      action: () => void updateGuildFolders({ type: "ungroup", id: folder.id }).catch(() => showToast(t("uwV9V6"), { kind: "error" })) },
+    { type: "group", items: [{ type: "item", id: "mark-folder-read", label: t("thzRJA"), disabled: unread.length === 0,
+      action: () => void bulkAck(unread).catch((error: unknown) => showToast(String(error), { kind: "error" })) }] },
+    { type: "group", items: moveFolderEntry(folder.id) },
+    { type: "group", items: [
+      { type: "item", id: "folder-settings", label: t("Dx7im5"),
+        action: () => openModal((close) => <FolderSettings folder={folder} onClose={close} />) },
+      ...(count ? [{ type: "item" as const, id: "folder-collapse", label: t("rCPsbo"),
+        action: () => { for (const id of useExpandedFoldersStore.getState().expanded) toggleFolder(id); } }] : []),
+    ] },
+    { type: "group", items: [{ type: "item", id: "ungroup", label: t("UmsXI4"), subtext: "Ungroup servers", icon: TrashIcon, color: "danger",
+      action: () => void updateGuildFolders({ type: "ungroup", id: folder.id }).catch(() => showToast(t("uwV9V6"), { kind: "error" })) }] },
   ];
-  return <ContextMenu items={entries} onClose={onClose} aria-label={t("xV9hVh")} />;
+  return <ContextMenu items={entries} onClose={onClose} aria-label={t("HpQykc")} />;
 }

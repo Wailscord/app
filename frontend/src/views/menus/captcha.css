@@ -1,0 +1,3 @@
+.captchaModal.modalContainer { max-width: 400px; }
+.captchaModal .captchaContainer { margin: 0; padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm); }
+.captchaModal:has(.captchaFrameExpanded) .illustratedModalGraphic { display: none; }

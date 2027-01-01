@@ -5,7 +5,7 @@ import { channelActivity, liveOrbit, orbitApp } from "./fixtures/channelActivity
 import { GUILDS, officialMessages, seller, stageAgeGates, voiceMode, type GuildFixture } from "./fixtures/guilds";
 import { MY_ACTIVITIES, MY_STATUS, PRESENCES, type PresenceFixture } from "./fixtures/presences";
 import { ME, projectBots, U } from "./fixtures/users";
-import { mockPremiumOffer } from "./fixtures/nitroSubscription";
+import { mockPremiumOffer, mockPremiumState } from "./fixtures/nitroSubscription";
 import { squadUser } from "./rest/squad";
 import type { MockState } from "./state";
 import { mockConsents } from "./rest/consent";
@@ -286,6 +286,7 @@ export function buildSnapshot(s: MockState): Record<string, unknown> {
   if (query.has("autoClips")) assignments.push([murmurhash3("2026-09-autoclips"), 2, 0]);
   if (voiceMode === "clips") assignments.push([murmurhash3("2026-07-clips-on-profile-setter"), 1, 0]);
   gameAssignments(assignments, query, s.hosting.mode);
+  if (query.has("bulkActions")) assignments.push([murmurhash3("2026-10-guild-bulk-role-actions"), 1, 1]);
   if (query.get("linkedGame")) assignments.push([murmurhash3("2026-09-linked-guilds"), 0, 8]);
   if (query.get("serverOnboarding") === "connections") assignments.push([murmurhash3("2026-12-community-account-link-onboarding"), 0, 8]);
   const composer = composerAssignments(assignments, query);
@@ -299,7 +300,8 @@ export function buildSnapshot(s: MockState): Record<string, unknown> {
   const security = accountSecurityUser(s);
   const requestPreview = query.get("requestPreview");
   const user = security ?? (age ? accountCredentialsUser(s) : composer === "free" || composer === "refresh" || composer === "overflow" || query.get("credits") === "only" || mockPremiumOffer()
-    ? { ...ME, premium: false, premium_type: 0 } : ME);
+    ? { ...ME, premium: false, premium_type: 0 } : { ...ME, premium_state: mockPremiumState() ?? ME.premium_state });
+  if (query.get("nitro") === "giftending") assignments.push([murmurhash3("2026-12-gift-nitro-expiration-winback"), 1, 0]);
   if (gifts === "chat-gift-back") assignments.push([murmurhash3("2026-10-dm-gift-back-button"), 1, 0]);
   if (gifts === "extras") assignments.push([murmurhash3("2026-10-gift-cards-in-app-marketing"), 1, 0]);
   if (gifts === "blocked") assignments.push([murmurhash3("2026-03-block-purchases"), 1, 0]);

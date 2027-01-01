@@ -29,7 +29,7 @@ function Linked({ applicationId, children }: { applicationId: string; children: 
   if (!app) return children;
   return <>
     <Tooltip position="bottom" labelChild={false} text={teaching ? null : t("XJVlf/")}><div ref={target} className="linkedChannel">
-      {children}<span className="divider" aria-hidden />
+      {children}<span className="dot" aria-hidden />
       {app.icon && <img alt="" width={14} height={14} src={applicationIconURL(app.id, app.icon, 28)} />}
       <Text tag="span" variant="body-sm/medium" color="text-strong" lineClamp={1}>{app.name}</Text>
     </div></Tooltip>

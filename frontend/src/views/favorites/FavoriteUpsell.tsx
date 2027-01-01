@@ -13,6 +13,6 @@ export function FavoriteUpsell({ limit, onClose }: { limit: number; onClose: () 
     subtitle={<><TextBadge>{t("oW0eUd")}</TextBadge> {t("D7S0Zo", { count: limit, maxCount: MAX_FAVORITES })}</>}
     footer={<>
       <Button variant="secondary" onClick={() => { onClose(); openFavorites(); }}>{t("PprSsy")}</Button>
-      <Button icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+      <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
     </>} />;
 }

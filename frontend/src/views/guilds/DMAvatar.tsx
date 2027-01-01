@@ -3,7 +3,7 @@ import { Avatar, Tooltip, cx, statusLabel, type AvatarStatus } from "@/component
 import { useDeadline } from "@/components/common/useDeadline";
 import { ChannelType, type Channel, type User } from "@/discord/types";
 import { t } from "@/i18n";
-import { StatusIndicator } from "@/icons";
+import { StatusIndicator, type OnlineDevice } from "@/icons";
 import {
   getActivities, getCurrentUserId, getStatus, gifAutoPlay, isBlockedOrIgnored, isSystemDM, isTyping,
   useOnlineDevice, usePresenceStore, useRelationshipStore, useTypingStore, useTypingUsers, useUser, useUserSetting,
@@ -69,13 +69,23 @@ function RecipientAvatar({ channel, user, active }: { channel: Channel; user: Us
   const expires = decoration?.expires_at == null ? Infinity : decoration.expires_at * 1000;
   const visible = decoration != null && expires > Date.now();
   useDeadline(visible ? expires : Infinity);
-  const label = status == null ? user.username : t("/6mw10", {
-    label: user.username, status: typing ? t("tYGJRO") : statusLabel(status, device),
-  });
+  return <StatusAvatar name={user.username} src={userAvatarURL(user, animate, 32)} status={status} device={device} typing={typing}
+    decoration={visible ? avatarDecorationURL(decoration.asset, 32 * 1.2, animate) : undefined} />;
+}
+
+interface StatusAvatarProps {
+  name: string;
+  src: string;
+  status: AvatarStatus | null;
+  device?: OnlineDevice;
+  typing: boolean;
+  decoration?: string;
+}
+
+export function StatusAvatar({ name, src, status, device, typing, decoration }: StatusAvatarProps) {
+  const label = status == null ? name : t("/6mw10", { label: name, status: typing ? t("tYGJRO") : statusLabel(status, device) });
   return <div className="dmAvatar" role="img" aria-label={label}>
-    <Avatar size={32} src={userAvatarURL(user, animate, 32)} status={typing ? null : status} device={device}
-      className={typing ? "dmAvatar_cutout" : undefined} aria-hidden
-      decoration={visible ? avatarDecorationURL(decoration.asset, 32 * 1.2, animate) : undefined} />
+    <Avatar size={32} src={src} status={typing ? null : status} device={device} className={typing ? "dmAvatar_cutout" : undefined} aria-hidden decoration={decoration} />
     {status && <Tooltip text={statusLabel(status)} spacing={9.5} labelChild={false}>
       <span className={cx("dmAvatar_status", typing ? "dmAvatar_wide" : device && `dmAvatar_${device}`)} aria-hidden>
         {typing && <TypingDots status={status} />}

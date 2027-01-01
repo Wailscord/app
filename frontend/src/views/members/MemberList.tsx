@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Avatar, Clickable, Popout, Scroller, Tag, Text, Tooltip, cx, openContextMenu } from "@/components/common";
+import { Clickable, Popout, Scroller, Tag, Text, Tooltip, cx, openContextMenu } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
 import { Slot } from "@/extensions/Slot";
 import { BoostGemIcon, CrownIcon, GroupIcon, LockIcon } from "@/icons";
 import { getLocale, t } from "@/i18n";
 import { showsRoleIcon } from "@/discord/roleIcons";
-import { computePermissions, getChannel, isForumPost, isThread, useActivities, useChannel, useGuild, useMember, useMemberColor, useMemberIconRole, useMemberList, useOnlineDevice, useRole, useStatus, useUser } from "@/stores";
+import { computePermissions, getChannel, isForumPost, isThread, useActivities, useChannel, useGuild, useMember, useMemberColor, useMemberList, useOnlineDevice, useRole, useStatus, useUser } from "@/stores";
 import { useAccess } from "@/stores/channelAccess";
 import { isTyping, useTypingStore } from "@/stores/typing";
 import { getCurrentUserId } from "@/stores/user";
@@ -19,6 +19,13 @@ import { StyledName } from "@/views/profile/StyledName";
 import { presenceToAvatarStatus } from "@/views/profile/useProfileData";
 import { insertComposerText } from "@/views/composer";
 import { MemberQuest, useMemberQuest } from "@/views/quests/MemberQuest";
+import { visibleServerTag } from "@/stores/primaryGuild";
+import { getVoiceState, useVoiceStateStore } from "@/stores/voiceState";
+import { Nameplate, useNameplate, usePlateMotion } from "@/views/guilds/DMIdentity";
+import { StatusAvatar } from "@/views/guilds/DMAvatar";
+import { VisibleVoice } from "@/views/guilds/DMActivity";
+import { TagLabel } from "@/views/guilds/ServerTag";
+import { openBoostPerks } from "@/views/guildSpace/boosts/BoostPerks";
 import { ActivityStatus } from "./ActivityStatus";
 import { MemberActivity } from "./activity/MemberActivity";
 import { isStreaming } from "./activity";
@@ -57,7 +64,6 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
   const user = useUser(userId);
   const guild = useGuild(guildId);
   const member = useMember(guildId, userId);
-  const iconRole = useMemberIconRole(guildId, userId, member?.roles);
   const status = useStatus(userId);
   const device = useOnlineDevice(userId);
   const activities = useActivities(userId);
@@ -70,13 +76,18 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
     const parent = thread && isThread(thread) ? getChannel(thread.parent_id) : undefined;
     return !!parent && !hasPermission(computePermissions(parent, userId), Permissions.VIEW_CHANNEL);
   });
+  const typing = useTypingStore(() => isTyping(channelId, userId));
+  const voice = useVoiceStateStore(() => getVoiceState(guildId, userId));
+  const plate = useNameplate(user, member);
   const [selected, setSelected] = useState(false);
   const [hovered, setHovered] = useState(false);
   const skipToggle = useRef(false);
   const row = useRef<HTMLDivElement>(null);
-  useConfettiWhen(row, "memberUser", useTypingStore(() => userId !== getCurrentUserId() && isTyping(channelId, userId)));
+  const animatePlate = usePlateMotion(hovered || selected);
+  useConfettiWhen(row, "memberUser", typing && userId !== getCurrentUserId());
   if (user == null) return <MemberPlaceholder index={index} />;
   const name = displayName(user, member);
+  const tag = visibleServerTag(user, member);
   const style: CSSProperties = roleStyle !== "username" ? {} : color?.colors != null ? { backgroundImage: roleGradientCSS(color.colors), backgroundClip: "text", color: "transparent", filter: desaturate ? "saturate(0)" : undefined } : { color: color?.color, filter: desaturate ? "saturate(0)" : undefined };
   const mention = () => insertComposerText({ channelId, plainText: `@${user.username}`, rawText: `<@${user.id}>` });
   const crown = guild?.owner_id === user.id && !lost;
@@ -89,22 +100,22 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
         onClick={(e) => { skipToggle.current = e.shiftKey; if (e.shiftKey) { e.preventDefault(); mention(); } }}
         onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channelId} onClose={close} />)}
       >
-        <div className="ml-childContainer"><div className="ml-layout ml-memberInner">
-          <div className="ml-avatar"><Avatar src={displayAvatarURL(user, member, guildId, hovered || selected, 64)} size={32} decoration={avatarDecorationURL((member?.avatar_decoration_data ?? user.avatar_decoration_data)?.asset, 38, hovered)} status={status === "offline" ? undefined : presenceToAvatarStatus(status, isStreaming(activities))} device={device} aria-label={user.username} /></div>
+        <div className={cx("ml-childContainer", plate && "ml-plated")}><Nameplate plate={plate} animate={animatePlate} placement="member" /><div className="ml-layout ml-memberInner">
+          <div className="ml-avatar"><StatusAvatar name={user.username} src={displayAvatarURL(user, member, guildId, hovered || selected, 64)} decoration={avatarDecorationURL((member?.avatar_decoration_data ?? user.avatar_decoration_data)?.asset, 38, hovered)} status={status === "offline" ? null : presenceToAvatarStatus(status, isStreaming(activities))} device={device} typing={typing && status !== "offline"} /></div>
           <div className="ml-content">
             <div className="ml-nameAndDecorators">
               <div className="ml-name"><Tooltip text={lost ? t("/QcoTz") : undefined} labelChild={false}><span className={cx("ml-username", lost && "ml-lost")}>
                 {roleStyle === "dot" && color != null && <span className="ml-roleColorDot" style={{ background: color.colors != null ? roleGradientCSS(color.colors) : color.color, filter: desaturate ? "saturate(0)" : undefined }} />}
                 <span className="ml-nameText" style={style}><StyledName name={name} styles={member?.display_name_styles ?? user.display_name_styles} effects={false} /></span>
+                {tag && <span className="ml-clanTag"><TagLabel tag={tag} /></span>}
               </span></Tooltip></div>
-              {iconRole && <Tooltip text={iconRole.name}><img className="ml-roleIcon" src={roleIconSource(iconRole, 16)} alt={iconRole.name} /></Tooltip>}
               {guildId && <LeaderboardBadge guildId={guildId} userId={userId} />}
               {user.bot === true && <Tag type="BOT" verified={((user.public_flags ?? 0) & 65536) !== 0} className="ml-botTag" />}
               {crown && <Tooltip text={t("pclUFJ")}><CrownIcon size="custom" width={14} height={14} className="ml-ownerIcon" color="currentColor" /></Tooltip>}
               <Slot name="member.decorations" props={{ user, guildId, channelId, member }} />
-              {member?.premium_since != null && <Tooltip text={t("IWkAq7", { date: new Date(member.premium_since) })}><BoostGemIcon size="custom" width={14} height={14} color="var(--guild-boosting-pink,#f47fff)" className="ml-premiumIcon" /></Tooltip>}
+              {member?.premium_since != null && <Tooltip text={t("IWkAq7", { date: new Date(member.premium_since) })}><Clickable tabIndex={-1} className="ml-boost" onClick={(event) => { event.stopPropagation(); openBoostPerks(guildId); }}><BoostGemIcon size="custom" width={14} height={14} color="var(--guild-boosting-pink,#f47fff)" className="ml-premiumIcon" /></Clickable></Tooltip>}
             </div>
-            <div className="ml-subText"><ActivityStatus userId={userId} activities={activities} animateEmoji={hovered} bot={user.bot} quest={!!quest} /></div>
+            <div className="ml-subText">{voice ? <VisibleVoice user={user} state={voice} activities={activities} animate={hovered} quest={!!quest} /> : <ActivityStatus userId={userId} activities={activities} animateEmoji={hovered} bot={user.bot} quest={!!quest} />}</div>
           </div>
         </div></div>
         {selected && quest && <MemberQuest quest={quest} guildId={guildId} userId={userId} name={name} />}

@@ -1,22 +1,15 @@
-import { useEffect, useState, type ReactElement } from "react";
-import { Anchor, Button, Checkbox, ConfirmModal, Heading, Modal, RadioGroup, Text, TextArea, TextInput, Tooltip } from "@/components/common";
-import { t, tx } from "@/i18n";
+import { useState, type ReactElement } from "react";
+import { Button, Text } from "@/components/common";
+import { t } from "@/i18n";
 import { navigate, navigateToGuild } from "@/router";
 import { isJoinedGuild } from "@/stores/guild";
-import { CheckmarkLargeIcon, EnvelopeIcon, HourglassIcon, ListViewIcon, MobilePhoneIcon, XSmallBoldIcon } from "@/icons";
+import { CheckmarkLargeIcon, HourglassIcon, ListViewIcon, XSmallBoldIcon } from "@/icons";
 import { guildIconURL, guildSplashURL } from "@/utils/cdn";
-import { resendVerificationEmail } from "@/stores/actions/account";
-import { VerificationDialog } from "@/views/settings/ResendVerification";
 import { useCurrentUser, useGuild, useGuildStore, useMember } from "@/stores";
-import {
-  changeApplication, fetchScreening, loadApplicationGuilds, submitScreening,
-  useScreeningStore, validResponse, verificationRequirement,
-  type ApplicationGuild, type ApplicationStatus, type ScreeningAnswer, type ScreeningField, type ScreeningForm,
-} from "@/stores/actions/memberScreening";
-import { DiscordAPIError } from "@/stores/actions/messages";
-import { openAlert } from "@/views/menus/alert";
+import { changeApplication, loadApplicationGuilds, useScreeningStore, type ApplicationGuild, type ApplicationStatus } from "@/stores/actions/memberScreening";
+import { ChatBlocker } from "@/views/composer/ChatBlocker";
 import { ApplicationDialog, RejectionReason, useReapplication } from "./ApplicationActions";
-import { GuildArt, GuildCounts } from "./Community";
+import { ScreeningModal } from "./ScreeningModal";
 import "./memberScreening.css";
 
 export function MemberScreening({ guildId, noticeFallback }: { guildId: string; noticeFallback?: ReactElement }) {
@@ -52,14 +45,12 @@ export function MemberScreening({ guildId, noticeFallback }: { guildId: string; 
       {modal}
     </>;
   }
-  return <div className="memberScreening-bar" role="status">
-    <div className="memberScreening-message">
-      <Text variant="body-md/semibold">{message}</Text>
-      {review?.state === "SUBMITTED" && <Text variant="body-sm/normal" color="text-subtle">{t("FdsK4h")}</Text>}
-    </div>
-    {!waiting && <Button variant={review ? "secondary" : "brand"} disabled={busy} submitting={!review && busy} onClick={show}>{label}</Button>}
+  return <>
+    <ChatBlocker title={message} subtitle={review?.state === "SUBMITTED" && t("FdsK4h")}>
+      {!waiting && <Button size="small" variant={review ? "secondary" : "brand"} disabled={busy} submitting={!review && busy} onClick={show}>{label}</Button>}
+    </ChatBlocker>
     {modal}
-  </div>;
+  </>;
 }
 
 export function ApplicationPage({ guildId }: { guildId: string }) {
@@ -135,171 +126,4 @@ function ApplicationCard({ guild, userId, request }: { guild: ApplicationGuild; 
     {started && form && <ScreeningModal key={request.id} guild={guild} userId={userId} external close={() => setForm(false)} />}
     {confirm === request && <ApplicationDialog guild={guild} userId={userId} request={request} close={() => setConfirm(undefined)} />}
   </section>;
-}
-
-interface FormProps {
-  guild: ApplicationGuild | string;
-  userId: string;
-  external?: boolean;
-  close: () => void;
-}
-
-function useScreeningForm(guildId: string, userId: string, close: () => void) {
-  const sending = useScreeningStore((s) => s.busy.has(guildId));
-  const [form, setForm] = useState<ScreeningForm>();
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setError("");
-    void fetchScreening(guildId, userId).then((result) => {
-      if (active) setForm(result);
-    }, (reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : String(reason));
-    });
-    return () => { active = false; };
-  }, [guildId, userId, attempt]);
-
-  async function submit() {
-    if (!form || sending) return;
-    setError("");
-    try {
-      await submitScreening(guildId, userId, form);
-      close();
-    } catch (reason) {
-      if (reason instanceof DiscordAPIError && reason.status === 403) setError(t("8T1rxN"));
-      else if (reason instanceof DiscordAPIError && reason.status === 429) {
-        setError(t("yjpDQ3"));
-        openAlert({ title: t("MmIrpf"), body: t("yjpDQ3"), confirmText: t("XNGT1O") });
-      }
-      else if (reason instanceof DiscordAPIError && reason.body.errors && typeof reason.body.errors === "object" &&
-          ("version" in reason.body.errors || "form_fields" in reason.body.errors)) setError(t("PD09Sl"));
-      else setError(reason instanceof Error ? reason.message : String(reason));
-    }
-  }
-
-  return { form, setForm, error, sending, submit, retry: () => setAttempt(attempt + 1) };
-}
-
-function ScreeningEmail({ userId }: { userId: string }) {
-  const [state, setState] = useState<"ready" | "pending" | "sent" | "resend" | "error">("ready");
-  useEffect(() => {
-    if (state !== "sent") return;
-    const timer = setTimeout(() => setState("resend"), 2000);
-    return () => clearTimeout(timer);
-  }, [state]);
-  async function send() {
-    setState("pending");
-    try { await resendVerificationEmail(userId); setState("sent"); }
-    catch (error) { setState(error instanceof DOMException && error.name === "AbortError" ? "ready" : "error"); }
-  }
-  if (state === "sent") return <Text role="status" color="text-feedback-positive">{t("H3Q7U8")}</Text>;
-  return <>
-    <Button size="small" onClick={send} disabled={state === "pending"} submitting={state === "pending"}>{t(state === "resend" ? "WnX4J2" : "13ofGu")}</Button>
-    {state === "error" && <Text className="memberScreening-emailError" role="alert" color="text-feedback-critical">{t("XcrQN5")}</Text>}
-  </>;
-}
-
-function ScreeningModal({ guild: target, userId, external, close }: FormProps) {
-  const guildId = typeof target === "string" ? target : target.id;
-  const guild = typeof target === "string" ? undefined : target;
-  const { form, setForm, error, sending, submit, retry } = useScreeningForm(guildId, userId, close);
-  const [confirm, setConfirm] = useState(false);
-  const user = useCurrentUser();
-  const requirement = user && verificationRequirement(user, guild?.verification_level);
-  const [action, setAction] = useState<"phone" | "claim">();
-  const fields = form?.form_fields;
-  const manual = fields?.some((field) => field.field_type !== "TERMS");
-  const unsupported = fields?.find((field) => field.required &&
-    !["TERMS", "MULTIPLE_CHOICE", "TEXT_INPUT", "PARAGRAPH"].includes(field.field_type));
-  const claim = requirement === "claim";
-  const valid = !requirement && fields?.every(validResponse);
-  const missingTerms = fields?.some((field) => field.field_type === "TERMS" && !validResponse(field));
-
-  function onClosing() {
-    if (fields?.some((field) => field.field_type !== "TERMS" && field.response != null && field.response !== "")) {
-      setConfirm(true);
-      return false;
-    }
-  }
-
-  return <>
-    <Modal size="xxl" aria-label={guild?.name ?? t("r8/DT+")} className="memberScreening-modal" onClosing={onClosing} onClose={close} dismissable={!sending}>
-      <aside className="memberScreening-sidebar">
-        {guild && <div className="memberScreening-profile">
-          <GuildArt guild={guild} fallback />
-          <Text variant="body-md/semibold" color="text-strong" lineClamp={1}>{guild.name}</Text>
-          <Text variant="body-sm/normal" lineClamp={3}>{guild.description || form?.description}</Text>
-          <GuildCounts guild={guild} />
-        </div>}
-      </aside>
-      <div className="memberScreening-main">
-        <div className="memberScreening-questions scroller-base scroller-thin">
-          {form ? <>
-            {claim ? <div>
-              <Heading variant="heading-xl/semibold">{t(manual && external ? "qQYF6z" : "MhcDLz")}</Heading>
-              <Text variant="body-sm/normal">{t("gP/vPe")}</Text>
-            </div> : <div>
-              <Heading variant="heading-xxl/medium">{manual && guild ? tx("cgX47Z", { guildName: guild.name }) : t("DrEEC8")}</Heading>
-              <Text variant="body-sm/normal">{t(manual ? "3smSPP" : "7D3C5p")}</Text>
-            </div>}
-            {!claim && requirement && user && <div className="memberScreening-verify">
-              {requirement === "phone" ? <MobilePhoneIcon size="md" /> : <EnvelopeIcon size="md" />}
-              <div>
-                <Text variant="body-md/semibold">{t(requirement === "phone" ? "woMjLV" : "c6EUJI")}</Text>
-                <Text variant="body-xs/normal" color="text-subtle">{t("jMh+TY")}</Text>
-              </div>
-              {requirement === "phone" ? <Button size="small" onClick={() => setAction("phone")}>{t("13ofGu")}</Button> :
-                <ScreeningEmail key={user.email} userId={userId} />}
-            </div>}
-            {unsupported && <Text role="alert">{unsupported.label}</Text>}
-            {!claim && !unsupported && form.form_fields.map((field, index) => <Question key={index} field={field} disabled={sending} change={(response) => {
-              const next = form.form_fields.slice();
-              next[index] = { ...field, response };
-              setForm({ ...form, form_fields: next });
-            }} />)}
-          </> : !error && <Text role="status">{t("lfzt24")}</Text>}
-        </div>
-        <div className="memberScreening-footer">
-          {unsupported ? <Anchor href={`https://discord.com/${external ? "member-verification" : "channels"}/${guildId}`}>{t("qsI+EH")}</Anchor>
-            : !form && error ? <Button onClick={retry}>{t("w3ND8L")}</Button>
-            : claim && form ? <Button onClick={() => setAction("claim")}>{t("fiNVin")}</Button>
-            : <Tooltip shouldShow={!!manual && !requirement && !valid} text={t(missingTerms ? "PLNbh3" : "brWmV2")} labelChild={false}>
-              <span><Button submitting={sending} disabled={!valid || sending} onClick={() => void submit()}>{t("geKm7t")}</Button></span>
-            </Tooltip>}
-          {error ? <Text role="alert" color="text-feedback-critical">{error}</Text>
-            : manual && !claim && !unsupported && <div className="memberScreening-disclaimer">
-              <Text variant="body-xs/normal">{t("+fPCTZ")}</Text>
-              <Text variant="body-xs/normal">{t("VjgH0c")}</Text>
-            </div>}
-        </div>
-      </div>
-    </Modal>
-    {action && <VerificationDialog action={action} onClose={() => setAction(undefined)} />}
-    {confirm && <ConfirmModal title={t("8g514U")} confirmText={t("Xt+Uab")} cancelText={t("ETE/oC")}
-      onConfirm={close} onClose={() => setConfirm(false)} />}
-  </>;
-}
-
-export function Question({ field, disabled, change }: { field: ScreeningField; disabled: boolean; change: (answer: ScreeningAnswer) => void }) {
-  const { field_type, response, required, label } = field;
-  const title = required ? label : `${label} (${t("5C107K")})`;
-  switch (field_type) {
-    case "TERMS": return <div className="memberScreening-field">
-      <Text variant="body-md/semibold" color="text-strong">{title}</Text>
-      <ol className="memberScreening-rules">{field.values?.map((rule, index) => <li key={index}><Text>{rule}</Text></li>)}</ol>
-      <Checkbox checked={response === true} onChange={change} disabled={disabled}>{t("2EXfGJ")}</Checkbox>
-    </div>;
-    case "MULTIPLE_CHOICE": return <div className="memberScreening-field">
-      <Text variant="body-md/semibold" color="text-strong">{title}</Text>
-      <RadioGroup aria-label={title} options={(field.choices ?? []).map((choice, index) => ({ label: choice, value: String(index) }))}
-        value={response == null ? null : String(response)} onChange={(value) => change(Number(value))} disabled={disabled} />
-    </div>;
-    case "PARAGRAPH":
-    case "TEXT_INPUT": {
-      const props = { label: title, value: typeof response === "string" ? response : "", placeholder: t("Sqn+Wh"), required, disabled, onChange: change };
-      return field_type === "PARAGRAPH" ? <TextArea {...props} maxLength={1000} showCharacterCount autosize /> : <TextInput {...props} maxLength={150} />;
-    }
-    default: return <Text role="alert">{title}: This question isn't supported.</Text>;
-  }
 }

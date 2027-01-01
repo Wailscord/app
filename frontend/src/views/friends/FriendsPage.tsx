@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { announce } from "@/components/common/announce";
 import { useStartupFacts } from "@/stores/startupFacts";
 import { useUIState } from "@/views/uiState";
-import { Avatar, Button, Modal, Scroller, SearchBar, Text, Tooltip, cx, openContextMenu } from "@/components/common";
+import { Avatar, Badge, Button, Heading, Modal, Scroller, SearchBar, TabBar, Text, TextBadge, cx, openContextMenu, statusLabel } from "@/components/common";
 import { Part } from "@/extensions/Part";
 import { ChatIcon, ChatPlusIcon, CheckmarkLargeIcon, ChevronSmallRightIcon, CompassIcon, FriendsIcon, MoreVerticalIcon, XSmallIcon } from "@/icons";
 import { Slot } from "@/extensions/Slot";
@@ -17,12 +17,15 @@ import { acceptFriendRequest, clearOtherRequests, openPrivateChannel, removeRela
 import { useLurkingStore } from "@/stores/lurking";
 import { useHideFriendRequestNotes } from "@/stores/actions/privacy";
 import { useOnlineDevice } from "@/stores/presence";
-import { getPendingIncomingCount } from "@/stores/relationship";
+import { getPendingIncomingCount, useIsIgnored } from "@/stores/relationship";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { getCurrentUser } from "@/stores/user";
 import { UserContextMenu, openUserProfileModal } from "@/views/profile";
 import { presenceToAvatarStatus } from "@/views/profile/useProfileData";
-import { ActivityStatus } from "@/views/members/ActivityStatus";
+import { HeaderIcon } from "@/views/channelHeader/HeaderIcon";
+import { TextButton } from "@/components/common/TextButton";
+import { DMActivity } from "@/views/guilds/DMActivity";
+import { getEffectiveTheme, subscribeAppearance } from "@/views/settings/prefs";
 import { displayName, userAvatarURL } from "@/utils";
 import { proxied } from "@/platform/native";
 import { navigate } from "@/router";
@@ -30,12 +33,25 @@ import { ActiveNow } from "./ActiveNow";
 import { AnniversaryActions, AnniversaryYears, useFriendAnniversaries } from "./anniversaries";
 import { useMarkAnniversariesShown } from "./anniversaryBadge";
 import { filterFriends, type FriendRow, type FriendsTab } from "./filter";
-import { ActionButton, RequestNote, RestrictedNotice, run, SectionTitle, ShowAll } from "./RowActions";
+import { ActionButton, FriendName, RequestNote, RestrictedNotice, run, SectionTitle, ShowAll } from "./RowActions";
 import { SuggestionItem } from "./SuggestionItem";
+import "@/views/channelHeader/header.css";
 import "./friends.css";
 import { hidePersonalInformation, hideInstantInvites, redactInvites, useStreamerMode } from "../settings/streamerMode";
 
 const STAFF = 1;
+
+function RowMenu({ closed, children }: { closed(): void; children: ReactNode }) {
+  const done = useRef(closed);
+  useEffect(() => () => done.current(), []);
+  return children;
+}
+
+function FriendStatus({ row: { user, status } }: { row: FriendRow }) {
+  const ignored = useIsIgnored(user.id);
+  if (ignored) return <Text variant="body-sm/normal" color="none">{t("tFY5Zb")}</Text>;
+  return <DMActivity user={user} animate={false} large fallback={<Text variant="body-sm/normal" color="none">{statusLabel(presenceToAvatarStatus(status))}</Text>} />;
+}
 
 function FriendItem({ row, tab, requestNote, years }: { row: FriendRow; tab: FriendsTab | "other"; requestNote?: string; years?: number }) {
   const { user, relationship: rel } = row;
@@ -46,20 +62,24 @@ function FriendItem({ row, tab, requestNote, years }: { row: FriendRow; tab: Fri
   const label = tab === "other" ? rel.user_ignored ? "pO68Oz" : "gp+Ytz" : rel.type === 3 ? "6QQCQ+" : "s/+byI";
   const spoken = rel.type === 3 ? "+YIVE1" : "vrDIev";
   const staff = tab === "pending" && rel.type === 3 && ((getCurrentUser()?.flags ?? 0) & STAFF) !== 0 && (((user.flags ?? 0) | (user.public_flags ?? 0)) & STAFF) !== 0;
-  const menu = (event: React.MouseEvent, friendRow = false) => openContextMenu(event, (close) => <UserContextMenu user={user} friendRow={friendRow} onClose={close} />);
+  const [active, setActive] = useState(false);
+  const menu = (event: React.MouseEvent, friendRow = false) => {
+    setActive(true);
+    openContextMenu(event, (close) => <RowMenu closed={() => setActive(false)}><UserContextMenu user={user} friendRow={friendRow} onClose={close} /></RowMenu>);
+  };
   const click = () => { if (pending) openUserProfileModal(user.id); else run(openPrivateChannel(user.id, true, "Friends")); };
-  return <><div className={cx("fp-peopleListItem", requestNote && "fp-withRequestNote", years != null && "fp-anniversaryRow")} role="listitem" data-user-id={user.id} onContextMenu={menu}>
+  return <><div className={cx("fp-peopleListItem", active && "fp-active", requestNote && "fp-withRequestNote", years != null && "fp-anniversaryRow")} role="listitem" data-user-id={user.id} onContextMenu={menu}>
     <button className="fp-rowButton" aria-label={t(!pending ? "Qb5Km1" : rel.type === 3 ? "M8NKGR" : "31bBi7", { name })} onClick={click} />
     <div className="fp-rowContent"><div className="fp-listItemContents">
       <div className="fp-userInfo"><Avatar className="fp-avatar" src={userAvatarURL(user, false, 64)} size={32} status={row.status === "offline" && pending ? undefined : presenceToAvatarStatus(row.status)} device={device} aria-label={user.username} />
-        <div className="fp-text"><div className="fp-discordTag"><Text variant="body-md/semibold" color="text-strong" className="fp-username">{name}</Text><Text variant="body-sm/normal" className="fp-accountIdentifier">{user.username}</Text></div>
-          <div className="fp-subtext">{pending ? requestNote ? <RequestNote note={requestNote} /> : <Text variant="body-sm/medium" color="text-subtle">{t(label)}</Text> : row.activities.length > 0 ? <ActivityStatus userId={user.id} activities={row.activities} /> : <Text variant="body-sm/normal" color="text-subtle">{t(row.status === "offline" || row.status === "invisible" ? "Vv0abJ" : row.status === "idle" ? "qWbtVU" : row.status === "dnd" ? "jaNpQH" : "WbGtnH")}</Text>}</div>
+        <div className="fp-text"><FriendName user={user} name={name} identifier={!pending} />
+          <div className="fp-subtext">{!pending ? <FriendStatus row={row} /> : requestNote ? <RequestNote note={requestNote} /> : <Text variant="body-sm/medium" color="text-subtle">{t(label)}</Text>}</div>
           {years && <AnniversaryYears years={years} />}
         </div>
       </div>
       <div className="fp-actions">
         {years ? <AnniversaryActions userId={user.id} /> : pending ? <>
-          {staff && <span className="fp-staff">{t("oMx98L")}</span>}
+          {staff && <span className="fp-staff"><TextBadge>{t("oMx98L")}</TextBadge></span>}
           {rel.type === 3 && <ActionButton label={t("Zcibdf")} spoken={spoken} name={name} kind="accept" onClick={() => run(acceptFriendRequest(rel, location))}><CheckmarkLargeIcon size="refresh_sm" color="currentColor" /></ActionButton>}
           <ActionButton label={t(rel.type === 3 ? "xuio0C" : "eaq81S")} spoken={spoken} name={name} kind="deny" onClick={() => run(removeRelationship(user.id, location))}><XSmallIcon size="refresh_sm" color="currentColor" /></ActionButton>
         </> : <><ActionButton label={t("g33r/P")} spoken="8ef7X0" name={name} onClick={() => run(openPrivateChannel(user.id, true, "Friends"))}><ChatIcon size="refresh_sm" color="currentColor" /></ActionButton><ActionButton label={t("UKOtz+")} spoken="6Xp33Z" name={name} onClick={(event) => menu(event, true)}><MoreVerticalIcon size="refresh_sm" color="currentColor" /></ActionButton></>}
@@ -94,15 +114,22 @@ function OtherRequests({ rows, close }: { rows: FriendRow[]; close(): void }) {
   </Modal>;
 }
 
+const illustrations = {
+  add: ["d7b6acd15c57ef27.svg", "d44b0727db0c5052.svg", 376, 162],
+  online: ["f81f7017b15478cc.svg", "390f0abb99b8c8a1.svg", 421, 218],
+  pending: ["a09cfd7678b20f8c.svg", "4e11cf8e80a816c6.svg", 415, 200],
+} as const;
+
 function FriendsEmpty({ tab, search, add, other }: { tab: FriendsTab; search?: boolean; add: () => void; other?: () => void }) {
-  const image = search ? "390f0abb99b8c8a1.svg" : tab === "all" || tab === "add" ? "d44b0727db0c5052.svg" : tab === "online" ? "390f0abb99b8c8a1.svg" : "4e11cf8e80a816c6.svg";
+  const theme = useSyncExternalStore(subscribeAppearance, getEffectiveTheme);
+  const [light, dark, width, height] = illustrations[search || tab === "online" ? "online" : tab === "all" || tab === "add" ? "add" : "pending"];
   const copy = search ? t("7sW4h1") : t(tab === "all" ? "Y4vMY8" : tab === "pending" ? "aCYQ+P" : tab === "suggestions" ? "vgI/EF" : "v7HbiQ");
-  return <div className="fp-emptyStateContainer"><div className="fp-friendsEmpty"><div className="fp-emptyWrapper">
-    <img className="fp-emptyImage" src={proxied(`https://discord.com/assets/${image}`)} alt="" />
+  return <div className="fp-emptyStateContainer"><div className="fp-emptyWrapper">
+    <img src={proxied(`https://discord.com/assets/${theme === "light" ? light : dark}`)} alt="" width={width} height={height} className="fp-emptyImage" />
     <Text variant="body-md/normal" color="text-muted" className="fp-emptyText">{copy}</Text>
     {tab === "all" && !search && <Button onClick={add}>{t("w5uwoI")}</Button>}
     {other && <Button variant="secondary" size="small" onClick={other}>{t("rXl8fj")}</Button>}
-  </div></div></div>;
+  </div></div>;
 }
 
 function AddFriend() {
@@ -133,16 +160,26 @@ function AddFriend() {
       if (!controller.signal.aborted) setBusy(false);
     }
   };
-  return <Scroller className="fp-addFriendContent"><header className="fp-addHeader"><Text variant="heading-lg/semibold" color="text-strong">{t("w5uwoI")}</Text>
+  const [, typed] = username.split("#") as [string, string?];
+  const suffix = typed != null ? "#0000".slice(typed.length + 1) : "";
+  const full = note.length >= 120;
+  return <Scroller className="fp-addFriendContent"><header className="fp-addHeader"><Heading level={2} variant="heading-lg/semibold">{t("w5uwoI")}</Heading>
     <form onSubmit={(e) => { e.preventDefault(); void submit(); }} autoComplete="off"><div className="fp-addDescription"><Text variant="heading-sm/medium">{t("Rn/sLl")}</Text><img src={proxied("https://discord.com/assets/25c27c1328c986f6.svg")} alt="" /></div>
-      <div className={cx("fp-addForm", error != null && "fp-addError", success != null && "fp-addSuccess")}><div className="fp-addInputRow"><input name="add-friend" maxLength={37} autoComplete="off" placeholder={t("qRaqel")} aria-label={t("qRaqel")} value={username} readOnly={busy} aria-invalid={error != null} onChange={(e) => { setUsername(e.currentTarget.value); setError(null); setSuccess(null); }} /><Button size="small" disabled={busy || username.trim() === ""} submitting={busy} type="submit">{t("PMsq/b")}</Button></div>
-      <div className="fp-requestNote"><textarea placeholder={t("Yi6Mpu")} aria-label={t("Yi6Mpu")} value={note} readOnly={busy} maxLength={120} rows={2} onChange={(e) => setNote(e.currentTarget.value)} /><Text variant="body-sm/normal" color="text-subtle">{120 - note.length}</Text></div></div>
+      <div className={cx("fp-addForm", error != null && "fp-addError", success != null && "fp-addSuccess")}>
+        <div className="fp-addInputRow"><input name="add-friend" maxLength={37} autoComplete="off" placeholder={t("qRaqel")} aria-label={t("qRaqel")} value={username} readOnly={busy} aria-invalid={error != null}
+          onChange={(e) => { setUsername(e.currentTarget.value); setError(null); setSuccess(null); }} />
+          {suffix && <span className="fp-addHint" aria-hidden><span>{username}</span>{suffix}</span>}
+          <Button size="small" disabled={busy || username.trim() === ""} submitting={busy} type="submit">{t("PMsq/b")}</Button></div>
+        <div className="fp-requestNote"><textarea placeholder={t("Yi6Mpu")} aria-label={t("Yi6Mpu")} value={note} readOnly={busy} maxLength={120} rows={1}
+          onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} onChange={(e) => setNote(e.currentTarget.value)} />
+          <Text variant="body-sm/normal" color={full ? "text-feedback-critical" : "text-subtle"} className="fp-noteCount">{120 - note.length}</Text></div>
+      </div>
       {error != null ? <Text role="alert" variant="body-sm/normal" color="text-feedback-critical" className="fp-formResult">{error}</Text> : success != null ? <Text role="status" variant="body-sm/normal" color="text-feedback-positive" className="fp-formResult">{success}</Text> : <Text variant="body-sm/normal" color="text-subtle" className="fp-formResult">{t("UtfQNw")}</Text>}
     </form></header>
     <Slot name="friends.add" props={{}} />
     <SteamFriends>
       <button className="fp-discover" onClick={() => navigate("/guild-discovery")}>
-        <span className="fp-discoverIcon"><CompassIcon size="md" color="white" /></span>
+        <span className="fp-discoverIcon"><CompassIcon size="md" color="var(--white)" /></span>
         <Text variant="body-md/medium" color="text-strong">{t("AhKnz4")}</Text>
         <ChevronSmallRightIcon size="refresh_sm" color="currentColor" />
       </button>
@@ -176,20 +213,6 @@ function useTabs(rows: readonly FriendRow[], suggestions: number): PageTab[] {
     previous.current = tabs.map(({ id }) => id);
   }, [shown]);
   return tabs;
-}
-
-function TabBar({ tabs, tab, select }: { tabs: PageTab[]; tab: PageTabId; select(tab: PageTabId): void }) {
-  const focusable = tabs.some((x) => x.id === tab) ? tab : tabs[0].id;
-  return <div className="fp-tabBar" role="tablist" aria-label={t("TdEu5X")} onKeyDown={(event) => {
-    const current = tabs.findIndex((x) => x.id === focusable);
-    const next = event.key === "ArrowRight" ? (current + 1) % tabs.length : event.key === "ArrowLeft" ? (current + tabs.length - 1) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    select(tabs[next].id);
-    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-  }}>
-    {tabs.map((x) => <button key={x.id} role="tab" className={cx("fp-item", x.id === "add" && "fp-addFriend", tab === x.id && "fp-selected")} aria-label={x.spoken} aria-selected={tab === x.id} tabIndex={focusable === x.id ? 0 : -1} onClick={() => select(x.id)}>{x.label}{!!x.count && <span className="fp-badge">{x.count}</span>}</button>)}
-  </div>;
 }
 
 function FriendList({ rows, tab, others, add }: { rows: readonly FriendRow[]; tab: Exclude<FriendsTab, "add">; others?: () => void; add(): void }) {
@@ -229,7 +252,7 @@ function FriendList({ rows, tab, others, add }: { rows: readonly FriendRow[]; ta
           years={i === 0 && anniversaries.length > 0 ? years.get(row.user.id) : undefined} />)}
         {i === 0 && anniversaries.length > 5 && <ShowAll expanded={expanded} toggle={() => setExpanded(!expanded)} />}
       </div>)}
-      {others && <button className="fp-otherLink wc-focus-ring" onClick={others}>{t("R40bU2")}</button>}
+      {others && <TextButton variant="secondary" textVariant="body-xs/medium" className="fp-otherLink" onClick={others}>{t("R40bU2")}</TextButton>}
     </Scroller>}
   </>;
 }
@@ -253,9 +276,16 @@ export function FriendsPage() {
     useUIState.setState({ requestedFriendsTab: null });
   }, [requested]);
   const tabs = useTabs(rows, suggestions);
-  return <main className="fp-container" aria-label={t("TdEu5X")}><header className="fp-header"><FriendsIcon size="md" color="var(--icon-muted)" /><Text variant="body-md/semibold" color="text-strong">{t("TdEu5X")}</Text><div className="fp-headerDivider" />
-    <TabBar tabs={tabs} tab={extra ? selected : tab} select={setTab} />
-    <div className="fp-toolbar"><Tooltip text={t("HfOgA/")}><button className="fp-toolbarIcon" aria-label={t("HfOgA/")} onClick={() => setCreating(true)}><ChatPlusIcon size="md" color="currentColor" /></button></Tooltip></div></header>
+  return <main className="fp-container" aria-label={t("TdEu5X")}><header className="channelHeader fp-header"><div className="upperContainer">
+    <div className="children">
+      <div className="iconWrapper"><FriendsIcon size="refresh_sm" className="icon" /></div>
+      <div className="titleWrapper"><h1 className="title body-md/medium">{t("TdEu5X")}</h1></div>
+      <div className="dot" />
+      <TabBar type="top-pill" look="themed" className="fp-tabBar" aria-label={t("TdEu5X")} selected={extra ? selected : tab} onSelect={(id) => { const next = tabs.find((item) => item.id === id); if (next) setTab(next.id); }}
+        items={tabs.map(({ id, label, spoken, count }) => ({ id, "aria-label": spoken, label: <>{label}{!!count && <Badge count={count} className="fp-badge" />}</> }))} />
+    </div>
+    <div className="toolbar fp-toolbar"><HeaderIcon icon={ChatPlusIcon} label={t("HfOgA/")} onClick={() => setCreating(true)} /></div>
+  </div></header>
     {creating && <NewDMModal location="Friends" onClose={() => setCreating(false)} />}
     {review === generation && others.length > 0 && <OtherRequests rows={others} close={() => setReview(undefined)} />}
     <div className="fp-tabBody"><div className="fp-peopleColumn">

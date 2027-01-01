@@ -90,6 +90,7 @@ export interface AccountSecuritySession {
   saveBackupCodes(usedLabel: string, caption?: string): Promise<boolean>;
   renameKey(id: string, name: string): Promise<SecurityKey>;
   removeKey(id: string, confirmedLast?: boolean): Promise<{ keys: SecurityKey[]; confirm?: SecurityKey }>;
+  createKey(): Promise<void>;
   registerKey(name: string): Promise<{ key: SecurityKey; codes: BackupCode[] }>;
 }
 
@@ -111,6 +112,7 @@ interface PrivateSecurityState {
   recovery: boolean;
   challenge?: BackupChallenge;
   codes: BackupCode[];
+  created?: { ticket: string; credential: string };
   controller: AbortController;
 }
 
@@ -164,6 +166,7 @@ function clear(state: PrivateSecurityState) {
   state.secret = "";
   clearChallenge(state);
   state.codes = [];
+  state.created = undefined;
   state.controller.abort();
   active.delete(state);
 }
@@ -581,17 +584,26 @@ class SecuritySession implements AccountSecuritySession {
       return { keys: remaining };
     }, "credentials");
   }
-  registerKey(name: string) {
+  createKey() {
     return operation(this, async (state) => {
+      state.created = undefined;
       const capability = readSecurityKeyCapability();
       if (!capability.authorized) throw new Error(`Security-key creation is unavailable: ${capability.blocker}. Wailscord has no verified native associated-domain authority for discord.com. Existing security keys can still be managed.`);
-      if (!name.trim()) throw new Error("Enter a name for your security key.");
       const start = await request<unknown>(this, "POST", keyPath, {});
       if (!record(start) || typeof start.ticket !== "string" || typeof start.challenge !== "string") throw new Error("Discord did not return a security-key registration challenge.");
       const created = await navigator.credentials.create({ publicKey: creationOptions(start.challenge), signal: state.controller.signal });
       requireSession(this);
       if (!(created instanceof PublicKeyCredential)) throw new Error("Security-key registration did not return a credential.");
-      const body = await request<unknown>(this, "POST", keyPath, { name, ticket: start.ticket, credential: JSON.stringify(created.toJSON()) });
+      state.created = { ticket: start.ticket, credential: JSON.stringify(created.toJSON()) };
+    });
+  }
+  registerKey(name: string) {
+    return operation(this, async (state) => {
+      const { created } = state;
+      if (!created) throw new Error("Create a security key before naming it.");
+      if (!name.trim()) throw new Error("Enter a name for your security key.");
+      state.created = undefined;
+      const body = await request<unknown>(this, "POST", keyPath, { name, ...created });
       const key = securityKey(body);
       useKeySummary.setState({ empty: false });
       await refresh(this, body);

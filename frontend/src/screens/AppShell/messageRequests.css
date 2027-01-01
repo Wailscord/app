@@ -23,8 +23,8 @@
   position: relative;
 }
 .request-row + .request-row::before { content: ""; position: absolute; top: 0; inset-inline: 8px; height: 1px; background: var(--border-subtle); }
-.request-row:is(:hover, :focus-within, .has-menu) { background: var(--background-mod-subtle); }
-.request-row.is-selected { background: var(--background-mod-normal); }
+.request-row:is(:hover, :focus-within, .has-menu) { background: var(--interactive-background-hover); }
+.request-row.is-selected { background: var(--interactive-background-selected); }
 .request-row:is(:hover, :focus-within, .has-menu, .is-selected)::before,
 .request-row:is(:hover, :focus-within, .has-menu, .is-selected) + .request-row::before { visibility: hidden; }
 .request-open {
@@ -83,6 +83,9 @@
 }
 .request-preview p { text-align: center; color: var(--text-subtle); font-size: 16px; line-height: 20px; }
 .request-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.request-actions[data-spaced] { column-gap: 16px; }
+.request-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; height: 100%; text-align: center; }
+.request-empty > img { max-width: 100%; }
 .request-preview [role="alert"], .request-row [role="alert"] { flex-basis: 100%; }
 @container (width < 560px) {
   .request-list { padding: 16px 8px; }

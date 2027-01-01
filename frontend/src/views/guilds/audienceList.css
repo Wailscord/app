@@ -1,0 +1,13 @@
+.audienceList { display: flex; flex-direction: column; }
+.audienceHint { margin-top: var(--space-4); }
+.audienceRows { height: min(320px, 42vh); margin-top: 8px; }
+.audienceRows h2 { box-sizing: content-box; height: 24px; padding-top: 8px; }
+.audienceRow { display: flex; align-items: center; width: calc(100% - 4px); height: 40px; padding: 8px 6px; padding-inline-start: 8px; border: 0; border-radius: var(--radius-xs); background: none; color: var(--text-default); text-align: start; cursor: pointer; }
+.audienceRow > * { flex: none; }
+.audienceRow > span[data-text-variant] { flex: 0 1 auto; min-width: 0; margin-inline: 8px 4px; }
+.audienceRow > span[data-text-variant] + span[data-text-variant]:not(.audienceKind) { flex: 1 1 0; margin-inline: 4px 0; }
+.audienceRow > .checkboxOption { margin-inline-end: 8px; }
+.audienceRow > .audienceKind { flex: none; margin-inline: auto 0; }
+.audienceRow:is(:hover, [data-active]):enabled { background: var(--interactive-background-selected); }
+.audienceRow:disabled { opacity: .5; cursor: not-allowed; }
+.phone .audienceRow { height: 48px; }

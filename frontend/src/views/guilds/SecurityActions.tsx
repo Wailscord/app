@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal, Select, Switch, Text, type MenuEntry } from "@/components/common";
+import { Button, Modal, Select, Switch, Text, type MenuEntry, Tooltip } from "@/components/common";
 import { t } from "@/i18n";
 import { LockIcon, LockUnlockedIcon } from "@/icons";
 import { canManageIncident, canWriteIncident, incidentDurations, reviewSecurityActions, useIncident } from "@/stores/actions/guildIncidents";
@@ -65,7 +65,7 @@ function SecurityForm({ guildId, writable, close }: { guildId: string; writable:
       if (alive.current) setStatus("error");
     }
   }
-  return <Modal title={t("oCYAc7")} subtitle={guild?.name} size="small" onClosing={() => { alive.current = false; }} onClose={cancel}
+  return <Modal title={t("oCYAc7")} onClosing={() => { alive.current = false; }} onClose={cancel}
     dismissable={!pending} footer={<>
       <Button variant="secondary" disabled={pending} onClick={cancel}>{t("ETE/oC")}</Button>
       <Button disabled={disabled || !modified} submitting={pending} onClick={save}>{t("pwm/z0")}</Button>
@@ -76,14 +76,15 @@ function SecurityForm({ guildId, writable, close }: { guildId: string; writable:
       <div className="guildSecurityAction">
         <div>
           <Text variant="body-md/semibold" color="text-strong">{t("Uwsjn6")}</Text>
-          <Text variant="body-sm/normal" color="text-subtle">{t(initial.permanent ? "9GPbsV" : "qPJkZh")}</Text>
+          <Text variant="body-sm/normal" color="text-muted">{t("qPJkZh")}</Text>
         </div>
-        <Switch aria-label={t("Uwsjn6")} checked={initial.permanent || invites} disabled={disabled || initial.permanent} onChange={setInvites} />
+        <Tooltip text={t("9GPbsV")} shouldShow={initial.permanent} labelChild={false}><span>
+          <Switch aria-label={t("Uwsjn6")} checked={initial.permanent || invites} disabled={disabled || initial.permanent} onChange={setInvites} /></span></Tooltip>
       </div>
       <div className="guildSecurityAction">
         <div>
           <Text variant="body-md/semibold" color="text-strong">{t("wrDmA/")}</Text>
-          <Text variant="body-sm/normal" color="text-subtle">{t("UQbJW7")}</Text>
+          <Text variant="body-sm/normal" color="text-muted">{t("UQbJW7")}</Text>
         </div>
         <Switch aria-label={t("wrDmA/")} checked={dms} disabled={disabled} onChange={setDMs} />
       </div>

@@ -3,7 +3,7 @@
 .transferOwnershipName { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
 .transferOwnershipName > img { border-radius: 50%; }
 .transferOwnershipAka { padding: 0 4px; border-radius: 4px; background: var(--background-mod-strong); color: var(--text-default); text-transform: uppercase; }
-.transferOwnershipFaces { display: flex; justify-content: center; padding: 16px 0; }
-.transferOwnershipFaces > :first-child { opacity: .5; }
-.transferOwnershipFaces > :last-child { margin-inline-start: -12px; }
-.transferOwnershipNote { padding: 12px; border-radius: 8px; background: var(--background-mod-normal); }
+.transferOwnershipSummary { text-align: center; }
+.transferOwnershipFaces { background: no-repeat 50% 0; display: flex; justify-content: center; margin: 8px 0 4px; padding-top: 24px; }
+.transferOwnershipFaces > :first-child { margin-inline-end: -27px; opacity: .3; }
+.transferOwnershipFaces > :last-child { position: relative; z-index: 1; border-radius: 50%; background: var(--background-base-lower); box-shadow: 0 0 0 4px var(--background-surface-high); }

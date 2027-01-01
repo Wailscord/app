@@ -32,8 +32,8 @@ export function JoinFields({ invite, setInvite, busy, first, error, onClose }: J
   if (first) return <>
     <TextInput {...input} aria-label={t("qreV25")} helperText={t("kOiiUl", { inviteCode: sampleCode })} />
     <div className="guilds-joinActions">
-      <Button type="submit" fullWidth submitting={busy} disabled={busy || !isInviteInput(invite)}>{t("s1kEub")}</Button>
       <Button variant="secondary" fullWidth disabled={busy} onClick={discover}>{t("c846NN")}</Button>
+      <Button type="submit" fullWidth submitting={busy} disabled={busy || !isInviteInput(invite)}>{t("s1kEub")}</Button>
     </div>
   </>;
   return <>

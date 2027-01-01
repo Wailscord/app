@@ -1,4 +1,5 @@
 import { Button } from "@/components/common/Button";
+import { TextButton } from "@/components/common/TextButton";
 import { Heading, Text } from "@/components/common/Text";
 import type { ActivityLaunchContext } from "@/discord/embeddedActivities";
 import { t } from "@/i18n";
@@ -18,7 +19,7 @@ const bridge = vi.hoisted(() => ({ gameApplication: vi.fn(), startGameAuthorizat
 vi.mock("@/platform/native", () => ({ AppService: bridge, DiscordService: bridge, isMock: false, proxied: (url: string) => url }));
 vi.mock("@/views/links/ConfirmExternalLink", () => ({ confirmExternalLink: bridge.confirm }));
 vi.mock("@/views/activities/dialogs", () => ({}));
-vi.mock("@/components/common", () => ({ Button, Heading, Text, Anchor: "a" }));
+vi.mock("@/components/common", () => ({ Button, Heading, Text, TextButton, Anchor: "a" }));
 
 const metadata = { id: "100", name: "Game", type: 5, linked_games: [{ id: "150", type: 2, application: { id: "150", name: "Official", parent_id: "200" } }] };
 const web = { applicationId: "100", connectionApplicationId: "150", isConnected: false, isLaunchable: false, canAuthorizeRPC: false,

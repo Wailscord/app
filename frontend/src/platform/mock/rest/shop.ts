@@ -70,8 +70,8 @@ function prices(amount?: number, orbs?: number) {
 }
 
 const sku = (n: number) => sf(NOW - DAY, n);
-const orbit = { sku_id: sku(2), name: "Moonstone", variant_label: "Moonstone", type: 0, items: [decoration(sku(2), "#b0efff")], prices: prices(499, 3500) };
-const amber = { ...orbit, sku_id: sku(3), name: "Amber", variant_label: "Amber", items: [decoration(sku(3), "#ffc166")] };
+const orbit = { sku_id: sku(2), name: "Moonstone", variant_label: "Moonstone", variant_value: "#b0efff", type: 0, items: [decoration(sku(2), "#b0efff")], prices: prices(499, 3500) };
+const amber = { ...orbit, sku_id: sku(3), name: "Amber", variant_label: "Amber", variant_value: "#ffc166", items: [decoration(sku(3), "#ffc166")] };
 const sky = { sku_id: sku(4), name: "Meteor Shower", type: 1, summary: "Watch shooting stars drift across your profile.", items: [effect(sku(4), "#a887ff")], prices: prices(599) };
 const dusk = { sku_id: sku(5), name: "Dusk", type: 2, items: [plate(sku(5), "#6246b4")], prices: prices(undefined, 1800) };
 const night = {
@@ -114,7 +114,7 @@ const applicationId = "1096190356233670716";
 function wishlistProduct(product: ShopProduct): Record<string, unknown> & { id: string; name: string; product_line: number; application_id: string } {
   return { id: product.sku_id, name: product.name, application_id: applicationId, flags: 4, product_line: 7, type: 2,
     summary: product.summary, prices: product.prices, tenant_metadata: { collectibles: {
-      type: product.type, item: product.bundled_products ? undefined : product.items?.[0], premium_type: product.premium_type,
+      type: product.type, item: product.bundled_products ? undefined : product.items?.[0], premium_type: product.premium_type, option_selector_display_value: product.variant_value,
     } },
     selected_options: product.variant_label ? [{ option_value: product.variant_label }] : [],
     bundled_skus: product.bundled_products?.flatMap(({ sku_id }) => {

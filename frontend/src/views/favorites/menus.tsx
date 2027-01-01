@@ -80,7 +80,7 @@ export function useFavoriteEntries(channel: Channel | undefined) {
   const put = (parentId: string | null) => addToFavorites([channel.id], { parentId });
   const categories = favoriteCategories(favorites);
   const add: MenuEntry[] = [{
-    type: "item", id: "favorite-channel", label: t("G9fGlP"), icon: StarIcon, action: () => put(null),
+    type: "item", id: "favorite-channel", label: t("G9fGlP"), iconLeft: StarIcon, action: () => put(null),
     children: categories.length ? [
       group({ type: "item", id: "favorite-null", label: t("CgmkFJ"), action: () => put(null) }),
       group(...categories.map((category): MenuEntry => ({ type: "item", id: `favorite-${category.id}`, label: category.nickname ?? "", action: () => put(category.id) }))),

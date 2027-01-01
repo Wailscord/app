@@ -22,9 +22,10 @@ import type { OverwriteTarget } from "@/stores/actions/overwritePolicy";
 import { Permissions, STAGE_MODERATOR } from "@/utils/permissions";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
 import { openForumExamples } from "@/views/forum/ForumExamples";
-import { ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting, InlineNotice } from "@/views/settings/ui";
 import { AppChannelPicker } from "./AppChannelPicker";
 import { ChannelCreationAudience } from "./ChannelCreationAudience";
+import { ControlField } from "./settings/fields";
 import { ChannelGamePicker, StoreChannelPicker, useStoreChannelApplications } from "./ChannelCreationChoices";
 import "./channelCreation.css";
 
@@ -65,15 +66,14 @@ function WebContent({ guild, parent, type, isPrivate, flags, onChange, disabled 
   const policy = channelWebContent(guild, parent, type, isPrivate);
   if (!policy) return null;
   const title = <span className="channelCreate-label"><GlobeEarthIcon size="sm" />{t("uneDIi")}</span>;
-  if (policy.hidden) return <div className="channelCreate-hidden">
-    <div>{title}<Text variant="body-sm/normal" color="text-muted">{t("MrI+fw")}</Text></div>
+  if (policy.hidden) return <ControlField layout="horizontal" label={title} description={t("MrI+fw")}>
     <Text variant="body-md/normal" color="text-muted">{t("PoWNfe")}</Text>
-  </div>;
+  </ControlField>;
   const learnMoreURL = `https://support.discord.com/hc/${getLocale().toLowerCase()}/articles/44049845164823`;
-  return <FormItem title={title} description={tx("o3+MNm", { learnMoreURL })}>
+  return <ControlField label={title} description={tx("o3+MNm", { learnMoreURL })}>
     <Select aria-label={t("uneDIi")} value={String(flags)} onChange={value => onChange(Number(value))} disabled={disabled || !policy.writable}
       options={policy.options.map(value => ({ value: String(value), label: t(channelWebLabels[value | policy.server]) }))} />
-  </FormItem>;
+  </ControlField>;
 }
 
 function AnnouncementNotice({ guildId }: { guildId: string }) {
@@ -283,7 +283,7 @@ function ChannelForm(props: FormProps) {
         {!clone && <WebContent guild={guild} parent={parent} type={type} isPrivate={isPrivate} flags={flags} onChange={flags => update({ flags })} disabled={busy} />}
       </div>
       {audience && <ChannelCreationAudience guild={guild} stage={stage} selected={targets} onChange={targets => update({ targets })} disabled={busy || stage && !canModerate} />}
-      {error && <p className="guilds-error" role="alert">{error}</p>}
+      {error && <div className="channelCreate-error"><InlineNotice type="critical" role="alert">{error}</InlineNotice></div>}
     </form>
   </Modal>;
 }

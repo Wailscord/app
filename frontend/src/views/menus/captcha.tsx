@@ -1,11 +1,12 @@
-import { Modal } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { t } from "@/i18n";
 import type { CaptchaSolution, DiscordError } from "@/platform/types";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserStore } from "@/stores/user";
-import { Captcha } from "@/screens/Login/Captcha";
+import { CaptchaChallenge, captchaGraphic } from "@/screens/Login/Captcha";
 import { openModal } from "@/views/menus/shared";
 import { afterBatch } from "@/stores/core";
+import "./captcha.css";
 
 export function promptForCaptcha(challenge: DiscordError, assertCurrent: () => void, signal?: AbortSignal): Promise<CaptchaSolution> {
   return new Promise((resolve, reject) => {
@@ -32,9 +33,10 @@ export function promptForCaptcha(challenge: DiscordError, assertCurrent: () => v
       resolve(solution);
     }
     function cancel() { fail(new DOMException("The captcha was canceled", "AbortError")); }
-    const close = openModal(() => <Modal aria-label={t("FpoiHe")} onClosing={cancel} onClose={cancel} size="small">
-      <Captcha challenge={challenge} signal={signal} onSolved={solved} onCancel={cancel} busy={false} />
-    </Modal>);
+    const close = openModal(() => <IllustratedModal className="captchaModal" title={t("FpoiHe")} subtitle={t("/CidxO")} graphic={captchaGraphic()}
+      onClosing={cancel} onClose={cancel}>
+      <CaptchaChallenge challenge={challenge} signal={signal} onSolved={solved} busy={false} />
+    </IllustratedModal>);
     function checkSession() {
       if (settled) return;
       try { signal?.throwIfAborted(); assertCurrent(); }

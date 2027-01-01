@@ -1,4 +1,5 @@
 import { nitroMarketing, rewardMarketing } from "../fixtures/nitroMarketing";
+import { mockPremiumState } from "../fixtures/nitroSubscription";
 import { giftRewards } from "./shop";
 import { ME, U } from "../fixtures/users";
 import type { MockState } from "../state";
@@ -7,7 +8,8 @@ import { fail, notFound, ok, q1, type Route } from "./core";
 
 const mode = new URLSearchParams(globalThis.location?.search).get("gifts");
 const nitroCards = new URLSearchParams(globalThis.location?.search).get("nitro-cards") === "1";
-const credit = new URLSearchParams(globalThis.location?.search).get("credits");
+const credit = new URLSearchParams(globalThis.location?.search).get("credits") ?? (mockPremiumState() ? "active" : null);
+const giftEnding = new URLSearchParams(globalThis.location?.search).get("nitro") === "giftending";
 const available = mode === "promotions" || mode === "claimed" || mode === "promo-failed";
 const active = {
   id: sf(NOW - DAY, 74), promotion_type: 4, partner_id: "mock_arcade",
@@ -28,6 +30,8 @@ const ended = {
 const claims = new WeakMap<MockState, string>();
 
 function credits() {
+  if (giftEnding) return [{ id: sf(NOW - 28 * DAY, 87), sku_id: "521847234246082599", type: 6, consumed: false, parent_id: sf(NOW - 28 * DAY, 80),
+    starts_at: iso(NOW - 28 * DAY), ends_at: iso(NOW + 2 * DAY) }];
   if (!credit) return [];
   const month = (sequence: number, plan: string, sku: string) => ({ id: sf(NOW - DAY, sequence), sku_id: sku, type: 1, consumed: false, parent_id: sf(NOW - DAY, 80), subscription_plan: { id: plan } });
   const months = [month(81, "511651880837840896", "521847234246082599"), month(82, "511651880837840896", "521847234246082599"), month(83, "511651871736201216", "521846918637420545"),

@@ -1,49 +1,70 @@
-.channelInvites {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
-}
-.channelInviteBar, .channelInvitePause, .channelInviter, .channelInviteSelections, .channelInviteAssigned, .channelInviteRole {
+.channelInvites { display: flex; flex-direction: column; min-width: 0; }
+.channelInvites > h2 { padding-bottom: 40px; }
+.channelInvites > h2 + [data-text-variant] { margin-bottom: 20px; }
+.channelInviteBar, .channelInvitePause, .channelInviter, .channelInviteApp, .channelInviteAssigned, .channelInviteRole {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
 }
-.channelInviteBar {
-  flex-wrap: wrap;
-  padding-bottom: var(--space-16);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.channelInviteBar > :last-child { margin-inline-start: auto; }
-.channelInvitePause { flex: 1 1 200px; }
-.channelInvitePause svg, .channelInviter > :first-child { flex: none; }
-.channelInviteSelections { flex-wrap: wrap; margin-top: var(--space-8); }
-.channelInviteScroll { overflow-x: auto; }
+.channelInviteBar { flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+.channelInvitePause, .channelInviteApp { gap: 4px; }
+.channelInviter { gap: 12px; }
+.channelInviter > div { min-width: 0; }
+.channelInvitePause svg, .channelInviter > :first-child:not(:last-child), .channelInviteApp > :first-child { flex: none; }
 .channelInviteTable {
   table-layout: fixed;
   border-collapse: collapse;
   width: 100%;
-  min-width: 540px;
   color: var(--text-default);
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  line-height: 18px;
   text-align: start;
 }
-.channelInviteTable th, .channelInviteTable td { text-align: start; padding-inline-end: var(--space-8); overflow-wrap: anywhere; }
-.channelInviteTable th { color: var(--text-strong); font-weight: 500; font-size: 16px; height: 28px; }
-.channelInviteTable th:first-child { width: 29%; }
-.channelInviteTable th:nth-child(2) { width: 22%; }
-.channelInviteTable th:nth-child(3) { width: 10%; }
-.channelInviteTable th:nth-child(4) { width: 18%; }
-.channelInviteTable th:last-child, .channelInviteTable td:last-child { width: 28px; padding: 0; }
-.groupInviteTable th { width: auto; }
-.channelInviteTable td { height: 62px; padding-block: var(--space-8); }
+.channelInviteTable th, .channelInviteTable td { text-align: start; padding-inline-end: var(--space-8); }
+.channelInviteTable th { color: var(--text-default); font-weight: 500; font-size: 16px; line-height: 20px; height: 28px; padding-block: 0 8px; }
+.channelInviteTable th:first-child { width: 33.3%; }
+.channelInviteTable th:nth-child(2) { width: 25%; }
+.channelInviteTable th:nth-child(3) { width: 8.3%; }
+.channelInviteTable :is(th, td):last-child { width: 0; padding: 0; }
+.channelInviteTable td { position: relative; height: 62px; }
+.channelInviteTable td:is(:nth-child(3), :nth-child(4)), .channelInviteTable td:nth-child(4) [data-text-variant], .channelInviteCode { font-family: var(--font-code); }
+.channelInviteTable td:nth-child(3) { white-space: nowrap; }
 .channelInviteTable td[colspan] { text-align: center; }
 .channelInviteTable td[colspan] > * { margin-inline: auto; }
-.channelInviteTable tbody tr + tr { border-top: 1px solid var(--border-subtle); }
-.channelInviteTable[data-paused="true"] td:not(:last-child) { opacity: .7; }
-.channelInviteTable td:last-child button:hover { color: var(--text-feedback-critical); }
+.channelInviteTable tbody tr { position: relative; border-bottom: 1px solid var(--border-subtle); }
+.channelInviteTable tbody tr::before {
+  content: "";
+  position: absolute;
+  inset: 0 -20px -1px;
+  background: var(--interactive-background-hover);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  opacity: 0;
+  transition: opacity .1s ease;
+}
+.channelInviteTable:not([aria-busy="true"]) tbody tr:is(:hover, :focus-within)::before { opacity: 1; }
+.channelInviteTable[data-paused="true"] tbody tr { opacity: .8; }
+.channelInviteTable td:last-child { position: static; }
+.channelInviteRevoke {
+  position: absolute;
+  top: -12px;
+  inset-inline-end: -31px;
+  display: flex;
+  padding: 4px;
+  background: none;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .1s ease, color .2s ease;
+}
+.channelInviteRevoke:hover { color: var(--icon-strong); }
+.channelInviteTable tbody tr:is(:hover, :focus-within) .channelInviteRevoke { opacity: 1; }
+.phone .channelInviteScroll { overflow-x: auto; }
+.phone .channelInviteTable { min-width: 540px; }
+.phone .channelInviteTable tbody tr::before { display: none; }
+.phone .channelInviteTable :is(th, td):last-child { width: 32px; }
+.phone .channelInviteRevoke { position: static; opacity: 1; }
 .channelInviteAssigned { gap: var(--space-4); }
 .channelInviteAssigned button, .channelInviteRole {
   color: var(--text-strong);
@@ -68,3 +89,10 @@
   background: var(--background-surface-high);
   box-shadow: var(--shadow-high);
 }
+.groupInviteTable { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--background-mod-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-default); font-size: 14px; }
+.groupInviteTable :is(th, td) { padding: 16px; text-align: start; font-weight: var(--font-weight-medium); border-bottom: 1px solid var(--border-subtle); }
+.groupInviteTable tr:last-child td { border-bottom: 0; }
+.groupInviteTable tbody tr { transition: background-color .1s ease; }
+.groupInviteTable tbody tr:hover { background: var(--interactive-background-hover); }
+.groupInviteTable td:last-child > div { display: flex; align-items: center; gap: 8px; }
+.groupInviteTable td:last-child [data-text-variant], .groupInviteCode { font-family: var(--font-code); opacity: .6; }

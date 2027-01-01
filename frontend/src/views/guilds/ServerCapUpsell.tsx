@@ -21,7 +21,7 @@ function ServerCapUpsell({ onClose }: { onClose: () => void }) {
     subtitle={refresh ? t("m0xavd") : <>{t("m0xavd")} {tx("6Dl5X1", { onAndMore: link })}</>}
     footer={<>
       <Button variant="secondary" onClick={refresh ? perks : onClose}>{t(refresh ? "ZnqyZ2" : "13/7kX")}</Button>
-      <Button icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+      <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { onClose(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
     </>} />;
 }
 

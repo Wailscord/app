@@ -1,7 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Anchor, Button, ConfirmModal, EmptyState, Heading, Modal, SearchBar, Text } from "@/components/common";
+import { openContentLink } from "@/markdown/links";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Button, ConfirmModal, EmptyState, Field, FormDivider, Heading, Modal, SearchBar, Text, TextButton, useFieldIds } from "@/components/common";
 import { ChannelType, type Channel, type PermissionOverwrite } from "@/discord/types";
-import { CheckmarkSmallBoldIcon, ChevronSmallDownIcon, CircleErrorIcon, MinusIcon, RefreshIcon, XSmallIcon } from "@/icons";
+import { CheckmarkLargeIcon, ChevronSmallDownIcon, CircleErrorIcon, DenyIcon, RefreshIcon, SlashIcon, XSmallIcon } from "@/icons";
 import { t, tx, type MessageKey } from "@/i18n";
 import { computePermissions, isForumLike, useCan, useChannel, useGuild, useGuildStore, useMemberStore, useUserStore } from "@/stores";
 import { getApplication, loadApplication, useApplications } from "@/stores/applications";
@@ -17,11 +18,14 @@ import { channelAccessMask } from "@/stores/actions/serverOnboardingPromptsChann
 import { useExperimentStore } from "@/stores/experiments";
 import { useLurkingStore } from "@/stores/lurking";
 import { hasPermission, Permissions, type PermissionName } from "@/utils/permissions";
+import { InlineNotice } from "@/views/settings/ui";
 import { AccessCard, AdvancedTargets, permissionsHelp, targetLabel, TargetPicker, type AddTargets, type TargetProps } from "./ChannelPermissionTargets";
 import type { ChannelSettingsPanelProps } from "./ChannelSettingsPanel";
 import { usePermissionHelp, channelDescription } from "./permissionDescriptions";
 import { permissionLabel } from "./permissionLabels";
 import { openGuildSettings } from "./settings";
+import { Fieldset } from "./settings/fields";
+import { SaveBar } from "./settings/SaveBar";
 import "./channelPermissions.css";
 
 export function useOverwriteChannel(channelId: string) {
@@ -30,8 +34,8 @@ export function useOverwriteChannel(channelId: string) {
 
 const choices = [
   { value: "deny", label: "6639O5", Icon: XSmallIcon },
-  { value: "neutral", label: "ujC3ZS", Icon: MinusIcon },
-  { value: "allow", label: "RzDfSk", Icon: CheckmarkSmallBoldIcon },
+  { value: "neutral", label: "ujC3ZS", Icon: SlashIcon },
+  { value: "allow", label: "RzDfSk", Icon: CheckmarkLargeIcon },
 ] as const;
 
 function channelLabel(channel: Channel, name: PermissionName) {
@@ -56,6 +60,24 @@ function autoModHint(group: MessageKey): MessageKey | undefined {
   if (group === "aSjPgw") return "YjJTtH";
 }
 
+function PermissionRow({ label, description, reason, disabled, value, onChange }: {
+  label: string; description: ReactNode; reason?: string; disabled: boolean; value: OverwriteChoice; onChange(value: OverwriteChoice): void;
+}) {
+  const ids = useFieldIds();
+  return <div className="channelPerm-row">
+    <Field ids={ids} layout="horizontal" label={<>{label}{reason && <DenyIcon size="sm" />}</>} description={description} disabled={disabled}>
+      <div id={ids.controlId} className="channelPerm-switch" role="radiogroup" aria-labelledby={ids.labelId} aria-describedby={ids.descriptionId} aria-disabled={disabled}>
+        {choices.map(({ Icon, value: choice, label: title }) => <label key={choice} data-choice={choice}>
+          <input type="radio" name={ids.controlId} value={choice} aria-label={t("KgPfJx", { permissionName: label, action: t(title) })} disabled={disabled}
+            checked={value === choice} onChange={() => onChange(choice)} />
+          <Icon size="xs" />
+        </label>)}
+      </div>
+    </Field>
+    {reason && <Text variant="body-xs/medium" color="text-feedback-critical">{reason}</Text>}
+  </div>;
+}
+
 interface ControlsProps {
   channel: Channel & { guild_id: string };
   everyone: boolean;
@@ -66,7 +88,6 @@ interface ControlsProps {
 
 function PermissionControls({ channel, everyone, current, disabled, onChange }: ControlsProps) {
   const spec = overwritePermissions(channel);
-  const id = useId();
   const [query, setQuery] = useState("");
   const help = usePermissionHelp(channel.guild_id, query);
   const permissions = editablePermissions(channel);
@@ -85,26 +106,18 @@ function PermissionControls({ channel, everyone, current, disabled, onChange }: 
       const reason = !hasPermission(spec.available, bit) ? t("bTS5lf") : app && (bit & APP_REQUIRED) ? t("yXmgpP") :
         !hasPermission(permissions, bit) ? t("nOtPMM") : undefined;
       const locked = disabled || !!reason;
-      const name = `${id}-${group}-${key}`;
       count++;
-      rows.push(<div className="channelPerm-row" key={key}>
-        <div>{label}<Text id={name} variant="body-sm/normal" color="text-muted">{description}</Text></div>
-        <div className="channelPerm-switch" role="radiogroup" aria-label={label} aria-describedby={name} aria-disabled={locked}>
-          {choices.map(({ Icon, value: choice, label: title }) => <label key={choice} data-choice={choice} title={reason ?? t(locked ? "RW4lJz" : title)}>
-            <input type="radio" name={name} value={choice} aria-label={t("KgPfJx", { permissionName: label, action: t(title) })} disabled={locked} checked={value === choice} onChange={() => onChange(key, choice)} />
-            <Icon size="xs" />
-          </label>)}
-        </div>
-      </div>);
+      rows.push(<Fragment key={key}>
+        {rows.length > 0 && <FormDivider />}
+        <PermissionRow label={label} description={description} reason={reason} disabled={locked} value={value} onChange={(choice) => onChange(key, choice)} />
+      </Fragment>);
     }
     const hint = canSetUp ? autoModHint(group) : undefined;
-    if (rows.length) sections.push(<section key={group}><h3 className="guilds-label">{t(group)}</h3>
-      {hint && <Text variant="body-sm/normal" color="text-subtle">{tx(hint, { setUpAutomod: "automod", $link: (children, key) =>
-        <button key={key} type="button" className="channelPerm-link" onClick={() => openGuildSettings(channel.guild_id, "automod")}>{children}</button> })}</Text>}
-      {rows}</section>);
+    if (rows.length) sections.push(<Fieldset key={group} title={t(group)} description={hint && tx(hint, { setUpAutomod: "automod", $link: (children, key) =>
+      <TextButton key={key} textVariant="body-sm/normal" onClick={() => openGuildSettings(channel.guild_id, "automod")}>{children}</TextButton> })}>{rows}</Fieldset>);
   }
   return <>
-    <SearchBar query={query} onChange={setQuery} placeholder={t("OLJAk3")} />
+    <SearchBar className="channelPerm-find" query={query} onChange={setQuery} placeholder={t("OLJAk3")} />
     <span className="hiddenVisually" role="status">{query.trimStart() && t("I+eHql", { count })}</span>
     {sections.length ? sections : <EmptyState title={t("FVJt+8")} />}
   </>;
@@ -287,7 +300,7 @@ function Advanced({ state }: { state: PermissionState }) {
   return <div className="channelPerm-layout">
     <AdvancedTargets {...targets} selected={current.id} select={select} add={add} />
     <div className="channelPerm-fields">
-      {current.id === bot && app && <Text className="channelPerm-note" variant="body-sm/normal">{t("Xq++FA", { appName: getApplication(app)?.name ?? name })}</Text>}
+      {current.id === bot && app && <div className="channelPerm-appNotice"><InlineNotice>{t("Xq++FA", { appName: getApplication(app)?.name ?? name })}</InlineNotice></div>}
       {!editable && <Text color="text-muted" variant="body-sm/normal">{t("RW4lJz")}</Text>}
       <PermissionControls channel={channel} everyone={current.id === guild.id} current={current}
         disabled={busy || !editable} onChange={(key, choice) => {
@@ -295,7 +308,7 @@ function Advanced({ state }: { state: PermissionState }) {
           if (losesPermission(channel, projectOverwrite(current, patch), Permissions[key])) setDialog({ kind: "lockout", name });
           else change(current, patch);
         }} />
-      {current.id !== guild.id && current.id !== bot && <Button variant="critical-secondary" size="small"
+      {current.id !== guild.id && current.id !== bot && <Button variant="critical-secondary"
         disabled={busy || !editable || pending.has(current.id) || !canRemoveOverwrite(computePermissions(channel), current)}
         onClick={() => remove(current, "advanced")}>{t("txPV7k", { name })}</Button>}
     </div>
@@ -312,11 +325,11 @@ function Editor(props: EditorProps) {
   return <section className="channelPerm">
     <div>
       <Heading variant="heading-lg/semibold">{t(category ? "/uELTj" : "BAZMBn")}</Heading>
-      <Text variant="body-sm/normal" color="text-subtle">{t(category ? "8iAg3Q" : "XLrZyp")}</Text>
+      <Text variant="body-sm/normal">{t(category ? "8iAg3Q" : "XLrZyp")}</Text>
       {sourceId !== channel.id && <Text variant="body-sm/medium">{t("BjYvHO", { channelName: channel.name })}</Text>}
     </div>
-    {parent && <div className="channelPerm-bar channelPerm-note">
-      {synced ? <RefreshIcon size="sm" /> : <CircleErrorIcon size="sm" />}
+    {parent && <div className="channelPerm-bar channelPerm-sync">
+      {synced ? <RefreshIcon size="custom" width={20} height={20} color="var(--yellow-300)" /> : <CircleErrorIcon size="custom" width={20} height={20} color="var(--yellow-300)" />}
       <Text variant="body-md/normal">{tx(synced ? "ETJqLl" : "OIhm0M", { categoryName: parent.name })}</Text>
       {!synced && <Button variant="secondary" size="small" disabled={busy || dirty}
         onClick={() => setDialog({ kind: "sync", review, category: parent })}>{t("NVwuHq")}</Button>}
@@ -324,16 +337,14 @@ function Editor(props: EditorProps) {
     {channel.type === ChannelType.GUILD_STAGE_VOICE && <AccessCard {...targets} mode="moderator"
       openPicker={(mode) => setDialog({ kind: "pick", review, mode })} />}
     <AccessCard {...targets} mode="access" toggle={toggle} openPicker={(mode) => setDialog({ kind: "pick", review, mode })} />
-    <button type="button" className="channelPerm-bar channelPerm-advanced" aria-expanded={advanced}
+    <FormDivider className="channelPerm-divider" />
+    <button type="button" className="channelPerm-advanced wc-focus-ring" aria-expanded={advanced}
       onClick={() => { expand(!advanced); writeJSON(advancedKey, !advanced); }}>
-      <Text tag="span" variant="body-lg/semibold">{t("dYRsrm")}</Text><ChevronSmallDownIcon size="sm" />
+      <Text tag="span" variant="body-lg/semibold">{t("dYRsrm")}</Text><ChevronSmallDownIcon size="custom" width={20} height={20} />
     </button>
     {advanced && <Advanced state={state} />}
-    {(dirty || error) && <div className="serverEditorNotice">
-      {error || conflict ? <Text role="alert" color="text-feedback-critical">{error || t("RW4lJz")}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button submitting={busy} disabled={busy || !dirty || conflict} onClick={save}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!error} error={error || (conflict ? t("RW4lJz") : "")} submitting={busy} disabled={busy || !dirty || conflict}
+      onReset={reset} onSave={save} />
     <PermissionDialog state={state} />
   </section>;
 }
@@ -353,7 +364,7 @@ function PermissionDialog({ state }: { state: PermissionState }) {
       {tx("iKW+jY", { channelName: `#${channel.name}`, categoryName: dialog.category.name })}
     </ConfirmModal>}
     {dialog?.kind === "lockout" && <Modal title={t("vElC9b")} onClose={close} size="small"
-      footer={<><Anchor href={permissionsHelp}>{t("psXQHP")}</Anchor><Button onClick={close}>{t("BddRzS")}</Button></>}>
+      footer={<><Button variant="secondary" onClick={() => openContentLink(permissionsHelp)}>{t("psXQHP")}</Button><Button onClick={close}>{t("BddRzS")}</Button></>}>
       <Text>{tx("yslqFM", { name: dialog.name })}</Text>
     </Modal>}
     {dialog?.kind === "guide" && <Modal title={t("ZzdgUm")} onClose={close} size="small" footer={<Button onClick={close}>{t("BddRzS")}</Button>}>

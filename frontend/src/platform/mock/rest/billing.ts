@@ -1,6 +1,7 @@
 import type { StripePaymentIntent } from "@/views/billing/isolatedStripeAPI";
 import { mockPaymentId } from "../paymentIntents";
 import type { MockState } from "../state";
+import { DAY, NOW, sf } from "../util";
 import { billingHistoryRoutes } from "./billingHistory";
 import { completeMockRolePayment } from "./roleSubscriptions";
 import { completeMockBoostPayment } from "./guildBoosts";
@@ -44,7 +45,9 @@ export const billingRoutes: Route[] = [
   { method: "GET", pattern: /^\/users\/@me\/billing\/payment-sources$/, handler: (_req, s) => ok(s.paymentSources) },
   {
     method: "GET", pattern: /^\/users\/@me\/billing\/subscriptions$/,
-    handler: (req, s) => ok([...s.guildBoosts.subscriptions, ...s.roleSubscriptions.subscriptions, ...s.gameCommerce.appSubscriptions,
+    handler: (req, s) => ok([...s.guildBoosts.subscriptions.map((row) => q1(req, "include_gift_expiration_context") !== "true" ? row :
+      { ...row, gift_expiration_context: { gift_period_invoice_id: sf(NOW - 27 * DAY, 88), expires_at: row.current_period_end } }),
+      ...s.roleSubscriptions.subscriptions, ...s.gameCommerce.appSubscriptions,
       ...s.hosting.subscriptions,
       ...q1(req, "with_gift_subscription") === "true" ? recurringGiftSubscriptions(s) : []]),
   },

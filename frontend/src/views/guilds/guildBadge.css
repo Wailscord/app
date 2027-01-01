@@ -1,5 +1,11 @@
 :root { --guild-badge-community: var(--white); --guild-badge-community-ink: var(--primary-500); }
 .theme-light { --guild-badge-community: var(--primary-500); --guild-badge-community-ink: var(--white); }
-.guildBadgeTooltip { display: flex; flex-direction: column; gap: 4px; }
-.guildBadgeBoosts { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px -4px -2px; padding: 4px 8px; border-radius: 4px; background: linear-gradient(90deg, #8547c6, #b845c1); }
-.guildBadgeBoosts > .text { display: inline-flex; align-items: center; gap: 4px; }
+button.guilds-guildBadge { background: none; cursor: pointer; padding: 0; }
+.guildBadgeGradient { height: 0; pointer-events: none; position: absolute; width: 0; }
+.guildBadgeLayer .tooltipContent { padding: 0; }
+.guildBadgeTooltip { display: block; }
+.guildBadgeBody { display: flex; flex-direction: column; padding: 8px 12px; text-align: center; }
+.guildBadgeBoosts { background: linear-gradient(90deg, #b473f5, #e292aa); border-radius: 0 0 5px 5px; display: flex; }
+.guildBadgeBoosts > span { align-items: center; display: flex; flex: 1 1 0; justify-content: center; padding: 4px; text-align: center; }
+.guildBadgeBoosts > span:first-child { border-inline-end: 1px solid var(--background-surface-high); }
+.guildBadgeGem { margin-inline-start: -4px; margin-top: 2px; }

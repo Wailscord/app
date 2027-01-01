@@ -1,12 +1,13 @@
+import { Expiry } from "@/views/guilds/ChannelInviteRows";
 import { useEffect, useState } from "react";
-import { Avatar, Button, EmptyState, Modal, Spinner, Text, Tooltip } from "@/components/common";
+import { Avatar, Button, EmptyState, Modal, Spinner, Text } from "@/components/common";
 import { ChannelType } from "@/discord/types";
 import { t } from "@/i18n";
-import { XSmallIcon } from "@/icons";
+import { TrashIcon } from "@/icons";
 import { useChannel } from "@/stores";
 import { fetchGroupInvites, inviteActive, inviteExpiration, revokeGroupInvite, type GuildInvite } from "@/stores/actions/invites";
 import { useCurrentUser } from "@/stores/user";
-import { formatDate, userAvatarURL, userTag } from "@/utils";
+import { userAvatarURL, userTag } from "@/utils";
 import { hideInstantInvites, hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { openModal } from "./shared";
 import "@/views/guilds/channelInvites.css";
@@ -43,20 +44,19 @@ function GroupInvites({ channelId, onClose }: { channelId: string; onClose(): vo
   const hideCodes = useStreamerMode(hideInstantInvites), hideTags = useStreamerMode(hidePersonalInformation);
   useEffect(() => { if (!owner) onClose(); }, [owner, onClose]);
   if (!owner) return null;
-  return <Modal title={t("9F90ic")} onClose={onClose}>
+  return <Modal title={t("9F90ic")} subtitle={t("WDw38H")} onClose={onClose} footer={<Button onClick={onClose}>{t("i4jeWR")}</Button>}>
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
     {!rows ? !error && <Spinner type="spinningCircle" aria-label={t("pfChQr")} /> : !rows.length ? <EmptyState title={t("03/rlQ")} /> :
-      <table className="channelInviteTable groupInviteTable">
-        <thead><tr><th>{t("EgHyKy")}</th><th>{t("LBlFEN")}</th><th>{t("1aM27d")}</th><th aria-label={t("v6Yazx")} /></tr></thead>
+      <table className="groupInviteTable">
+        <thead><tr><th>{t("EgHyKy")}</th><th>{t("LBlFEN")}</th><th>{t("1aM27d")}</th></tr></thead>
         <tbody>{rows.map((invite) => {
           const until = inviteExpiration(invite), { inviter } = invite;
           return <tr key={invite.code}>
             <td>{inviter && <div className="channelInviter"><Avatar size={24} src={userAvatarURL(inviter, false, 24)} aria-hidden />
-              <Text lineClamp={1}>{hideTags ? inviter.username : userTag(inviter)}</Text></div>}</td>
-            <td><Text selectable={!hideCodes}>{hideCodes ? "..." : invite.code}</Text></td>
-            <td><Text>{until == null ? t("PqEzn8") : formatDate(until, "LLL")}</Text></td>
-            <td><Tooltip text={t("v6Yazx")}><Button variant="icon-only" size="tiny" icon={XSmallIcon} aria-label={t("v6Yazx")}
-              disabled={busy} onClick={() => void revoke(invite)} /></Tooltip></td>
+              <Text variant="body-md/medium" lineClamp={1}>{hideTags ? inviter.username : userTag(inviter)}</Text></div>}</td>
+            <td><Text variant="body-sm/normal" className="groupInviteCode" selectable={!hideCodes}>{hideCodes ? "..." : invite.code}</Text></td>
+            <td><div><Expiry until={until} days={false} />
+              <Button variant="critical-secondary" size="small" icon={TrashIcon} aria-label={t("N86XcP")} disabled={busy} onClick={() => void revoke(invite)} /></div></td>
           </tr>;
         })}</tbody>
       </table>}

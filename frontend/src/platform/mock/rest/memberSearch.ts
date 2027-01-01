@@ -7,7 +7,7 @@ import { ME } from "../fixtures/users";
 import { guildPermissions, visibleGuild } from "../permissions";
 import { fail, ok, type Req } from "./core";
 
-function matches(row: MemberHit, { and_query: and, or_query: or }: MemberQuery) {
+function matches(row: MemberHit, { and_query: and, or_query: or = {} }: MemberQuery) {
   const { member: m } = row;
   const user = m.user;
   const names = and.usernames?.or_query, ids = and.user_id?.or_query;
@@ -56,7 +56,7 @@ export function searchMembers(req: Req, users: Map<string, User>) {
   if (!guild || !permissions || !(permissions & MEMBER_DIRECTORY)) return fail(403, 50013, "Missing Permissions");
   const query = req.body as MemberQuery;
   const { limit, sort = 1, after, and_query: and } = query;
-  if (!Number.isInteger(limit) || limit < 1 || limit > 1000 || !and || !query.or_query) return fail(400, 50035, "Invalid search");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 1000 || !and) return fail(400, 50035, "Invalid search");
   const manager = hasPermission(permissions, Permissions.MANAGE_GUILD);
   if (!manager && (and.guild_joined_at || and.user_id?.range || and.join_source_type || and.source_invite_code)) {
     return fail(403, 50013, "Missing Permissions");

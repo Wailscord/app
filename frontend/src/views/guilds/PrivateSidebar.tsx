@@ -17,7 +17,7 @@ import { openQuickSwitcher } from "@/screens/AppShell/QuickSwitcher";
 import { useActiveCall } from "@/views/channelHeader/CallActions";
 import { ChannelContextMenu } from "@/views/menus";
 import { closeDM } from "@/views/menus/closeDM";
-import { groupDMName, openGroupDMModal } from "@/views/menus/groupDM";
+import { groupDMName, openLeaveGroup } from "@/views/menus/groupDM";
 import { UserContextMenu } from "@/views/profile";
 import { InactiveGroupsModal } from "./InactiveGroupsModal";
 import { NewDMModal } from "./NewDMModal";
@@ -86,7 +86,7 @@ const DMRow = memo(function DMRow({ channel, selected, animate, emojis }: {
   }
 
   const close = <button type="button" className={cx("dm_closeButton", plated && "dm_closeButtonPlated")} aria-label={t(group ? "26C4oi" : "jsvgc3")}
-    onClick={() => group ? openGroupDMModal(channel.id, "leave") : closeDM(channel.id)}>
+    onClick={() => group ? openLeaveGroup(channel.id) : closeDM(channel.id)}>
     <div className={cx("dm_innerCloseButton", plated && "dm_innerCloseButtonPlated")}>
       <XSmallIcon size="sm" className={cx("dm_closeIcon", plated && "dm_closeIconPlated")} />
     </div>

@@ -133,14 +133,14 @@ function CallDialog({ channel, mode, silent, onClose, call, url }: CallModalProp
   }
   return <Modal className="callModal" size="small" onClose={onClose}
     title={actionLabel(mode, status)} subtitle={recipient}
-    footer={<>
-      <Anchor className="callBrowserLink" href={url} onClick={(event) => {
+    footerInput={<Anchor className="callBrowserLink" href={url} onClick={(event) => {
         if (ring && ringingChannel(ring)) {
           event.preventDefault();
           handleRingAction(ring, "browser");
         }
         onClose();
-      }}>{t("q5jLJB")}<LinkExternalSmallIcon size="xs" /></Anchor>
+      }}>{t("q5jLJB")}<LinkExternalSmallIcon size="xs" /></Anchor>}
+    footer={<>
       {voice && active ? <Button variant="danger" icon={PhoneHangUpIcon} onClick={() => { leaveVoice(); onClose(); }}>{t("ppppRJ")}</Button>
         : canStart ? <Button variant="success" icon={voice ? PhoneIcon : VideoIcon} disabled={!request}
           onClick={(e) => { if (e.isTrusted) { connect(); onClose(); } }}>{t(joinLabel)}</Button>

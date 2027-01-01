@@ -45,10 +45,10 @@ export function stopRolePreview(guildId: string) {
   } else if (route.name === "channel" && route.guildId === guildId && !route.channelId) selectVisibleChannel(guildId);
 }
 
-export function startRolePreview(guildId: string, roleId: string) {
+export function startRolePreview(guildId: string, roleId: string, section?: "integrations") {
   const userId = getCurrentUserId();
   if (!userId || !available(guildId) || !previewableRoles(guildId).some((role) => role.id === roleId)) return false;
-  useRolePreviewStore.getState().byGuild.set(guildId, { userId, roleIds: roleId === guildId ? [] : [roleId] });
+  useRolePreviewStore.getState().byGuild.set(guildId, { userId, roleIds: roleId === guildId ? [] : [roleId], section });
   touch(useRolePreviewStore);
   selectVisibleChannel(guildId, true);
   return true;

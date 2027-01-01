@@ -7,7 +7,7 @@ import { getStatus } from "@/stores/presence";
 import { displayName, userAvatarURL } from "@/utils";
 import { openUserProfileModal } from "@/views/profile";
 import { presenceToAvatarStatus } from "@/views/profile/useProfileData";
-import { ActionButton, run } from "./RowActions";
+import { ActionButton, FriendName, run } from "./RowActions";
 
 export function SuggestionItem({ suggestion }: { suggestion: FriendSuggestion }) {
   const { suggested_user: user, reasons } = suggestion;
@@ -20,8 +20,8 @@ export function SuggestionItem({ suggestion }: { suggestion: FriendSuggestion })
     <button className="fp-rowButton" aria-label={steam ? `${label}, ${detail}` : label} onClick={() => openUserProfileModal(user.id)} />
     <div className="fp-rowContent"><div className="fp-listItemContents">
       <div className="fp-userInfo"><Avatar className="fp-avatar" src={userAvatarURL(user, false, 64)} size={32} status={status === "offline" ? undefined : presenceToAvatarStatus(status)} />
-        <div className="fp-text"><div className="fp-discordTag"><Text variant="body-md/semibold" color="text-strong" className="fp-username">{name}</Text><Text variant="body-sm/normal" className="fp-accountIdentifier">{user.username}</Text></div>
-          {detail && <Text variant="body-sm/normal" color="text-muted" lineClamp={1}>{detail}</Text>}</div>
+        <div className="fp-text"><FriendName user={user} name={name} />
+          <div className="fp-subtext">{detail && <Text variant={steam ? "body-sm/normal" : "body-xs/normal"} color="text-muted" lineClamp={1}>{detail}</Text>}</div></div>
       </div>
       <div className="fp-actions">
         <ActionButton label={t("Zcibdf")} spoken="u4RMWj" name={name} kind="accept" onClick={() => run(addFriend(user.id, "Friends", undefined, true))}><CheckmarkLargeIcon size="refresh_sm" color="currentColor" /></ActionButton>

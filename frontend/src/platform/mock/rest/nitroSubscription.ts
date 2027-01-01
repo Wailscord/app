@@ -3,7 +3,7 @@ import { boostPlanIds, hasBoostDiscount, type SubscriptionItem } from "@/views/g
 import { nitroPlanTier } from "@/views/billing/planNames";
 import type { NitroSubscription } from "@/views/nitroSubscription/model";
 import { dispatch } from "../emitter";
-import { CHURN_OFFER as offer, mockPremiumOffer } from "../fixtures/nitroSubscription";
+import { CHURN_OFFER as offer, mockNitroCurrencies, mockPremiumOffer } from "../fixtures/nitroSubscription";
 import { ME } from "../fixtures/users";
 import type { MockState } from "../state";
 import { DAY, iso, NOW } from "../util";
@@ -20,13 +20,14 @@ function price(s: MockState, item: SubscriptionItem, discounted: boolean) {
 function renewal(req: Req, s: MockState, subscription: NitroSubscription): InvoicePreview {
   const next = items(req) ?? subscription.renewal_mutations?.items ?? subscription.items, discounted = hasBoostDiscount(next);
   const percent = subscription.metadata?.active_discount_id ? 30 : 0;
+  const currency = typeof req.body.currency === "string" ? req.body.currency : subscription.currency, rate = currency === "eur" ? 0.9 : 1;
   const invoice_items = next.map((item) => ({ subscription_plan_id: item.plan_id, quantity: item.quantity,
-    amount: Math.round(price(s, item, discounted) * item.quantity * (boostPlanIds[item.plan_id] ? 1 : 1 - percent / 100)) }));
+    amount: Math.round(price(s, item, discounted) * item.quantity * rate * (boostPlanIds[item.plan_id] ? 1 : 1 - percent / 100)) }));
   const subtotal = invoice_items.reduce((sum, item) => sum + item.amount, 0), tax = Math.round(subtotal * 0.1);
   const start = Date.parse(subscription.current_period_end);
-  return { subtotal, tax, tax_inclusive: false, total: subtotal + tax, currency: subscription.currency, invoice_items,
+  return { subtotal, tax, tax_inclusive: false, total: subtotal + tax, currency, invoice_items,
     subscription_period_start: iso(start), subscription_period_end: iso(start + 30 * DAY),
-    checkout_context: { payment_sources: s.paymentSources.map((source) => ({ id: source.id, enabled: !source.invalid })) } };
+    checkout_context: { payment_sources: s.paymentSources.map((source) => ({ id: source.id, enabled: !source.invalid })), allowed_currencies: mockNitroCurrencies } };
 }
 function save(s: MockState, subscription: NitroSubscription, changes: Partial<NitroSubscription>) {
   const next = { ...subscription, ...changes };
@@ -47,6 +48,7 @@ function update(req: Req, s: MockState) {
     if (!s.paymentSources.some((row) => row.id === source && !row.invalid)) return fail(400, 100002, "Unknown payment source");
     return save(s, subscription, { payment_source_id: source });
   }
+  if (typeof req.body.currency === "string") return save(s, subscription, { currency: req.body.currency });
   return save(s, subscription, { status: 1, pause_ends_at: null, pause_reason: null, canceled_at: null, renewal_mutations: null });
 }
 

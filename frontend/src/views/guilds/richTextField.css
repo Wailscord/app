@@ -1,0 +1,16 @@
+.richTextField { min-width: 0; }
+.richTextField .channelTextArea { background: var(--input-background-default); border-color: var(--input-border-default); box-sizing: border-box; margin: 0; }
+.richTextField .buttons { align-self: flex-start; }
+.richTextField[data-toolbar="true"] .channelTextArea { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.richTextField[data-disabled="true"] .scrollableContainer { cursor: not-allowed; opacity: .5; }
+.richTextField .characterCount { bottom: 4px; color: var(--text-muted); font-family: var(--font-code); font-size: 12px; }
+.richTextField .textArea { padding-bottom: 24px; }
+.richTextLength { bottom: 12px; color: var(--text-muted); font-family: var(--font-code); font-size: 12px; inset-inline-end: 14px; pointer-events: none; position: absolute; }
+.richTextLength[data-over="true"] { color: var(--text-feedback-critical); }
+.richTextToolbar { background: var(--background-mod-normal); border-radius: 4px 4px 0 0; display: flex; height: 32px; overflow: hidden; }
+.theme-light .richTextToolbar { background: var(--background-base-lowest); }
+.richTextToolbar > span { border-inline-start: 1px solid var(--border-subtle); height: 20px; margin: 6px; }
+.richTextToolbar > button { align-items: center; background: none; color: var(--interactive-text-default); cursor: pointer; display: flex; justify-content: center; padding: 0; width: 32px; }
+.richTextToolbar > button:hover { background: var(--interactive-background-hover); }
+.richTextToolbar > button[aria-pressed="true"] { background: var(--interactive-background-selected); }
+.richTextEmoji { align-self: center; margin-inline-start: auto; padding-inline-end: 8px; }

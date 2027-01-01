@@ -36,6 +36,16 @@
 }
 .dm_interactiveSelected > .dm_nameplateArt > img { opacity: .9; }
 .dm_nameplateArt[data-animate] > img { transition: opacity .3s ease; }
+.dm_nameplateArt[data-place=member] > img { opacity: .6; }
+.ml-clickable:hover .dm_nameplateArt { --dm-art-strength: 30%; }
+.ml-selected .dm_nameplateArt[data-place=member] { --dm-art-strength: 50%; }
+.ml-selected .dm_nameplateArt[data-place=member] > img { opacity: .9; }
+.dm_nameplateArt[data-place=account] {
+  inset: -1px -1px -1px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--dm-art-color) 10%, transparent), color-mix(in srgb, var(--dm-art-color) 40%, transparent));
+}
+.theme-light .dm_nameplateArt[data-place=account] { background: linear-gradient(90deg, color-mix(in srgb, var(--dm-art-color) 10%, transparent), color-mix(in srgb, var(--dm-art-color) 30%, transparent)); }
+.dm_nameplateArt[data-place=account] > img { mask-image: none; }
 @media (forced-colors: active) {
   .dm_nameplateArt { display: none; }
 }

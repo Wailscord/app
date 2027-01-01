@@ -1,15 +1,20 @@
 import { useRef, useState } from "react";
-import { Avatar, Button, Clickable, Popout, Scroller, Text, Tooltip, cx, openContextMenu } from "@/components/common";
+import { Button, Clickable, Popout, Scroller, Tag, Text, Tooltip, cx, openContextMenu } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { CrownIcon, GroupPlusIcon } from "@/icons";
 import { t } from "@/i18n";
 import { useActivities, useCurrentUser, useOnlineDevice, useRelationship, useStatus, useUser } from "@/stores";
 import { groupMemberLimit } from "@/stores/actions/groupDM";
-import { displayName, userAvatarURL } from "@/utils";
+import { visibleServerTag } from "@/stores/primaryGuild";
+import { isTyping, useTypingStore } from "@/stores/typing";
+import { avatarDecorationURL, displayName, userAvatarURL } from "@/utils";
+import { DMActivity } from "@/views/guilds/DMActivity";
+import { StatusAvatar } from "@/views/guilds/DMAvatar";
+import { Nameplate, useNameplate, usePlateMotion } from "@/views/guilds/DMIdentity";
+import { TagLabel } from "@/views/guilds/ServerTag";
 import { InviteNonFriendsTip } from "@/views/guilds/InviteNonFriendsTip";
 import { NewDMModal } from "@/views/guilds/NewDMModal";
 import { dmRecipientIds } from "@/views/guilds/dmRecipients";
-import { ActivityStatus } from "@/views/members/ActivityStatus";
 import { isStreaming } from "@/views/members/activity";
 import { UserContextMenu, UserPopout } from "@/views/profile";
 import { StyledName } from "@/views/profile/StyledName";
@@ -22,22 +27,27 @@ function GroupMember({ channel, id }: { channel: Channel; id: string }) {
   const activities = useActivities(id);
   const status = presenceToAvatarStatus(useStatus(id), isStreaming(activities));
   const device = useOnlineDevice(id);
+  const typing = useTypingStore(() => isTyping(channel.id, id));
+  const plate = useNameplate(user);
+  const tag = user && visibleServerTag(user);
   const [selected, setSelected] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const animatePlate = usePlateMotion(hovered || selected);
   if (user == null) return <div className="ml-member ml-placeholder">{t("30mdIx")}</div>;
   return (
     <Popout position="left" align="top" spacing={16} shouldShow={selected} onRequestOpen={() => setSelected(true)} onRequestClose={() => setSelected(false)} renderPopout={({ closePopout }) => <UserPopout userId={id} channelId={channel.id} onClose={closePopout} />}>
       <Clickable className={cx("ml-member ml-container ml-clickable", status === "offline" && !selected && "ml-offline", selected && "ml-selected")}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         data-user-id={id} aria-expanded={selected} onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} channelId={channel.id} onClose={close} />)}>
-        <div className="ml-childContainer"><div className="ml-layout ml-memberInner">
-          <div className="ml-avatar"><Avatar src={userAvatarURL(user, selected, 64)} size={32} status={status} device={device} aria-label={user.username} /></div>
+        <div className={cx("ml-childContainer", plate && "ml-plated")}><Nameplate plate={plate} animate={animatePlate} placement="member" /><div className="ml-layout ml-memberInner">
+          <div className="ml-avatar"><StatusAvatar name={user.username} src={userAvatarURL(user, hovered || selected, 64)} status={status === "offline" ? null : status} device={device} typing={typing && status !== "offline"} decoration={avatarDecorationURL(user.avatar_decoration_data?.asset, 38, hovered)} /></div>
           <div className="ml-content">
             <div className="ml-nameAndDecorators">
-              <div className="ml-name"><StyledName className="ml-nameText" name={displayName(user, null, relationship)} styles={user.display_name_styles} animated={hovered} /></div>
+              <div className="ml-name"><StyledName className="ml-nameText" name={displayName(user, null, relationship)} styles={user.display_name_styles} animated={hovered} />{tag && <span className="ml-clanTag"><TagLabel tag={tag} /></span>}</div>
+              {user.bot === true && <Tag type="BOT" verified={((user.public_flags ?? 0) & 65536) !== 0} className="ml-botTag" />}
               {channel.owner_id === id && <Tooltip text={t("MRXZ+x")}><CrownIcon className="ml-ownerIcon" size="custom" width={14} height={14} color="currentColor" aria-label={t("MRXZ+x")} /></Tooltip>}
             </div>
-            <div className="ml-subText"><ActivityStatus userId={id} activities={activities} bot={user.bot} /></div>
+            <div className="ml-subText"><DMActivity user={user} animate={hovered} /></div>
           </div>
         </div></div>
       </Clickable>

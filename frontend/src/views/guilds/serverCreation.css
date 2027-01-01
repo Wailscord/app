@@ -1,41 +1,20 @@
 .guilds-iconInput { flex-direction: column; align-items: center; gap: 4px; }
-.createServerIcon {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  background: transparent;
-  border-radius: 50%;
-  border: 2px dashed var(--text-muted);
-  color: var(--text-default);
-  text-transform: uppercase;
-}
-.createServerIcon:has(img) { border: 0; }
-.createServerIcon img { border-radius: inherit; }
-.createServerIcon:enabled:hover { background: var(--background-mod-normal); color: var(--text-strong); }
-.createServerPlus {
-  position: absolute;
-  top: -3px;
-  inset-inline-end: -3px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  color: white;
-  background: var(--brand-500);
-  border-radius: 50%;
-}
-.guildTemplateSettings, .guildTemplateForm { display: flex; flex-direction: column; gap: 16px; }
+.createServerIcon { position: relative; width: 80px; height: 80px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--interactive-text-default); filter: saturate(var(--saturation-factor, 1)); cursor: pointer; }
+.createServerIcon > svg { display: block; }
+.createServerIcon > img { border-radius: inherit; background: var(--background-mod-normal); }
+.createServerIcon > span { position: absolute; top: 44px; inset-inline: 0; overflow-wrap: anywhere; text-align: center; }
+.guildTemplateSettings > h2 + [data-text-variant] { margin: 0 0 20px; }
 .guildTemplateSettings p + p { margin-top: 8px; }
-.guildTemplateContents { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+.guildTemplateSettings > hr { height: 1px; margin: 20px 0; border: 0; background: var(--border-subtle); }
+.guildTemplateForm { display: flex; flex-direction: column; gap: 20px; }
+.guildTemplateForm > .button { align-self: flex-start; }
+.guildTemplateContents { display: flex; flex-wrap: wrap; padding: 16px; border-radius: var(--radius-sm); background: var(--background-base-lower); }
 .guildTemplateContents > div { flex: 1 1 224px; }
-.guildTemplateContents [data-text-variant] { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.guildTemplateContents [data-text-variant="body-sm/normal"] { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
 .guildTemplateContents svg { flex: none; }
-.guildTemplateActions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.guildTemplateActions > button:nth-last-child(3) { margin-inline-end: auto; }
+.guildTemplateActions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.guildTemplateActions > div { display: flex; flex-wrap: wrap; gap: 16px; margin-inline-start: auto; }
+.guildTemplateSync { margin-top: -12px; }
 .templatePreview .modalScroller { padding-top: 0; }
 .templatePreview .modalBodyInner { padding: 0; }
 .templatePreview .modalHeader { position: absolute; inset: 12px 12px auto auto; z-index: 1; padding: 0; }
@@ -54,7 +33,7 @@
 .templateUsage svg { vertical-align: middle; margin-inline-end: 4px; background: var(--brand-500); color: white; border-radius: 50%; }
 .templateSummary h2, .templateSummary .templateUsage { margin-top: 16px; }
 .templateSummary .templateDescription { margin-top: 8px; white-space: pre-wrap; }
-.templateUsage { background: var(--background-mod-normal); border-radius: 24px; padding: 8px 16px; display: inline-block; }
+.templateUsage { background: var(--background-base-lower); border-radius: 16px; padding: 8px 16px; display: inline-block; }
 .templateSetup { background: var(--background-base-low); padding: 32px 16px 16px; }
 .templateSetup > h2 { text-align: center; margin-bottom: 24px; }
 .templateSetup .guilds-iconInput { margin: 32px 0 16px; }

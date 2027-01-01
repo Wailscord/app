@@ -1,5 +1,6 @@
+import { ControlField } from "@/views/guilds/settings/fields";
 import { useEffect, useState } from "react";
-import { Button, Modal, Text } from "@/components/common";
+import { Button, Modal, Text, Select } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import {
@@ -11,7 +12,7 @@ import { updateUserSettings } from "@/stores/actions/misc";
 import { canViewGuildContent, useAccess } from "@/stores/channelAccess";
 import { refreshed } from "@/stores/copyRefresh";
 import { settingError } from "@/views/settings/prefs";
-import { RadioSetting, SelectSetting, ToggleSetting } from "@/views/settings/ui";
+import { RadioSetting, ToggleSetting } from "@/views/settings/ui";
 import { NotificationOverrides } from "./NotificationOverrides";
 import {
   NOTIFY_HIGHLIGHTS_DISABLED, NOTIFY_HIGHLIGHTS_ENABLED, activityPatch, canSetActivityAlerts, levelPatch,
@@ -33,7 +34,7 @@ function ActivityAlerts({ guildId }: { guildId: string }) {
   }
   return <section>
     <div>
-      <Text variant="body-md/semibold" color="text-strong">{t("D9yVAH")}</Text>
+      <Text variant="body-md/medium" color="text-strong">{t("D9yVAH")}</Text>
       <Text variant="body-sm/normal" color="text-subtle">{t("0PhAOH")}</Text>
     </div>
     <ToggleSetting title={t("u6dc5B")} subtitle={t("z8Td48")} value={nag} disabled={saving} onChange={(v) => save("disableRaidAlertNag", v)} />
@@ -55,14 +56,14 @@ function GuildNotifications({ guildId, userId, close }: { guildId: string; userI
   const levels = notificationLevels(modern);
   const current = selectedLevel(guildMessageNotifications(settings), modern, (settings.flags & GuildFlags.UNREADS_ALL_MESSAGES) !== 0);
   const update = (patch: Parameters<typeof updateGuildNotificationSettings>[1]) => updateGuildNotificationSettings(guildId, patch).catch(settingError);
-  return <Modal title={t("h850Ss")} onClose={close} size="large" className="guildNotifications"
+  return <Modal title={t("h850Ss")} onClose={close} className="guildNotifications"
     footer={<Button onClick={close}>{t("i4jeWR")}</Button>}>
     <section>
       <ToggleSetting title={tx("J+7D9E", { name: guild.name })} subtitle={t("8wbTQ6")}
         value={muted} onChange={(on) => update(on ? muteSettings(-1) : { muted: false, mute_config: null })} />
-      {muted && <SelectSetting title={t("Ztu2Yo")} value={String(settings.mute_config?.selected_time_window ?? -1)}
+      {muted && <ControlField label={t("Ztu2Yo")}><Select aria-label={t("Ztu2Yo")} value={String(settings.mute_config?.selected_time_window ?? -1)}
         options={MUTE_DURATIONS.map(({ key, value }) => ({ label: t(key), value: String(value) }))}
-        onChange={(duration) => update(muteSettings(Number(duration)))} />}
+        onChange={(duration) => update(muteSettings(Number(duration)))} /></ControlField>}
     </section>
     <section>
       <RadioSetting title={t("lprV7V")} value={current ? String(levels.indexOf(current)) : ""} disabled={muted}

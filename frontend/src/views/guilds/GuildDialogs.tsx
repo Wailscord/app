@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { Button, Modal, Select, Spinner, Text } from "@/components/common";
+import { Button, Modal, Spinner, Text } from "@/components/common";
+import { SearchableSelect } from "@/components/common/Select";
 import { t } from "@/i18n";
 import type { GuildDialog, GuildSettingsTab } from "@/markdown/guildLinks";
 import { navigateToDefault, navigateToGuild, openAppDirectory } from "@/router";
@@ -14,6 +15,7 @@ import { useUserStore } from "@/stores/user";
 import { getGuildFolders, getGuildPositions, useUserSettingsStore } from "@/stores/userSettings";
 import { openGuildNotifications } from "@/views/menus/GuildNotifications";
 import { openBoostPerks } from "@/views/guildSpace/boosts/BoostPerks";
+import { fuzzy } from "@/utils/fuzzy";
 import { openModal } from "@/views/menus/shared";
 import { closeSettings } from "@/views/settings/store";
 import { useServerSession } from "./ServerIconInput";
@@ -77,7 +79,7 @@ function GuildSettingsPicker({ tab, close }: { tab?: GuildSettingsTab; close: ()
   const eligible = useAccess(select);
   if (!active) return null;
   const value = selected && eligible.includes(selected) ? selected : undefined;
-  const options = eligible.map((id) => ({ value: id, label: getGuild(id)?.name }));
+  const options = eligible.map((id) => ({ value: id, label: getGuild(id)?.name ?? "" }));
   const current = () => sameSession(useUserStore.getState());
   function choose() {
     if (!value || !current() || !visible([value]).length) return;
@@ -95,8 +97,8 @@ function GuildSettingsPicker({ tab, close }: { tab?: GuildSettingsTab; close: ()
     <div className="guildPickerSection">
       <Text variant="body-md/medium">{t(onboarding ? "xMW8FH" : template ? "oTbFQg" : "7dJ16X")}</Text>
       <div className="guildPickerRow">
-        <Select aria-label={t("etZ9tX")} placeholder={t("etZ9tX")} value={value}
-          options={options} disabled={!options.length} onChange={setSelected} />
+        <SearchableSelect label={t("etZ9tX")} placeholder={t("etZ9tX")} value={value ?? ""} text={getGuild(value)?.name ?? ""}
+          options={(query) => options.filter(({ label }) => fuzzy(query.trim().toLowerCase(), label.toLowerCase()))} disabled={!options.length} onChange={setSelected} />
         <Button disabled={!value} onClick={choose}>{t("LhlgY9")}</Button>
       </div>
     </div>

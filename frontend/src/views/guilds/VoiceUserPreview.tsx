@@ -221,7 +221,7 @@ function VoicePreviewContent(props: PreviewProps) {
     if (!visibleVoiceActivity(a) || embedded.some(r => r.app.id === a.application_id)) continue;
     const valid = () => active(a);
     const playing = a.type === ActivityType.PLAYING;
-    rows.push(spotifyParty(a) ? <SpotifyCard key={key} userId={user.id} activity={a} modal={false} voice={{ current: valid, close }} /> :
+    rows.push(spotifyParty(a) ? <SpotifyCard key={key} userId={user.id} activity={a} voice={{ current: valid, close }} /> :
       <section key={key} className="vu-presence" onClickCapture={e => { if (!valid()) { e.stopPropagation(); close(); } }}>
         <Text variant="body-xs/medium" color="text-muted">{t(playing ? "J4MQFX" : a.type === ActivityType.WATCHING ? "xeqvTg" : "ep6av7")}</Text>
         <PresenceDetails activity={a} current={valid} close={close} />

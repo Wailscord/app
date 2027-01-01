@@ -1,9 +1,10 @@
-import { Button, FormItem, Popout, type PopoutProps } from "@/components/common";
+import { Button, Popout, type PopoutProps, TextButton } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { ReactionIcon } from "@/icons";
 import { t } from "@/i18n";
 import { EmojiPicker } from "@/views/expression";
 import { ForumEmoji } from "@/views/forum/PostTags";
+import { ControlField } from "./settings/fields";
 import "./forumEmojiSettings.css";
 
 type Selection = NonNullable<Channel["default_reaction_emoji"]>;
@@ -20,13 +21,13 @@ export function ForumEmojiPicker({ channel, onSelect, children, position }: {
 export function ForumReactionSettings({ channel, reaction, onChange, disabled }: {
   channel: Channel; reaction: Selection | null; onChange: (reaction: Selection | null) => void; disabled: boolean;
 }) {
-  return <FormItem title={t("8ao1+E")} description={t("SdbF0q")}>
+  return <ControlField label={t("8ao1+E")} description={t("SdbF0q")} disabled={disabled}>
     <div className="forumReactionSettings">
       <div className="forumReactionControls">
         <ForumEmojiPicker channel={channel} position="right" onSelect={onChange}>
           <Button disabled={disabled}>{t("59QgaD")}</Button>
         </ForumEmojiPicker>
-        {reaction && <Button variant="link" disabled={disabled} onClick={() => onChange(null)}>{t("N86XcP")}</Button>}
+        {reaction && <TextButton variant="critical" disabled={disabled} onClick={() => onChange(null)}>{t("N86XcP")}</TextButton>}
       </div>
       <div className="forumReactionPreview">
         <div className="forumPreviewBody" aria-hidden="true">
@@ -42,5 +43,5 @@ export function ForumReactionSettings({ channel, reaction, onChange, disabled }:
         </div>
       </div>
     </div>
-  </FormItem>;
+  </ControlField>;
 }

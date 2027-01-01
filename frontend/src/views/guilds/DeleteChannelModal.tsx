@@ -31,12 +31,11 @@ function CannotDelete({ guild, block, close, leaveSettings }: Omit<Props, "chann
     leaveSettings?.();
     openGuildSettings(guild.id, page);
   }
-  return <Modal title={t("TY/V+H")} size="small" onClose={close} footer={<Button onClick={close}>{t("BddRzS")}</Button>}>
-    <Text>{tx(block === "updates" ? "kB1f+3" : block === "todo" ? "/rjozD" : "Nf5ptw", {
+  return <Modal title={t("TY/V+H")} size="small" onClose={close} footer={<Button onClick={close}>{t("BddRzS")}</Button>}
+    subtitle={tx(block === "updates" ? "kB1f+3" : block === "todo" ? "/rjozD" : "Nf5ptw", {
       reason: t("1B1/NB"), onClick: page, $link: (children, key) => canOpenGuildTab(guild.id, page) ?
         <button key={key} type="button" className="guildSafetyLink wc-focus-ring" onClick={go}>{children}</button> : children,
-    })}</Text>
-  </Modal>;
+    })} />;
 }
 
 function useSubscriberCount(guild: Guild, channel: Channel) {
@@ -85,12 +84,11 @@ function DeleteConfirmation({ channel, guild, deletion, close, leaveSettings }: 
       setBusy(false);
     }
   }
-  return <Modal title={title} size="small" onClose={close} footer={<>
+  return <Modal title={title} subtitle={description} size="small" onClose={close} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
     <Button variant="danger" submitting={busy} onClick={confirm}>{title}</Button>
   </>}>
-    <Text>{description}</Text>
-    {count > 0 && <Text>{tx("Ze005A", { count })}</Text>}
+        {count > 0 && <Text>{tx("Ze005A", { count })}</Text>}
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
   </Modal>;
 }

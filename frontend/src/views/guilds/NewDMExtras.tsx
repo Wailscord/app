@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Avatar, Button, Clickable, Modal, Text, TextInput, Tooltip, cx } from "@/components/common";
 import type { Channel, User } from "@/discord/types";
-import { CameraIcon, NitroWheelIcon } from "@/icons";
+import { NitroWheelIcon } from "@/icons";
 import { t, type MessageKey } from "@/i18n";
 import { showToast } from "@/extensions/registry";
 import { channelPath, navigate } from "@/router";
@@ -13,7 +13,7 @@ import { channelIconURL, privateChannelName, relativeTime, timestampFromId } fro
 import { groupDMName } from "@/views/menus/groupDM";
 import { openModal } from "@/views/menus/shared";
 import { openNitroPurchase } from "@/views/nitroOrbs";
-import { ImageSelector } from "@/views/settings/ProfileImagePicker";
+import { GroupIconEditor } from "@/views/channelHeader/GroupIconEditor";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
 
 const raised = 25;
@@ -21,14 +21,10 @@ const raised = 25;
 export function GroupDetailsForm({ people, name, setName, icon, setIcon }: {
   people: User[]; name: string; setName(name: string): void; icon: string | null; setIcon(icon: string | null): void;
 }) {
-  const [picking, setPicking] = useState(false);
   const label = t("YynaLK");
   return <div className="dm-details">
-    {picking && <ImageSelector group field="avatar" canAnimate onChange={setIcon} close={() => setPicking(false)} />}
-    <button type="button" className="dm-groupIcon wc-focus-ring" aria-label={t("0qPSMV")} onClick={() => setPicking(true)}>
-      {icon ? <img src={icon} alt="" /> : <CameraIcon size="sm" />}
-    </button>
-    <Text variant="body-sm/medium" color="text-muted" aria-hidden>{label}</Text>
+    <GroupIconEditor petite className="dm-groupIcon" src={icon} onChange={setIcon} />
+    <Text variant="body-sm/medium" color="text-muted" className="dm-detailsLabel" aria-hidden>{label}</Text>
     <TextInput aria-label={label} value={name} onChange={setName} maxLength={100} placeholder={privateChannelName({ id: "0", type: 3 }, people)} />
   </div>;
 }
@@ -36,7 +32,7 @@ export function GroupDetailsForm({ people, name, setName, icon, setIcon }: {
 export function confirmNewGroup(ids: readonly string[], create: () => void) {
   const groups = matchingGroups(ids);
   if (!groups.length) return create();
-  openModal((close) => <Modal size="small" title={t("uFHxNd")} subtitle={t("rIsSqE")} onClose={close} footer={<>
+  openModal((close) => <Modal title={t("uFHxNd")} subtitle={t("rIsSqE")} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     <Button onClick={() => { close(); create(); }}>{t("KCNNJu")}</Button>
   </>}>
@@ -87,7 +83,7 @@ function upgradeLabel(premiumType?: number | null): MessageKey { return premiumT
 
 function NitroButton({ close }: { close?(): void }) {
   const me = useCurrentUser();
-  return <Button icon={NitroWheelIcon} size={close ? "medium" : "small"} onClick={() => { close?.(); openNitroPurchase(); }}>{t(upgradeLabel(me?.premium_type))}</Button>;
+  return <Button variant="expressive" icon={NitroWheelIcon} size={close ? "medium" : "small"} onClick={() => { close?.(); openNitroPurchase(); }}>{t(upgradeLabel(me?.premium_type))}</Button>;
 }
 
 export function MemberCount({ count }: { count: number }) {

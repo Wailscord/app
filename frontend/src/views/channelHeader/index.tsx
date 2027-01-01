@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Avatar, Button, Clickable, Modal, Popout, Text, openContextMenu } from "@/components/common";
+import { useMemo, useState, type ReactNode, type Ref } from "react";
+import { Button, Clickable, Modal, Popout, Text, cx, openContextMenu } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { ChannelType } from "@/discord/types";
 import { Browser } from "@wailsio/runtime";
@@ -11,7 +11,7 @@ import { useHeaderShortcut } from "@/keybinds";
 import { Markdown, parseTopic } from "@/markdown";
 import { usePhone } from "@/platform/phone";
 import { channelPath, navigate } from "@/router";
-import { getUser, hasUnreadPins, isForumLike, isInterviewChannel, isThread, useActiveThreads, useCan, useChannel, useGuild, useOnlineDevice, useReadStateStore, useStatus, useUser } from "@/stores";
+import { hasUnreadPins, isForumLike, isInterviewChannel, isSystemDM, isThread, useActiveThreads, useCan, useChannel, useGuild, useReadStateStore, useUser } from "@/stores";
 import { isModeratorReportChannel } from "@/stores/channel";
 import { gameForum } from "@/stores/actions/forumCreate";
 import { MANAGE_CHANNEL } from "@/stores/actions/channelSettings";
@@ -19,31 +19,34 @@ import { setForumGuideHidden, useForumGuideHidden } from "@/stores/forumGuide";
 import { useConversationAccess } from "@/stores/conversations";
 import { toggleHighlighting, useHighlighting } from "@/views/chat/conversations/visibility";
 import { toggleTopics, useCanShowSummaries, useTopicsVisible } from "@/stores/summaries";
-import { displayName, privateChannelName, userAvatarURL } from "@/utils";
+import { privateChannelName } from "@/utils";
 import { useInterview } from "@/views/chat/interview";
 import { DirectSafety } from "@/views/chat/safety/DirectSafety";
 import { ReviewDecisions } from "@/views/guilds/review/ApplicationDetails";
 import { GuildBreadcrumb } from "@/views/favorites/GuildBreadcrumb";
+import { VoiceStatus } from "@/views/guilds/VoiceStatus";
 import { useFriendsDock } from "@/views/friends/dock/DockPlacement";
 import { NewDMModal } from "@/views/guilds/NewDMModal";
 import { ChannelContextMenu } from "@/views/menus";
 import { NotificationsButton } from "./NotificationsButton";
 import { PinsPopout } from "@/views/pins";
-import { openUserProfileModal } from "@/views/profile";
 import { ChannelSearch } from "@/views/search";
 import { ThreadMenuButton, ThreadsButton } from "@/views/threads";
 import { useChatSidePanel, useUIState } from "@/views/uiState";
 import { AppChannelActions } from "@/views/activities/AppChannelActions";
 import { CallActions } from "./CallActions";
 import { CallVerifiedShield } from "@/views/audio/VoiceVerification";
-import { RoomControls } from "@/views/audio/living/RoomControls";
+import { RoomControls, RoomReturn } from "@/views/audio/living/RoomControls";
 import { LinkedChannel, LinkedTopic } from "./LinkedChannel";
 import { FollowChannel } from "./FollowChannel";
 import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
+import { DMTitle } from "./DMTitle";
 import { GroupDMTitle } from "./GroupDMTitle";
 import { HeaderIcon } from "./HeaderIcon";
 import { HeaderMenu } from "./HeaderMenu";
 import "./header.css";
+
+const noRooms: [] = [];
 
 function PinsButton({ channel }: { channel: Channel }) {
   const [open, setOpen] = useState(false);
@@ -52,7 +55,7 @@ function PinsButton({ channel }: { channel: Channel }) {
     if (action === "pins") setOpen(!open);
     else if (open && action !== "readTop") setOpen(false);
   });
-  return <Popout shouldShow={open} onRequestOpen={() => setOpen(true)} onRequestClose={() => setOpen(false)} align="right" animation="none" autoInvert={false} renderPopout={({ closePopout }) => <PinsPopout channel={channel} onClose={closePopout} />}><HeaderIcon icon={PinIcon} label={t("mp1N/2")} selected={open} badge={hasUnreadPins(channel.id)} /></Popout>;
+  return <Popout shouldShow={open} onRequestOpen={() => setOpen(true)} onRequestClose={() => setOpen(false)} align="right" animation="none" autoInvert={false} renderPopout={({ closePopout }) => <PinsPopout channel={channel} onClose={closePopout} />}><HeaderIcon icon={PinIcon} label={t("mp1N/2")} selected={open} aria-haspopup="dialog" badge={hasUnreadPins(channel.id)} /></Popout>;
 }
 
 function TopicModal({ channel, onClose }: { channel: Channel; onClose: () => void }) {
@@ -64,9 +67,10 @@ function TopicModal({ channel, onClose }: { channel: Channel; onClose: () => voi
 function Topic({ channel }: { channel: Channel }) {
   const [open, setOpen] = useState(false);
   const nodes = useMemo(() => parseTopic(channel.topic ?? ""), [channel.topic]);
-  if (!channel.topic) return null;
-  return <><div className="divider" /><Clickable className="topic expandable" aria-label={t("mKwsSp")}
-    onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={channel} includeTopic onClose={close} />)} onClick={(e) => { if (!(e.target instanceof Element) || e.target.closest("a,.mention,.emojiContainer") == null) setOpen(true); }}><span className="body-sm/medium"><Markdown nodes={nodes} channelId={channel.id} guildId={channel.guild_id} /></span></Clickable>
+  const linked = channel.linked_lobby != null;
+  if (!channel.topic && !linked) return null;
+  return <><div className={linked ? "topicBar" : "dot"} /><Clickable className="topic expandable" aria-label={t("mKwsSp")}
+    onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={channel} includeTopic onClose={close} />)} onClick={(e) => { if (!(e.target instanceof Element) || e.target.closest("a,.mention,.emojiContainer") == null) setOpen(true); }}><span className="body-sm/medium">{channel.topic ? <Markdown nodes={nodes} channelId={channel.id} guildId={channel.guild_id} /> : t("XJVlf/")}</span></Clickable>
     {open && <TopicModal channel={channel} onClose={() => setOpen(false)} />}</>;
 }
 
@@ -84,31 +88,46 @@ function ParentButton({ thread }: { thread: Channel }) {
     onClick={() => navigate(channelPath(thread.guild_id ?? null, parent.id))} />;
 }
 
+function ThreadParent({ thread }: { thread: Channel }) {
+  const parent = useChannel(thread.parent_id);
+  const Icon = parent && channelTypeIcon(parent);
+  return <>
+    {Icon && <div className="iconWrapper channelIcon"><Icon size="refresh_sm" className="icon" /></div>}
+    <Clickable className="parentChannel titleWrapper body-md/medium" aria-label={parent?.name ? t("UTypEu", { destination: parent.name }) : t("rzxnQ8")}
+      onContextMenu={parent && ((event) => openContextMenu(event, (close) => <ChannelContextMenu channel={parent} title onClose={close} />))}
+      onClick={() => navigate(channelPath(thread.guild_id ?? null, thread.parent_id))}>
+      {parent?.name ?? t("13/7kX")}
+    </Clickable>
+    <ChevronSmallRightIcon className="headerCaret" size="custom" width={10} height={24} />
+  </>;
+}
+
 function HeaderTitle({ channel, icon, voiceChat }: ChannelHeaderProps) {
-  const recipientId = channel.recipient_ids?.[0] ?? channel.recipients?.[0]?.id;
-  const user = useUser(recipientId) ?? channel.recipients?.[0];
-  const status = useStatus(recipientId ?? "");
-  const device = useOnlineDevice(recipientId ?? "");
+  const recipient = channel.recipients?.[0];
+  const user = useUser(channel.recipient_ids?.[0] ?? recipient?.id) ?? recipient;
   const parent = useChannel(channel.parent_id);
   const Icon = channelTypeIcon(channel);
   const phone = usePhone();
   const guild = useGuild(channel.guild_id);
-  const name = channel.type === ChannelType.GUILD_DIRECTORY && guild?.features.includes("HUB") ? t("Dy2aht", { guildName: channel.name ?? "" }) : channel.guild_id == null ? privateChannelName(channel, channel.recipients ?? channel.recipient_ids?.flatMap((id) => { const u = getUser(id); return u == null ? [] : [u]; }) ?? []) : channel.name;
+  if (channel.type === ChannelType.DM && user) return <div className="children"><DMTitle channel={channel} user={user} /></div>;
+  const name = channel.type === ChannelType.GUILD_DIRECTORY && guild?.features.includes("HUB") ? t("Dy2aht", { guildName: channel.name ?? "" })
+    : channel.guild_id == null ? privateChannelName(channel, channel.recipients ?? []) : channel.name;
+  const post = isThread(channel) && parent != null && isForumLike(parent);
+  const call = voiceChat?.call;
+  if (call && channel.type === ChannelType.GUILD_STAGE_VOICE) return <div className="children" ref={call.title} />;
+  const title = <>
+    {!(post && !phone) && <div className="iconWrapper channelIcon">{icon ?? <Icon size="refresh_sm" className="icon" />}</div>}
+    <LinkedChannel channel={channel}><div className="titleWrapper"><h1 className="title body-md/medium" onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={channel} title onClose={close} />)}>
+      {name}
+      {voiceChat?.room && ` \xB7 ${t("wRLmM0")}`}
+    </h1>{call?.joined && !!channel.status && <VoiceStatus id={channel.id} rooms={noRooms} collapsed={false} />}</div></LinkedChannel>
+  </>;
   return <div className="children">
     <GuildBreadcrumb guildId={channel.guild_id} channelId={channel.id} />
-    {!phone && isThread(channel) && channel.parent_id != null && <>
-      <Clickable className="parentChannel" aria-label={parent?.name ? t("UTypEu", { destination: parent.name }) : t("rzxnQ8")}
-        onClick={() => navigate(channelPath(channel.guild_id ?? null, channel.parent_id))}>
-        {parent?.name ?? t("13/7kX")}
-      </Clickable>
-      <ChevronSmallRightIcon className="headerCaret" size="xs" />
-    </>}
-    {channel.type === ChannelType.DM && user != null ? <Avatar className="dmHeaderAvatar" src={userAvatarURL(user, false, 20)} size={20} status={status === "invisible" ? "offline" : status} device={device} aria-label={displayName(user)} /> : <div className="iconWrapper channelIcon">{icon ?? <Icon size="refresh_sm" className="icon" />}</div>}
-    <LinkedChannel channel={channel}><div className="titleWrapper"><h1 className="title body-md/medium" onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={channel} onClose={close} />)}>
-      {channel.type === ChannelType.DM && user != null ? <Clickable onClick={() => openUserProfileModal(user.id)}>{displayName(user)}</Clickable> : name}
-      {voiceChat?.room && ` \xB7 ${t("wRLmM0")}`}
-    </h1></div></LinkedChannel>
-    {(channel.type === ChannelType.DM || channel.type === ChannelType.GUILD_VOICE) && <CallVerifiedShield channelId={channel.id} />}
+    {!phone && isThread(channel) && channel.parent_id != null && <ThreadParent thread={channel} />}
+    {call?.joined && voiceChat?.room ? <RoomReturn channel={channel}>{title}</RoomReturn> : title}
+    {channel.type === ChannelType.GUILD_VOICE && <CallVerifiedShield channelId={channel.id} />}
+    {call && <div className="callHeaderTitle" ref={call.title} />}
     {!phone && channel.type === ChannelType.GUILD_ANNOUNCEMENT && <FollowChannel key={channel.id} channel={channel} />}
     {voiceChat?.full ? <Button size="small" variant="secondary" onClick={() => voiceChat.showChat?.(false)}>{t("vLgj1J")}</Button> : !phone && <Topic channel={channel} />}
   </div>;
@@ -157,7 +176,10 @@ interface ChannelHeaderProps {
   channel: Channel;
   icon?: ReactNode;
   profileDisabled?: boolean;
-  voiceChat?: { open: boolean; toggle: () => void; room?: boolean; full?: boolean; showChat?(full: boolean): void };
+  voiceChat?: {
+    open: boolean; toggle: () => void; room?: boolean; full?: boolean; showChat?(full: boolean): void;
+    call?: { joined: boolean; title: Ref<HTMLDivElement>; tools: Ref<HTMLDivElement> };
+  };
 }
 
 function HighlightToggle({ channelId }: { channelId: string }) {
@@ -200,12 +222,14 @@ function HeaderToolbar({ channel, voiceChat, profileDisabled }: ChannelHeaderPro
   const thread = isThread(channel);
   const parent = useChannel(thread ? channel.parent_id : null);
   const browser = thread ? parent : channel;
+  if (isSystemDM(channel)) return <div className="toolbar"><ChannelSearch channel={channel} /></div>;
   if (channel.type === ChannelType.GUILD_DIRECTORY) return <div className="toolbar">
     <MemberToggle channel={channel} />
     <ChannelSearch channel={channel} />
   </div>;
   return (
     <div className="toolbar">
+      {voiceChat?.call && <div className="callHeaderTools" ref={voiceChat.call.tools} />}
       {isInterviewChannel(channel) && <InterviewButtons key={`interview-${channel.id}`} channelId={channel.id} />}
       {dm ? <CallActions key={`call-${channel.id}`} channel={channel} />
         : !voiceChat && browser && !isForumLike(browser) && <ThreadsButton key={channel.id} channel={browser} />}
@@ -218,7 +242,7 @@ function HeaderToolbar({ channel, voiceChat, profileDisabled }: ChannelHeaderPro
       {!(thread && channel.thread_metadata?.archived) && <MemberToggle channel={channel} voiceChat={voiceChat} profileDisabled={profileDisabled} />}
       {channel.type === ChannelType.GUILD_TEXT && <TopicsToggle channelId={channel.id} />}
       {channel.type === ChannelType.DM && !!channel.safety_warnings?.length && <DirectSafety key={`safety-${channel.id}`} channel={channel} header />}
-      {thread && <ThreadMenuButton thread={channel} />}
+      {thread && <ThreadMenuButton thread={channel} split={false} />}
       {channel.type === ChannelType.GUILD_APP && <AppChannelActions channel={channel} expandChat={voiceChat?.open && !voiceChat.full ? () => voiceChat.showChat?.(true) : undefined} />}
       <Slot name="channel.header.toolbar" props={{ channel }} />
       <ChannelSearch channel={channel} />
@@ -255,7 +279,7 @@ function PhoneToolbar({ channel, voiceChat, profileDisabled }: ChannelHeaderProp
       {dm && <AddFriendsButton channel={channel} />}
       {channel.type === ChannelType.GUILD_TEXT && <TopicsToggle channelId={channel.id} />}
       {channel.type === ChannelType.GUILD_ANNOUNCEMENT && <FollowChannel channel={channel} />}
-      {thread && <ThreadMenuButton thread={channel} />}
+      {thread && <ThreadMenuButton thread={channel} split={false} />}
       {channel.type === ChannelType.GUILD_APP && <AppChannelActions channel={channel} expandChat={voiceChat?.open && !voiceChat.full ? () => voiceChat.showChat?.(true) : undefined} />}
       <Slot name="channel.header.toolbar" props={{ channel }} />
     </HeaderMenu>}
@@ -264,7 +288,7 @@ function PhoneToolbar({ channel, voiceChat, profileDisabled }: ChannelHeaderProp
 
 export function ChannelHeader({ channel, voiceChat, profileDisabled, icon }: ChannelHeaderProps) {
   const Toolbar = usePhone() ? PhoneToolbar : HeaderToolbar;
-  return <section className="channelHeader container themed" aria-label={t("BIYAqa")}>
+  return <section className={cx("channelHeader container themed", voiceChat?.call?.joined && "callHeader theme-dark theme-midnight images-dark")} aria-label={t("BIYAqa")}>
     <div className="upperContainer">
       {channel.type === ChannelType.GROUP_DM ? <GroupDMTitle key={channel.id} channel={channel} /> : <HeaderTitle channel={channel} icon={icon} voiceChat={voiceChat} />}
       <Toolbar channel={channel} voiceChat={voiceChat} profileDisabled={profileDisabled} />

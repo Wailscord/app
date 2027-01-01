@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Button, Modal, Text, TextInput, cx } from "@/components/common";
+import { Button, Modal, Text, TextInput } from "@/components/common";
+import { Shaker } from "@/components/common/Shaker";
 import { announce } from "@/components/common/announce";
 import { ChannelType, type Channel, type User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
@@ -18,6 +19,7 @@ import { getGuild, useGuildStore } from "@/stores/guild";
 import { memberOf, useMemberStore } from "@/stores/member";
 import { useUserStore } from "@/stores/user";
 import { loadUserAffinities, useUserAffinities } from "@/stores/userAffinities";
+import { userAvatarURL } from "@/utils";
 import { userName } from "@/utils/names";
 import { privateCallRequest, useLiveVoice } from "@/views/audio/liveVoice";
 import { useUIState } from "@/views/uiState";
@@ -125,7 +127,11 @@ function Recipient({ id, remove }: { id: string; remove(): void }) {
   const user = useUser(id);
   if (!user) return null;
   const name = nameOf(user);
-  return <button type="button" className="dm-recipient body-sm/medium" aria-label={t("txPV7k", { name })} onClick={remove}><span>{name}</span><XSmallIcon size="xs" /></button>;
+  return <span className="dm-recipient">
+    <img src={userAvatarURL(user, false, 32)} alt="" />
+    <Text tag="span" variant="body-sm/normal" color="none">{name}</Text>
+    <button type="button" className="wc-focus-ring" aria-label={t("txPV7k", { name })} onClick={remove}><XSmallIcon size="xs" /></button>
+  </span>;
 }
 
 function NoPicker({ channel, onClose }: { channel?: Channel; onClose(): void }) {
@@ -168,7 +174,13 @@ function Picker({ channel, location, onClose, limit, raised, upsell }: NewDMModa
   const [active, setActive] = useState(0);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<string | null>(null);
-  const [shakes, setShakes] = useState(0);
+  const [shakes, setShakes] = useState(0), [shaking, setShaking] = useState(false);
+  useEffect(() => {
+    if (!shakes) return;
+    setShaking(true);
+    const timer = setTimeout(() => setShaking(false), 300);
+    return () => clearTimeout(timer);
+  }, [shakes]);
   const group = channel?.type === ChannelType.GROUP_DM;
   const existing = useMemo(() => dmRecipientIds(channel), [channel]);
   const term = useDeferredValue(query.trim().replace(/^@/, ""));
@@ -203,25 +215,25 @@ function Picker({ channel, location, onClose, limit, raised, upsell }: NewDMModa
   const subtitle = raised ? undefined : !channel ? t("t9mhPt", { number: limit }) : remaining <= 0 ? t("xYr004", { number: limit }) : t("barkEr", { number: remaining });
   const create = <Button disabled={!selection.length} onClick={submit}>{t(selection.length > 1 || channel ? "h1/FMu" : "bA875g")}</Button>;
   const people = selection.map(getUser).filter((user): user is User => user != null);
-  return <Modal title={t(!channel ? "jD1qzM" : group ? "NB5DFD" : "PWkO7+")} subtitle={subtitle} size="small" className="dm-picker" onClose={onClose}
-    footer={group ? <GroupInviteLink channel={channel} /> : <div className="dm-footer">
-      {!channel && selection.length > 1 && <GroupDetailsForm people={people} name={name} setName={setName} icon={icon} setIcon={setIcon} />}
-      <div className="dm-actions">{!channel && <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>}{create}</div>
-    </div>}>
+  return <Modal title={t(!channel ? "jD1qzM" : group ? "NB5DFD" : "PWkO7+")} subtitle={subtitle} className="dm-picker listModal" onClose={onClose}
+    footerInput={group ? <GroupInviteLink channel={channel} /> : !channel && selection.length > 1 && <GroupDetailsForm people={people} name={name} setName={setName} icon={icon} setIcon={setIcon} />}
+    footer={<>{!channel && <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>}{!group && create}</>}>
+    <div className="modalListControls">
     {raised && <MemberCount count={total} />}
     <div className="dm-search" ref={searchBar}>
       <TextInput inputRef={search} autoFocus autoComplete="off" value={query} onChange={change} onKeyDown={onKeyDown} aria-label={t("5h0QOP")}
         placeholder={selection.length ? "" : t("5h0QOP")} helperText={t(selection.some((id) => !isFriend(id)) ? "xHuK72" : "FIHggl")}
         role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls={listId} aria-expanded={rows.length > 0}
         aria-activedescendant={rows.length ? rowId(current) : undefined}
-        prefix={<span className="dm-recipients"><Text tag="span" variant="body-md/normal" color="text-muted">{t("kHyiXs")}</Text>
-          {selection.map((id) => <Recipient key={id} id={id} remove={() => pick(id)} />)}</span>} />
+        prefix={selection.length ? <span className="dm-recipients" role="group" aria-label={t("kHyiXs")}>
+          {selection.map((id) => <Recipient key={id} id={id} remove={() => pick(id)} />)}</span> : undefined} />
       {group && <Button disabled={!selection.length} onClick={submit}>{t("OYkgVk")}</Button>}
     </div>
     <InviteNonFriendsTip target={searchBar} />
+    </div>
     <PeopleList sections={sections} titled={!!term} collapsed={collapsed} toggleSection={toggleSection} active={current} setActive={setActive} group={group}
       pick={pick} isChecked={(id) => selection.includes(id) || existing.has(id)}
-      isDisabled={(id) => existing.has(id) || (!selection.includes(id) && remaining <= 0 && !upsell)} />
-    {upsell && remaining <= 0 && <div key={shakes} className={cx("dm-limitWrap", shakes > 0 && "dm-shake")}><GroupLimitBanner /></div>}
+      isDisabled={(id) => existing.has(id) || (!selection.includes(id) && remaining <= 0 && !upsell)}
+      overlay={upsell && remaining <= 0 && <Shaker shaking={shaking} intensity={1.4} className="dm-limitWrap"><GroupLimitBanner /></Shaker>} />
   </Modal>;
 }

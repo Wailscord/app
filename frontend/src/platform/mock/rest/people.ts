@@ -20,6 +20,7 @@ import { iso, sf } from "../util";
 import { type Req, type Route, fail, isRecord, noContent, notFound, ok, q1 } from "./core";
 import { visibleConnections } from "./connections";
 import { searchMembers, supplemental } from "./memberSearch";
+import { bulkMemberRoutes } from "./bulkMembers";
 import { moderationRoutes } from "./moderation";
 import { threadRoutes } from "./threads";
 import { patchCallRegion, patchVoiceMember, voiceRegions } from "./voiceMember";
@@ -500,6 +501,7 @@ export const peopleRoutes: Route[] = [
   ...backgroundRoutes,
   ...profileContentRoutes,
   ...moderationRoutes,
+  ...bulkMemberRoutes,
   { method: "POST", pattern: /^\/guilds\/(\d+)\/members-search$/, handler: (req) => searchMembers(req, USERS) },
   { method: "POST", pattern: /^\/guilds\/(\d+)\/members\/supplemental$/, handler: (req) => supplemental(req, USERS) },
   { method: "POST", pattern: /^\/auth\/verify\/resend$/, handler: (_, s) => {

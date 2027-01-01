@@ -1,8 +1,8 @@
+import type { ReactNode } from "react";
 import type { MenuEntry } from "@/components/common";
 import type { Channel, ChannelOverride } from "@/discord/types";
 import { ChannelType } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { EyeIcon } from "@/icons";
 import {
   getChannel, getChannelOverrides, getForumParent, getGuild, getSettings, guildMessageNotifications, hasJoinedThread,
   GuildFlags, isArchivedThread, isChannelMuted, isForumLike, isMuted, isOptInEnabled, isThread, MessageNotifications,
@@ -23,14 +23,13 @@ export function report(promise: Promise<unknown>) {
   void promise.catch(showActionError);
 }
 
-export function showAllChannelsEntries(guildId: string, withIcon = false): MenuEntry[] {
+export function showAllChannelsEntries(guildId: string): MenuEntry[] {
   if (!supportsChannelOptIn(guildId)) return [];
   const checked = !isOptInEnabled(guildId);
-  const label = t("FB2ZZV");
   return [{
     type: "checkbox",
     id: "opt-in",
-    label: withIcon ? <span style={{ display: "flex", alignItems: "center", gap: 8 }}><EyeIcon size="sm" />{label}</span> : label,
+    label: t("FB2ZZV"),
     checked,
     action: () => report(setShowAllChannels(guildId, !checked)),
   }];
@@ -103,6 +102,7 @@ export function guildNotificationEntry(guildId: string): MenuEntry {
             checked: highlightsOff,
             action: () => update({ notify_highlights: highlightsOff ? NOTIFY_HIGHLIGHTS_ENABLED : NOTIFY_HIGHLIGHTS_DISABLED }),
           },
+          { type: "checkbox", id: "mute-events", label: t("ONG3Yz"), checked: s.mute_scheduled_events, action: () => update({ mute_scheduled_events: !s.mute_scheduled_events }) },
         ],
       },
       {
@@ -145,10 +145,11 @@ export function notificationBellEntries(channel: Channel): MenuEntry[] {
     return items;
   }
   const entry = channelNotificationEntry(channel);
-  return [mute, ...(entry?.type === "item" ? entry.children ?? [] : [])];
+  const levels = entry?.type === "item" ? entry.children ?? [] : [];
+  return [{ type: "group", items: [mute] }, { type: "group", items: levels.flatMap((item) => item.type === "group" ? item.items : item) }];
 }
 
-function muteLabels(channel: Channel, recipientName?: string): [string, string] {
+function muteLabels(channel: Channel, recipientName?: string): [ReactNode, ReactNode] {
   if (isThread(channel)) return getForumParent(channel) ? [t("nP+Ykd"), t("0JQfsP")] : [t("bUUd8q"), t("Cq/TzF")];
   switch (channel.type) {
     case ChannelType.GUILD_CATEGORY:
@@ -156,7 +157,7 @@ function muteLabels(channel: Channel, recipientName?: string): [string, string] 
     case ChannelType.GROUP_DM:
       return [t("LO3kaK"), t("s5/5fm")];
     case ChannelType.DM:
-      return recipientName == null ? [t("LO3kaK"), t("s5/5fm")] : [t("byjuJm", { name: recipientName }), t("eC+9rj", { name: recipientName })];
+      return recipientName == null ? [t("LO3kaK"), t("s5/5fm")] : [tx("byjuJm", { name: recipientName }), tx("eC+9rj", { name: recipientName })];
     default:
       return [t("tbeRRJ"), t("OYefme")];
   }

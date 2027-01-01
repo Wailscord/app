@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, Checkbox, FormItem, Modal, TextInput, Tooltip } from "@/components/common";
+import { Button, Checkbox, Modal, TextInput, Tooltip } from "@/components/common";
 import type { Channel, ForumTag } from "@/discord/types";
 import { CircleXIcon, PlusSmallIcon, ReactionIcon } from "@/icons";
 import { t } from "@/i18n";
@@ -10,6 +10,7 @@ import { ActionError } from "@/stores/actions/messages";
 import { showActionError } from "@/views/menus/alert";
 import { fixedForumTag, MAX_FORUM_TAGS, MAX_TAG_NAME } from "@/stores/forum";
 import { ForumEmoji, openTagMenu, TagLabel } from "@/views/forum/PostTags";
+import { ControlField } from "./settings/fields";
 import { openModal } from "@/views/menus/shared";
 import { ForumEmojiPicker } from "./ForumEmojiSettings";
 
@@ -44,8 +45,8 @@ function TagDialog({ channelId, account, tag, close }: {
       setBusy(false);
     }
   }
-  return <Modal title={t(tag ? "zeVg5d" : "/jubeD")} subtitle={t("3v8kZH")} onClose={close} dismissable={!busy} footer={<>
-    {tag && <Button variant="critical-secondary" className="removeForumTag" disabled={disabled} onClick={() => void submit(true)}>{t("huYSMr")}</Button>}
+  return <Modal title={t(tag ? "zeVg5d" : "/jubeD")} subtitle={t("3v8kZH")} onClose={close} dismissable={!busy}
+    footerInput={tag && <Button variant="critical-secondary" disabled={disabled} onClick={() => void submit(true)}>{t("huYSMr")}</Button>} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
     <Button disabled={!canSave} submitting={busy} onClick={() => void submit()}>{t("R3BPH+")}</Button>
   </>}>
@@ -93,7 +94,7 @@ export function ForumTagSettings({ channel, form, disabled, change }: {
     setTarget(undefined);
   }
   return <>
-    <FormItem title={t("P/y+sj")} description={t("/oQQ3y")}>
+    <ControlField label={t("P/y+sj")} description={t("/oQQ3y")} disabled={disabled}>
       <div className="forumTags editForumTags">{tags.map((tag, index) => {
         const fixed = fixedForumTag(channel, tag);
         const button = <Button key={tag.id} size="small" variant="secondary" disabled={disabled} aria-disabled={fixed || disabled}
@@ -122,10 +123,11 @@ export function ForumTagSettings({ channel, form, disabled, change }: {
         </Button>;
         return fixed ? <Tooltip key={tag.id} text={t("FiKFKs")}>{button}</Tooltip> : button;
       })}
-        <Button size="small" variant={tags.length ? "secondary" : "brand"} disabled={disabled || tags.length >= MAX_FORUM_TAGS}
-          icon={tags.length ? PlusSmallIcon : undefined} aria-label={t("/jubeD")} onClick={() => edit()}>{!tags.length && t("/jubeD")}</Button>
+        {tags.length ? <button type="button" className="addForumTag wc-focus-ring" disabled={disabled || tags.length >= MAX_FORUM_TAGS}
+          aria-label={t("/jubeD")} onClick={() => edit()}><PlusSmallIcon size="custom" width={20} height={20} /></button>
+          : <Button disabled={disabled} onClick={() => edit()}>{t("/jubeD")}</Button>}
       </div>
-    </FormItem>
+    </ControlField>
     <Checkbox disabled={disabled || !form.canRequireTag} checked={form.requireTag} onChange={(requireTag) => change({ requireTag })}>{t("9g2Zyv")}</Checkbox>
   </>;
 }

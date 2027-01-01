@@ -73,7 +73,7 @@ function ActivityRoom({ channel, users, voice, warning, preview }: {
   const label = t(voice ? "WIVYqJ" : "W/A4Qp");
   return <div className="maRoom">
     {warn(<button type="button" className="maBreadcrumb" aria-label={label} onClick={preview}>
-      <span className="maGuild" title={guild.name}>{guild.icon ? <img src={guildIconURL(guild, 32)} width={20} height={20} alt="" /> : guildAcronym(guild.name)}</span>
+      <span className="maGuild" title={guild.name}>{guild.icon ? <img src={guildIconURL(guild, 32)} width={16} height={16} alt="" /> : guildAcronym(guild.name)}</span>
       <ChevronSmallRightIcon size="xxs" /><Icon size="xs" /><span className="maRoomName body-sm/medium">{channel.name}</span>
     </button>, warning, label)}
     <div className="maParticipants" aria-label={t("jNqDh/")} role="group">

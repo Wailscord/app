@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Anchor, Button, Heading, Text } from "@/components/common";
+import { Anchor, Button, Heading, Text, TextButton } from "@/components/common";
 import { t } from "@/i18n";
 import { CheckmarkSmallIcon, CircleCheckIcon, CircleQuestionIcon, CircleXIcon, WarningIcon, XSmallIcon } from "@/icons";
 import { ToolPage } from "./ToolPage";
@@ -75,7 +75,7 @@ function LinkFooter({ game, onBack }: { game: GameApplicationCommands; onBack():
     <div className="sdkLink-status" role="status">
       <Icon size="sm" color={!game.fetched ? "var(--icon-muted)" : linked ? "var(--icon-feedback-positive)" : "var(--icon-feedback-critical)"} />
       <Text variant="body-md/medium">{!game.fetched ? t(game.authorizationResolved ? "62f4nE" : "lfzt24") : t(linked ? "pss/wa" : "Oyal/m")}</Text>
-      {!game.fetched && game.authorizationResolved && <Button variant="link" size="small" disabled={busy} onClick={() => run(true)}>{t("w3ND8L")}</Button>}
+      {!game.fetched && game.authorizationResolved && <TextButton textVariant="body-sm/medium" disabled={busy} onClick={() => run(true)}>{t("w3ND8L")}</TextButton>}
     </div>
     {game.fetched && !linked && !game.chosenFlow && <Text variant="body-sm/medium" color="text-subtle">{t("eg0mNa")}</Text>}
     {status === "error" && <Text role="alert" variant="body-sm/medium" color="text-feedback-critical">{t("+XstB0")}</Text>}

@@ -1,7 +1,6 @@
 .channelHeader .callActions { display: flex; gap: inherit; flex-shrink: 0; }
 .channelHeader .callActions[data-status] .headerIconWrapper:first-child .icon { color: var(--icon-feedback-positive); }
 .callModal .modalHeaderSubtitle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.callModal .modalActionBarTrailing { justify-content: flex-end; }
 .callModal .modalBodyInner > [role=status] + [role=status] { margin-top: var(--space-8); }
 .callParticipants { display: grid; gap: var(--space-8); padding: 0; margin: var(--space-16) 0 0; list-style: none; }
 .callParticipant { display: flex; min-width: 0; align-items: center; gap: var(--space-8); }

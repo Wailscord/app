@@ -1,13 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Avatar, Button, Checkbox, CopyButton, EmptyState, FormItem, Modal, Scroller, SearchBar, Text, TextInput, Tooltip } from "@/components/common";
+import { Avatar, Button, Checkbox, Clickable, EmptyState, Modal, SearchBar, Text, Tooltip } from "@/components/common";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { ChevronSmallDownIcon, CircleErrorIcon, SettingsIcon } from "@/icons";
 import {
-  getChannel, getEveryoneRole, getGuildChannels, getSelectedChannelId, isThread, useActivities, useChannelStore, useCurrentUser, useGuild,
+  getChannel, getEveryoneRole, getFriendNickname, getGuildChannels, getSelectedChannelId, isThread, useActivities, useChannelStore, useCurrentUser, useGuild,
   useMemberStore, useRelationshipStore, useSortedRoles, useStatus, useVoiceStateStore,
 } from "@/stores";
-import { channelInviteRules, inviteRoleAllowed, type ChannelInviteOptions } from "@/stores/actions/channelInvitePolicy";
+import { channelInviteRules, inviteRoleAllowed, type ChannelInviteOptions, bypassApplications } from "@/stores/actions/channelInvitePolicy";
 import { inviteTargets, sendInviteLink, type InviteTarget } from "@/stores/actions/inviteFriends";
 import { canInviteTo, createInvite, inviteLink, type InviteOptions } from "@/stores/actions/invites";
 import { DiscordAPIError } from "@/stores/actions/messages";
@@ -17,16 +17,19 @@ import { computePermissions } from "@/stores/permission";
 import { getStage, useStageStore } from "@/stores/stage";
 import { loadUserAffinities, useUserAffinities } from "@/stores/userAffinities";
 import { getDiscoverableVoiceState } from "@/stores/voiceState";
-import { userAvatarURL } from "@/utils/cdn";
+import { channelIconURL, userAvatarURL } from "@/utils/cdn";
 import { privateChannelName, userName, userTag } from "@/utils/names";
 import { useWatching } from "@/views/audio/watchStream";
 import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
 import { InviteLimit } from "@/views/guilds/ChannelInvites";
-import { DMAvatar } from "@/views/guilds/DMAvatar";
-import { activityText, displayActivities } from "@/views/members/activity";
+import { activityIcon, activityText, displayActivities } from "@/views/members/activity";
 import { presenceToAvatarStatus } from "@/views/profile/useProfileData";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
+import { CopyField } from "@/views/guilds/settings/CopyField";
+import { ControlField } from "@/views/guilds/settings/fields";
+import { ToggleSetting } from "@/views/settings/ui";
 import { InviteControls, InviteLimits } from "./InviteModal";
+import { ModalList } from "./ModalList";
 import { openModal } from "./shared";
 import "./modals.css";
 import "./inviteFriends.css";
@@ -94,9 +97,13 @@ function useTargets(guild: Guild, channel: Channel | undefined, query: string, s
 
 function UserStatus({ id, tag }: { id: string; tag: string }) {
   const activity = displayActivities(useActivities(id))[0];
-  const voice = useVoiceStateStore(() => getChannel(getDiscoverableVoiceState(id)?.channel_id)?.name);
-  const text = voice ?? (activity && activityText(activity).text);
-  return <Text variant={text ? "body-xs/medium" : "body-xs/normal"} color={text ? "text-status-online" : "text-muted"} lineClamp={1}>{text ?? tag}</Text>;
+  const voice = useVoiceStateStore(() => getChannel(getDiscoverableVoiceState(id)?.channel_id));
+  const text = voice?.name ?? (activity && activityText(activity).text);
+  const Icon = voice ? channelTypeIcon(voice) : activity && activityIcon(activity);
+  return <div className="inviteTargetStatus">
+    {Icon && <Icon size="custom" width={12} height={12} color={voice ? "var(--status-online)" : "currentColor"} />}
+    <Text variant={text ? "body-xs/medium" : "body-xs/normal"} color={text ? "text-status-online" : "text-muted"} lineClamp={1}>{text ?? tag}</Text>
+  </div>;
 }
 
 function InviteRow({ target, code }: { target: InviteTarget; code: string }) {
@@ -104,10 +111,10 @@ function InviteRow({ target, code }: { target: InviteTarget; code: string }) {
   const id = useId();
   const status = useStatus(user?.id ?? "");
   const [state, setState] = useState<"sending" | "sent">();
-  const name = user ? userName(user) : group ? privateChannelName(group, group.recipients ?? []) : target.id;
+  const name = user ? getFriendNickname(user.id) ?? userName(user) : group ? privateChannelName(group, group.recipients ?? []) : target.id;
   return <li className="inviteTarget" data-member={member || undefined}>
     {user ? <Avatar size={32} src={userAvatarURL(user, false, 64)} status={status === "offline" ? undefined : presenceToAvatarStatus(status, false)} aria-hidden /> :
-      group && <DMAvatar channel={group} active={false} />}
+      group && <Avatar size={32} src={channelIconURL(group, 64)} aria-hidden />}
     <div className="inviteTargetName">
       <Text id={`${id}-name`} tag="strong" variant="body-md/semibold" lineClamp={1}>{name}</Text>
       {user && <UserStatus id={user.id} tag={userTag(user)} />}
@@ -131,8 +138,8 @@ function TargetSection({ title, targets, code }: { title: string; targets: Invit
 }
 
 function Targets({ targets, code, voice }: { targets: InviteTarget[]; code?: string; voice: boolean }) {
-  if (!targets.length) return <EmptyState title={t("ojoWgX")} />;
-  if (!code) return <EmptyState title={t("hzPwGG")} />;
+  if (!targets.length) return <EmptyState className="inviteEmpty" title={t("ojoWgX")} />;
+  if (!code) return <EmptyState className="inviteEmpty" title={t("hzPwGG")} />;
   if (!voice) return <ul>{targets.map((target) => <InviteRow key={target.id} target={target} code={code} />)}</ul>;
   const invitable = targets.map((target) => target.member ? { ...target, member: false } : target);
   return <>
@@ -150,24 +157,23 @@ function modalTitle({ guild, channel, eventId, streamer, application }: InviteFr
     <span key={key} className="inviteDestination"><Icon size="xs" />{children}</span> }) };
 }
 
-function linkLabel({ channel, eventId, streamer }: InviteFriendsProps) {
-  return t(streamer ? "1b9neu" : eventId ? "KaWCyD" : channel?.type === ChannelType.GUILD_STAGE_VOICE ? "2frWa3" : "MLkj7N");
+function linkLabel({ channel, eventId, streamer, application }: InviteFriendsProps) {
+  return t(streamer ? "1b9neu" : application ? "iI1gMg" : eventId ? "KaWCyD" : channel?.type === ChannelType.GUILD_STAGE_VOICE ? "2frWa3" : "MLkj7N");
 }
 
-function LinkField({ guild, value, link, footer, onClose }: { guild: Guild; value?: string; link: Link; footer?: ReactNode; onClose(): void }) {
+interface LinkFieldProps { guild: Guild; value?: string; link: Link; footer?: ReactNode; bypass?: ReactNode; onClose(): void }
+function LinkField({ guild, value, link, footer, bypass, onClose }: LinkFieldProps) {
   const hidden = useStreamerMode(hideInstantInvites);
   const { error } = link;
-  return <>
-    <div className="inviteRow">
-      <TextInput readOnly value={hidden ? t("6HzNgZ") : value ?? ""} aria-label={t("Sx/qvk")} />
-      <CopyButton text={value ?? ""} label={t("OpuAlK")} variant="brand" size="small" />
-    </div>
-    {footer && <Text variant="body-xs/normal">{footer}</Text>}
+  return <div className="inviteLink">
+    <CopyField value={value ?? ""} hiddenText={hidden ? t("6HzNgZ") : undefined} label={t("Sx/qvk")} />
+    {bypass}
+    {footer && <Text variant="body-xs/normal" color="text-muted">{footer}</Text>}
     {error !== undefined && <Text role="alert" variant="body-xs/normal" color="text-feedback-critical">
       {error instanceof DiscordAPIError && error.code === 30016 ? <InviteLimit guildId={guild.id} onClose={onClose} /> :
         !hidden && error instanceof Error ? error.message : t("eAn6z2")}
     </Text>}
-  </>;
+  </div>;
 }
 
 function InviteSettings({ guild, channel, options, busy, basic, save, back }: {
@@ -180,12 +186,14 @@ function InviteSettings({ guild, channel, options, busy, basic, save, back }: {
   const access = getRoleAccess(guild.id);
   const roles = access ? sorted.filter((role) => inviteRoleAllowed(access, role)) : [];
   const change = (patch: Partial<ChannelInviteOptions>) => setDraft((current) => ({ ...current, ...patch }));
-  return <Modal title={t("Atdlyu")} size="small" onClose={back} footer={<>
+  return <Modal title={t("Atdlyu")} onClose={back} footer={<>
     <Button variant="secondary" onClick={back}>{t("ETE/oC")}</Button>
     <Button submitting={busy} onClick={() => { save(draft); back(); }}>{t("pz1lRG")}</Button>
   </>}>
-    <InviteLimits options={draft} maxAge={rules.maxAge} busy={busy} change={change} />
-    <InviteControls settings={basic ? undefined : { rules, roles }} options={draft} busy={busy} change={change} />
+    <div className="inviteSettings">
+      <InviteLimits options={draft} maxAge={rules.maxAge} busy={busy} change={change} />
+      <InviteControls settings={basic ? undefined : { rules: { ...rules, bypass: false }, roles }} options={draft} busy={busy} change={change} />
+    </div>
   </Modal>;
 }
 
@@ -217,22 +225,30 @@ function InviteFriends(props: InviteFriendsProps) {
   const code = link.code ?? stageCode ?? vanity;
   const suffix = eventId ? `?event=${eventId}` : "";
   const shared = code && `${code}${suffix}`;
-  const restricted = channel && channelInviteRules(guild, channel, getEveryoneRole(guild.id), 0n).restricted;
+  const permissions = useAccess(() => computePermissions(guild));
+  const rules = channel && channelInviteRules(guild, channel, getEveryoneRole(guild.id), permissions);
   if (settings && channel) return <InviteSettings guild={guild} channel={channel} options={options} busy={link.busy} basic={!!application} back={() => openSettings(false)}
     save={(next) => { setOptions(next); void generate(next); }} />;
   const never = options.max_age === 0;
-  const expiry = vanity ? t("0M2U95") : channel && <>{expiryText(options.max_age, options.max_uses)}{populated && <>{" "}
+  const expiry = vanity ? populated && t("0M2U95") : link.code && <>{expiryText(options.max_age, options.max_uses)}{populated && <>{" "}
     <button type="button" className="guilds-inlineLink wc-focus-ring" onClick={() => openSettings(true)}>{t("VNe8P/")}</button></>}</>;
-  const field = <LinkField guild={guild} value={shared && inviteLink(shared)} link={link} footer={expiry} onClose={onClose} />;
+  const flags = options.flags ?? 0;
+  const bypass = rules?.bypass && !application && <ToggleSetting title={t("1i1bUl")} subtitle={t("jvd/LF")} disabled={link.busy}
+    value={!!(flags & bypassApplications)} onChange={() => {
+      const next = { ...options, flags: flags ^ bypassApplications };
+      setOptions(next);
+      void generate(next);
+    }} />;
+  const field = <LinkField bypass={bypass} guild={guild} value={shared && inviteLink(shared)} link={link} footer={expiry} onClose={onClose} />;
   const { title, subtitle } = modalTitle(props);
-  return <Modal title={title} subtitle={subtitle} size="small" onClose={onClose} className="inviteFriends">
+  return <Modal title={title} subtitle={subtitle} onClose={onClose} className={populated ? "listModal" : undefined}>
     {populated ? <>
-      <SearchBar size="md" autoFocus query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("CmSHYx")} aria-label={t("CmSHYx")} />
-      {restricted && <Text className="inviteRestricted" variant="body-xs/normal"><CircleErrorIcon size="custom" width={12} height={12} color="var(--yellow-300)" />{t("x1SQZb")}</Text>}
-      <Scroller className="inviteTargets"><Targets targets={targets} code={shared} voice={channel?.type === ChannelType.GUILD_VOICE} /></Scroller>
-      <FormItem title={linkLabel(props)}>{field}</FormItem>
+      <div className="modalListControls"><SearchBar size="md" autoFocus query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("CmSHYx")} aria-label={t("CmSHYx")} />
+      {rules?.restricted && !guild.features.includes("HUB") && <Text className="inviteRestricted" variant="body-xs/normal"><CircleErrorIcon size="custom" width={12} height={12} color="var(--yellow-300)" />{t("x1SQZb")}</Text>}</div>
+      <ModalList key={query ? "search" : "all"} className="inviteTargets"><Targets targets={targets} code={shared} voice={channel?.type === ChannelType.GUILD_VOICE} /></ModalList>
+      <div className="modalListPreview"><ControlField label={linkLabel(props)}>{field}</ControlField></div>
     </> : <>
-      <Text variant="body-sm/normal">{shareText(guild.owner_id === me?.id, streamer, application)}</Text>
+      <Text className="inviteShare" variant="body-sm/normal" color="text-subtle">{shareText(guild.owner_id === me?.id, streamer, application)}</Text>
       {field}
       {channel && <div className="inviteForever">
         <Checkbox checked={never} onChange={(enabled) => {
@@ -240,7 +256,7 @@ function InviteFriends(props: InviteFriendsProps) {
           setOptions(next);
           void generate(next);
         }}>{t("QKJru/")}</Checkbox>
-        <Tooltip text={t("Yx4IiC")}><Button variant="icon-only" size="small" icon={SettingsIcon} aria-label={t("Yx4IiC")} onClick={() => openSettings(true)} /></Tooltip>
+        <Tooltip text={t("Yx4IiC")}><Clickable className="inviteSettingsButton" aria-label={t("Yx4IiC")} onClick={() => openSettings(true)}><SettingsIcon size="sm" color="var(--primary-400)" /></Clickable></Tooltip>
       </div>}
     </>}
   </Modal>;

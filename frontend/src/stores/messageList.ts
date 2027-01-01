@@ -26,6 +26,7 @@ export interface ChannelMessages {
   hasMoreBefore: boolean;
   hasMoreAfter: boolean;
   jumpTargetId: string | null;
+  jumpFlash?: boolean;
   jumpSequence: number;
   lastSendId?: string;
   arrivedDuringLoad?: readonly ClientMessage[];
@@ -91,13 +92,14 @@ function keepOnRefresh(cm: ChannelMessages, page: Message[]): ClientMessage[] {
     : cm.receivedDuringRefresh?.includes(m.id));
 }
 
-export function loadStart(cm: ChannelMessages, kind: LoadKind, jumpTargetId: string | null = null): ChannelMessages {
+export function loadStart(cm: ChannelMessages, kind: LoadKind, jumpTargetId: string | null = null, jumpFlash?: boolean): ChannelMessages {
   return {
     ...cm,
     loading: kind,
     error: false,
     arrivedDuringLoad: undefined,
     jumpTargetId: kind === "around" ? jumpTargetId : cm.jumpTargetId,
+    jumpFlash: kind === "around" ? jumpFlash : cm.jumpFlash,
   };
 }
 

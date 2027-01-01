@@ -87,7 +87,7 @@ describe("linked roles", () => {
   test("eligibility and the member update agree after getting and leaving a role", async () => {
     const session = roleSession();
     const providers = await fetchLinkedRoles(id);
-    expect(providers.get(role.Supporter)).toBe("Spotify, Twitch");
+    expect(providers.get(role.Supporter)?.map(({ name }) => name)).toEqual(["Spotify", "Twitch"]);
     expect(meetsRequirements(await checkEligibility(id, role.Supporter))).toBe(true);
     await changeLinkedRole(session, id, role.Supporter, "assign");
     expect(getMember(id, ME.id)?.roles).toContain(role.Supporter);
@@ -96,7 +96,7 @@ describe("linked roles", () => {
   });
 
   test("a verified application can be previewed without granting a role that still needs other accounts", async () => {
-    expect((await fetchLinkedRoles(id)).get(role.Artists)).toContain("Pixel Foundry");
+    expect((await fetchLinkedRoles(id)).get(role.Artists)?.map(({ name }) => name)).toContain("Pixel Foundry");
     const groups = await checkEligibility(id, role.Artists);
     expect(meetsRequirements(groups)).toBe(false);
     expect(groups.flat()).not.toContainEqual(expect.objectContaining({ metadata: expect.anything() }));

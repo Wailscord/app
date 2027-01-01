@@ -5,12 +5,13 @@ import { getGuild, getMember, getRole, isUnavailable, useUserStore } from "@/sto
 import { api } from "@/stores/actions/messages";
 import { isLurkingGuild } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
+import type { AvatarUser } from "@/utils/cdn";
 import { safeURL } from "@/utils/externalURL";
 import { snowflake } from "@/utils/snowflake";
 import { roleAppConnection } from "@/views/profile/publicConnection";
 import { isAccountText } from "../../utils/isAccountText";
 
-interface Application { id: string; name: string; bot?: { public_flags?: number } | null; role_connections_verification_url?: string | null }
+interface Application { id: string; name: string; bot?: AvatarUser & { public_flags?: number } | null; role_connections_verification_url?: string | null }
 interface Requirement {
   connection_type: string;
   application_id?: string | null;
@@ -75,12 +76,30 @@ export function requirementText(rule: Requirement, tone: keyof typeof wording = 
   return tx(key, { platformQuantityHook: () => quantity(Math.max(0, Math.round(Number(value)) + step)) });
 }
 
+export interface RoleSource { type: string; name: string; bot?: Application["bot"] }
+
 export async function fetchLinkedRoles(guildId: string) {
   const configurations = await api<Configuration[]>("GET", `/guilds/${guildId}/roles/connections-configurations`);
   return new Map(configurations.map(({ role_id, rules, applications }) => {
-    const names = new Set(rules.flat().map((rule) => requirementName(rule, applications)));
-    return [role_id, [...names].join(", ")];
+    const sources = new Map<string, RoleSource>();
+    for (const rule of rules.flat()) {
+      const { connection_type: type, application_id: id } = rule;
+      sources.set(`${type}:${id ?? ""}`, { type, name: requirementName(rule, applications), bot: id ? applications?.[id]?.bot : null });
+    }
+    return [role_id, [...sources.values()]];
   }));
+}
+
+export function requirementCards(groups: Eligibility) {
+  const cards = new Map<string, { key: string; rules: Eligibility[number]; passed: boolean }>();
+  for (const rule of groups.flat()) {
+    const key = `${rule.connection_type}:${rule.application_id ?? ""}`;
+    const card = cards.get(key) ?? { key, rules: [], passed: true };
+    card.rules.push(rule);
+    card.passed &&= rule.result;
+    cards.set(key, card);
+  }
+  return [...cards.values()].sort((a, b) => Number(a.passed) - Number(b.passed));
 }
 
 function validRule(rule: Eligibility[number][number]) {

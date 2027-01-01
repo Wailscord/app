@@ -6,7 +6,7 @@ import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "
 import { loadChannelAffinities, useChannelAffinities } from "@/stores/channelAffinities";
 import { useLurkingStore } from "@/stores/lurking";
 import { loadUserAffinities, useUserAffinities } from "@/stores/userAffinities";
-import { DestinationIcon } from "@/views/chat/message/ForwardPicker";
+import { DestinationIcon } from "@/views/chat/message/DestinationIcon";
 import type { Destination } from "@/views/chat/message/forwarding";
 import { addToFavorites, saveFavorite } from "./actions";
 import { destinationChannel, useFavoriteDestinations } from "./dialogs";

@@ -5,21 +5,18 @@
 }
 .groupCleanup-controls {
   justify-content: space-between;
-  padding: 0 var(--space-4) var(--space-8);
 }
-.groupCleanup-controls button {
+.groupCleanup-controls .groupCleanup-sort {
   background: none;
   border: none;
-  font: inherit;
-  font-size: 14px;
-  font-weight: var(--font-weight-medium);
-  color: var(--text-link);
+  color: var(--text-subtle);
   cursor: pointer;
-  padding: var(--space-4);
+  gap: var(--space-4);
+  padding: 0;
 }
-.groupCleanup-controls .groupCleanup-sort { color: var(--interactive-text-default); }
-.groupCleanup-controls button:hover { text-decoration: underline; }
-.groupCleanup-list, .groupCleanup-empty { height: min(480px, 52vh); }
+.groupCleanup-controls .groupCleanup-sort:hover { color: var(--text-strong); }
+.groupCleanup .modalListFrame { flex-basis: 480px; }
+.groupCleanup-empty { height: 480px; max-height: 45vh; }
 .groupCleanup-empty {
   display: flex;
   flex-direction: column;

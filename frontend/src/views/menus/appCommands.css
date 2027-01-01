@@ -1,3 +1,1 @@
-.appCommandLabel { display: flex; align-items: center; gap: 8px; }
-.appCommandLabel > img, .appCommandLabel > svg { flex: none; width: 20px; height: 20px; border-radius: 4px; }
-.appCommandLabel > span { overflow: hidden; text-overflow: ellipsis; }
+.appCommandIcon { border-radius: 4px; height: 20px; width: 20px; }

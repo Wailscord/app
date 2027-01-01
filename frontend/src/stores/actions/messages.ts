@@ -148,6 +148,7 @@ export interface LoadOptions {
   after?: string;
   around?: string;
   limit?: number;
+  flash?: boolean;
 }
 
 let sessionEpoch = 0;
@@ -176,7 +177,7 @@ export async function loadMessages(channelId: string, o: LoadOptions = {}): Prom
     latestLoad.delete(channelId);
     return getChannelMessages(channelId).loading != null && canReadHistory(channel);
   };
-  emit("LOAD_MESSAGES", { channelId, kind, around: o.around });
+  emit("LOAD_MESSAGES", { channelId, kind, around: o.around, flash: o.flash });
   const login = downtimeLogin();
   let res: APIResponse<Message[] & DiscordError>;
   try {

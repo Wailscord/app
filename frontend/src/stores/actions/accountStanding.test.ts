@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AccountStanding, AppealSignal, Violation } from "@/discord/accountStanding";
 import type { CaptchaProps } from "@/screens/Login/Captcha";
+import "@/views/menus/captcha";
 import { idFromTimestamp } from "@/utils/snowflake";
 import { emit } from "../dispatcher";
 import { useLurkingStore } from "../lurking";
@@ -12,8 +13,9 @@ const native = vi.hoisted(() => ({ request: vi.fn(), requestWithOptions: vi.fn()
 const popup = vi.hoisted(() => ({ current: null as CaptchaProps | null, close: vi.fn() }));
 vi.mock("@/platform/native", () => ({ DiscordService: native, proxied: (url: string) => url }));
 vi.mock("@/views/menus/shared", () => ({
-  openModal: (render: () => ReactElement<{ children: ReactElement<CaptchaProps> }>) => {
-    popup.current = render().props.children.props;
+  openModal: (render: () => ReactElement<{ onClose(): void; children: ReactElement<CaptchaProps> }>) => {
+    const { onClose, children } = render().props;
+    popup.current = { ...children.props, onCancel: onClose };
     return popup.close;
   },
 }));

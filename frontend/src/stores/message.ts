@@ -103,8 +103,8 @@ on<ReadyPayload>("READY", (raw) => {
   touch(useMessageStore);
 });
 
-on<{ channelId: string; kind: list.LoadKind; around?: string }>("LOAD_MESSAGES", (d) =>
-  updateChannelMessages(d.channelId, (cm) => list.loadStart(cm, d.kind, d.around ?? null)),
+on<{ channelId: string; kind: list.LoadKind; around?: string; flash?: boolean }>("LOAD_MESSAGES", (d) =>
+  updateChannelMessages(d.channelId, (cm) => list.loadStart(cm, d.kind, d.around ?? null, d.flash)),
 );
 
 on<LoadResult & { channelId: string }>("LOAD_MESSAGES_SUCCESS", (d) => {

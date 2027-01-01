@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Button, Clickable, ConfirmModal, Modal, Text, TextInput, Tooltip, openContextMenu } from "@/components/common";
 import type { Channel } from "@/discord/types";
-import { CameraIcon, GroupIcon, PencilIcon } from "@/icons";
+import { GroupIcon, PencilIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { getUser } from "@/stores";
 import { DiscordAPIError } from "@/stores/actions/messages";
@@ -11,11 +11,10 @@ import { CallVerifiedShield } from "@/views/audio/VoiceVerification";
 import { ChannelContextMenu } from "@/views/menus";
 import { openAlert } from "@/views/menus/alert";
 import { Countdown } from "@/views/profile/moderation";
-import { ImageSelector } from "@/views/settings/ProfileImagePicker";
+import { GroupIconEditor } from "./GroupIconEditor";
 
 export function EditGroupModal({ channel, fallback, onClose }: { channel: Channel; fallback: string; onClose: () => void }) {
   const formId = useId();
-  const [picking, setPicking] = useState(false);
   const [name, setName] = useState<string>();
   const [icon, setIcon] = useState<string | null>();
   const [error, setError] = useState("");
@@ -23,8 +22,7 @@ export function EditGroupModal({ channel, fallback, onClose }: { channel: Channe
   const [leaving, setLeaving] = useState(false);
   const nameChanged = name !== undefined && name.trim() !== (channel.name ?? "");
   const iconChanged = icon !== undefined && icon !== (channel.icon ?? null);
-  const hasIcon = icon === undefined ? channel.icon != null : icon != null;
-  const preview = icon === null ? channelIconURL({ id: channel.id }) : icon ?? channelIconURL(channel);
+  const preview = icon === undefined ? channel.icon == null ? null : channelIconURL(channel, 120) : icon;
 
   async function save() {
     if (saving || (!nameChanged && !iconChanged)) return;
@@ -52,22 +50,15 @@ export function EditGroupModal({ channel, fallback, onClose }: { channel: Channe
 
   if (leaving) return <ConfirmModal title={t("pvRCSu")} variant="danger" confirmText={t("6GQDFu")} cancelText={t("DmDzZB")} onConfirm={onClose}
     onClose={() => setLeaving(false)}>{t("DRi46S")}</ConfirmModal>;
-  return <Modal title={t("5Q9+/L")} size="small" onClose={close} dismissable={!saving} footer={<>
+  return <Modal title={t("5Q9+/L")} onClose={close} dismissable={!saving} footer={<>
     <Button variant="secondary" disabled={saving} onClick={close}>{t("ETE/oC")}</Button>
-    <Button type="submit" form={formId} submitting={saving} disabled={saving || (!nameChanged && !iconChanged)}>{t("XYBEaV")}</Button>
+    <Button type="submit" form={formId} submitting={saving} disabled={saving || (!nameChanged && !iconChanged)}>{t("R3BPH+")}</Button>
   </>}>
     <form id={formId} className="groupEditForm" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      <div className="groupIconActions">
-        <button type="button" className="groupIconPreview wc-focus-ring" disabled={saving} onClick={() => setPicking(true)} aria-label={t("0qPSMV")}>
-          <img src={preview} alt="" /><CameraIcon size="xs" />
-        </button>
-        <Button size="small" variant="secondary" disabled={saving} onClick={() => setPicking(true)}>{t(hasIcon ? "G44Xml" : "2YKkdd")}</Button>
-        {hasIcon && <Button size="small" variant="link" disabled={saving} onClick={() => { setIcon(null); setError(""); }}>{t("x8AlTm")}</Button>}
-      </div>
-      <TextInput autoFocus label={t("x2LrZh")} placeholder={fallback} maxLength={100} disabled={saving} value={name ?? channel.name ?? ""} onChange={setName} />
+      <GroupIconEditor src={preview} disabled={saving} onChange={(next) => { setIcon(next); setError(""); }} />
+      <TextInput autoFocus aria-label={t("GEGW3P")} placeholder={fallback} maxLength={100} disabled={saving} value={name ?? channel.name ?? ""} onChange={setName} />
       {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}
     </form>
-    {picking && <ImageSelector group field="avatar" canAnimate onChange={(data) => { setIcon(data); setError(""); }} close={() => setPicking(false)} />}
   </Modal>;
 }
 

@@ -1,9 +1,10 @@
+import { isVoiceChannel } from "@/stores/channel";
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, Button, EmptyState, Modal, Popout, Spinner, Text, Tooltip } from "@/components/common";
+import { Avatar, Modal, Popout, Spinner, Text, Tooltip } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import type { Channel, Role, User } from "@/discord/types";
 import { getLocale, t } from "@/i18n";
-import { CircleInformationIcon, XSmallIcon } from "@/icons";
+import { CircleInformationIcon, CircleXIcon } from "@/icons";
 import { bypassApplications, guestInvite } from "@/stores/actions/channelInvitePolicy";
 import { canUnlink } from "@/stores/actions/guildIntegrations";
 import { inviteActive, inviteExpiration, type GuildInvite } from "@/stores/actions/invites";
@@ -20,7 +21,8 @@ import { ChannelLinkEditor, useLinkedApp } from "./settings/IntegrationLinks";
 
 interface InviteRowsProps {
   guildId: string;
-  channel: Channel;
+  linked: readonly Channel[];
+  showChannel?: boolean;
   invites?: GuildInvite[];
   loading: boolean;
   paused: boolean;
@@ -29,13 +31,14 @@ interface InviteRowsProps {
   revoke(invite: GuildInvite): void;
 }
 
-function Inviter({ user }: { user?: User }) {
+function Inviter({ user, channel }: { user?: User; channel?: GuildInvite["channel"] }) {
   const hidden = useStreamerMode(hidePersonalInformation);
   return <div className="channelInviter">
     {user && snowflake(user.id) && <Avatar size={24} src={userAvatarURL(user, false, 32)} aria-hidden />}
-    <Text variant="body-sm/medium" lineClamp={1}><bdi>{user?.username ?? t("30mdIx")}</bdi>
-      {!hidden && user?.discriminator && user.discriminator !== "0" && <Text tag="span" variant="body-sm/normal" color="text-muted">#{user.discriminator}</Text>}
-    </Text>
+    <div>
+      <Text lineClamp={1}><bdi>{user?.username ?? t("30mdIx")}</bdi>{!hidden && user?.discriminator && user.discriminator !== "0" && `#${user.discriminator}`}</Text>
+      {channel && <Text variant="body-xs/normal" lineClamp={1}>{isVoiceChannel(channel) ? "" : "#"}{channel.name ?? channel.id}</Text>}
+    </div>
   </div>;
 }
 
@@ -60,15 +63,16 @@ function AssignedRoles({ guildId, roles }: Pick<InviteRowsProps, "guildId"> & Pi
   </div>;
 }
 
-function inviteCountdown(milliseconds: number) {
+function inviteCountdown(milliseconds: number, showDays: boolean) {
   const seconds = Math.max(0, Math.floor(milliseconds / 1000));
   const days = Math.floor(seconds / 86400);
-  const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
-  if (days) clock.unshift(days);
+  const hours = Math.floor(seconds / 3600);
+  const clock = [showDays ? hours % 24 : hours, Math.floor(seconds / 60) % 60, seconds % 60];
+  if (showDays && days) clock.unshift(days);
   return clock.map((unit) => String(unit).padStart(2, "0")).join(":");
 }
 
-function Expiry({ until }: { until: number | null }) {
+export function Expiry({ until, days = true }: { until: number | null; days?: boolean }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (until == null) return;
@@ -76,8 +80,8 @@ function Expiry({ until }: { until: number | null }) {
     return () => clearInterval(timer);
   }, [until]);
   if (until == null) return <span aria-label={t("PqEzn8")} title={t("PqEzn8")}>&infin;</span>;
-  return <Text variant="body-sm/normal" tabularNumbers title={t("eZSTa5", { date: formatDate(until, "LLL") })}>
-    {inviteCountdown(until - now)}
+  return <Text variant="body-sm/normal" title={t("eZSTa5", { date: formatDate(until, "LLL") })}>
+    {inviteCountdown(until - now, days)}
   </Text>;
 }
 
@@ -85,7 +89,7 @@ function InviteSource({ invite }: { invite: GuildInvite }) {
   const hidden = useStreamerMode(hideInstantInvites);
   const flags = invite.flags ?? 0;
   return <>
-    <Text selectable={!hidden} variant="body-sm/normal" lineClamp={1}>{hidden ? "..." : invite.code}</Text>
+    <Text selectable={!hidden} variant="body-sm/normal" lineClamp={1} className="channelInviteCode">{hidden ? "..." : invite.code}</Text>
     {invite.temporary && <Text variant="body-xs/normal" color="text-muted">{t("dy1ico")}</Text>}
     {!hidden && (flags & guestInvite) !== 0 && <Text variant="body-xs/normal" color="text-muted">{t("siexRS")}</Text>}
     {!hidden && (flags & bypassApplications) !== 0 && <Text variant="body-xs/normal" color="text-muted">
@@ -94,26 +98,30 @@ function InviteSource({ invite }: { invite: GuildInvite }) {
   </>;
 }
 
-function LinkedRow({ channel, appId, busy, onBusy }: Pick<InviteRowsProps, "channel" | "busy" | "onBusy"> & { appId: string }) {
+function RevokeButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick(): void }) {
+  return <button type="button" className="channelInviteRevoke wc-focus-ring" aria-label={label} disabled={disabled} onClick={onClick}><CircleXIcon size="xs" /></button>;
+}
+
+function LinkedRow({ channel, appId, showChannel, busy, onBusy }: Pick<InviteRowsProps, "showChannel" | "busy" | "onBusy"> & { channel: Channel; appId: string }) {
   const { app, fallback } = useLinkedApp(appId);
   const [editing, setEditing] = useState(false);
   const user = useUser(channel.linked_lobby?.linked_by);
   const allowed = useAccess(() => canUnlink(channel));
   const close = () => setEditing(false);
   return <tr>
-    <td><Inviter user={user} /></td>
-    <td>{app ? <div className="channelInviter"><AppIcon app={app} size={20} /><Text variant="body-sm/normal" lineClamp={1}>{app.name}</Text></div>
+    <td><Inviter user={user} channel={showChannel ? channel : undefined} /></td>
+    <td>{app ? <div className="channelInviteApp"><AppIcon app={app} size={16} /><Text variant="body-sm/normal" lineClamp={1}>{app.name}</Text></div>
       : fallback}</td>
     <td>{t("jHpxwo")}</td><td>{t("PqEzn8")}</td><td />
     <td>
-      <Button variant="icon-only" size="tiny" icon={XSmallIcon} disabled={busy} aria-label={t("JmUENg")} onClick={() => setEditing(true)} />
+      <RevokeButton label={t("JmUENg")} disabled={busy} onClick={() => setEditing(true)} />
       {editing && (allowed && app && canUnlink(channel) ? <ChannelLinkEditor channel={channel} app={app} onClose={close} onBusy={onBusy} />
         : <Modal title={t("JmUENg")} size="small" onClose={close}><Text>{t("SrvsML")}</Text></Modal>)}
     </td>
   </tr>;
 }
 
-export function ChannelInviteRows({ guildId, channel, invites, loading, paused, busy, onBusy, revoke }: InviteRowsProps) {
+export function ChannelInviteRows({ guildId, linked: channels, showChannel, invites, loading, paused, busy, onBusy, revoke }: InviteRowsProps) {
   const sorted = useMemo(() => invites?.toSorted((a, b) => {
     const left = a.inviter?.username.toLowerCase() ?? "";
     const right = b.inviter?.username.toLowerCase() ?? "";
@@ -121,29 +129,27 @@ export function ChannelInviteRows({ guildId, channel, invites, loading, paused, 
   }), [invites]);
   const now = Date.now();
   const active = sorted?.filter((invite) => inviteActive(invite, now));
-  const link = channel.linked_lobby;
-  const appId = link?.application_id;
-  const linked = snowflake(appId);
+  const linked = channels.filter((channel) => snowflake(channel.linked_lobby?.application_id));
   let nearest = Infinity;
   if (active) for (const row of active) nearest = Math.min(nearest, inviteExpiration(row) ?? Infinity);
   useDeadline(nearest);
-  if (!loading && !active?.length && !linked) return <EmptyState title={t("nU/Yt4")} />;
+  if (!loading && !active?.length && !linked.length) return null;
   return <div className="channelInviteScroll">
     <table className="channelInviteTable" aria-busy={loading} data-paused={paused}>
       <thead><tr>
-        <th>{t("EgHyKy")}</th><th>{t(linked ? "l7VISQ" : "LBlFEN")}</th><th>{t("erWrmA")}</th>
+        <th>{t("EgHyKy")}</th><th>{t(linked.length ? "l7VISQ" : "LBlFEN")}</th><th>{t("erWrmA")}</th>
         <th>{t("1aM27d")}</th><th>{t("LPJmL/")}</th><th aria-label={t("v6Yazx")} />
       </tr></thead>
       <tbody>{loading ? <tr><td colSpan={6}><Spinner type="spinningCircle" aria-label={t("pfChQr")} /></td></tr> : <>
         {active?.map((row) => <tr key={row.code}>
-          <td><Inviter user={row.inviter} /></td><td><InviteSource invite={row} /></td>
+          <td><Inviter user={row.inviter} channel={showChannel ? row.channel : undefined} /></td><td><InviteSource invite={row} /></td>
           <td>{row.uses.toLocaleString(getLocale())}{row.max_uses > 0 && `/${row.max_uses.toLocaleString(getLocale())}`}</td>
           <td><Expiry until={inviteExpiration(row)} /></td>
           <td><AssignedRoles guildId={guildId} roles={row.roles} /></td>
-          <td><Tooltip text={t("v6Yazx")}><Button variant="icon-only" icon={XSmallIcon} size="tiny" aria-label={t("v6Yazx")}
-            disabled={busy} onClick={() => revoke(row)} /></Tooltip></td>
+          <td><RevokeButton label={t("v6Yazx")} disabled={busy} onClick={() => revoke(row)} /></td>
         </tr>)}
-        {linked && <LinkedRow key={`${appId}:${link?.linked_at}:${link?.linked_by}`} appId={appId} channel={channel} busy={busy} onBusy={onBusy} />}
+        {linked.map((channel) => channel.linked_lobby?.application_id && <LinkedRow key={`${channel.id}:${channel.linked_lobby.linked_at}:${channel.linked_lobby.linked_by}`}
+          appId={channel.linked_lobby.application_id} channel={channel} showChannel={showChannel} busy={busy} onBusy={onBusy} />)}
       </>}</tbody>
     </table>
   </div>;

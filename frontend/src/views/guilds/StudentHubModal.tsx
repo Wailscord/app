@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { Button, Heading, Modal, SearchBar, Spinner, Text, TextInput } from "@/components/common";
+import { Button, Heading, Modal, SearchBar, Spinner, Text, TextInput, TextButton } from "@/components/common";
 import { t, tx, type TagHandler } from "@/i18n";
 import { ChevronSmallRightIcon } from "@/icons";
 import { contentLink } from "@/markdown/links";
@@ -158,8 +158,8 @@ function Enrollment({ onClose, invite }: Props) {
   if (school === null) return <Modal {...modal} size="small" title={t(error ? "kux01N" : "8vmKO0")}>
     {error ? <Text role="alert">{t("+qUJAj")}</Text> : <Spinner />}
   </Modal>;
-  if (step.kind === "done") return <Modal {...modal} size="small" title={t("OaloU5")} subtitle={tx("Rs7MXJ", { school: step.school })}>
-    <Button size="small" autoFocus onClick={() => change({ kind: "email" })}>{t("Zg63h4")}</Button>
+  if (step.kind === "done") return <Modal {...modal} title={t("OaloU5")} subtitle={tx("Rs7MXJ", { school: step.school })}>
+    <TextButton textVariant="body-sm/medium" autoFocus onClick={() => change({ kind: "email" })}>{t("Zg63h4")}</TextButton>
   </Modal>;
 
   if (step.kind === "select") return <SchoolPicker {...modal} step={step} error={error} busy={busy}
@@ -183,7 +183,7 @@ function Enrollment({ onClose, invite }: Props) {
   </>;
   const title = isEmail && school ? t("4T4+p1", { guildName: school.name, count: school.count ?? 0 }) :
     t(isEmail ? "H1jCHH" : isPin ? "SJ3Lxc" : "2FNWBG");
-  return <Modal {...modal} size="small" title={title} subtitle={subtitle} footer={footer}>
+  return <Modal {...modal} title={title} subtitle={subtitle} footer={footer}>
     <form key={step.kind} id={formId} onSubmit={submit} autoComplete="off" noValidate>
       <TextInput autoFocus label={t(isEmail ? "kmCxkf" : isPin ? "rpWT1s" : "L+AfJr")} value={text}
         placeholder={isEmail ? t("ImAOh5") : isPin ? undefined : t("Y1btJd")} type={isEmail ? "email" : isPin ? "password" : "text"}

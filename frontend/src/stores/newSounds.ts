@@ -16,15 +16,15 @@ function seenSound(guildId: string) {
   return typeof id === "string" && id !== "0" ? id : undefined;
 }
 
-function countNewSounds(guildId: string | null | undefined, sounds: readonly SoundboardSound[] | undefined) {
-  const joined = getGuild(guildId)?.joined_at;
-  if (!guildId || !joined || !sounds) return 0;
+export function newSounds(guildId: string | null | undefined): SoundboardSound[] {
+  const joined = getGuild(guildId)?.joined_at, sounds = guildId ? getGuildSounds(guildId) : undefined;
+  if (!guildId || !joined || !sounds) return [];
   const account = getCurrentUserId();
   const since = [released, idFromTimestamp(Date.parse(joined)), seenSound(guildId) ?? "0"].sort(compareIds).at(-1) ?? "0";
-  return sounds.filter((sound) => sound.available !== false && (sound.user_id ?? sound.user?.id) !== account && compareIds(sound.sound_id, since) > 0).length;
+  return sounds.filter((sound) => sound.available !== false && (sound.user_id ?? sound.user?.id) !== account && compareIds(sound.sound_id, since) > 0);
 }
 
-export const newSoundCount = (guildId: string | null | undefined) => countNewSounds(guildId, guildId ? getGuildSounds(guildId) : undefined);
+export const newSoundCount = (guildId: string | null | undefined) => newSounds(guildId).length;
 
 async function markSoundsSeen(guildId: string, sounds: readonly SoundboardSound[]) {
   const newest = sounds.map((sound) => sound.sound_id).sort(compareIds).at(-1);

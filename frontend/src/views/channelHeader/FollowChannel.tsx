@@ -29,6 +29,14 @@ function ChannelName({ channel }: { channel: Channel }) {
   return <span className="followChannelOption"><ChannelIcon channel={channel} /><span className="followChannelName">{channel.name}</span></span>;
 }
 
+function FollowBand({ channel, guild }: { channel: Channel; guild: Guild }) {
+  const art = useUserSetting(getTheme) === "light" ? "9b2c01218d4ab2ff.svg" : "ef95e909088f721c.svg";
+  return <div className="followBand" style={{ backgroundImage: `url("${assetURL(art)}")` }}>
+    <GuildImage guild={guild} />
+    <div className="followBandChannel"><div><ChannelIcon channel={channel} /><Text variant="body-md/medium" lineClamp={1}>{channel.name}</Text></div></div>
+  </div>;
+}
+
 function FollowedResult({ onClose }: { onClose: () => void }) {
   const [luck] = useState(Math.random);
   const theme = useUserSetting(getTheme) === "light" ? "light" : "dark";
@@ -36,8 +44,8 @@ function FollowedResult({ onClose }: { onClose: () => void }) {
   return <div className="followChannelResult" role="status">
     <img src={assetURL(pick(praise.art[theme]))} alt="" />
     <Heading variant="heading-xl/semibold">{t(pick(praise.lines))}</Heading>
-    <Text color="text-muted">{t("2QbSea")}</Text>
-    <Button fullWidth onClick={onClose}>{t("+IrDzN")}</Button>
+    <Text variant="body-md/medium" color="text-muted">{t("2QbSea")}</Text>
+    <Button onClick={onClose}>{t("+IrDzN")}</Button>
   </div>;
 }
 
@@ -82,16 +90,16 @@ export function FollowModal({ channel, guild, userId, onClose }: { channel: Chan
     }
   }
 
-  if (done) return <Modal aria-label={t("3aOv+h")} onClose={onClose} size="small"><FollowedResult onClose={onClose} /></Modal>;
+  if (done) return <Modal aria-label={t("3aOv+h")} onClose={onClose} size="small" className="followedModal"><FollowedResult onClose={onClose} /></Modal>;
 
-  return <Modal onClose={onClose} dismissable={!submitting} aria-label={t("mvPFbA")}
-    title={<span className="followChannelIdentity"><GuildImage guild={guild} /><ChannelName channel={channel} /></span>}
+  return <Modal onClose={onClose} dismissable={!submitting} aria-label={t("mvPFbA")} className="followModal"
     footer={<>
       <Button variant="secondary" disabled={submitting} onClick={onClose}>{t("ETE/oC")}</Button>
       <Button disabled={!target || submitting} submitting={submitting} onClick={() => void submit()}>{t("3aOv+h")}</Button>
     </>}>
+    <FollowBand channel={channel} guild={guild} />
     <div className="followChannelForm">
-      <div className="followChannelField">
+      <div className="followChannelIntro">
         <Heading variant="heading-lg/semibold">{t("mvPFbA")}</Heading>
         <Text variant="body-sm/normal" color="text-muted">{t("kbpkxJ")}</Text>
         {isAgeRestrictedChannel(channel) && <Text variant="body-sm/normal" color="text-feedback-critical">{t("DrNm/5")}</Text>}

@@ -61,6 +61,7 @@ interface GuildSubscription {
 const channelSubs = new Map<string, Map<string, [number, number][]>>();
 const threadSubs = new Map<string, Set<string>>();
 const subscribedGuilds = new Set<string>();
+const memberUpdates = new Map<string, number>();
 let queued: Record<string, GuildSubscription> = {};
 let queuedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -151,6 +152,18 @@ export function subscribeToGuild(guildId: string): void {
   enqueue(guildId, { typing: true, activities: true, threads: true });
 }
 
+export function subscribeMemberUpdates(guildId: string): () => void {
+  subscribeToGuild(guildId);
+  const watchers = memberUpdates.get(guildId) ?? 0;
+  memberUpdates.set(guildId, watchers + 1);
+  if (!watchers) enqueue(guildId, { member_updates: true });
+  return () => {
+    const left = (memberUpdates.get(guildId) ?? 0) - 1;
+    if (left > 0) memberUpdates.set(guildId, left);
+    else if (memberUpdates.delete(guildId)) enqueue(guildId, { member_updates: false });
+  };
+}
+
 export function memberListRanges(scrollTop: number, height: number, rowHeight: number): [number, number][] {
   const rows = (px: number, extra = 0) => Math.max(0, Math.ceil(Math.ceil(px / rowHeight)) + extra);
   const out: [number, number][] = [];
@@ -211,6 +224,7 @@ export function resendSubscriptions(): void {
   for (const g of subscribedGuilds) subs[g] = { typing: true, activities: true, threads: true };
   for (const [g, lru] of channelSubs) subs[g] = { ...subs[g], channels: Object.fromEntries(lru) };
   for (const [g, lru] of threadSubs) subs[g] = { ...subs[g], thread_member_lists: [...lru].reverse() };
+  for (const g of memberUpdates.keys()) subs[g] = { ...subs[g], member_updates: true };
   if (Object.keys(subs).length > 0) sendSubscriptions(subs);
 }
 
@@ -220,5 +234,6 @@ export function resetSubscriptions(): void {
   channelSubs.clear();
   threadSubs.clear();
   subscribedGuilds.clear();
+  memberUpdates.clear();
   queued = {};
 }

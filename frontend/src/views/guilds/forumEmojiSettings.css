@@ -1,8 +1,6 @@
 .forumReactionSettings, .forumReactionControls, .forumPreviewBody, .forumPreviewFooter, .forumPreviewReaction { display: flex; }
 .forumReactionSettings { gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 .forumReactionControls { flex: 1 1 208px; max-width: 284px; align-items: center; flex-wrap: wrap; gap: 12px; }
-.forumReactionControls .button.lookLink { min-width: 0; color: var(--text-feedback-critical); }
-.forumReactionControls .button.lookLink .buttonChildrenWrapper { padding-inline: 0; }
 .forumReactionPreview { flex: 1 1 160px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
 .forumPreviewBody { gap: 16px; }
 .forumPreviewLines { flex: 1; }

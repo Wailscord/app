@@ -6,7 +6,7 @@ import { getGuild, useRelationship, useRelationshipStore, useUser } from "@/stor
 import { restrictedRequest } from "@/stores/requests";
 import { useRequestPreview } from "@/stores/requestPreviews";
 import { useUserStore } from "@/stores/user";
-import { displayName, guildIconURL, shortMessageAge, userAvatarURL } from "@/utils";
+import { avatarDecorationURL, displayName, guildIconURL, shortMessageAge, userAvatarURL } from "@/utils";
 import { InlinePreviewIcon, useInlinePreview } from "@/views/chat/message/inlinePreview";
 import { messageRestriction } from "@/views/chat/restrictions";
 import { guildAcronym } from "@/views/guilds/ordering";
@@ -83,7 +83,7 @@ export function RequestRow({ channel, selected, onOpen, children }: RowProps) {
     }}>
     <button className="request-open wc-focus-ring" type="button" aria-label={`${t("fnduP5")}: ${name}`}
       aria-expanded={selected} onClick={onOpen}>
-      {user && <Avatar size={40} src={userAvatarURL(user, active, 96)} />}
+      {user && <Avatar size={40} src={userAvatarURL(user, active, 96)} decoration={avatarDecorationURL(user.avatar_decoration_data?.asset, 96, active)} />}
       <span className="request-identity">
         <span className="request-name"><strong>{name}</strong>{user && <span>@{user.username}</span>}
           {channel.last_message_id && <time>{shortMessageAge(channel.last_message_id)}</time>}

@@ -11,7 +11,8 @@ import { useUserStore } from "@/stores/user";
 import { helpLink } from "@/views/settings/DataUsage";
 import type { ChannelSettingsPanelProps } from "./ChannelSettingsPanel";
 import { ChannelIntegrationLink } from "./settings/IntegrationLinks";
-import { ChannelWebhookControls, useIntegrationWebhooks } from "./settings/IntegrationWebhooks";
+import { useIntegrationWebhooks, WebhookCards, WebhookPanel } from "./settings/IntegrationWebhooks";
+import { useRefuse } from "./settings/SaveBar";
 import "./settings/integrations.css";
 
 const noApps = new Set<string>();
@@ -23,6 +24,7 @@ function Panel({ guild, channel, onState }: ChannelSettingsPanelProps) {
   const [unlinking, setUnlinking] = useState(false);
   const [{ dirty, busy }, setEditor] = useState({ dirty: false, busy: false });
   const header = useRef<HTMLDivElement>(null);
+  const refuse = useRefuse(dirty);
   useLayoutEffect(() => { onState({ dirty, busy: busy || unlinking }); }, [dirty, busy, unlinking, onState]);
   useLayoutEffect(() => () => onState({ dirty: false, busy: false }), [onState]);
   useLayoutEffect(() => { header.current?.scrollIntoView({ block: "nearest" }); }, [section]);
@@ -30,7 +32,7 @@ function Panel({ guild, channel, onState }: ChannelSettingsPanelProps) {
 
   return <div className="guildIntegrations">
     <div className="integrationBreadcrumb" ref={header}>
-      {section && <><button type="button" className="wc-focus-ring" disabled={dirty || busy} onClick={() => open(undefined)}>{t("s69NLF")}</button>
+      {section && <><button type="button" className="wc-focus-ring" disabled={busy} onClick={() => dirty ? refuse() : open(undefined)}>{t("s69NLF")}</button>
         <ChevronSmallRightIcon size="sm" /></>}
       <Heading level={2} variant="heading-lg/semibold" color="text-strong">
         {t(section === "webhooks" ? "xOg4SP" : section === "followed" ? "OrV60r" : "s69NLF")}
@@ -44,9 +46,9 @@ function Panel({ guild, channel, onState }: ChannelSettingsPanelProps) {
       <Text role="alert" color="text-feedback-critical">{hooks.message}</Text>
       <Button variant="secondary" disabled={busy} onClick={hooks.retry}>{t("w3ND8L")}</Button>
     </div>}
-    {hooks.loading ? <Spinner /> : hooks.allowed && <ChannelWebhookControls state={hooks} channel={channel} section={section} open={open} onState={setEditor} />}
+    {hooks.loading ? <Spinner /> : hooks.allowed && (section ? <WebhookPanel state={hooks} channel={channel} section={section} onState={setEditor} />
+      : !hooks.error && <div className="integrationCards"><WebhookCards state={hooks} channel={channel} open={open} /></div>)}
     {!section && link && <>
-      {hooks.allowed && <hr />}
       <ChannelIntegrationLink key={`${link.linked_lobby.application_id}:${link.linked_lobby.linked_at}:${link.linked_lobby.linked_by}`}
         channel={link} onBusy={setUnlinking} />
     </>}

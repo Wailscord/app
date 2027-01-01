@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { Button, ConfirmModal, DiscoveryCoachmark, EmptyState, Scroller, TabBar, Text } from "@/components/common";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { Button, ConfirmModal, DiscoveryCoachmark, Scroller, TabBar, Text } from "@/components/common";
 import { useEscapeLayer, useRestoreFocus } from "@/components/common/layer/Layer";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
@@ -13,9 +13,10 @@ import { useLurkingStore } from "@/stores/lurking";
 import { confirmRequestAcceptance, restrictedRequest } from "@/stores/requests";
 import { usePrivateSidebar } from "@/stores/sidebar";
 import { useUserStore } from "@/stores/user";
+import { assetURL } from "@/utils/cdn";
 import { MessageList } from "@/views/chat/MessageList";
 import { useDiscoveryVisibility } from "@/views/discovery";
-import { settingError } from "@/views/settings/prefs";
+import { getEffectiveTheme, settingError, subscribeAppearance } from "@/views/settings/prefs";
 import { openSettings } from "@/views/settings/store";
 import { RequestRow, useRequester } from "./RequestRow";
 import { NotSpam, ReportSpam } from "./SpamRequest";
@@ -72,11 +73,12 @@ function useDecision(onSuccess: (action: Action) => void) {
 
 function DecisionPrompt({ action, close, confirm }: { action: Action; close(): void; confirm(): Promise<void> }) {
   const { user, name } = useRequester(action.channel);
+  const spam = isSpamRequest(action.channel), restricted = useUserStore(() => restrictedRequest(action.channel));
   if (action.decision === "accept") return <ConfirmModal title={t("66tnno")} cancelText={t("ETE/oC")} onClose={close} onConfirm={confirm}>
     {t("c/k4SW")}
   </ConfirmModal>;
-  return <ConfirmModal title={t("WrQD/Y", { username: name })} variant="danger" confirmText={t("BVN4pL")} onClose={close} onConfirm={confirm}>
-    {t(isSpamRequest(action.channel) ? "rIMT+v" : "e7GWjQ")} (@{user?.username ?? name})
+  return <ConfirmModal title={t("WrQD/Y", { username: name })} variant="danger" confirmText={t(restricted || spam ? "BVN4pL" : "B2nygW")} onClose={close} onConfirm={confirm}>
+    {t(spam ? "rIMT+v" : "e7GWjQ")} (@{user?.username ?? name})
   </ConfirmModal>;
 }
 
@@ -89,7 +91,7 @@ function RequestActions({ channel, actions, row = false, inert = false }: Contro
   const { busy, failed, resolve } = actions;
   const pending = busy?.channel.id === channel.id ? busy.decision : undefined;
   return <>
-    <div className="request-actions" inert={inert}>
+    <div className="request-actions" data-spaced={row && !spam || undefined} inert={inert}>
       {(!spam || !row) && <Button variant="secondary" size="small" disabled={!!busy} submitting={pending === "decline"}
         onClick={() => void resolve({ channel, decision: "decline" })}>{t(restricted || spam ? "BVN4pL" : "B2nygW")}</Button>}
       <Button size="small" variant={spam && row ? "secondary" : "brand"} disabled={!!busy} submitting={pending === "accept"}
@@ -159,6 +161,12 @@ function RequestHeader({ tab, spamCount, switchTab }: { tab: string; spamCount: 
   </header>;
 }
 
+function NoRequests({ spam }: { spam: boolean }) {
+  const light = useSyncExternalStore(subscribeAppearance, getEffectiveTheme, () => "dark") === "light";
+  return <div className="request-empty"><img width={415} height={200} alt="" src={assetURL(light ? "a09cfd7678b20f8c.svg" : "4e11cf8e80a816c6.svg")} />
+    <Text color="text-subtle">{t(spam ? "hasFPQ" : "SXrqTf")}</Text></div>;
+}
+
 function Inbox() {
   const { requests } = usePrivateSidebar();
   const [tab, setTab] = useState("requests");
@@ -185,7 +193,7 @@ function Inbox() {
       <RequestHeader tab={tab} spamCount={spamCount} switchTab={(value) => { actions.cancel(); setTab(value); }} />
       <Scroller className="request-list" key={tab}>
         {visible.length ? <h2>{t(spam ? "C79Edh" : "rA4iWY", { count: visible.length })}</h2>
-          : <EmptyState title={t(spam ? "hasFPQ" : "SXrqTf")} />}
+          : <NoRequests spam={spam} />}
         {visible.map((channel) => <RequestRow key={channel.id} channel={channel} selected={selected === channel.id} onOpen={() => select(channel.id)}>
           <RequestActions channel={channel} actions={actions} row inert={pane.floating} />
         </RequestRow>)}

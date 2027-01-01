@@ -39,6 +39,7 @@ import { ApplicationMenu } from "./ApplicationActions";
 import { FolderMenu } from "./FolderMenu";
 import { useRailDrag } from "./useRailDrag";
 import { AddServerMenu, openServerModal } from "./ServerModal";
+import { SlidingBar } from "./SlidingBar";
 import { useUnreadIndicators } from "./useUnreadIndicators";
 import "./rail.css";
 
@@ -83,7 +84,7 @@ function ServerButton({ guild, application, selected, unread, mentionCount = 0, 
     if (channelId) tabClick(event, channelPath(guild.id, channelId));
   }
   return (
-    <div className="gli_listItem" data-rail-item={application ? undefined : guild.id} data-mentions={mentionCount}>
+    <div className="gli_listItem" data-rail-item={application ? undefined : guild.id} data-mentions={lowImportance ? 0 : mentionCount}>
       <GuildPill selected={selected} hovered={hovered} unread={unread} />
       <Tooltip text={application && !detail ? guild.name : <GuildTooltip guild={guild} paused={paused} preview={!!preview} status={status} />} position="right" spacing={12}>
         <div className="blobc_blobContainer" draggable={!application}>
@@ -111,13 +112,14 @@ function FolderItem({ node }: { node: Extract<RailNode, { type: "folder" }> }) {
   const selected = node.guildIds.includes(useRailSelection() ?? "");
   const counts = node.guildIds.map(getGuildUnreadState);
   const mentions = counts.reduce((n, r) => n + r.mentionCount, 0);
+  const important = counts.some((r) => r.highImportanceMentionCount > 0);
   const guilds = node.guildIds.map(getGuild).filter((g): g is Guild => g != null);
   const media = useFolderMedia(node.guildIds);
   const name = folderName(node.name, guilds.map((g) => g.name)) || t("xV9hVh");
   return (
     <div className={cx("fold_folderGroup", expanded && "fold_isExpanded")} data-folder-key={`folder:${node.id}`} style={folderStyle(node.color)}>
       <span className="fold_folderGroupBackground" />
-      <div className="gli_listItem" data-rail-item={`folder:${node.id}`} data-mentions={expanded ? 0 : mentions}>
+      <div className="gli_listItem" data-rail-item={`folder:${node.id}`} data-mentions={expanded || !important ? 0 : mentions}>
         {!expanded && <GuildPill selected={selected} hovered={hovered} unread={counts.some((r) => r.unread)} />}
         <Tooltip text={name} position="right" spacing={12}>
           <div className="fold_folderHeader rail-folderHeader" draggable>
@@ -130,7 +132,7 @@ function FolderItem({ node }: { node: Extract<RailNode, { type: "folder" }> }) {
                 <div className="fold_folderPreviewWrapper"><div className="fold_folderPreview">{guilds.slice(0, 4).map((g) => <div key={g.id} className="fold_folderPreviewGuildIcon rail-miniGuild">{g.icon != null ? <img src={guildIconURL(g, 40, hovered)} alt=" " /> : guildAcronym(g.name)}</div>)}</div></div>
               </div></div>
               {!expanded && media.connected && <div className="blob_upperBadge">{mediaBadge(media)}</div>}
-              {!expanded && mentions > 0 && <Badge className="rail-folderBadge" count={mentions} lowImportance={counts.every((r) => r.highImportanceMentionCount === 0)} />}
+              {!expanded && mentions > 0 && <Badge className="rail-folderBadge" count={mentions} lowImportance={!important} />}
             </Clickable>
           </div>
         </Tooltip>
@@ -340,8 +342,9 @@ export function GuildRail() {
 }
 
 function RailUnreadIndicator({ target, bottom = false }: { target: HTMLElement | null; bottom?: boolean }) {
-  if (target == null) return null;
-  return <div className={bottom ? "gl_unreadMentionsIndicatorBottom" : "gl_unreadMentionsIndicatorTop"}><button className="gl_unreadMentionsBar rail-unreadBar" aria-label={t("8zH0LJ")} onClick={() => target.scrollIntoView({ block: "center", behavior: "smooth" })}>{Number(target.dataset.mentions)}</button></div>;
+  return <div className={bottom ? "gl_unreadMentionsIndicatorBottom" : "gl_unreadMentionsIndicatorTop"}>
+    <SlidingBar target={target} bottom={bottom} className="gl_unreadMentionsBar ubar_bar ubar_mention ubar_active" label={t("8zH0LJ")}>{() => <span className="ubar_text">{t("y2b7CA")}</span>}</SlidingBar>
+  </div>;
 }
 
 function RailButton({ id, label, icon, selected, onClick, onContextMenu, ref }: {

@@ -22,7 +22,7 @@ export function pinEntry(channel: Channel | undefined): MenuEntry[] {
     type: "item",
     id: dm ? "pin-dm" : "pin-channel",
     label: dm ? t(pinned ? "vDYmad" : "uKw3A+") : t(pinned ? "M5PWSf" : "RMpwZu"),
-    icon: dm ? PinIcon : undefined,
+    iconLeft: dm ? PinIcon : undefined,
     action: () => report(changePin(channel.id, !pinned)),
   }];
 }

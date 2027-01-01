@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, ContextMenu, Modal, Text, type MenuEntry } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -32,14 +33,10 @@ export function ApprovalNotice({ guildId }: { guildId: string }) {
   const close = () => {
     void acknowledgeApproval(guildId, request).catch((error) => showToast(error instanceof Error ? error.message : String(error), { kind: "error" }));
   };
-  return <Modal aria-label={title} className="application-welcome" paddingSize="lg" onClose={close}>
-    <div className="application-art" aria-hidden>
-      <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/97efcab305acfef6df77283013b078805c8f158502ab8be2c3261f6fe609e614.svg")} />
-      <div className="application-server">{icon ? <img alt="" src={icon} /> : guildAcronym(guild.name)}</div>
-    </div>
-    <Text tag="h1" variant="heading-xl/semibold" color="text-strong">{title}</Text>
-    <Text color="text-subtle">{t("cLuoAc")}</Text>
-  </Modal>;
+  return <IllustratedModal title={title} subtitle={t("cLuoAc")} onClose={close} graphic={<div className="application-art" aria-hidden>
+    <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/97efcab305acfef6df77283013b078805c8f158502ab8be2c3261f6fe609e614.svg")} />
+    <div className="application-server">{icon ? <img alt="" src={icon} /> : guildAcronym(guild.name)}</div>
+  </div>} />;
 }
 
 export function useReapplication(guildId: string, request?: ApplicationStatus) {
@@ -65,7 +62,7 @@ export function useReapplication(guildId: string, request?: ApplicationStatus) {
 
 export function RejectionReason({ reason }: { reason?: string }) {
   if (!reason) return null;
-  return <Text variant="body-md/medium" className="application-reason"><strong>{t("cf1psW")}</strong> {reason}</Text>;
+  return <Text variant="body-md/medium" className="application-reason"><span className="application-reasonLabel">{t("cf1psW")}</span><span>{reason}</span></Text>;
 }
 
 export function ApplicationDialog({ guild, userId, request, close, pendingMember, reopen }: ActionProps & {
@@ -94,9 +91,9 @@ export function ApplicationDialog({ guild, userId, request, close, pendingMember
   }
 
   if (request !== current) return null;
-  const title = denied ? t("P+/gzA", { guildName: guild.name }) : t("y0CVes");
+  const title = denied ? t("P+/gzA", { guildName: guild.name }) : t(pendingMember ? "aIz1oV" : "y0CVes");
   const subtitle = pendingMember ? t("13tjTU") : discard ? t("fJwWVt") : tx("9ZezpN", { name: guild.name });
-  return <Modal title={title} size="small" onClose={close} dismissable={!busy} footer={<>
+  return <Modal title={title} subtitle={denied ? undefined : subtitle} size={denied ? "medium" : "small"} onClose={close} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={denied ? () => void confirm() : close} submitting={denied && busy}>
       {t(denied ? "I1LYVk" : pendingMember ? "4gTnU0" : "oEAioF")}
     </Button>
@@ -104,7 +101,7 @@ export function ApplicationDialog({ guild, userId, request, close, pendingMember
       {t(denied ? "BddRzS" : pendingMember ? "cY+Oob" : "p89ACt")}
     </Button>
   </>}>
-    {denied ? <RejectionReason reason={request.reason} /> : <Text>{subtitle}</Text>}
+    {denied && <RejectionReason reason={request.reason} />}
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
   </Modal>;
 }

@@ -91,9 +91,12 @@ export interface GuildProfile extends DiscoverableGuild {
   visibility?: number;
   tag?: string | null;
   badge_hash?: string | null;
+  brand_color_primary?: string | null;
+  premium_tier?: number;
+  premium_subscription_count?: number;
   traits?: { position: number; label: string; emoji_id?: string | null; emoji_name?: string | null }[];
   game_application_ids?: string[];
-  game_activity?: Record<string, { activity_score: number }>;
+  game_activity?: Record<string, { activity_score: number; activity_level?: number }>;
 }
 
 const profileLoads = new Map<string, object>();

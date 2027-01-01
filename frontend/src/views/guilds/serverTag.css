@@ -23,4 +23,3 @@
   -webkit-user-select: text; user-select: text; clip: rect(0, 0, 0, 0); white-space: normal;
 }
 .chatMessage .guildTag-trigger { margin-inline-start: 6px; }
-.phone .menuIconContainer:has(.guildTag-label) { width: auto; }

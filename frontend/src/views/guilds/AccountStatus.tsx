@@ -4,12 +4,10 @@ import { announce } from "@/components/common/announce";
 import type { PresenceStatus } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t } from "@/i18n";
-import { BellSlashIcon, ChevronSmallRightIcon, CircleErrorIcon, CirclePlusIcon, PencilIcon, StatusIndicator, TrashIcon } from "@/icons";
+import { BellSlashIcon, ChevronSmallRightIcon, CircleErrorIcon, StatusIndicator } from "@/icons";
 import { updateUserSettings } from "@/stores/actions";
-import { customStatusEmoji, getCustomStatus, getStatusSetting, isQuietMode, setting, useUserSetting } from "@/stores/userSettings";
-import { randomStatusPrompt, type StatusPrompt } from "@/stores/customStatus";
+import { getStatusSetting, isQuietMode, setting, useUserSetting } from "@/stores/userSettings";
 import { openAlert } from "@/views/menus/alert";
-import { StatusBubble } from "@/views/profile/StatusBubble";
 
 const statusLabels = { online: "WbGtnH", idle: "qWbtVU", dnd: "jaNpQH", invisible: "bg24HO" } as const;
 type UserStatus = keyof typeof statusLabels;
@@ -104,23 +102,4 @@ export function AccountStatus({ status }: { status: PresenceStatus }) {
       </AnchoredLayer>}
     </div>
   </li>;
-}
-
-export function AccountBubble({ edit }: { edit(prompt?: StatusPrompt): void }) {
-  const custom = useUserSetting(getCustomStatus);
-  const [prompt] = useState(randomStatusPrompt);
-  const [visible, setVisible] = useState(false);
-  if (!custom) return <div className="up-statusBubble acp-statusBubble">
-    <div className="up-statusOuter"><button type="button" className="up-statusInner wc-focus-ring" aria-label={t("zrpF/b")}
-      aria-description={`${t("EVV6uZ")}: ${t(prompt)}`} onClick={() => edit(prompt)}>
-      <span className="up-statusContent"><CirclePlusIcon size="xs" /><span className="up-statusPrompt">{t(prompt)}</span></span>
-    </button></div>
-  </div>;
-  function clear() {
-    void updateUserSettings({ status: { customStatus: null } }).catch(showStatusError);
-  }
-  return <StatusBubble label={t("SlKMnR")} emoji={customStatusEmoji(custom)} text={custom.text} onVisible={setVisible} toolbar={<div className="up-statusTools" data-visible={visible}>
-    <Tooltip text={t("bt75uw")}><button type="button" className="wc-focus-ring" onClick={() => edit()} aria-label={t("QdHxos")} aria-haspopup="dialog"><PencilIcon size="xs" /></button></Tooltip>
-    <Tooltip text={t("VkKicb")}><button type="button" className="wc-focus-ring" onClick={clear} aria-label={t("wfYTHe")}><TrashIcon size="xs" /></button></Tooltip>
-  </div>} />;
 }

@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type RefObject } from "react";
-import { Button, DiscoveryCoachmark, Heading, Popout, Switch, Text } from "@/components/common";
+import { Button, DiscoveryCoachmark, Heading, Popout, Switch, Text, TextButton } from "@/components/common";
 import { t } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallRightIcon, ChevronSmallUpIcon, StatusIndicator } from "@/icons";
 import { proxied } from "@/platform/native";
@@ -73,7 +73,7 @@ function SharingTip({ target, hidden }: { target: RefObject<HTMLElement | null>;
   return <DiscoveryCoachmark shown={shown} target={target} position="top" gradient="purple" onClose={dismiss}
     title={t(!off ? "qKDqet" : invisible ? "6cA8HZ" : "vxVbGP")} body={t(off ? "7cfFob" : "Yl0mh4")}
     graphic={<img src={proxied(ART)} alt="" />} actions={<>
-      {off && <Button size="small" variant="link" onClick={() => { dismiss(); openSettings("activity-privacy"); }}>{t("ZrN+DT")}</Button>}
+      {off && <TextButton textVariant="body-sm/medium" onClick={() => { dismiss(); openSettings("activity-privacy"); }}>{t("ZrN+DT")}</TextButton>}
       <Button size="small" onClick={action}>{t(off ? "k4tCg2" : "Poezn1")}</Button></>} />;
 }
 

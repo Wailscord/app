@@ -1,17 +1,18 @@
 import { useState, type MouseEvent } from "react";
-import { Anchor, Avatar, Button, Checkbox, ContextMenu, Heading, Modal, openContextMenu, Popout, Switch, Text, TextInput, type MenuEntry } from "@/components/common";
+import { Anchor, Button, ContextMenu, Heading, Modal, openContextMenu, Popout, Switch, Tag, Text, TextInput, Tooltip, type MenuEntry } from "@/components/common";
 import { ChannelType, type Guild, type PermissionOverwrite } from "@/discord/types";
 import { t } from "@/i18n";
-import { CircleXIcon, LockIcon, PlusSmallIcon, ShieldUserIcon, StageIcon, TrashIcon, UserIcon } from "@/icons";
-import { computePermissions, getMember, getMembers, getRole, getSortedRoles, getUser, isDeveloperMode, useUserSetting } from "@/stores";
+import { CircleXIcon, LockIcon, PlusSmallIcon, StageIcon, TextLockIcon, TrashIcon, VoiceLockIcon } from "@/icons";
+import { computePermissions, getMember, getMembers, getRole, getSortedRoles, getUser, isDeveloperMode, isVoiceChannel, useUserSetting } from "@/stores";
 import { searchGuildMembers } from "@/stores/actions/composer";
 import { accessGrant, canRemoveOverwrite, type OverwriteTarget } from "@/stores/actions/overwritePolicy";
 import { appBot, editableTarget, type AccessMode, type PermissionChannel } from "@/stores/actions/overwrites";
 import { channelAccessMask } from "@/stores/actions/serverOnboardingPromptsChannels";
-import { displayAvatarURL } from "@/utils/cdn";
 import { displayName, userTag } from "@/utils/names";
 import { hasPermission, parsePermissions, Permissions as P, STAGE_MODERATOR } from "@/utils/permissions";
 import { copyText } from "@/views/menus/shared";
+import { InlineNotice } from "@/views/settings/ui";
+import { AudienceIcon, AudienceList } from "./AudienceList";
 
 export const permissionsHelp = "https://support.discord.com/hc/articles/206029707";
 
@@ -20,21 +21,15 @@ export function targetLabel(guildId: string, target: OverwriteTarget) {
   return displayName(getUser(target.id), getMember(guildId, target.id)) || target.id;
 }
 
-function Subject({ guildId, target, compact }: { guildId: string; target: OverwriteTarget; compact?: boolean }) {
+function Subject({ guildId, target }: { guildId: string; target: OverwriteTarget }) {
   const name = targetLabel(guildId, target);
-  if (target.type === 0) {
-    const color = getRole(guildId, target.id)?.color;
-    return <span className="channelPerm-name"><ShieldUserIcon size="sm" color={color ? `#${color.toString(16).padStart(6, "0")}` : "currentColor"} />
-      <span>{name}</span></span>;
-  }
-  const user = getUser(target.id);
-  const member = getMember(guildId, target.id);
+  const user = target.type === 1 ? getUser(target.id) : undefined;
   const tag = user && userTag(user);
   return <span className="channelPerm-name">
-    {user ? <Avatar aria-hidden size={20} src={displayAvatarURL(user, member, guildId, false, 32)} /> : <UserIcon size="sm" />}
-    <span>{compact ? tag ?? name : name}</span>
-    {!compact && tag && name !== tag && <Text tag="span" color="text-muted" variant="body-xs/normal">{tag}</Text>}
-    {user?.bot && <Text tag="span" variant="body-xs/medium">{t("z2/ML4")}</Text>}
+    <AudienceIcon guildId={guildId} target={target} size={20} />
+    <Text tag="span" variant="body-sm/normal" lineClamp={1}>{name}</Text>
+    {user?.bot && <Tag type="BOT" />}
+    {tag && name !== tag && <Text tag="span" color="text-muted" variant="body-xs/normal" lineClamp={1}>{tag}</Text>}
   </span>;
 }
 
@@ -73,10 +68,12 @@ export function AccessCard({ guild, channel, entries, pending, busy, remove, mod
         (!stage && !canRemoveOverwrite(permissions, entry)) ? t("Hw3XWx") : undefined);
     return <div key={target.id} className="channelPerm-accessRow">
       <Subject guildId={guild.id} target={target} />
-      <Text variant="body-xs/normal" color="text-muted">{badge}</Text>
-      <span title={reason ?? t(stage ? "YieyPi" : "Gzc/a8")}>
-        <Button size="small" variant="icon-only" icon={CircleXIcon} aria-label={t("txPV7k", { name: targetLabel(guild.id, target) })}
-          disabled={busy || !!reason} onClick={() => entry && remove(entry, mode)} />
+      <span className="channelPerm-accessEnd">
+        {badge && <Text variant="body-xs/normal" color="text-muted">{badge}</Text>}
+        <Tooltip text={reason ?? t(stage ? "YieyPi" : "Gzc/a8")}>
+          <button type="button" className="channelPerm-remove wc-focus-ring" aria-label={t("txPV7k", { name: targetLabel(guild.id, target) })} aria-disabled={busy || !!reason}
+            onClick={() => { if (!busy && !reason && entry) remove(entry, mode); }}><CircleXIcon size="custom" width={16} height={16} /></button>
+        </Tooltip>
       </span>
     </div>;
   }
@@ -96,31 +93,39 @@ export function AccessCard({ guild, channel, entries, pending, busy, remove, mod
     }
     members.sort((a, b) => targetLabel(guild.id, a).localeCompare(targetLabel(guild.id, b)));
   }
-  return <section className="channelPerm-card">
-    <div className="channelPerm-bar">
-      {stage ? <StageIcon size="sm" /> : <LockIcon size="sm" />}
-      <Text variant="body-md/semibold">{title}</Text>
-      {!stage && <Switch checked={isPrivate} onChange={toggle} aria-label={title} disabled={busy || disabled || !editableTarget(guild.id, { id: guild.id, type: 0 })} />}
+  const adminView = !stage && hasPermission(everyone, P.ADMINISTRATOR);
+  const hiddenByDefault = !stage && !isPrivate && !(everyone & (P.ADMINISTRATOR | P.VIEW_CHANNEL));
+  const add = <Button size="small" disabled={busy || disabled || !hasPermission(permissions, accessGrant(channel, stage))} onClick={() => openPicker(mode)}>{t("dMJ3Y6")}</Button>;
+  return <section className="channelPerm-card" data-active={show || undefined}>
+    <div className="channelPerm-cardHeader">
+      <div className="channelPerm-bar">
+        {stage ? <StageIcon size="custom" width={20} height={20} /> : <LockIcon size="custom" width={20} height={20} />}
+        <Text variant="body-md/semibold">{title}</Text>
+        {!stage && <Switch checked={isPrivate} onChange={toggle} aria-label={title} disabled={busy || disabled || !editableTarget(guild.id, { id: guild.id, type: 0 })} />}
+      </div>
+      <Text variant="body-xs/normal" className="channelPerm-hint">{t(stage ? "f7VbhF" : category ? "RQUk61" : channel.type === ChannelType.GUILD_VOICE ? "cLjvKg" : "hfbjIH")}</Text>
     </div>
-    <Text variant="body-xs/normal" color="text-subtle">{t(stage ? "f7VbhF" : category ? "RQUk61" : channel.type === ChannelType.GUILD_VOICE ? "cLjvKg" : "hfbjIH")}</Text>
-    {!stage && hasPermission(everyone, P.ADMINISTRATOR) && <Text role="status" className="channelPerm-note">{t("5f3HIC")}</Text>}
-    {!stage && !isPrivate && !(everyone & (P.ADMINISTRATOR | P.VIEW_CHANNEL)) && <Text role="status" className="channelPerm-note">{t("ZAk4Q9")}</Text>}
-    {show && <>
-      <div className="channelPerm-bar channelPerm-add">
-        <Heading variant="heading-xs/semibold">{t(stage ? "7BWDRb" : category ? "8VIxJu" : "P6eCbP")}</Heading>
-        <span title={disabled ? t(stage ? "arRuES" : "RW4lJz") : undefined}>
-          <Button size="small" disabled={busy || disabled || !hasPermission(permissions, accessGrant(channel, stage))} onClick={() => openPicker(mode)}>{t("dMJ3Y6")}</Button>
-        </span>
-      </div>
-      <div className="scroller-base scroller-thin channelPerm-accessList">
-        <Heading variant="heading-xs/semibold">{t("LPJmL/")}</Heading>
-        {admins}{roles}
-        {!admins.length && !roles.length && <Text variant="body-sm/normal" color="text-muted">{t("nZfHsf")}</Text>}
-        <Heading variant="heading-xs/semibold">{t("9Oq93m")}</Heading>
-        {row({ id: guild.owner_id, type: 1 }, t("NWhYJg"), t("icuNBM"))}
-        {members.map((entry) => entry.id === bot ? row(entry, t("z2/ML4"), t("v05vEp")) : row(entry))}
-      </div>
-    </>}
+    <div className="channelPerm-folder">
+      {(adminView || hiddenByDefault) && <div className="channelPerm-warnings">
+        {adminView && <InlineNotice type="warning">{t("5f3HIC")}</InlineNotice>}
+        {hiddenByDefault && <InlineNotice type="warning">{t("ZAk4Q9")}</InlineNotice>}
+      </div>}
+      {show && <>
+        <div className="channelPerm-bar channelPerm-add">
+          {stage ? <Text variant="body-md/semibold">{t("7BWDRb")}</Text>
+            : <Heading variant="heading-xs/semibold" color="text-default">{t(category ? "8VIxJu" : "P6eCbP")}</Heading>}
+          {disabled ? <Tooltip text={t(stage ? "arRuES" : "RW4lJz")}><span>{add}</span></Tooltip> : add}
+        </div>
+        <div className="scroller-base scroller-thin channelPerm-accessList">
+          <Heading variant="heading-xs/semibold" color="text-default">{t("LPJmL/")}</Heading>
+          {admins}{roles}
+          {!admins.length && !roles.length && <div className="channelPerm-accessRow"><Text variant="body-sm/normal" color="text-muted">{t("nZfHsf")}</Text></div>}
+          <Heading variant="heading-xs/semibold" color="text-default">{t("9Oq93m")}</Heading>
+          {row({ id: guild.owner_id, type: 1 }, t("NWhYJg"), t("icuNBM"))}
+          {members.map((entry) => entry.id === bot ? row(entry, t("z2/ML4"), t("v05vEp")) : row(entry))}
+        </div>
+      </>}
+    </div>
   </section>;
 }
 
@@ -138,6 +143,7 @@ export function TargetPicker({ channel, guild, entries, pending, mode, add, clos
   const single = mode === "advanced", stage = mode === "moderator";
   const mask = stage ? STAGE_MODERATOR : channelAccessMask(channel);
   const bot = appBot(channel);
+  const Icon = stage ? StageIcon : isVoiceChannel(channel) ? VoiceLockIcon : TextLockIcon;
   const choices: OverwriteTarget[] = [];
   function include(target: OverwriteTarget) {
     const entry = entries.get(target.id);
@@ -157,44 +163,52 @@ export function TargetPicker({ channel, guild, entries, pending, mode, add, clos
     include({ id: member.user_id, type: 1 });
     if (choices.length === roleCount + 100) break;
   }
-  const field = <TextInput autoFocus label={single ? t("lT5Zth") : undefined} placeholder={t(single ? "V2pZRh" : "iezLLn")}
-    aria-label={t("V2pZRh")} value={query} disabled={busy} onChange={(value) => {
-      setQuery(value);
-      searchGuildMembers(guild.id, value.trim().replace(/^@/, ""), 20);
-    }} />;
-  const list = <div className="scroller-base scroller-thin channelPerm-list channelPerm-choices">
-    {choices.map((target, i) => {
-      const checked = selected.some((s) => s.id === target.id);
-      return <div key={target.id}>
-        {!single && (i === 0 || i === roleCount) && <Heading variant="heading-xs/semibold">{t(target.type === 0 ? "LPJmL/" : "9Oq93m")}</Heading>}
-        <button type="button" disabled={busy} aria-pressed={single ? undefined : checked} onClick={() => {
-          if (single) { close(); add(mode, [target]); }
-          else setSelected(checked ? selected.filter((item) => item.id !== target.id) : [...selected, target]);
-        }}>
-          <Subject guildId={guild.id} target={target} />
-          {single ? target.type === 0 && <Text variant="body-xs/normal" color="text-muted">{t("IqVT2L")}</Text> : <Checkbox displayOnly checked={checked} />}
-        </button>
-      </div>;
-    })}
-    {!choices.length && <Text variant="body-sm/normal" color="text-muted">{t("fAW3z4")}</Text>}
-  </div>;
-  if (single) return <div className="channelPerm-popout">{field}{list}</div>;
+  function search(value: string) {
+    setQuery(value);
+    searchGuildMembers(guild.id, value.trim().replace(/^@/, ""), 20);
+  }
+  if (single) return <AdvancedPicker guildId={guild.id} choices={choices} query={query} busy={busy} search={search}
+    pick={(target) => { close(); add(mode, [target]); }} />;
   return <Modal title={t("dMJ3Y6")} onClose={close} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
     <Button submitting={busy} disabled={busy || !selected.length}
       onClick={() => add(mode, selected, (id) => setSelected((rows) => rows.filter((entry) => entry.id !== id)))}>{t(stage ? "OYkgVk" : "i4jeWR")}</Button>
   </>}>
-    <div className="channelPerm-picker">
-      <Text variant="body-lg/medium">{channel.name}</Text>
-      {stage && <Text variant="body-sm/normal">{t("f7VbhF")}</Text>}
-      {selected.length > 0 && <div className="channelPerm-chips">{selected.map((target) => <Button key={target.id} variant="secondary" size="small"
-        disabled={busy} icon={CircleXIcon} onClick={() => setSelected(selected.filter((item) => item.id !== target.id))}>{targetLabel(guild.id, target)}</Button>)}</div>}
-      {field}
-      <Text variant="body-xs/normal" color="text-muted">{t("rwFx85")}</Text>
-      {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-      {list}
-    </div>
+    <Text className="channelPerm-pickerName" variant="body-lg/normal"><Icon size="sm" />{channel.name}</Text>
+    {stage && <Text className="channelPerm-pickerHint" variant="body-sm/normal">{t("f7VbhF")}</Text>}
+    <AudienceList guildId={guild.id} selected={selected} query={query} disabled={busy} noRoles={guild.roles.length === 1} label={t("dMJ3Y6")} error={error}
+      rows={choices.map((target) => {
+        const user = target.type === 1 ? getUser(target.id) : undefined;
+        return { ...target, name: targetLabel(guild.id, target), tag: user && userTag(user) };
+      })} onQuery={search} onChange={setSelected} />
   </Modal>;
+}
+
+function AdvancedPicker({ guildId, choices, query, busy, search, pick }: {
+  guildId: string; choices: OverwriteTarget[]; query: string; busy: boolean; search(query: string): void; pick(target: OverwriteTarget): void;
+}) {
+  return <div className="channelPerm-popout">
+    <div className="channelPerm-search">
+      <TextInput autoFocus label={t("lT5Zth")} placeholder={t("V2pZRh")} aria-label={t("V2pZRh")} value={query} disabled={busy} onChange={search} />
+    </div>
+    <div className="scroller-base scroller-thin channelPerm-list channelPerm-choices">
+      {choices.map((target) => {
+        const name = targetLabel(guildId, target), color = target.type === 0 && getRole(guildId, target.id)?.color;
+        const user = target.type === 1 ? getUser(target.id) : undefined;
+        return <button key={target.id} type="button" disabled={busy} onClick={() => pick(target)}>
+          {target.type === 0 ? <>
+            <Text tag="span" variant="body-md/medium" color="text-strong" lineClamp={1} style={color ? { color: `#${color.toString(16).padStart(6, "0")}` } : undefined}>{name}</Text>
+            <Text tag="span" className="channelPerm-kind" variant="body-xs/normal" color="text-subtle">{t("IqVT2L")}</Text>
+          </> : <>
+            <AudienceIcon guildId={guildId} target={target} size={32} />
+            <span className="channelPerm-person"><Text tag="span" variant="body-md/normal" lineClamp={1}>{name}</Text>
+              {user && name !== userTag(user) && <Text tag="span" variant="body-xs/normal" color="text-muted" lineClamp={1}>{userTag(user)}</Text>}</span>
+          </>}
+        </button>;
+      })}
+      {!choices.length && <Text variant="body-sm/normal" color="text-muted">{t("fAW3z4")}</Text>}
+    </div>
+  </div>;
 }
 
 export function AdvancedTargets(props: TargetProps & { selected: string; select(id: string): void; add: AddTargets }) {
@@ -214,16 +228,27 @@ export function AdvancedTargets(props: TargetProps & { selected: string; select(
     : targetLabel(guild.id, a).localeCompare(targetLabel(guild.id, b))));
   return <div className="channelPerm-targets">
     <Popout align="left" renderPopout={({ closePopout }) => <TargetPicker {...props} mode="advanced" close={closePopout} />}>
-      <button type="button" className="channelPerm-bar" disabled={busy} aria-label={t("dMJ3Y6")}>
-        <Heading variant="heading-xs/semibold">{t("LPJmL/")}/{t("9Oq93m")}</Heading><PlusSmallIcon size="sm" />
+      <button type="button" className="channelPerm-sideHeader wc-focus-ring" disabled={busy} aria-label={t("dMJ3Y6")}>
+        {t("LPJmL/")}/{t("9Oq93m")}<PlusSmallIcon size="custom" width={18} height={18} />
       </button>
     </Popout>
     <div className="scroller-base scroller-thin channelPerm-list">
-      {rows.map((entry) => <button key={entry.id} type="button" title={targetLabel(guild.id, entry)} disabled={busy}
-        aria-pressed={selected === entry.id} onClick={() => select(entry.id)} onContextMenu={(event) => menu(event, entry)}>
-        <Subject guildId={guild.id} target={entry} compact />{!editableTarget(guild.id, entry) && <LockIcon size="xs" />}
-      </button>)}
+      {rows.map((entry) => {
+        const user = entry.type === 1 ? getUser(entry.id) : undefined, label = user ? userTag(user) : targetLabel(guild.id, entry);
+        return <button key={entry.id} type="button" title={label} disabled={busy} aria-pressed={selected === entry.id}
+          onClick={() => select(entry.id)} onContextMenu={(event) => menu(event, entry)}>
+          {entry.type === 0 ? <RoleDot guildId={guild.id} id={entry.id} /> : <AudienceIcon guildId={guild.id} target={entry} size={20} />}
+          {!editableTarget(guild.id, entry) && <LockIcon size="custom" width={18} height={18} />}
+          <span>{label}</span>
+        </button>;
+      })}
     </div>
-    <Anchor href={permissionsHelp}>{t("pfoA83")}</Anchor>
+    <hr />
+    <Anchor href={permissionsHelp}><Text tag="span" variant="body-sm/normal" color="none">{t("pfoA83")}</Text></Anchor>
   </div>;
+}
+
+function RoleDot({ guildId, id }: { guildId: string; id: string }) {
+  const color = getRole(guildId, id)?.color;
+  return <span className="channelPerm-dot" style={{ background: color ? `#${color.toString(16).padStart(6, "0")}` : "var(--role-default)" }} />;
 }

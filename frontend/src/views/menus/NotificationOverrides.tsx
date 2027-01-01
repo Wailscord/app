@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnchoredLayer, Button, Checkbox, Text, TextInput, Tooltip, useEscapeLayer } from "@/components/common";
+import { AnchoredLayer, Checkbox, Text, TextInput, Tooltip, useEscapeLayer } from "@/components/common";
 import { t } from "@/i18n";
-import { ChevronSmallDownIcon, FolderIcon, XSmallIcon } from "@/icons";
+import { ChevronSmallDownIcon, CircleXIcon, FolderIcon } from "@/icons";
 import {
   MessageNotifications, UnreadSetting, guildMessageNotifications, isMuteActive, resolveUnreadSetting,
   useChannelStore, useGuildStore, useMemberStore, useUserStore, type GuildSettings,
@@ -15,13 +15,13 @@ import {
   hasOverride, levelPatch, notificationLevels, overrideTargets, selectedLevel, supportsHybrid, type NotificationLevel, type OverrideTarget,
 } from "./notificationLevels";
 
-function TargetName({ target }: { target: OverrideTarget }) {
+function TargetName({ target, faded }: { target: OverrideTarget; faded?: boolean }) {
   const { channel, category, count } = target;
   return <div className="overrideName">
     {count == null ? <ChannelIcon channel={channel} /> : <FolderIcon size="sm" />}
     <div>
       <Text variant="body-md/semibold" color="text-strong" lineClamp={1}>{channel.name}</Text>
-      <Text variant="body-xs/normal" color="text-subtle" lineClamp={1}>
+      <Text variant="body-xs/normal" color={faded ? "text-default" : "text-subtle"} lineClamp={1}>
         {count != null ? t("2KzH89", { num: count }) : category ? t("L1zJgb", { categoryName: category }) : t("uIzfCE")}
       </Text>
     </div>
@@ -145,11 +145,11 @@ export function NotificationOverrides({ guildId, settings, modern }: OverridesPr
           <th>{t("uShwWv")}</th><th>{t("e29Z12")}</th>
           {modern && <th>{t("SCAPTL")}</th>}
           <th>{t("DD6gNd")}</th>{!modern && <th>{t("CtVGyQ")}</th>}
-          <th><Tooltip text={t("8wbTQ6")}><span>{t("sWmtI6")}</span></Tooltip></th>
+          <th><Tooltip text={t("8wbTQ6")} position="bottom"><span>{t("sWmtI6")}</span></Tooltip></th>
           <th aria-hidden />
         </tr></thead>
         <tbody>
-          {!rows.length && <tr><td colSpan={6}>{t("2Y9ZfA")}</td></tr>}
+          {!rows.length && <tr><td colSpan={6}><Text variant="body-sm/semibold" color="none">{t("2Y9ZfA")}</Text></td></tr>}
           {rows.map((target) => {
             const { channel } = target;
             const { id } = channel;
@@ -161,7 +161,7 @@ export function NotificationOverrides({ guildId, settings, modern }: OverridesPr
             const selected = selectedLevel(level, hybrid, hybrid && resolveUnreadSetting(channel) === UnreadSetting.ALL_MESSAGES);
             const highlight = latest?.id === id;
             return <tr key={id} ref={highlight ? highlighted : undefined} data-highlight={highlight || undefined} tabIndex={-1}>
-              <th scope="row"><TargetName target={target} /></th>
+              <th scope="row"><TargetName faded target={target} /></th>
               {levels.map((choice, index) => <td key={index}>
                 {(!choice.allUnreads || hybrid) && <Checkbox checked={!muted && selected === choice} disabled={muted}
                   aria-label={levelLabel(choice, name)} onChange={() => change(id, (flags) => ({
@@ -170,7 +170,7 @@ export function NotificationOverrides({ guildId, settings, modern }: OverridesPr
               </td>)}
               <td><Checkbox checked={isMuteActive(override)} aria-label={t("UovZPr", { channelName: name })}
                 onChange={(v) => change(id, v ? muteSettings(-1) : { muted: false, mute_config: null })} /></td>
-              <td><Button variant="icon-only" size="small" icon={XSmallIcon} aria-label={t("Gd4bTU", { name })} onClick={() => remove(id)} /></td>
+              <td><button type="button" className="overrideRemove wc-focus-ring" aria-label={t("Gd4bTU", { name })} onClick={() => remove(id)}><CircleXIcon size="xs" /></button></td>
             </tr>;
           })}
         </tbody>

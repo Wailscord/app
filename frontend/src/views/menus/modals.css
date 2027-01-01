@@ -8,7 +8,5 @@
   flex: 1;
 }
 
-.inviteFooter {
-  margin-top: 8px;
-}
+.inviteSettings { display: flex; flex-direction: column; gap: 20px; }
 

@@ -5,11 +5,9 @@
   overflow-wrap: anywhere;
 }
 .linkedRoles-label { flex: 1; min-width: 0; gap: var(--space-4); }
-.linkedRoles-provider { display: flex; align-items: center; gap: var(--space-4); }
-.linkedRoles-provider > span { display: flex; color: var(--icon-subtle); }
-.linkedRoles-label > :empty { display: none; }
-.linkedRoles-stack [role="alert"], .linkedRoles-fail { color: var(--text-feedback-critical); }
-.linkedRoles-pass { color: var(--text-feedback-positive); }
+.linkedRoles-provider { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.linkedRoles-hint { display: flex; color: var(--text-feedback-warning); }
+.linkedRoles-stack [role="alert"] { color: var(--text-feedback-critical); }
 .linkedRoles-row {
   display: flex;
   align-items: center;
@@ -22,9 +20,6 @@
   text-align: left;
 }
 .linkedRoles-row svg { display: block; flex-shrink: 0; }
-button.linkedRoles-row:enabled { cursor: pointer; }
-button.linkedRoles-row:enabled:hover, button.linkedRoles-row:focus-visible { background: var(--background-mod-normal); }
-.linkedRoles-or { text-align: center; }
 .linkedRoles-link {
   align-self: flex-start;
   padding: 0;
@@ -35,8 +30,7 @@ button.linkedRoles-row:enabled:hover, button.linkedRoles-row:focus-visible { bac
   cursor: pointer;
 }
 .linkedRoles-link:hover, .linkedRoles-link:focus-visible { text-decoration: underline; }
-.linkedRoles-label > .linkedRoles-link { font-size: 14px; }
-.linkedRoles-actions, .linkedRoles-previewHeading {
+.linkedRoles-previewHeading {
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -49,5 +43,39 @@ button.linkedRoles-row:enabled:hover, button.linkedRoles-row:focus-visible { bac
   background: var(--background-base-lower);
 }
 
-.linkedRoles-official { display: inline-grid; margin-inline-start: 4px; color: var(--brand-500); vertical-align: middle; }
+.linkedRoles-official { display: inline-grid; color: var(--green-330); }
 .linkedRoles-official > svg { grid-area: 1 / 1; }
+.linkedRoles-list { display: grid; gap: 16px; padding-top: 8px; }
+.linkedRoles-requirements { max-height: 280px; margin: 16px -8px 12px 0; padding: 8px 8px 4px 0; overflow-y: auto; }
+.linkedRoles-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 12px;
+  background: none;
+  color: var(--text-default);
+  text-align: start;
+  cursor: pointer;
+}
+.linkedRoles-card:hover { border-color: var(--border-muted); }
+.linkedRoles-card.passed { border-color: var(--background-base-lowest); background: var(--background-base-lowest); cursor: default; }
+.linkedRoles-card.off { opacity: 0.7; cursor: not-allowed; }
+.linkedRoles-card > svg { flex: none; }
+.linkedRoles-icon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.linkedRoles-held { position: absolute; top: -8px; inset-inline-end: -8px; display: flex; border-radius: 50%; background: var(--brand-500); color: var(--white); }
+.linkedRoles-failed { position: absolute; top: -8px; inset-inline-end: 20px; display: flex; padding: 4px 8px; border-radius: 12px; background: var(--background-feedback-mod-critical); }
+.linkedRoles-retry:hover { text-decoration: underline; }
+.linkedRoles-sources { display: flex; }
+.linkedRoles-sources > * { display: grid; place-items: center; box-sizing: border-box; min-width: 24px; height: 24px; border-radius: 12px; background: var(--opacity-black-52); }
+.linkedRoles-sources > :not(:last-child) { margin-inline-end: -6px; }
+.linkedRoles-sources > [data-text-variant] { padding-inline: 8px; background: var(--background-base-lowest); color: var(--text-default); }
+.linkedRoles-granted { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 8px; border-radius: 4px; background: var(--background-base-lowest); overflow-wrap: anywhere; }
+.linkedRoles-granted:has(+ .linkedRoles-channels) { border-radius: 4px 4px 0 0; }
+.linkedRoles-channels { display: grid; gap: 4px; max-height: 200px; padding: 16px; border-radius: 0 0 4px 4px; background: var(--background-mod-normal); overflow-y: auto; }
+.linkedRoles-channels > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.linkedRoles-channels h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

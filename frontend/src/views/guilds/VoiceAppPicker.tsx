@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Button, FormItem, Select, type SelectOption, Spinner, Text } from "@/components/common";
+import { Select, type SelectOption, Spinner, TextButton } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { canEditVoiceApp, loadVoiceApps, type VoiceAppChoices, type VoiceAppSelection } from "@/stores/actions/voiceApps";
@@ -9,6 +9,7 @@ import { useExperimentStore } from "@/stores/experiments";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserStore } from "@/stores/user";
 import { AppIcon } from "@/views/discoverApps/AppCard";
+import { ControlField } from "./settings/fields";
 
 interface Props {
   channel: Channel;
@@ -55,13 +56,12 @@ export function VoiceAppPicker({ channel, guildId, disabled, selection, onChange
   const empty = options.length === 0;
   const label = t("AdT7SZ");
   options.push({ value: "", label: t("KEB4Rm") });
-  return <FormItem title={label} description={t("wKSjL/")}>
+  const failed = result === null || !!result?.failed;
+  return <ControlField label={label} description={t("wKSjL/")} disabled={disabled} error={failed ? t("X2xOBn") : undefined}
+    helperText={result && empty ? t("4S6iHa") : undefined}
+    trailingHelper={failed && <TextButton disabled={disabled} textVariant="body-xs/medium" onClick={() => retry(n => n + 1)}>{t("w3ND8L")}</TextButton>}>
     <Select aria-label={label} disabled={disabled || !result || empty} options={options}
       value={(selection ? selection.app?.id : assigned) ?? ""} onChange={value => onChange(result?.select(value || null))} />
-    {result === undefined ? <Spinner type="pulsingEllipsis" aria-label={t("pfChQr")} /> :
-      !result || result.failed ? <div className="guilds-channelAppError" role="alert">
-        <Text variant="body-sm/normal" color="text-feedback-critical">{t("X2xOBn")}</Text>
-        <Button variant="secondary" size="small" onClick={() => retry(n => n + 1)} disabled={disabled}>{t("w3ND8L")}</Button>
-      </div> : empty && <Text variant="body-sm/normal" color="text-subtle">{t("4S6iHa")}</Text>}
-  </FormItem>;
+    {result === undefined && <Spinner type="pulsingEllipsis" aria-label={t("pfChQr")} />}
+  </ControlField>;
 }

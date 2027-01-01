@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Avatar, Checkbox, Clickable, Heading, Scroller, Spinner, Text, cx } from "@/components/common";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Avatar, Checkbox, Clickable, Heading, Spinner, Text, cx } from "@/components/common";
 import type { Guild, User } from "@/discord/types";
 import { ChevronSmallDownIcon, ChevronSmallRightIcon } from "@/icons";
 import { t, tx } from "@/i18n";
-import { getFriendNickname, useStatus } from "@/stores";
+import { useStatus } from "@/stores";
 import { userAvatarURL, userTag } from "@/utils";
 import { userName } from "@/utils/names";
+import { ModalList } from "@/views/menus/ModalList";
 import { presenceToAvatarStatus } from "@/views/profile/useProfileData";
 import { ServerIcon } from "@/views/settings/ServerIcon";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
@@ -30,7 +31,7 @@ function Row({ user, guilds, index, total, active, checked, disabled, onPick, on
     className={cx("dm-row", active && "dm-active", disabled && "dm-disabled")} onClick={() => { if (!disabled) onPick(); }} onMouseEnter={onHover}>
     <Avatar src={userAvatarURL(user, false, 64)} size={32} status={status} aria-hidden />
     <span className="dm-friendName">
-      <Text tag="span" variant="body-md/medium">{getFriendNickname(user.id) ?? userName(user)}</Text>
+      <Text tag="strong" variant="body-md/medium" color="none">{userName(user)}</Text>
       <span className="dm-rowSubtitle">
         <Text tag="span" variant="body-xs/normal" color="text-muted">{hidden ? user.username : userTag(user)}</Text>
         {!!guilds?.length && <>
@@ -55,19 +56,20 @@ interface ListProps {
   isDisabled(id: string): boolean;
   pick(id: string): void;
   group: boolean;
+  overlay?: ReactNode;
 }
 
 export const visibleRows = (sections: readonly PickerSection[], collapsed: ReadonlySet<string>) =>
   sections.flatMap((section) => collapsed.has(section.type) ? [] : section.rows);
 
-export function PeopleList({ sections, titled, collapsed, toggleSection, active, setActive, isChecked, isDisabled, pick, group }: ListProps) {
+export function PeopleList({ sections, titled, collapsed, toggleSection, active, setActive, isChecked, isDisabled, pick, group, overlay }: ListProps) {
   const total = visibleRows(sections, collapsed).length;
   let index = 0;
-  if (!sections.length) return <div className="dm-friendsEmpty" role="status">
+  if (!sections.length) return <ModalList overlay={overlay}><div className="dm-friendsEmpty" role="status">
     <Text variant="body-md/normal">{t("z3yXsY")}</Text>
     <Text variant="body-sm/normal" color="text-subtle">{t(group ? "l6Rj+t" : "7w2iq7")}</Text>
-  </div>;
-  return <Scroller className="dm-people" id={listId} role="group" fade>
+  </div></ModalList>;
+  return <ModalList className={cx("dm-people", !!overlay && "dm-limited")} id={listId} role="group" fade overlay={overlay}>
     {sections.map(({ type, rows, loading }) => {
       const closed = collapsed.has(type), label = t(type === "friends" ? "TdEu5X" : "y29JXs");
       const Icon = closed ? ChevronSmallRightIcon : ChevronSmallDownIcon;
@@ -83,7 +85,7 @@ export function PeopleList({ sections, titled, collapsed, toggleSection, active,
         {!closed && loading && <div className="dm-loading"><Spinner type="spinningCircle" /></div>}
       </div>;
     })}
-  </Scroller>;
+  </ModalList>;
 }
 
 export function useCollapsed() {

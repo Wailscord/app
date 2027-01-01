@@ -19,7 +19,7 @@ import { recentAvatarFixture, type MockAvatar } from "./recentAvatars";
 import { roleSubscriptionMockState, type RoleSubscriptionMockState } from "./fixtures/roleSubscriptions";
 import { guildSpaceMockState, type GuildSpaceMockState } from "./fixtures/guildSpace";
 import { guildBoostMockState, type GuildBoostMockState } from "./fixtures/guildBoosts";
-import { applyNitroScenario } from "./fixtures/nitroSubscription";
+import { applyNitroScenario, mockPremiumState } from "./fixtures/nitroSubscription";
 import { gameCommunityMockState, type GameCommunityMockState } from "./fixtures/gameCommunities";
 import { GAME_COMMERCE_FIXTURE, gameCommerceMockState, gameCommerceWalletSource, type GameCommerceMockState } from "./fixtures/gameCommerce";
 import { orbsMockState, type OrbsMockState } from "./fixtures/orbs";
@@ -289,7 +289,7 @@ export function createState(): MockState {
     gameCommerce: gameCommerceMockState(orbs),
     orbs,
     quests: questsMockState(orbs, params.get("quest-hero")),
-    paymentSources: params.get("credits") === "only" ? [] : savedPaymentSources(mode),
+    paymentSources: params.get("credits") === "only" || mockPremiumState() ? [] : savedPaymentSources(mode),
     paymentEnrollment: paymentEnrollmentMockState(),
     programRewards: programRewardsMockState(params.get("orbs-marketing") === "1"),
     shop: shopMockState(),

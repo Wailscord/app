@@ -12,9 +12,19 @@
 .channelSettingsLabel > :is(span, small) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .channelSettingsLabel small { color: var(--text-default); font-size: 12px; font-weight: 600; }
 .channelOverview { display: flex; flex-direction: column; gap: 24px; }
-.channelOverview > .formItem { margin: 0; }
-.channelOverview .channelDelays { display: grid; gap: 16px; }
+.channelTopic .scrollableContainer { min-height: 200px; }
+.channelNews { display: grid; gap: 4px; }
+.channelVisibility { padding-block: 8px; }
+.channelArt { display: flex; justify-content: center; margin-top: 60px; }
+.channelArt > img { max-width: 100%; }
+.theme-light .channelArtDark, .theme-dark .channelArtLight { display: none; }
 .channelNameEmoji { color: var(--interactive-text-default); display: flex; padding: 4px; background: none; border: 0; cursor: pointer; }
 .channelNameEmoji:hover { color: var(--text-strong); }
-.channelNewsNotice { display: flex; align-items: flex-start; gap: 8px; background: var(--background-mod-subtle); padding: 12px; border-radius: 8px; }
-.channelNewsNotice svg { flex: none; }
+.forumLayout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.forumLayout > .fieldContainer { flex: 1 1 208px; max-width: 312px; }
+.forumLayoutPreview { max-width: 100%; color: var(--interactive-text-default); }
+.forumLayoutImage { fill: #c4c4c4; }
+.editForumTags { align-items: center; }
+.forumTags > .addForumTag { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--brand-500); color: var(--white); cursor: pointer; }
+.addForumTag:enabled:hover { background: var(--brand-560); }
+.addForumTag:disabled { opacity: .5; cursor: not-allowed; }

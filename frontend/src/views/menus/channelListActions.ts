@@ -14,6 +14,7 @@ import { murmurhash3 } from "@/utils/murmurhash";
 import { compareIds, snowflake, timestampFromId } from "@/utils/snowflake";
 import { canMarkMessageUnread, markMessageUnread } from "@/views/chat/message/actions";
 import { browsableChannel, setChannelListed } from "@/views/guilds/browseChannels";
+import { markChannelRead } from "@/stores/actions";
 import { report } from "./notifications";
 
 const experiment = murmurhash3("2026-08-mark-channel-unread");
@@ -74,6 +75,9 @@ function latestReadId(channel: Channel) {
   }
   return lastMessageId;
 }
+
+export const markReadEntry = (channelId: string, unread: boolean): MenuEntry =>
+  ({ type: "item", id: "mark-channel-read", label: t("e6RscS"), disabled: !unread, action: () => markChannelRead(channelId) });
 
 export interface ChannelListActions {
   visibility?: MenuEntry;

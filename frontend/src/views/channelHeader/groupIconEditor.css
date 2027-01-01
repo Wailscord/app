@@ -1,0 +1,11 @@
+.groupIconEditor { --group-icon-cutout: 16px; align-items: center; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.groupIconEditor.petite { --group-icon-cutout: 12px; }
+.groupIconButton { cursor: pointer; display: block; height: 120px; margin: 0 auto; position: relative; width: 120px; }
+.petite > .groupIconButton { height: 80px; width: 80px; }
+.groupIconImage { border-radius: 50%; display: block; height: 100%; mask-image: radial-gradient(circle at calc(100% - var(--group-icon-cutout)) var(--group-icon-cutout), transparent calc(var(--group-icon-cutout) + 4px), #000 0); object-fit: cover; width: 100%; }
+.groupIconPlaceholder { align-items: center; background-color: var(--background-mod-subtle); color: var(--background-mod-normal); display: flex; justify-content: center; }
+.groupIconButton:hover .groupIconPlaceholder { background-color: var(--background-mod-normal); outline: 1px solid var(--border-muted); }
+.groupIconPencil { align-items: center; background: var(--background-mod-subtle); border: 4px solid var(--modal-background); border-radius: 50%; box-sizing: content-box; color: var(--interactive-text-default); display: flex; height: 32px; inset-inline-end: -4px; justify-content: center; position: absolute; top: -4px; width: 32px; }
+.petite .groupIconPencil { height: 24px; width: 24px; }
+.theme-light .groupIconPencil { background: var(--background-mod-normal); }
+.groupIconButton:hover .groupIconPencil { color: var(--interactive-text-active); }

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { CaptchaProps } from "@/screens/Login/Captcha";
+import "@/views/menus/captcha";
 import type { CaptchaSolution, RequestOptions } from "@/platform/types";
 import { ME } from "@/platform/mock/fixtures/users";
 import { createAccountCredentialsSession } from "@/stores/accountCredentials";
@@ -20,8 +21,9 @@ const native = vi.hoisted(() => ({ request: vi.fn(), requestWithOptions: vi.fn()
 vi.mock("@/views/authentication/MFAPrompt", () => ({ promptForMFA: verifyMFA }));
 vi.mock("@/platform/native", () => ({ DiscordService: native, proxied: (url: string) => url }));
 vi.mock("@/views/menus/shared", () => ({
-  openModal: (render: () => ReactElement<{ children: ReactElement<CaptchaProps> }>) => {
-    popup.current = render().props.children.props;
+  openModal: (render: () => ReactElement<{ onClose(): void; children: ReactElement<CaptchaProps> }>) => {
+    const { onClose, children } = render().props;
+    popup.current = { ...children.props, onCancel: onClose };
     return popup.close;
   },
 }));

@@ -81,8 +81,17 @@
   justify-content: center;
   pointer-events: none;
 }
-.activityReplyStatus .toast {
-  animation-delay: .2s;
-  animation-fill-mode: backwards;
-  pointer-events: none;
+.activityReplyNotice {
+  align-items: center;
+  animation: activity-reply-notice .2s ease-out .2s backwards;
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-high);
+  display: flex;
+  gap: var(--space-8);
+  max-width: 480px;
+  padding: var(--space-8) var(--space-12);
 }
+@keyframes activity-reply-notice { from { opacity: 0; transform: translateY(16px) scale(.9); } }
+.reduce-motion .activityReplyNotice { animation: none; }

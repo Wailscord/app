@@ -9,6 +9,7 @@ import { on } from "./dispatcher";
 export interface RolePreview {
   userId: string;
   roleIds: readonly string[];
+  section?: "integrations";
   newcomer?: { channelIds: ReadonlySet<string>; guide?: ServerGuide };
   shop?: { section: "subscriptions" | "products"; settings: ServerShopSettings; roles: RoleCatalog; products: GuildProduct[]; channels?: readonly Channel[] };
 }

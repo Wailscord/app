@@ -49,11 +49,8 @@ async function run(channel: Channel, { root, available }: SlashCommand, targetId
   } catch (error) { showActionError(error); }
 }
 
-function appLabel(app: DirectoryApplication, name: string) {
-  return <span className="appCommandLabel">
-    {app.icon ? <img src={applicationIconURL(app.id, app.icon, 40)} alt="" /> : <AppsIcon size="custom" width={20} height={20} color="currentColor" />}
-    <span>{name}</span>
-  </span>;
+function appIcon(app: DirectoryApplication) {
+  return app.icon ? <img className="appCommandIcon" src={applicationIconURL(app.id, app.icon, 40)} alt="" /> : AppsIcon;
 }
 
 export function useAppCommands(type: typeof CommandType.USER | typeof CommandType.MESSAGE, targetId: string, channelId?: string | null, manage?: MenuEntry[]): Item | undefined {
@@ -70,7 +67,7 @@ export function useAppCommands(type: typeof CommandType.USER | typeof CommandTyp
   if (!supported) return;
 
   const row = ({ app, command }: Found, icon: boolean, prefix = ""): MenuEntry => ({
-    type: "item", id: `${prefix}${command.root.id}`, label: icon ? appLabel(app, command.displayName) : command.displayName, icon: SendMessageIcon,
+    type: "item", id: `${prefix}${command.root.id}`, label: command.displayName, iconLeft: icon ? appIcon(app) : undefined, icon: SendMessageIcon,
     action: () => { const target = getChannel(supported.id); if (target) void run(target, command, targetId); },
   });
   const search: MenuEntry = { type: "control", id: "command-search", control: ({ focused }) => <SearchField query={query} focused={focused} onChange={setQuery} /> };
@@ -86,7 +83,7 @@ export function useAppCommands(type: typeof CommandType.USER | typeof CommandTyp
     children = [search,
       ...frequent.length ? [{ type: "group" as const, id: "frequent", label: t("V0w2ap"), items: frequent.map((match) => row(match, true, "frequent-")) }] : [],
       { type: "group", id: "applications", label: t("PHjkRE"), items: groups.map(({ app, commands }) => ({
-        type: "item", id: app.id, label: appLabel(app, app.name), children: commands.map((command) => row({ app, command }, false)),
+        type: "item", id: app.id, label: app.name, iconLeft: appIcon(app), children: commands.map((command) => row({ app, command }, false)),
       })) }];
   }
   if (manage?.length) children.push({ type: "separator" }, ...manage);

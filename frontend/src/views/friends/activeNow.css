@@ -1,0 +1,38 @@
+.an-card { background: var(--background-base-low); border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: 0 1px 4px 0 rgb(0 0 0 / .14); cursor: pointer; margin-top: 12px; overflow: hidden; }
+.an-card:hover, .an-card[aria-expanded=true] { background: var(--background-surface-higher); }
+.an-header { align-items: center; background: var(--background-mod-muted); display: grid; gap: 12px; grid-template-columns: 32px minmax(20px, 1fr) max-content; height: 68px; box-sizing: border-box; padding: 16px; }
+.an-header > div, .an-row > div { min-width: 0; }
+.an-headerIcon { border-radius: 4px; display: block; height: 24px; width: 24px; }
+.an-multiple { align-items: center; background: var(--background-mod-normal); border-radius: 50%; display: flex; justify-content: center; }
+.an-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-clickable { color: inherit; cursor: pointer; }
+.an-clickable:hover .an-text { text-decoration: underline; }
+.an-stream { display: block; text-decoration: none; }
+.an-section { padding: 16px; }
+.an-section:not(:last-child) { border-bottom: 1px solid var(--border-subtle); }
+.an-row { align-items: center; display: grid; gap: 12px; grid-template-columns: 32px minmax(20px, 1fr); }
+.an-withMembers { grid-template-columns: 32px minmax(20px, 1fr) max-content; }
+.an-rich { align-items: start; grid-template-columns: 32px minmax(20px, 1fr) minmax(0, max-content); }
+.an-details { display: flex; flex-direction: column; height: 100%; justify-content: center; }
+.an-guild { height: 32px; position: relative; width: 32px; }
+.an-guildIcon { align-items: center; background: var(--background-surface-high); border-radius: 50%; color: var(--text-default); display: flex; height: 32px; justify-content: center; mask-image: radial-gradient(circle at 26px 26px, transparent 10px, #000 10.5px); overflow: hidden; width: 32px; }
+.an-voiceIcon { align-items: center; background: var(--primary-800); border-radius: 50%; bottom: -2px; color: var(--text-default); display: flex; height: 16px; inset-inline-end: -2px; justify-content: center; position: absolute; width: 16px; }
+.theme-light .an-voiceIcon { background: var(--primary-300); }
+.an-members { display: flex; height: 24px; justify-content: flex-end; }
+.an-member { cursor: pointer; height: 24px; margin-inline-start: -2px; mask-image: radial-gradient(circle at calc(100% + 10px) 50%, transparent 13.5px, #000 14px); width: 24px; }
+.an-member:first-child { margin-inline-start: 0; }
+.an-member:last-child { mask-image: none; }
+.an-overflow { align-items: center; background: var(--background-base-lower); border-radius: 12px; box-sizing: border-box; color: var(--text-default); display: flex; height: 24px; justify-content: center; margin-inline-start: -2px; min-width: 24px; padding: 0 4px; }
+.an-live > .textBadge { background: var(--badge-notification-background); }
+.an-preview { align-items: center; aspect-ratio: 16 / 9; background: var(--background-mod-normal); border-radius: 8px; cursor: pointer; display: flex; justify-content: center; margin-top: 12px; overflow: hidden; position: relative; }
+.an-preview > img { height: 100%; object-fit: cover; width: 100%; }
+.an-previewText { background: var(--opacity-black-60); border-radius: var(--radius-xl); opacity: 0; padding: 7px 16px; position: absolute; }
+.full-motion .an-previewText { transition: opacity .17s ease; }
+.an-preview:is(:hover, :focus-visible) .an-previewText { opacity: 1; }
+.an-art { display: grid; position: relative; width: 32px; }
+.an-large { border-radius: 4px; display: block; height: 32px; object-fit: cover; width: 32px; }
+.an-masked .an-large { mask-image: radial-gradient(circle at 28px 28px, transparent 10px, #000 10.5px); }
+.an-small { border-radius: 50%; bottom: -4px; height: 16px; inset-inline-end: -4px; position: absolute; width: 16px; }
+.an-consent { background: var(--background-surface-high); border-radius: 4px; padding: 16px; text-align: center; }
+.an-consent > :first-child { margin-bottom: 4px; }
+.an-consentButtons { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }

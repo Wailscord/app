@@ -2,9 +2,9 @@ import { ContextMenu, type MenuEntry } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { useExtensionMenuItems } from "@/extensions/Slot";
-import { S, t } from "@/i18n";
-import { ChannelListMagnifyingGlassIcon, LinkIcon, SignPostIcon, WindowLaunchIcon } from "@/icons";
-import { channelPath, navigate, openAppDirectory } from "@/router";
+import { t } from "@/i18n";
+import { CalendarPlusIcon, CirclePlusIcon, FolderPlusIcon, WindowLaunchIcon, type PencilIcon } from "@/icons";
+import { openAppDirectory } from "@/router";
 import {
     getCurrentUserId,
     getGuild,
@@ -15,17 +15,16 @@ import {
     useCan,
     useGuildSettings,
     useGuildUnread,
-    useSortedRoles,
     useUserSetting,
 } from "@/stores";
 import { bulkAck, unreadChannelIds } from "@/stores/actions/channels";
 import { updateGuildFolders } from "@/stores/actions/guildFolders";
 import type { RailMove } from "@/stores/actions/guildFolderOrder";
-import { folderName, orderRail } from "@/views/guilds/ordering";
+import { folderName, orderRail, type RailNode } from "@/views/guilds/ordering";
 import { Permissions } from "@/utils/permissions";
 import { useAccess } from "@/stores/channelAccess";
-import { canViewCommunity } from "@/stores/guildPages";
-import { openLinkedRoles } from "@/views/guilds/LinkedRoles";
+import { eventLocations } from "@/stores/actions/events";
+import { openEventCreator } from "@/views/events/EventEditor";
 import { useSecurityActionsItem } from "@/views/guilds/SecurityActions";
 import { openGuildSettings } from "@/views/guilds/settings";
 import { contextSettingsMask, guildSettingsTabs, settingsMask, useCanUnlinkChannels, useGuildTabOptions, useSettingsPermissions } from "@/views/guilds/settings/access";
@@ -68,39 +67,55 @@ export function copyServerEntry(guild: Guild): MenuEntry {
   };
 }
 
-export function useCommunityEntries(guild: Guild): MenuEntry[] {
-  const linkedRoles = useSortedRoles(guild.id).some((role) => role.tags?.guild_connections === null);
-  const entries: MenuEntry[] = [];
-  const guide = useAccess(() => canViewCommunity(guild.id, "@home"));
-  const browse = useAccess(() => canViewCommunity(guild.id, "channel-browser"));
-  const customize = guild.features.includes("GUILD_ONBOARDING_HAS_PROMPTS");
-  if (guide) entries.push({ type: "item", id: "server-guide", label: t("VbpLyU"), icon: SignPostIcon,
-    action: () => navigate(channelPath(guild.id, "@home")) });
-  if (browse) entries.push({ type: "item", id: "channels-and-roles", label: t(customize ? "h9mGOP" : "et6wav"), icon: ChannelListMagnifyingGlassIcon,
-    action: () => navigate(channelPath(guild.id, customize ? "customize-community" : "channel-browser")) });
-  if (linkedRoles) entries.push({ type: "item", id: "linked-roles", label: t(S.STATIC_ROUTE_LINKED_ROLES), icon: LinkIcon, action: () => openLinkedRoles(guild.id) });
+export function useCreateEntries(guild: Guild, canManageChannels: boolean, withIcons = false): MenuEntry[] {
+  const canCreateEvent = useAccess(() => eventLocations(guild.id).length > 0);
+  const entries: MenuEntry[] = canManageChannels ? [
+    { type: "item", id: "create-channel", label: t("fUYU+j"), icon: withIcons ? CirclePlusIcon : undefined, action: () => openCreateChannelModal(guild) },
+    { type: "item", id: "create-category", label: t("ISN+NM"), icon: withIcons ? FolderPlusIcon : undefined, action: () => openCreateChannelModal(guild, true) },
+  ] : [];
+  if (canCreateEvent) entries.push({ type: "item", id: "create-event", label: t("60lJ0C"), icon: withIcons ? CalendarPlusIcon : undefined, action: () => openEventCreator(guild.id) });
   return entries;
 }
 
+export function nicknameEntry(guild: Guild, icon?: typeof PencilIcon): MenuEntry {
+  return { type: "item", id: "change-nickname", label: t(guild.features.includes("HUB") ? "+MWrWt" : "PKQB/H"), icon, action: () => openSettings("profiles", { guildId: guild.id }) };
+}
+
+const moveInRail = (source: string, target: string, placement: RailMove["placement"]) => () =>
+  void updateGuildFolders({ type: "move", source, target, placement }).catch(() => showToast(t("uwV9V6"), { kind: "error" }));
+
+function placementEntries(siblings: readonly string[], source: string, inFolder = false): MenuEntry[] {
+  const last = siblings.length - 1;
+  if (last < 1 || !siblings.includes(source)) return [];
+  return [
+    { type: "item", id: "move-to-first", label: t(inFolder ? "9qpRrY" : "IMqgs9"), disabled: siblings[0] === source, action: moveInRail(source, siblings[0], "before") },
+    { type: "item", id: "move-to-last", label: t(inFolder ? "ytlaCY" : "8fQe3x"), disabled: siblings[last] === source, action: moveInRail(source, siblings[last], "after") },
+  ];
+}
+
+const railNodes = () => orderRail(getGuilds().map((g) => g.id), getGuildFolders(), getGuildPositions());
+const railKey = (node: RailNode) => node.type === "folder" ? `folder:${node.id}` : node.id;
+
+export function moveFolderEntry(folderId: string): MenuEntry[] {
+  const children = placementEntries(railNodes().map(railKey), `folder:${folderId}`);
+  return children.length ? [{ type: "item", id: "move-to", label: t("A95Fzm"), children }] : [];
+}
+
 function moveGuildEntry(guildId: string): MenuEntry[] {
-  const nodes = orderRail(getGuilds().map((g) => g.id), getGuildFolders(), getGuildPositions());
+  const nodes = railNodes();
   const folders = nodes.filter((node) => node.type === "folder");
   const parent = folders.find((folder) => folder.guildIds.includes(guildId));
-  const siblings = parent?.guildIds ?? nodes.map((node) => node.type === "folder" ? `folder:${node.id}` : node.id);
+  const siblings = parent?.guildIds ?? nodes.map(railKey);
   if (!siblings.includes(guildId)) return [];
-  const move = (target: string, placement: RailMove["placement"]) => () => void updateGuildFolders({ type: "move", source: guildId, target, placement })
-    .catch(() => showToast(t("uwV9V6"), { kind: "error" }));
+  const move = (target: string, placement: RailMove["placement"]) => moveInRail(guildId, target, placement);
   const children: MenuEntry[] = [];
   if (folders.length) children.push({ type: "group", items: [{ type: "item", id: "move-to-folder", label: t("znwvG4"), children: [
     { type: "group", items: [{ type: "item", id: "no-folder", label: t("IfgLzT"), disabled: !parent, action: parent && move(`folder:${parent.id}`, "after") }] },
     { type: "group", items: folders.map((folder) => ({ type: "item", id: folder.id, disabled: folder === parent, action: move(`folder:${folder.id}`, "inside"),
       label: folderName(folder.name, folder.guildIds.flatMap((id) => getGuild(id)?.name ?? [])) || t("xV9hVh") })) },
   ] }] });
-  const last = siblings.length - 1;
-  if (last > 0) children.push({ type: "group", items: [
-    { type: "item", id: "move-to-first", label: t(parent ? "9qpRrY" : "IMqgs9"), disabled: siblings[0] === guildId, action: move(siblings[0], "before") },
-    { type: "item", id: "move-to-last", label: t(parent ? "ytlaCY" : "8fQe3x"), disabled: siblings[last] === guildId, action: move(siblings[last], "after") },
-  ] });
+  const placements = placementEntries(siblings, guildId, !!parent);
+  if (placements.length) children.push({ type: "group", items: placements });
   return children.length ? [{ type: "item", id: "move-to", label: t("A95Fzm"), children }] : [];
 }
 
@@ -114,12 +129,12 @@ function useSettingsGroup(guild: Guild, p: GuildMenuPermissions): MenuEntry[] {
       children: guildSettingsTabs(p.settingsPermissions, options).map(({ id, label }): MenuEntry =>
         id === "APP_DIRECTORY"
           ? { type: "item", id, label, icon: WindowLaunchIcon, action: () => openAppDirectory(guild.id) }
-          : { type: "item", id, label, action: () => openGuildSettings(guild.id, id) }),
+          : { type: "item", id, label: id === "community" ? t("nRtNqn") : label, action: () => openGuildSettings(guild.id, id) }),
     });
   }
   items.push(
     { type: "item", id: "privacy", label: t(guild.features.includes("HUB") ? "IlFwwR" : "BayiAo"), action: () => openPrivacyModal(guild) },
-    { type: "item", id: "change-nickname", label: t("PKQB/H"), action: () => openSettings("profiles", { guildId: guild.id }) },
+    nicknameEntry(guild),
   );
   return items;
 }
@@ -130,7 +145,7 @@ function useGuildEntries(guild: Guild, p: GuildMenuPermissions, hasUnread: boole
   const leave: MenuEntry[] = isOwner ? [] : [{ type: "item", id: "leave-guild", label: t(hub ? "Dv8gFT" : "J2TBi3"), color: "danger", action: () => openLeaveGuildModal(guild) }];
   const invite: MenuEntry[] = [{ type: "item", id: "invite-people", label: t("Sd8Ixw"), color: "brand", action: () => openInviteModal(guild) }];
   const settings = useSettingsGroup(guild, p);
-  const community = useCommunityEntries(guild);
+  const create = useCreateEntries(guild, p.canManageChannels);
   const security = useSecurityActionsItem(guild.id);
   const groups: MenuEntry[][] = hub ? [[...invite, ...settings], leave, ext, developer ? [copyServerEntry(guild)] : []] : [
     [
@@ -143,21 +158,15 @@ function useGuildEntries(guild: Guild, p: GuildMenuPermissions, hasUnread: boole
       },
     ],
     invite,
-    community,
     [guildMuteEntry(guild.id), guildNotificationEntry(guild.id), hideMutedEntry(guild.id, hideMuted), ...showAllChannelsEntries(guild.id)],
     settings,
-    p.canManageChannels
-      ? [
-          { type: "item", id: "create-channel", label: t("fUYU+j"), action: () => openCreateChannelModal(guild) },
-          { type: "item", id: "create-category", label: t("ISN+NM"), action: () => openCreateChannelModal(guild, true) },
-        ]
-      : [],
+    create,
     moveGuildEntry(guild.id),
     [...security, ...leave],
     ext,
     developer ? [copyServerEntry(guild)] : [],
   ];
-  return groups.filter((g) => g.length > 0).map((items) => ({ type: "group", items }));
+  return groups.map((items) => ({ type: "group", items }));
 }
 
 export function GuildContextMenu({ guild, onClose }: { guild: Guild; onClose: () => void }) {
@@ -168,4 +177,16 @@ export function GuildContextMenu({ guild, onClose }: { guild: Guild; onClose: ()
   const extItems = useExtensionMenuItems("guild", { guild });
   const entries = useGuildEntries(guild, perms, unread.unread || unread.mentionCount > 0, settings?.hide_muted_channels === true, developer, extItems);
   return <ContextMenu items={entries} onClose={onClose} aria-label={t("HpQykc")} />;
+}
+
+export function ChannelListMenu({ guild, onClose }: { guild: Guild; onClose: () => void }) {
+  const settings = useGuildSettings(guild.id);
+  const canManageChannels = useCan(Permissions.MANAGE_CHANNELS, guild);
+  const entries: MenuEntry[] = [hideMutedEntry(guild.id, settings?.hide_muted_channels === true)];
+  const create: MenuEntry[] = canManageChannels ? [
+    { type: "item", id: "create-channel", label: t("fUYU+j"), action: () => openCreateChannelModal(guild) },
+    { type: "item", id: "create-category", label: t("ISN+NM"), action: () => openCreateChannelModal(guild, true) },
+  ] : [];
+  create.push({ type: "item", id: "invite-people", label: t("Sd8Ixw"), color: "brand", action: () => openInviteModal(guild) });
+  return <ContextMenu items={[{ type: "group", items: entries }, { type: "group", items: create }]} onClose={onClose} aria-label={t("HpQykc")} />;
 }

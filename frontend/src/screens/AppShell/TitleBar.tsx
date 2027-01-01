@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { Tooltip, cx } from "@/components/common";
+import { KeyCombo, Tooltip, cx } from "@/components/common";
 import { ArrowLargeLeftIcon, ArrowLargeRightIcon, BellIcon, CircleQuestionIcon, ClydeIcon, CompassIcon, FriendsIcon, GroupIcon, InventoryIcon, MagicWandIcon, MagnifyingGlassIcon, NitroWheelIcon, QuestsIcon, ShopIcon, StarIcon } from "@/icons";
 import { ProjectEntry } from "@/views/conjure/ProjectEntry";
 import { t, useLocale } from "@/i18n";
@@ -53,6 +53,19 @@ export function TitleBar() {
   return usePhone() ? <PhoneTitleBar /> : <WindowTitleBar />;
 }
 
+function ShortcutLabel({ label, shortcut }: { label: string; shortcut: string }) {
+  return <span className="ttl_navigationTooltip">{label}<KeyCombo shortcut={shortcut} /></span>;
+}
+
+function HistoryButton({ direction, enabled }: { direction: -1 | 1; enabled: boolean }) {
+  const back = direction < 0, label = t(back ? "B9vzIP" : "9KJ29e");
+  const shortcut = isMac ? back ? "mod+[" : "mod+]" : back ? "alt+left" : "alt+right";
+  const Icon = back ? ArrowLargeLeftIcon : ArrowLargeRightIcon;
+  return <Tooltip text={<ShortcutLabel label={label} shortcut={shortcut} />} position="bottom" shouldShow={enabled} labelChild={false}>
+    <button className={cx("bfw_button", !enabled && "bfw_disabled")} aria-label={label} disabled={!enabled} onClick={() => goInHistory(direction)}><Icon size="xs" color="currentColor" /></button>
+  </Tooltip>;
+}
+
 function WindowTitleBar() {
   const { canGoBack, canGoForward } = useHistoryNavigation();
   const placement = useExperimentStore(notificationPlacement);
@@ -70,10 +83,12 @@ function WindowTitleBar() {
     <div className={cx("tbar_leading", showTabs && "tbar_leadingGrow")}>
       <div className="bfw_backForwardButtons">
         <div className="bfw_arrows">
-          <Tooltip text={t("B9vzIP")} position="bottom"><button className="bfw_button" aria-label={t("B9vzIP")} disabled={!canGoBack} onClick={() => goInHistory(-1)}><ArrowLargeLeftIcon size="xs" /></button></Tooltip>
-          <Tooltip text={t("9KJ29e")} position="bottom"><button className="bfw_button" aria-label={t("9KJ29e")} disabled={!canGoForward} onClick={() => goInHistory(1)}><ArrowLargeRightIcon size="xs" /></button></Tooltip>
+          <HistoryButton direction={-1} enabled={canGoBack} />
+          <HistoryButton direction={1} enabled={canGoForward} />
         </div>
-        <Tooltip text={t("LzcpeZ")} position="bottom"><button className="bfw_button" aria-label={t("LzcpeZ")} onClick={openQuickSwitcher}><MagnifyingGlassIcon size="xs" /></button></Tooltip>
+        {showTabs && <div className="bfw_search"><Tooltip text={<ShortcutLabel label={t("5h0QOP")} shortcut="mod+k" />} position="bottom" labelChild={false}>
+          <button className="tbtn_clickable" aria-label={t("5h0QOP")} onClick={openQuickSwitcher}><MagnifyingGlassIcon size="xs" color="currentColor" /></button>
+        </Tooltip></div>}
       </div>
       {showTabs && <ChannelTabBar />}
       {placement === "title" && <NotificationEntry placement={placement} />}

@@ -1,6 +1,4 @@
 .studentHubModal .modalHeaderSubtitle { white-space: pre-line; }
-.studentHubModal .modalActionBarTrailing { width: 100%; }
-.studentHubModal .modalActionBarTrailing > button { flex: 1; }
 .studentHubTerms { margin-top: 8px; }
 .studentHubSchools {
   height: min(400px, 45vh);

@@ -1,5 +1,5 @@
-import { useRef, type DragEvent } from "react";
-import { Button, ConfirmModal, Modal, Text, type MenuEntry } from "@/components/common";
+import { useRef, useState, type DragEvent } from "react";
+import { Button, Checkbox, ConfirmModal, Modal, type MenuEntry } from "@/components/common";
 import { useKeyboardDrag, type DragStop } from "@/components/common/keyboardDrag";
 import { ChannelType, type Channel } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
@@ -7,6 +7,7 @@ import { t, tx } from "@/i18n";
 import { can, getChannel, getChannelTree, getGuild, isOptInEnabled, isPinned, isVoiceChannel } from "@/stores";
 import { changePin } from "@/views/menus/pins";
 import { canMoveChannel, moveChannel, type ChannelMove } from "@/stores/actions/channelOrder";
+import { CHANNEL_REORDER_PROMPT, dismissedWithin, dismissVersion } from "@/stores/discovery";
 import { MANAGE_CHANNEL } from "@/stores/actions/channelSettings";
 import { Permissions } from "@/utils/permissions";
 import { openModal } from "@/views/menus/shared";
@@ -14,6 +15,8 @@ import { openModal } from "@/views/menus/shared";
 const category = ChannelType.GUILD_CATEGORY;
 
 const overwrites = (channel: Channel) => channel.permission_overwrites ?? [];
+
+const WEEK = 7 * 86_400_000;
 
 function synced(channel: Channel, parent: Channel) {
   const own = overwrites(channel);
@@ -37,12 +40,11 @@ function requestMove(move: ChannelMove) {
     submit(false);
     return;
   }
-  openModal((close) => <Modal size="small" title={t("YWMtRe")} onClose={close} footer={<>
+  openModal((close) => <Modal size="small" title={t("YWMtRe")} onClose={close}
+    subtitle={tx("iKW+jY", { channelName: channel.name ?? "", categoryName: parent.name ?? "" })} footer={<>
     <Button variant="secondary" onClick={() => { close(); submit(false); }}>{t("s4uM3b")}</Button>
     <Button variant="brand" onClick={() => { close(); submit(true); }}>{t("eW8Gy4")}</Button>
-  </>}>
-    <Text variant="body-md/normal">{tx("iKW+jY", { channelName: channel.name ?? "", categoryName: parent.name ?? "" })}</Text>
-  </Modal>);
+  </>} />);
 }
 
 function promptUnpin(id: string) {
@@ -126,6 +128,19 @@ function channelStops(row: HTMLElement, source: Channel) {
   return { name: source.name ?? "", stops, index };
 }
 
+function ReorderPrompt({ onConfirm, onClose }: { onConfirm(): void; onClose(): void }) {
+  const [hide, setHide] = useState(false);
+  function close() {
+    if (hide) void dismissVersion(CHANNEL_REORDER_PROMPT, 0);
+    onClose();
+  }
+  return <Modal title={t("pjYu0/")} subtitle={tx("0eydyj", {})} size="small" onClose={close}
+    footerInput={<Checkbox checked={hide} labelType="secondary" onChange={setHide}>{t("m3Vfcs")}</Checkbox>} footer={<>
+      <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
+      <Button autoFocus onClick={() => { close(); onConfirm(); }}>{t("zVZXRU")}</Button>
+    </>} />;
+}
+
 export function useChannelDrag(guildId: string, openHeader: () => void) {
   const source = useRef<string | null>(null);
   const hover = useRef<ChannelDrop>(undefined);
@@ -150,8 +165,7 @@ export function useChannelDrag(guildId: string, openHeader: () => void) {
       return true;
     }
     if (!isOptInEnabled(guildId)) return false;
-    openModal((close) => <ConfirmModal title={t("pjYu0/")} confirmText={t("zVZXRU")} cancelText={t("ETE/oC")}
-      onClose={close} onConfirm={openHeader}>{tx("0eydyj", {})}</ConfirmModal>);
+    if (!dismissedWithin(CHANNEL_REORDER_PROMPT, WEEK)) openModal((close) => <ReorderPrompt onConfirm={openHeader} onClose={close} />);
     return true;
   }
   const onKeyDown = useKeyboardDrag<ChannelDrop>({

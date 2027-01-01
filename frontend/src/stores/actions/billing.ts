@@ -1,6 +1,6 @@
 import type { CurrentUser } from "@/discord/types";
 import { t } from "@/i18n";
-import { snowflake } from "@/utils/snowflake";
+import { compareIds, snowflake } from "@/utils/snowflake";
 import { externalSubscription } from "@/views/billing/data";
 import type { AppSubscription } from "@/views/discoverApps/storeData";
 import type { NitroSubscription } from "@/views/nitroSubscription/model";
@@ -79,6 +79,16 @@ export function hostingTarget(sub: AppSubscription & { canceled_at?: string | nu
     start, end, status, currency: sub.currency, external: externalSubscription(sub.payment_gateway) };
 }
 
+export type GiftedSubscription = AppSubscription & {
+  canceled_at?: string | null;
+  gift_subscription: { status: number; recipient_user_id?: string | null; acceptance_expires_at: string };
+};
+
+export function giftedSubscriptions(rows: readonly (Subscription & AppSubscription)[]): GiftedSubscription[] {
+  return rows.filter((row): row is typeof row & GiftedSubscription => row.type === 5 && !!row.gift_subscription && row.status !== 4)
+    .sort((a, b) => compareIds(b.id, a.id));
+}
+
 export function subscriptionInventory(session: PrivatePanelSession) {
   return session.request<(Subscription & AppSubscription)[]>("GET", "/users/@me/billing/subscriptions", undefined,
     { sync_level: ["2"], with_gift_subscription: ["true"] });
@@ -142,5 +152,5 @@ export async function fetchSubscriptions(session: PrivatePanelSession) {
       end: timestamp(sub.current_period_end),
     });
   }
-  return { rows, nitro, roles, apps: apps.sort((a, b) => a.start - b.start), squad, hosting };
+  return { rows, nitro, roles, gifted: giftedSubscriptions(subscriptions), apps: apps.sort((a, b) => a.start - b.start), squad, hosting };
 }

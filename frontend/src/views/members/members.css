@@ -5,10 +5,12 @@
 .ml-membersGroupHeader { display:flex;flex-direction:row; }
 .ml-membersGroupName { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .ml-roleIcon { height:16px;width:16px;margin-inline-end:4px;vertical-align:top; }
-.ml-nameAndDecorators .ml-roleIcon { flex:none;margin-inline:4px 0;object-fit:contain; }
 .ml-member { background:var(--background-gradient-chat,var(--custom-channel-members-bg,var(--background-base-lower)));margin-inline-start:8px;max-width:calc(var(--custom-member-list-width,264px) - 16px);position:relative; }
 .ml-container { border-radius:var(--radius-sm);box-sizing:border-box;color:var(--channels-default);display:block;padding:1px 0;transition:none; }
 .ml-childContainer { border-radius:inherit;padding-inline:var(--space-xs) 8px; }
+.ml-plated { padding-inline-end:32px;position:relative; }
+.ml-clanTag { display:inline-flex;flex:none;margin:1px 0 1px 4px; }
+.ml-boost { display:flex; }
 .ml-layout { align-items:center;border-radius:inherit;display:flex;flex:0 1 auto;height:42px;max-width:100%;min-width:0;position:relative;width:fit-content;z-index:1; }
 .ml-memberInner { box-sizing:border-box;padding:4px 0; }
 .ml-clickable:hover { color:var(--interactive-text-hover); }

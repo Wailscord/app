@@ -1,5 +1,5 @@
 import { Fragment, useId, useState, type ReactNode, type SubmitEvent } from "react";
-import { Anchor, Button, ContextMenu, Heading, Modal, Text } from "@/components/common";
+import { Anchor, Button, ContextMenu, Heading, Modal, Text, TextButton, cx } from "@/components/common";
 import { ChannelType } from "@/discord/types";
 import { t, tx, type TagHandler } from "@/i18n";
 import { ChevronSmallRightIcon } from "@/icons";
@@ -58,7 +58,7 @@ function AudienceChoices({ customize }: { customize: () => void }) {
     <Choice image="7f384b2c31f586cd.svg" label={t("uE7zcu")} autoFocus onClick={customize} />
     <Choice image="2f0ebe181e1cce00.svg" label={t("h9Q1lG")} onClick={customize} />
     <Text variant="body-sm/normal" className="guilds-skipAudience">{tx("SMc+Gz", {
-      $link: (children, key) => <button key={key} className="guilds-inlineLink wc-focus-ring" onClick={customize}>{children}</button>,
+      $link: (children, key) => <button key={key} type="button" className="guilds-inlineLink wc-focus-ring" onClick={customize}>{children}</button>,
     })}</Text>
   </div>;
 }
@@ -99,7 +99,6 @@ export function ServerModal({ joinFirst = false, page = joinFirst ? "join" : "in
   const formId = useId();
   const [step, setStep] = useState<Step>({ page });
   const [name, setName] = useState(() => t("Y6Qfju", { username: user?.username ?? "" }));
-  const [readingIcon, setReadingIcon] = useState(false);
   const [icon, setIcon] = useState<string | null>(null);
   const [invite, setInvite] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,7 +114,7 @@ export function ServerModal({ joinFirst = false, page = joinFirst ? "join" : "in
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || readingIcon || !sameSession(useUserStore.getState())) return;
+    if (busy || !sameSession(useUserStore.getState())) return;
     if (step.page === "join") {
       if (!invite.trim()) { if (!joinFirst) setError(t("IRq5ah")); return; }
       const target = destination(invite.trim());
@@ -152,20 +151,18 @@ export function ServerModal({ joinFirst = false, page = joinFirst ? "join" : "in
 
   if (step.page === "intro") return <ChoosePreset select={(preset) => setStep({ page: "audience", preset })} join={() => setStep({ page: "join" })} onClose={onClose} />;
 
-  const backButton = <Button variant="link" size="small" disabled={busy} onClick={back}>{t("13/7kX")}</Button>;
+  const backButton = <TextButton variant={step.page === "join" ? "primary" : "secondary"} textVariant="body-sm/medium" disabled={busy} onClick={back}>{t("13/7kX")}</TextButton>;
   if (step.page === "audience") {
-    return <Modal title={t("f3MvGS")} subtitle={t("nOzc7w")} size="small" onClose={onClose} className="guilds-serverModal" footer={backButton}>
+    return <Modal title={t("f3MvGS")} subtitle={t("nOzc7w")} size="small" onClose={onClose} className="guilds-serverModal" footerInput={backButton} footer={<></>}>
       <AudienceChoices customize={() => setStep({ page: "create", preset: step.preset })} />
     </Modal>;
   }
 
   const creating = step.page === "create", first = joinFirst && !creating;
-  const footer = first ? <CreateInstead onCreate={() => { setError(""); setStep({ page: "intro" }); }} /> : <>
-    {backButton}
-    <Button form={formId} type="submit" submitting={busy} disabled={busy || readingIcon || (creating ? name.trim().length < 2 : false)}>{creating ? t("CumH4u") : t("Ts/9Ac")}</Button>
-  </>;
-  return <Modal title={creating ? t("2H6Nij") : t(first ? "5hrFyt" : "riOUtB")} subtitle={creating ? t("AAfVqR") : t(first ? "/60ZFP" : "7jub2t")} size="small" onClose={onClose} dismissable={!busy} className="guilds-serverModal" footer={footer}>
-    {creating && <ServerIconInput icon={icon} onChange={setIcon} disabled={busy || readingIcon} setReading={setReadingIcon} onError={setError} />}
+  const footer = first ? <CreateInstead onCreate={() => { setError(""); setStep({ page: "intro" }); }} /> :
+    <Button form={formId} type="submit" submitting={busy} disabled={busy || creating && name.trim().length < 2}>{creating ? t("CumH4u") : t("Ts/9Ac")}</Button>;
+  return <Modal title={creating ? t("2H6Nij") : t(first ? "5hrFyt" : "riOUtB")} subtitle={creating ? t("AAfVqR") : t(first ? "/60ZFP" : "7jub2t")} size="small" onClose={onClose} dismissable={!busy} className={cx("guilds-serverModal", !creating && "guilds-joinServer")} footerInput={first ? undefined : backButton} footer={footer}>
+    {creating && <ServerIconInput icon={icon} onChange={setIcon} disabled={busy} />}
     <form id={formId} onSubmit={submit} className="guilds-serverForm">
       {creating ? <ServerNameInput name={name} setName={setName} disabled={busy} />
         : <JoinFields invite={invite} setInvite={setInvite} busy={busy} first={first} error={error} onClose={onClose} />}

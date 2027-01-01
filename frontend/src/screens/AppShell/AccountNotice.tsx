@@ -37,7 +37,7 @@ function EmailNotice({ children }: { children: ReactNode }) {
     action={{ text: t("Vm8akB"), onClick: () => openSettings("account") }} />;
   if (!user.email || user.verified) return children;
   return <>
-    <div className="notice_notice notice_colorDanger" role="status">
+    <div className="notice_notice notice_colorDefault" role="status">
       {t("3sWbf3")}
       <ResendVerification key={user.email} userId={user.id} email={user.email} onChangeEmail={() => setChange(true)} />
     </div>
@@ -51,7 +51,7 @@ export function AccountNotice({ children }: { children(rest: ReactNode): ReactNo
   if (!user) return null;
   const claim = user.email == null && user.phone == null;
   return <>
-    {claim ? <Notice kind="critical" message={t("f+Zaol")} action={{ text: t("fiNVin"), onClick: () => setClaiming(true) }} /> :
+    {claim ? <Notice kind="critical" color="Default" message={t("f+Zaol")} action={{ text: t("fiNVin"), onClick: () => setClaiming(true) }} /> :
       children(<EmailNotice><OfferNotice><PremiumNotice><PasskeyNotice userId={user.id} eligible={!!user.verified && !!user.mfa_enabled} /></PremiumNotice></OfferNotice></EmailNotice>)}
     {claiming && <VerificationDialog action="claim" onClose={() => setClaiming(false)} />}
   </>;

@@ -1,7 +1,7 @@
 .rail-stack { display: flex; flex-direction: column; gap: var(--space-xs); }
 .gl_scroller { min-height: 0; flex: 1; }
 .gl_tree { min-height: 0; }
-.rail-unreadBar { display: block; position: relative; pointer-events: auto; margin: auto; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; color: white; font-size: 12px; font-weight: 600; background: var(--background-feedback-notification); box-shadow: var(--shadow-medium); }
+.gl_unreadMentionsBar.ubar_bar { width: 100%; }
 .rail-miniGuild { display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--background-mod-subtle); color: var(--text-default); font-size: 8px; }
 .rail-miniGuild img { width: 100%; height: 100%; object-fit: cover; }
 .rail-folderHeader { position: relative; }
@@ -14,7 +14,7 @@
 .gh_headerChildren { display: flex; }
 .gh_inviteButton { color: var(--icon-subtle); background: transparent; padding: 0; }
 .guilds-guildBadge { display: inline-flex; width: 16px; height: 16px; position: relative; flex-shrink: 0; }
-.guilds-guildBadge > svg + svg { position: absolute; inset: 2px; margin: auto; }
+.guilds-guildBadge > svg:last-child:not(:first-child) { inset: 0; margin: auto; position: absolute; }
 .guilds-listWrapper { display: flex; flex: 1; min-height: 0; position: relative; }
 .guilds-channelScroller { flex: 1; min-height: 0; padding-block: 12px; scroll-padding-block: 8px; }
 .guilds-channelScroller > ul { margin: 0; padding: 0; }
@@ -29,20 +29,16 @@
 .guilds-bottomUnread .ubar_container { bottom: 0; }
 .guilds-unreadAnchor .ubar_bar { width: 100%; }
 .guilds-form { display: flex; flex-direction: column; gap: 20px; }
-.guilds-rangeLabel, .guilds-rangeMarks { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.guilds-rangeLabel output { color: var(--text-subtle); text-transform: none; font-variant-numeric: tabular-nums; }
-.guilds-rangeMarks { position: relative; font-size: 12px; line-height: 16px; color: var(--text-muted); }
-.guilds-rangeMarks > span:not(:last-child) { position: absolute; transform: translateX(-50%); }
 .guilds-channelAppOption, .guilds-channelAppError { display: flex; align-items: center; gap: var(--space-8); }
 .guilds-channelAppOption > span { display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .guilds-channelAppOption img { flex: none; width: 24px; height: 24px; object-fit: cover; border-radius: var(--radius-xs); }
 .guilds-channelAppError { margin-top: var(--space-8); justify-content: space-between; }
 .guilds-error { color: var(--text-feedback-critical); font-size: 14px; line-height: 18px; padding-top: 8px; }
 .guilds-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-.guilds-serverModal .modalHeaderMain { text-align: center; gap: 8px; }
+.guilds-serverModal .modalHeader { text-align: center; }
+.guilds-serverModal .modalHeaderSubtitle { margin-top: 8px; color: var(--text-default); }
 .guilds-serverModal .modalHeaderTitle { font-size: 24px; line-height: 32px; font-weight: var(--font-weight-bold); padding-inline: 20px; }
 .guilds-serverModal .modalHeaderTrailing { position: absolute; inset-inline-end: 12px; top: 12px; padding: 0; margin: 0; }
-.guilds-serverModal .modalActionBarTrailing { width: 100%; justify-content: space-between; align-items: center; }
 .guilds-choosePreset .modalBody { height: 330px; margin-top: 16px; }
 .guilds-serverTemplates { display: flex; flex-direction: column; gap: 8px; }
 .guilds-serverTemplates > button { display: flex; align-items: center; border: 1px solid var(--border-subtle); background: var(--background-mod-muted); border-radius: 8px; padding: 0; color: var(--text-default); text-align: start; }
@@ -55,7 +51,9 @@
 .guilds-skipAudience { margin: 18px 0 16px; text-align: center; }
 .guilds-inlineLink { padding: 0; background: transparent; color: var(--text-link); font: inherit; }
 .guilds-inlineLink:hover { text-decoration: underline; }
-.guilds-joinActions { display: flex; flex-direction: column; gap: 8px; }
+.guilds-joinActions { display: flex; gap: 8px; margin-top: -4px; }
+.guilds-joinServer .modalHeaderSubtitle { font-size: 14px; line-height: 18px; }
+@media (max-width: 400px) { .guilds-joinActions { flex-direction: column-reverse; } }
 .guilds-inviteSamples { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
 .guilds-inviteSamples button { background: var(--background-mod-muted); border: 1px solid var(--border-muted); border-radius: var(--radius-xs); color: var(--text-strong); font-size: 14px; line-height: 18px; padding: 4px; }
 .guilds-discoverRow { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; background: var(--background-base-lower); cursor: pointer; text-align: start; }

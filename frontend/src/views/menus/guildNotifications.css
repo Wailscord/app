@@ -32,16 +32,26 @@
 .overrideName svg { flex-shrink: 0; }
 .overrideName > div { min-width: 0; }
 .listBoxItem .overrideName { padding: 6px 10px; }
-.overrideTableScroller { overflow-x: auto; }
+.overrideTableScroller { margin-inline-end: -8px; overflow-x: auto; padding-inline-end: 8px; }
 .overrideTable {
+  --override-divider: hsl(var(--primary-200-hsl) / .6);
+  --override-hover: hsl(var(--primary-100-hsl) / .1);
+  --override-highlight: hsl(var(--primary-100-hsl) / .3);
+  --override-empty: var(--primary-300);
   border-collapse: separate;
   border-spacing: 0 8px;
   color: var(--text-muted);
   font-size: 14px;
-  min-width: 440px;
+  min-width: 400px;
   table-layout: fixed;
   text-align: center;
   width: 100%;
+}
+.theme-dark .overrideTable {
+  --override-divider: hsl(var(--primary-700-hsl) / .6);
+  --override-hover: hsl(var(--primary-700-hsl) / .1);
+  --override-highlight: hsl(var(--primary-700-hsl) / .3);
+  --override-empty: var(--primary-800);
 }
 .overrideTable thead th {
   color: var(--text-default);
@@ -51,33 +61,44 @@
   width: 75px;
 }
 .overrideTable thead th:first-child {
-  padding-inline-start: 10px;
+  padding-inline-start: 8px;
   text-align: start;
   width: auto;
 }
 .overrideTable thead th:last-child { width: 0; }
-.overrideTable tbody tr:hover { background: var(--background-mod-subtle); }
-.overrideTable tbody tr[data-highlight] { background: var(--background-mod-normal); }
-.overrideTable tbody th { padding: 10px; }
+.overrideTable tbody tr { background: var(--card-background-default); transition: background-color .1s ease-in-out; }
+.overrideTable tbody tr:hover { background: var(--override-hover); }
+.overrideTable tbody tr[data-highlight] { background: var(--override-highlight); }
+.overrideTable tbody :is(th, td:not(:last-child)) { border-block: 1px solid var(--border-subtle); }
+.overrideTable tbody th { border-inline-start: 1px solid var(--border-subtle); padding: 10px; }
+.overrideTable tbody :is(tr, th) { border-end-start-radius: var(--radius-sm); border-start-start-radius: var(--radius-sm); }
+.overrideTable tbody :is(tr, td:nth-last-child(2)) { border-end-end-radius: var(--radius-sm); border-start-end-radius: var(--radius-sm); }
 .overrideTable td { vertical-align: middle; }
-.overrideTable td:not(:last-child) { border-inline-start: 1px solid var(--border-subtle); }
-.overrideTable td:nth-last-child(2) { background: var(--opacity-black-8); }
-.overrideTable td:last-child { position: relative; }
+.overrideTable td:not(:last-child) { background: linear-gradient(var(--override-divider), var(--override-divider)) left center / 1px calc(100% - 20px) no-repeat; }
+.overrideTable td:nth-last-child(2) { background: var(--opacity-black-8); border-inline-end: 1px solid var(--border-subtle); }
+.overrideTable td:last-child { padding: 0; position: relative; }
+.overrideTable tbody tr:has(td:only-child) { background: none; }
 .overrideTable td:only-child {
-  border: 1px dashed var(--border-normal);
+  border: 1px dashed var(--override-empty);
   border-radius: 3px;
   height: 56px;
   text-align: center;
 }
+.overrideTable td:only-child > * { opacity: .6; }
+.overrideTable td:has([aria-disabled="true"], :disabled) { opacity: .3; }
+.overrideTable .overrideName > svg, .overrideTable .overrideName > div > :last-child { opacity: .6; }
 .overrideTable .checkboxOption { justify-content: center; }
-.overrideTable td button {
-  inset-block-start: -10px;
-  inset-inline-end: 0;
-  max-width: none;
+.overrideRemove {
+  color: var(--icon-subtle);
+  display: flex;
+  inset-block-start: -12px;
+  inset-inline-end: -8px;
   opacity: 0;
   position: absolute;
+  transition: color .2s ease;
 }
-.overrideTable tr:is(:hover, :focus-within) button { opacity: 1; }
+.overrideRemove:hover { color: var(--icon-strong); }
+.overrideTable tr:is(:hover, :focus-within) .overrideRemove { opacity: 1; }
 @media (hover: none) {
-  .overrideTable td button { opacity: 1; }
+  .overrideRemove { opacity: 1; }
 }

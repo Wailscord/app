@@ -744,7 +744,7 @@ test("an available browser authenticator never grants a Wails document discord.c
   vi.stubGlobal("isSecureContext", true);
   vi.stubGlobal("location", { origin: "wails://wailscord", hostname: "wailscord", protocol: "wails:" });
   expect(readSecurityKeyCapability()).toMatchObject({ supported: true, authorized: false, blocker: "relying-party-authority-unavailable" });
-  await expect(session.registerKey("My key")).rejects.toThrow("relying-party-authority-unavailable");
+  await expect(session.createKey()).rejects.toThrow("relying-party-authority-unavailable");
   expect(create).not.toHaveBeenCalled();
   expect(native.request).not.toHaveBeenCalled();
   vi.stubGlobal("location", { origin: "https://discord.com.attacker.invalid", hostname: "discord.com.attacker.invalid", protocol: "https:" });

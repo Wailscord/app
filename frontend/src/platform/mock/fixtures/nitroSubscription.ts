@@ -8,7 +8,7 @@ export const CHURN_OFFER = { id: "1400000000000020001", discount_id: "1204865493
   discount: { id: "1204865493622587392", amount: 30, plan_ids: ["511651880837840896"], user_usage_limit_interval: 3, user_usage_limit_interval_count: 1 } };
 
 export function applyNitroScenario(s: Pick<MockState, "guildBoosts">, name: string | null): void {
-  if (mockPremiumOffer() || new URLSearchParams(globalThis.location?.search).get("credits") === "only") s.guildBoosts.subscriptions.splice(0);
+  if (mockPremiumOffer() || mockPremiumState() || new URLSearchParams(globalThis.location?.search).get("credits") === "only") s.guildBoosts.subscriptions.splice(0);
   const subscription = s.guildBoosts.subscriptions[0] as NitroSubscription | undefined;
   if (!subscription || !name) return;
   const scenarios: Record<string, Partial<NitroSubscription>> = {
@@ -18,8 +18,16 @@ export function applyNitroScenario(s: Pick<MockState, "guildBoosts">, name: stri
     change: { renewal_mutations: { items: [{ plan_id: "978380692553465866", quantity: 1 }] } },
     boosts: { items: [...subscription.items, { plan_id: "590665532894740483", quantity: 2 }] },
     discount: { metadata: { active_discount_id: CHURN_OFFER.discount_id, active_discount_expires_at: iso(NOW + 20 * DAY) } }, external: { payment_gateway: 3, payment_source_id: null },
+    giftending: { payment_source_id: null, payment_gateway: null, current_period_start: iso(NOW - 28 * DAY), current_period_end: iso(NOW + 2 * DAY) },
   };
   s.guildBoosts.subscriptions[0] = { ...subscription, ...scenarios[name] };
+}
+
+const scenario = new URLSearchParams(globalThis.location?.search).get("nitro");
+export const mockNitroCurrencies = scenario === "currency" ? ["usd", "eur"] : undefined;
+export function mockPremiumState() {
+  if (scenario === "freeweek") return { premium_source: 3, premium_subscription_type: 4 };
+  return scenario === "credit" ? { premium_source: 2 } : undefined;
 }
 
 const readMode = () => new URLSearchParams(globalThis.location?.search).get("offer");

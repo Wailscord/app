@@ -84,7 +84,7 @@ export function useAppInstallState(app?: DirectoryApplication) {
   return useApplications(() => installState(app, nsfwAllowed));
 }
 
-export class RestrictedApplicationError extends Error {}
+export class OAuthErrorPage extends Error {}
 
 function eligible(app: DirectoryApplication, id: string) {
   return app?.id === id && !!app.name && !isProjectApplication(app) && !isApplicationRestricted(app, getCurrentUser()?.nsfw_allowed);
@@ -182,8 +182,8 @@ async function loadConsent(session: PrivatePanelSession, id: string, type: Integ
   const response = await (oauth ? api<Authorization>("GET", "/oauth2/authorize", undefined, preview) : session.request<Authorization>("GET", "/oauth2/authorize", undefined, preview));
   session.assertCurrent();
   const { application, redirect_uri: redirect } = response;
-  if (oauth && isApplicationRestricted(application, getCurrentUser()?.nsfw_allowed)) throw new RestrictedApplicationError();
-  if (!eligible(application, id) || response.user?.id !== session.account || redirect && !oauth) throw new Error("Invalid consent target");
+  const restricted = !!oauth && isApplicationRestricted(application, getCurrentUser()?.nsfw_allowed);
+  if (!restricted && !eligible(application, id) || application?.id !== id || response.user?.id !== session.account || redirect && !oauth) throw new Error("Invalid consent target");
   const guilds = type === 0 ? allowedGuilds(lockedGuildId ? response.guilds?.filter((row) => row.id === lockedGuildId) : response.guilds) : [];
   if (lockedGuildId && guilds.length !== 1) throw new Error("Unavailable installation server");
   const webhook = type === 0 && scopes.includes("webhook.incoming");
@@ -198,7 +198,7 @@ async function loadConsent(session: PrivatePanelSession, id: string, type: Integ
     const required = selected | Permissions.MANAGE_GUILD;
     const grant = privatePanelSession(() => {
       session.assertCurrent();
-      return eligible(application, id) && (!guild || hasPermission(guild.permissions & guildAccess(guild.id), required));
+      return (!approved || eligible(application, id)) && (!guild || hasPermission(guild.permissions & guildAccess(guild.id), required));
     });
     submitted = true;
     const channel = getChannel(getSelectedChannelId());
@@ -219,7 +219,8 @@ async function loadConsent(session: PrivatePanelSession, id: string, type: Integ
     if (submitted || (selected & ~permissions) !== 0n || (needsGuild ? !guild : guildId !== undefined) || webhook && !channelId) throw new Error("Invalid consent");
     const location = await send(true, selected, guild, channelId);
     const refused = location.pathname === "/oauth2/error" && location.origin === "https://discord.com";
-    if (refused || !oauth && (location.searchParams.has("error") || location.hash)) {
+    if (refused) throw new OAuthErrorPage(location.searchParams.get("error_description") ?? location.searchParams.get("error") ?? "");
+    if (!oauth && (location.searchParams.has("error") || location.hash)) {
       throw new Error(location.searchParams.get("error_description") ?? "The app was not authorized");
     }
     try {
@@ -230,7 +231,7 @@ async function loadConsent(session: PrivatePanelSession, id: string, type: Integ
       return { acknowledged: false, location };
     }
   }
-  return { application, type, scopes: oauth ? accountScopes(scopes) : scopes, permissions, disclosures, guilds, lockedGuildId, verifiedBot, guildCount,
+  return { application, restricted, type, scopes: oauth ? accountScopes(scopes) : scopes, permissions, disclosures, guilds, lockedGuildId, verifiedBot, guildCount,
     needsGuild, redirect: redirect ?? undefined, webhook: webhook ? (guildId: string) => webhookChannels(session, guildId) : undefined,
     authorize, deny: () => send(false, 0n) };
 }
