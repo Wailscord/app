@@ -31,17 +31,34 @@ import { AppStoreEmbed } from "./AppStoreEmbed";
 import { ObscuredMedia } from "./attachments";
 import "./appDirectoryEmbeds.css";
 
-export function PendingCard({ invalid, invite, own, template }: { invalid: boolean; invite?: "pending" | "expired" | "banned"; own?: boolean; template?: boolean }) {
-  const title = template ? "C7ZRNw" : invite ? own ? "HfUzlI" : "OMfs8i" : "j4KtLa";
-  const detail = invite ? own ? "y7uT5j" : invite === "banned" ? "57nBty" : "p/zTYn" : "0H5OT2";
+interface PendingProps {
+  invalid: boolean;
+  invite?: "pending" | "expired" | "banned";
+  own?: boolean;
+  template?: boolean;
+  organization?: boolean;
+}
+
+function pendingCopy({ invalid, invite, own, template, organization }: PendingProps) {
+  if (organization) return { title: invalid ? "jKi+kc" : "N/g9Z4", problem: "2/aTr2", detail: "L/fHgw" } as const;
+  if (template) return { title: invalid ? "C7ZRNw" : "Xj87Yf", problem: "A6MwXE" } as const;
+  if (!invite) return { title: invalid ? "j4KtLa" : "m9hXGR", problem: "NaQLEx", detail: "0H5OT2" } as const;
+  return { title: !invalid ? "N/g9Z4" : own ? "HfUzlI" : "OMfs8i", problem: "Jhx/ud", detail: own ? "y7uT5j" : invite === "banned" ? "57nBty" : "p/zTYn" } as const;
+}
+
+export function PendingCard(props: PendingProps) {
+  const { invalid } = props;
+  const invite = !!props.invite || !!props.organization;
+  const { title, problem, detail } = pendingCopy(props);
+  const values = { displayNoun: "GUILD" };
   return <div className={cx("appEmbedPending", invite && invalid && "inviteInvalid")} aria-busy={!invalid}>
     <Text variant={invite && invalid ? "body-sm/medium" : "heading-sm/semibold"} lineClamp={1} color={invite && invalid ? "text-muted" : "interactive-text-default"}>
-      {t(invalid ? title : template ? "Xj87Yf" : invite ? "N/g9Z4" : "m9hXGR")}
+      {t(title, values)}
     </Text>
     {invalid ? <div className="appEmbedInvalid">
       <span><EnvelopeIcon size="custom" width={26} height={26} /></span>
-      <div><Text variant={invite ? "heading-sm/medium" : "heading-sm/semibold"} color="text-feedback-critical">{t(template ? "A6MwXE" : invite ? "Jhx/ud" : "NaQLEx")}</Text>
-        {!template && <Text variant="body-sm/normal" color="interactive-text-default">{t(detail)}</Text>}</div>
+      <div><Text variant={invite ? "heading-sm/medium" : "heading-sm/semibold"} color="text-feedback-critical">{t(problem)}</Text>
+        {detail && <Text variant="body-sm/normal" color="interactive-text-default">{t(detail, values)}</Text>}</div>
     </div> : <div className="appEmbedSkeleton" aria-hidden><span /><span /><span /></div>}
   </div>;
 }

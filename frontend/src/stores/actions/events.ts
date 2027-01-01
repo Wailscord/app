@@ -83,6 +83,12 @@ export function loadEvents(guildId: string): Promise<void> {
   return pending;
 }
 
+export async function loadEventResponses(guildId: string) {
+  const account = getCurrentUserId();
+  const responses = await api<EventRSVP[]>("GET", "/users/@me/scheduled-events", undefined, { guild_ids: [guildId] });
+  if (account === getCurrentUserId() && canViewGuildContent(guildId)) emit("GUILD_EVENT_RESPONSES_LOADED", { guildId, responses });
+}
+
 export interface EventDraft {
   name: string;
   description: string;
@@ -227,6 +233,16 @@ interface EventCounts {
   guild_scheduled_event_exception_counts: Record<string, number>;
 }
 
+export async function fetchEventCounts(guildId: string, eventId: string, ids: string[]) {
+  const counts = await api<EventCounts>("GET", `/guilds/${guildId}/scheduled-events/${eventId}/users/counts`, undefined, { guild_scheduled_event_exception_ids: ids });
+  const total = counts.guild_scheduled_event_count;
+  const dates = counts.guild_scheduled_event_exception_counts ?? {};
+  if (!Number.isInteger(total) || ids.some((id) => !Number.isInteger(dates[id]))) throw new Error(t("+gWbn7"));
+  const event = getGuildEvent(guildId, eventId);
+  if (event && canViewEvent(event)) emit("GUILD_SCHEDULED_EVENT_USER_COUNTS_FETCH_SUCCESS", { before: event, total, dates });
+  return { total, dates };
+}
+
 const fetchingCounts = new WeakMap<ScheduledEvent, Promise<void>>();
 export async function loadEventCounts(event: ScheduledEvent, ids: string[]): Promise<void> {
   const busy = fetchingCounts.get(event);
@@ -234,14 +250,7 @@ export async function loadEventCounts(event: ScheduledEvent, ids: string[]): Pro
   if (event !== getGuildEvent(event.guild_id, event.id) || !canViewEvent(event)) return;
   const missing = ids.filter((id) => !event.countOffsets?.has(id) && occurrenceFor(event, id));
   if (!missing.length) return;
-  const path = `/guilds/${event.guild_id}/scheduled-events/${event.id}/users/counts`;
-  const request = api<EventCounts>("GET", path, undefined, { guild_scheduled_event_exception_ids: missing }).then((counts) => {
-    if (!canViewEvent(event)) return;
-    const total = counts.guild_scheduled_event_count;
-    const dates = counts.guild_scheduled_event_exception_counts;
-    if (!Number.isInteger(total) || missing.some((id) => !Number.isInteger(dates?.[id]))) throw new Error(t("+gWbn7"));
-    emit("GUILD_SCHEDULED_EVENT_USER_COUNTS_FETCH_SUCCESS", { before: event, total, dates });
-  }).finally(() => fetchingCounts.delete(event));
+  const request = fetchEventCounts(event.guild_id, event.id, missing).then(() => undefined).finally(() => fetchingCounts.delete(event));
   fetchingCounts.set(event, request);
   return request;
 }

@@ -19,17 +19,22 @@ import { useContext, useMemo } from "react";
 import { useSoundmojiRendering } from "@/views/expression/soundmoji";
 import { EmojiSourceContext } from "../EmojiSourcePopout";
 import { t } from "@/i18n";
+import { projectLink, type ProjectLink } from "./conjureLinks";
 import { hasFlag, isHistoryMessage, MessageFlags } from "../constants";
 import { messageRestriction } from "../restrictions";
 import { messageSound, pendingSound } from "./messageSounds";
 
-const codedLink = /\/(?:discovery\/applications|application-directory|activities|events|users|game-servers\/share)\/|discord\.(?:gg|new)\/|discord(?:app)?\.com\/(?:invite|template)\/|\/channels\/\d{1,20}\/(?:shop|\d+)\b|\/oauth2\/authorize\b|#itemSkuId=/i;
+const codedLink = /\/(?:discovery\/applications|application-directory|activities|events|users|game-servers\/share)\/|discord\.(?:gg|new)\/|discord(?:app)?\.com\/(?:invite|template)\/|\/channels\/\d{1,20}\/(?:shop|\d+)\b|\/oauth2\/authorize\b|\/game-organizations\/invite\/|\/\/(?:www\.)?conjure\.(?:town|city)\/|#itemSkuId=/i;
 
 export interface EventLink { guildId: string; eventId: string; occurrenceId?: string }
 
-export type SocialLink = { userId: string } | { guildId: string; channelId: string } | { template: string } | EventLink;
+export interface OrganizationLink { organization: string }
+
+export type SocialLink = OrganizationLink | ProjectLink | { userId: string } | { guildId: string; channelId: string } | { template: string } | EventLink;
 
 export function socialLinkKey(link: SocialLink) {
+  if ("organization" in link) return `organization:${link.organization}`;
+  if ("applicationId" in link) return `project:${link.applicationId}/${link.ticket ?? ""}`;
   if ("eventId" in link) return `event:${link.guildId}/${link.eventId}/${link.occurrenceId ?? ""}`;
   return "template" in link ? `template:${link.template}` : "userId" in link ? link.userId : `${link.guildId}/${link.channelId}`;
 }
@@ -78,6 +83,21 @@ function appLink(target: Destination | undefined, raw: string): AppMessageLink |
   const path = raw.split(/[?#]/, 1)[0];
   if (view.section !== "store") return /\/general\/?$/.test(path) ? undefined : { id: view.applicationId };
   if (/\/store(?:\/\d+)?\/?$/.test(path)) return { id: view.applicationId, store: { skuId: view.skuId } };
+}
+
+function serverShop(path: string, raw: string): ServerShopLink | undefined {
+  if (!raw.split(/[?#]/, 1)[0].endsWith(path)) return;
+  const [, , guildId, page, productId] = path.split("/");
+  if (page === "shop") return { guildId, productId };
+}
+
+function experimentalLink(raw: string): SocialLink | undefined {
+  const project = projectLink(raw);
+  if (project) return project;
+  const url = raw.includes("/game-organizations/invite/") ? URL.parse(raw) : null;
+  if (!url || !Object.hasOwn(discordAppHosts, url.hostname) || url.port) return;
+  const organization = /^\/game-organizations\/invite\/([A-Za-z0-9_-]+)\/?$/.exec(url.pathname)?.[1];
+  if (organization) return { organization };
 }
 
 function socialLink(target: Extract<Destination, { kind: "profile" | "channel" | "template" | "event" }>, raw: string): SocialLink | undefined {
@@ -135,27 +155,34 @@ export function messageLinks(nodes: MarkdownNode[], includeCards: boolean) {
   let collectibles: Map<string, ShopItemLink> | undefined;
   let social: Map<string, SocialLink> | undefined;
   let gameServers: Map<string, GameServerShare> | undefined;
-  let count = 0;
-  let spoiler = false;
+  let count = 0, spoiler = false;
+  function addSocial(link: SocialLink, hidden: boolean) {
+    const key = socialLinkKey(link);
+    if (!ids?.has(key) && !social?.has(key)) {
+      (social ??= new Map()).set(key, link);
+      count++;
+    }
+    if (hidden) spoiler = true;
+  }
   function add(raw: string, hidden: boolean) {
     if (count >= 10 || !codedLink.test(raw) || !/^https?:\/\//i.test(raw) || raw.includes("\\")) return;
-    if (raw.includes("/game-servers/share/")) {
-      const link = gameServerShare(raw);
-      if (link) {
-        if (!gameServers?.has(link.code)) {
-          (gameServers ??= new Map()).set(link.code, link.server);
-          count++;
-        }
-        if (hidden) spoiler = true;
-        return;
+    const share = raw.includes("/game-servers/share/") && gameServerShare(raw);
+    if (share) {
+      if (!gameServers?.has(share.code)) {
+        (gameServers ??= new Map()).set(share.code, share.server);
+        count++;
       }
+      if (hidden) spoiler = true;
+      return;
     }
+    const experimental = experimentalLink(raw);
+    if (experimental) return addSocial(experimental, hidden);
     const target = destination(raw);
     if (target?.kind === "invite") {
-      const key = `${target.code}:${target.eventId ?? ""}`;
+      const { code, eventId } = target;
+      const key = `${code}:${eventId ?? ""}`;
       if (!invites?.has(key)) {
-        const link: InviteReference = target.eventId ? { code: target.code, eventId: target.eventId } : { code: target.code };
-        (invites ??= new Map()).set(key, link);
+        (invites ??= new Map()).set(key, eventId ? { code, eventId } : { code });
         count++;
       }
       if (hidden) spoiler = true;
@@ -163,13 +190,7 @@ export function messageLinks(nodes: MarkdownNode[], includeCards: boolean) {
     }
     if (target?.kind === "profile" || target?.kind === "channel" || target?.kind === "template" || target?.kind === "event") {
       const link = socialLink(target, raw);
-      if (!link) return;
-      const key = socialLinkKey(link);
-      if (!ids?.has(key) && !social?.has(key)) {
-        (social ??= new Map()).set(key, link);
-        count++;
-      }
-      if (hidden) spoiler = true;
+      if (link) addSocial(link, hidden);
       return;
     }
     if (target?.kind === "page" && target.path.startsWith("/shop") && /^https?:\/\/[^/?#@]+\/shop[?#]/i.test(raw)) {
@@ -184,11 +205,10 @@ export function messageLinks(nodes: MarkdownNode[], includeCards: boolean) {
       return;
     }
     if (target?.kind === "page" && target.path.startsWith("/channels/")) {
-      if (!raw.split(/[?#]/, 1)[0].endsWith(target.path)) return;
-      const [, , guildId, page, productId] = target.path.split("/");
-      if (page !== "shop") return;
+      const shop = serverShop(target.path, raw);
+      if (!shop) return;
       if (!shops?.has(target.path)) {
-        (shops ??= new Map()).set(target.path, { guildId, productId });
+        (shops ??= new Map()).set(target.path, shop);
         count++;
       }
       if (hidden) spoiler = true;

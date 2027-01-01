@@ -61,6 +61,16 @@ export function applicationAuthorization(applicationId: string | null): { fetche
 
 const statScopes = ["application_identities.write", "managed_platform.application_identities.write", "sdk.social_layer", "sdk.social_layer_presence"];
 
+export function onceAuthorized(applicationId: string, then: () => void) {
+  const started = epoch;
+  const stop = useVersion.subscribe(() => {
+    if (started === epoch && !applicationGrantId(applicationId)) return;
+    stop();
+    if (started === epoch) then();
+  });
+  return stop;
+}
+
 export function grantLacksStats(applicationId: string) {
   const parent = applications.get(applicationId);
   return !!applicationGrantId(applicationId) && !!parent && !statScopes.some((scope) => scopes.get(parent)?.includes(scope));

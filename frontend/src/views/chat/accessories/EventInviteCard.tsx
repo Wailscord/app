@@ -17,7 +17,7 @@ import "./eventInviteCard.css";
 export interface EventInviteCardProps {
   event: ScheduledEvent;
   date?: Occurrence;
-  guild: Pick<Guild, "id" | "name" | "icon"> & { features?: Guild["features"] };
+  guild?: Pick<Guild, "id" | "name" | "icon"> & { features?: Guild["features"] };
   channel?: Pick<Channel, "id" | "type" | "name">;
   member: boolean;
   interested: boolean;
@@ -70,7 +70,7 @@ export function EventInviteCard({ event, date, guild, channel, member, intereste
   const location = external ? event.entity_metadata?.location : channel?.id === event.channel_id ? channel.name : undefined;
   const creator = event.creator;
   const creatorName = userName(creator);
-  const icon = guildIconURL(guild, 48);
+  const icon = guild && guildIconURL(guild, 48);
   const time = <Text variant="body-sm/semibold" color={live ? "text-feedback-positive" : soon ? "text-brand" : "text-default"}><time dateTime={start} title={soon ? undefined : fullTimestamp(start)}>{status}</time></Text>;
   const label = !member ? "XpeFYr" : live ? external ? "GoCQxU" : connected ? "aW2YlJ" : "XpeFYr" : ended ? "Pj7Xrv" : "DlcqlU";
   const details = member && live && external;
@@ -93,13 +93,13 @@ export function EventInviteCard({ event, date, guild, channel, member, intereste
     <Heading level={3} variant="heading-lg/medium" className="eventInviteName">{member ? <button type="button" className="eventInviteTextButton" onClick={(click) => { click.stopPropagation(); onOpen(); }}>{event.name}</button> : event.name}</Heading>
     {event.description && <div className="eventInviteDescription markup"><Markdown nodes={descriptionNodes(parseGuildEvent(event.description), member)} guildId={member ? event.guild_id : undefined} animateEmoji={false} /></div>}
     <div className="eventInviteFooter">
-      <div className="eventInviteGuild">
+      {guild && <div className="eventInviteGuild">
         <button type="button" className="eventInviteGuildIcon" disabled={!member} aria-label={guild.name} onClick={(click) => { click.stopPropagation(); onGuild(); }}>{icon ? <img src={icon} width={48} height={48} alt="" /> : <Text variant="body-md/medium">{guild.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 3)}</Text>}</button>
         <div className="eventInviteGuildDetails">
           <div className="eventInviteGuildNameRow"><CommunityBadge guild={guild} /><Text variant="body-sm/medium" className="eventInviteGuildName">{member ? <button type="button" className="eventInviteTextButton" onClick={(click) => { click.stopPropagation(); onGuild(); }}>{guild.name}</button> : guild.name}</Text></div>
           {location && <div className="eventInviteLocation">{member && !external ? <button type="button" className="eventInviteLocationLink" onClick={(click) => { click.stopPropagation(); onLocation(); }}><Location size="xs" /><Text variant="body-xs/normal" className="eventInviteLocationText">{location}</Text></button> : <><Location size="xs" /><Text variant="body-xs/normal" className="eventInviteLocationText">{location}</Text></>}</div>}
         </div>
-      </div>
+      </div>}
       <Button className="eventInviteAction" title={actionTitle} variant={active ? "success" : "secondary"} disabled={disabled || busy || member && ended} submitting={busy} icon={actionIcon} onClick={details ? undefined : (click) => { click.stopPropagation(); onAction(); }}>{t(label)}</Button>
     </div>
   </div>;

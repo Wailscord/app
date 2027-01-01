@@ -91,7 +91,7 @@ test("canceled occurrences remain visible without an RSVP or join action", () =>
 
 test("only supplied verified or partner features render a genuine guild badge", () => {
   expect(render()).not.toContain('class="community-badge');
-  const guild = { ...props().guild, features: ["VERIFIED"] };
+  const guild = { id: event.guild_id, name: "Workshop Guild", icon: "guild-icon", features: ["VERIFIED"] };
   expect(render({ guild })).toContain('class="community-badge verified"');
   expect(render({ guild: { ...guild, features: ["PARTNERED"] } })).toContain('class="community-badge"');
 });

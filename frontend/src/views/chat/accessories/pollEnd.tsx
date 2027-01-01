@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Modal, Text } from "@/components/common";
+import { Button, Modal } from "@/components/common";
 import { t } from "@/i18n";
 import { ClockXIcon } from "@/icons";
 import { useCurrentUser } from "@/stores";
@@ -31,12 +31,10 @@ function EndPoll({ channelId, messageId, onClose }: { channelId: string; message
       setBusy(false);
     }
   };
-  return <Modal title={t("+rfkTK")} subtitle={t("H2I1gL")} size="small" onClose={onClose} dismissable={!busy} footer={<>
+  return <Modal title={t("+rfkTK")} subtitle={t("H2I1gL")} size="small" notice={error ? { message: error } : null} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
     <Button submitting={busy} disabled={busy} onClick={() => void confirm()}>{t("BddRzS")}</Button>
-  </>}>
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-  </Modal>;
+  </>} />;
 }
 
 export function useEndPollAction(channelId: string, messageId?: string) {

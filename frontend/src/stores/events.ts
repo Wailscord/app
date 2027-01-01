@@ -95,12 +95,7 @@ on<{ id: string }>("GUILD_DELETE", ({ id }) => {
 
 type Loaded = { guildId: string; before: EventList; events: ScheduledEvent[]; responses: EventRSVP[] };
 
-on<Loaded>("GUILD_EVENTS_LOADED", ({ guildId, before, events, responses }) => {
-  const current = getGuildEvents(guildId);
-  const next = new Map<string, ScheduledEvent>();
-  for (const event of events) {
-    if (event.guild_id === guildId && upcoming(event)) next.set(event.id, { ...event, interested: false });
-  }
+function applyResponses(guildId: string, next: ReadonlyMap<string, ScheduledEvent>, responses: EventRSVP[]) {
   const overrides = new Map<string, Map<string, boolean>>();
   for (const r of responses) {
     if (r.guild_id !== guildId || (r.user_id != null && r.user_id !== getCurrentUserId())) continue;
@@ -119,6 +114,22 @@ on<Loaded>("GUILD_EVENTS_LOADED", ({ guildId, before, events, responses }) => {
       dates.set(id, interested);
     }
   }
+}
+
+on<Pick<Loaded, "guildId" | "responses">>("GUILD_EVENT_RESPONSES_LOADED", ({ guildId, responses }) => {
+  const next = new Map(getGuildEvents(guildId).map((event) => [event.id, { ...event, interested: false, overrides: undefined }]));
+  applyResponses(guildId, next, responses);
+  useEventStore.getState().responsesLoaded.add(guildId);
+  replace(guildId, [...next.values()]);
+});
+
+on<Loaded>("GUILD_EVENTS_LOADED", ({ guildId, before, events, responses }) => {
+  const current = getGuildEvents(guildId);
+  const next = new Map<string, ScheduledEvent>();
+  for (const event of events) {
+    if (event.guild_id === guildId && upcoming(event)) next.set(event.id, { ...event, interested: false });
+  }
+  applyResponses(guildId, next, responses);
   if (current !== before) {
     const old = new Map(before.map((event) => [event.id, event]));
     for (const event of current) {

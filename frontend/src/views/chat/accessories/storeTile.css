@@ -15,7 +15,12 @@
 .storeTileMetadata { flex: 1; align-self: flex-end; color: var(--primary-400); font-size: 12px; text-align: end; }
 .storeTileMedia { position: relative; display: grid; place-items: center; min-height: 128px; color: var(--text-muted); overflow: hidden; }
 .storeTileCover { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
-.storeTileAward { position: absolute; inset-inline: 0; bottom: 0; padding: 6px 12px; background: linear-gradient(to right, var(--premium-tier-1-blue), var(--premium-tier-1-purple)); color: var(--white); font-size: 13px; font-weight: var(--font-weight-semibold); text-transform: uppercase; }
+.storeTilePoster, .storeTileAward, .storeTileMute { transition: opacity .4s ease; }
+.storeTilePoster[data-hidden=true], .storeTileAward[data-hidden=true] { opacity: 0; }
+.storeTileMute { position: absolute; z-index: 2; bottom: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--opacity-black-28); opacity: 0; pointer-events: none; cursor: pointer; }
+.storeTileMute[data-shown=true] { opacity: 1; pointer-events: auto; }
+.reduce-motion :is(.storeTilePoster, .storeTileAward, .storeTileMute) { transition: none; }
+.storeTileAward { place-self: end stretch; position: absolute; inset-inline: 0; bottom: 0; padding: 6px 12px; background: linear-gradient(to right, var(--premium-tier-1-blue), var(--premium-tier-1-purple)); color: var(--white); font-size: 13px; font-weight: var(--font-weight-semibold); text-transform: uppercase; }
 .storeTilePrice { display: flex; align-items: center; gap: 6px; color: var(--text-default); font-size: 16px; font-weight: var(--font-weight-medium); }
 .storeTilePrice > s { color: var(--primary-300); }
 .storeTilePrice > :first-child:not(:last-child) { background: var(--background-surface-high); border-radius: 3px; color: var(--white); padding: 4px 6px; }

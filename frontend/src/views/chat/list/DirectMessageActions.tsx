@@ -94,7 +94,7 @@ export function DirectMessageActions({ channel, user }: { channel: Channel; user
   const stacked = useRelationship(user.id)?.type === RelationshipType.INCOMING_REQUEST;
   return <div className={cx("dmActions", stacked && "stacked")}>
     <MutualServers user={user} />
-    {user.bot ? <div className="dmButtons"><AppActions channel={channel} user={user} /><ReportSpam channel={channel} user={user} /></div>
+    {user.bot ? <AppActions channel={channel} user={user} report={<ReportSpam channel={channel} user={user} />} />
       : <PersonActions channel={channel} user={user} />}
   </div>;
 }

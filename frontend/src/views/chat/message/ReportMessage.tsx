@@ -92,7 +92,7 @@ interface DialogProps {
   followUps?(page: ReportPage, report: Report): ReactNode;
 }
 
-const previews = ["channel_preview", "guild_scheduled_event_preview", "guild_directory_entry_preview", "app_preview", "user_preview", "widget_preview"];
+const previews = ["channel_preview", "guild_scheduled_event_preview", "guild_directory_entry_preview", "guild_preview", "app_preview", "user_preview", "widget_preview"];
 
 export function ReportDialog({ create, fallback, message, firstDM, flag = false, onClose, onSubmitted, available = true, preview, followUps }: DialogProps) {
   const mounted = useRef(false);

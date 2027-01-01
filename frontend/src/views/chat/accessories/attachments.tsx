@@ -90,7 +90,9 @@ function VisualAttachment({ attachment, cell, single, warning, activate, hide, e
     </> : image ? <button className="imageWrapper" aria-describedby={LABEL_IMAGE} onClick={activate}><img src={proxied(source)} alt={label} loading="lazy" /></button>
       : <MediaSlot source={{ file: attachment, gallery }} aspect={size.width / size.height}>
           <VideoPlayer key={attachment.url} src={attachment.url} poster={source} onOpen={activate} label={label}
-            clip={kind === "CLIP" ? attachment : undefined} showParticipants={single} />
+            clip={kind === "CLIP" ? attachment : undefined} showParticipants={single} speed>
+            {showDescription && <div className="videoAltText"><AltText description={attachment.description ?? ""} /></div>}
+          </VideoPlayer>
         </MediaSlot>}
     <AttachmentButtons message={editable} file={attachment} kind={kind} single={single} />
     {image && showDescription && <AltText description={attachment.description ?? ""} />}

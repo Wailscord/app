@@ -38,10 +38,11 @@ const copyLinkEntry = (link: string): MenuEntry => ({ type: "item", id: "copy-st
 export function useStickerMenu(sticker: MenuSticker | undefined, developer: boolean): MenuEntry[] {
   const favorite = useFavoriteEntry(sticker), extra = useExtensionEntries(sticker);
   if (!sticker) return [];
+  if (developer) return [...favorite, ...extra];
   const link = stickerAssetURL(sticker, 4096, false);
   return [...favorite,
     { type: "item", id: "open-sticker", label: t("qAEi+C"), icon: LinkExternalSmallIcon, action: () => openContentLink(link) },
-    copyLinkEntry(link), ...extra, ...developer ? [copyIdEntry(sticker.id)] : []];
+    copyLinkEntry(link), ...extra];
 }
 
 function StickerContextMenu({ sticker, onClose }: { sticker: StickerItem; onClose(): void }) {

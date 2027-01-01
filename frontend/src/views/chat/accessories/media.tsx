@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { cx, Modal, Tooltip } from "@/components/common";
 import { ArrowAngleRightUpIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, FullscreenEnterIcon, FullscreenExitIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, MaximizeIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, WindowLaunchIcon } from "@/icons";
@@ -12,6 +12,7 @@ import { openForwardMessage } from "../message/ForwardMessage";
 import { galleryKey, galleryThumbnail, galleryVideo, galleryWarning, mediaFilename, mediaForward, visibleGallery, type GalleryMedia } from "./gallery";
 import { MediaControls, MediaVolume } from "./MediaControls";
 import { mediaTime } from "./mediaTime";
+import { PlaybackSpeed } from "./PlaybackSpeed";
 import { playbackKeys, useMediaVolume, usePlayback } from "./usePlayback";
 import { VoiceSeek } from "./VoiceSeek";
 import { cycleVoiceRate, useVoiceRate, voiceHistory } from "./voicePlayback";
@@ -152,6 +153,7 @@ function useViewerKeys(content: RefObject<HTMLElement | null>, toggle: RefObject
 }
 
 export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: ViewerProps) {
+  const inMessage = useContext(AttachmentMessage) != null;
   const content = useRef<HTMLDivElement>(null);
   const toggle = useRef<() => Promise<void>>(null);
   useViewerKeys(content, toggle, gallery);
@@ -191,7 +193,7 @@ export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: Viewer
   }
   function slot({ index, side }: ViewerSlot) {
     const active = side === "current";
-    if (active && video) return <VideoPlayer key={video} ref={toggle} src={video} label={description || label} autoPlay
+    if (active && video) return <VideoPlayer key={video} ref={toggle} src={video} label={description || label} autoPlay speed={inMessage}
       onEnded={gallery?.autoAdvance ? () => advance(gallery, 1) : undefined}
       clip={!item.videoSrc && item.id && item.filename && hasFlag(item.flags, AttachmentFlags.IS_CLIP) ? item : undefined} />;
     const src = active ? source : gallery?.previews[index];
@@ -221,19 +223,19 @@ export function ExpandVideo({ onOpen }: { onOpen(): void }) {
   return <Tooltip text={t("dcl9MQ")}><button className="videoOpenViewer" aria-label={t("dcl9MQ")} aria-haspopup="dialog" onClick={onOpen}><MaximizeIcon size="sm" /></button></Tooltip>;
 }
 
-function useIdle(playing: boolean, fullscreen: boolean) {
+function useIdle(playing: boolean, fullscreen: boolean, busy: boolean) {
   const [idle, setIdle] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wake = useCallback(() => {
     clearTimeout(timer.current);
     setIdle(false);
-    if (playing) timer.current = setTimeout(() => setIdle(true), fullscreen ? 1000 : 3000);
-  }, [playing, fullscreen]);
+    if (playing && !busy) timer.current = setTimeout(() => setIdle(true), fullscreen ? 1000 : 3000);
+  }, [playing, fullscreen, busy]);
   useEffect(() => {
     wake();
     return () => clearTimeout(timer.current);
   }, [wake]);
-  return { idle: idle && playing, wake, leave: () => { if (playing) { clearTimeout(timer.current); setIdle(true); } } };
+  return { idle: idle && playing, wake, leave: () => { if (playing && !busy) { clearTimeout(timer.current); setIdle(true); } } };
 }
 
 function PlayPausePop({ playing }: { playing: boolean }) {
@@ -271,17 +273,22 @@ interface VideoProps {
   label?: string;
   clip?: GalleryMedia;
   showParticipants?: boolean;
+  speed?: boolean;
+  children?: ReactNode;
   onOpen?(): void;
   onEnded?(): void;
 }
 
-export function VideoPlayer({ src, poster, autoPlay = false, preload = "metadata", onOpen, label, clip, showParticipants = true, ref, onEnded }: VideoProps) {
+export function VideoPlayer({ src, poster, autoPlay = false, preload = "metadata", onOpen, label, clip, showParticipants = true, speed = false, children, ref, onEnded }: VideoProps) {
   const player = usePlayback<HTMLVideoElement>(t("u7vKPs"));
   const { ref: video, events, playing, error, toggle } = player;
   const wrapper = useRef<HTMLDivElement>(null);
   const volume = useMediaVolume(video, true);
   const fullscreen = useFullscreen(wrapper, player.setError);
-  const { idle, wake, leave } = useIdle(playing, fullscreen.active);
+  const [choosing, setChoosing] = useState(false);
+  const [rate, setRate] = useState(1);
+  const { idle, wake, leave } = useIdle(playing, fullscreen.active, choosing);
+  useLayoutEffect(() => { if (video.current) video.current.playbackRate = rate; }, [video, rate]);
   const [started, setStarted] = useState(autoPlay);
   useImperativeHandle(ref, () => toggle);
   const Fullscreen = fullscreen.active ? FullscreenExitIcon : FullscreenEnterIcon;
@@ -295,9 +302,11 @@ export function VideoPlayer({ src, poster, autoPlay = false, preload = "metadata
     {started && <>
       <PlayPausePop playing={playing} />
       <MediaControls player={player} volume={volume} className="videoControls">
+        {speed && <PlaybackSpeed rate={rate} fullscreen={fullscreen.active} onChange={setRate} onOpenChange={setChoosing} />}
         <button type="button" className="mediaButton wc-focus-ring" onClick={fullscreen.toggle} aria-label={t("2nM3Pk")}><Fullscreen size="md" /></button>
       </MediaControls>
     </>}
+    {children}
     {error && <span className="accessoryError" role="alert">{error}</span>}
   </div>;
 }

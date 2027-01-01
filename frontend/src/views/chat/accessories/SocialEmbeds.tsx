@@ -36,6 +36,8 @@ import { messageRestriction } from "../restrictions";
 import { PendingCard } from "./AppDirectoryEmbeds";
 import { ObscuredMedia } from "./attachments";
 import { EventLinkEmbed } from "./EventLinkEmbed";
+import { OrganizationInviteEmbed } from "./OrganizationInviteCard";
+import { ProjectEmbed } from "./ProjectEmbed";
 import "./socialEmbeds.css";
 
 interface Props { links: SocialLink[]; channel: Channel; message: Message; spoiler: boolean }
@@ -130,7 +132,9 @@ export function SocialEmbeds({ links, channel, message, spoiler }: Props) {
   if (!allowed || !enabled || hidden || restricted) return null;
   return links.map((link) => {
     const key = `${generation}:${message.id}:${message.edited_timestamp}:${socialLinkKey(link)}`;
-    const card = "template" in link ? <TemplateEmbed key={key} code={link.template} current={current} /> :
+    const card = "organization" in link ? <OrganizationInviteEmbed key={key} code={link.organization} current={current} /> :
+      "applicationId" in link ? <ProjectEmbed key={key} link={link} channel={channel} current={current} /> :
+      "template" in link ? <TemplateEmbed key={key} code={link.template} current={current} /> :
       "eventId" in link ? <EventLinkEmbed key={key} link={link} current={current} /> :
       "userId" in link ? <ProfileEmbed key={key} userId={link.userId} guildId={channel.guild_id ?? undefined} current={current} /> :
         <RoomEmbed key={key} link={link} current={current} />;

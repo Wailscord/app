@@ -28,7 +28,7 @@ import { CommandType } from "@/views/composer/launcherCommands";
 import { useStickerMenu } from "@/views/menus/StickerContextMenu";
 import { useSaveMenu } from "@/views/saved/ReminderMenu";
 import { useUIState } from "@/views/uiState";
-import { emojiURL } from "@/utils";
+import { emojiURL, stickerAssetURL } from "@/utils";
 import { emojiImageURL } from "@/markdown";
 import { useAttachmentMenu } from "./accessories/AttachmentActions";
 import { animatedImage, currentGifSource } from "./accessories/postedGif";
@@ -45,7 +45,7 @@ import { usePublishAction } from "./message/PublishMessage";
 import { FlagMessage, ReportMessage } from "./message/ReportMessage";
 import { canMarkNotSensitive, openMarkNotSensitive } from "./message/SensitiveMedia";
 import { useAutoModFilter } from "./message/autoModMenu";
-import { emojiDetails, useFavoriteEmojiItem, useInteractionInfo, type MessageEmoji } from "./message/infoMenu";
+import { itemDetails, useFavoriteEmojiItem, useInteractionInfo, type MessageEmoji } from "./message/infoMenu";
 import { sheetIcon, useOpenMessagePopout } from "./message/popouts";
 import { QuickReaction, reactionEmoji } from "./message/Toolbar";
 import { ReactionUsers } from "./message/ReactionUsers";
@@ -274,7 +274,7 @@ function ResolvedMessageMenu({ automod, channelItems, ...props }: ResolvedProps 
   automod?: MenuEntry | null;
   channelItems?: Record<"reactions" | "editing" | "before" | "after" | "moderation", MenuEntry[]>;
 }) {
-  const { message, channel, link, emoji, onClose, selection } = props;
+  const { message, channel, link, emoji, sticker, onClose, selection } = props;
   const developer = useUserSetting(isDeveloperMode);
   const { favorites, media, links } = useMediaItems(props, developer);
   const extensions = useExtensionMenuItems("message", { message, channel, guildId: channel.guild_id, source: "chat" });
@@ -287,7 +287,9 @@ function ResolvedMessageMenu({ automod, channelItems, ...props }: ResolvedProps 
     speak && item("speak", t(window.speechSynthesis.speaking ? "CJ30BP" : "yGLjXF"), speak, { icon: ChatSpeakIcon }),
     ...channelItems?.after ?? [],
   ]);
-  const details = developer ? [emoji?.id ? emojiDetails(copyMessageId(message), { ...emoji, id: emoji.id }) : copyMessageId(message)] : [];
+  const copyMessage = copyMessageId(message);
+  const details = !developer ? [] : [emoji?.id ? itemDetails(copyMessage, "emoji", emoji.id, emojiURL(emoji.id, emoji.animated, 128))
+    : sticker ? itemDetails(copyMessage, "sticker", sticker.id, stickerAssetURL(sticker, 4096, false)) : copyMessage];
   const groups: MenuEntry[] = [
     ...selection ? selectionGroups(selection) : [],
     ...[channelItems?.reactions, channelItems?.editing, actions, channelItems?.moderation, extensions, details,

@@ -1,11 +1,15 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Anchor, Button, Clickable, Heading, Modal, Scroller, Text } from "@/components/common";
-import type { Channel, Guild } from "@/discord/types";
+import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { LockIcon } from "@/icons";
 import { t, tx, type TagHandler } from "@/i18n";
 import { canGoBack, goInHistory, navigate } from "@/router";
-import { agreeToRestrictedContent, setSpoilerAgreement, spoilerSource, type ChannelBarrier } from "@/stores/channelAccess";
+import { agreeToRestrictedContent, useAccess, setSpoilerAgreement, spoilerSource, type ChannelBarrier } from "@/stores/channelAccess";
 import { Markdown, parseTopic } from "@/markdown";
+import { openContentLink } from "@/markdown/links";
+import { isThread } from "@/stores/channel";
+import { useExperimentBucket } from "@/stores/experiments";
+import { can } from "@/stores/permission";
 import { ChannelIcon } from "@/views/guilds/ChannelIcon";
 import { getGuild } from "@/stores/guild";
 import { getMember } from "@/stores/member";
@@ -21,6 +25,9 @@ import { spaceGateCopy, spacesGated, useSpaceGatePolicy } from "@/views/authenti
 import { AgeVerification } from "@/views/familyCenter/AgeVerification";
 import "./channelGate.css";
 
+const AGE_RESTRICTED = 3;
+const appealURL = "https://support.discord.com/hc/requests/new?ticket_form_id=1500000547262";
+const gatedTypes: ReadonlySet<number> = new Set([ChannelType.GUILD_TEXT, ChannelType.GUILD_ANNOUNCEMENT, ChannelType.GUILD_APP]);
 const helpURL = "https://support.discord.com/hc/articles/115000084051#h_5206f3f2-0ee4-4380-b50a-25319e45bc7c";
 const helpLink: TagHandler = (children, key) => <Anchor key={key} href={helpURL}>{children}</Anchor>;
 
@@ -66,7 +73,42 @@ function SpoilerGate({ source, dismiss }: { source: Channel; dismiss: () => void
   </section>;
 }
 
-function RestrictedGate({ space, guildId, dismiss, prompt }: { space: "server" | "channel"; guildId: string | null; dismiss: () => void; prompt: boolean }) {
+function AdminGate({ teen }: { teen: boolean }) {
+  const [verifying, setVerifying] = useState(false);
+  return <section className="channelGate" aria-label={t("Zu/c2d")}>
+    <div role="alert">
+      <Heading variant="heading-xl/semibold" color="text-strong">{t("Zu/c2d")}</Heading>
+      <Text variant="body-md/medium" color="text-subtle">{t(teen ? "JtvMPB" : "F1bZkG")}</Text>
+      <div className="channelGateActions">
+        <Button onClick={() => setVerifying(true)}>{t("FDSSia")}</Button>
+        <Button variant="secondary" onClick={() => openContentLink(appealURL)}>{t("UThTzx")}</Button>
+      </div>
+    </div>
+    {verifying && <AgeVerification onClose={() => setVerifying(false)} />}
+  </section>;
+}
+
+function useAdminGate(guildId: string | null, channel?: Channel) {
+  const policy = useSpaceGatePolicy();
+  const levels = useExperimentBucket("2025-09-server-nsfw-level") === 1;
+  const manages = useAccess(() => {
+    const guild = getGuild(guildId);
+    return guild?.nsfw_level === AGE_RESTRICTED && guild.owner_configured_content_level !== AGE_RESTRICTED && can(Permissions.MANAGE_GUILD, guild);
+  });
+  const text = channel && (isThread(channel) || gatedTypes.has(channel.type));
+  const { status } = policy;
+  if (!policy.rollout || !levels || !manages || !text || status === 3 || status === 4) return;
+  return { teen: status === 2 || status === 5 };
+}
+
+function RestrictedGate({ space, guildId, channel, dismiss, prompt }: {
+  space: "server" | "channel"; guildId: string | null; channel?: Channel; dismiss: () => void; prompt: boolean;
+}) {
+  const admin = useAdminGate(guildId, channel);
+  return admin ? <AdminGate teen={admin.teen} /> : <SpaceGate space={space} guildId={guildId} dismiss={dismiss} prompt={prompt} />;
+}
+
+function SpaceGate({ space, guildId, dismiss, prompt }: { space: "server" | "channel"; guildId: string | null; dismiss: () => void; prompt: boolean }) {
   const policy = useSpaceGatePolicy();
   const unknown = policy.nsfwAllowed == null;
   const [asking, setAsking] = useState(() => prompt && (unknown || space === "server" && (policy.nsfwAllowed !== true || spacesGated(policy))));
@@ -127,7 +169,7 @@ export function ChannelGate({ barrier, channel, guildId, dismiss }: GateProps) {
   if (barrier === "preview" && guildId) return <TierPreview guildId={guildId} />;
   if (barrier === "guild" || barrier === "channel") {
     const guild = barrier === "guild";
-    return <RestrictedGate key={guild ? guildId : channel?.id} space={guild ? "server" : "channel"} guildId={guildId} dismiss={leave} prompt={!dismiss} />;
+    return <RestrictedGate key={guild ? guildId : channel?.id} space={guild ? "server" : "channel"} guildId={guildId} channel={channel} dismiss={leave} prompt={!dismiss} />;
   }
   const shop = channel?.guild_id === guildId && getGuild(guildId);
   if (barrier === "denied" && channel && shop && isSubscriptionChannel(shop, channel, getMember(shop.id, getCurrentUserId())?.roles ?? [])) {

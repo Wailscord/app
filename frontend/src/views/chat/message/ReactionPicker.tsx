@@ -70,7 +70,7 @@ export function ReactionPicker({ message, channel, onClose }: { message: Message
   useEffect(() => { if (!visible) onClose(); }, [visible, onClose]);
   if (!visible) return null;
   return <div role="dialog" aria-label={t("7Xqzdj")}><EmojiPicker guildId={channel.guild_id} channelId={channel.id} onClose={onClose}
-    reaction={{ burst, toggle: () => setBurst(!burst) }} onSelect={(emoji) => {
+    reaction={{ burst, messageId: message.id, toggle: () => setBurst(!burst) }} onSelect={(emoji) => {
       if (live() && reactionAccess(message) === "create") void reactToMessage(message, emoji, true, burst, "Message Reaction Picker");
     }} /></div>;
 }

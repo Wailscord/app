@@ -10,7 +10,7 @@ import { emit, useChannelStore, useGuildStore, useMemberStore, useMessageStore, 
 import { MessageType } from "../../constants";
 import { ThreadStarter } from "./ThreadStarter";
 
-vi.mock("@/platform/native", () => ({ DiscordService: { request }, AppService: {}, NativeEvents: {}, proxied: (url: string) => url }));
+vi.mock("@/platform/native", () => ({ DiscordService: { request: (...args: Parameters<typeof request>) => request(...args) }, AppService: {}, NativeEvents: {}, proxied: (url: string) => url }));
 
 const stores = [useChannelStore, useGuildStore, useMemberStore, useMessageStore, useUserStore];
 const source = new Writer(G.lounge.ch.general, G.lounge).say(10, "kai", "Where should we eat?");

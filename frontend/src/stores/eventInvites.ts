@@ -65,7 +65,7 @@ function validCreator(value: unknown): value is User {
     (value.avatar === null || typeof value.avatar === "string");
 }
 
-function validEvent(value: unknown): value is ScheduledEvent {
+export function validEvent(value: unknown): value is ScheduledEvent {
   if (!record(value) || !snowflake(value.id) || !snowflake(value.guild_id) || typeof value.name !== "string" || !value.name.trim() ||
     !optionalText(value.description) || !instant(value.scheduled_start_time) ||
     (value.scheduled_end_time !== null && !instant(value.scheduled_end_time)) ||

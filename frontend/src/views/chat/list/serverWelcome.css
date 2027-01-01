@@ -3,7 +3,7 @@
 .serverWelcomeTitle { text-align: center; }
 .serverWelcomeTitle p { margin: 0; }
 .serverWelcomeText { margin: 8px 0 12px; text-align: center; }
-.serverWelcomeText:last-child { margin-bottom: 0; }
+.serverWelcomeIntro:last-child .serverWelcomeText { margin-bottom: 0; }
 .serverWelcomeStep { align-items: center; align-self: stretch; background-color: var(--background-mod-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; display: flex; gap: 12px; margin-top: 8px; padding: 16px; transition: background-color .1s ease-in-out; }
 .serverWelcomeStep:hover { background-color: var(--background-mod-subtle); }
 .serverWelcomeStep > img { filter: saturate(var(--saturation-factor, 1)); }
@@ -14,3 +14,14 @@
 .serverWelcomePerks { background: var(--background-surface-higher); border: 1px solid var(--border-subtle); border-radius: 8px; box-sizing: border-box; list-style: none; margin: 16px var(--custom-modal-padding) 0; padding: 8px 16px; }
 .serverWelcomePerks li { align-items: center; display: flex; gap: 8px; padding-block: 8px; }
 .serverWelcomePerks li + li { border-top: 1px solid var(--border-subtle); margin-top: 8px; padding-top: 16px; }
+.full-motion .serverWelcome[data-entrance=true] .serverWelcomeIntro { animation: serverWelcomeIntro .45s ease-in-out both; }
+.full-motion .serverWelcome[data-entrance=true] .serverWelcomeStep { animation: serverWelcomeStep .3s ease-in-out both; }
+.full-motion .serverWelcomeStep > svg.finished { animation: serverWelcomeDone .8s; }
+@keyframes serverWelcomeDone {
+  0% { background-color: var(--background-mod-muted); transform: scale(.8); }
+  20% { box-shadow: 0 0 0 0 hsl(var(--green-360-hsl) / .5); }
+  60% { background-color: var(--green-230); transform: scale(1.2); }
+  to { box-shadow: 0 0 0 8px hsl(var(--green-360-hsl) / 0); transform: scale(1); }
+}
+@keyframes serverWelcomeIntro { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes serverWelcomeStep { from { opacity: 0; } }

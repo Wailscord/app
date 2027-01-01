@@ -1,12 +1,12 @@
 import type { MenuEntry } from "@/components/common";
 import type { Channel, User } from "@/discord/types";
-import { CircleInformationIcon, StarIcon, StarOutlineIcon } from "@/icons";
+import { BrowserIcon, CircleInformationIcon, IdIcon, LinkIcon, StarIcon, StarOutlineIcon } from "@/icons";
 import { t } from "@/i18n";
 import { openContentLink } from "@/markdown/links";
 import { useUsablePacks } from "@/stores/emojiPacks";
 import { getMember, useGuild, useUser, type ClientMessage } from "@/stores";
 import { useFetchedUser } from "@/stores/actions/people";
-import { displayAvatarURL, emojiURL, guildIconURL } from "@/utils";
+import { displayAvatarURL, guildIconURL } from "@/utils";
 import { copyText } from "@/views/menus/shared";
 import { openUserProfileModal } from "@/views/profile/UserProfileModal";
 import { customEmojiById, favoriteKey, favoriteKeys, unicodeByFirstName } from "@/views/expression/emojiData";
@@ -44,13 +44,18 @@ export function useInteractionInfo(message: ClientMessage, channel: Channel): Me
   return { type: "item", id: "view-interaction-info", label: t("Rjezbz"), icon: sheetIcon(CircleInformationIcon), children };
 }
 
-export function emojiDetails(copyMessage: MenuEntry, emoji: { id: string; animated: boolean }): MenuEntry {
-  const link = emojiURL(emoji.id, emoji.animated, 128);
+const detailLabels = {
+  emoji: { id: "Ap2oVy", copy: "cIoudn", open: "gDAM2n" },
+  sticker: { id: "SJ3249", copy: "B1ubHx", open: "qAEi+C" },
+} as const;
+
+export function itemDetails(copyMessage: MenuEntry, kind: keyof typeof detailLabels, id: string, link: string): MenuEntry {
+  const labels = detailLabels[kind];
   return { type: "item", id: "message-details", label: t("IqqJNI"), icon: sheetIcon(CircleInformationIcon), children: [
-    copyMessage,
-    { type: "item", id: "copy-item-id", label: t("Ap2oVy"), action: () => copyText(emoji.id) },
-    { type: "item", id: "copy-image-link", label: t("cIoudn"), action: () => copyText(link) },
-    { type: "item", id: "open-image-link", label: t("gDAM2n"), action: () => openContentLink(link) },
+    copyMessage.type === "item" ? { ...copyMessage, icon: sheetIcon(copyMessage.icon) } : copyMessage,
+    { type: "item", id: "copy-item-id", label: t(labels.id), icon: sheetIcon(IdIcon), action: () => copyText(id) },
+    { type: "item", id: "copy-image-link", label: t(labels.copy), icon: sheetIcon(LinkIcon), action: () => copyText(link) },
+    { type: "item", id: "open-image-link", label: t(labels.open), icon: sheetIcon(BrowserIcon), action: () => openContentLink(link) },
   ] };
 }
 

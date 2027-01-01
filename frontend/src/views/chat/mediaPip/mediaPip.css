@@ -27,7 +27,7 @@ body > .mediaPipNode { display: none; }
 }
 .mediaPipMount:has(.wrapperAudio, .voiceMessage) { overflow: visible; }
 .mediaPipMount .embedVideo { position: absolute; inset: 0; width: auto !important; height: auto; aspect-ratio: auto !important; }
-.mediaPipMount .videoOpenViewer, .mediaPipMount .downloadButton { display: none; }
+.mediaPipMount .videoOpenViewer, .mediaPipMount .videoAltText, .mediaPipMount .downloadButton { display: none; }
 .mediaPipMount .videoEmbedActive { grid-template-rows: 1fr; }
 .mediaPipMount .videoEmbedBar { display: none; }
 .mediaPipMount .voiceMessage { width: calc(100% - 8px); height: calc(100% - 8px); max-width: none; margin: 4px; padding: 8px; display: flex; align-items: center; }

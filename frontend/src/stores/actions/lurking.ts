@@ -19,7 +19,7 @@ import type { GameRecord } from "@/discord/games";
 interface GuildJoinResponse { id: string; join_request?: JoinRequest; show_verification_form?: boolean }
 type GuildJoinOptions =
   | { lurker: true; location?: string; loadId?: string; source?: string; current?: () => boolean }
-  | { lurker: false; source: string; fromDirectory?: boolean };
+  | { lurker: false; source: string; fromDirectory?: boolean; direct?: boolean };
 const requests = new Map<string, { generation: number; promise: Promise<void> }>();
 
 function assertSession(generation: number) {
@@ -71,7 +71,7 @@ async function joinGuild(guildId: string, options: GuildJoinOptions): Promise<"r
   const context = source === undefined ? {} : { source };
   const { body: response } = await sendInSession((proof) => {
     if (lurker && options.current && !options.current()) throw new DOMException("The forward is no longer visible", "AbortError");
-    if (proof.captcha && (lurker ? getGuild(guildId) : !isLurkingGuild(guildId))) throw new DOMException("Guild membership changed", "AbortError");
+    if (proof.captcha && (lurker ? getGuild(guildId) : options.direct ? isJoinedGuild(guildId) : !isLurkingGuild(guildId))) throw new DOMException("Guild membership changed", "AbortError");
     return sendRequest<GuildJoinResponse>("PUT", `/guilds/${guildId}/members/@me`, query, {}, { context, ...proof });
   }, () => assertSession(generation));
   assertSession(generation);
@@ -180,6 +180,18 @@ export async function joinPreviewedGuild(guildId: string): Promise<void> {
   state.pending.add(guildId);
   touch(useLurkingStore);
   try { await joinGuild(guildId, { lurker: false, source: "Chat Input Blocker - Lurker Mode" }); }
+  finally {
+    if (generation === useLurkingStore.getState().generation) { state.pending.delete(guildId); touch(useLurkingStore); }
+  }
+}
+
+export async function joinEventGuild(guildId: string): Promise<void> {
+  const state = useLurkingStore.getState();
+  if (!snowflake(guildId) || state.pending.has(guildId)) return;
+  const generation = state.generation;
+  state.pending.add(guildId);
+  touch(useLurkingStore);
+  try { await joinGuild(guildId, { lurker: false, direct: true, source: "Guild Event Embed" }); }
   finally {
     if (generation === useLurkingStore.getState().generation) { state.pending.delete(guildId); touch(useLurkingStore); }
   }

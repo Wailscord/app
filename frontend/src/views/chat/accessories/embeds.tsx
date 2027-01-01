@@ -127,7 +127,7 @@ function EmbedVideo({ embed, video, size, external }: {
       {failed ? <span className="accessoryError" role="alert">{t("u7vKPs")}</span> :
         <video aria-label={label} src={proxied(src)} poster={proxied(posterSrc)} autoPlay={autoPlay} controls={!autoPlay} loop muted playsInline onError={() => setFailed(true)} />}
       <ExpandVideo onOpen={activate} />
-    </> : <VideoPlayer src={src} poster={posterSrc} label={label} preload={video.proxy_url ? "metadata" : "none"} onOpen={activate} />}
+    </> : <VideoPlayer src={src} poster={posterSrc} label={label} preload={video.proxy_url ? "metadata" : "none"} onOpen={activate} speed />}
     {hideAgain}{gallery.viewer}
   </div>;
 }

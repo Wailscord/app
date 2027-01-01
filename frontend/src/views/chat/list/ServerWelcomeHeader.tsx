@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Anchor, Button, Clickable, Heading, Text } from "@/components/common";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
@@ -96,22 +96,36 @@ function useSetupSteps(guild: Guild, channel: Channel, old: boolean): Step[] {
   return steps;
 }
 
+function SetupCard({ icon, title, done, open, order }: Omit<Step, "key"> & { order: number }) {
+  const before = useRef(done);
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    if (before.current === done) return;
+    before.current = done;
+    setFinished(true);
+    const timer = setTimeout(() => setFinished(false), 1_000);
+    return () => clearTimeout(timer);
+  }, [done]);
+  return <Clickable className={done ? "serverWelcomeStep done" : "serverWelcomeStep"} style={{ animationDelay: `${300 + order * 100}ms` }} onClick={open}>
+    <img alt="" src={icon} width={24} height={24} />
+    <Text variant="body-sm/normal" color="text-strong">{title}</Text>
+    {done ? <CheckmarkLargeIcon size="md" className={finished ? "finished" : undefined} /> : <ChevronSmallRightIcon size="md" />}
+  </Clickable>;
+}
+
 export function ServerWelcomeHeader({ guild, channel }: { guild: Guild; channel: Channel }) {
   const me = useCurrentUser();
   const old = timestampFromId(guild.id) < Date.now() - month;
   const steps = useSetupSteps(guild, channel, old);
-  return <div className="serverWelcome" id={`chat-messages-${channel.id}-${channel.id}`}>
+  const [entrance] = useState(() => !me?.desktop && !me?.mobile && (guild.member_count ?? 0) <= 1 && !guild.icon && !guild.premium_subscription_count && !steps.some(({ key, done }) => done && key !== "app"));
+  return <div className="serverWelcome" data-entrance={entrance} id={`chat-messages-${channel.id}-${channel.id}`}>
     <div className="serverWelcomeInner">
-      <Heading level={3} className="serverWelcomeTitle" variant="heading-xxl/medium">{tx("rkHVKf", { guildName: guild.name })}</Heading>
+      <div className="serverWelcomeIntro"><Heading level={3} className="serverWelcomeTitle" variant="heading-xxl/medium">{tx("rkHVKf", { guildName: guild.name })}</Heading>
       <Text className="serverWelcomeText" variant="body-sm/normal">
         {t(old ? "gwyU/J" : guild.owner_id === me?.id ? "1ach9C" : "ezm+/j")}
         {steps.length > 0 && <> {tx("UOtD32", { guideURL, $link: (children, key) => <Anchor key={key} href={guideURL}>{children}</Anchor> })}</>}
-      </Text>
-      {steps.map(({ key, icon, title, done, open }) => <Clickable key={key} className={done ? "serverWelcomeStep done" : "serverWelcomeStep"} onClick={open}>
-        <img alt="" src={icon} width={24} height={24} />
-        <Text variant="body-sm/normal" color="text-strong">{title}</Text>
-        {done ? <CheckmarkLargeIcon size="md" /> : <ChevronSmallRightIcon size="md" />}
-      </Clickable>)}
+      </Text></div>
+      {steps.map(({ key, ...step }, order) => <SetupCard key={key} {...step} order={order} />)}
     </div>
   </div>;
 }
