@@ -15,18 +15,19 @@ export const SPRINGS = {
   modalExit: { mass: 1, tension: 1200, friction: 80 },
   tooltip: { mass: 1, tension: 2400, friction: 52 },
   status: { mass: 1, tension: 1200, friction: 70 },
+  slide: { mass: 1, tension: 500, friction: 45, clamp: true },
 } satisfies Record<string, SpringConfig>;
 
 const STEP_MS = 1000 / 120;
 const cache = new Map<string, SpringEasing>();
 
-export function springEasing(config: SpringConfig): SpringEasing {
+export function springEasing(config: SpringConfig, velocity = 0): SpringEasing {
   const mass = config.mass ?? 1;
   const key = `${mass}:${config.tension}:${config.friction}:${config.clamp === true}`;
-  const hit = cache.get(key);
+  const hit = velocity ? undefined : cache.get(key);
   if (hit != null) return hit;
   let x = 0;
-  let v = 0;
+  let v = velocity;
   const samples: number[] = [0];
   const dt = STEP_MS / 1000;
   for (let i = 0; i < 600; i++) {
@@ -42,7 +43,7 @@ export function springEasing(config: SpringConfig): SpringEasing {
   samples[samples.length - 1] = 1;
   const easing = `linear(${samples.map((s) => Number(s.toFixed(4))).join(",")})`;
   const result = { easing, duration: Math.round((samples.length - 1) * STEP_MS) };
-  cache.set(key, result);
+  if (!velocity) cache.set(key, result);
   return result;
 }
 

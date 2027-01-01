@@ -62,7 +62,12 @@
 .phone .settingsModal { padding-top: 0; }
 .phone .settingsModalContent { border-top: 0; }
 .phone .settingsSidebar, .phone .settingsContent { inset: 0; position: absolute; }
-.phone [data-pane="list"] .settingsContent, .phone [data-pane="page"] .settingsSidebar { visibility: hidden; }
+.phone.full-motion :is(.settingsSidebar, .settingsContent) { transition: translate var(--slide), visibility 0s .4s; }
+.phone [data-pane="list"] .settingsContent { translate: 100%; visibility: hidden; }
+.phone [data-pane="page"] .settingsSidebar { translate: -30%; visibility: hidden; }
+.phone[dir="rtl"] [data-pane="list"] .settingsContent { translate: -100%; }
+.phone[dir="rtl"] [data-pane="page"] .settingsSidebar { translate: 30%; }
+.phone.full-motion :is([data-pane="list"] .settingsSidebar, [data-pane="page"] .settingsContent) { transition-delay: 0s; }
 .phone .settingsSidebar { border: 0; padding-block-start: var(--space-8); }
 .phone .settingsFixedContent { padding-inline-end: 12px; }
 .phone .profileCustomizationTab { max-width: none; }

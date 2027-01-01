@@ -1,4 +1,9 @@
-.phone { --custom-app-top-bar-height: 44px; }
+.phone {
+  --custom-app-top-bar-height: 44px;
+  --slide: .4s linear(0, .109, .308, .5, .654, .768, .848, .902, .937, .961, .975, .985, .991, .994, .996, .998, 1);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
 .phone .lay_base {
   display: flex;
   min-width: 0;
@@ -13,7 +18,6 @@
 .phone .lay_page {
   inset: 0;
   position: absolute;
-  transition: translate .2s ease-out, visibility 0s .2s;
   width: 100%!important;
 }
 .phone .lay_sidebar {
@@ -40,10 +44,8 @@
 .phone [data-pane="page"] .lay_sidebar { translate: -30%; visibility: hidden; }
 .phone[dir="rtl"] [data-pane="list"] .lay_page { translate: -100%; }
 .phone[dir="rtl"] [data-pane="page"] .lay_sidebar { translate: 30%; }
-.phone [data-pane="list"] .lay_sidebar,
-.phone [data-pane="page"] .lay_page { transition-delay: 0s; }
-.phone.reduce-motion .lay_sidebar,
-.phone.reduce-motion .lay_page { transition: none; }
+@keyframes panel-in { from { transform: translateX(100%); } }
+@keyframes panel-in-rtl { from { transform: translateX(-100%); } }
 
 .phone .tbar_bar { padding-inline: 4px; }
 .phone .tbar_aboveRail { padding-inline-start: calc(var(--custom-guild-list-width) / 2 - 22px); }
@@ -67,6 +69,9 @@
   width: 100%!important;
   z-index: 20;
 }
+.phone.full-motion :is(.chatPage > .content > :not(.chat), .forumMain > :not(.forumScroller), .hubMain > :not(.hubScroller), .voice-room-body > .searchResultsPanel) { animation: panel-in var(--slide); }
+.phone.full-motion[dir="rtl"] :is(.chatPage > .content > :not(.chat), .forumMain > :not(.forumScroller), .hubMain > :not(.hubScroller), .voice-room-body > .searchResultsPanel) { animation-name: panel-in-rtl; }
+.phone.full-motion :is(.pickerSheet, .appLaunchPane, .popoutAnimator:has(> :is(.user-profile-popout, .messagesPopoutWrap, .threadsBrowser, .nci_popout))) { animation: menu-sheet-in var(--slide); }
 .phone :is(.chatPage, .forumMain, .hubMain) .ml-membersWrap { width: 100%; }
 .phone .lay_page .ml-members { width: 100%; }
 .phone .lay_page .ml-member { margin-inline: 8px; max-width: none; }

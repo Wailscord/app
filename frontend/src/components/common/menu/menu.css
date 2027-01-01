@@ -204,7 +204,7 @@
 .layerContainer > .menuSheet { bottom: 0; left: 0; right: 0; }
 .menuSheet:has(~ .menuSheet) { opacity: 0; pointer-events: none; }
 .menuSheet .menu {
-  animation: menu-sheet-in .2s ease-out;
+  animation: menu-sheet-in var(--slide);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   border-width: 1px 0 0;
   flex-direction: column;

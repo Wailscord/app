@@ -12,6 +12,7 @@ import { runTabShortcut } from "./tabShortcuts";
 import { usePhone } from "@/platform/phone";
 import { usePanes } from "@/router/panes";
 import { installSwipePanes } from "./swipePanes";
+import { installSwipeSheets } from "./swipeSheets";
 import { channelPath, getRoute, goInHistory, navigate, isFavoritesRoute, navigateToGuild, openAppDirectory, routeGuildId, syncChannelSelection, useRoute, type Route } from "@/router";
 import { getChannel, getSelectedChannelId, getSelectedGuildId, isForumLike, isThread, isVoiceChannel, useChannel, useSelectedGuildStore, useUserStore } from "@/stores";
 import { isUnavailable, useGuildStore } from "@/stores/guild";
@@ -534,6 +535,7 @@ export default function AppShell() {
   const pane = usePanes((s) => phone ? s.pane : undefined);
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => phone && content.current ? installSwipePanes(content.current) : undefined, [phone]);
+  useEffect(() => phone ? installSwipeSheets() : undefined, [phone]);
   const compact = !phone && (collapsed || application);
   const style = { "--custom-guild-sidebar-width": `${compact ? 76 : sidebarWidth}px`, "--custom-app-panels-height": "58px" } as CSSProperties;
   return <div className="root_app" style={style}><RestrictedHoursLayer><div className="root_layers"><IncomingCalls><div className="shell-layer baseLayer" inert={verificationRequired}><div className="lay_container"><div className="lay_base">
