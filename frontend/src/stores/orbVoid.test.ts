@@ -12,8 +12,12 @@ const state = (balance: number, total_burned: number) => ({ snapshot: { balance,
 const posts = () => api.mock.calls.filter(([method]) => method === "POST").map(([, , body]) => body);
 const totals = () => [voidBalance(useOrbVoid.getState()), voidTotal(useOrbVoid.getState())];
 
-beforeEach(() => { vi.useFakeTimers(); localStorage?.clear(); });
-afterEach(() => { emit("LOGOUT", {}); vi.useRealTimers(); api.mockReset(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
+});
+afterEach(() => { emit("LOGOUT", {}); vi.useRealTimers(); vi.unstubAllGlobals(); api.mockReset(); });
 
 async function open(balance = 10, burned = 5) {
   api.mockResolvedValueOnce(state(balance, burned));
