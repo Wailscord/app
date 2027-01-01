@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Clickable, cx, Text } from "@/components/common";
 import { WindowImage } from "@/components/common/WindowImage";
 import type { Guild } from "@/discord/types";
@@ -6,8 +6,10 @@ import { ChevronSmallDownIcon, LockIcon, StarIcon } from "@/icons";
 import { t } from "@/i18n";
 import { guildIconURL } from "@/utils/cdn";
 import { guildAcronym } from "@/views/guilds/ordering";
+import { useGlow, type GlowSource } from "./expressionColors";
 import { usePickerRedesign } from "./pickerRedesign";
 import { RankIcon } from "./rankIcons";
+import type { FoldPhase } from "./sectionMotion";
 import "./pickerParts.css";
 
 export function RailPill({ selected }: { selected: boolean }) {
@@ -43,19 +45,20 @@ interface ListHeaderProps {
   label?: string;
   locked?: boolean;
   stuck?: boolean;
+  phase?: FoldPhase;
   preview?: ReactNode;
   children?: ReactNode;
 }
 
-export function ListHeader({ name, icon, open, onToggle, label, locked, stuck, preview, children }: ListHeaderProps) {
+export function ListHeader({ name, icon, open, onToggle, label, locked, stuck, phase, preview, children }: ListHeaderProps) {
   const redesign = usePickerRedesign().enabled;
   const body = <>
     {icon}
     <Text tag="span" variant="body-sm/semibold" color="none" lineClamp={1} className="pickerHeaderLabel">{name}</Text>
     {open !== undefined && <ChevronSmallDownIcon size="custom" width={16} height={16} color="currentColor" className={cx("pickerHeaderChevron", !open && "isCollapsed")} />}
-    {redesign && open === false && preview}
+    {redesign && (open === false || phase === "opening") && preview}
   </>;
-  return <div className="pickerHeader" data-locked={locked} data-stuck={stuck}>
+  return <div className="pickerHeader" data-locked={locked} data-stuck={stuck} data-phase={phase}>
     {onToggle ? <Clickable className="pickerHeaderButton" aria-expanded={open} aria-label={label} onClick={onToggle}>{body}</Clickable> :
       <div className="pickerHeaderButton">{body}</div>}
     {children}
@@ -77,10 +80,18 @@ interface InspectorProps {
   favorite?: boolean;
   rank?: "popular" | "added";
   locked?: boolean;
+  glow?: GlowSource;
 }
 
-function FloatingInspector({ graphic, source, title, subtitle, favorite, rank, locked }: InspectorProps) {
+function InspectorGlow({ source }: { source: GlowSource }) {
+  const [first, second = first, third = second] = useGlow(source) ?? [];
+  const style: CSSProperties & Record<`--${string}`, string | undefined> = { "--inspector-glow-1": first, "--inspector-glow-2": second, "--inspector-glow-3": third };
+  return <div className="inspectorGlow" aria-hidden><div style={style} /></div>;
+}
+
+function FloatingInspector({ graphic, source, title, subtitle, favorite, rank, locked, glow }: InspectorProps) {
   return <div className="inspector">
+    {glow && <InspectorGlow source={glow} />}
     <div className="graphicPrimary" aria-hidden>{graphic}</div>
     <div className="textWrapper">
       <Text variant="body-md/medium" color="text-default" className="titlePrimary">{title}</Text>

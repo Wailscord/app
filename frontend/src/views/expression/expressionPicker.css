@@ -138,4 +138,5 @@
 
 .phone .layerContainer > .pickerSheet { bottom: 0; left: 0; right: 0; height: min(520px, 65dvh); width: auto; pointer-events: auto; }
 .phone .pickerSheet .contentWrapper { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-width: 1px 0 0; grid-template-rows: 40px minmax(0, 1fr); padding-top: 8px; }
+.phone .pickerSheet:not(.pickerChrome) .contentWrapper:has(.emojiPackBrowser, .emojiPackState) { grid-template-rows: minmax(0, 1fr); padding-top: 0; }
 .phone .expressionNav .navButton { min-height: 40px; }

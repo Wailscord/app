@@ -33,10 +33,10 @@ beforeEach(() => {
 });
 afterEach(() => { emit("LOGOUT", null); vi.restoreAllMocks(); vi.resetAllMocks(); });
 
-function menuFor(sticker: StickerItem) {
+function menuFor(sticker: StickerItem, developer = true) {
   let items: MenuEntry[] = [];
   function Menu() {
-    items = useStickerMenu(sticker, true);
+    items = useStickerMenu(sticker, developer);
     return null;
   }
   renderToStaticMarkup(<Menu />);
@@ -45,9 +45,9 @@ function menuFor(sticker: StickerItem) {
 
 test("message favorites use the local sticker, preserve unloaded IDs and do not invert a queued add", async () => {
   const item = { id: first.id, name: first.name, format_type: first.format_type };
-  const unknown = menuFor({ ...item, id: "999" }).map((entry) => entry.id);
+  const unknown = menuFor({ ...item, id: "999" }, false).map((entry) => entry.id);
   expect(unknown).not.toContain("favorite");
-  expect(unknown).toEqual(expect.arrayContaining(["open-sticker", "copy-sticker-link", "copy-sticker-id"]));
+  expect(unknown).toEqual(expect.arrayContaining(["open-sticker", "copy-sticker-link"]));
   const add = menuFor(item).find((entry) => entry.id === "favorite");
   if (add?.type !== "item" || !add.action) throw new Error("Missing Favorite Sticker action");
   service.loadFrecencySettings.mockResolvedValue({ favoriteStickers: { stickerIds: ["999", second.id] } });

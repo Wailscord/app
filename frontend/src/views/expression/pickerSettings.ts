@@ -148,6 +148,17 @@ export async function loadPickerSettings(): Promise<void> {
   await queue.pending;
 }
 
+export function moveFavoriteEmoji(key: string, target: string) {
+  update("favoriteEmojis", ({ favoriteEmojis }) => {
+    const emojis = [...favoriteKeys(favoriteEmojis?.emojis ?? [])];
+    const from = emojis.indexOf(key), to = emojis.indexOf(target);
+    if (from < 0 || to < 0 || from === to) return null;
+    emojis.splice(from, 1);
+    emojis.splice(to, 0, key);
+    return { emojis };
+  });
+}
+
 export function orderFavoriteEmojis(order: readonly string[]) {
   update("favoriteEmojis", ({ favoriteEmojis }) => {
     const keys = [...favoriteKeys(favoriteEmojis?.emojis ?? [])];

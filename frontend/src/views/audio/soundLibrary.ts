@@ -63,6 +63,19 @@ export function loadCatalog() {
   return catalog;
 }
 
+const noSounds: SoundboardSound[] = [];
+
+export function useNitroSounds(enabled: boolean) {
+  const [sounds, setSounds] = useState(() => loaded?.premium_sounds ?? noSounds);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    void loadCatalog().then(({ premium_sounds }) => { if (active) setSounds(premium_sounds); }, () => undefined);
+    return () => { active = false; };
+  }, [enabled]);
+  return enabled ? sounds : noSounds;
+}
+
 export function getDefaultSound(id: string) {
   return loaded?.default_sounds.find((sound) => sound.sound_id === id);
 }

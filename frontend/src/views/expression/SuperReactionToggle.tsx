@@ -11,6 +11,8 @@ import { openNitroPurchase } from "@/views/nitroOrbs";
 import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import { useNitroOffer } from "@/views/nitroSubscription/offers";
 import { settingError } from "@/views/settings/prefs";
+import { usePickerRedesign } from "./pickerRedesign";
+import { SuperBurst } from "./SuperBurst";
 import "./superReaction.css";
 
 const education = DiscoveryContent.SUPER_REACTION_TOGGLE_EDUCATION_DESKTOP;
@@ -40,12 +42,32 @@ function SuperReactionOffer({ dismiss, buy }: { dismiss(): void; buy(): void }) 
   </section>;
 }
 
+const BURST_SIZE = 800 / 39;
+
+function iconImage(button: HTMLElement | null) {
+  const svg = button?.querySelector("svg");
+  if (!svg) return;
+  const color = svg.style.color;
+  svg.style.color = "var(--icon-strong)";
+  const resolved = getComputedStyle(svg).color;
+  svg.style.color = color;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg).replaceAll("currentColor", resolved))}`;
+}
+
+interface ToggleBurst {
+  seed: string;
+  image: string;
+  playing: boolean;
+}
+
 export function SuperReactionToggle({ burst, toggle, onClose }: { burst: boolean; toggle(): void; onClose(): void }) {
   const premium = canSuperReact(useCurrentUser());
   const educate = useDiscoveryContent(education, premium);
   const [hint, setHint] = useState(false);
   const [preview, setPreview] = useState(false);
   const reduce = useReducedMotion();
+  const redesign = usePickerRedesign().enabled;
+  const [effect, setEffect] = useState<ToggleBurst>();
   const target = useRef<HTMLButtonElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const dismiss = () => setPreview(false);
@@ -61,15 +83,24 @@ export function SuperReactionToggle({ burst, toggle, onClose }: { burst: boolean
   }, [educate]);
   const label = t(hint ? "Osi/uy" : burst ? "5cRA/b" : "buV4av");
   const pressed = burst || preview;
+  function press() {
+    setHint(false);
+    if (!premium) return setPreview(!preview);
+    const image = redesign && !burst && !reduce && iconImage(target.current);
+    setEffect(image ? { image, seed: `super-reaction-toggle-${Math.floor(16 * Math.random())}`, playing: false } : undefined);
+    toggle();
+  }
   return <>
     <Tooltip forceOpen={hint} shouldShow={!preview} text={<div className="superReactionHint">
       <NitroWheelIcon size="sm" /><div>{hint && <strong>{t("ORK94p")}</strong>}{label}</div>
     </div>}>
       <button type="button" className="superReactionToggle wc-focus-ring" data-reduced-motion={reduce} aria-label={label} aria-pressed={pressed} ref={target}
-        onClick={() => { setHint(false); if (premium) toggle(); else setPreview(!preview); }}>
+        data-bursting={effect?.playing} onClick={press}>
         <SuperReactionIcon size="custom" width={20} height={20} />
       </button>
     </Tooltip>
+    {effect && target.current && <SuperBurst key={effect.seed} target={target.current} size={BURST_SIZE} art={{ ...effect, color: "#b845c1" }}
+      onStart={() => setEffect({ ...effect, playing: true })} onEnd={() => setEffect(undefined)} />}
     {preview && <AnchoredLayer target={target} layerRef={layer} position="bottom" spacing={14}>
       {(state) => <div className={`popoutAnimator popout-translate popout-${state.position}`} data-side={state.position}>
         <SuperReactionOffer dismiss={dismiss} buy={() => { onClose(); openNitroPurchase(); }} />

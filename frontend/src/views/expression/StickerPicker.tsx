@@ -6,7 +6,8 @@ import { t, tx } from "@/i18n";
 import { isPhone } from "@/platform/phone";
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { getGuildStickerAccess } from "@/stores/actions/guildStickers";
-import { stickerAvailability, stickerText } from "@/stores/stickerAccess";
+import { knownSticker, stickerAvailability, stickerText } from "@/stores/stickerAccess";
+import { StickerFormat, stickerURL } from "@/utils";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
 import { StickerDialog, useStickerAccess } from "@/views/guilds/settings/StickerDialog";
 import { openModal } from "@/views/menus/shared";
@@ -14,6 +15,7 @@ import { openNitroPurchase } from "@/views/nitroOrbs";
 import { useProto } from "@/views/settings/prefs";
 import { NitroPill } from "./NitroPill";
 import { navigatePicker } from "./pickerNavigation";
+import { animationColors, imageColors, type GlowSource } from "./expressionColors";
 import { ExpressionInspector } from "./PickerParts";
 import { sortExpressions, usePickerPrefs, usePickerRedesign } from "./pickerRedesign";
 import { usePickerQuery } from "./PickerSearch";
@@ -21,6 +23,8 @@ import { toggleFavoriteSticker, usePickerSettings } from "./pickerSettings";
 import { StickerImage } from "./StickerImage";
 import { CREATE, CreateGlyph, firstSticker, StickerSections, type InspectedSticker } from "./StickerGrid";
 import { StickerRail, StickerSectionIcon } from "./StickerRail";
+import { useFoldMotion } from "./sectionMotion";
+import { loadStickerAnimation } from "./stickerAnimation";
 import { useStickerPicker, type StickerSection } from "./stickers";
 import type { FrecencyEntry } from "@/utils/frecency";
 import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
@@ -42,10 +46,16 @@ const empty: string[] = [];
 const collapsedPath = ["textAndImages", "stickerPickerCollapsedSections"];
 const suggestions = ["laugh", "wave", "yes", "dance", "sad", "no", "hi", "bye", "cry", "ok"];
 
+const lottieColors = async (src: string) => animationColors(await loadStickerAnimation(src, AbortSignal.timeout(10_000)));
+
+function stickerGlow(sticker: Sticker): GlowSource {
+  return { src: stickerURL(sticker, 32, true), load: sticker.format_type === StickerFormat.LOTTIE ? lottieColors : imageColors };
+}
+
 export function StickerInspector({ sticker, source, locked }: { sticker?: Sticker; source?: StickerSection; locked?: boolean }) {
   const size = usePickerRedesign().enabled ? 40 : 28;
   if (!sticker) return null;
-  return <ExpressionInspector title={sticker.name} locked={locked ?? source?.locked} graphic={<StickerImage sticker={sticker} size={size} play={false} />}
+  return <ExpressionInspector title={sticker.name} locked={locked ?? source?.locked} glow={stickerGlow(sticker)} graphic={<StickerImage sticker={sticker} size={size} play={false} />}
     source={source && <StickerSectionIcon section={source} size={32} />}
     subtitle={source && tx("cZOkbs", { source: source.name, $b: (text, key) => <strong key={key}>{text}</strong> })} />;
 }
@@ -59,10 +69,18 @@ function EmptySearch({ select }: { select(value: string): void }) {
   </div>;
 }
 
+const sampleStickers = ["781323769960202280", "809209266556764241", "818597810047680532", "819129296374595614"];
+
 function EmptyPicker({ buy }: { buy(): void }) {
+  const reduced = useReducedMotion();
+  const play = useUserSetting(animateStickers) === "always" && !reduced;
   return <div className="stickerEmpty">
     <Text variant="heading-xl/semibold" className="stickerEmptyTitle">{t("HEm04J")}</Text>
     <Text variant="body-md/normal" color="text-default" className="stickerEmptyText">{t("FnNud4")}</Text>
+    <div className="stickerSamples">{sampleStickers.map((id) => {
+      const sticker = knownSticker(id);
+      return sticker && <StickerImage key={id} sticker={sticker} size={80} play={play} />;
+    })}</div>
     <NitroButton onClick={buy}>{t("8Sh5fg")}</NitroButton>
   </div>;
 }
@@ -94,7 +112,11 @@ function useNavigation(initialPackId: string | null | undefined, sections: Stick
   const [collapsed, setCollapsed] = useProto(collapsedPath, empty);
   const initial = useRef(initialPackId);
   const [jumpTo, jump] = useState<string>();
-  const update = (id: string, fold: boolean) => setCollapsed(fold ? [...collapsed, id] : collapsed.filter((key) => key !== id));
+  const folds = {
+    isOpen: (id: string) => !collapsed.includes(id),
+    setOpen: (id: string, open: boolean) => setCollapsed(open ? collapsed.filter((key) => key !== id) : [...collapsed, id]),
+  };
+  const fold = useFoldMotion(list, folds);
   useLayoutEffect(() => {
     const id = jumpTo ?? initial.current;
     if (!id || query || !list.current) return;
@@ -102,7 +124,7 @@ function useNavigation(initialPackId: string | null | undefined, sections: Stick
       .find((el) => el.dataset.stickerSection === id);
     if (!node) return;
     initial.current = null;
-    if (collapsed.includes(id)) update(id, false);
+    if (collapsed.includes(id)) folds.setOpen(id, true);
     node.scrollIntoView({ block: "start" });
     setActive(id);
     jump(undefined);
@@ -123,7 +145,7 @@ function useNavigation(initialPackId: string | null | undefined, sections: Stick
     }
   }
   const selected = sections.some((s) => s.id === active) ? active : sections[0]?.id;
-  return { list, scroll, lockedOnly, jump, selected, collapsed, update };
+  return { list, scroll, lockedOnly, jump, selected, collapsed, fold };
 }
 
 export function StickerPicker({ channelId, guildId, initialPackId, asText, onSelect, onClose, placeholder, results, onResultsKeyDown }: Props) {
@@ -177,7 +199,7 @@ export function StickerPicker({ channelId, guildId, initialPackId, asText, onSel
           <div key={query} className="stickerList scroller-base scroller-thin" ref={nav.list} onScroll={nav.scroll}>
             {failed && <div role="alert"><Text variant="body-sm/normal">{t("O1iRT8")}</Text><TextButton textVariant="body-sm/medium" onClick={retry}>{t("w3ND8L")}</TextButton></div>}
             {!failed && !sections.length && <EmptySearch select={change} />}
-            <StickerSections sections={sections} collapsed={nav.collapsed} update={nav.update} selected={nav.selected} at={at} inspect={inspect} animate={animate}
+            <StickerSections sections={sections} fold={nav.fold} selected={nav.selected} at={at} inspect={inspect} animate={animate}
               choose={choose} close={onClose} create={create} guildId={guildId} locked={(sticker) => !!index.get(sticker.id)?.section.locked} />
           </div>
           <NitroPill text="eontIh" visible={nav.lockedOnly && !query} onOpen={buy} />

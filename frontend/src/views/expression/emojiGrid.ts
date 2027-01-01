@@ -7,6 +7,7 @@ export interface Section {
   packIcon?: string;
   packId?: string;
   locked?: boolean;
+  trial?: boolean;
   added?: number;
   emojis: PickerEmoji[];
 }

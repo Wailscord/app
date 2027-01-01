@@ -38,8 +38,9 @@ export function TypingStyleEmoji({ emoji, className }: { emoji: TypingEmoji; cla
 }
 
 export function TypingGlyph({ style }: { style?: TypingStyle }) {
+  const active = useSyncExternalStore(watchFocus, focused, serverFocus);
   if (style?.emojis.length === 3) return <CustomGlyph style={style} />;
-  return <span className="dots" aria-hidden>
+  return <span className="dots" data-still={!active} aria-hidden>
     <span className="dot" /><span className="dot" /><span className="dot" />
   </span>;
 }

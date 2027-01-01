@@ -11,6 +11,7 @@ import { ListHeader, NitroDivider, PreviewStack } from "./PickerParts";
 import { usePickerSettings } from "./pickerSettings";
 import { StickerImage } from "./StickerImage";
 import { StickerSectionIcon } from "./StickerRail";
+import type { useFoldMotion } from "./sectionMotion";
 import type { StickerSection } from "./stickers";
 
 export interface InspectedSticker {
@@ -84,12 +85,11 @@ function StickerTile({ sticker, inspected, lock, hidden, play, onInspect, choose
 
 interface SectionsProps {
   sections: StickerSection[];
-  collapsed: string[];
+  fold: ReturnType<typeof useFoldMotion>;
   selected?: string;
   at?: InspectedSticker;
   animate: StickerMotion;
   guildId?: string | null;
-  update(id: string, fold: boolean): void;
   inspect(at: InspectedSticker): void;
   choose(sticker: Sticker, favorite: boolean): void;
   locked(sticker: Sticker): boolean;
@@ -103,7 +103,7 @@ export function firstSticker(sections: StickerSection[], collapsed: string[]): I
 }
 
 export function StickerSections(props: SectionsProps) {
-  const { sections, collapsed, selected, at, animate, guildId, update, inspect, choose, locked, create, close } = props;
+  const { sections, fold, selected, at, animate, guildId, inspect, choose, locked, create, close } = props;
   const grid = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   useEffect(() => {
@@ -115,14 +115,15 @@ export function StickerSections(props: SectionsProps) {
   }, []);
   return <div ref={grid}>{sections.map((section, index) => {
     const { id, name, stickers } = section;
-    const folded = collapsed.includes(id) && id !== "SEARCH_RESULTS";
+    const phase = fold.phase(id);
+    const folded = !fold.isOpen(id) && id !== "SEARCH_RESULTS";
     const next = sections[index + 1]?.locked;
     const heading = section.kind !== "search" || section.locked;
-    return <section key={id} className={cx("stickerSection", section.locked && "pickerLocked")} data-sticker-section={id} data-nitro={section.locked} aria-label={name}>
-      {heading && <ListHeader name={name} icon={<StickerSectionIcon section={section} size={section.kind === "pack" ? 12 : 16} />} open={!folded} locked={section.locked}
+    return <section key={id} className={cx("stickerSection", section.locked && "pickerLocked")} data-sticker-section={id} data-fold={id} data-phase={phase} data-nitro={section.locked} aria-label={name}>
+      {heading && <ListHeader name={name} icon={<StickerSectionIcon section={section} size={section.kind === "pack" ? 12 : 16} />} open={!folded} phase={phase} locked={section.locked}
         stuck={selected === id || section.kind === "search"} label={t("7lLCjZ", { categoryName: name })} preview={<PreviewStack framed total={stickers.length}
-          items={stickers.slice(0, 3).map((sticker) => <StickerImage key={sticker.id} sticker={sticker} size={20} play={false} />)} />} onToggle={() => update(id, !folded)} />}
-      {!folded && (stickers.length ? <div className="stickerGrid">
+          items={stickers.slice(0, 3).map((sticker) => <StickerImage key={sticker.id} sticker={sticker} size={20} play={false} />)} />} onToggle={() => fold.toggle(id)} />}
+      {(!folded || phase === "closing") && (stickers.length ? <div className="stickerGrid">
         {stickers.map((sticker) => {
           const inspected = at?.id === sticker.id && at.section === id;
           return <StickerTile key={sticker.id} sticker={sticker} inspected={inspected} hidden={!!section.locked} lock={!section.locked && locked(sticker)} choose={choose}
@@ -134,8 +135,7 @@ export function StickerSections(props: SectionsProps) {
           <Text tag="span" variant="body-xs/normal" color="interactive-text-active">{t("+nEuqr")}</Text>
         </button>}
       </div> : <GuildPrompt id={id} close={close} />)}
-      {!section.locked && next && <NitroDivider />}
-      {section.locked && !next && <NitroDivider bottom />}
+      {section.locked ? !next && <div data-fold-end><NitroDivider bottom /></div> : next && <div data-fold-end><NitroDivider /></div>}
     </section>;
   })}</div>;
 }

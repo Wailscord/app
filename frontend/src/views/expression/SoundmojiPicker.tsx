@@ -24,9 +24,11 @@ import { frecencyValue, type FrecencyEntry } from "@/utils/frecency";
 import { navigatePicker } from "./pickerNavigation";
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { NitroPill } from "./NitroPill";
+import { NitroSoundsBanner, NitroSoundsSeen, NitroSoundsTakeover } from "./NitroSounds";
 import { ExpressionInspector, GuildGlyph, NitroDivider, PreviewStack } from "./PickerParts";
 import { usePickerRedesign } from "./pickerRedesign";
 import { PickerRail, type RailEntry } from "./PickerRail";
+import { useFoldMotion, type FoldPhase } from "./sectionMotion";
 import { usePickerQuery } from "./PickerSearch";
 import { usePickerSettings } from "./pickerSettings";
 import { canInsertSoundmoji, canUseSoundsEverywhere, searchSoundmoji, useSoundmojiLibrary, useSoundmojiPlayback } from "./soundmoji";
@@ -216,7 +218,16 @@ interface BrowserProps {
   onClose(): void;
   onSelect(sound: SoundboardSound): void;
   onMenu?(event: MouseEvent, sound: SoundboardSound): void;
+  nitroSounds?: NitroSoundsOffer;
+  startAtNitro?: boolean;
 }
+
+export interface NitroSoundsOffer {
+  dismiss(): void;
+  view(): void;
+}
+
+const nitroSounds = (groups: SoundGroup[]) => groups.find(({ id }) => id === "premium")?.sounds ?? [];
 
 function SuggestionOffer({ open }: { open(): void }) {
   return <div className="suggestedOffer">
@@ -231,8 +242,9 @@ function LibraryError({ library }: Pick<BrowserProps, "library">) {
     <TextButton textVariant="body-sm/medium" onClick={library.retry}>{t("w3ND8L")}</TextButton></div>;
 }
 
-export function SuggestedSounds({ library, channelId, onSelect, onClose, playback, onMenu, disabled, notice, expand }:
+export function SuggestedSounds({ library, channelId, onSelect, onClose, playback, onMenu, disabled, notice, nitroSounds: offer, expand }:
   Omit<BrowserProps, "mode"> & { expand(): void }) {
+  const added = nitroSounds(library.groups);
   const home = useChannel(channelId)?.guild_id;
   const premium = useAccess(canUseSoundsEverywhere);
   const { favoriteSoundboardSounds, playedSoundFrecency } = usePickerSettings();
@@ -258,7 +270,8 @@ export function SuggestedSounds({ library, channelId, onSelect, onClose, playbac
       <LibraryError library={library} />
       {playback.error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{playback.error}</Text>}
     </div>
-    {locked && <SuggestionOffer open={open} />}
+    {offer && added.length > 0 ? <NitroSoundsTakeover sounds={added} playback={playback} premium={premium} disabled={disabled} view={offer.view}
+      choose={(sound) => { if (premium) return onSelect(sound); offer.dismiss(); open(); }} /> : locked && <SuggestionOffer open={open} />}
   </div>;
 }
 
@@ -326,17 +339,18 @@ function SectionRail({ sections, selected, fresh, guildId, locked, jump }: RailP
   return <PickerRail entries={entries} active={sections.findIndex(({ id }) => id === selected)} onJump={(index) => jump(sections[index].id)} />;
 }
 
-function SectionHeader({ section, folded, fresh, toggle }: { section: SoundGroup; folded: boolean; fresh: boolean; toggle(): void }) {
+function SectionHeader({ section, folded, phase, fresh, toggle }: { section: SoundGroup; folded: boolean; phase?: FoldPhase; fresh: boolean; toggle(): void }) {
   const { id, title, sounds } = section;
   const redesign = usePickerRedesign().enabled;
-  return <div className="soundmojiHeading">
+  return <div className="soundmojiHeading" data-phase={phase}>
+    {id === "6" && !folded && <NitroSoundsSeen />}
     <button type="button" aria-expanded={!folded} onClick={toggle}>
       <SectionIcon id={id} size={16} />
       <Text tag="span" variant="body-sm/semibold" color="none" className="soundmojiTitle">{title}</Text>
       {id === "6" && <TextBadge>{t("oW0eUd")}</TextBadge>}
       {fresh && <TextBadge>{t("y2b7CA")}</TextBadge>}
       <ChevronSmallDownIcon size="xs" color="currentColor" className={cx("pickerHeaderChevron", folded && "isCollapsed")} />
-      {redesign && folded && <PreviewStack framed total={sounds.length} items={sounds.slice(0, 3).map((sound) => <SoundIcon key={sound.sound_id} sound={sound} size={20} />)} />}
+      {redesign && (folded || phase === "opening") && <PreviewStack framed total={sounds.length} items={sounds.slice(0, 3).map((sound) => <SoundIcon key={sound.sound_id} sound={sound} size={20} />)} />}
     </button>
   </div>;
 }
@@ -350,31 +364,30 @@ function SoundInspector({ sound, favorite }: { sound?: SoundboardSound; favorite
 
 interface SectionsProps extends Omit<BrowserProps, "channelId" | "library" | "notice" | "onSelect"> {
   sections: SoundGroup[];
-  collapsed: readonly string[];
+  fold: ReturnType<typeof useFoldMotion>;
   locked: ReadonlySet<string>;
   lockedIds: ReadonlySet<string>;
   favorites: ReadonlySet<string>;
   guildId?: string | null;
   fresh: ReadonlySet<string>;
   offers: boolean;
-  toggle(id: string): void;
   inspect(sound: SoundboardSound): void;
   choose(sound: SoundboardSound, keep: boolean): void;
 }
 
 function SoundSections(props: SectionsProps) {
-  const { sections, collapsed, locked, lockedIds, favorites, guildId, fresh, offers, mode, playback, onMenu, disabled, onClose, toggle, inspect, choose } = props;
+  const { sections, fold, locked, lockedIds, favorites, guildId, fresh, offers, mode, playback, onMenu, disabled, onClose, inspect, choose } = props;
   const lastLocked = offers ? sections.findLastIndex(({ id }) => locked.has(id)) : -1;
   return sections.map((section, index) => {
     const { id, sounds } = section;
-    const folded = collapsed.includes(id);
+    const folded = !fold.isOpen(id), phase = fold.phase(id);
     const nitro = offers && locked.has(id);
     const end = offers && index === sections.length - 1 ? "last" : index === lastLocked ? "nitro" : undefined;
-    return <section key={id} data-sound-section={id} data-locked={nitro} data-end={end} aria-label={section.title}>
+    return <section key={id} data-sound-section={id} data-fold={id} data-locked={nitro} data-end={end} aria-label={section.title}>
       {nitro && !locked.has(sections[index - 1]?.id) && <NitroDivider />}
-      <div className={cx("soundSectionBody", nitro && "pickerLocked")}>
-        <SectionHeader section={section} folded={folded} fresh={fresh.size > 0 && id === guildId} toggle={() => toggle(id)} />
-        {!folded && <ul className="soundmojiGrid">
+      <div className={cx("soundSectionBody", nitro && "pickerLocked")} data-phase={phase}>
+        <SectionHeader section={section} folded={folded} phase={phase} fresh={fresh.size > 0 && id === guildId} toggle={() => fold.toggle(id)} />
+        {(!folded || phase === "closing") && <ul className="soundmojiGrid">
           {sounds.map((sound) => <SoundTile key={sound.sound_id} sound={sound} mode={mode} onMenu={onMenu} disabled={disabled} fresh={fresh.has(sound.sound_id)}
             lock={mode === "chat" || !lockedIds.has(sound.sound_id) ? undefined : nitro ? "section" : "always"}
             playing={playback.playing === sound.sound_id} favorite={favorites.has(sound.sound_id)}
@@ -388,30 +401,41 @@ function SoundSections(props: SectionsProps) {
 
 function useCollapsed() {
   const [collapsed, setCollapsed] = useProto(collapsedPath, empty);
-  const toggle = (id: string) => setCollapsed(collapsed.includes(id) ? collapsed.filter((key) => key !== id) : [...collapsed, id]);
-  return { collapsed, toggle };
+  return {
+    isOpen: (id: string) => !collapsed.includes(id),
+    setOpen: (id: string, open: boolean) => setCollapsed(open ? collapsed.filter((key) => key !== id) : [...collapsed, id]),
+  };
 }
 
-export function SoundBrowser({ mode, library, channelId, onSelect, onClose, playback, onMenu, disabled, notice }: BrowserProps) {
+function NitroSoundsHeader({ library, playback, premium, offer, jump, buy }: {
+  library: BrowserProps["library"]; playback: BrowserProps["playback"]; premium: boolean; offer?: NitroSoundsOffer; jump(id: string): void; buy(): void;
+}) {
+  const sounds = nitroSounds(library.groups);
+  if (!offer || !sounds.length) return null;
+  return <NitroSoundsBanner sounds={sounds} playback={playback} premium={premium} close={offer.dismiss} view={() => jump("6")} buy={buy} />;
+}
+
+export function SoundBrowser({ mode, library, channelId, onSelect, onClose, playback, onMenu, disabled, notice, nitroSounds: added, startAtNitro }: BrowserProps) {
   const [search, setSearch] = usePickerQuery();
   const [inspected, inspect] = useState<SoundboardSound>();
-  const [pending, setPending] = useState<string>();
-  const { collapsed, toggle } = useCollapsed();
+  const [pending, setPending] = useState(startAtNitro ? "6" : undefined);
+  const saved = useCollapsed();
   const redesign = usePickerRedesign().enabled;
   const guildId = useChannel(channelId)?.guild_id;
   const [fresh] = useState(() => new Set(mode === "voice" ? newSounds(guildId).map((sound) => sound.sound_id) : []));
   const query = search.trim();
   const { list, shown, favorites, premium, locked, lockedIds } = useSections(library.groups, guildId, query, mode === "entrance");
   const nav = useListScroll(shown, query);
+  const fold = useFoldMotion(nav.list, saved);
   const offers = !premium && locked.size > 0;
   useEscapeLayer(() => setSearch(""), search !== "");
   useEffect(() => {
-    if (!pending || query) return;
+    if (!pending || query || !nav.list.current) return;
     setPending(undefined);
-    nav.list.current?.querySelector(`[data-sound-section="${pending}"]`)?.scrollIntoView({ block: "start" });
-  }, [pending, query]);
+    nav.list.current.querySelector(`[data-sound-section="${pending}"]`)?.scrollIntoView({ block: "start" });
+  }, [pending, query, library.loading]);
   function jump(id: string) {
-    if (collapsed.includes(id)) toggle(id);
+    if (!saved.isOpen(id)) saved.setOpen(id, true);
     nav.setActive(id);
     setSearch("");
     setPending(id);
@@ -443,8 +467,9 @@ export function SoundBrowser({ mode, library, channelId, onSelect, onClose, play
       <div className="soundmojiListWrapper">
         {query && !shown.length && <div className="pickerNoResults">{t("bgDdNK")}</div>}
         <div key={query} ref={nav.list} className="soundmojiList scroller-base scroller-thin" onScroll={nav.scroll}>
-          <SoundSections sections={shown} collapsed={collapsed} locked={locked} lockedIds={lockedIds} favorites={favorites} guildId={guildId} fresh={fresh} offers={offers}
-            mode={mode} playback={playback} onMenu={onMenu} disabled={disabled} onClose={onClose} toggle={toggle} inspect={inspect} choose={choose} />
+          <NitroSoundsHeader library={library} playback={playback} premium={premium} offer={added} jump={jump} buy={open} />
+          <SoundSections sections={shown} fold={fold} locked={locked} lockedIds={lockedIds} favorites={favorites} guildId={guildId} fresh={fresh} offers={offers}
+            mode={mode} playback={playback} onMenu={onMenu} disabled={disabled} onClose={onClose} inspect={inspect} choose={choose} />
         </div>
         {offers && <NitroPill text="tw/SSq" visible={nav.lockedVisible} onOpen={open} />}
       </div>

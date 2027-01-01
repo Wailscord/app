@@ -34,11 +34,11 @@ export function EmojiSectionIcon({ section, size }: { section: Section; size: nu
 }
 
 function railEntry(section: Section, previous: Section | undefined, next: Section | undefined): RailEntry {
-  const { id, name, packIcon, packId, locked } = section;
+  const { id, name, packIcon, packId, locked, trial } = section;
   const guild = getGuild(section.guildId);
   const base = { id, label: name };
   if (guild) return { ...base, kind: "guild", tooltip: name, lineAfter: next != null && next.guildId == null,
-    render: (selected, { tile }) => <GuildGlyph guild={guild} size={tile} animate={selected} locked={locked} /> };
+    render: (selected, { tile }) => <GuildGlyph guild={guild} size={tile} animate={selected} locked={locked && !trial} /> };
   if (packId) return { ...base, kind: "emojiPack", tooltip: name, lineBefore: previous != null && !previous.packId, lineAfter: !next?.packId,
     render: (selected) => snowflake(packIcon) && <WindowImage src={emojiURL(packIcon, selected, 48)} alt="" /> };
   return { ...base, kind: "icon", tight: id !== "recent", render: (_, { icon }) => <EmojiSectionIcon section={section} size={icon} /> };

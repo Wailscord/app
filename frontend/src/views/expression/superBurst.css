@@ -1,0 +1,2 @@
+.superBurst { display: flex; justify-content: center; pointer-events: none; position: fixed; translate: -50% -150%; z-index: 10000; }
+.superBurst > div { bottom: 0; flex: none; overflow: hidden; position: absolute; }

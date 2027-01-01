@@ -71,6 +71,8 @@
   animation-delay: -0.9s;
 }
 
+:is(.typingBase, .typingStyleRow) .dots[data-still=true] > .dot { animation: none; opacity: 1; }
+
 @keyframes typing-dot-pulse {
   0%,
   50%,

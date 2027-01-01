@@ -9,7 +9,8 @@ import { usePickerPacks } from "@/stores/emojiPacks";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
 import { openStickerMenu } from "@/views/menus/StickerContextMenu";
 import { openNitroPurchase } from "@/views/nitroOrbs";
-import { chooseEmoji, EmojiCell, EmojiThumbnail, Inspector, pickerLocked, useSections, type PickedEmoji } from "./EmojiPicker";
+import { EmojiCell } from "./EmojiCell";
+import { chooseEmoji, EmojiThumbnail, Inspector, pickerLocked, useSections, type PickedEmoji } from "./EmojiPicker";
 import { favoriteKey, type PickerEmoji } from "./emojiData";
 import { GifThumbnails } from "./GifFrontPicker";
 import { GifResults } from "./GifGrid";
@@ -22,6 +23,7 @@ import { PickerSection, useCollapsedSections } from "./PickerSection";
 import { toggleFavoriteEmoji, usePickerSettings } from "./pickerSettings";
 import { RoleEmojiUpsell } from "./RoleEmojiUpsell";
 import { StickerImage } from "./StickerImage";
+import { useFoldMotion } from "./sectionMotion";
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { chooseSticker, StickerInspector } from "./StickerPicker";
 import { useStickerPicker } from "./stickers";
@@ -78,24 +80,36 @@ function NitroMatches({ label, divided, scoped, children }: { label: string; div
   </>;
 }
 
-function useMatches(channelId: string, guildId: string | null | undefined, query: string, stickersAsText?: boolean) {
+interface Scope {
+  channelId: string;
+  guildId: string | null | undefined;
+  kinds: Kind[];
+  message: boolean;
+  stickersAsText?: boolean;
+}
+
+const noMatches: never[] = [];
+
+function useMatches(query: string, { channelId, guildId, kinds, message, stickersAsText }: Scope) {
   const revision = useHookRevision();
   const packs = usePickerPacks(true)?.packs;
+  const wanted = (kind: Kind) => kinds.includes(kind);
   const { sections, favorites } = useSections(guildId, true, query, false, false, false, packs);
   const { stickerFrecency, favoriteGifs = noGifFavorites } = usePickerSettings();
   const stickers = useStickerPicker(channelId, query, noFavorites, stickerFrecency?.stickers, undefined, stickersAsText);
-  const gifs = useGifSearch(query, "picker");
-  const found = sections[0]?.emojis;
+  const gifs = useGifSearch(wanted("gif") ? query : "", "picker");
+  const stickerSections = wanted("sticker") ? stickers.sections : noMatches;
+  const found = wanted("emoji") ? sections[0]?.emojis : undefined;
   const emojis = useMemo(() => {
     const ready: PickerEmoji[] = [], locked: PickerEmoji[] = [];
-    for (const emoji of found ?? []) (pickerLocked(emoji, { guildId, channelId, message: true }) ? locked : ready).push(emoji);
+    for (const emoji of found ?? []) (pickerLocked(emoji, { guildId, channelId, message }) ? locked : ready).push(emoji);
     return { ready, locked };
-  }, [found, guildId, channelId, revision]);
+  }, [found, guildId, channelId, message, revision]);
   return {
     emojis, favorites, favoriteGifs, gifs, stickerIndex: stickers.index,
     stickers: {
-      ready: stickers.sections.find((section) => !section.locked)?.stickers ?? [],
-      locked: stickers.sections.find((section) => section.locked)?.stickers ?? [],
+      ready: stickerSections.find((section) => !section.locked)?.stickers ?? noMatches,
+      locked: stickerSections.find((section) => section.locked)?.stickers ?? noMatches,
     },
   };
 }
@@ -115,10 +129,11 @@ const labels = () => ({ emoji: t("T/w5HF"), sticker: t("u3qPjv"), gif: t("uSmpaV
 function useSectionList(shown: Kind[]) {
   const list = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Kind>();
-  const { collapsed, setOpen } = useCollapsedSections("expressionSearchCollapsedSections");
+  const sections = useCollapsedSections("expressionSearchCollapsedSections");
+  const fold = useFoldMotion(list, sections);
   const node = (kind: Kind) => list.current?.querySelector<HTMLElement>(`[data-picker-section="${kind}"]`);
   function jump(kind: Kind) {
-    if (collapsed.includes(kind)) setOpen(kind, true);
+    if (!sections.isOpen(kind)) sections.setOpen(kind, true);
     if (list.current) list.current.scrollTop = node(kind)?.offsetTop ?? 0;
     setActive(kind);
   }
@@ -128,7 +143,7 @@ function useSectionList(shown: Kind[]) {
     const end = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
     setActive(end ? shown.at(-1) : shown.findLast((kind) => (node(kind)?.offsetTop ?? 0) <= el.scrollTop + 8));
   }
-  return { list, jump, scroll, collapsed, setOpen, active: active && shown.includes(active) ? active : shown[0] };
+  return { list, jump, scroll, fold, active: active && shown.includes(active) ? active : shown[0] };
 }
 
 function useInspected(primary: Kind, emojis: Split<PickerEmoji>, stickers: Split<Sticker>) {
@@ -152,15 +167,20 @@ interface Props {
   channelId: string;
   guildId: string | null | undefined;
   stickersAsText?: boolean;
+  reaction?: boolean;
+  burst?: string;
   onSelectEmoji(emoji: PickedEmoji): void;
-  onSelectSticker(sticker: StickerItem): void;
-  onSelectGif(gif: Gif, insert: boolean, search?: string): void;
+  onSelectSticker?(sticker: StickerItem): void;
+  onSelectGif?(gif: Gif, insert: boolean, search?: string): void;
   onClose(): void;
 }
 
-export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId, stickersAsText, onSelectEmoji, onSelectSticker, onSelectGif, onClose }: Props) {
+const ignore = () => undefined;
+
+export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId, stickersAsText, reaction = false, burst, onSelectEmoji, onSelectSticker = ignore, onSelectGif = ignore, onClose }: Props) {
   const query = useDeferredValue(live);
-  const { emojis, favorites, stickers, stickerIndex, gifs, favoriteGifs } = useMatches(channelId, guildId, query, stickersAsText);
+  const order = scoped ? [primary] : [primary, ...KINDS.filter((kind) => kind !== primary)];
+  const { emojis, favorites, stickers, stickerIndex, gifs, favoriteGifs } = useMatches(query, { channelId, guildId, kinds: order, message: !reaction, stickersAsText });
   const { inspect, ...inspected } = useInspected(primary, emojis, stickers);
   const emoji = "emoji" in inspected ? inspected.emoji : undefined;
   const current = "sticker" in inspected ? inspected.sticker : undefined;
@@ -168,7 +188,6 @@ export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId
   const [roleOffer, setRoleOffer] = useState<string>();
   const reduced = useReducedMotion();
   const play = useUserSetting(animateStickers) !== "never" && !reduced;
-  const order = scoped ? [primary] : [primary, ...KINDS.filter((kind) => kind !== primary)];
   const has = {
     emoji: emojis.ready.length + emojis.locked.length > 0,
     sticker: stickers.ready.length + stickers.locked.length > 0,
@@ -179,7 +198,7 @@ export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId
   const closeUpsell = () => showUpsell(undefined);
   useEscapeLayer(closeUpsell, !!upsell);
   const pickEmoji = (emoji: PickerEmoji, alt: boolean, shift: boolean) =>
-    chooseEmoji(emoji, { guildId, channelId, message: true, onSelect: onSelectEmoji, onClose }, favorites.has(favoriteKey(emoji)), alt, shift, { role: setRoleOffer, nitro: () => showUpsell("emoji") });
+    chooseEmoji(emoji, { guildId, channelId, message: !reaction, onSelect: onSelectEmoji, onClose }, favorites.has(favoriteKey(emoji)), alt, shift, { role: setRoleOffer, nitro: () => showUpsell("emoji") });
   const pickSticker = (sticker: Sticker, favorite: boolean) =>
     chooseSticker(channelId, sticker, favorite, { asText: stickersAsText, onSelect: onSelectSticker, onClose, onLocked: () => showUpsell("sticker") });
   const common = { favorites, current: emoji, choose: pickEmoji, inspect };
@@ -205,20 +224,20 @@ export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId
     gif: <GifThumbnails gifs={gifs.data ?? []} />,
   };
   return <div className="unifiedSearch" role="group" aria-label={t("bGjkAy")}>
-    <Rail order={order} shown={shown} active={nav.active} jump={nav.jump} />
+    {!reaction && <Rail order={order} shown={shown} active={nav.active} jump={nav.jump} />}
     <div className="unifiedMain">
       {shown.length === 0 ? <div className="unifiedEmpty body-md/medium">{t("prSmEH")}</div> :
         <div key={query} ref={nav.list} className="unifiedList scroller-base scroller-thin" onScroll={nav.scroll}>
           {shown.map((kind) => {
-            const Icon = ICONS[kind], open = scoped || !nav.collapsed.includes(kind);
-            return <PickerSection key={kind} id={kind} name={names[kind]} icon={<Icon size="xs" color="currentColor" />} open={open}
-              onToggle={scoped ? undefined : () => nav.setOpen(kind, !open)} preview={preview[kind]}>
+            const Icon = ICONS[kind];
+            return <PickerSection key={kind} id={kind} name={names[kind]} icon={<Icon size="xs" color="currentColor" />} open={scoped || nav.fold.isOpen(kind)}
+              phase={nav.fold.phase(kind)} onToggle={scoped ? undefined : () => nav.fold.toggle(kind)} preview={preview[kind]}>
               {content[kind]()}
             </PickerSection>;
           })}
         </div>}
       {current ? <StickerInspector sticker={current} source={stickerIndex.get(current.id)?.section} locked={stickers.locked.includes(current)} /> :
-        <Inspector emoji={emoji ?? null} favorite={false} locked={!!emoji && emojis.locked.includes(emoji)} />}
+        <Inspector emoji={emoji ?? null} favorite={false} locked={!!emoji && emojis.locked.includes(emoji)} burst={burst} />}
     </div>
     {upsell && <ExpressionUpsell title={t(upsell === "emoji" ? "0+11FF" : "Eukdgl")} text={t(upsell === "emoji" ? "dURIzS" : "sMmd7s")} graphic={upsell}
       close={closeUpsell} buy={() => { onClose(); openNitroPurchase(); }} />}

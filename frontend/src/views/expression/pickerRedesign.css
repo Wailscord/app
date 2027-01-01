@@ -82,6 +82,8 @@
 }
 .pickerChrome:not(.emojiPickerHasTabWrapper) > .emojiPicker { --picker-header: calc(var(--space-40) + 2 * var(--picker-gutter)); }
 .pickerChrome.pickerChrome:not(.emojiPickerHasTabWrapper, .positionContainer, .pickerSheet) .emojiPickerHeader { padding-top: var(--picker-gutter); }
+.pickerChrome.pickerChrome:not(.emojiPickerHasTabWrapper) > .emojiPicker:has(> .emojiPickerHeader > .emojiPickerLead) { --picker-header: calc(2 * var(--space-40) + var(--space-12) + 2 * var(--picker-gutter)); }
+.pickerChrome .emojiPickerHeader > .emojiPickerLead { display: flex; flex-direction: column; gap: 2px; height: 40px; }
 .soundmojiPicker.pickerChrome:not([data-mode=chat]) { --picker-header: calc(var(--space-40) + var(--space-32)); }
 .soundmojiPicker.pickerChrome.pickerChrome:not([data-mode=chat]) > .soundHeader { padding: var(--space-16); }
 .pickerChrome :is(.emojiPicker, .stickerPicker), .soundmojiPicker.pickerChrome { background-color: var(--background-surface-high); grid-template-columns: var(--picker-rail) minmax(0, 1fr); }
@@ -206,7 +208,7 @@
 
 .pickerChrome .pickerLocked { background: none; isolation: isolate; }
 .pickerChrome .pickerLocked:not(.emojiSection) { position: relative; }
-.pickerChrome .pickerLocked::before { background: var(--picker-glow); content: ""; inset: 0; opacity: var(--picker-glow-opacity); pointer-events: none; position: absolute; z-index: -1; }
+.pickerChrome .pickerLocked::before { background: var(--picker-glow); content: ""; inset: 0 0 calc(var(--picker-slide-gap, 0px) * -1); opacity: var(--picker-glow-opacity); pointer-events: none; position: absolute; z-index: -1; }
 .pickerChrome :is(.emojiSection, .stickerSection, .unifiedNitro).pickerLocked::before {
   mask-composite: intersect;
   mask-image: linear-gradient(to bottom, transparent, currentColor var(--fade-start, 0px)), linear-gradient(to top, transparent, currentColor var(--fade-end, 0px));
@@ -292,6 +294,26 @@
   z-index: 4;
 }
 .pickerChrome .inspector::before { background-color: var(--background-surface-highest); border-radius: calc(var(--radius-sm) - 1px); content: ""; inset: 0; opacity: .8; position: absolute; z-index: -1; }
+@property --inspector-glow-1 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --inspector-glow-2 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --inspector-glow-3 { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.inspectorGlow { clip-path: inset(0 round calc(var(--radius-sm) - 1px)); filter: blur(12px); inset: 0; opacity: .2; pointer-events: none; position: absolute; z-index: -1; }
+.inspectorGlow > div {
+  background: linear-gradient(90deg, var(--inspector-glow-1), var(--inspector-glow-2), var(--inspector-glow-3));
+  height: 44px;
+  inset-inline: -48px;
+  mask-composite: intersect;
+  mask-image:
+    radial-gradient(ellipse 47% 30px at 50% 100%, transparent 20%, currentColor 100%),
+    radial-gradient(ellipse 50% 36px at 50% 100%, transparent 20%, currentColor 100%),
+    linear-gradient(180deg, currentColor 40%, transparent);
+  position: absolute;
+  top: -12px;
+}
+.full-motion .inspectorGlow > div { transition: --inspector-glow-1 .4s ease, --inspector-glow-2 .4s ease, --inspector-glow-3 .4s ease; }
+@media (forced-colors: active) { .inspectorGlow { display: none; } }
+.full-motion .pickerChrome .inspector { transition: transform .25s cubic-bezier(.22, 1, .36, 1), opacity .25s cubic-bezier(.22, 1, .36, 1); }
+@starting-style { .full-motion .pickerChrome .inspector { opacity: 0; transform: scale(.96); } }
 .pickerChrome .inspector .graphicPrimary, .pickerChrome .inspector .graphicPrimary > * { height: 40px; width: 40px; }
 .pickerChrome .inspector .graphicSecondary { margin: 0; }
 .pickerChrome .inspector .textWrapper { display: flex; flex-direction: column; gap: 2px; margin: 0; }
@@ -327,42 +349,170 @@
 .pickerChrome .inspectorBadge[data-rank=added]::before { --glow: #60a654; background: linear-gradient(268.26deg, #097d8d, #60a654 102.45%); }
 .pickerChrome .inspectorBadge svg { color: var(--picker-badge-icon); height: 14px; width: 14px; }
 
-.emojiPickerWrapper.pickerChrome.isBurstReactionPicker { box-shadow: none; }
+.emojiPickerWrapper.pickerChrome.isBurstReactionPicker { --glow-height: 160px; --glow-opacity: .35; --glow-fill: var(--custom-premium-colors-premium-gradient-tier-2-tri-color); box-shadow: none; }
+.theme-light .emojiPickerWrapper.pickerChrome.isBurstReactionPicker { --glow-opacity: .14; --glow-fill: var(--picker-glow); }
 .emojiPickerWrapper.pickerChrome.isBurstReactionPicker::before { content: none; }
 .pickerChrome.isBurstReactionPicker > .emojiPicker { isolation: isolate; }
-.pickerChrome.pickerChrome.pickerChrome.isBurstReactionPicker :is(.emojiPickerHeader, .pickerRail) { background-color: transparent; }
-.pickerChrome.isBurstReactionPicker > .emojiPicker::before {
-  background: var(--custom-premium-colors-premium-gradient-tier-2-tri-color);
-  content: "";
+.pickerChrome.pickerChrome.pickerChrome.isBurstReactionPicker :is(.emojiPickerHeader, .pickerRail, .unifiedMain) { background-color: transparent; }
+.burstGlowBack { border-radius: inherit; inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: -1; }
+.bodyWrapper > .burstGlowBack { inset: calc(var(--picker-header) * -1) 0 0 calc(var(--picker-rail) * -1); }
+.bodyWrapper > .burstGlowBack:dir(rtl) { inset-inline: 0 calc(var(--picker-rail) * -1); }
+.burstGlowBack > span {
+  background: var(--glow-fill);
   filter: blur(16px);
-  height: 160px;
-  inset: 0 -64px auto;
+  height: var(--glow-height);
+  inset: -24px -64px auto;
   mask-composite: intersect;
   mask-image:
     radial-gradient(ellipse 47% 68% at 50% 100%, transparent 20%, currentColor 100%),
     radial-gradient(ellipse 50% 82% at 50% 100%, transparent 20%, currentColor 100%),
     linear-gradient(180deg, currentColor 40%, transparent);
-  opacity: .35;
+  opacity: var(--glow-opacity);
+  position: absolute;
+}
+.full-motion .burstGlowBack > span { animation: burstFade .4s cubic-bezier(.22, 1, .36, 1) both, burstSlide .6s cubic-bezier(.22, 1, .36, 1) both; }
+.pickerChrome.isBurstReactionPicker .pickerHeader:not([data-stuck=true])::before { opacity: 0; }
+.pickerChrome.isBurstReactionPicker .pickerHeader[data-stuck=true]:not([data-locked=true])::after {
+  background: var(--glow-fill);
+  content: "";
+  display: block;
+  filter: blur(16px);
+  height: var(--glow-height);
+  inset: calc((var(--picker-header) + 24px) * -1) -56px auto calc((var(--picker-rail) + 64px) * -1);
+  mask-composite: intersect;
+  mask-image:
+    linear-gradient(180deg, transparent calc(var(--picker-header) + 24px), currentColor calc(var(--picker-header) + 24px) calc(var(--picker-header) + 53px), transparent calc(var(--picker-header) + 72px)),
+    radial-gradient(ellipse 47% 68% at 50% 100%, transparent 20%, currentColor 100%),
+    radial-gradient(ellipse 50% 82% at 50% 100%, transparent 20%, currentColor 100%),
+    linear-gradient(180deg, currentColor 40%, transparent);
+  opacity: var(--glow-opacity);
   pointer-events: none;
   position: absolute;
+  width: auto;
   z-index: -1;
 }
-.theme-light .pickerChrome.isBurstReactionPicker > .emojiPicker::before { background: var(--picker-glow); opacity: .14; }
-.full-motion .pickerChrome.isBurstReactionPicker > .emojiPicker::before { animation: burstGlow .4s cubic-bezier(.22, 1, .36, 1) backwards; }
-.pickerChrome.isBurstReactionPicker > .emojiPicker::after {
-  background: linear-gradient(to bottom, transparent, var(--background-surface-high)), var(--custom-premium-colors-premium-gradient-tier-2-tri-color);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  content: "";
-  height: 160px;
-  inset: 0 0 auto;
-  mask: linear-gradient(var(--black), var(--black)) content-box exclude, linear-gradient(var(--black), var(--black));
-  padding: 1px 1px 0;
-  pointer-events: none;
+.pickerChrome.isBurstReactionPicker .pickerHeader[data-stuck=true]:dir(rtl)::after { inset-inline: -56px calc((var(--picker-rail) + 64px) * -1); }
+.burstGlowFront { border-radius: var(--radius-lg); inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 20; }
+.burstRim { border-radius: inherit; inset: 0; mask-image: linear-gradient(to bottom, currentColor 0, transparent var(--glow-height)); position: absolute; }
+.full-motion .burstRim { animation: burstFade .4s ease-out both; }
+.burstRim > span {
+  background: var(--glow-fill);
+  border-radius: inherit;
+  inset: 0;
+  mask: linear-gradient(currentColor, currentColor) content-box exclude, linear-gradient(currentColor, currentColor);
+  padding: 1px;
   position: absolute;
-  z-index: 8;
 }
-.theme-light .pickerChrome.isBurstReactionPicker > .emojiPicker::after { background: linear-gradient(to bottom, transparent, var(--background-surface-high)), var(--picker-glow); }
-@keyframes burstGlow { from { opacity: 0; transform: translateY(-100px); } }
+.burstRim > :first-child { filter: blur(3px); opacity: .6; }
+.full-motion [data-burst=closing] .burstGlowBack > span { animation: burstLeave .3s cubic-bezier(.22, 1, .36, 1) both; }
+.full-motion [data-burst=closing] .burstRim { animation: burstRimLeave .3s cubic-bezier(.22, 1, .36, 1) both; }
+.full-motion [data-burst=closing] .pickerHeader::after { opacity: 0; transition: opacity .3s; }
+@keyframes burstFade { from { opacity: 0; } }
+@keyframes burstSlide { from { transform: translateY(-100px); } }
+@keyframes burstLeave { from { opacity: var(--glow-opacity); transform: none; } to { opacity: 0; transform: translateY(-100px); } }
+@keyframes burstRimLeave { to { opacity: 0; } }
+
+@property --pulse-travel { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --pulse-spread { syntax: "<angle>"; inherits: true; initial-value: 16deg; }
+@property --pulse-depth { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --pulse-color { syntax: "<color>"; inherits: true; initial-value: #b88cf5; }
+.burstPulse { border-radius: inherit; container-type: size; display: none; inset: 0; position: absolute; }
+.full-motion .burstPulse { display: block; }
+[data-burst=closing] .burstPulse.burstPulse { display: none; }
+.burstPulse > span {
+  --pulse-corner: atan2(50cqw, 50cqh);
+  --pulse-angle: calc(var(--pulse-corner) - var(--pulse-travel));
+  animation: pulseTravel .78s cubic-bezier(.45, .05, .4, 1) both, pulseBreathe .78s ease-in-out both, pulseColor .78s linear both, pulseFade .78s both;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(from var(--pulse-color) r g b / 85%), inset 0 0 6px rgb(from var(--pulse-color) r g b / 55%);
+  inset: 0;
+  mask-image: conic-gradient(from calc(var(--pulse-angle) - var(--pulse-spread)), transparent 0deg, currentColor calc(var(--pulse-spread) * 2 / 3), currentColor calc(var(--pulse-spread) * 4 / 3), transparent calc(var(--pulse-spread) * 2), transparent 1turn);
+  opacity: 0;
+  position: absolute;
+}
+.burstPulse > span::after {
+  border-radius: inherit;
+  box-shadow: inset 0 0 var(--pulse-depth) calc(var(--pulse-depth) / 8) rgb(from var(--pulse-color) r g b / 32%);
+  content: "";
+  inset: 0;
+  mask-image: repeating-conic-gradient(from calc(var(--pulse-travel) * 2.5), currentColor 0deg, rgb(0 0 0 / .3) 4deg, currentColor 9deg);
+  position: absolute;
+}
+.burstPulse > :last-child {
+  --pulse-angle: calc(var(--pulse-corner) + var(--pulse-travel));
+  animation: pulseTravel .9s cubic-bezier(.55, 0, .35, 1) both, pulseBreatheTrailing .9s ease-in-out both, pulseColor .9s linear -.15s both, pulseFade .9s both;
+}
+@keyframes pulseTravel { from { --pulse-travel: 0deg; } to { --pulse-travel: 180deg; } }
+@keyframes pulseBreathe {
+  0% { --pulse-depth: 12px; --pulse-spread: 10deg; }
+  30% { --pulse-depth: 26px; --pulse-spread: 18deg; }
+  62% { --pulse-depth: 14px; --pulse-spread: 12deg; }
+  85% { --pulse-depth: 20px; --pulse-spread: 15deg; }
+  to { --pulse-depth: 8px; --pulse-spread: 0deg; }
+}
+@keyframes pulseBreatheTrailing {
+  0% { --pulse-depth: 14px; --pulse-spread: 12deg; }
+  22% { --pulse-depth: 18px; --pulse-spread: 14deg; }
+  50% { --pulse-depth: 30px; --pulse-spread: 20deg; }
+  78% { --pulse-depth: 16px; --pulse-spread: 13deg; }
+  to { --pulse-depth: 8px; --pulse-spread: 0deg; }
+}
+@keyframes pulseColor {
+  0%, to { --pulse-color: var(--premium-tier-2-purple); }
+  33% { --pulse-color: color-mix(in oklch, var(--premium-tier-2-purple-for-gradients-2), var(--white) 30%); }
+  66% { --pulse-color: var(--premium-tier-2-pink); }
+}
+@keyframes pulseFade { 0% { opacity: 0; } 8%, 72% { animation-timing-function: cubic-bezier(.3, 0, .7, .6); opacity: 1; } to { opacity: 0; } }
+
+.pickerChrome .emojiPickerHeader .superReactionToggle {
+  background: none;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--control-icon-only-icon-default);
+  height: 32px;
+  transition: background-color .15s ease-out;
+  width: 32px;
+}
+.pickerChrome .emojiPickerHeader .superReactionToggle:hover { background: var(--control-icon-only-background-hover); color: var(--control-icon-only-icon-hover); }
+.pickerChrome .emojiPickerHeader .superReactionToggle[aria-pressed=true] { background: var(--control-icon-only-background-active); color: var(--togglebutton-icon-only-icon-selected); }
+.pickerChrome .superReactionToggle > svg { transform: none; transition: none; }
+.superReactionToggle[data-bursting=true] > svg, .burstPreview[data-hidden=true] > * { opacity: 0; }
+.burstPreview { display: block; }
+.burstPreview > * { display: block; height: 100%; object-fit: contain; width: 100%; }
+
+.headerFolding { display: grid; flex: none; grid-template-columns: minmax(0, 1fr); }
+.headerFolding > div { align-items: center; display: flex; gap: var(--space-12); min-width: 0; }
+.headerFolding[data-folded=true] { grid-template-columns: minmax(0, 0fr); margin-inline-start: calc(var(--space-12) * -1); }
+.headerFolding[data-folded=true] > div > * { opacity: 0; scale: .5; }
+.headerFolding[data-folded=true] > div { overflow: hidden; }
+.full-motion .headerFolding { transition: grid-template-columns .35s cubic-bezier(.22, 1, .36, 1), margin-inline-start .35s cubic-bezier(.22, 1, .36, 1); }
+.full-motion .headerFolding > div > * { transition: opacity .12s cubic-bezier(.22, 1, .36, 1) .11s, scale .12s cubic-bezier(.22, 1, .36, 1) .11s; }
+.full-motion .headerFolding > div > :not(:first-child) { transition-delay: .13s; }
+.full-motion .headerFolding[data-folded=true] > div > * { transition: opacity 80ms ease-out, scale 80ms ease-out; }
+.emojiPicker[data-searching=true] .unifiedMain { border-start-start-radius: 0; }
+.emojiPicker[data-searching=true] .unifiedMain::before { box-shadow: inset 0 1px 0 0 var(--border-subtle); }
+
+@property --picker-slide-gap { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.full-motion [data-phase=opening] > :not(.pickerHeader, .soundmojiHeading, [data-fold-end]) { animation: foldRowsIn .25s cubic-bezier(.22, 1, .36, 1) both; transform-origin: top center; }
+.full-motion [data-phase=closing] > :not(.pickerHeader, .soundmojiHeading, [data-fold-end]) { animation: foldRowsOut .15s cubic-bezier(.22, 1, .36, 1) both; pointer-events: none; transform-origin: top center; }
+[data-phase=opening] > :nth-child(3) { animation-delay: 10ms; }
+[data-phase=opening] > :nth-child(4) { animation-delay: 20ms; }
+[data-phase=opening] > :nth-child(5) { animation-delay: 30ms; }
+[data-phase=opening] > :nth-child(6) { animation-delay: 40ms; }
+[data-phase=opening] > :nth-child(7) { animation-delay: 50ms; }
+[data-phase=opening] > :nth-child(8) { animation-delay: 60ms; }
+[data-phase=opening] > :nth-child(9) { animation-delay: 70ms; }
+[data-phase=opening] > :nth-child(10) { animation-delay: 80ms; }
+[data-phase=opening] > :nth-child(11) { animation-delay: 90ms; }
+[data-phase=opening] > :nth-child(12) { animation-delay: 100ms; }
+[data-phase=opening] > :nth-child(13) { animation-delay: 110ms; }
+[data-phase=opening] > :nth-child(n + 14) { animation-delay: 120ms; }
+.full-motion :is(.pickerHeader, .soundmojiHeading):is([data-phase=closing], [data-phase=closed]) .pickerPreview { animation: foldPreviewIn .25s cubic-bezier(.22, 1, .36, 1) 40ms both; }
+.full-motion :is(.pickerHeader, .soundmojiHeading)[data-phase=opening] .pickerPreview { animation: foldPreviewOut .15s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes foldRowsIn { from { opacity: 0; scale: .96; translate: 0 -4px; } }
+@keyframes foldRowsOut { to { opacity: 0; scale: .96; translate: 0 -4px; } }
+@keyframes foldPreviewIn { from { opacity: 0; translate: 0 2px; } }
+@keyframes foldPreviewOut { to { opacity: 0; translate: 0 2px; } }
 
 .pickerChrome .gifPicker { background: none; border-radius: 0; }
 .pickerChrome .gifPicker .gifHeader { background: none; gap: var(--space-12); }
@@ -389,6 +539,21 @@
   position: absolute;
   z-index: 6;
 }
+.gifCategoryStrip { position: relative; }
+.gifCategoryStrip[data-before=true]::before, .gifCategoryStrip[data-after=true]::after {
+  --strip-fade: 90deg;
+  background-color: var(--background-surface-highest);
+  content: "";
+  inset-block: 0;
+  mask-image: linear-gradient(var(--strip-fade), currentColor, transparent);
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+}
+.gifCategoryStrip[data-before=true]::before { inset-inline-start: 0; width: var(--space-24); }
+.gifCategoryStrip[data-after=true]::after { --strip-fade: 270deg; inset-inline-end: 0; width: var(--space-32); }
+.gifCategoryStrip[data-before=true]:dir(rtl)::before { --strip-fade: 270deg; }
+.gifCategoryStrip[data-after=true]:dir(rtl)::after { --strip-fade: 90deg; }
 .gifCategoryScroller { display: flex; gap: var(--space-8); overflow-x: auto; }
 .gifCategoryTile {
   background-color: var(--background-base-lowest);

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { readJSON, writeJSON } from "@/stores/core";
 import { ListHeader } from "./PickerParts";
+import type { FoldPhase } from "./sectionMotion";
 
 export function useCollapsedSections(key: string) {
   const [collapsed, setCollapsed] = useState(() => readJSON<string[]>(key, []));
@@ -10,7 +11,7 @@ export function useCollapsedSections(key: string) {
     setCollapsed(next);
     writeJSON(key, next);
   }
-  return { collapsed, setOpen };
+  return { collapsed, setOpen, isOpen: (id: string) => !collapsed.includes(id) };
 }
 
 interface Props {
@@ -19,13 +20,14 @@ interface Props {
   name: string;
   open?: boolean;
   onToggle?: () => void;
+  phase?: FoldPhase;
   preview?: ReactNode;
   children: ReactNode;
 }
 
-export function PickerSection({ id, icon, name, open = true, onToggle, preview, children }: Props) {
-  return <section className="pickerSection" data-picker-section={id} aria-label={name}>
-    <ListHeader name={name} icon={icon} open={onToggle && open} onToggle={onToggle} preview={preview} />
-    {open && children}
+export function PickerSection({ id, icon, name, open = true, onToggle, phase, preview, children }: Props) {
+  return <section className="pickerSection" data-picker-section={id} data-fold={id} data-phase={phase} aria-label={name}>
+    <ListHeader name={name} icon={icon} open={onToggle && open} onToggle={onToggle} phase={phase} preview={preview} />
+    {(open || phase === "closing") && children}
   </section>;
 }

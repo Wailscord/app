@@ -121,6 +121,8 @@
 }
 .stickerEmptyTitle { margin: 16px 0 8px; }
 .stickerEmptyText { margin-bottom: 12px; }
+.stickerSamples { display: flex; margin-bottom: 20px; }
+.stickerSamples > * { margin: auto 2px; }
 @container (max-width: 375px) {
   .stickerGrid { column-gap: 4px; grid-template-columns: repeat(auto-fill, 82px); }
   .stickerPicker .stickerItem { height: 82px; width: 82px; }

@@ -29,6 +29,7 @@
 
 .chatBlockerText { min-width: 0; overflow: hidden; }
 .chatBlockerText > h2 { -webkit-box-orient: vertical; display: -webkit-box; -webkit-line-clamp: 2; overflow: hidden; }
+.phone .chatBlockerText > h2 { -webkit-line-clamp: none; }
 
 .chatBlockerButtons {
   align-items: center;

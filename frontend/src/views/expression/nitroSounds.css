@@ -1,0 +1,106 @@
+.nitroSoundsNotice { container-type: inline-size; position: relative; width: 100%; }
+.nitroSoundsBanner { background: var(--background-base-low); isolation: isolate; position: relative; }
+.pickerChrome .nitroSoundsBanner { background: var(--picker-list); }
+.nitroSoundsBanner::before, .nitroSoundsTakeover::before {
+  background: linear-gradient(121.3deg, var(--illo-pink-40) 1.7%, var(--illo-blue-50) 87.8%);
+  content: "";
+  inset: 0;
+  mask-image: radial-gradient(ellipse 411% 145% at 50% 145%, transparent 60%, currentColor 100%);
+  opacity: .4;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.theme-light .nitroSoundsBanner::before { background: linear-gradient(121.3deg, var(--illo-pink-30) 1.7%, var(--illo-blue-40) 87.8%); }
+.nitroSoundsLayout { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-8); padding: var(--space-16) var(--space-16) var(--space-8); }
+.nitroSoundsCopy { align-items: flex-start; display: flex; flex: 1 1 var(--space-160); flex-direction: column; gap: var(--space-12); justify-content: center; min-height: 112px; min-width: 0; }
+.nitroSoundsCopy > :first-child { display: flex; flex-direction: column; gap: var(--space-4); }
+.nitroSoundsTitle { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.nitroSoundsTitle svg { flex: none; }
+.nitroSoundsBanner .button.nitroSoundsClose { inset: 0 0 auto auto; position: absolute; }
+.nitroSoundsBanner .button.nitroSoundsClose:dir(rtl) { inset: 0 auto auto 0; }
+.nitroSoundsBanner .button:is(.nitroSoundsClose, .soundCarouselArrow):is(:hover, :active) { background: transparent; border-color: transparent; }
+.nitroSoundsLine { border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-8) 0; }
+@container (width < 452px) { .nitroSoundsLayout { column-gap: var(--space-6); } }
+
+.soundCarousel { align-items: center; display: grid; flex: none; grid-template-columns: 32px 157.298px 32px; height: 112px; justify-content: center; margin-inline-start: auto; max-width: 100%; position: relative; width: 221.298px; }
+.soundCarousel .soundCarouselArrow { z-index: 4; }
+.soundCarouselArrow:dir(rtl) svg { transform: scaleX(-1); }
+.soundFan {
+  --front: translate(13.26px, 17.03px) rotate(0deg);
+  --middle: translate(13.2px, 27.755px) rotate(-6deg) scale(1.05777);
+  --back: translate(18.52px, 35.325px) rotate(-12deg) scale(1.05777);
+  background: none;
+  cursor: pointer;
+  height: 105.908px;
+  isolation: isolate;
+  justify-self: center;
+  padding: 0;
+  position: relative;
+  transform: translate(-1.45px, 1px);
+  width: 172.919px;
+}
+.soundCard {
+  background-color: var(--background-mod-muted);
+  border: 1.716px solid transparent;
+  border-radius: 14.806px;
+  box-sizing: border-box;
+  height: 68.643px;
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform-origin: bottom left;
+  width: 149.298px;
+}
+.soundCardFront { background-color: var(--background-base-low); border-color: var(--border-subtle); transform: var(--front); z-index: 3; }
+.soundCardMiddle { transform: var(--middle); z-index: 2; }
+.soundCardBack { transform: var(--back); z-index: 1; }
+.soundCardBack > .soundCardContent { visibility: hidden; }
+.soundCardContent { align-items: center; box-sizing: border-box; display: flex; gap: var(--space-4); height: 100%; justify-content: center; min-width: 0; padding: 13.729px; }
+.soundCardContent > :first-child { flex: none; }
+.soundCardPreview {
+  align-items: center;
+  background: color-mix(in srgb, var(--background-surface-highest) 80%, transparent);
+  border-radius: 14.806px;
+  color: var(--interactive-text-active);
+  display: flex;
+  height: 68.643px;
+  justify-content: center;
+  left: 13.26px;
+  position: absolute;
+  top: 17.03px;
+  visibility: hidden;
+  width: 149.298px;
+  z-index: 4;
+}
+.soundFan:is(:hover, :focus-visible) > .soundCardPreview { visibility: visible; }
+.full-motion .soundCarousel[data-moving] .soundCardFront {
+  animation: soundCardTuck var(--motion-spring-subtle-duration) ease-in-out both, soundCardLayer var(--motion-spring-subtle-duration) linear both;
+  offset-anchor: 0 100%;
+  offset-path: path("M 13.26 85.673 C 42 68.5, 51 97.5, 18.52 103.968");
+  offset-rotate: 0deg;
+}
+.full-motion .soundCarousel[data-moving="-1"] .soundCardFront { animation-direction: reverse; offset-path: path("M 13.26 85.673 C -15.48 68.5, -24.48 97.5, 18.52 103.968"); }
+.full-motion .soundCarousel[data-moving] .soundCardFront > .soundCardContent { animation: soundCardHide var(--motion-spring-subtle-duration) linear both; }
+.full-motion .soundCarousel[data-moving] .soundCardMiddle { animation: soundCardRise var(--motion-spring-subtle-duration) ease-in-out both; }
+.full-motion .soundCarousel[data-moving] .soundCardBack { animation: soundCardAdvance var(--motion-spring-subtle-duration) ease-in-out both; }
+.full-motion .soundCarousel[data-moving="-1"] :is(.soundCardMiddle, .soundCardBack, .soundCardFront > .soundCardContent) { animation-direction: reverse; }
+@keyframes soundCardTuck {
+  0% { background-color: var(--background-base-low); border-color: var(--border-subtle); offset-distance: 0%; transform: rotate(0deg); }
+  50% { background-color: var(--background-base-low); }
+  to { background-color: var(--background-mod-muted); border-color: transparent; offset-distance: 100%; transform: rotate(-12deg) scale(1.05777); }
+}
+@keyframes soundCardLayer { 0%, 49.99% { z-index: 3; } 50%, to { z-index: 0; } }
+@keyframes soundCardHide { 0%, 49.99% { visibility: visible; } 50%, to { visibility: hidden; } }
+@keyframes soundCardRise {
+  from { background-color: var(--background-mod-muted); border-color: transparent; transform: var(--middle); }
+  to { background-color: var(--background-base-low); border-color: var(--border-subtle); transform: var(--front); }
+}
+@keyframes soundCardAdvance { from { transform: var(--back); } to { transform: var(--middle); } }
+
+.nitroSoundsTakeover { background-color: var(--background-surface-high); border-top: 1px solid var(--border-subtle); isolation: isolate; overflow: hidden; padding: var(--space-sm) var(--space-md) var(--space-md); position: relative; }
+.nitroSoundsTakeover > header { align-items: center; display: flex; justify-content: space-between; }
+.nitroSoundsView { align-items: center; display: flex; gap: var(--space-4); }
+.nitroSoundsSeen { height: 1px; inset: auto 0 0; pointer-events: none; position: absolute; }
+.nitroSoundsView > svg:dir(rtl) { transform: scaleX(-1); }
+@media (forced-colors: active) { .nitroSoundsBanner::before, .nitroSoundsTakeover::before { display: none; } }

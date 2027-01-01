@@ -24,6 +24,7 @@ import { SoundboardEchoes } from "./SoundboardEchoes";
 import { SoundboardVolume } from "./SoundboardVolume";
 import { SoundboardWheel } from "./SoundboardWheel";
 import { useAudio } from "./media";
+import { NitroSoundsCoachmark, useNitroSoundPromo } from "./NitroSoundPromo";
 import type { useSoundLibrary } from "./soundLibrary";
 import { openSoundMenu } from "./SoundMenu";
 import { useSoundPreview } from "./soundPreview";
@@ -31,8 +32,8 @@ import { TrayButton } from "./TrayButton";
 import "./audio.css";
 import "./voiceSoundboard.css";
 
-function SoundboardButton({ denial, fresh, tray, ...props }: Omit<ComponentPropsWithRef<"button">, "color"> & { denial?: string; fresh?: boolean; tray?: boolean }) {
-  const dot = fresh && <span className="voiceSoundboardDot" aria-hidden />;
+function SoundboardButton({ denial, fresh, glow, tray, ...props }: Omit<ComponentPropsWithRef<"button">, "color"> & { denial?: string; fresh?: boolean; glow?: boolean; tray?: boolean }) {
+  const dot = <>{glow && <span className="voiceSoundboardGlow" aria-hidden />}{(fresh || glow) && <span className="voiceSoundboardDot" aria-hidden />}</>;
   if (tray) return <TrayButton icon={SoundboardIcon} label={props["aria-label"] ?? t("6EJvHt")} tip={denial} aria-description={denial} aria-disabled={!!denial}
     aria-haspopup="dialog" {...props}>{dot}</TrayButton>;
   return <Tooltip text={denial ?? props["aria-label"]} shouldShow={!props["aria-expanded"]}>
@@ -69,7 +70,7 @@ function SoundboardTour({ target, open, opened }: { target: RefObject<HTMLButton
   const shown = useDiscoveryContent(DiscoveryContent.SOUNDBOARD_DESKTOP_NUX);
   const dismiss = () => void dismissDiscoveryContent(DiscoveryContent.SOUNDBOARD_DESKTOP_NUX).catch(settingError);
   useEffect(() => { if (shown && opened) dismiss(); }, [shown, opened]);
-  return <DiscoveryCoachmark shown={shown && !opened} target={target} position="top" gradient="pink" title={t("UaGc2V")} body={t("lyhz2x")}
+  return <DiscoveryCoachmark shown={shown && !opened} target={target} position="top" align={isPhone() ? "center" : "start"} gradient="pink" title={t("UaGc2V")} body={t("lyhz2x")}
     graphic={<video src={proxied(TOUR)} autoPlay loop muted playsInline aria-hidden />} onClose={dismiss}
     actions={<Button size="small" icon={SoundboardIcon} onClick={() => { open(); dismiss(); }}>{t("6EJvHt")}</Button>} />;
 }
@@ -87,15 +88,17 @@ export function VoiceSoundboard({ call, tray = false }: { call: LiveCall; tray?:
   const refs = useMemo(() => [trigger, layer], []);
   const [mode, setMode] = useState<PickerMode>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const close = () => { clearTimeout(timer.current); setMode(undefined); };
+  const [startAtNitro, startNitro] = useState(false);
   const visible = allowed ? mode : undefined;
+  const promo = useNitroSoundPromo({ allowed: tray && allowed, open: !!visible, full: visible === "full", openNitro: () => { startNitro(true); setMode("full"); } });
+  const close = () => { clearTimeout(timer.current); promo.leave(); startNitro(false); setMode(undefined); };
   useEffect(() => {
     if (!allowed) setMode(undefined);
     return () => clearTimeout(timer.current);
   }, [allowed, call.channelId]);
   useEscapeLayer(close, !!visible);
   useClickOutside(refs, close, !!visible, ".menuLayer");
-  const expand = () => { clearTimeout(timer.current); setMode("full"); };
+  const expand = () => { clearTimeout(timer.current); promo.leave(); setMode("full"); };
   const pin = () => { clearTimeout(timer.current); setMode("quick"); };
   const enter = () => {
     clearTimeout(timer.current);
@@ -117,7 +120,7 @@ export function VoiceSoundboard({ call, tray = false }: { call: LiveCall; tray?:
     deafened || voice?.self_deaf || !call.canHear ? "X1lQli" : call.canSpeak ? "zl4Weq" : "etJjgW");
   return <>
     {!tray && allowed && guildId && <SoundboardWheel key={call.channelId} call={call} guildId={guildId} />}
-    <SoundboardButton ref={trigger} tray={tray} denial={denial} fresh={fresh} aria-label={t(fresh ? "D923q4" : "6EJvHt")} aria-expanded={!!visible}
+    <SoundboardButton ref={trigger} tray={tray} denial={denial} fresh={fresh} glow={promo.glow} aria-label={t(fresh ? "D923q4" : "6EJvHt")} aria-expanded={!!visible}
       aria-keyshortcuts="Meta+Shift+B Control+Shift+B" onMouseEnter={enter} onMouseLeave={exit}
       onClick={allowed ? visible && visible !== "hover" ? close : expand : undefined}
       onContextMenu={(event) => {
@@ -125,11 +128,12 @@ export function VoiceSoundboard({ call, tray = false }: { call: LiveCall; tray?:
         const signal = streamConnection(call.channelId)?.signal;
         if (signal) openContextMenu(event, (dismiss) => <ButtonMenu channelId={call.channelId} signal={signal} close={dismiss} />);
       }} />
-    {tray && allowed && <SoundboardTour target={trigger} open={expand} opened={visible === "full"} />}
+    {tray && allowed && !promo.active && <SoundboardTour target={trigger} open={expand} opened={visible === "full"} />}
+    {tray && <NitroSoundsCoachmark promo={promo} target={trigger} />}
     {visible ? <AnchoredLayer layerRef={layer} target={trigger} position={tray ? "top" : "right"} align={tray ? "center" : "end"} spacing={tray ? 16 : 8} clampHeight>
       {() => <div className="voicePickerStack" onMouseEnter={enter} onMouseLeave={exit} onMouseDown={visible === "hover" ? pin : undefined}>
         {tray && <SoundboardEchoes call={call} denial={denial} />}
-        <SoundPicker key={call.channelId} call={call} mode={visible} close={close} expand={expand} />
+        <SoundPicker key={call.channelId} call={call} mode={visible} close={close} expand={expand} promo={promo} startAtNitro={startAtNitro} />
       </div>}
     </AnchoredLayer> : tray && <SoundboardEchoes call={call} denial={denial} anchor={trigger} />}
   </>;
@@ -147,7 +151,16 @@ function usePlayback() {
   return { playing, stop, error, play: (sound: SoundboardSound) => toggle({ id: sound.sound_id, volume: sound.volume }) };
 }
 
-function SoundPicker({ call, close, mode, expand }: { call: LiveCall; close(): void; mode: PickerMode; expand(): void }) {
+interface SoundPickerProps {
+  call: LiveCall;
+  mode: PickerMode;
+  promo: ReturnType<typeof useNitroSoundPromo>;
+  startAtNitro: boolean;
+  close(): void;
+  expand(): void;
+}
+
+function SoundPicker({ call, close, mode, expand, promo, startAtNitro }: SoundPickerProps) {
   const library = useCallSounds(call);
   useMarkSoundsSeen(useChannel(call.channelId)?.guild_id, mode === "full");
   const playback = usePlayback();
@@ -166,7 +179,8 @@ function SoundPicker({ call, close, mode, expand }: { call: LiveCall; close(): v
     onClose: close, onSelect: send, onMenu: (event: React.MouseEvent, sound: SoundboardSound) => openSoundMenu(event, call, sound, close),
     notice: failure && <Text variant="body-sm/medium" role="alert" color="text-feedback-critical">{failure}</Text> };
   return <PickerDialog label={t("OWQNYr")} mode={mode}>
-    {mode === "full" ? <SoundBrowser mode="voice" {...props} /> : <SuggestedSounds {...props} expand={expand} />}
+    {mode === "full" ? <SoundBrowser mode="voice" {...props} nitroSounds={promo.banner} startAtNitro={startAtNitro} /> :
+      <SuggestedSounds {...props} nitroSounds={promo.quick} expand={expand} />}
   </PickerDialog>;
 }
 

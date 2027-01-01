@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent } from "react";
 import { SearchBar, Spinner, useEscapeLayer } from "@/components/common";
 import { Slot } from "@/extensions/Slot";
 import { AnalyticsIcon, ArrowSmallLeftIcon, ClockIcon, StarIcon } from "@/icons";
@@ -14,6 +14,7 @@ import { useGifSearch, useGifTopics } from "./gifSearch";
 import { useGifSearchLabel } from "./gifSource";
 import { PickerSection, useCollapsedSections } from "./PickerSection";
 import { usePickerQuery } from "./PickerSearch";
+import { useFoldMotion } from "./sectionMotion";
 import { usePickerSettings } from "./pickerSettings";
 import "./gifPicker.css";
 import "./pickerRedesign.css";
@@ -30,18 +31,16 @@ interface Results {
 }
 
 function FrontPage({ favorites, select }: Results) {
-  const { collapsed, setOpen } = useCollapsedSections("gifPickerCollapsedSections");
+  const list = useRef<HTMLDivElement>(null);
+  const fold = useFoldMotion(list, useCollapsedSections("gifPickerCollapsedSections"));
   const saved = useMemo(() => savedGifs(favorites, ""), [favorites]);
   const [frequent] = useState(() => frequentGifs());
   const trending = useGifSearch("", "trending");
-  const section = (id: string, name: string, icon: ReactNode, gifs: Gif[]) => {
-    const open = !collapsed.includes(id);
-    return gifs.length > 0 && <PickerSection id={id} name={name} icon={icon} open={open} onToggle={() => setOpen(id, !open)}
-      preview={<GifThumbnails gifs={gifs} />}>
+  const section = (id: string, name: string, icon: ReactNode, gifs: Gif[]) => gifs.length > 0 &&
+    <PickerSection id={id} name={name} icon={icon} open={fold.isOpen(id)} phase={fold.phase(id)} onToggle={() => fold.toggle(id)} preview={<GifThumbnails gifs={gifs} />}>
       <GifResults gifs={gifs} favorites={favorites} select={select} />
     </PickerSection>;
-  };
-  return <div className="gifContent gifFront scroller-base scroller-thin">
+  return <div ref={list} className="gifContent gifFront scroller-base scroller-thin">
     {section("gif-favorites", t("y3LQCG"), <StarIcon size="xs" color="currentColor" />, saved)}
     {section("gif-frequent", t("+cGVV6"), <ClockIcon size="xs" color="currentColor" />, frequent)}
     {!trending.failed && <PickerSection id="gif-trending" name={t("H6zNFz")} icon={<AnalyticsIcon size="xs" color="currentColor" />}>
@@ -50,17 +49,44 @@ function FrontPage({ favorites, select }: Results) {
   </div>;
 }
 
+function scrollSideways({ currentTarget, deltaX, deltaY }: WheelEvent<HTMLDivElement>) {
+  if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+  currentTarget.scrollLeft += getComputedStyle(currentTarget).direction === "rtl" ? -deltaY : deltaY;
+}
+
+function FadingStrip({ children }: { children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [before, setBefore] = useState(false);
+  const [after, setAfter] = useState(false);
+  const update = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const offset = Math.abs(el.scrollLeft);
+    setBefore(offset > 0);
+    setAfter(offset + el.clientWidth < el.scrollWidth - 1);
+  }, []);
+  useLayoutEffect(() => {
+    if (!scroller.current) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller.current);
+    return () => observer.disconnect();
+  }, [update]);
+  return <div className="gifCategoryStrip" data-before={before} data-after={after}>
+    <div ref={scroller} className="gifCategoryScroller scroller-base scroller-none" onScroll={update} onWheel={scrollSideways}>{children}</div>
+  </div>;
+}
+
 function CategoryStrip({ selected, onSelect }: { selected?: string; onSelect(name: string): void }) {
   const categories = useGifTopics(true).data?.categories;
   if (!categories?.length) return null;
   return <div className="gifCategoryBar">
-    <div className="gifCategoryScroller scroller-base scroller-none">
+    <FadingStrip>
       {categories.map(({ name, src }) => <button type="button" key={name} className="gifCategoryTile" aria-label={name}
         aria-pressed={name === selected} onClick={() => onSelect(name)}>
         <GifMedia src={src} />
         <span className="gifCategoryLabel body-sm/semibold">{name}</span>
       </button>)}
-    </div>
+    </FadingStrip>
   </div>;
 }
 

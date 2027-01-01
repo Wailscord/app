@@ -21,6 +21,9 @@
 .chatBannerTitle { color: var(--text-strong); font-size: 16px; font-weight: var(--font-weight-semibold); line-height: 20px; }
 .chatBannerSubtitle { color: var(--text-default); font-size: 14px; }
 .chatBannerActions { display: flex; flex: none; align-items: center; justify-content: flex-end; }
+.phone .chatBanner:has(.chatBannerActions > button) { flex-wrap: wrap; row-gap: 12px; }
+.phone .chatBannerActions:has(> button) { flex: 1 0 100%; }
+.phone .chatBannerActions > button { flex: 1; }
 .timeoutNotice {
   position: absolute;
   bottom: 84px;

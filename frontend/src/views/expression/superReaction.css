@@ -16,6 +16,7 @@
 .superReactionToggle > svg { transition: transform 375ms cubic-bezier(.21, .94, .59, 1.24); }
 .superReactionToggle[aria-pressed=true] > svg { transform: rotate(360deg); }
 .superReactionHint { align-items: center; display: flex; gap: 4px; max-width: 275px; }
+.superReactionHint > svg { flex: none; }
 .superReactionHint strong { display: block; }
 .superReactionOffer {
   background: var(--background-surface-high);
