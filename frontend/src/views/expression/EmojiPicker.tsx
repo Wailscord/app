@@ -524,9 +524,10 @@ function EmojiRows(props: EmojiRowsProps) {
       attributes: decorated ? applyHooks("emoji.cell", {}, { emoji, id: favoriteKey(emoji), section: id }) : undefined,
       onInspect: inspect, onSelect: select, onFavorite: () => activate(r, index, true, false),
     };
+    const own = id === "favorites";
+    if (own && reorder && !blocked) return <FavoriteCell key={index} index={index} grid={reorder} {...cell} />;
     if (!redesign || blocked || id === "search") return <EmojiCell key={index} {...cell} />;
-    if (id !== "favorites") return <BlockedCell key={index} reason="outside" {...cell} />;
-    return reorder ? <FavoriteCell key={index} index={index} grid={reorder} {...cell} /> : <BlockedCell key={index} reason="sort" {...cell} />;
+    return <BlockedCell key={index} reason={own ? "sort" : "outside"} {...cell} />;
   }
   function renderSection(header: Row) {
     const { section, footer } = header;
@@ -675,7 +676,7 @@ function useArrangedSections(sections: Section[], { message, guildId, channelId,
     return relatedEmoji || typingIndicator ? sorted :
       sorted.flatMap((section) => arrange(section, (emoji) => pickerLocked(emoji, { message, guildId, channelId }), premium));
   }, [sections, order, message, guildId, channelId, relatedEmoji, typingIndicator, premium, revision]);
-  return { sections: arranged, movable: redesign && order === "default" };
+  return { sections: arranged, movable: order === "default" };
 }
 
 function useFavoriteGrid(grid: EmojiGrid, sections: Section[], movable: boolean, locked: (emoji: PickerEmoji) => boolean): FavoriteGrid | undefined {

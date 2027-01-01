@@ -13,7 +13,7 @@
   50.01% { opacity: 0; transform: translate(calc(var(--wrap-to-x) - var(--wrap-exit)), var(--wrap-to-y)); }
   to { opacity: 1; transform: translate(var(--wrap-to-x), var(--wrap-to-y)); }
 }
-.pickerChrome .emojiItem:is([data-drag=carried], [data-drag=held]) { background-color: var(--background-mod-normal); outline: 1px dashed var(--border-subtle); outline-offset: -1px; }
+.emojiPicker .emojiItem:is([data-drag=carried], [data-drag=held]) { background-color: var(--background-mod-normal); outline: 1px dashed var(--border-subtle); outline-offset: -1px; }
 .emojiItem[data-drag=carried] > * { opacity: 0; }
 .full-motion .emojiItem[data-drag=shaking] { animation: emojiReorderShake .4s ease-in-out; }
 @keyframes emojiReorderShake {

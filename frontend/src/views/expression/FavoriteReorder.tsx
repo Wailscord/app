@@ -74,13 +74,20 @@ export function FavoriteCell({ index, grid, ...cell }: EmojiCellProps & { index:
     const section = event.currentTarget.closest("[data-fold]");
     if (!section) return;
     const { count, columns, size } = grid;
+    function aim() {
+      if (!section) return;
+      const { x, y } = dragPoint, box = section.getBoundingClientRect();
+      dragTo(indexAt(document.dir === "rtl" ? box.right - x : x - box.left, y - box.top, { ...size, columns, count }) ?? index, count);
+    }
     trackDrag(event, {
-      start: () => useReorder.setState({ drag: { from: index, to: index, image: largeImage(cell.emoji) } }),
+      start() {
+        dragPoint.aim = aim;
+        useReorder.setState({ drag: { from: index, to: index, image: largeImage(cell.emoji) } });
+      },
       move(x, y) {
         dragPoint.x = x;
         dragPoint.y = y;
-        const box = section.getBoundingClientRect();
-        dragTo(indexAt(document.dir === "rtl" ? box.right - x : x - box.left, y - box.top, { ...size, columns, count }) ?? index, count);
+        aim();
       },
       end(dropped) {
         if (dropped) drop(grid);
@@ -98,10 +105,17 @@ export function BlockedCell({ reason, ...cell }: EmojiCellProps & { reason: Reor
     const timer = setTimeout(() => shake(false), 400);
     return () => clearTimeout(timer);
   }, [shaking]);
-  return <EmojiCell {...cell} drag={shaking ? "shaking" : undefined} attributes={{ ...cell.attributes, onPointerDown: (event) => trackDrag(event, { start() {
-    shake(true);
-    useReorder.setState({ blocked: { reason } });
-  } }) }} />;
+  function begin(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType === "touch" && reason === "outside") return;
+    let told = false;
+    trackDrag(event, { move() {
+      if (told) return;
+      told = true;
+      shake(true);
+      useReorder.setState({ blocked: { reason } });
+    } });
+  }
+  return <EmojiCell {...cell} drag={shaking ? "shaking" : undefined} attributes={{ ...cell.attributes, onPointerDown: begin }} />;
 }
 
 export function useFavoriteKeys(grid: FavoriteGrid | undefined, index: number | undefined) {
@@ -128,8 +142,10 @@ export function useFavoriteKeys(grid: FavoriteGrid | undefined, index: number | 
 function scrollNearEdge(scroller: HTMLElement | null) {
   if (!scroller) return;
   const { top, bottom } = scroller.getBoundingClientRect();
-  if (dragPoint.y > bottom - EDGE) scroller.scrollTop += 6;
-  else if (dragPoint.y < top + EDGE) scroller.scrollTop -= 6;
+  const step = dragPoint.y > bottom - EDGE ? 6 : dragPoint.y < top + EDGE ? -6 : 0;
+  if (!step) return;
+  scroller.scrollTop += step;
+  dragPoint.aim();
 }
 
 export function DragPreview({ scroller }: { scroller: HTMLElement | null }) {
@@ -137,6 +153,12 @@ export function DragPreview({ scroller }: { scroller: HTMLElement | null }) {
   const reduced = useReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => stop, []);
+  useEffect(() => {
+    if (!scroller) return;
+    const ready = () => undefined;
+    scroller.addEventListener("touchmove", ready, { passive: false });
+    return () => scroller.removeEventListener("touchmove", ready);
+  }, [scroller]);
   useEffect(() => {
     if (!image) return;
     let frame = 0, angle = 0, lean = 0, last = dragPoint.x, movedAt = performance.now();
@@ -151,13 +173,13 @@ export function DragPreview({ scroller }: { scroller: HTMLElement | null }) {
         } else if (now - movedAt > 80) lean = 0;
         angle += (lean - angle) * 0.18;
       }
-      if (layer.current) layer.current.style.transform = `translate3d(${dragPoint.x}px, ${dragPoint.y}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
+      if (layer.current) layer.current.style.transform = `translate3d(${dragPoint.x}px, ${dragPoint.y - dragPoint.raised}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
   }, [image, scroller, reduced]);
   return image && createPortal(<div ref={layer} className="emojiDragPreview" aria-hidden
-    style={{ transform: `translate3d(${dragPoint.x}px, ${dragPoint.y}px, 0) translate(-50%, -50%)` }}><img src={image} alt="" /></div>, document.body);
+    style={{ transform: `translate3d(${dragPoint.x}px, ${dragPoint.y - dragPoint.raised}px, 0) translate(-50%, -50%)` }}><img src={image} alt="" /></div>, document.body);
 }
 
 const hide = () => useReorder.setState({ blocked: undefined });

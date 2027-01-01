@@ -192,6 +192,7 @@ export interface Hooks {
   /**
    * Attributes for the cell of an emoji in the picker, for example handlers for the pointer. `id` is the ID of a custom
    * emoji or the name of a standard one without its skin tone. The favorites have the section "favorites".
+   * The picker itself handles `onPointerDown` there, because the user can drag them into a new order.
    */
   "emoji.cell"(attributes: HTMLAttributes<HTMLElement>, context: { emoji: PickableEmoji; id: string; section: string }): HTMLAttributes<HTMLElement>;
   /** Text to send instead of a sticker that needs Nitro. The user can pick the sticker only if you return one. */

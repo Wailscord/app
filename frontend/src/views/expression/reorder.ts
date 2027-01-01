@@ -15,7 +15,7 @@ interface ReorderState {
 }
 
 export const useReorder = create<ReorderState>(() => ({}));
-export const dragPoint = { x: 0, y: 0 };
+export const dragPoint = { x: 0, y: 0, raised: 0, aim: () => undefined as void };
 
 export function dragTo(index: number, count: number) {
   const { drag } = useReorder.getState();
@@ -46,10 +46,14 @@ export function indexAt(x: number, y: number, { columns, count, pitch, cell, ins
 }
 
 interface Track {
-  start(): void;
+  start?(): void;
   move?(x: number, y: number): void;
   end?(drop: boolean): void;
 }
+
+const HOLD = 300;
+const SLOP = 10;
+const RAISED = 44;
 
 function swallowClick(view: Window) {
   function stop(event: MouseEvent) {
@@ -60,8 +64,55 @@ function swallowClick(view: Window) {
   setTimeout(() => view.removeEventListener("click", stop, true));
 }
 
-export function trackDrag(event: PointerEvent<HTMLElement>, { start, move, end }: Track) {
-  if (event.button !== 0 || !event.isPrimary || event.pointerType === "touch") return;
+function trackHold({ target, clientX, clientY }: PointerEvent<HTMLElement>, { start, move, end }: Track) {
+  if (!(target instanceof Element)) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const options = { passive: false, signal };
+  let lifted = false, moved = false;
+  function finish(drop: boolean) {
+    clearTimeout(timer);
+    controller.abort();
+    if (lifted) end?.(drop);
+  }
+  function lift() {
+    if (lifted) return;
+    lifted = true;
+    Object.assign(dragPoint, { x: clientX, y: clientY, raised: RAISED });
+    start?.();
+  }
+  function keep(event: Event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const timer = setTimeout(lift, HOLD);
+  target.addEventListener("touchmove", (event) => {
+    if (!(event instanceof TouchEvent)) return;
+    const [{ clientX: x, clientY: y }] = event.touches;
+    const far = Math.hypot(x - clientX, y - clientY) >= SLOP;
+    if (!lifted) return far ? finish(false) : undefined;
+    keep(event);
+    moved ||= far;
+    if (moved) move?.(x, y);
+  }, options);
+  target.addEventListener("touchend", (event) => {
+    if (lifted) keep(event);
+    const held = lifted && !moved;
+    finish(moved);
+    if (held) target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, view: window, clientX, clientY }));
+  }, options);
+  target.addEventListener("touchcancel", () => finish(false), options);
+  window.addEventListener("touchstart", ({ touches }) => { if (touches.length > 1) finish(false); }, { capture: true, signal });
+  window.addEventListener("contextmenu", (event) => {
+    keep(event);
+    lift();
+  }, { capture: true, signal });
+}
+
+export function trackDrag(event: PointerEvent<HTMLElement>, track: Track) {
+  if (event.button !== 0 || !event.isPrimary) return;
+  if (event.pointerType === "touch") return trackHold(event, track);
+  const { start, move, end } = track;
   const { clientX, clientY, pointerId } = event;
   const view = event.currentTarget.ownerDocument.defaultView ?? window;
   const controller = new AbortController();
@@ -76,9 +127,8 @@ export function trackDrag(event: PointerEvent<HTMLElement>, { start, move, end }
     if (!active) {
       if (Math.hypot(next.clientX - clientX, next.clientY - clientY) < 4) return;
       active = true;
-      dragPoint.x = next.clientX;
-      dragPoint.y = next.clientY;
-      start();
+      Object.assign(dragPoint, { x: next.clientX, y: next.clientY, raised: 0 });
+      start?.();
     }
     move?.(next.clientX, next.clientY);
   }, options);
