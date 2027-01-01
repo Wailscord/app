@@ -56,3 +56,29 @@ export function gameFacets(clips: readonly LocalClip[]) {
   }
   return Array.from(games.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
+
+export interface ClipGroup { id: string; clips: LocalClip[] }
+
+const SESSION_GAP = 4 * 60 * 60 * 1000;
+
+export function clipSessions(clips: readonly LocalClip[]) {
+  const sessions: ClipGroup[] = [];
+  for (const clip of [...clips].sort((a, b) => b.createdAt - a.createdAt)) {
+    const last = sessions.at(-1), previous = last?.clips.at(-1);
+    if (last && previous && previous.applicationId === clip.applicationId && previous.createdAt - clip.createdAt <= SESSION_GAP) last.clips.push(clip);
+    else sessions.push({ id: clip.id, clips: [clip] });
+  }
+  return sessions;
+}
+
+export function clipMonths(clips: readonly LocalClip[], now = new Date()) {
+  const today = now.toDateString();
+  const groups = new Map<string, LocalClip[]>([[t("kB2R/0"), []]]);
+  for (const clip of clips) {
+    const date = new Date(clip.createdAt);
+    const title = date.toDateString() === today ? t("kB2R/0") : date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const group = groups.get(title);
+    if (group) group.push(clip); else groups.set(title, [clip]);
+  }
+  return Array.from(groups, ([id, clips]) => ({ id, clips })).filter((group) => group.clips.length);
+}

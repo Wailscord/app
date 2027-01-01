@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Clickable, cx } from "@/components/common";
+import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { ChannelType, type Channel, type Message } from "@/discord/types";
 import { channelPath, navigate } from "@/router";
 import { getCurrentUserId, mentionsUser, useMember, useRelationshipStore } from "@/stores";
@@ -41,18 +42,36 @@ function ChatBubble({ channel, message }: { channel: Channel; message: Message }
   </Clickable>;
 }
 
+interface BubbleRow {
+  message: Message;
+  leaving?: "slide" | "fade";
+}
+
+function mergeRows(shown: BubbleRow[], next: Message[]): BubbleRow[] {
+  const leaving = next.length ? "slide" : "fade";
+  const kept = shown.map((row) => {
+    const message = next.find((m) => m.id === row.message.id);
+    return message ? { message } : row.leaving ? row : { ...row, leaving } as const;
+  });
+  return [...kept, ...next.filter((m) => !shown.some((row) => row.message.id === m.id)).map((message) => ({ message }))];
+}
+
 function Bubbles({ channel }: { channel: Channel }) {
-  const [rows, setRows] = useState<Message[]>([]);
+  const [rows, setRows] = useState<BubbleRow[]>([]);
+  const reduced = useReducedMotion();
   const queue = useRef<ReturnType<typeof watchCallChat>>(undefined);
   const { id, guild_id } = channel;
   useLayoutEffect(() => {
-    const current = watchCallChat(id, guild_id, setRows);
+    const current = watchCallChat(id, guild_id, (next) => setRows((shown) => mergeRows(shown, next)));
     queue.current = current;
     return () => current.close();
   }, [id, guild_id]);
   return <div className={cx("callChatBubbles theme-dark", channel.type === ChannelType.GUILD_STAGE_VOICE && "stageBubbles")} aria-live="polite"
     onMouseEnter={() => queue.current?.freeze(true)} onMouseLeave={() => queue.current?.freeze(false)}>
-    {rows.map((message) => <ChatBubble key={message.id} message={message} channel={channel} />)}
+    {rows.map(({ message, leaving }) => !(leaving && reduced) && <div key={message.id} className="callChatRow" data-leaving={leaving} inert={!!leaving}
+      onTransitionEnd={(event) => {
+        if (leaving && event.target === event.currentTarget && event.propertyName === "opacity") setRows((shown) => shown.filter((row) => row.message.id !== message.id));
+      }}><div><ChatBubble message={message} channel={channel} /></div></div>)}
   </div>;
 }
 

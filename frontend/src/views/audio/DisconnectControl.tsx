@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Button, ContextMenu, Modal, Popout, Tooltip, type MenuEntry } from "@/components/common";
+import { Button, ContextMenu, Modal, Tooltip, type MenuEntry } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
-import { ChevronSmallDownIcon, PhoneHangUpIcon } from "@/icons";
+import { PhoneHangUpIcon } from "@/icons";
 import { useAccess } from "@/stores/channelAccess";
 import { useGuildEvents } from "@/stores/events";
 import { useVoiceStatesForChannel } from "@/stores/voiceState";
 import { useCallControl } from "./callShortcuts";
 import type { LiveCall } from "./liveVoice";
+import { TrayButton } from "./TrayButton";
 import { canConfirmDisconnect, confirmDisconnect, requestDisconnect, type DisconnectPrompt } from "./voiceDisconnect";
 import { useStage } from "@/stores/stage";
 
@@ -39,33 +40,26 @@ function DisconnectModal({ prompt, close }: { prompt: DisconnectPrompt; close():
   </>} />;
 }
 
-interface EndMenu {
+interface HangupMenu {
   label: string;
-  item: MenuEntry;
+  items: MenuEntry[];
 }
 
-function EndCallMenu({ label, item }: EndMenu) {
-  return <Popout position="top" spacing={16} animation="fade" renderPopout={({ closePopout }) =>
-    <ContextMenu inline aria-label={label} onClose={closePopout} items={[item]} />}>
-    <button type="button" className="wc-focus-ring callHangup callHangupMenu" aria-label={label} aria-haspopup="menu"><ChevronSmallDownIcon size="xs" /></button>
-  </Popout>;
+export function hangupMenu({ label, items }: HangupMenu) {
+  return { label, render: (close: () => void) => <ContextMenu inline aria-label={label} onClose={close} items={items} /> };
 }
 
-export function DisconnectControl({ call, sidebar = false, audience, end }: {
-  call: LiveCall; sidebar?: boolean; audience?: boolean; end?: EndMenu;
-}) {
+export function DisconnectControl({ call, sidebar = false, menu }: { call: LiveCall; sidebar?: boolean; menu?: HangupMenu }) {
   const [prompt, setPrompt] = useState<DisconnectPrompt>();
   const disconnect = () => setPrompt(requestDisconnect(call));
   useCallControl("disconnectVoice", disconnect);
-  const label = t(sidebar ? call.stageId ? "SMKyih" : "6vrfgt" : !call.stageId ? "ppppRJ" : audience ? "SMKyih" : "c6qKwr");
+  const label = t(call.stageId ? "SMKyih" : "6vrfgt");
   return <>
-    <Tooltip text={label}>
-      <button type="button" className={sidebar ? "pbtn_button pbtn_enabled voiceDisconnect wc-focus-ring" : "wc-focus-ring callHangup"}
-        aria-label={label} onClick={disconnect}>
+    {sidebar ? <Tooltip text={label}>
+      <button type="button" className="pbtn_button pbtn_enabled voiceDisconnect wc-focus-ring" aria-label={label} onClick={disconnect}>
         <PhoneHangUpIcon size="refresh_sm" />
       </button>
-    </Tooltip>
-    {end && <EndCallMenu {...end} />}
+    </Tooltip> : <TrayButton icon={PhoneHangUpIcon} color="disconnect" label={label} onClick={disconnect} menu={menu && hangupMenu(menu)} />}
     {prompt && <DisconnectModal prompt={prompt} close={() => setPrompt((current) => current === prompt ? undefined : current)} />}
   </>;
 }

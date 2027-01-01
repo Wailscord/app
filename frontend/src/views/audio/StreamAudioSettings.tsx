@@ -1,14 +1,15 @@
 import { useContext, useEffect, useState } from "react";
-import { ContextMenu, Slider, Text, type MenuEntry } from "@/components/common";
+import { ContextMenu, type MenuEntry } from "@/components/common";
 import { ChannelType, type Channel, type VoiceState } from "@/discord/types";
 import { t } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallUpIcon, WindowLaunchIcon } from "@/icons";
+import { WindowLaunchIcon } from "@/icons";
 import { getVoiceState, useVoiceStateStore } from "@/stores/voiceState";
 import { useProto } from "../settings/prefs";
 import { collapsedSubtitle } from "../settings/collapsed";
 import { settingTitle } from "../settings/renamed";
 import { RowQuery, useSettingVisible } from "../settings/search";
-import { ControlItem, ToggleSetting } from "../settings/ui";
+import { Accordion, ToggleSetting } from "../settings/ui";
+import { AudioSlider } from "./AudioSlider";
 import { MenuVolume } from "./Devices";
 import { setStreamDrawing, useDrawingSetting } from "./drawing/preferences";
 import { useLiveVoice } from "./liveVoice";
@@ -44,27 +45,17 @@ export function AdvancedStreaming() {
   const matching = !!useContext(RowQuery);
   const enabled = useAudio(s => s.streamAttenuation);
   const value = useAudio(s => s.streamAttenuationStrength);
-  const Chevron = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-  const title = t(expanded ? "qrMyvm" : "LEtTNl");
   const label = settingTitle("/jwMtn"), slider = settingTitle("fhEzfj");
   const showLabel = useSettingVisible(label);
   const showSlider = useSettingVisible(slider);
   const showDescription = useSettingVisible(t("zlA23F"));
   if (!showLabel && !showSlider && !showDescription) return null;
-  return <>
-    {!matching && <ControlItem title={title} aria-expanded={expanded} aria-label={title} onClick={() => setExpanded(!expanded)}
-      trailing={<Chevron size="sm" />} description={expanded ? null : collapsedSubtitle(enabled ? [label, slider] : [label])} />}
-    {(expanded || matching) && <RowQuery value="">
+  const settings = <RowQuery value="">
       <ToggleSetting title={label} subtitle={t("zlA23F")} value={enabled} onChange={enable} />
-      {enabled && <div className="audioVolume">
-        <div className="audioVolumeLabel">
-          <Text variant="body-md/medium" color="text-strong">{slider}</Text>
-          <Text variant="body-sm/medium" tabularNumbers>{value}%</Text>
-        </div>
-        <Slider aria-label={slider} min={1} value={value} onChange={strength} aria-valuetext={`${value}%`} />
-      </div>}
-    </RowQuery>}
-  </>;
+      {enabled && <AudioSlider title={slider} min={1} value={value} onChange={strength} />}
+    </RowQuery>;
+  return matching ? settings : <Accordion title={t(expanded ? "qrMyvm" : "LEtTNl")} subtitle={collapsedSubtitle(enabled ? [label, slider] : [label])}
+    expanded={expanded} onToggle={setExpanded}>{settings}</Accordion>;
 }
 
 interface MenuProps {

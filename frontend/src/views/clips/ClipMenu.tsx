@@ -20,11 +20,13 @@ async function addToSoundboard(clip: LocalClip) {
   openModal((close) => <SoundDialog guilds={guilds} accountId={accountId} source={{ file, name: name.slice(0, 32) }} close={close} />);
 }
 
-export function openClipMenu(event: MouseEvent, clip: LocalClip, { edit, share }: { edit(): void; share(): void }) {
+export function openClipMenu(event: MouseEvent, clip: LocalClip, { edit, share }: { edit?(): void; share(): void }) {
   const run = (action: () => Promise<unknown>) => () => void action().catch(reportClipError);
   const item = (id: string, label: string, icon: typeof CopyIcon, action: () => void, danger = false): MenuEntry =>
     ({ type: "item", id, label, icon, action, color: danger ? "danger" : undefined });
-  const items: MenuEntry[] = [item("share", t("RDE0Sc"), ShareIcon, share), item("edit", t("bt75uw"), PencilIcon, edit), { type: "separator" }];
+  const items: MenuEntry[] = [item("share", t("RDE0Sc"), ShareIcon, share)];
+  if (edit) items.push(item("edit", t("bt75uw"), PencilIcon, edit));
+  items.push({ type: "separator" });
   if (!clip.isFavorite) items.push(item("favorite", t("nPywqO"), StarOutlineIcon, () => toggleClipFavorite([clip])));
   if (getGuilds().some((guild) => expressionAccess(guild.id)?.canUpload)) {
     items.push(item("clips-export-soundboard", t("HH4Tjj"), SoundboardIcon, run(() => addToSoundboard(clip))));

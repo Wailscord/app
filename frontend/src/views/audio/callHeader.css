@@ -1,0 +1,67 @@
+.channelHeader.callHeader { --__header-bar-background: var(--black); border-bottom-color: transparent; background: var(--black); }
+.callHeader .callHeaderTitle { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.callHeader .callHeaderTitle:empty { display: none; }
+.callHeader .callHeaderTitle > .avatarWrapper { flex: none; }
+.callHeaderDivider { flex: none; width: 1px; height: 24px; background: var(--primary-700); }
+.callHeader .callGiftButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 2px 4px;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-xs);
+  background: var(--background-base-low);
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18px;
+}
+.callHeader .callGiftButton:hover { background: var(--background-base-lower); }
+.callHeader .callGiftButton:active { background: var(--background-surface-high); }
+.callHeaderTools { display: flex; flex: none; align-items: center; gap: var(--space-16); margin-inline-end: var(--space-8); }
+.callHeaderTools:empty { display: none; }
+.callHeaderTool { display: flex; align-items: center; }
+.callHeaderTool:empty { display: none; }
+.callHeaderTool[data-place=speakers] { order: 1; }
+.callHeaderTool[data-place=clips] { order: 2; }
+.callHeaderTool[data-place=live] { order: 3; }
+.callHeaderTool[data-place=members] { order: 4; }
+.callHeaderTool .tileLive { position: static; }
+.callHeaderTool .tileQuality { display: flex; }
+.callHeaderTool .tileQuality + .tileStream { border-start-start-radius: 0; border-end-start-radius: 0; }
+.callHeaderTool .callClips { margin-inline: 0; }
+.callMembersButton { padding: 0; background: none; color: var(--interactive-text-default); border-radius: 4px; }
+.callMembersButton:is(:hover, [aria-expanded=true]) { color: var(--interactive-text-active); }
+.callMembersButton > span { display: flex; align-items: center; gap: 4px; line-height: 24px; }
+.callMemberList {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 240px;
+  max-height: 260px;
+  border-radius: 4px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-high);
+}
+.callMemberList > h3 { margin: 0; padding: 16px 16px 9px; color: var(--interactive-text-default); font-size: 14px; font-weight: var(--font-weight-medium); line-height: 18px; }
+.callMemberList > div { min-height: 0; padding: 0 16px 16px 8px; overflow: hidden auto; }
+.callMember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--channels-default);
+  text-align: start;
+}
+.callMember > span { flex: 1; min-width: 0; }
+.callMember > :is(svg, .avatarWrapper) { flex: none; }
+.callMember:hover { background: var(--interactive-background-hover); color: var(--interactive-text-hover); }
+.callMember[data-speaking] { color: var(--interactive-text-active); }
+.callMember[data-speaking] > .avatarWrapper { border-radius: 50%; box-shadow: 0 0 0 2px var(--status-speaking); }
+@media (prefers-reduced-motion: no-preference) { .callHeader > .upperContainer { transition: opacity .2s ease-in-out; } }
+.shell-voice:has(.voice-room-main :is(.joinedCall, .stageMain)[data-idle=true]) > .callHeader:not(:hover, :focus-within, :has([aria-expanded=true])) > .upperContainer { opacity: 0; }

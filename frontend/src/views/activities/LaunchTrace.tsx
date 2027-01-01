@@ -15,7 +15,7 @@ useMainActivityStore.subscribe(({ launch, ready }, previous) => {
 
 function Trace({ launch, close }: { launch: MainActivityLaunch; close(): void }) {
   const ready = useMainActivityStore((state) => state.launch === launch && state.ready), trace = traces.get(launch);
-  return <Modal title={t("X5yRea")} size="small" onClose={close} footer={<Button fullWidth onClick={close}>{t("cpT0Cq")}</Button>}>
+  return <Modal title={t("X5yRea")} size="small" onClose={close} footer={<Button onClick={close}>{t("cpT0Cq")}</Button>}>
     <Text variant="body-md/normal">{!trace ? t("R1td0S") : !ready || trace.frame == null ? t("BAP3M2") : `${Math.round(trace.frame - trace.application)} ms`}</Text>
   </Modal>;
 }

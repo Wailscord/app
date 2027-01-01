@@ -1,9 +1,9 @@
-import { useRef, useState, type ComponentType } from "react";
-import { Button, cx, DiscoveryCoachmark, Modal, Text, Tooltip } from "@/components/common";
+import { useRef, useState, type ReactNode } from "react";
+import { Button, DiscoveryCoachmark, Modal, Text, Tooltip } from "@/components/common";
 import type { Channel, VoiceState } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import {
-    GroupArrowDownIcon, HandRequestDenyIcon, HandRequestSpeakIcon, MicrophoneArrowRightIcon, MicrophoneDenyIcon, MusicIcon, MusicSlashIcon, StageIcon, type IconProps
+    GroupArrowDownIcon, HandRequestDenyIcon, HandRequestSpeakIcon, MicrophoneArrowRightIcon, MicrophoneDenyIcon, MusicIcon, MusicSlashIcon, StageIcon
 } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useCan, useChannel, useVoiceStatesForChannel } from "@/stores";
@@ -11,12 +11,12 @@ import { changeStageVoice, useStageAge } from "@/stores/actions/stage";
 import { readJSON, writeJSON } from "@/stores/core";
 import { stageRole, type StageInstance } from "@/stores/stage";
 import { Permissions } from "@/utils/permissions";
-import { AudioButton } from "@/views/guilds/AccountPanel";
 import { CameraControl } from "@/views/audio/CallCamera";
 import { useCallWindow } from "@/views/audio/detached/Controls";
 import { returnToAudience, useLiveVoice, type LiveCall } from "@/views/audio/liveVoice";
 import { ScreenShare } from "@/views/audio/ScreenShare";
-import { useSpeakingProps } from "@/views/audio/speaking";
+import { TrayAudio } from "@/views/audio/TrayAudio";
+import { TrayButton } from "@/views/audio/TrayButton";
 import { AgeVerification } from "@/views/familyCenter/AgeVerification";
 import { openModal } from "@/views/menus/shared";
 import { stageFailure } from "./stageFailure";
@@ -26,23 +26,16 @@ const ageArtwork = "https://cdn.discordapp.com/assets/content/971d3a140aa11a3830
 const ageDismissed = "age-verification-stage-popover-dismissed";
 export const verifyAge = () => { openModal((close) => <AgeVerification speaking onClose={close} />); };
 
-export function TrayButton({ label, icon: Icon, active, disabled, run, ref }: {
-  label: string; icon: ComponentType<IconProps>; active?: boolean; disabled?: boolean; run(): void; ref?: React.Ref<HTMLButtonElement>;
-}) {
-  return <Tooltip text={label}>
-    <button ref={ref} type="button" className={cx("stageTrayButton wc-focus-ring", active && "active")} aria-label={label} aria-pressed={active}
-      aria-disabled={disabled} onClick={() => { if (!disabled) run(); }}>
-      <Icon size="refresh_sm" />
-    </button>
-  </Tooltip>;
-}
-
-export function MusicControl({ channelId, connected }: { channelId: string; connected: boolean }) {
+export function MusicControl({ channelId, connected, sidebar }: { channelId: string; connected: boolean; sidebar?: boolean }) {
   const waiting = useWaitingMusic(channelId, connected);
   const { muted, play } = useStageMusic();
   const on = waiting ? !muted : play;
-  return <TrayButton label={t(on ? "zqxfrf" : "ScHlfl")} icon={on ? MusicIcon : MusicSlashIcon} active={on}
-    run={() => waiting ? muteStageMusic(!muted) : useStageMusic.setState({ play: !play })} />;
+  const label = t(on ? "zqxfrf" : "ScHlfl"), Icon = on ? MusicIcon : MusicSlashIcon;
+  const toggle = () => waiting ? muteStageMusic(!muted) : useStageMusic.setState({ play: !play });
+  if (sidebar) return <Tooltip text={label}>
+    <button type="button" className="pbtn_button pbtn_enabled voiceNoise wc-focus-ring" aria-label={label} onClick={toggle}><Icon size="refresh_sm" /></button>
+  </Tooltip>;
+  return <TrayButton label={label} icon={Icon} aria-pressed={on} color={on ? "green" : undefined} onClick={toggle} />;
 }
 
 function RaiseHand({ stage, state, allowed }: { stage: StageInstance; state: VoiceState; allowed: boolean }) {
@@ -67,8 +60,8 @@ function RaiseHand({ stage, state, allowed }: { stage: StageInstance; state: Voi
   }
   const label = t(gated ? "NzITVo" : raised ? "GCimTk" : allowed ? "hLbG5N" : "e4WMvx");
   return <>
-    <TrayButton ref={target} label={label} icon={gated ? HandRequestDenyIcon : HandRequestSpeakIcon} active={raised}
-      disabled={!allowed && !raised} run={toggle} />
+    <TrayButton ref={target} label={label} icon={gated ? HandRequestDenyIcon : HandRequestSpeakIcon} aria-pressed={raised}
+      color={raised ? "green" : undefined} aria-disabled={!allowed && !raised} onClick={() => { if (allowed || raised) toggle(); }} />
     <DiscoveryCoachmark shown={unconfirmed && allowed && !dismissed} target={target} position="top" title={t("zvubnM")} body={null} gradient="blue"
       graphic={<img alt="" src={proxied(ageArtwork)} />} onClose={dismiss}
       actions={<Button size="small" onClick={() => { verifyAge(); dismiss(); }}>{t("KXVgjt")}</Button>} />
@@ -98,39 +91,38 @@ function Invitation({ stage, state }: { stage: StageInstance; state: VoiceState 
   </div>;
 }
 
-function MediaControls({ call, state }: { call: LiveCall; state: VoiceState }) {
-  const speech = useSpeakingProps(state.user_id, call.channelId);
-  const camera = useLiveVoice((s) => s.camera !== "unavailable");
-  const others = useVoiceStatesForChannel(call.channelId).some((peer) => peer.user_id !== state.user_id && peer.self_stream && stageRole(peer) === "speaker");
-  const popped = useCallWindow(call.channelId);
-  return <div className="callAudioControls">
-    <AudioButton tray speaking={!!speech} />
-    {camera && <CameraControl channelId={call.channelId} />}
-    {!others && !popped && <ScreenShare call={call} />}
-  </div>;
-}
-
-export function StageControls({ channel, stage, state, call, moderator }: {
-  channel: Channel; stage: StageInstance; state: VoiceState; call: LiveCall; moderator: boolean;
+export function StageControls({ channel, stage, state, call, moderator, children }: {
+  channel: Channel; stage: StageInstance; state?: VoiceState; call: LiveCall; moderator: boolean; children?: ReactNode;
 }) {
   const canRequest = useCan(Permissions.REQUEST_TO_SPEAK, channel);
+  const camera = useLiveVoice((s) => s.camera !== "unavailable");
+  const others = useVoiceStatesForChannel(channel.id).some((peer) => peer.user_id !== state?.user_id && peer.self_stream && stageRole(peer) === "speaker");
+  const popped = useCallWindow(channel.id);
   const { restricted } = useStageAge();
   const [pending, setPending] = useState(false);
-  const role = stageRole(state);
+  const role = state && stageRole(state);
+  const speaking = role === "speaker" && call.canSpeak;
   function change(action: "return" | "switch") {
-    if (pending) return;
+    if (pending || !state) return;
     if (action === "switch" && restricted) return verifyAge();
     setPending(true);
     const update = action === "return" ? returnToAudience(stage, state) : changeStageVoice(stage, state, "switch");
     void update.catch(stageFailure).finally(() => setPending(false));
   }
   return <>
-    {role === "invited" && <Invitation stage={stage} state={state} />}
-    {role === "speaker" && call.canSpeak && <MediaControls call={call} state={state} />}
-    <MusicControl channelId={channel.id} connected={call.phase === "connected"} />
-    {role !== "speaker" && <RaiseHand stage={stage} state={state} allowed={canRequest} />}
-    {role === "audience" && moderator && <TrayButton label={t(restricted ? "NzITVo" : "8Joh+p")}
-      icon={restricted ? MicrophoneDenyIcon : MicrophoneArrowRightIcon} run={() => change("switch")} />}
-    {role === "speaker" && <TrayButton label={t("ezLpY6")} icon={GroupArrowDownIcon} run={() => change("return")} />}
+    {state && role === "invited" && <Invitation stage={stage} state={state} />}
+    {speaking && <div className="traySection">
+      <TrayAudio call={call} />
+      {camera && <CameraControl tray channelId={call.channelId} />}
+    </div>}
+    <div className="traySection">
+      {speaking && !others && !popped && <ScreenShare call={call} />}
+      <MusicControl channelId={channel.id} connected={call.phase === "connected"} />
+      {state && role !== "speaker" && <RaiseHand stage={stage} state={state} allowed={canRequest} />}
+      {role === "audience" && moderator && <TrayButton label={t(restricted ? "NzITVo" : "8Joh+p")}
+        icon={restricted ? MicrophoneDenyIcon : MicrophoneArrowRightIcon} onClick={() => change("switch")} />}
+      {role === "speaker" && <TrayButton label={t("ezLpY6")} icon={GroupArrowDownIcon} onClick={() => change("return")} />}
+      {children}
+    </div>
   </>;
 }

@@ -1,7 +1,8 @@
-import { Button, Modal } from "@/components/common";
+import { Button, Heading, Modal } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { useChannel, useGuild } from "@/stores";
+import { assetURL } from "@/utils";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { useStreamFeedback } from "./streamFeedback";
 
@@ -34,13 +35,16 @@ function StreamHelp() {
     $link: (children, key) => <a key={key} {...contentLink(streamHelp)}>{children}</a> });
 }
 
-export function StreamFailure({ kind, close }: { kind: "failed" | "closed"; close(): void }) {
+export function StreamFailure({ kind, focused, close }: { kind: "failed" | "closed"; focused: boolean; close(): void }) {
+  if (kind === "closed") return <div className="streamEnded theme-dark" role="status">
+    {focused && <div className="streamEndedArt" style={{ backgroundImage: `url("${assetURL("422703837071ae97.svg")}")` }} />}
+    <Heading variant={focused ? "heading-lg/medium" : "heading-sm/medium"}>{t("Kb4Ukp")}</Heading>
+    <Button size={focused ? "medium" : "small"} variant="secondary" onClick={close}>{t("4EGMWL")}</Button>
+  </div>;
   return <div className="streamNotice body-md/semibold" role="status">
-    {t(kind === "failed" ? "rSlOep" : "Kb4Ukp")}
-    {kind === "failed" && <>
-      <span className="streamErrorCode body-sm/semibold">{t("ejOT95", { errorCode: "2001" })}</span>
-      <span className="streamHelp body-sm/medium"><StreamHelp /></span>
-    </>}
+    {t("rSlOep")}
+    <span className="streamErrorCode body-sm/semibold">{t("ejOT95", { errorCode: "2001" })}</span>
+    <span className="streamHelp body-sm/medium"><StreamHelp /></span>
     <Button size="small" variant="secondary" onClick={close}>{t("4EGMWL")}</Button>
   </div>;
 }

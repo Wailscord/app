@@ -9,7 +9,7 @@ import { getUserExperimentBucket, useExperimentStore } from "@/stores/experiment
 import { useUserStore } from "@/stores/user";
 import { murmurhash3 } from "@/utils/murmurhash";
 import { usePickerSettings } from "@/views/expression/pickerSettings";
-import { SoundIcon } from "@/views/expression/SoundmojiPicker";
+import { SoundIcon } from "@/views/expression/SoundTile";
 import { useCallControl } from "./callShortcuts";
 import { useCallSounds } from "./callSounds";
 import { streamConnection, type LiveCall } from "./liveVoice";

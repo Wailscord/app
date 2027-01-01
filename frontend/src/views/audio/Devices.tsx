@@ -3,6 +3,7 @@ import { Button, Field, Select, Slider, Text, useFieldIds } from "@/components/c
 import { t, type MessageKey } from "@/i18n";
 import { isMac } from "@/keybinds";
 import { refreshed } from "@/stores/copyRefresh";
+import { AudioSlider } from "./AudioSlider";
 import { canRouteOutput, deviceOptions, useAudio } from "./media";
 import "./audio.css";
 
@@ -93,11 +94,7 @@ export function Volume({ kind, focused }: { kind: AudioKind; focused?: boolean }
   const onChange = (v: number) => useAudio.setState({ [volume]: v });
   if (focused != null) return <MenuVolume focused={focused} label={t(input ? refreshed("OX2Bnr", "aIe1GX") : refreshed("eATD2B", "uiIi+b"))}
     value={value} max={max} disabled={disabled} onChange={onChange} />;
-  const title = input ? t("Rtsr6w") : t("aUJ062");
-  return <div className="audioVolume">
-    <div className="audioVolumeLabel"><Text variant="body-md/medium" color="text-strong">{title}</Text><Text variant="body-sm/medium" tabularNumbers>{value}%</Text></div>
-    <Slider aria-label={title} disabled={disabled} value={value} max={max} onChange={onChange} />
-  </div>;
+  return <AudioSlider title={t(input ? "Rtsr6w" : "aUJ062")} disabled={disabled} value={value} max={max} onChange={onChange} />;
 }
 
 export function useOutputPicker(refresh: Inventory["refresh"]) {

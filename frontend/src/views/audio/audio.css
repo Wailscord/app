@@ -51,6 +51,9 @@
   column-gap: var(--space-16);
   margin-block: var(--space-4);
 }
+.micTest[data-compact=true] .micTestControls { column-gap: var(--space-8); }
+.micTest[data-compact=true] .micTestMeter { height: 20px; mask-image: linear-gradient(to right, transparent 2px, black 2px 6px, transparent 6px); mask-position: 0 2px; mask-size: 8px 16px; }
+.micTest[data-compact=true] .micTestCaption { grid-column: 1 / -1; margin: 0; min-height: 0; }
 .micTestAction { display: grid; }
 .micTestAction > * { grid-area: 1 / 1; }
 .micTestAction > span { visibility: hidden; padding-inline: var(--space-16); white-space: nowrap; }
@@ -75,18 +78,11 @@
 .micTestCaption { grid-column: 2; margin-inline-start: 2px; min-height: var(--space-32); }
 .micTest a { color: var(--text-link); }
 .micTest a:hover { text-decoration: underline; }
-.videoConfirmation .modalActionBarTrailing {
-  width: 100%;
-  align-items: center;
-  justify-content: flex-end;
-}
-.videoConfirmation .checkboxOption { margin-inline-end: auto; }
 .videoConfirmation .modalBodyInner {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
 }
-.videoConfirmation .modalBodyInner:empty { padding: 0; }
 .cameraReviewFrame { position: relative; display: grid; place-items: center; }
 .cameraReviewFrame > * { grid-area: 1 / 1; }
 .cameraReviewFrame > :not(video) { position: relative; margin: 0 16px; }
@@ -99,10 +95,26 @@
   transform: scaleX(-1);
   object-fit: contain;
 }
-.settingsCameraPreview video {
+.settingsSplit.audioColumns > .baseSettingWrapper { padding-block: 0; }
+.micTest:not([data-compact=true]), .settingsCameraPreview { padding-block: var(--space-xs); }
+.audioSensitivity { margin-top: calc(var(--space-xs) * -1); padding-bottom: var(--space-xs); }
+.talkKeybind { width: clamp(160px, 30vw, 300px); }
+.phone .talkKeybind { width: 100%; }
+.cameraTest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  border: 1px solid var(--background-base-lowest);
+  border-radius: var(--radius-xs);
+  background-color: var(--background-base-lower);
+}
+.cameraTest video {
   width: min(100%, 387px);
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
   background: var(--black);
   object-fit: contain;
   transform: scaleX(-1);

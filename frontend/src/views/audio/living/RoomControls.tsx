@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { Button, Modal, cx } from "@/components/common";
+import { useState, type ReactNode } from "react";
+import { Button, Clickable, Modal, cx } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
-import { ExperimentalCouchIcon, GridSquareIcon, PaintPaletteIcon } from "@/icons";
+import { ArrowLargeLeftIcon, ExperimentalCouchIcon, GridSquareIcon, PaintPaletteIcon } from "@/icons";
 import { HeaderIcon } from "@/views/channelHeader/HeaderIcon";
 import { useRoomView } from "./layout";
 import { roomGrid, updateRoom, useLivingRoom, type Room } from "./room";
@@ -25,6 +25,15 @@ function ChooseRoom({ room, close }: { room: Room; close(): void }) {
       </button>)}
     </div>
   </Modal>;
+}
+
+export function RoomReturn({ channel, children }: { channel: Channel; children: ReactNode }) {
+  const room = useLivingRoom(channel.id, true);
+  const grid = useRoomView(s => s.grid);
+  if (!room?.data || !grid) return children;
+  return <Clickable className="roomReturn" onClick={() => roomGrid(room, false)}>
+    <ArrowLargeLeftIcon size="refresh_sm" color="var(--white)" /><h1 className="title body-md/medium">{t("f7g0DK")}</h1>
+  </Clickable>;
 }
 
 export function RoomControls({ channel }: { channel: Channel }) {

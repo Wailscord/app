@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentPropsWithRef } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 import { CopyButton, Popout, Spinner, TabBar, Text, Tooltip, useFocusLock } from "@/components/common";
 import { ConnectionAverageIcon, ConnectionBadIcon, ConnectionFineIcon, ConnectionUnknownIcon, LockIcon } from "@/icons";
 import { t, tx } from "@/i18n";
@@ -24,29 +24,44 @@ function progressText({ phase, step }: LiveCall) {
   return t(step === "authenticating" ? "5lGIZH" : step === "disconnected" ? "fOX25I" : "y+E8aD");
 }
 
-type ConnectionProps = { call: LiveCall; status: string };
+interface ConnectionProps {
+  call: LiveCall;
+  status: string;
+  children: ReactNode;
+}
 
-function ConnectionButton({ call, status, ...props }: ConnectionProps & ComponentPropsWithRef<"button">) {
+interface SummaryProps extends ConnectionProps {
+  ref?: Ref<HTMLDivElement>;
+  onClick?(event: MouseEvent<HTMLElement>): void;
+  "aria-expanded"?: boolean;
+}
+
+function ConnectionSummary({ call, status, children, ref, onClick, "aria-expanded": expanded }: SummaryProps) {
   const stats = useLiveVoice((s) => s.stats);
   const quality = voiceQuality(stats);
   const Icon = icons[quality];
   const ping = stats?.pings.at(-1)?.value;
-  const tip = stats?.timedOut ? t("jc3TMB") : ping != null ? `${ping.toFixed(0)} ms` : status;
+  const tip = stats?.timedOut ? t("jc3TMB") : ping != null ? `${ping.toFixed(0)} ms` : null;
   const video = useVoiceStatesForChannel(call.channelId).some((state) => state.self_video || state.self_stream);
   const details = t(video ? "IlHdW8" : "WsOisp");
-  return <Tooltip text={tip} shouldShow={!props["aria-expanded"]}>
-    <button type="button" className="voiceConnectionStatus wc-focus-ring" data-phase={call.phase} data-step={call.step} data-quality={quality}
-      aria-label={details} aria-description={status} aria-haspopup="dialog" {...props}>
-      <Icon size="xs" /><span className="voiceStatusLabels">
-        <span role="status">{status}</span><span aria-hidden="true">{details}</span>
-      </span>
-    </button>
-  </Tooltip>;
+  const button = { type: "button", "aria-haspopup": "dialog", "aria-expanded": expanded, onClick } as const;
+  return <div ref={ref} className="voiceConnection" data-phase={call.phase} data-step={call.step} data-quality={quality}>
+    <Tooltip text={tip} shouldShow={!expanded} labelChild={false}>
+      <button {...button} className="voicePing wc-focus-ring" aria-label={details}><Icon size="custom" width={18} height={18} /></button>
+    </Tooltip>
+    <div className="voiceConnectionLabels">
+      <button {...button} className="voiceConnectionStatus body-md/medium wc-focus-ring" data-phase={call.phase} data-step={call.step}
+        aria-label={details} aria-description={status}>
+        <span className="voiceStatusLabels"><span role="status">{status}</span><span aria-hidden="true">{details}</span></span>
+      </button>
+      {children}
+    </div>
+  </div>;
 }
 
-export function VoiceConnection({ call, status }: ConnectionProps) {
+export function VoiceConnection({ call, status, children }: ConnectionProps) {
   return <Popout position="top" renderPopout={() => <ConnectionDialog call={call} />}>
-    <ConnectionButton call={call} status={status} />
+    <ConnectionSummary call={call} status={status}>{children}</ConnectionSummary>
   </Popout>;
 }
 

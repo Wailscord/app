@@ -8,14 +8,13 @@
   color: var(--text-default);
 }
 .stageMain { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.stageHeader, .stageName, .stageModerate {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.stageHeader { anchor-name: --stage-header; padding: 20px 24px; }
-.stageHeader h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 20px; line-height: 26px; font-weight: 600; }
+.stageMain[data-active=true] { background: var(--black); color: var(--text-default); }
+.stageHeader { anchor-name: --stage-header; display: flex; align-items: center; gap: var(--space-8); flex: none; min-height: 48px; padding-inline: 16px; }
+.channelHeader .stageHeader { flex: 1; min-width: 0; min-height: 32px; padding-inline: 0 8px; }
+.stageHeader h2 { min-width: 0; overflow: hidden; color: var(--text-strong); text-overflow: ellipsis; white-space: nowrap; }
 .stageHeader > :not(h2) { flex-shrink: 0; }
+.stageHeader > :last-child:not(.stageCounts) { margin-inline-start: auto; }
+.stageDivider { width: 1px; height: 24px; margin-inline: 8px; background: var(--primary-560); }
 .stageLive {
   padding: 2px 6px;
   border-radius: var(--radius-xs);
@@ -26,27 +25,26 @@
   line-height: 16px;
   font-weight: 700;
 }
-.stagePeople { container-type: inline-size; flex: 1; min-height: 0; padding: 8px 24px 24px; }
+.stagePeople { flex: 1; min-height: 0; padding: 0 16px 88px; }
+.stageMain[data-active=true] .stagePeople { background: var(--black); }
 .stageCounts { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); font-size: 14px; line-height: 18px; }
-.stageCounts span + svg { margin-inline-start: var(--space-8); }
+.stageCounts span + svg { margin-inline-start: var(--space-4); }
 .stageSection {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
   width: 100%;
-  min-height: 48px;
-  padding: 0 var(--space-8);
-  border-radius: var(--radius-sm);
+  height: 48px;
+  margin-bottom: 12px;
+  padding: 0;
+  border-bottom: 1px solid var(--border-subtle);
   background: transparent;
   color: var(--text-strong);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 20px;
   text-align: start;
 }
-.stageSection:hover { background: var(--background-mod-subtle); }
+.stageSection > svg:first-child { margin-inline-end: 16px; }
+.stageSection > span:first-of-type { margin-inline-end: 12px; }
 .stageSectionChevron { flex: none; margin-inline-start: auto; }
-.stageSection[aria-expanded=false] .stageSectionChevron { transform: rotate(-90deg); }
+.stageSection[aria-expanded=false] .stageSectionChevron { transform: rotate(180deg); }
 .stageSpeakerSummary { display: flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden; }
 .stageRequestsToggle { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); background: transparent; color: var(--interactive-icon-default); }
 .stageRequestsToggle:hover { background: var(--background-mod-strong); }
@@ -62,66 +60,48 @@
   line-height: 16px;
   font-weight: 700;
 }
-.stageSpeakers, .stageAudience { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr)); gap: 20px 8px; }
-.stageSpeakers, .stageAudience { padding: 8px 0 24px; }
-.stageSpeakers { grid-template-columns: repeat(auto-fill, minmax(min(100%, 144px), 1fr)); }
-.stageParticipant { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); min-width: 0; }
-.stageCamera {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--background-base-lower);
-}
-.stageSpeakers .streamTile { width: 100%; }
-@container (width >= 296px) {
-  .stageParticipant:has(.stageCamera), .stageSpeakers .streamTile { grid-column: span 2; }
-}
-.stageSpeakers .streamTile[data-focused=true] { grid-column: 1 / -1; grid-row: 1; max-height: 60vh; }
-.stageParticipant[data-speaking] .stageCamera { outline: 2px solid var(--status-speaking); }
-.stageName { max-width: 100%; gap: var(--space-4); font-size: 14px; line-height: 20px; font-weight: 500; }
-.stageName svg { flex: none; vertical-align: middle; color: var(--icon-subtle); }
-.stageName span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stageSpeakers .stageName { font-size: 16px; font-weight: 600; }
-.stageModerate { gap: var(--space-4); color: var(--text-subtle); font-size: 12px; }
-.stageHost {
-  position: absolute;
-  inset: 0 0 auto auto;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--control-overlay-secondary-background-default);
-}
-.stageFooter { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px 16px; }
+.stageSpeakers { --columns: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
+@container stage (width < 824px) { .stageSpeakers { --columns: 3; } }
+@container stage (width < 624px) { .stageSpeakers { --columns: 2; } }
+@container stage (width < 424px) { .stageSpeakers { --columns: 1; } }
+.stageSpeakers > * { width: calc((100% - 8px * (var(--columns) - 1)) / var(--columns)); }
+.stageTile { position: relative; }
+.stageTile > .callTile { width: 100%; }
+.stageFocused { display: flex; justify-content: center; margin-block: 0 12px; }
+.stageFocused > * { width: min(100% - 32px, 75% + 8px); }
+.stageFocused[data-large=true] > * { width: 100%; }
+.stageAudience { display: grid; grid-template-columns: repeat(auto-fill, 102px); justify-content: space-around; }
+.stageListener { width: 102px; height: 98px; padding: 0; text-align: center; color: var(--text-strong); background: var(--black); border-radius: 8px; }
+.stageListener:hover { background: var(--background-base-lowest); }
+.stageListenerFace { position: relative; display: block; width: 56px; height: 56px; margin: 8px auto; }
+.stageHand { position: absolute; top: -3px; inset-inline-end: -3px; display: flex; padding: 2px; color: var(--black); background: var(--text-strong); background-clip: padding-box; border: 3px solid var(--black); border-radius: 50%; }
+.stageHand[data-invited=true] { color: var(--text-strong); background-color: var(--green-360); }
+.stageListenerName { display: block; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stageListenerName svg { margin-inline-start: 4px; vertical-align: text-top; }
+.stageHost { position: absolute; z-index: 1; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--control-overlay-secondary-background-default); pointer-events: none; }
+.stageFooter { position: absolute; z-index: 2; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 16px 16px; pointer-events: none; }
+.stageFooter > * { pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) { .stageHeader, .stageFooter { transition: transform .2s ease-in-out, opacity .2s ease-in-out; } }
+.stageMain[data-idle=true]:not(:has(:focus-visible, [aria-expanded=true]:not(.stageSection))) { cursor: none; }
+.stageMain[data-idle=true]:not(:has(:focus-visible, [aria-expanded=true]:not(.stageSection))) :is(.stageHeader, .stageFooter) { opacity: 0; }
 .stageStatus { color: var(--text-feedback-warning); }
 .stagePrompts { display: grid; gap: var(--space-8); width: min(100%, 440px); }
-.stageTray { display: flex; justify-content: center; gap: 8px; max-width: 100%; }
-.stageTray > * { flex: none; }
-.stageTray button[aria-pressed=true].active { background: var(--background-feedback-mod-positive); color: var(--text-feedback-positive); }
-.stageHangup { gap: 1px; }
-.stageHangup button.callHangup { background: var(--control-critical-primary-background-default); color: var(--control-critical-primary-icon-default); }
+.stageTray { width: 100%; }
 .stageInvitation { display: flex; align-items: center; gap: var(--space-8); }
-.callTray .stageInvitation .button { width: auto; height: auto; padding: 4px 12px; background: var(--control-primary-background-default); color: var(--control-primary-text-default); }
-.callTray .stageInvitation .button + .button { background: var(--control-secondary-background-default); color: var(--control-secondary-text-default); }
 .stageStart {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-height: 0;
   padding: 16px;
   overflow-y: auto;
 }
 .stageStart > :not(.stageStartTitle, .stageWaitingPeople) { width: min(100%, 440px); }
-.stageStartTitle { display: grid; gap: var(--space-8); margin-bottom: var(--space-12); text-align: center; }
-.stageWaitingPeople { display: flex; align-items: center; gap: var(--space-8); }
+.stageStartTitle { display: grid; gap: var(--space-8); margin-block: 24px 16px; text-align: center; }
+.stageWaitingPeople { display: flex; align-items: center; gap: var(--space-8); max-width: 400px; margin-top: 16px; }
 .stageWaitingPeople .voice-participants { flex: none; margin: 0; }
 .stageOption {
   box-sizing: border-box;
@@ -143,18 +123,19 @@
 .stageOptionText { flex: 1; min-width: 0; }
 .stageLimit { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); padding: 12px 24px; background: var(--background-mod-subtle); }
 .stageLimitText { flex: 1; min-width: 200px; white-space: pre-line; }
-.stageWelcomePoint { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-8) var(--custom-modal-padding); }
-.stageWelcomePoint svg { flex: none; }
-.stageRequests { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 328px; border-inline-start: 1px solid var(--border-subtle); background: var(--background-base-lower); }
-.stageRequests header { display: flex; align-items: center; gap: var(--space-8); padding: 16px; }
+.stageWelcomePoint { display: flex; align-items: center; gap: var(--space-16); padding: 0 var(--custom-modal-padding); margin-bottom: var(--space-24); }
+.stageWelcomePoint svg { box-sizing: border-box; flex: none; padding: 12px; border-radius: 50%; background: var(--background-base-lowest); }
+.stageRequests { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 320px; margin-inline-start: 8px; border-radius: 8px 0 0 8px; background: var(--background-base-low); }
+.stageRequests header { display: flex; flex: none; align-items: center; gap: var(--space-8); height: 48px; padding-inline: 16px 8px; box-shadow: var(--elevation-low); }
 .stageRequests header h2 { flex: 1; }
-.stageRequestToggle { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: 12px 16px; }
-.stageRequestCount { padding: 12px 16px 4px; }
-.stageRequest { display: flex; align-items: center; gap: var(--space-8); padding: 4px 16px 4px 8px; }
-.stageRequestUser { flex: 1; display: flex; align-items: center; gap: var(--space-12); min-width: 0; padding: 4px 8px; border-radius: var(--radius-sm); background: transparent; text-align: start; }
-.stageRequestUser:hover { background: var(--background-mod-subtle); }
+.stageRequestToggle { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: 20px 16px 0; }
+.stageRequestCount { padding: 24px 16px 0; font-size: 14px; font-weight: var(--font-weight-medium); }
+.stageRequest { display: flex; align-items: center; gap: var(--space-8); padding: 16px 16px 0; }
+.stageRequestUser { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; padding: 0; background: transparent; text-align: start; }
 .stageRequestIdentity { min-width: 0; }
-.stageRequestsEmpty { display: grid; justify-items: center; gap: var(--space-8); padding: 32px 16px; text-align: center; color: var(--text-subtle); }
+.stageRequestsEmpty { display: grid; justify-items: center; padding: 32px 16px 24px; text-align: center; }
+.stageRequestsEmpty > * + * { margin-top: 16px; }
+.stageRequestsEmpty > :last-child { margin-top: 8px; }
 .stageForm { display: grid; gap: 16px; }
 .illustratedModal .stageForm { padding: var(--space-8) var(--custom-modal-padding); }
 @container preview (width < 760px) {
@@ -163,9 +144,8 @@
   .stageRoom:has(+ .voice-chat) .stagePeople { min-height: 120px; }
 }
 @container preview (width < 500px) {
-  .stageHeader, .stagePeople, .stageFooter { padding: 8px 12px; }
-  .stageCounts { display: none; }
-  .stageHeader h2 { font-size: 16px; line-height: 20px; }
+  .stagePeople { padding-inline: 12px; }
+  .stageCounts, .stageDivider { display: none; }
   .stageHeader > svg { display: none; }
 }
 @container stage (width < 700px) {

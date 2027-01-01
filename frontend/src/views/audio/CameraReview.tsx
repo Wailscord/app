@@ -40,10 +40,8 @@ function CameraPreview({ label, subtitle, confirm, close, live, background, sele
     confirm(request);
   }
   return <Modal title={t(live ? "LAwwbQ" : "/HITVD")} subtitle={subtitle} className="videoConfirmation" onClose={close}
-    onClosing={() => test.stop()} footer={<>
-      <Checkbox labelType="secondary" checked={always} onChange={setAlways}>{t("3Ppr1h")}</Checkbox>
-      <Button disabled={!ready} onClick={share}>{label}</Button>
-    </>}>
+    onClosing={() => test.stop()} footerInput={<Checkbox labelType="secondary" checked={always} onChange={setAlways}>{t("3Ppr1h")}</Checkbox>}
+    footer={<Button disabled={!ready} onClick={share}>{label}</Button>}>
     <div className="cameraReviewFrame">
       <video className="cameraReview" ref={ref} muted playsInline aria-label={t("8B0UDr")} />
       {failed ? <Text role="alert" color="text-overlay-light">{t("8n9gj5")}</Text> : !ready && <Spinner aria-label={t("pfChQr")} />}

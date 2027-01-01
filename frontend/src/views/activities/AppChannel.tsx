@@ -34,7 +34,7 @@ export function AppChannel({ channel }: { channel: Channel }) {
     <ChannelHeader channel={channel} icon={app && <AppIcon app={app} size={20} />} voiceChat={{ open, toggle, full: open && full, showChat }} />
     <div className="voice-room-body">
       <div className={cx("voice-room-main", open && full && "appChannelChat")}>
-        <RoomApplicationPrompt {...elsewhere ? { app: undefined, title: t("2KIDX+") } : room} />
+        <RoomApplicationPrompt {...elsewhere ? { description: t("2KIDX+") } : room} />
         {open && <section className="voice-chat" aria-label={t("/VQax8")}>
           <MessageList channelId={channel.id} guildId={channel.guild_id ?? null} />
           <Composer channel={channel} />

@@ -3,20 +3,23 @@ import {
   Anchor, AnchoredLayer, Badge, Button, Heading, KeyCombo, Modal, NewBadge, Scroller, Text, Tooltip, useEscapeLayer,
 } from "@/components/common";
 import { t, tx } from "@/i18n";
-import { ChevronSmallRightIcon, ClipsIcon, SettingsIcon } from "@/icons";
+import { ChevronSmallRightIcon, ClipsIcon, PencilIcon, SettingsIcon, ShareIcon, StarIcon, StarOutlineIcon, TrashIcon } from "@/icons";
 import { clipKeybind, useKeybinds } from "@/keybinds";
 import { formatDate } from "@/utils/dates";
-import { mediaTime } from "@/views/chat/accessories/media";
+import { mediaTime } from "@/views/chat/accessories/mediaTime";
 import { openModal } from "@/views/menus/shared";
 import { canStageClips, useClipTarget, type ClipTarget } from "@/views/composer/clipDraft";
 import { openSettings } from "@/views/settings/store";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { useClipCapture, type ClipSource } from "./capture";
 import { ClipConsent } from "./ClipControl";
-import { ClipActions } from "./ClipActions";
-import { ClipGallery } from "./ClipGallery";
+import { confirmDelete } from "./ClipActions";
+import { ClipGallery, openEditor } from "./ClipGallery";
+import { openClipMenu } from "./ClipMenu";
+import { shareClips } from "./ClipShare";
+import { ClipStill } from "./ClipStill";
 import { clipName } from "./browse";
-import { useClipLibrary, useClipPreview, type ClipLibrary, type ClipSession, type LocalClip } from "./library";
+import { toggleClipFavorite, useClipLibrary, type ClipLibrary, type ClipSession, type LocalClip } from "./library";
 import { useClipSettings } from "./clipSettings";
 import { clipEncoding } from "./recorder";
 import "./accountClips.css";
@@ -34,14 +37,18 @@ export function pickClips(target: ClipTarget) {
   if (canStageClips(target)) openModal(close => <GalleryModal owner={target.owner} target={target} close={close} />);
 }
 
-export function GalleryModal({ owner, initialId, close, target }: { owner: ClipSession; initialId?: string; close(): void; target?: ClipTarget }) {
+function GalleryModal({ owner, initialId, close, target }: { owner: ClipSession; initialId?: string; close(): void; target?: ClipTarget }) {
   const library = useClipLibrary();
   const current = useClipTarget(target) && library.owner === owner && !owner.signal.aborted;
   useEffect(() => { if (!current) close(); }, [current, close]);
   if (!current) return null;
-  return <Modal title={t("z2jK6X")} className="clipsBrowserModal" size="xxl" onClose={close}>
-    {library.loading || library.error ? <LibraryState library={library} /> : <ClipGallery library={library} initialId={initialId} close={close} target={target} />}
+  return <Modal aria-label={t("z2jK6X")} className="clipsBrowserModal" size="xxl" onClose={close}>
+    {library.loading || library.error ? <LibraryState library={library} /> : <ClipGallery library={{ ...library, owner }} initialId={initialId} close={close} target={target} />}
   </Modal>;
+}
+
+export function openGallery(owner: ClipSession, initialId?: string) {
+  openModal((close) => <GalleryModal owner={owner} initialId={initialId} close={close} />);
 }
 
 function EnableClips({ owner, source, close }: { owner: ClipSession; source: ClipSource; close(): void }) {
@@ -73,31 +80,34 @@ function EmptyClips({ owner, dismiss, shortcut }: { owner: ClipSession; dismiss(
 }
 
 interface RecentClipProps {
+  owner: ClipSession;
   clip: LocalClip;
   fresh: boolean;
-  openGallery(id: string): void;
   dismiss(): void;
 }
 
-function RecentClip({ clip, fresh, openGallery, dismiss }: RecentClipProps) {
-  const [hovered, hover] = useState(false);
-  const [focused, focus] = useState(false);
-  const [failed, fail] = useState(false);
-  const preview = useClipPreview(!failed && (hovered || focused) ? clip : undefined);
-  const date = formatDate(clip.createdAt, "L LT");
-  const label = `${clipName(clip)} ${date} ${mediaTime(clip.durationMs / 1000)}`;
-  return <div className="accountClipsCard" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}
-    onFocus={() => focus(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) focus(false); }}>
-    <button className="accountClipsPicture wc-focus-ring" type="button" aria-label={`${t("Rv0sxT")} ${label}`} onClick={() => openGallery(clip.id)}>
-      {preview ? <video key={preview} src={`${preview}#t=0.001`} muted playsInline preload="metadata" aria-hidden
-        disablePictureInPicture disableRemotePlayback onError={() => fail(true)} /> : <>
-        <ClipsIcon size="sm" color="currentColor" />
-        <Text tag="span" variant="body-sm/medium" lineClamp={1}>{clipName(clip)}</Text>
-        <Text tag="span" variant="body-xs/normal" color="text-muted">{date} &middot; {mediaTime(clip.durationMs / 1000)}</Text>
-      </>}
+function RecentClip({ owner, clip, fresh, dismiss }: RecentClipProps) {
+  const label = `${clipName(clip)} ${formatDate(clip.createdAt, "L LT")} ${mediaTime(clip.durationMs / 1000)}`;
+  const favorite = t(clip.isFavorite ? "IZsalP" : "ihBfyA");
+  const edit = () => { dismiss(); openEditor(owner, clip); };
+  const share = () => { dismiss(); shareClips(owner, [clip]); };
+  return <div className="accountClipsCard" onContextMenu={(event) => openClipMenu(event, clip, { edit, share })}>
+    <button className="accountClipsPicture wc-focus-ring" type="button" aria-label={`${t("bt75uw")} ${label}`} title={label} onClick={edit}>
+      <ClipStill owner={owner} clip={clip} />
     </button>
     {fresh && <div className="accountClipsNew"><NewBadge /></div>}
-    <div className="accountClipsActions"><ClipActions clip={clip} dismiss={dismiss} /></div>
+    <div className="accountClipsActions">
+      <div>
+        <Tooltip text={favorite}><Button variant="overlay-secondary" size="small" icon={clip.isFavorite ? StarIcon : StarOutlineIcon}
+          aria-label={favorite} aria-pressed={!!clip.isFavorite} onClick={() => toggleClipFavorite([clip])} /></Tooltip>
+        <Tooltip text={t("oyYWHE")}><Button variant="overlay-secondary" size="small" icon={TrashIcon}
+          aria-label={t("oyYWHE")} onClick={() => { dismiss(); confirmDelete([clip]); }} /></Tooltip>
+      </div>
+      <div>
+        <Button variant="overlay-secondary" size="small" fullWidth icon={PencilIcon} onClick={edit}>{t("bt75uw")}</Button>
+        <Button size="small" fullWidth icon={ShareIcon} onClick={share}>{t("RDE0Sc")}</Button>
+      </div>
+    </div>
   </div>;
 }
 
@@ -129,10 +139,10 @@ function ClipsRow({ owner, library, onClose }: { owner: ClipSession; library: Cl
   useEffect(() => {
     if (open === "focus") layer.current?.querySelector("button")?.focus();
   }, [open]);
-  function showGallery(initialId?: string) {
+  function showGallery() {
     if (owner.signal.aborted || hidePersonalInformation(useStreamerMode.getState())) return;
     onClose();
-    openModal((close) => <GalleryModal owner={owner} initialId={initialId} close={close} />);
+    openGallery(owner);
   }
   function navigate(event: KeyboardEvent<HTMLLIElement>) {
     const panel = layer.current;
@@ -181,8 +191,8 @@ function ClipsRow({ owner, library, onClose }: { owner: ClipSession; library: Cl
         {library.loading || library.error ? <LibraryState library={library} /> : !clips.length ?
           <EmptyClips owner={owner} shortcut={shortcut} dismiss={onClose} /> :
           <Scroller fade className="accountClipsGrid">
-            {clips.slice(0, previewLimit).map((clip) => <RecentClip key={clip.id} clip={clip} fresh={newClipIds.includes(clip.id)}
-              dismiss={onClose} openGallery={showGallery} />)}
+            {clips.slice(0, previewLimit).map((clip) => <RecentClip key={clip.id} owner={owner} clip={clip} fresh={newClipIds.includes(clip.id)}
+              dismiss={onClose} />)}
             {clips.length > previewLimit && <Button variant="secondary" size="small" onClick={() => showGallery()}>{t("55C2MH")}</Button>}
           </Scroller>}
       </div>}

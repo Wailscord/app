@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Tooltip, openContextMenu } from "@/components/common";
+import { useLayoutEffect, useRef, useState, type ComponentPropsWithRef } from "react";
+import { Popout, Tooltip } from "@/components/common";
 import { ChannelType, type VoiceState } from "@/discord/types";
 import { t } from "@/i18n";
 import { CircleErrorIcon, VideoDenyIcon, VideoIcon, VideoSlashIcon } from "@/icons";
@@ -16,6 +16,7 @@ import { CameraMenu } from "./IncomingCamera";
 import { openCallCamera } from "./VideoMenu";
 import { StreamInfo } from "./StreamInfo";
 import type { CallVideo, CameraStatus } from "./callVideo";
+import { TrayButton } from "./TrayButton";
 
 function useCameraLabel(channelId: string, status: CameraStatus) {
   const channel = useChannel(channelId), guild = useGuild(channel?.guild_id);
@@ -34,8 +35,9 @@ function DeviceMenu({ live, review, close }: { live: boolean; review(): void; cl
   return <CameraMenu inventory={inventory} background={live} settings review={review} close={close} />;
 }
 
-export function CameraControl({ channelId, labelled }: { channelId: string; labelled?: boolean }) {
+export function CameraControl({ channelId, labelled, tray }: { channelId: string; labelled?: boolean; tray?: boolean }) {
   const status = useLiveVoice((s) => s.camera);
+  const [menu, setMenu] = useState(false);
   const [review, setReview] = useState<CallVideo>();
   const sharing = status === "on" || status === "pending";
   const blocked = useVideoBlocked();
@@ -51,18 +53,34 @@ export function CameraControl({ channelId, labelled }: { channelId: string; labe
   useCallControl("toggleCamera", toggle);
   const label = useCameraLabel(channelId, status);
   const Icon = blocked ? VideoDenyIcon : sharing ? VideoIcon : VideoSlashIcon;
+  const unavailable = status === "unavailable";
+  const state = { "aria-disabled": unavailable && !blocked, "aria-pressed": sharing, "aria-busy": status === "pending", onClick: toggle };
+  const devices = (close: () => void) => <DeviceMenu live={sharing} close={close} review={() => openCallCamera(channelId)} />;
   return <>
-    <Tooltip text={label}>
-      <button type="button" className="pbtn_button pbtn_enabled callCamera wc-focus-ring" aria-label={label}
-        aria-disabled={status === "unavailable" && !blocked} aria-pressed={sharing} aria-busy={status === "pending"} onClick={toggle}
-        onContextMenu={(event) => openContextMenu(event, (close) => <DeviceMenu live={sharing} close={close} review={() => openCallCamera(channelId)} />)}>
-        <Icon size="refresh_sm" />{labelled && t("FlNoSV")}
-      </button>
-    </Tooltip>
+    {tray ? <TrayButton icon={Icon} label={label} color={sharing ? "green" : undefined} {...state}
+      menu={unavailable ? undefined : { label: t("jO7lgy"), color: sharing ? "green" : undefined, align: "right", render: devices }} /> :
+      <Popout position="top" animation="fade" shouldShow={menu} onRequestClose={() => setMenu(false)} renderPopout={({ closePopout }) => devices(closePopout)}>
+        <PanelCamera {...state} label={label} icon={Icon} menu={() => { if (!unavailable) setMenu(true); }}>{labelled && t("FlNoSV")}</PanelCamera>
+      </Popout>}
     {reviewing && <CameraReview label={t("kgIe9a")} close={() => setReview(undefined)} confirm={camera => {
       if (getCallVideo(channelId) === review && useLiveVoice.getState().camera === "off") review.toggle(camera);
     }} />}
   </>;
+}
+
+interface PanelProps extends ComponentPropsWithRef<"button"> {
+  label: string;
+  icon: typeof VideoIcon;
+  menu(): void;
+}
+
+function PanelCamera({ label, icon: Icon, menu, children, ...props }: PanelProps) {
+  return <Tooltip text={label} shouldShow={!props["aria-expanded"]}>
+    <button type="button" className="pbtn_button pbtn_enabled callCamera wc-focus-ring" aria-label={label} {...props}
+      onContextMenu={(event) => { event.preventDefault(); menu(); }}>
+      <Icon size="refresh_sm" />{children}
+    </button>
+  </Tooltip>;
 }
 
 export function BackgroundWarning({ state }: { state: VoiceState }) {

@@ -13,6 +13,7 @@ async function capture(canvas: HTMLCanvasElement, owner: ClipSession, clip: Loca
   const url = URL.createObjectURL(new Blob([unbase64(data)], { type: "video/mp4" }));
   try {
     video.muted = video.playsInline = true;
+    video.preload = "auto";
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(6000)]);
     await new Promise<void>(resolve => {
       const done = () => { deadline.removeEventListener("abort", done); resolve(); };

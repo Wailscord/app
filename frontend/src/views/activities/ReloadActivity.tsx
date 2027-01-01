@@ -8,12 +8,11 @@ const HIDDEN = "wailscord:hide-activity-reload-warning";
 
 function ReloadActivity({ reload, close }: { reload(): void; close(): void }) {
   const [hide, setHide] = useState(false);
-  return <Modal title={t("ye21jI")} subtitle={t("hbagWD")} onClose={close} footer={<>
+  return <Modal title={t("ye21jI")} subtitle={t("hbagWD")} onClose={close}
+    footerInput={<Checkbox checked={hide} onChange={setHide}>{t("wGAwOS")}</Checkbox>} footer={<>
     <Button variant="secondary" onClick={close}>{t("B8pz37")}</Button>
     <Button onClick={() => { if (hide) writeJSON(HIDDEN, true); close(); reload(); }}>{t("makWn9")}</Button>
-  </>}>
-    <Checkbox checked={hide} onChange={setHide}>{t("wGAwOS")}</Checkbox>
-  </Modal>;
+  </>} />;
 }
 
 export function confirmActivityReload(reload: () => void) {

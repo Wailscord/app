@@ -1,18 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Button, ContextMenu, Slider, Spinner, Tooltip, openContextMenu, type MenuEntry } from "@/components/common";
 import type { Channel, VoiceState } from "@/discord/types";
 import { S, t } from "@/i18n";
-import { EyePlusIcon, PauseIcon, ScreenStreamIcon, ScreenXIcon, VoiceNormalIcon, VoiceXIcon, WindowLaunchIcon } from "@/icons";
+import { EyePlusIcon, MoreHorizontalIcon, PauseIcon, ScreenIcon, VoiceNormalIcon, VoiceXIcon, WindowLaunchIcon } from "@/icons";
+import { proxied } from "@/platform/native";
 import { getCurrentUserId, isBlockedOrIgnored, useMember, useRelationship, useUser } from "@/stores";
 import { useAccess } from "@/stores/channelAccess";
 import { useRolePreview } from "@/stores/rolePreview";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { displayName } from "@/utils";
+import { useStreamPreview } from "@/views/members/activity/ActivityRoom";
 import { voiceEntryAllowed } from "./calls";
 import { attachStream, setStreamVolume, stopWatching, toggleStreamMute, useStreamAudio, useWatching, watchStream } from "./watchStream";
 import { clearStreamFailure, useStreamFeedback } from "./streamFeedback";
 import { setShareHidden, stopSharing, useScreenShare } from "./shareScreen";
 import { SharePreview } from "./SharePreview";
+import { TileButton } from "./TileButton";
 import { useShareItems } from "./VideoMenu";
 import { StreamLive } from "./StreamLive";
 import { StreamFailure } from "./StreamNotice";
@@ -24,6 +27,8 @@ import { WatchDrawing } from "./drawing/Overlay";
 import { useStreamView } from "./streamView";
 import { useStreamPrivacyItem, VerifiedShield } from "./VoiceVerification";
 import type { StreamDetail } from "./callVideo";
+import { CallHeaderContext, HeaderTool } from "./CallHeaderSlots";
+import { CallWindowContext } from "./detached/Controls";
 import { detached } from "./detached/target";
 import { detachCall, tileTarget, useDetached, useWindowAccess } from "./detached/windows";
 import "./streamTile.css";
@@ -77,6 +82,21 @@ function StreamAudio({ owner, watch }: { owner: string; watch: number }) {
   </>;
 }
 
+function StreamMute({ owner, watch }: { owner: string; watch: number }) {
+  const { muted } = useStreamAudio(owner);
+  return <TileButton label={t(muted ? "YqAjXy" : "w4m945")} icon={muted ? VoiceXIcon : VoiceNormalIcon} aria-pressed={muted} onClick={() => toggleStreamMute(watch)} />;
+}
+
+function OptionsButton({ open }: { open(event: MouseEvent): void }) {
+  return <TileButton label={t("+1H47t")} icon={MoreHorizontalIcon} aria-haspopup="menu" onClick={open} />;
+}
+
+function StreamCover({ channel, state }: { channel: Channel; state: VoiceState }) {
+  const target = channel.guild_id ? { guildId: channel.guild_id, channelId: channel.id, streamUserId: state.user_id, channelType: channel.type } : undefined;
+  const preview = proxied(useStreamPreview(target, state));
+  return preview && <img className="streamCover" src={preview} alt="" draggable={false} />;
+}
+
 interface StreamTileProps {
   channel: Channel;
   state: VoiceState;
@@ -106,7 +126,16 @@ function OwnStreamMenu({ state, channel, share, pop, close }: Pick<StreamTilePro
   ]} />;
 }
 
+function StreamBadges({ raised, live, viewers }: { raised: boolean; live: ReactNode; viewers: ReactNode }) {
+  if (!raised) return <>{live}{viewers}</>;
+  return <>
+    {viewers && <HeaderTool place="viewers">{viewers}</HeaderTool>}
+    <HeaderTool place="live">{live}</HeaderTool>
+  </>;
+}
+
 function OwnStreamTile({ state, channel, focused, select }: StreamTileProps) {
+  const raised = useContext(CallHeaderContext) != null && focused;
   const { name, user } = useTileIdentity(channel, state);
   const screen = useScreenShare();
   const { share, hidden, paused, reconnecting, viewers, profile, problem } = screen;
@@ -124,28 +153,25 @@ function OwnStreamTile({ state, channel, focused, select }: StreamTileProps) {
   const status = hidden || withheld ? t("epU4Ec") : reconnecting ? t("pdFFK+") : paused ? t("5q17w5") :
     screen.phase !== "connected" ? t("MzW9sN") : undefined;
   const restore = () => setShareHidden(share, false);
+  const openMenu = (event: MouseEvent) => openContextMenu(event, close => <OwnStreamMenu channel={channel} state={state} share={share} pop={pop} close={close} />);
   return <div className="callTile streamTile ownStreamTile" role="group" aria-label={t("gHPz3Q", { streamerName: user?.username ?? name })} data-focused={focused} data-watching={!hidden}
-    onContextMenu={event => openContextMenu(event, close => <OwnStreamMenu channel={channel} state={state} share={share} pop={pop} close={close} />)}>
+    onContextMenu={openMenu}>
     {!status && <SharePreview key={share} share={share} focused={focused} />}
     <button type="button" className="streamFocus wc-focus-ring" aria-pressed={focused} aria-label={focusLabel} title={focusLabel}
       onClick={() => hidden && !withheld ? restore() : select(!focused)} />
-    <StreamLive own problem={problem} quality={profile && { height: profile.resolution, fps: profile.fps }} />
-    {pop && <Tooltip text={t("Cm4aDQ")}><button type="button" className="callTilePopout wc-focus-ring" aria-label={t("Cm4aDQ")} onClick={pop}>
-      <WindowLaunchIcon size="refresh_sm" /></button></Tooltip>}
-    {viewers && !withheld && <StreamViewers viewers={viewers} channel={channel} compact={!focused} />}
-    <span className="tileLabel body-sm/medium"><ScreenStreamIcon size="xs" /><span className="tileName">{name}</span></span>
+    <StreamBadges raised={raised} live={<StreamLive own problem={problem} quality={profile && { height: profile.resolution, fps: profile.fps }} />}
+      viewers={viewers && !withheld && <StreamViewers viewers={viewers} channel={channel} compact={!focused} />} />
+    <span className="tileLabel body-md/normal"><ScreenIcon size="xs" /><span className="tileName">{name}</span></span>
     {status && <div className="callPictureMessage" role="status">{status}
       {!hidden && !withheld && (reconnecting || paused) && <small>{t(reconnecting ? "+PuO2N" : "LV1NSN")}</small>}
       {hidden && !withheld && <Button variant="overlay-secondary" size="small" onClick={restore}>{t("7Xq/nV")}</Button>}
     </div>}
-    {!hidden && <div className="streamControls">
-      <Tooltip text={t("S5anIc")}><Button variant="danger" size="small" icon={ScreenXIcon} aria-label={t("S5anIc")}
-        onClick={() => { if (useScreenShare.getState().share === share) stopSharing(); }}>{t("S5anIc")}</Button></Tooltip>
-    </div>}
+    {!focused && <div className="tileActions"><OptionsButton open={openMenu} /></div>}
   </div>;
 }
 
 function RemoteStreamTile({ channel, state, focused, select }: StreamTileProps) {
+  const raised = useContext(CallHeaderContext) != null && focused;
   const { name, user } = useTileIdentity(channel, state);
   const stream = useWatching(s => s.streams.find(w => w.channelId === channel.id && w.ownerId === state.user_id && w.sessionId === state.session_id));
   const notice = useStreamFeedback(({ tiles }) => {
@@ -153,6 +179,7 @@ function RemoteStreamTile({ channel, state, focused, select }: StreamTileProps) 
     return tile?.channelId === channel.id && tile.sessionId === state.session_id ? tile.kind : undefined;
   });
   const access = useWindowAccess(channel.id);
+  const detachedTile = !!useContext(CallWindowContext)?.tile;
   const popped = useDetached(items => detached(items, channel.id, state, true));
   const another = useWatching(s => s.streams.some(w => w.channelId === channel.id && w.ownerId !== state.user_id));
   const sharing = useScreenShare(s => s.channelId === channel.id && s.phase === "connected");
@@ -168,7 +195,6 @@ function RemoteStreamTile({ channel, state, focused, select }: StreamTileProps) 
   }
   const label = t("/DC1y9", { username: name });
   const focusLabel = `${label} (${t(focused ? "3jrUBj" : "np22FZ")})`;
-  const action = t(stream ? "q3O3J8" : "7Xq/nV");
   function toggle(add = false) {
     if (stream) {
       if (!useWatching.getState().streams.some(s => s.watch === stream.watch)) return;
@@ -176,9 +202,11 @@ function RemoteStreamTile({ channel, state, focused, select }: StreamTileProps) 
       if (focused && !popped) select(false);
     } else if (watchStream(channel.id, state, add || popped)) select(true);
   }
+  const openMenu = (event: MouseEvent) => openContextMenu(event, close => <StreamMenu channel={channel} state={state} watch={stream?.watch}
+    available={available} toggle={toggle} pop={canPop ? pop : undefined} close={close} />);
   return <div className="callTile streamTile" role="group" aria-label={t("gHPz3Q", { streamerName: user?.username ?? name })} data-focused={focused} data-watching={!!stream}
-    onContextMenu={event => openContextMenu(event, close => <StreamMenu channel={channel} state={state} watch={stream?.watch}
-      available={available} toggle={toggle} pop={canPop ? pop : undefined} close={close} />)}>
+    onContextMenu={openMenu}>
+    {!stream && !notice && <StreamCover channel={channel} state={state} />}
     {stream && !stream.reconnecting && <StreamPlayback key={stream.watch} watch={stream.watch} owner={stream.ownerId} focus={focused ? focus : undefined}
       paused={stream.paused} connected={stream.phase === "connected"} />}
     <button ref={focus} type="button" className="streamFocus wc-focus-ring" aria-pressed={focused} aria-label={focusLabel}
@@ -186,29 +214,28 @@ function RemoteStreamTile({ channel, state, focused, select }: StreamTileProps) 
         if (stream || notice) select(!focused);
         else toggle(event.shiftKey);
       }} />
-    <StreamLive problem={stream?.problem} quality={stream?.source} />
-    {canPop && <Tooltip text={t("Cm4aDQ")}><button type="button" className="callTilePopout wc-focus-ring" aria-label={t("Cm4aDQ")}
-      onClick={pop}><WindowLaunchIcon size="refresh_sm" /></button></Tooltip>}
-    {stream?.phase === "connected" && stream.viewers &&
-      <StreamViewers viewers={stream.viewers} channel={channel} compact={!focused} />}
-    <span className="tileLabel body-sm/medium"><ScreenStreamIcon size="xs" /><span className="tileName">{name}</span><VerifiedShield user={state.user_id} className="tileStatus" /></span>
+    {!(raised && notice) && <StreamBadges raised={raised} live={<StreamLive problem={stream?.problem} quality={stream?.source} />}
+      viewers={stream?.phase === "connected" && stream.viewers && <StreamViewers viewers={stream.viewers} channel={channel} compact={!focused} />} />}
+    <span className="tileLabel body-md/normal"><ScreenIcon size="xs" /><span className="tileName">{name}</span><VerifiedShield user={state.user_id} className="tileStatus" /></span>
     {stream?.reconnecting && <div className="streamNotice body-md/semibold" role="status">
       {t("pdFFK+")}
       <span className="streamErrorCode body-sm/semibold">{t("ejOT95", { errorCode: "2007" })}</span>
       <span className="streamHelp body-sm/medium">{t("+PuO2N")}</span>
     </div>}
-    {notice ? <StreamFailure kind={notice} close={close} /> : <div className="streamControls">
-      <Tooltip text={action}>
-        <Button size="small" variant={stream ? "danger" : "overlay-secondary"} icon={stream ? ScreenXIcon : ScreenStreamIcon}
-          aria-label={action} disabled={!stream && !available} onClick={event => toggle(event.shiftKey)}>
-          {stream ? action : <><span className="watchLong">{action}</span><span className="watchShort">{t("I6JG46")}</span></>}
-        </Button>
-      </Tooltip>
-      {!stream && admitted && !popped && (another || sharing) && <Tooltip text={t("wCrzut")}>
-        <Button size="small" variant="overlay-secondary" icon={EyePlusIcon} aria-label={t("wCrzut")} disabled={!available}
-          onClick={() => toggle(true)} />
+    {notice ? <StreamFailure kind={notice} focused={!!focused} close={close} /> : !stream && <div className="streamControls">
+      <Button variant="overlay-secondary" aria-label={t("7Xq/nV")} disabled={!available} onClick={event => toggle(event.shiftKey)}>
+        <span className="watchLong">{t("7Xq/nV")}</span><span className="watchShort">{t("I6JG46")}</span>
+      </Button>
+      {admitted && !popped && (another || sharing) && <Tooltip text={t("wCrzut")}>
+        <Button variant="overlay-secondary" icon={EyePlusIcon} aria-label={t("wCrzut")} disabled={!available} onClick={() => toggle(true)} />
       </Tooltip>}
-      {stream && <StreamAudio watch={stream.watch} owner={stream.ownerId} />}
+    </div>}
+    {stream && detachedTile && <div className="streamControls">
+      <StreamAudio watch={stream.watch} owner={stream.ownerId} />
+    </div>}
+    {!focused && <div className="tileActions">
+      <OptionsButton open={openMenu} />
+      {stream && <StreamMute watch={stream.watch} owner={stream.ownerId} />}
     </div>}
   </div>;
 }

@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { Text } from "@/components/common";
+import { Button, Text } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { refreshed } from "@/stores/copyRefresh";
 import { helpLink } from "@/views/settings/DataUsage";
 import { useSettingsNavigation } from "@/views/settings/navigation";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
-import { ButtonSetting, Card, Category, NavigatorSetting, Panel, ToggleSetting } from "@/views/settings/ui";
+import { ButtonSetting, Card, Category, NavigatorSetting, Panel, RelatedSettings, ToggleSetting } from "@/views/settings/ui";
+import { openGallery } from "./AccountClips";
 import { saveClip, stopClipping, useClipCapture, type ClipSource } from "./capture";
 import { ClipKeybind, ClipQuality, ClipStorage } from "./ClipCaptureSettings";
 import { ClipConsent, useCaptureDisclosure } from "./ClipControl";
-import { ClipGallery } from "./ClipGallery";
 import { useAutoClips } from "./clipSettings";
 import { useClipLibrary } from "./library";
 
@@ -29,7 +29,7 @@ function CaptureSettings() {
 
 export function ClipsPage() {
   const library = useClipLibrary();
-  const { available, loading, error, reload } = library;
+  const { available } = library;
   const hidden = useStreamerMode(hidePersonalInformation);
   const auto = useAutoClips();
   const { navigate } = useSettingsNavigation();
@@ -38,12 +38,12 @@ export function ClipsPage() {
       subtitle={tx(auto ? "6C94PY" : "dh7g+S", { $link: helpLink, learnMoreLink: "16861982215703" })}><CaptureSettings /></Category>}
     {available && <ClipQuality />}
     {available && <ClipStorage owner={library.owner} />}
-    <Category id="clip-gallery" title={t(auto ? "5pE8FG" : "U+rQfW")}>
-      {hidden ? <Text>{t("q9K7jp")}</Text> : loading ? <Text role="status">{t("MKDeyL")}</Text> : error ?
-        <ButtonSetting title={t("iufib1")} label={t("w3ND8L")} onClick={reload} /> : <ClipGallery library={library} />}
+    <Category id="clip-gallery" title={t("5pE8FG")} decoration={<Button variant="secondary" disabled={!library.owner}
+      onClick={() => library.owner && openGallery(library.owner)}>{t("5pE8FG")}</Button>}>
+      {hidden ? <Text>{t("q9K7jp")}</Text> : library.error && <ButtonSetting title={t("iufib1")} label={t("w3ND8L")} onClick={library.reload} />}
     </Category>
-    <Category id="clip-privacy" title={t("rPREPG")}>
+    <RelatedSettings>
       <NavigatorSetting title={t(refreshed("OAuOHD", "y1q1RR"))} subtitle={t(auto ? "ArBuEu" : "kyo3dJ")} onClick={() => navigate("data-privacy", "data-usage")} />
-    </Category>
+    </RelatedSettings>
   </Panel>;
 }

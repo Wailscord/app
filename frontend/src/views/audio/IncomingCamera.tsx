@@ -30,7 +30,8 @@ export function CameraMenu({ inventory, review, background = false, settings = f
     type: "radio", id: `videoinput-${value}`, label, disabled, checked: selected === value, action: () => select(value),
   }));
   return <ContextMenu variant="fixed" inline aria-label={t("F122Gz")} onClose={close} items={[
-    { type: "group", label: t("F122Gz"), items },
+    settings ? { type: "item", id: "videoinput-devices", label: t("F122Gz"), subtext: options.find(({ value }) => value === selected)?.label, children: items } :
+      { type: "group", label: t("F122Gz"), items },
     { type: "group", items: [
       { type: "item", id: "change-video-background", icon: background ? BlurBackgroundIcon : EyeIcon, label: t(background ? "mZKxHb" : "vkV93/"), action: review },
       ...(settings ? [{ type: "item" as const, id: "video-settings", icon: SettingsIcon, label: t("LKzQSF"), action: () => openSettings("camera") }] : []),

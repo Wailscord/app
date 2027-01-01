@@ -27,14 +27,18 @@ import { useAudio } from "./media";
 import type { useSoundLibrary } from "./soundLibrary";
 import { openSoundMenu } from "./SoundMenu";
 import { useSoundPreview } from "./soundPreview";
+import { TrayButton } from "./TrayButton";
 import "./audio.css";
 import "./voiceSoundboard.css";
 
-function SoundboardButton({ denial, fresh, ...props }: ComponentPropsWithRef<"button"> & { denial?: string; fresh?: boolean }) {
+function SoundboardButton({ denial, fresh, tray, ...props }: Omit<ComponentPropsWithRef<"button">, "color"> & { denial?: string; fresh?: boolean; tray?: boolean }) {
+  const dot = fresh && <span className="voiceSoundboardDot" aria-hidden />;
+  if (tray) return <TrayButton icon={SoundboardIcon} label={props["aria-label"] ?? t("6EJvHt")} tip={denial} aria-description={denial} aria-disabled={!!denial}
+    aria-haspopup="dialog" {...props}>{dot}</TrayButton>;
   return <Tooltip text={denial ?? props["aria-label"]} shouldShow={!props["aria-expanded"]}>
     <button type="button" className={`pbtn_button ${denial ? "pbtn_disabled" : "pbtn_enabled"} voiceSoundboardButton wc-focus-ring`}
       aria-description={denial} aria-disabled={!!denial} aria-haspopup="dialog" {...props}>
-      <SoundboardIcon size="refresh_sm" />{fresh && <span className="voiceSoundboardDot" aria-hidden />}
+      <SoundboardIcon size="refresh_sm" />{dot}
     </button>
   </Tooltip>;
 }
@@ -113,7 +117,7 @@ export function VoiceSoundboard({ call, tray = false }: { call: LiveCall; tray?:
     deafened || voice?.self_deaf || !call.canHear ? "X1lQli" : call.canSpeak ? "zl4Weq" : "etJjgW");
   return <>
     {!tray && allowed && guildId && <SoundboardWheel key={call.channelId} call={call} guildId={guildId} />}
-    <SoundboardButton ref={trigger} denial={denial} fresh={fresh} aria-label={t(fresh ? "D923q4" : tray ? "6EJvHt" : "OWQNYr")} aria-expanded={!!visible}
+    <SoundboardButton ref={trigger} tray={tray} denial={denial} fresh={fresh} aria-label={t(fresh ? "D923q4" : "6EJvHt")} aria-expanded={!!visible}
       aria-keyshortcuts="Meta+Shift+B Control+Shift+B" onMouseEnter={enter} onMouseLeave={exit}
       onClick={allowed ? visible && visible !== "hover" ? close : expand : undefined}
       onContextMenu={(event) => {
@@ -169,8 +173,8 @@ function SoundPicker({ call, close, mode, expand }: { call: LiveCall; close(): v
 function EntranceNotice({ close }: { close(): void }) {
   const tier = useCurrentUser()?.premium_type;
   return <div className="entranceUpsell">
-    <Heading variant="heading-md/semibold"><NitroWheelIcon size="sm" />{t("dTbAxx")}</Heading>
-    <Text variant="body-sm/normal">{t(tier === 2 ? "jqO5Qn" : tier ? "SblICW" : "f2qjw5")}</Text>
+    <Heading variant="heading-xs/semibold" color="text-strong"><NitroWheelIcon size="xs" color="var(--text-strong)" />{t("dTbAxx")}</Heading>
+    <Text variant="body-sm/normal" color="text-muted">{t(tier === 2 ? "jqO5Qn" : tier ? "SblICW" : "f2qjw5")}</Text>
     <Button size="small" onClick={() => { close(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
   </div>;
 }

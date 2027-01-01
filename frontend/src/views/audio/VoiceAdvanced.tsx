@@ -2,13 +2,12 @@ import { useContext, useState } from "react";
 import { ConfirmModal } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@/icons";
 import { getVoiceSessionId, useVoiceSessionId } from "@/stores/actions/voiceStatus";
 import { resetCameraVisibility } from "@/stores/participantVideo";
 import { getCurrentUserId, useUserStore } from "@/stores/user";
 import { isDeveloperMode, useUserSetting } from "@/stores/userSettings";
 import { RowQuery } from "../settings/search";
-import { ButtonSetting, Category, ControlItem, ToggleSetting } from "../settings/ui";
+import { Accordion, ButtonSetting, Category, ToggleSetting } from "../settings/ui";
 import { leaveVoice } from "./liveVoice";
 import { useAudio } from "./media";
 import { setStreamInfo, useStreamInfo } from "./streamInfoSettings";
@@ -17,13 +16,8 @@ function OverlaySetting() {
   const [expanded, setExpanded] = useState(false);
   const enabled = useStreamInfo(s => s.enabled);
   const searching = !!useContext(RowQuery);
-  const Chevron = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-  const title = t(expanded ? "/B4I8H" : "BTlsWH");
-  return <>
-    {!searching && <ControlItem title={title} aria-expanded={expanded} aria-label={title} trailing={<Chevron size="sm" />}
-      description={expanded ? null : t("la1Ys4")} onClick={() => setExpanded(!expanded)} />}
-    {(expanded || searching) && <ToggleSetting title={t("0CEP6e")} subtitle={t("kBXuW+")} value={enabled} onChange={setStreamInfo} />}
-  </>;
+  const setting = <ToggleSetting title={t("0CEP6e")} subtitle={t("kBXuW+")} value={enabled} onChange={setStreamInfo} />;
+  return searching ? setting : <Accordion title={t(expanded ? "/B4I8H" : "BTlsWH")} subtitle={t("la1Ys4")} expanded={expanded} onToggle={setExpanded}>{setting}</Accordion>;
 }
 
 function ResetVoice() {

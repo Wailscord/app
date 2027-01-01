@@ -1,0 +1,40 @@
+.shareSetup .modalHeader:not(:focus-within) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.shareSetup .modalBodyInner { display: flex; flex-direction: column; }
+.tabBar.shareTabs { display: flex; gap: var(--space-4); padding: var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--background-base-lowest); }
+.shareTabs .tabBarItem { display: flex; flex: 1 1 0; align-items: center; justify-content: center; height: auto; margin: 0; padding: 8px 16px; border: 0; border-radius: var(--radius-sm); color: var(--text-subtle); font-size: 14px; line-height: 14px; font-weight: var(--font-weight-medium); }
+.shareTabs .tabBarItem::after { display: none; }
+.shareTabs .tabBarItem:not(.selected):hover { background: var(--background-mod-subtle); }
+.shareTabs .tabBarItem.selected { background: var(--background-surface-high); color: var(--interactive-text-active); }
+.shareSource { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); box-sizing: border-box; min-height: min(360px, calc(100vh - 300px)); padding: var(--space-16) var(--space-40) var(--space-40); text-align: center; }
+.shareSource .screenQualityFields { width: 100%; text-align: start; }
+.shareSetup .modalActionBar { flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.shareSetup .modalActionBarTrailing { display: contents; }
+.shareSetup .modalActionBarTrailing > .button { flex: none; width: auto; }
+.shareSummary { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; margin-inline-end: var(--space-24); }
+.shareSummaryDetail { display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
+.shareSummaryDetail > span { overflow: hidden; text-overflow: ellipsis; }
+.shareSummaryDetail > span + span::before { content: "\2022"; margin-inline-end: var(--space-8); color: var(--background-mod-subtle); }
+.phone .shareSetup .modalActionBar { justify-content: flex-end; }
+.phone .shareSummary { flex: 0 0 100%; margin-inline-end: 0; }
+.phone .shareSource { padding-inline: 0; }
+.phone .shareSetup .modalActionBarTrailing > .button:first-of-type { flex: 1; }
+.shareMuted { display: flex; align-items: center; }
+.shareMuted svg { flex: none; margin-inline-end: 4px; }
+.shareQuality .tabBarItem[data-tab-id=hd] { color: var(--premium-nitro-pink-light); }
+.shareNitroOption { display: flex; align-items: center; gap: var(--space-4); }
+.shareNitro {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  margin-top: var(--space-8);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--premium-tier-2-purple-for-gradients), var(--premium-tier-2-purple-for-gradients-2), var(--premium-tier-2-pink-for-gradients));
+}
+.shareNitro > :first-child { display: flex; align-items: center; gap: 4px; }
+.shareNitro a { color: currentColor; font-weight: 700; text-decoration: underline; }
+.shareNitroButton { display: flex; align-items: center; gap: 4px; flex: none; padding: 4px 12px; border-radius: var(--radius-sm); background: var(--white); }
+.shareNitroButton span { color: transparent; background: linear-gradient(90deg, var(--premium-tier-2-purple-for-gradients), var(--premium-tier-2-purple-for-gradients-2), var(--premium-tier-2-pink-for-gradients)); background-clip: text; }

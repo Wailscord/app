@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Avatar, Popout, cx, type AvatarSize } from "@/components/common";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Avatar, Button, Popout, cx, type AvatarSize } from "@/components/common";
 import type { VoiceState } from "@/discord/types";
 import { t } from "@/i18n";
-import { BookIcon, ClockIcon, EmojiRelievedFaceIcon, GameControllerIcon, HeadphonesSlashIcon, LaptopIcon, MicrophoneSlashIcon, TvIcon } from "@/icons";
+import { BookIcon, ClockIcon, EmojiRelievedFaceIcon, GameControllerIcon, HeadphonesSlashIcon, LaptopIcon, MaximizeIcon, MicrophoneSlashIcon, TvIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useParticipantVideo, cameraHidden } from "@/stores/participantVideo";
 import { isBlockedOrIgnored, useRelationshipStore } from "@/stores/relationship";
@@ -23,15 +23,16 @@ import { postures, scenes, seatAt, seatLabel, type Background } from "./scene";
 
 const icons = { 1: EmojiRelievedFaceIcon, 2: BookIcon, 3: ClockIcon, 4: GameControllerIcon, 5: LaptopIcon };
 
-function PostureMenu({ room, status, close }: { room: Room; status?: number; close(): void }) {
-  return <div className="livingPostures" role="group" aria-label={t("LTAf2V")}>
-    {postures.map(posture => {
-      const Icon = icons[posture.id];
+function PostureMenu({ room, status, side, close }: { room: Room; status?: number; side: "left" | "right"; close(): void }) {
+  const choose = (next: number) => { void updateRoom(room, { status: next }); close(); };
+  return <div className="livingPostures" role="group" aria-label={t("LTAf2V")} data-side={side}>
+    {postures.map((posture, index) => {
       const selected = status === posture.id;
-      return <button key={posture.id} type="button" className="body-sm/medium wc-focus-ring" disabled={room.saving} aria-pressed={selected}
-        onClick={() => { void updateRoom(room, { status: selected ? 0 : posture.id }); close(); }}>
-        <Icon size="sm" />{t(posture.name)}{selected && <span className="body-xs/medium">{t("VkKicb")}</span>}
-      </button>;
+      return <div key={posture.id} style={{ "--step": index } as CSSProperties}>
+        <Button variant={selected ? "overlay-primary" : "overlay-secondary"} icon={icons[posture.id]} disabled={room.saving} aria-pressed={selected}
+          onClick={() => choose(selected ? 0 : posture.id)}>{t(posture.name)}</Button>
+        {selected && <Button variant="overlay-primary" icon={XSmallIcon} disabled={room.saving} aria-label={t("VkKicb")} onClick={() => choose(0)} />}
+      </div>;
     })}
   </div>;
 }
@@ -61,7 +62,8 @@ function Occupant({ room, channel, roster, size, state, person, background }: Se
   const place = useNoteTargets();
   const [pointed, point] = useState(false);
   const showMenu = !place && self && room.joined && room.bucket !== 4;
-  const Icon = state.self_stream && !disabled ? TvIcon : deaf ? HeadphonesSlashIcon : muted ? MicrophoneSlashIcon : undefined;
+  const side = x > 50 ? "left" : "right";
+  const Icon = deaf ? HeadphonesSlashIcon : muted ? MicrophoneSlashIcon : undefined;
   const avatar = user && !disabled ? displayAvatarURL(user, member, room.guild, !!speech, 96) : defaultAvatarURL(id);
   const button = <button type="button" className="livingPerson wc-focus-ring" {...!place && participantMenuProps(channel, state)} {...speech}
     aria-label={deaf || muted ? t(deaf ? "9hDjai" : "Hd1oVG", { username: label }) : label} title={label}
@@ -71,20 +73,22 @@ function Occupant({ room, channel, roster, size, state, person, background }: Se
     }} {...place?.({ x, y }, label)}>
     <span className="livingFace">
       <Avatar src={avatar} size={size} aria-hidden />
-      {video && <CameraTile key={state.session_id} channelId={room.id} userId={id} self={self} />}
+      {video && <><CameraTile key={state.session_id} channelId={room.id} userId={id} self={self} />
+        {!showMenu && <span className="livingExpand" aria-hidden><MaximizeIcon size="md" /></span>}</>}
     </span>
     {posture && !disabled && <RoomArt art={posture.art} className={cx("livingPosture", posture.id === 3 && "afk")} />}
+    {state.self_stream && !disabled && <span className="livingStreaming"><TvIcon size="custom" width={size / 4} height={size / 4} color="var(--white)" /></span>}
     {Icon && <span className="livingBadge"><Icon size="custom" width={size / 4} height={size / 4} /></span>}
     <LocalMuteIcon userId={id} name={name} />
     {roster?.effectSession && !hidden && <VoiceEffectTarget targets={roster.targets} state={state} name={name} />}
   </button>;
   const streaming = !!state.self_stream && !self && !disabled && !place;
   return <div className="livingOccupant" role="listitem" onMouseEnter={() => point(true)} onMouseLeave={() => point(false)}
-    onFocus={() => point(true)} onBlur={() => point(false)} data-dim={scene.dim.includes(seat)} style={{
+    onFocus={() => point(true)} onBlur={() => point(false)} data-dim={scene.dim.includes(seat)} data-action={showMenu || video} style={{
     left: `${x}%`, top: `${y}%`, zIndex: Math.round(1000 * y),
   }}>
-    {showMenu ? <Popout position={x > 50 ? "left" : "right"} renderPopout={({ closePopout }) =>
-      <PostureMenu room={room} status={person.status_id} close={closePopout} />}>
+    {showMenu ? <Popout position={side} spacing={-16} animation="none" renderPopout={({ closePopout }) =>
+      <PostureMenu room={room} side={side} status={person.status_id} close={closePopout} />}>
       {button}
     </Popout> : button}
     {streaming && pointed && <WatchFromSeat channel={channel} room={room} roster={roster} state={state} name={name} avatar={proxied(avatar)} />}

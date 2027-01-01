@@ -13,7 +13,7 @@ export function VoiceIntro({ target }: { target: RefObject<HTMLElement | null> }
   const [done, setDone] = useState(() => readJSON(key, false));
   if (done || !account || Date.now() - timestampFromId(account) > WEEK) return null;
   return <AnchoredLayer target={target} position="top" align="center" spacing={8}>
-    {() => <div className="voiceIntro" role="dialog" aria-label={t("ba/rL2")}>
+    {() => <div className="voiceIntro theme-light" role="dialog" aria-label={t("ba/rL2")}>
       <Heading variant="heading-sm/semibold">{t("ba/rL2")}</Heading>
       <Text variant="body-sm/normal">{t("Ne1Eew")}</Text>
       <Button fullWidth onClick={() => { writeJSON(key, true); setDone(true); }}>{t("shaBeH")}</Button>

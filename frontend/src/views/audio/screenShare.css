@@ -1,5 +1,4 @@
 .screenShareOptions { color: var(--text-subtle); }
-.screenQualityTitle { color: var(--text-default); margin-bottom: var(--space-8); }
 .screenQualityFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7,7 +6,6 @@
   margin-top: var(--space-12);
 }
 .screenQualityFields .selectFieldContainer { margin-top: var(--space-4); }
-.screenQualityLocked { display: flex; align-items: center; gap: var(--space-8); }
 .screenShareOption {
   display: flex;
   gap: var(--space-8);
@@ -52,12 +50,5 @@
   background: var(--badge-critical-background);
   color: var(--badge-critical-text);
   text-transform: uppercase;
-}
-.screenShareControls button.screenShareStop {
-  color: var(--control-critical-primary-icon-default);
-  background: var(--control-critical-primary-background-default);
-}
-.screenShareControls button.screenShareStop:is(:hover, :focus-visible) {
-  background: var(--control-critical-primary-background-hover);
 }
 .captureEmpty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center; }

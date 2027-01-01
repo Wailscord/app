@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Anchor, Button, Heading, Text, Tooltip } from "@/components/common";
+import { Anchor, Button, Heading, Text, Tooltip, TextButton } from "@/components/common";
 import { canOpenGameProfile } from "@/discord/games";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t, type MessageKey } from "@/i18n";
@@ -30,7 +30,7 @@ const labels = new Map<string, MessageKey>([
 function ServerStatus({ status }: { status: string }) {
   const key = labels.get(status);
   const critical = ["startup_failed", "missing_stock", "provider_errored", "deleted"].includes(status);
-  return <Text variant="body-sm/medium" className="hostingStatus" color={status === "online" ? "text-feedback-positive" : critical ? "text-feedback-critical" : "text-muted"}>
+  return <Text variant="body-sm/medium" className="hostingStatus" data-dot={critical || status === "online"} color={status === "online" ? "text-feedback-positive" : critical ? "text-feedback-critical" : "text-muted"}>
     {key ? t(key) : "\u2014"}</Text>;
 }
 
@@ -135,8 +135,8 @@ export function OwnedServers({ servers, games, open, highlight }: {
       <Button variant="overlay-secondary" size="small" icon={ArrowLargeRightIcon} aria-label={t("PDTjLN")} disabled={!right}
         onClick={() => scroller.current?.scrollBy({ left: 408, behavior: "smooth" })} />
     </header>
-    {subscriptions.failed && <div role="alert">{t("5mlOCW")} <Button variant="link" onClick={subscriptions.retry}>{t("w3ND8L")}</Button></div>}
-    <div ref={scroller} onScroll={measure} className="hostingCarousel">
+    {subscriptions.failed && <div role="alert">{t("5mlOCW")} <TextButton onClick={subscriptions.retry}>{t("w3ND8L")}</TextButton></div>}
+    <div ref={scroller} onScroll={measure} className="hostingCarousel" data-left={left} data-right={right}>
       {servers.toReversed().map((server) => <OwnedCard key={server.id} server={server} open={open} highlight={highlight === server.id}
         subscription={server.subscription_id ? subscriptions.data?.get(server.subscription_id) : undefined}
         game={games?.find((g) => g.gameId === server.game_id && g.plans.some((p) => p.id === server.sku_id))} />)}

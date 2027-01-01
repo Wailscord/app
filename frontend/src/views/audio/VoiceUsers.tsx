@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Avatar, Button, Tooltip } from "@/components/common";
 import type { Channel, VoiceState } from "@/discord/types";
-import { t, type MessageKey } from "@/i18n";
-import { HeadphonesDenyIcon, HeadphonesSlashIcon, MicrophoneDenyIcon, MicrophoneSlashIcon, MinusIcon, PlusSmallIcon } from "@/icons";
+import { t } from "@/i18n";
+import { MinusIcon, PlusSmallIcon } from "@/icons";
 import { useVoiceStatesForChannel } from "@/stores";
 import { useParticipantAudio } from "@/stores/participantAudio";
 import { stageRole } from "@/stores/stage";
@@ -14,15 +14,10 @@ import { openUserProfileModal } from "@/views/profile";
 import { participantMenuProps } from "./ParticipantMenu";
 import { useSpeakingProps } from "./speaking";
 import { useTileIdentity } from "./StreamTile";
+import { voiceStatusOf } from "./voiceStatusOf";
 import "./voiceUsers.css";
 
-function voiceStatusOf(state: VoiceState, muted: boolean): { icon: typeof HeadphonesDenyIcon; label: MessageKey; server?: boolean } | undefined {
-  if (state.deaf) return { icon: HeadphonesDenyIcon, label: "btxSdB", server: true };
-  if (state.self_deaf) return { icon: HeadphonesSlashIcon, label: "NjmiOL" };
-  if (state.mute) return { icon: MicrophoneDenyIcon, label: "uLddbQ", server: true };
-  if (muted) return { icon: MicrophoneDenyIcon, label: "9F+xJU" };
-  if (state.self_mute) return { icon: MicrophoneSlashIcon, label: "tjtv3P" };
-}
+const GAP = 10;
 
 function VoiceUser({ channel, state }: { channel: Channel; state: VoiceState }) {
   const { member, user, name } = useTileIdentity(channel, state);
@@ -53,14 +48,19 @@ export function VoiceUsers({ channel }: { channel: Channel }) {
   useLayoutEffect(() => {
     const node = list.current;
     if (!node) return;
+    const sidebar = node.closest<HTMLElement>(".lay_sidebar");
     const measure = () => {
+      sidebar?.style.setProperty("--voice-users-height", `${node.offsetHeight + GAP}px`);
       const fit = Math.floor((node.offsetWidth + 4) / 28);
       setRoom(Math.max(1, count > fit ? fit - 1 : fit));
     };
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     measure();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      sidebar?.style.removeProperty("--voice-users-height");
+    };
   }, [count, enabled]);
   if (!enabled || !count) return null;
   const label = t(open ? "Z/Tya5" : "XR5BAc");

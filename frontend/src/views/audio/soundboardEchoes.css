@@ -42,8 +42,8 @@ body:has(.voicePickerStack, .modalOuterContainer) .soundEchoes[data-tray=true] {
   box-sizing: border-box;
   min-width: 0;
   height: 36px;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 4px 8px;
   color: var(--control-overlay-secondary-text-default);
   background: var(--control-overlay-secondary-background-default);
   border: 1px solid var(--control-overlay-secondary-border-default);
@@ -52,15 +52,15 @@ body:has(.voicePickerStack, .modalOuterContainer) .soundEchoes[data-tray=true] {
   backdrop-filter: blur(18px);
 }
 .echoPlay[aria-disabled=true] { cursor: not-allowed; }
-.echoPlay[aria-disabled=false]:hover { background: var(--control-overlay-secondary-background-hover); }
-.echoPlay[aria-disabled=false]:active { border-color: var(--brand-500); }
+.echoPlay[aria-disabled=false]:hover { background: var(--control-overlay-secondary-background-hover); border-color: var(--control-overlay-secondary-border-hover); }
+.echoPlay[aria-disabled=false]:active { transform: translateY(2px); background: var(--control-overlay-secondary-background-active); border-color: var(--brand-500); }
 .echoPlay .emoji, .echoDescription .emoji { flex: none; margin: 0; }
 .echoName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 .echoCount {
   display: inline-flex;
   align-items: center;
-  border-inline-start: 1px solid var(--control-overlay-secondary-border-default);
-  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--border-subtle);
+  padding-inline-start: 6px;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
   flex-shrink: 0;
@@ -111,6 +111,9 @@ body:has(.voicePickerStack, .modalOuterContainer) .soundEchoes[data-tray=true] {
   color: var(--interactive-text-default);
 }
 .echoShowSource:hover { color: var(--interactive-text-hover); }
+.echoUpsell, .echoPreview { display: flex; flex-direction: column; gap: 8px; }
+.echoUpsell { padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.echoPreview > .echoShowSource { margin: 0; }
 .echoSource {
   padding: 16px;
   display: flex;

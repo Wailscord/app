@@ -94,8 +94,8 @@ function StageTopic({ channel, stage, close }: { channel: Channel; stage?: Stage
       setSaving(false);
     }
   }
+  const input = !stage && canNotify && <Checkbox checked={notify} disabled={saving} onChange={setNotify}>{t("Pe+Pwp")}</Checkbox>;
   const footer = <>
-    {!stage && canNotify && <Checkbox checked={notify} disabled={saving} onChange={setNotify}>{t("Pe+Pwp")}</Checkbox>}
     <Button variant="secondary" disabled={saving} onClick={close}>{t("ETE/oC")}</Button>
     <Button form={formId} type="submit" submitting={saving} disabled={!allowed || !topic.trim()}>{t(stage ? "K344S7" : "s8mM8A")}</Button>
   </>;
@@ -107,7 +107,7 @@ function StageTopic({ channel, stage, close }: { channel: Channel; stage?: Stage
     </form>
   </>;
   if (stage) return <Modal title={t("YPdQOp")} subtitle={t(refreshed("I+9bLx", "Igz4Uk"))} size="small" onClose={close} dismissable={!saving} footer={footer}>{form}</Modal>;
-  return <IllustratedModal title={t("DDF0cJ")} subtitle={t("bqQIwa")} graphic={proxied(artwork)} onClose={close} dismissable={!saving} footer={footer}>{form}</IllustratedModal>;
+  return <IllustratedModal title={t("DDF0cJ")} subtitle={t("bqQIwa")} graphic={proxied(artwork)} onClose={close} dismissable={!saving} footerInput={input} footer={footer}>{form}</IllustratedModal>;
 }
 
 export function openStageTopic(channel: Channel, stage?: StageInstance) {

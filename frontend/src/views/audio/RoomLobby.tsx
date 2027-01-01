@@ -6,6 +6,8 @@ import { getUser, useCan, useMemberStore, useUserStore } from "@/stores";
 import { getMember } from "@/stores/member";
 import { defaultAvatarURL, displayName, userAvatarURL } from "@/utils";
 import { Permissions } from "@/utils/permissions";
+import { rgbHex } from "@/utils/profileColors";
+import { useAvatarPalette } from "@/views/profile/useAvatarPalette";
 import { LocalMuteIcon, openParticipantMenuAt, participantMenuProps } from "./ParticipantMenu";
 import { useSpeakingProps } from "./speaking";
 import "./roomLobby.css";
@@ -32,27 +34,35 @@ function RoomAvatar({ channel, state, size }: { channel: Channel; state: VoiceSt
   </button>;
 }
 
-export function RoomAvatars({ channel, states, size = 48 }: { channel: Channel; states: readonly VoiceState[]; size?: AvatarSize }) {
-  return <div className="voice-participants scroller-thin" style={size === 48 ? { maxWidth: 56 * (states.length === 4 ? 2 : 3) } : undefined}>
+export function RoomAvatars({ channel, states, size }: { channel: Channel; states: readonly VoiceState[]; size: AvatarSize }) {
+  return <div className="voice-participants scroller-thin">
     {states.map((state) => <RoomAvatar key={state.user_id} channel={channel} state={state} size={size} />)}
   </div>;
 }
 
-export function RoomLobby({ channel, states, summary, button, notice, children }: {
-  channel: Channel; states: readonly VoiceState[]; summary: string; button: ReactNode; notice?: string; children?: ReactNode;
+function RoomTile({ channel, state }: { channel: Channel; state: VoiceState }) {
+  const user = getUser(state.user_id) ?? state.member?.user;
+  const [color] = useAvatarPalette(user ? userAvatarURL(user, false, 80) : defaultAvatarURL(state.user_id));
+  const speech = useSpeakingProps(state.user_id, channel.id);
+  return <div className="voice-tile" style={{ backgroundColor: rgbHex(color) }} {...speech}><RoomAvatar channel={channel} state={state} size={40} /></div>;
+}
+
+export function RoomLobby({ channel, states, summary, button, notice, stage = false }: {
+  channel: Channel; states: readonly VoiceState[]; summary: string; stage?: boolean; button: ReactNode; notice?: string;
 }) {
   const connect = useCan(Permissions.CONNECT, channel);
   return <div className="voice-empty">
     <div className="voice-orbit" aria-hidden />
-    {states.length > 0 && <RoomAvatars channel={channel} states={states.slice(0, 5)} />}
+    {states.length > 0 && <div className="voice-tiles" style={{ maxWidth: 168 * (states.length === 4 ? 2 : 3) }}>
+      {states.slice(0, 5).map((state) => <RoomTile key={state.user_id} channel={channel} state={state} />)}
+    </div>}
     <div className="voice-room-info">
-      <Heading variant="heading-xxl/semibold">{channel.name}</Heading>
-      <Text className="voice-room-summary" variant="body-sm/normal">{summary}</Text>
+      <Heading variant={stage ? "heading-xxl/medium" : "heading-xxl/semibold"}>{channel.name}</Heading>
+      <Text className="voice-room-summary" variant={stage ? "heading-lg/medium" : "body-sm/normal"}>{summary}</Text>
       {notice && <Text variant="body-sm/normal" role="status">{notice}</Text>}
     </div>
     <div className="voice-room-actions">
       {connect ? button : <Button variant="overlay-primary" disabled>{t("TVBCKZ")}</Button>}
-      {children}
     </div>
   </div>;
 }

@@ -1,5 +1,4 @@
-.voicePanel button.voiceSoundboardButton[aria-expanded=true],
-.voiceSoundboard .gifHeader button[aria-expanded=true] {
+.voicePanel button.voiceSoundboardButton[aria-expanded=true] {
   color: var(--interactive-text-active);
   background: var(--background-mod-strong);
 }
@@ -8,7 +7,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   box-sizing: border-box;
-  width: min(464px, calc(100vw - 24px));
+  width: min(531px, calc(100vw - 24px));
   height: min(520px, calc(100vh - 24px), var(--reference-position-layer-max-height, 520px));
   background: var(--background-surface-high);
   border: 1px solid var(--border-subtle);
@@ -25,30 +24,31 @@
 }
 .voicePickerStack .voiceSoundboard { min-height: 0; }
 .voiceSoundboard[data-quick=true] { height: auto; width: min(494px, calc(100vw - 24px)); }
-.suggestedSounds { padding: 16px; overflow-y: auto; }
-.suggestedSounds header { display: flex; align-items: center; gap: 4px; color: var(--text-default); }
-.suggestedSounds header button { margin-inline-start: auto; background: transparent; padding: 0; color: var(--text-link); font: inherit; }
-.suggestedSounds header button:hover { text-decoration: underline; }
-.suggestedSounds .soundmojiGrid { padding-block: 12px 0; }
-.suggestedSounds .soundmojiLocked { margin-block-start: 12px; padding: 12px; }
-.suggestedSounds .soundmojiLocked > button:last-child { background: var(--background-base-lowest); color: var(--text-strong); padding-inline: 8px; text-decoration: none; }
-@media (max-width: 430px) {
-  .suggestedSounds .soundmojiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.voiceSoundboard .gifHeader { padding: var(--space-12); }
+.suggestedSounds { overflow-y: auto; }
 .voiceSoundboard .soundmojiList { overscroll-behavior: contain; }
-.voiceSoundboard .soundInsert[aria-disabled=true] { cursor: not-allowed; }
-.voiceSoundboard .soundmojiGain { max-height: calc(100% - 60px); overflow: auto; }
 .entranceUpsell {
+  position: relative;
   display: grid;
-  gap: var(--space-8);
-  justify-items: start;
-  border-radius: var(--radius-md);
-  background: linear-gradient(110deg, var(--background-mod-subtle), color-mix(in srgb, var(--brand-500) 20%, transparent));
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-32);
+  align-items: center;
+  isolation: isolate;
   padding: var(--space-16);
-  margin-block: var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--background-base-lowest);
+  overflow: hidden;
 }
-.entranceUpsell svg { margin-inline-end: var(--space-8); color: var(--brand-360); vertical-align: middle; }
+.entranceUpsell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -125%;
+  opacity: .775;
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-pink-end), var(--expressive-gradient-nitro-pink-start));
+  mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, #000);
+}
+.entranceUpsell > :first-child { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--space-4); }
+.entranceUpsell > :first-child svg { flex: none; }
 .voiceSoundboardButton { position: relative; }
 .voiceSoundboardDot { background: var(--background-feedback-notification); border-radius: 50%; height: 8px; inset-block-start: 4px; inset-inline-end: 4px; position: absolute; width: 8px; }
 

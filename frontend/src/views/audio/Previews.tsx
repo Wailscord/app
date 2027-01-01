@@ -6,6 +6,7 @@ import { contentLink } from "@/markdown/links";
 import { useCurrentUser, useUserStore } from "@/stores/user";
 import { useSettingVisible } from "../settings/search";
 import { ProtoToggle } from "../settings/controls";
+import { SettingRow } from "../settings/ui";
 import { DeviceField, type useDevices } from "./Devices";
 import { BackgroundPicker } from "./background/Picker";
 import { permitted, type Background } from "./background/choices";
@@ -104,7 +105,7 @@ function MicCaption({ detected }: { detected: boolean }) {
   </>;
 }
 
-export function MicTest({ refresh }: { refresh: () => void }) {
+export function MicTest({ refresh, compact }: { refresh: () => void; compact?: boolean }) {
   const meter = useRef<HTMLMeterElement>(null);
   const [detected, setDetected] = useState(true);
   const connected = useLiveVoice(s => s.call?.phase === "connected");
@@ -117,14 +118,16 @@ export function MicTest({ refresh }: { refresh: () => void }) {
   });
   const playing = test.state === "playing";
   const idle = test.state === "idle";
-  return <div className="micTest">
+  const start = compact ? "sG+MGg" : "gyljWE", end = compact ? "Yp3SbJ" : "I6OnJ3";
+  return <div className="micTest" data-compact={compact}>
+    {compact && <Text variant="body-md/medium" color="text-strong">{t("JdUas1")}</Text>}
     <div className="micTestControls">
       <Tooltip text={connected && idle ? t("9viE2A") : null} labelChild={false}>
         <div className="micTestAction">
-          <span className="body-md/medium" aria-hidden>{t("I6OnJ3")}</span>
-          <Button disabled={test.unavailable || recording} fullWidth onClick={e => {
+          <span className={compact ? "body-sm/medium" : "body-md/medium"} aria-hidden>{t(end)}</span>
+          <Button size={compact ? "small" : undefined} variant={compact ? "secondary" : undefined} disabled={test.unavailable || recording} fullWidth onClick={e => {
             if (e.isTrusted && !document.hidden) void test.toggle();
-          }}>{t(idle ? "gyljWE" : playing ? "I6OnJ3" : "4gTnU0")}</Button>
+          }}>{t(idle ? start : playing ? end : "4gTnU0")}</Button>
         </div>
       </Tooltip>
       <div className="micTestTrack"><meter className="micTestMeter" ref={meter} aria-label={t("ye+BAy")} min={0} max={1} /></div>
@@ -132,9 +135,9 @@ export function MicTest({ refresh }: { refresh: () => void }) {
         {test.error || (playing && <MicCaption detected={detected} />)}
       </Text>
     </div>
-    <Text variant="body-sm/normal" color="text-subtle" style={{ visibility: playing && !detected ? "hidden" : "visible" }}>
+    {!compact && <Text variant="body-sm/normal" color="text-subtle" style={{ visibility: playing && !detected ? "hidden" : "visible" }}>
       {tx("V+B3FH", { guideURL: guide, $link: (children, key) => <a key={key} {...contentLink(guide)}>{children}</a> })}
-    </Text>
+    </Text>}
   </div>;
 }
 
@@ -204,24 +207,23 @@ export function CameraTest({ inventory }: { inventory: ReturnType<typeof useDevi
   const { ref, test, ready, failed } = useCameraPreview({ refresh: inventory.refresh, background });
   const preview = test.state !== "idle";
   const supported = isMock || preview || inventory.devices.some(device => device.kind === "videoinput");
-  const showPicker = useSettingVisible(t("lZTUPs"));
   const showVideo = useSettingVisible(t("JIf4v7"));
-  const showDevice = useSettingVisible(t("FsQ3OR"));
   return <>
     <div className="settingsCameraPreview" hidden={!showVideo && !preview}>
-      <video ref={ref} muted playsInline hidden={!ready} aria-label={t("8B0UDr")} />
-      {preview && !ready && !failed && <Spinner aria-label={t("pfChQr")} />}
-      {failed && <Text role="alert" color="text-feedback-critical">{t("8n9gj5")}</Text>}
-      <Button variant={preview ? "secondary" : undefined} disabled={test.unavailable} onClick={() => void test.toggle()}>
-        {t(test.state === "playing" ? "ItuPbp" : test.state === "pending" ? "4gTnU0" : "JIf4v7")}
-      </Button>
+      <div className="cameraTest">
+        <video ref={ref} muted playsInline hidden={!ready} aria-label={t("8B0UDr")} />
+        {preview && !ready && !failed && <Spinner aria-label={t("pfChQr")} />}
+        {failed && <Text role="alert" color="text-feedback-critical">{t("8n9gj5")}</Text>}
+        {!preview && <Button disabled={test.unavailable} onClick={() => void test.toggle()}>{t("JIf4v7")}</Button>}
+      </div>
+      {preview && <Button variant="secondary" disabled={test.unavailable} onClick={() => void test.toggle()}>{t(test.state === "playing" ? "ItuPbp" : "4gTnU0")}</Button>}
     </div>
     {test.error && <Text color="text-feedback-critical" role="alert">{test.error}</Text>}
     <ProtoToggle path={previewSetting} title={t("3Ppr1h")} subtitle={t("WNbX4O")} />
-    {showDevice && <DeviceField kind="videoinput" inventory={inventory} />}
-    {showPicker && supported && <BackgroundPicker value={background} select={value => {
+    <SettingRow title={t("FsQ3OR")}><DeviceField kind="videoinput" inventory={inventory} /></SettingRow>
+    {supported && <SettingRow title={t("lZTUPs")}><BackgroundPicker value={background} select={value => {
       dirty.current = applyBackground(value);
       if (dirty.current) select(value);
-    }} />}
+    }} /></SettingRow>}
   </>;
 }

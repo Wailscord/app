@@ -7,19 +7,20 @@
 .guildWhiteboardActivity:hover .activityFrameControls,.guildWhiteboardActivity:focus-within .activityFrameControls{opacity:1}
 .activityFrameError{position:absolute;inset:auto 0 0;padding:12px;background:var(--background-surface-high)}
 .activityInviteList{display:flex;flex-direction:column;max-height:min(44vh,360px);margin-top:var(--space-12);overflow:auto}
-.activityInviteList .defaultHeading{margin:var(--space-8) var(--space-4)}
-.activityInviteRow{display:flex;gap:var(--space-12);align-items:center;padding:var(--space-8);border-radius:var(--radius-sm)}
-.activityInviteRow:is(:hover,:focus-within){background:var(--background-mod-subtle)}
-.activityInviteDestination{min-width:0;flex:1}
-.activityInviteRow bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activityInviteHeader{display:flex;align-items:center;box-sizing:border-box;height:32px;padding-inline:var(--space-8)}
+.activityInviteEmpty{height:300px;background:center 40%/auto no-repeat}
+.activityInviteRow{display:flex;gap:var(--space-12);align-items:center;box-sizing:border-box;min-height:48px;padding:var(--space-8);border-radius:var(--radius-md)}
+.activityInviteRow.clickable{height:48px;cursor:pointer}
+.activityInviteRow.clickable:hover{background:var(--interactive-background-hover)}
+.activityInviteDestination{display:flex;flex-direction:column;min-width:0;flex:1}
 .activityInviteRow>.button{flex:none}
 .activityInviteReview{display:flex;flex-direction:column;gap:var(--space-8);overflow-wrap:anywhere}
 .activitySharePreview{background:var(--background-base-lowest);padding:var(--space-12);border-radius:var(--radius-sm);overflow-wrap:anywhere;white-space:pre-wrap;max-height:22vh;overflow:auto;user-select:text}
 .activityShareNotice{margin:var(--space-8) 0}
+.activitySharePreview+.mainActivityLink{margin-top:var(--space-8)}
 .activityForward .modalBody,.activityForward .modalBodyInner{display:flex;flex-direction:column;min-height:0}
 .activityForward .modalBodyInner>*{flex:none}
 .activityForward .modalBodyInner>.activityShareList{flex:0 1 auto;min-height:96px;margin-bottom:var(--space-8)}
-.activityForward .activitySharePicked{max-height:96px;overflow:auto}
 .activityContentHeading{display:flex;align-items:center;gap:var(--space-12);margin-bottom:var(--space-8);overflow-wrap:anywhere}
 .activityContentHeading>div{flex:1;min-width:0}
 .activityContentHeading img,.activityContentHeading video{width:96px;height:72px;object-fit:contain;background:var(--background-base-lowest);border-radius:var(--radius-sm)}
@@ -27,11 +28,15 @@
 .activityContentFiles button{flex:none;padding:var(--space-4) var(--space-8);background:var(--background-base-lowest);border-radius:var(--radius-sm);color:var(--text-default);font-size:13px}
 .activityContentFiles button[aria-pressed=true]{background:var(--background-mod-strong)}
 .activityContentFiles button:not(:disabled):hover{background:var(--background-mod-subtle)}
-.activityShareList{display:block;max-height:min(32vh,280px);overflow-wrap:anywhere}
-.activityShareList .checkboxOption{padding-block:var(--space-8)}
-.activityShareList .checkboxIndicator{inset-block-start:var(--space-8)}
-.activityShareList .checkboxOption:not([data-disabled]):hover{background:var(--background-mod-subtle)}
-.activitySharePicked{display:flex;flex-direction:column;gap:var(--space-4);margin-block:var(--space-8);overflow-wrap:anywhere}
+.activityShareList{display:block;max-height:min(40vh,336px)}
+.activityShareOption{display:flex;align-items:center;gap:var(--space-12);box-sizing:border-box;width:100%;min-height:48px;padding:4px 8px;border-radius:4px;background:none;text-align:start}
+.activityShareOption:enabled:hover{background:var(--interactive-background-hover)}
+.activityShareOption:disabled{cursor:not-allowed}
+.activityShareOption:disabled>:first-child{opacity:.5}
+.activityShareOption:disabled .activityInviteDestination>*{color:var(--text-muted)}
+.activityShareLimit{margin-block-start:var(--space-12);text-align:center}
+.activityShareEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center}
+.activityShareEmpty img{width:200px}
 .mainActivityPrompt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-16)}
 .mainActivityLink{overflow-wrap:anywhere;max-width:100%}
 .mainActivityLink bdi{font-family:var(--font-code);white-space:pre-wrap}
@@ -81,7 +86,9 @@
 .appChannelMenuLabel+.menuSubtext{overflow-wrap:anywhere}
 .appChannelCard:focus{outline:none}
 .activityImageChoice{display:block;max-width:100%;max-height:min(28vh,240px);object-fit:contain;border-radius:var(--radius-sm)}
-.activityMomentPreview{display:block;max-width:100%;max-height:min(28vh,240px);object-fit:contain;border-radius:var(--radius-sm);margin:0 auto var(--space-12)}
+.activityMoment:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:12px;margin-inline:calc(var(--custom-modal-padding) * -1);padding:16px var(--custom-modal-padding) 8px;border-top:1px solid var(--border-subtle);text-align:center}
+.activityMomentPreview{display:block;max-width:min(400px,100%);max-height:min(28vh,250px);object-fit:contain}
+.activityForward .modalBodyInner>.activityShareList:has(~.activityMoment){margin-bottom:0}
 .activityCommandPreview{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-12);margin-bottom:var(--space-12);border-radius:var(--radius-sm);background:var(--background-base-lowest)}
 .activityCommandPreview img{max-width:100%;max-height:200px;height:auto;object-fit:contain;align-self:flex-start;border-radius:var(--radius-sm)}
 .activityCommandPreview>div{display:flex;flex-wrap:wrap;gap:var(--space-8)}

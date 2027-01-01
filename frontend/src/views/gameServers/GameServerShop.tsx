@@ -11,6 +11,7 @@ import { useHostingEnabled } from "@/stores/gameServerAccess";
 import { useLurkingStore } from "@/stores/lurking";
 import { refreshOwnedGameServers, useOwnedGameServers } from "@/stores/ownedGameServers";
 import { useCurrentUser, useUserStore } from "@/stores/user";
+import { assetURL } from "@/utils/cdn";
 import { billingMoney } from "@/views/billing/data";
 import { gameAssetURL } from "@/views/gameProfile/media";
 import { openNitroPurchase } from "@/views/nitroOrbs";
@@ -25,14 +26,14 @@ const banner = "https://cdn.discordapp.com/media/v1/game-server-hosting/13f34bed
 
 function HostingHero({ discount }: { discount: boolean }) {
   return <>
-    {!discount && <div className="hostingUpsell"><Text variant="body-md/semibold">{t("8HAQUb")}</Text>
-      <Button icon={NitroWheelIcon} size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</Button></div>}
+    {!discount && <div className="hostingUpsell theme-dark"><Text variant="body-md/medium" color="text-subtle"><NitroWheelIcon size="xs" />{t("8HAQUb")}</Text>
+      <Button variant="expressive" icon={NitroWheelIcon} size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</Button></div>}
     <div className="hostingBanner" aria-hidden style={{ backgroundImage: `url("${proxied(banner)}")` }} />
     <header className="hostingHero">
       <div><Heading variant="heading-xxl/semibold">{t("F5W36W")}</Heading>
         <Text variant="body-md/medium" color="text-subtle">{t("xMpGuO")} <Anchor href="https://support.discord.com/hc/en-us/articles/35370817986839-Game-Servers">{t("AnZeUS")}</Anchor></Text>
       </div>
-      <div className="hostingPerks">{perks.map(([Icon, key]) => <span key={key}><Icon size="sm" />{t(key)}</span>)}</div>
+      <div className="hostingPerks">{perks.map(([Icon, key]) => <span key={key}><Icon size={14} /><Text variant="body-xs/semibold" color="text-subtle">{t(key)}</Text></span>)}</div>
     </header>
   </>;
 }
@@ -89,13 +90,14 @@ function Storefront({ search }: { search: string }) {
     <HostingHero discount={discount} />
     {owned && <OwnedServers servers={servers} games={catalog.data} open={setTarget} highlight={highlight} />}
     {(!hidden && status === "error" || catalog.failed || !catalog.data?.length && !catalog.loading) ? <div role="alert" className="hostingError">
-      <Heading variant="heading-xl/semibold">{t("i5SQ74")}</Heading><Text color="text-muted">{t("F8FvUy")}</Text>
+      <img src={assetURL("9afc0a2d5f56c719.svg")} alt="" />
+      <Heading variant="heading-xl/semibold">{t("i5SQ74")}</Heading><Text variant="body-md/normal" color="text-muted">{t("F8FvUy")}</Text>
       <Button onClick={() => { catalog.retry(); refresh(); }}>{t("+hivLW")}</Button>
     </div> : <section className="hostingSection">
       {owned && <Heading variant="heading-lg/semibold">{t("+aRmAc")}</Heading>}
       {hidden && <Text role="status">{t("Br1ls3")}</Text>}
       <div className="hostingGrid" aria-busy={catalog.loading} inert={hidden}>
-        {catalog.loading ? Array.from({ length: 10 }, (_, i) => <div key={i} className="hostingGame skeleton" aria-hidden />) :
+        {catalog.loading ? Array.from({ length: 10 }, (_, i) => <div key={i} className="hostingGame skeleton" aria-hidden><span /><span /></div>) :
           catalog.data?.map((game) => <GameCard key={game.id} game={game} open={() => setTarget({ game })} />)}
       </div>
     </section>}

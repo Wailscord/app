@@ -3,7 +3,7 @@ import { Text, Tooltip } from "@/components/common";
 import { LayerDocument } from "@/components/common/layer/Layer";
 import type { Channel, VoiceState } from "@/discord/types";
 import { t } from "@/i18n";
-import { ChevronSmallRightIcon, ScreenStreamIcon, TvIcon } from "@/icons";
+import { ChevronSmallRightIcon, EyeIcon, ScreenStreamIcon, TvIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { getCurrentUserId, useRelationshipStore } from "@/stores";
 import { isBlockedOrIgnored } from "@/stores/relationship";
@@ -52,7 +52,7 @@ function EmptyScreen({ room }: { room: Room }) {
 
 function SharingScreen({ name, image, wide }: { name: string; image?: string; wide?: boolean }) {
   return <span className="livingSharing">
-    {image && <WindowImage className={wide ? "wide" : undefined} src={image} alt="" />}
+    {image && <span className="livingSharingArt" data-wide={wide}><WindowImage src={image} alt="" /><span aria-hidden><EyeIcon size="sm" color="var(--white)" /></span></span>}
     <span><Text tag="span" variant="body-md/medium" lineClamp={1}>{name}</Text>
       <Text tag="span" variant="body-sm/normal" color="text-feedback-positive"><TvIcon size="xs" />{t("2Ll0vk")}</Text></span>
   </span>;

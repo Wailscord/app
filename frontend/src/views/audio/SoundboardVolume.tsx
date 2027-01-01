@@ -8,6 +8,7 @@ import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { volumeSetting } from "@/utils/volume";
 import { settingError } from "@/views/settings/prefs";
 import { useCurrentUser } from "@/stores/user";
+import { AudioSlider } from "./AudioSlider";
 import { soundboardVolume, soundmojiVolume } from "./soundPreview";
 import "./audio.css";
 
@@ -25,27 +26,28 @@ function Volume({ soundmoji, compact }: { soundmoji?: boolean; compact?: boolean
   const label = soundmoji ? t("2JbvKw") : settingTitle("wQKOBb");
   const stored = useUserSetting(soundmoji ? soundmojiVolume : soundboardVolume);
   const [draft, setDraft] = useState<number>();
-  const changed = useRef(false);
   const revision = useRef(0);
   const value = draft ?? Math.round(stored);
-  const save = () => {
-    if (!changed.current) return;
-    changed.current = false;
+  const change = (next: number) => {
+    revision.current++;
+    setDraft(next);
+  };
+  const save = (next: number) => {
     const request = ++revision.current;
-    const volume = volumeSetting(value);
+    const volume = volumeSetting(next);
     void editUserSettings({ voiceAndVideo: soundmoji ? { soundmojiVolume: volume } : { soundboardSettings: { volume } } })
       .catch(settingError).finally(() => {
-        if (request === revision.current && !changed.current) setDraft(undefined);
+        if (request === revision.current) setDraft(undefined);
       });
   };
-  return <div className="audioVolume" onKeyUp={save} onPointerUp={save} onPointerCancel={save} onBlur={save}>
+  if (!compact) return <AudioSlider title={label} value={value} onChange={change} onChangeEnd={save} subtitle={soundmoji ? t("INenzY") : tx("BPbGq7", {
+    helpCenterArticle: help, $link: (children, key) => <a key={key} {...contentLink(help)}>{children}</a>,
+  })} />;
+  return <div className="audioVolume">
     <div className="audioVolumeLabel">
       <Text variant="body-md/medium" color="text-strong">{label}</Text>
       <Text variant="body-sm/medium" tabularNumbers>{value}%</Text>
     </div>
-    {!compact && <Text variant="body-sm/normal" color="text-subtle">{soundmoji ? t("INenzY") : tx("BPbGq7", {
-      helpCenterArticle: help, $link: (children, key) => <a key={key} {...contentLink(help)}>{children}</a>,
-    })}</Text>}
-    <Slider value={value} aria-label={label} onChange={(v) => { changed.current = true; setDraft(v); }} />
+    <Slider value={value} aria-label={label} formatValue={(percent) => `${percent.toFixed(0)}%`} onChange={change} onChangeEnd={save} />
   </div>;
 }

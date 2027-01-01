@@ -1,1 +1,13 @@
-.voice-room-info .voice-room-summary { white-space: normal; overflow-wrap: anywhere; }
+.voice-tiles { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 20px; }
+.voice-tile { position: relative; display: grid; place-items: center; width: 160px; height: 90px; margin: 4px; border-radius: 8px; }
+.voice-tile[data-speaking]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--status-speaking), inset 0 0 0 3px var(--background-base-lower);
+  pointer-events: none;
+}
+.voice-room-info h2.heading-xxl { margin-block: 8px; }
+.voice-room-info .voice-room-summary { margin-top: 0; white-space: normal; overflow-wrap: anywhere; }
+.voice-empty .voice-room-actions { margin-top: 8px; }

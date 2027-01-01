@@ -43,9 +43,8 @@ export function SuppressWarning() {
     if (forever) writeJSON(hiddenKey, true);
     useSuppressWarning.setState({ shown: false });
   };
-  return <Modal title={t(afk ? "Y40Jke" : "FJSZVM")} subtitle={t(afk ? "5J4yGc" : "etJjgW")} className="silenceWarningDialog"
-    onClose={() => useSuppressWarning.setState({ shown: false })} footer={<>
-      <Checkbox checked={forever} labelType="secondary" onChange={setForever}>{t(refreshed("5E9SB9", "2gSvVx"))}</Checkbox>
-      <Button onClick={close}>{t("BddRzS")}</Button>
-    </>} />;
+  return <Modal title={t(afk ? "Y40Jke" : "FJSZVM")} subtitle={t(afk ? "5J4yGc" : "etJjgW")}
+    onClose={() => useSuppressWarning.setState({ shown: false })}
+    footerInput={<Checkbox checked={forever} labelType="secondary" onChange={setForever}>{t(refreshed("5E9SB9", "2gSvVx"))}</Checkbox>}
+    footer={<Button onClick={close}>{t("BddRzS")}</Button>} />;
 }

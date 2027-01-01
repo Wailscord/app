@@ -20,7 +20,13 @@
 .partyTrophy { align-items: center; background: var(--background-base-lowest); border-radius: 50%; display: flex; flex: none; height: 40px; justify-content: center; position: relative; width: 40px; }
 .partyTrophyCorner { bottom: -1px; line-height: 0; position: absolute; right: -1px; }
 .partyAchievementDate { position: absolute; right: 12px; top: 12px; }
-.partyToast { background: var(--background-surface-highest); box-shadow: var(--shadow-high); min-width: 260px; pointer-events: auto; }
+.partyToasts { bottom: 132px; display: flex; inset-inline: 0; justify-content: center; padding-inline: 8px; pointer-events: none; position: fixed; z-index: 4999; }
+.partyToast { align-items: center; animation: partyToast .3s both; background: linear-gradient(var(--background-mod-normal), var(--background-mod-normal)) var(--background-surface-highest); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); display: flex; gap: 12px; padding: 12px; pointer-events: auto; position: relative; }
+.partyToast[role=button] { cursor: pointer; }
+.partyToastFlair { bottom: -16px; inset-inline-start: calc(50% - 24px); position: absolute; }
+@keyframes partyToast { from { opacity: 0; } }
+.full-motion .partyToast { animation-name: partyToastSlide; }
+@keyframes partyToastSlide { from { opacity: 0; transform: translateY(100%); } }
 .partyEnable { height: 100vh; inset: 0; pointer-events: none; position: fixed; width: 100vw; z-index: 1; }
 .partyIcon { height: 20px; width: 20px; }
 .partyCannon { cursor: pointer; height: 196px; pointer-events: auto; position: fixed; width: 196px; }

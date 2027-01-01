@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnchoredLayer, Button, Tooltip, useClickOutside, useEscapeLayer } from "@/components/common";
+import { AnchoredLayer, Button, KeyCombo, TextButton, Tooltip, useClickOutside, useEscapeLayer } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { WindowImage } from "@/components/common/WindowImage";
 import { t } from "@/i18n";
@@ -60,10 +60,10 @@ function Palette({ color, close }: { color: number; close(): void }) {
   const [revision, reset] = useState(0);
   return <div className="profileColorPicker drawingColors" role="dialog" aria-label={t("WTqQ5e")}>
     <ColorControls key={revision} color={color} onChange={value => useDrawingTools.setState({ color: value })} close={close} />
-    <div><Button size="small" variant="secondary" onClick={() => {
+    <div><TextButton onClick={() => {
       useDrawingTools.setState({ color: undefined });
       reset(n => n + 1);
-    }}>{t("Fr1ZLG")}</Button><Button size="small" onClick={close}>{t("3Kpyww")}</Button></div>
+    }}>{t("Fr1ZLG")}</TextButton><Button size="small" onClick={close}>{t("3Kpyww")}</Button></div>
   </div>;
 }
 
@@ -136,7 +136,7 @@ export function Toolbar({ active, disabled, failed, tool, stamps, channelId, gui
     onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}
     onContextMenu={e => { e.preventDefault(); e.stopPropagation(); }}>
     {expanded && <div id={id} role="group" aria-label={t("InWDv7")} className="drawingChoices">
-      {tools.map(value => <Tooltip key={value} text={`${t(label[value])} (${keys[value]})`}>
+      {tools.map(value => <Tooltip key={value} shouldShow={!picker} text={<>{t(label[value])} <KeyCombo shortcut={keys[value]} /></>}>
         <button type="button" className="wc-focus-ring" ref={value === "pencil" ? pencil : value === "stamp" ? stamp : undefined}
           aria-label={t(label[value])} aria-keyshortcuts={keys[value]} aria-pressed={tool.tool === value}
           aria-haspopup={value === "ping" ? undefined : "dialog"} aria-expanded={value === "ping" ? undefined : picker === value}
@@ -152,7 +152,7 @@ export function Toolbar({ active, disabled, failed, tool, stamps, channelId, gui
         {expanded ? <XSmallIcon size="sm" /> : active ? <ToolIcon selected={tool.tool} value={tool} /> : <ExperimentalDrawIcon size="sm" />}
       </button></span>
     </Tooltip>
-    {picker && <AnchoredLayer target={picker === "stamp" ? stamp : pencil} position="top" align="end" spacing={8} nudgeIntoViewport>
+    {picker && <AnchoredLayer target={picker === "stamp" ? stamp : pencil} position="top" align="center" spacing={8} nudgeIntoViewport>
       {() => picker === "pencil" ? <Palette color={tool.color} close={close} /> : <div role="dialog" aria-label={t("7haKYj")}>
         <EmojiPicker guildId={guildId} channelId={channelId} onClose={close} onSelect={item => {
           useDrawingTools.setState({ tool: "stamp", emoji: item.id ? { id: item.id, animated: !!item.animated } : { unicode: item.name } });

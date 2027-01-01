@@ -1,20 +1,18 @@
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { Anchor, Button, Modal, RadioGroup, Select, Switch, TabBar, Text, Tooltip, openContextMenu } from "@/components/common";
+import { useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithRef } from "react";
+import { Button, Modal, Popout, Switch, Tooltip } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { Slot } from "@/extensions/Slot";
 import { showToast } from "@/extensions/registry";
-import { t, tx, type MessageKey } from "@/i18n";
-import { NitroWheelIcon, PauseIcon, PlayIcon, ScreenArrowIcon, ScreenDenyIcon, ScreenStreamIcon, ScreenXIcon, VoiceNormalIcon, VoiceXIcon } from "@/icons";
+import { t } from "@/i18n";
+import { PauseIcon, PlayIcon, ScreenArrowIcon, ScreenDenyIcon, ScreenStreamIcon, ScreenXIcon, VoiceNormalIcon, VoiceXIcon } from "@/icons";
 import type { ScreenProfile, ScreenQuality } from "@/platform/types";
 import { getCurrentUserId, getFriendNickname, getUser, useChannel, useGuild } from "@/stores";
 import { DiscoveryContent } from "@/stores/discovery";
-import { setting, useUserSetting } from "@/stores/userSettings";
+import { useUserSetting } from "@/stores/userSettings";
 import { TrialTip } from "@/views/nitroSubscription/TrialTip";
 import { privateChannelName } from "@/utils";
 import { ClipControl } from "@/views/clips/ClipControl";
 import { dmRecipientIds } from "@/views/guilds/dmRecipients";
-import { openNitroPurchase } from "@/views/nitroOrbs";
-import { saveSetting } from "@/views/settings/prefs";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { useCallControl } from "./callShortcuts";
 import { useCallWindow } from "./detached/Controls";
@@ -22,13 +20,13 @@ import { useLiveVoice, type LiveCall } from "./liveVoice";
 import { playCamera, useAudio } from "./media";
 import { setStreamDrawing } from "./drawing/preferences";
 import { DrawingEducation } from "./drawing/Education";
-import { ScreenPerk, allowedQuality, frameRates, lastScreenChoice, resolutions, screenQuality, standardQuality, type CustomQuality, type ScreenChoice, type ScreenPreset } from "./screenQuality";
-import { chooseScreenSource, goLive, previewsAllowed, screenShareHidden, screenShareSupported, selectScreen, stopSharing, toggleShareControl, useScreenShare } from "./shareScreen";
+import { goLive, previewsAllowed, screenShareHidden, screenShareSupported, selectScreen, stopSharing, toggleShareControl, useScreenShare } from "./shareScreen";
 import { explainScreenGuard, useVideoBlocked } from "./videoGuard";
-import { CaptureDeviceFields, type CaptureDevice } from "./CaptureDevice";
+import { ShareSetup, resolutionLabel } from "./ShareSetup";
 import { StreamsMenu } from "./WatchedStreams";
 import { useWatching } from "./watchStream";
 import { StreamViewers } from "./StreamViewers";
+import { TrayButton } from "./TrayButton";
 import "./screenShare.css";
 
 export function useCallName(channel: Channel | undefined) {
@@ -42,108 +40,8 @@ export function useCallName(channel: Channel | undefined) {
   return channel.name || privateChannelName(channel, [...dmRecipientIds(channel)].flatMap((id) => getUser(id) ?? []), getFriendNickname);
 }
 
-function resolutionLabel(value: number) {
-  return value === 0 ? t("XjXqzh") : t("TEOC0I", { resolution: value });
-}
-
 function qualityLabel({ resolution, fps }: ScreenQuality) {
   return t("7y2ina", { resolution: resolutionLabel(resolution), framerate: fps });
-}
-
-const presetLabel = (key: MessageKey, { resolution, fps }: ScreenQuality) => t(key, { resolution: resolutionLabel(resolution), frameRate: fps });
-
-function qualityOption(value: number, label: string, disabled: boolean) {
-  return {
-    value: String(value), disabled,
-    label: disabled ? <span className="screenQualityLocked">{label}
-      <NitroWheelIcon size="xs" color="var(--guild-boosting-pink)" aria-label={t("ZCsqqJ")} />
-    </span> : label,
-  };
-}
-
-function CustomFields({ quality, perks, change }: { quality: CustomQuality; perks: number; change(value: CustomQuality): void }) {
-  const { resolution, fps } = quality;
-  return <div className="screenQualityFields body-sm/medium">
-    <div>{t("IG5n0X")}
-      <Select aria-label={t("IG5n0X")} value={String(resolution)}
-        options={resolutions.map((r) => qualityOption(r, resolutionLabel(r), !allowedQuality({ resolution: r, fps }, perks)))}
-        onChange={(value) => {
-          const next = resolutions.find((r) => String(r) === value);
-          if (next != null) change({ resolution: next, fps });
-        }} />
-    </div>
-    <div>{t("SkkeIt")}
-      <Select aria-label={t("SkkeIt")} value={String(fps)}
-        options={frameRates.map((rate) => qualityOption(rate, t("bW+JCW", { value: rate }), !allowedQuality({ resolution, fps: rate }, perks)))}
-        onChange={(value) => {
-          const next = frameRates.find((rate) => String(rate) === value);
-          if (next != null) change({ resolution, fps: next });
-        }} />
-    </div>
-  </div>;
-}
-
-const notifyPath = ["notifications", "notifyFriendsOnGoLive"];
-const notifySaved = () => setting(...notifyPath) === true;
-
-function useNotifyChoice(guildId: string | undefined): boolean {
-  const members = useGuild(guildId)?.member_count;
-  return members == null || (members > 30 && members <= 50);
-}
-
-function ScreenOptions({ channelId }: { channelId: string }) {
-  const channel = useChannel(channelId);
-  const destination = useCallName(channel);
-  const canNotify = useNotifyChoice(channel?.guild_id);
-  const [notify, setNotify] = useState(notifySaved);
-  const canSpeak = useLiveVoice((s) => s.call?.canSpeak);
-  const perks = useLiveVoice((s) => s.call?.screenPerks ?? 0);
-  const [sound, setSound] = useState(false);
-  const [device, setDevice] = useState<CaptureDevice>();
-  const action = t(device ? "5AyH/p" : "FiBjwU");
-  const [choice, setChoice] = useState<ScreenChoice>(() => {
-    const account = getCurrentUserId();
-    return account ? lastScreenChoice(account) : "gaming";
-  });
-  const custom = typeof choice === "object" && allowedQuality(choice, perks) ? choice : standardQuality;
-  return <Modal title={t("XyYoFc")} subtitle={<>{t("MR7/kg")}: <bdi>{destination}</bdi></>}
-    onClosing={() => { stopSharing(); return false; }} onClose={stopSharing} footer={<>
-      <Button variant="secondary" onClick={stopSharing}>{t("4gTnU0")}</Button>
-      <Button icon={ScreenArrowIcon} onClick={(event) => {
-        if (!event.isTrusted || document.hidden) return;
-        if (notify !== notifySaved()) saveSetting(notifyPath, notify);
-        chooseScreenSource(!!canSpeak && sound, choice, device);
-      }}>{action}</Button>
-    </>}>
-    <TabBar aria-label={t("XyYoFc")} selected={device ? "camera" : "window"} onSelect={(id) => setDevice(id === "camera" ? { video: "", audio: "" } : undefined)}
-      items={[{ id: "window", label: t("tHoi7u") }, { id: "camera", label: t("MhJ43A") }]} />
-    {device ? <CaptureDeviceFields device={device} change={setDevice} /> :
-      <Text variant="body-sm/medium" color="text-subtle">{t("sbbPhW", { buttonName: action })}</Text>}
-    <div className="screenShareOptions">
-      <div className="screenQualityTitle body-md/medium">{t("P2pjmy")}</div>
-      <RadioGroup aria-label={t("P2pjmy")} value={typeof choice === "string" ? choice : "custom"}
-        onChange={(value: ScreenPreset | "custom") => setChoice(value === "custom" ? custom : value)}
-        options={[
-          { value: "gaming", label: t("G+k1q2"), description: presetLabel("G5O1Mz", screenQuality("gaming", perks)) },
-          { value: "documents", label: t("rCa/jL"), description: presetLabel("8tcFL5", screenQuality("documents", perks)) },
-          { value: "custom", label: t("+eOtrD") },
-        ]} />
-      {typeof choice === "object" && <CustomFields quality={custom} perks={perks} change={setChoice} />}
-      <div className="screenShareOption body-md/medium">
-        <label htmlFor="share-audio">{t("ZJEHt7")}</label>
-        <Switch id="share-audio" checked={!!canSpeak && sound} disabled={!canSpeak} onChange={setSound} aria-describedby="share-audio-info" />
-      </div>
-      <div id="share-audio-info" className="body-sm/normal">
-        {canSpeak ? `${device ? "" : "Your device may include sound from other apps. "}Muting your mic leaves stream audio on.` : t("etJjgW")}
-      </div>
-      {!(perks & ScreenPerk.HD) && <Text variant="body-xs/normal" color="text-subtle">{tx("sLJ3EV", {
-        $link: (children, key) => <Anchor key={key} onClick={() => { stopSharing(); openNitroPurchase(); }}>{children}</Anchor> })}</Text>}
-      {canNotify && <div className="screenShareOption body-md/medium">
-        <label htmlFor="share-notify">{t("SiHtXy")}</label>
-        <Switch id="share-notify" checked={notify} onChange={setNotify} />
-      </div>}
-    </div>
-  </Modal>;
 }
 
 function ScreenPreview({ channelId, stream, profile }: { channelId: string; stream: MediaStream; profile: ScreenProfile }) {
@@ -218,10 +116,20 @@ function StreamSlot({ channelId }: { channelId: string }) {
 
 export function ScreenSharePanel() {
   const { phase, channelId, preview, profile } = useScreenShare();
+  const channel = useChannel(channelId);
+  const destination = useCallName(channel);
   if (!channelId || phase === "picking") return null;
-  if (phase === "options") return <ScreenOptions channelId={channelId} />;
+  if (phase === "options") return <ShareSetup channel={channel} destination={destination} />;
   if (preview && profile) return <ScreenPreview channelId={channelId} stream={preview} profile={profile} />;
-  return <><ShareControls sidebar /><StreamSlot channelId={channelId} /></>;
+  return <><ShareControls /><StreamSlot channelId={channelId} /></>;
+}
+
+function PanelShare({ label, icon: Icon, children, ...props }: ComponentPropsWithRef<"button"> & { label: string; icon: typeof ScreenArrowIcon }) {
+  return <Tooltip text={label} shouldShow={!props["aria-expanded"]}>
+    <button type="button" className="pbtn_button pbtn_enabled wc-focus-ring" aria-label={label} {...props}>
+      <Icon size="refresh_sm" />{children}
+    </button>
+  </Tooltip>;
 }
 
 export function ScreenShare({ call, sidebar = false, labelled }: { call: LiveCall; sidebar?: boolean; labelled?: boolean }) {
@@ -242,30 +150,25 @@ export function ScreenShare({ call, sidebar = false, labelled }: { call: LiveCal
   }
   useCallControl("toggleScreen", toggle);
   const channel = useChannel(call.channelId), watching = useWatching((s) => s.streams.length > 0);
-  function openMenu(event: MouseEvent) {
-    const account = getCurrentUserId();
-    if (account && channel && (active || watching)) openContextMenu(event, (close) => <StreamsMenu channel={channel} account={account} close={close} />);
-  }
-  if (active) return sidebar ? <StopButton openMenu={openMenu} /> : <ShareControls />;
-  if (disabled && !sidebar || screenShareHidden()) return null;
-  const Icon = blocked ? ScreenDenyIcon : picking ? ScreenXIcon : ScreenArrowIcon;
-  const label = t(!supported || blocked ? "GFr0GR" : disabled ? "uQn9B8" : picking ? "4gTnU0" : "fjBNo1");
-  return <><TrialTip target={button} content={DiscoveryContent.TRIAL_NUX_STREAM_COACH_MARK} enabled={!sidebar && !disabled && !picking} />
-    <Tooltip text={label}><button ref={button} type="button" className="pbtn_button pbtn_enabled wc-focus-ring" aria-haspopup="dialog" aria-busy={picking}
-      aria-label={label} aria-disabled={disabled} onContextMenu={openMenu} onClick={(event) => { if (event.isTrusted) toggle(); }}>
-      <Icon size="refresh_sm" />{labelled && t("r0/+v7")}
-    </button></Tooltip></>;
+  const account = getCurrentUserId();
+  if (!active && (disabled && !sidebar || screenShareHidden())) return null;
+  const Icon = blocked && !active ? ScreenDenyIcon : picking || active && !sidebar ? ScreenXIcon : ScreenArrowIcon;
+  const label = t(active && !sidebar ? "S5anIc" : !active && (!supported || blocked) ? "GFr0GR" : !active && disabled ? "uQn9B8" : picking ? "4gTnU0" : "fjBNo1");
+  const menu = (close: () => void) => channel && account && <StreamsMenu own={!sidebar} channel={channel} account={account} close={close} />;
+  const props = { label, icon: Icon, "aria-disabled": disabled && !active, "aria-busy": picking, "aria-pressed": active };
+  const text = labelled && t("r0/+v7");
+  if (!sidebar) return <>
+    <TrialTip target={button} content={DiscoveryContent.TRIAL_NUX_STREAM_COACH_MARK} enabled={!disabled && !picking && !active} />
+    <TrayButton ref={button} {...props} color={active ? "green" : undefined} onClick={(event) => { if (event.isTrusted) toggle(); }}
+      menu={active ? { label: t("tmiYpF"), color: "green", render: menu } : undefined} />
+  </>;
+  if (active || watching && !picking) return <Popout position="top" animation="fade" renderPopout={({ closePopout }) => menu(closePopout)}>
+    <PanelShare {...props} aria-haspopup="menu">{text}</PanelShare>
+  </Popout>;
+  return <PanelShare {...props} aria-haspopup="dialog" onClick={(event) => { if (event.isTrusted) toggle(); }}>{text}</PanelShare>;
 }
 
-function StopButton({ openMenu }: { openMenu?(event: MouseEvent): void }) {
-  return <Tooltip text={t("S5anIc")}>
-    <button type="button" className="pbtn_button screenShareStop wc-focus-ring" onContextMenu={openMenu} onClick={stopSharing}>
-      <ScreenXIcon size="refresh_sm" />
-    </button>
-  </Tooltip>;
-}
-
-function ShareControls({ sidebar = false }: { sidebar?: boolean }) {
+function ShareControls() {
   const { phase, paused, sound, channelId, viewers, reconnecting } = useScreenShare();
   const channel = useChannel(channelId);
   const SoundIcon = sound === "on" ? VoiceNormalIcon : VoiceXIcon;
@@ -277,7 +180,7 @@ function ShareControls({ sidebar = false }: { sidebar?: boolean }) {
         <ScreenStreamIcon size="xs" /><span>{status}</span>
       </span>
     </Tooltip>
-    {phase === "connected" && channel && viewers && <StreamViewers viewers={viewers} channel={channel} compact={sidebar} />}
+    {phase === "connected" && channel && viewers && <StreamViewers viewers={viewers} channel={channel} compact />}
     <ClipControl />
     {sound && <Tooltip text={`${t("GnQui9")}: ${t(sound === "on" ? "HITUcR" : "l3z++I")}`}>
       <button type="button" className="pbtn_button pbtn_enabled screenShareAudio wc-focus-ring" aria-label={t("ZJEHt7")}
@@ -290,6 +193,5 @@ function ShareControls({ sidebar = false }: { sidebar?: boolean }) {
         <ToggleIcon size="refresh_sm" />
       </button>
     </Tooltip>
-    {!sidebar && <StopButton />}
   </div>;
 }

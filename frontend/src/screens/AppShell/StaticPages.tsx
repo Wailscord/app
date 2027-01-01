@@ -1,8 +1,8 @@
-import { Activity } from "react";
-import { Anchor, Button, EmptyState } from "@/components/common";
+import { Activity, useMemo, useState } from "react";
+import { EmptyState } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
-import { LinkExternalSmallIcon } from "@/icons";
 import { t } from "@/i18n";
+import { usePhone } from "@/platform/phone";
 import { useRoute } from "@/router";
 import { useCurrentUser, useVoiceStatesForChannel } from "@/stores";
 import { DiscoveryPage } from "./DiscoveryPage";
@@ -14,6 +14,7 @@ import { CallChat } from "@/views/audio/CallChatPreviews";
 import { useCallControl } from "@/views/audio/callShortcuts";
 import { useGuildVoiceJoin } from "@/views/audio/GuildVoiceJoin";
 import { JoinedCall, useJoinedCall } from "@/views/audio/JoinedCall";
+import { useLiveVoice } from "@/views/audio/liveVoice";
 import { RoomPreview } from "@/views/audio/living/LivingRoom";
 import { useRoomTreatment } from "@/views/audio/living/layout";
 import { RoomLobby, useRoomNames } from "@/views/audio/RoomLobby";
@@ -41,6 +42,12 @@ function VoiceRoom({ channel }: { channel: Channel }) {
   const panel = useChatSidePanel(channel);
   usePanelBack(channel.id, panel?.kind === "search");
   const toggle = () => useUIState.getState().toggleVoiceChat(channel.id);
+  const [title, setTitle] = useState<HTMLDivElement | null>(null);
+  const [tools, setTools] = useState<HTMLDivElement | null>(null);
+  const active = useLiveVoice((s) => s.call?.channelId === channel.id);
+  const slots = useMemo(() => ({ title, tools }), [title, tools]);
+  const phone = usePhone();
+  const header = phone || joined?.expanded ? undefined : slots;
   useCallControl("openVoiceChat", () => {
     if (joined?.expanded) joined.expand(false);
     if (!open) toggle();
@@ -52,13 +59,14 @@ function VoiceRoom({ channel }: { channel: Channel }) {
   });
   return (
     <div className="shell-voice">
-      {!joined?.expanded && <ChannelHeader channel={channel} voiceChat={{ open, toggle, room }} />}
+      {!joined?.expanded && <ChannelHeader channel={channel}
+        voiceChat={{ open, toggle, room, call: phone ? undefined : { joined: active, title: setTitle, tools: setTools } }} />}
       <div className="voice-room-body">
         <div className="voice-room-main">
-          {joined ? <JoinedCall {...joined} chat={{ open, toggle }} />
-            : channel.type === ChannelType.GUILD_STAGE_VOICE ? <StageRoom channel={channel} />
-            : room ? <RoomPreview channel={channel}><VoicePreview channel={channel} open={open} toggle={toggle} /></RoomPreview>
-            : <VoicePreview channel={channel} open={open} toggle={toggle} />}
+          {joined ? <JoinedCall {...joined} chat={{ open, toggle }} header={header} />
+            : channel.type === ChannelType.GUILD_STAGE_VOICE ? <StageRoom channel={channel} header={header} />
+            : room ? <RoomPreview channel={channel}><VoicePreview channel={channel} /></RoomPreview>
+            : <VoicePreview channel={channel} />}
           {(!open || joined?.expanded) && <CallChat channel={channel} />}
           {open && <Activity mode={joined?.expanded ? "hidden" : "visible"}>
             <section className="voice-chat" aria-label={t("/VQax8")}>
@@ -73,7 +81,7 @@ function VoiceRoom({ channel }: { channel: Channel }) {
   );
 }
 
-function VoicePreview({ channel, open, toggle }: { channel: Channel; open: boolean; toggle: () => void }) {
+function VoicePreview({ channel }: { channel: Channel }) {
   const states = useVoiceStatesForChannel(channel.id);
   const names = useRoomNames(channel, states);
   const url = useCallURL(channel);
@@ -81,10 +89,7 @@ function VoicePreview({ channel, open, toggle }: { channel: Channel; open: boole
   const { busy, button } = useGuildVoiceJoin(channel);
   const elsewhere = states.some((state) => state.user_id === me?.id);
   return <RoomLobby channel={channel} states={states} summary={voiceSummary(names)} button={url && !elsewhere ? button : null}
-    notice={url && !elsewhere && busy ? t("91WuJ9") : undefined}>
-    {!open && <Button variant="overlay-primary" onClick={toggle}>{t("5KxXrK")}</Button>}
-    {url && <Anchor href={url} className="voice-room-handoff">{t("q5jLJB")}<LinkExternalSmallIcon size="xs" /></Anchor>}
-  </RoomLobby>;
+    notice={url && !elsewhere && busy ? t("91WuJ9") : undefined} />;
 }
 
 export function StaticPage({ name, search, collectionId, itemSkuId }: { name: string; search?: string; collectionId?: string; itemSkuId?: string }) {

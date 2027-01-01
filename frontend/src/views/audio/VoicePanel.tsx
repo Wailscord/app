@@ -5,14 +5,22 @@ import { t, type MessageKey } from "@/i18n";
 import { isTalkBinding, useKeybinds } from "@/keybinds";
 import { channelPath, navigate } from "@/router";
 import { switchToOpenChannelTab } from "@/router/channelTabs";
-import { useChannel, useVoiceStatesForChannel, useVoiceStateStore } from "@/stores";
+import { useChannel, useGuild, useVoiceStatesForChannel, useVoiceStateStore } from "@/stores";
+import { ChannelType, type Channel } from "@/discord/types";
 import { useCan } from "@/stores/permission";
 import { useRolePreview } from "@/stores/rolePreview";
 import { Permissions } from "@/utils/permissions";
 import { inVoice } from "@/stores/voiceState";
 import { useProto } from "@/views/settings/prefs";
 import { openSettings } from "@/views/settings/store";
+import { channelLink } from "@/stores/channelLinks";
+import { openInviteModal } from "@/views/menus";
+import { copyText } from "@/views/menus/shared";
+import { MusicControl } from "@/views/stage/StageControls";
+import { SidebarActivities } from "./CallActivities";
+import { volumeItems } from "./DeviceMenu";
 import { DeviceSuggestions } from "./DevicePrompt";
+import { NoiseSuppression } from "./NoiseSuppression";
 import { useLiveVoice, type LiveCall } from "./liveVoice";
 import { setPushToTalk, useAudio } from "./media";
 import { ScreenShare, ScreenSharePanel, useCallName } from "./ScreenShare";
@@ -109,16 +117,37 @@ function ConnectedPanel({ call }: { call: LiveCall }) {
     {showMedia && <div className="voiceMediaActions">
       <CameraControl channelId={call.channelId} labelled={!!call.stageId} />
       <ScreenShare call={call} sidebar labelled={!!call.stageId} />
+      {channel && !call.stageId && <SidebarActivities channel={channel} />}
       {!call.stageId && <VoiceSoundboard call={call} />}
     </div>}
   </div>;
 }
 
-function PanelMenu({ channelId, canPop, close }: { channelId: string; canPop: boolean; close(): void }) {
+function PanelMenu({ channel, canPop, close }: { channel: Channel; canPop: boolean; close(): void }) {
   const [users, showUsers] = useProto(["debug", "rtcPanelShowVoiceStates"], false);
-  const items: MenuEntry[] = [{ type: "checkbox", id: "show-voice-states", label: t("vkbSB0"), checked: users, action: () => showUsers(!users) }];
-  if (canPop) items.unshift({ type: "item", id: "popout-call", label: t("JzWezz"), icon: WindowLaunchIcon, action: () => detachCall({ channelId }) });
-  return <ContextMenu onClose={close} aria-label={t("ogxXGq")} items={items} />;
+  const pushToTalk = useAudio((s) => s.pushToTalk);
+  const guild = useGuild(channel.guild_id);
+  const canInvite = useCan(Permissions.CREATE_INSTANT_INVITE, channel);
+  const room: MenuEntry[] = [], view: MenuEntry[] = [];
+  if (guild && canInvite) room.push({ type: "item", id: "invite-people", label: t(channel.type === ChannelType.GUILD_VOICE ? "EE+P0H" : "0jeAXt"),
+    color: "brand", action: () => openInviteModal(guild, channel) });
+  const link = channel.guild_id && channelLink(channel.id, channel.guild_id);
+  if (link) room.push({ type: "item", id: "channel-copy-link", label: t("WqhZss"), action: () => void copyText(link) });
+  if (canPop) view.push({ type: "item", id: "popout-call", label: t("JzWezz"), icon: WindowLaunchIcon, action: () => detachCall({ channelId: channel.id }) });
+  view.push({ type: "checkbox", id: "show-voice-states", label: t("vkbSB0"), checked: users, action: () => showUsers(!users) });
+  return <ContextMenu onClose={close} aria-label={t("ogxXGq")} items={[
+    { type: "group", items: [
+      { type: "radio", id: "VOICE_ACTIVITY", label: t("cHCEOJ"), checked: !pushToTalk, action: () => setPushToTalk(false) },
+      { type: "radio", id: "PUSH_TO_TALK", label: t("Q8gkVL"), checked: pushToTalk, action: () => setPushToTalk(true) },
+    ] },
+    { type: "group", items: volumeItems() },
+    { type: "group", items: room },
+    { type: "group", items: view },
+  ]} />;
+}
+
+function PanelAudio({ call }: { call: LiveCall }) {
+  return call.stageId && !call.canSpeak ? <MusicControl sidebar channelId={call.channelId} connected={call.phase === "connected"} /> : <NoiseSuppression />;
 }
 
 function ConnectionRow({ call }: { call: LiveCall }) {
@@ -132,17 +161,16 @@ function ConnectionRow({ call }: { call: LiveCall }) {
   const restriction = !call.canHear ? t("btxSdB") : !call.stageId && !call.canSpeak ? t("etJjgW") : null;
   return <div className="voiceConnectionRow">
     <div className="voicePanelSummary" onContextMenu={channel ? event => openContextMenu(event, close =>
-      <PanelMenu channelId={channel.id} canPop={!!canPop && !popped} close={close} />) : undefined}>
-      <VoiceConnection call={call} status={status} />
-      <Tooltip text={name}>
-        <button type="button" className="voicePanelLocation wc-focus-ring" disabled={!channel} aria-label={`${t("4I3pwW")}: ${name} (${status})`}
+      <PanelMenu channel={channel} canPop={!!canPop && !popped} close={close} />) : undefined}>
+      <VoiceConnection call={call} status={status}>
+        <button type="button" className="voicePanelLocation wc-focus-ring" disabled={!channel} title={name} aria-label={`${t("4I3pwW")}: ${name} (${status})`}
           onClick={() => {
             if (!switchToOpenChannelTab(call.channelId)) navigate(channelPath(channel?.guild_id ?? null, call.channelId));
           }}>
           <VoiceNormalIcon size="xs" />
-          <span className="voicePanelName">{name}</span>
+          <span className="voicePanelName body-xs/medium">{name}</span>
         </button>
-      </Tooltip>
+      </VoiceConnection>
     </div>
     {restriction && <Tooltip text={restriction}>
       <span className="voicePanelRestriction" role="img" aria-label={restriction}>
@@ -151,6 +179,7 @@ function ConnectionRow({ call }: { call: LiveCall }) {
     </Tooltip>}
     {call.phase === "connected" && call.canSpeak && call.canHear && (pushToTalk || call.requiresPTT) &&
       <TalkControl blocked={!pushToTalk} />}
+    {call.phase === "connected" && <PanelAudio call={call} />}
     <DisconnectControl call={call} sidebar />
   </div>;
 }

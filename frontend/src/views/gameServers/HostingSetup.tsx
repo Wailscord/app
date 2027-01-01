@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Anchor, Button, Modal, Select, Text, TextInput, Tooltip } from "@/components/common";
+import { Anchor, Button, Modal, Select, Text, TextInput, Tooltip, TextButton } from "@/components/common";
 import { canOpenGameProfile } from "@/discord/games";
 import { t, tx, type MessageKey } from "@/i18n";
 import { isMock } from "@/platform/native";
@@ -122,7 +122,7 @@ export function HostingSetup({ target, onClose, onComplete }: { target: SetupTar
       termsOfServiceUrl: "https://shockbyte.com/legal/acceptable-use-policy", helpCenterUrl: "https://support.discord.com/hc/articles/35370817986839",
       $link: (children, key, href) => <Anchor key={key} href={href}>{children}</Anchor> })}</Text>
     {available.data?.disabled && <Notice message={t("uVpJYf", { gameName: game.name })} />}
-    {available.failed && <div role="alert">{t("+gWbn7")} <Button variant="link" onClick={available.retry}>{t("w3ND8L")}</Button></div>}
+    {available.failed && <div role="alert">{t("+gWbn7")} <TextButton onClick={available.retry}>{t("w3ND8L")}</TextButton></div>}
     {(error || inventory.status === "error" || owner && !live || record && !allowed) && <Notice message={t("teWe5G")} />}
   </Modal>;
 }

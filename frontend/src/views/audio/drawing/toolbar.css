@@ -22,9 +22,9 @@
   min-width: min(164px, calc(100% - var(--tile-inset) * 2 - 40px));
 }
 .streamTile:has(.drawingChoices) .streamZoom[data-scaled=false] { visibility: hidden; }
-.streamTile:has(.drawingLayer) > :is(.streamControls, .streamZoom, .callTilePopout, .streamViewerStack, .streamViewerCount) { z-index: 3; }
+.streamTile:has(.drawingLayer) > :is(.streamControls, .streamZoom, .streamViewerStack, .streamViewerCount) { z-index: 3; }
 .drawingChoices, .drawingEntry { display: flex; align-items: center; gap: 4px; }
-.drawingChoices::after { content: ""; width: 1px; height: 18px; margin-inline: 3px; background: var(--white-500, #fff); opacity: .45; }
+.drawingChoices::after { content: ""; width: 1px; height: 24px; border-radius: 1px; background: var(--border-normal); }
 :is(.drawingChoices, .drawingEntry) > button {
   display: grid;
   place-items: center;
@@ -40,11 +40,12 @@
   border-color: var(--control-overlay-secondary-border-hover);
   background: var(--control-overlay-secondary-background-hover);
 }
-:is(.drawingChoices, .drawingEntry) > button[aria-pressed=true]:not(:hover) { background: white; color: var(--black); }
+:is(.drawingChoices, .drawingEntry) > button[aria-pressed=true] { border-color: var(--togglebutton-border-selected); background: var(--togglebutton-background-selected); }
+:is(.drawingChoices, .drawingEntry) > button[aria-pressed=true]:hover:not(:disabled) { background: var(--togglebutton-background-selected-hover); }
 .drawingEntry > button:disabled { pointer-events: none; opacity: .5; }
 .drawingEntry:has(:disabled) { cursor: not-allowed; }
-.drawingPen { display: grid; justify-items: center; gap: 1px; }
-.drawingPen > span { width: 18px; height: 3px; border-radius: 2px; box-shadow: 0 0 0 1px #8887; }
+.drawingPen { position: relative; display: flex; align-self: stretch; align-items: center; }
+.drawingPen > span { position: absolute; bottom: 1px; inset-inline: 0; box-sizing: border-box; width: 12px; height: 3px; margin-inline: auto; border: .65px solid var(--border-strong); border-radius: 1.25px; }
 .drawingColors > div:last-child { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 @container tile (width < 392px) {
   .drawingToolbar { inset-inline-end: auto; inset-inline-start: var(--tile-inset); }

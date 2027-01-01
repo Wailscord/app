@@ -1,39 +1,46 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type Ref } from "react";
-import { OverflowCount, Anchor, Avatar, Button, ConfirmModal, ContextMenu, Heading, openContextMenu, Scroller, Tooltip } from "@/components/common";
+import { createPortal } from "react-dom";
+import { cx, OverflowCount, Avatar, ConfirmModal, ContextMenu, Heading, openContextMenu, Popout, Scroller, Tooltip } from "@/components/common";
 import type { Channel, VoiceState } from "@/discord/types";
 import { menuItems, useContributions } from "@/extensions/registry";
 import { t } from "@/i18n";
 import {
-    ChevronSmallDownIcon, CircleXIcon, GroupIcon, HandRequestSpeakIcon, HandRequestSpeakListIcon, LinkExternalSmallIcon, MicrophoneArrowRightIcon, MicrophoneIcon,
-    MicrophoneSlashIcon, StageModeratorIcon, StageIcon, StageMinusIcon, XSmallIcon, type IconProps
+    BoostGemIcon, ChevronSmallDownIcon, CircleXIcon, GroupIcon, HandRequestSpeakIcon, HandRequestSpeakListIcon, MicrophoneIcon, StageModeratorIcon,
+    StageIcon, type IconProps
 } from "@/icons";
+import { usePhone } from "@/platform/phone";
 import { computePermissions, useCan, useCurrentUser, useMember, useRelationshipStore, useUser, useVoiceStatesForChannel } from "@/stores";
-import { changeStageVoice, endStage, useVisibleStage } from "@/stores/actions/stage";
+import { endStage, useVisibleStage } from "@/stores/actions/stage";
 import { useVoiceSessionId } from "@/stores/actions/voiceStatus";
 import { useAccess } from "@/stores/channelAccess";
 import { cameraHidden, useParticipantVideo } from "@/stores/participantVideo";
 import { idleStage, stageRole, useStage, type StageInstance } from "@/stores/stage";
 import { defaultAvatarURL, displayAvatarURL, displayName, hasPermission, Permissions, STAGE_MODERATOR } from "@/utils";
-import { BackgroundWarning, CameraTile } from "@/views/audio/CallCamera";
+import { useCallIdle } from "@/views/audio/callIdle";
+import { CallHeaderContext, HeaderTool, type CallHeaderSlots } from "@/views/audio/CallHeaderSlots";
+import { CallTile } from "@/views/audio/CallRoster";
 import { useCallURL } from "@/views/audio/calls";
 import { DisconnectControl } from "@/views/audio/DisconnectControl";
 import { CallWindowContext, useCallWindow, WindowNotice, WindowToggle, WindowTools } from "@/views/audio/detached/Controls";
 import { detached } from "@/views/audio/detached/target";
 import { useDetached } from "@/views/audio/detached/windows";
 import { joinStage, useGuildVoiceJoin } from "@/views/audio/GuildVoiceJoin";
-import { leaveVoice, useLiveVoice, useSessionMuted, type LiveCall } from "@/views/audio/liveVoice";
-import { LocalMuteIcon, participantMenuProps } from "@/views/audio/ParticipantMenu";
+import { leaveVoice, useLiveVoice, type LiveCall } from "@/views/audio/liveVoice";
+import { participantMenuProps } from "@/views/audio/ParticipantMenu";
+import type { PictureFocus } from "@/views/audio/pictureSource";
 import { RoomLobby, useRoomNames } from "@/views/audio/RoomLobby";
 import { useScreenShare } from "@/views/audio/shareScreen";
-import { useSpeakingProps } from "@/views/audio/speaking";
 import { isStreamOwner, StreamTile } from "@/views/audio/StreamTile";
+import { TrayVolume } from "@/views/audio/TrayVolume";
 import { VideoMenu } from "@/views/audio/VideoMenu";
 import { voiceStatus } from "@/views/audio/VoicePanel";
 import { ChannelEventNotice } from "@/views/events/ChannelEventNotice";
 import { openModal } from "@/views/menus/shared";
+import { openUserProfileModal } from "@/views/profile";
+import { UserPopout } from "@/views/profile/UserPopout";
 import "@/views/audio/callRoster.css";
 import "@/views/audio/joinedCall.css";
-import { MusicControl, StageControls } from "./StageControls";
+import { StageControls } from "./StageControls";
 import { stageFailure } from "./stageFailure";
 import { useStageWelcome, VideoStageLimit } from "./StageNotices";
 import { StageRequests, useStageRequests } from "./StageRequests";
@@ -48,7 +55,7 @@ function Section({ label, count, icon: Icon, collapsed, toggle, summary, childre
   return <>
     <h3><button type="button" className="stageSection wc-focus-ring" aria-expanded={!collapsed} onClick={toggle}>
       {/* myoo-ignore: emdash-in-code (Discord's text) */}
-      <Icon size="custom" width={20} height={20} color="currentColor" /><span>{label} — {count}</span>
+      <Icon size="custom" width={20} height={20} color="currentColor" /><span className="body-md/semibold">{label} — {count}</span>
       {collapsed && summary}
       <ChevronSmallDownIcon size="custom" width={20} height={20} color="currentColor" className="stageSectionChevron" />
     </button></h3>
@@ -60,12 +67,23 @@ interface PeopleProps {
   channel: Channel;
   roster: ReturnType<typeof useStageRoster>;
   focused?: VoiceState;
-  select(state: VoiceState | undefined): void;
-  participant(state: VoiceState): ReactNode;
+  stream: boolean;
+  large: boolean;
+  select(state: VoiceState, stream: boolean): void;
   ref: Ref<HTMLDivElement>;
 }
 
-function StagePeople({ channel, roster: { speakers, audience, streams, speaking }, focused, select, participant, ref }: PeopleProps) {
+function SpeakerTile({ channel, state, focused, select }: { channel: Channel; state: VoiceState; focused: boolean; select(): void }) {
+  const host = useAccess(() => hasPermission(computePermissions(channel, state.user_id), STAGE_MODERATOR));
+  const video = state.self_video && !cameraHidden(state.user_id);
+  return <div className="stageTile">
+    <CallTile channel={channel} state={state} compact={false} focused={focused}
+      select={video ? select : () => openUserProfileModal(state.user_id, channel.guild_id ?? undefined)} />
+    {host && <Tooltip text={t("GMZqSi")}><span className="stageHost" role="img" aria-label={t("GMZqSi")}><StageModeratorIcon size="xs" color="var(--white)" /></span></Tooltip>}
+  </div>;
+}
+
+function StagePeople({ channel, roster: { speakers, audience, streams, speaking }, focused, stream, large, select, ref }: PeopleProps) {
   const [hideSpeakers, setHideSpeakers] = useState(false);
   const [hideAudience, setHideAudience] = useState(false);
   const summary = <span className="stageSpeakerSummary">
@@ -73,19 +91,41 @@ function StagePeople({ channel, roster: { speakers, audience, streams, speaking 
     {speakers.length > 10 && <span><OverflowCount count={speakers.length - 10} /></span>}
     {streams.length > 0 && <span className="stageLive">{t("dI3q4h")}</span>}
   </span>;
+  const streamTile = (state: VoiceState, selected: boolean) => <StreamTile key={`${state.user_id}:${state.session_id}`} channel={channel} state={state}
+    focused={selected} select={() => select(state, true)} />;
+  const speakerTile = (state: VoiceState, selected: boolean) => <SpeakerTile key={state.user_id} channel={channel} state={state}
+    focused={selected} select={() => select(state, false)} />;
   return <Scroller ref={ref} className="stagePeople">
+    {focused && <div className="stageFocused" data-large={large}>{stream ? streamTile(focused, true) : speakerTile(focused, true)}</div>}
     <Section label={t("CduOkx")} count={speaking} icon={MicrophoneIcon} collapsed={hideSpeakers} toggle={() => setHideSpeakers(!hideSpeakers)} summary={summary}>
       <div className="stageSpeakers">
-        {streams.map((state) => <StreamTile key={`${state.user_id}:${state.session_id}`} channel={channel} state={state}
-          focused={focused === state} select={(enabled) => select(enabled ? state : undefined)} />)}
-        {speakers.map(participant)}
+        {streams.map((state) => !(stream && state === focused) && streamTile(state, false))}
+        {speakers.map((state) => (stream || state !== focused) && speakerTile(state, false))}
       </div>
     </Section>
     {!speaking && <Heading className="stageEmpty" variant="heading-lg/medium">{t("P63Z/o")}</Heading>}
     <Section label={t("3foUu5")} count={audience.length} icon={GroupIcon} collapsed={hideAudience} toggle={() => setHideAudience(!hideAudience)}>
-      <div className="stageAudience">{audience.map(participant)}</div>
+      <div className="stageAudience">{audience.map((state) => <Listener key={state.user_id} channel={channel} state={state} />)}</div>
     </Section>
   </Scroller>;
+}
+
+function Listener({ channel, state }: { channel: Channel; state: VoiceState }) {
+  const user = useUser(state.user_id) ?? state.member?.user;
+  const member = useMember(channel.guild_id, state.user_id) ?? state.member;
+  const name = displayName(user, member) || state.user_id;
+  const role = stageRole(state);
+  const src = user ? displayAvatarURL(user, member, channel.guild_id, false, 112) : defaultAvatarURL(state.user_id);
+  return <Popout position="right" renderPopout={({ closePopout }) =>
+    <UserPopout userId={state.user_id} guildId={channel.guild_id} channelId={channel.id} onClose={closePopout} />}>
+    <button type="button" className="stageListener wc-focus-ring" {...participantMenuProps(channel, state)} aria-haspopup="dialog" aria-label={t("iC/x/Q", { username: name })}>
+      <span className="stageListenerFace">
+        <Avatar src={src} size={56} aria-hidden />
+        {(role === "requested" || role === "invited") && <span className="stageHand" data-invited={role === "invited"}><HandRequestSpeakIcon size="custom" width={12} height={12} /></span>}
+      </span>
+      <span className="stageListenerName body-sm/normal" title={name}>{name}{member?.premium_since && <BoostGemIcon size="custom" width={10} height={16} color="var(--guild-boosting-pink)" aria-hidden />}</span>
+    </button>
+  </Popout>;
 }
 
 function SpeakerFace({ channel, state }: { channel: Channel; state: VoiceState }) {
@@ -109,7 +149,8 @@ function StageHeader({ channel, stage, speaking, listening, children }: {
       <StageMenu channelId={channel.id} id={stage.id} accountId={me.id} close={close} />);
   }}>
     <StageIcon size="md" role="img" aria-label={t("EErMzA")} color={stage ? "var(--text-muted)" : "currentColor"} />
-    <h2>{stage?.topic ?? channel.name}</h2>
+    <h2 className="heading-md/medium">{stage?.topic ?? channel.name}</h2>
+    <span className="stageDivider" aria-hidden />
     <span className="stageCounts">
       <MicrophoneIcon size="xs" aria-hidden /><span>{t("chmM9N", { count: speaking })}</span>
       <GroupIcon size="xs" aria-hidden /><span>{t("+v2pN2", { count: listening })}</span>
@@ -147,7 +188,7 @@ function RequestsToggle({ channelId, open, toggle }: { channelId: string; open: 
   </Tooltip>;
 }
 
-export function StageRoom({ channel }: { channel: Channel }) {
+export function StageRoom({ channel, header }: { channel: Channel; header?: CallHeaderSlots }) {
   const live = useStage(channel.id);
   const idle = useMemo(() => idleStage(channel), [channel]);
   const stage = live ?? idle;
@@ -166,61 +207,72 @@ export function StageRoom({ channel }: { channel: Channel }) {
   const speakerNames = useRoomNames(channel, states.filter((state) => stageRole(state) === "speaker"));
   const people = useRef<HTMLDivElement>(null);
   const [requests, showRequests] = useState(false);
-  const [selected, select] = useState<Pick<VoiceState, "user_id" | "session_id"> | undefined>(() => self ? useLiveVoice.getState().focus : undefined);
-  const focused = selected && roster.streams.find((v) => v.user_id === selected.user_id && v.session_id === selected.session_id);
+  const [selected, select] = useState<PictureFocus | undefined>(() => self ? useLiveVoice.getState().focus : undefined);
+  const [large, enlarge] = useState(false);
+  const focused = selected && (selected.stream ? roster.streams : roster.speakers.filter((v) => v.self_video && !cameraHidden(v.user_id)))
+    .find((v) => v.user_id === selected.user_id && v.session_id === selected.session_id);
   if (selected && !focused) select(undefined);
+  function choose(state: VoiceState, stream: boolean) {
+    const same = focused === state && selected?.stream === stream;
+    if (same && !large) return enlarge(true);
+    enlarge(false);
+    select(same ? undefined : { user_id: state.user_id, session_id: state.session_id, stream });
+  }
   useStageWelcome();
   useLayoutEffect(() => {
     if (selected) people.current?.scrollTo({ top: 0 });
-    if (connected && !placeholder) useLiveVoice.setState({ focus: selected && { ...selected, stream: true } });
+    if (connected && !placeholder) useLiveVoice.setState({ focus: selected });
   }, [connected, selected, placeholder]);
+  const phone = usePhone();
+  const main = useRef<HTMLDivElement>(null);
+  const idling = useCallIdle(main, !!active && !phone && !placeholder);
   if (!stage) return null;
   const starting = moderator && !live && !active?.backstage;
-  const participant = (state: VoiceState) => <Participant key={state.user_id} channel={channel} stage={stage} state={state}
-    moderate={moderator && !!self && state !== self}
-    camera={self && state.self_video && stageRole(state) === "speaker" && !cameraHidden(state.user_id)
-      ? <CameraTile key={state.session_id} channelId={channel.id} userId={state.user_id} self={state === self} /> : null} />;
+  const requestsToggle = active && mayMute && !requests && <RequestsToggle channelId={channel.id} open={false} toggle={() => showRequests(true)} />;
+  const title = <StageHeader channel={channel} stage={live} speaking={roster.speaking} listening={roster.audience.length}>{!header && requestsToggle}</StageHeader>;
   return <section className="stageRoom" aria-label={t("pNWst0")}>
-    <div className="stageMain">
-      <StageHeader channel={channel} stage={live} speaking={roster.speaking} listening={roster.audience.length}>
-        {active && mayMute && !requests && <RequestsToggle channelId={channel.id} open={false} toggle={() => showRequests(true)} />}
-      </StageHeader>
+    <div ref={main} className={cx("stageMain", active && "theme-dark images-dark")} data-active={!!active} data-idle={idling}>
+      <CallHeaderContext value={header}>
+        {header && requestsToggle && <HeaderTool place="requests">{requestsToggle}</HeaderTool>}
+        {header?.title ? createPortal(title, header.title) : !header && title}
+      </CallHeaderContext>
       {active && <VideoStageLimit channel={channel} />}
       {placeholder ? <WindowNotice entry={placeholder} /> : starting ?
         <StageStart channel={channel} onContinue={() => joinStage(channel, stage.id, { backstage: true })} /> : active ?
-          <StagePeople ref={people} channel={channel} roster={roster} focused={focused} select={(state) => select(state && { user_id: state.user_id, session_id: state.session_id })}
-            participant={participant} /> :
-          <RoomLobby channel={channel} states={states.filter((state) => stageRole(state) === "speaker")} summary={speakingSummary(speakerNames)}
+          <StagePeople ref={people} channel={channel} roster={roster} focused={focused} stream={!!selected?.stream} large={large} select={choose} /> :
+          <RoomLobby stage channel={channel} states={states.filter((state) => stageRole(state) === "speaker")} summary={speakingSummary(speakerNames)}
             button={button} notice={busy ? t("91WuJ9") : undefined} />}
-      {active && <StageFooter channel={channel} call={active} live={live} stage={stage} self={self} moderator={moderator} starting={starting} prompt={!focused} />}
+      {active && <StageFooter channel={channel} call={active} live={live} stage={stage} self={self} moderator={moderator} starting={starting} focused={focused} stream={!!selected?.stream} />}
     </div>
     {requests && active && mayMute && <StageRequests channel={channel} stage={stage} close={() => showRequests(false)} />}
   </section>;
 }
 
-function StageFooter({ channel, call, live, stage, self, moderator, starting, prompt }: {
-  channel: Channel; call: LiveCall; live?: StageInstance; stage: StageInstance; self?: VoiceState; moderator: boolean; starting: boolean; prompt: boolean;
+function StageFooter({ channel, call, live, stage, self, moderator, starting, focused, stream }: {
+  channel: Channel; call: LiveCall; live?: StageInstance; stage: StageInstance; self?: VoiceState; moderator: boolean; starting: boolean; focused?: VoiceState; stream: boolean;
 }) {
   const child = useContext(CallWindowContext);
   const url = useCallURL(channel);
   const status = call.phase === "connected" ? !call.canHear ? t("btxSdB") : undefined : voiceStatus(call);
   return <footer className="stageFooter">
     {status && <span className="stageStatus body-sm/medium" role="status">{status}</span>}
-    {!live && !starting && prompt && <div className="stagePrompts">
+    {!live && !starting && !focused && <div className="stagePrompts">
       <ChannelEventNotice channel={channel} />
       {moderator && <StartStageOption channel={channel} highlight />}
     </div>}
-    <div className="callTray stageTray scroller-thin" role="group" aria-label={t("pkYeA6")}>
-      {starting || !self ? <MusicControl channelId={channel.id} connected={call.phase === "connected"} /> :
-        <StageControls key={stage.id} channel={channel} stage={stage} state={self} call={call} moderator={moderator} />}
-      {!starting && <VideoMenu channel={channel} editStage={moderator && live ? () => openStageTopic(channel, live) : undefined} />}
-      <span className="stageHangup callSplit"><DisconnectControl call={call} audience={!moderator && !!self && stageRole(self) !== "speaker"}
-        end={moderator && live ? { label: t("K6/mk3"), item: { type: "item", id: "end-stage", label: t("Fmx5y/"),
-          icon: CircleXIcon, color: "danger", action: () => openEndStage(live) } } : undefined} /></span>
-      {child ? <WindowTools /> : <WindowToggle channelId={channel.id} />}
-      {url && <Tooltip text={t("q5jLJB")}>
-        <Anchor href={url} className="wc-focus-ring" aria-label={t("q5jLJB")}><LinkExternalSmallIcon size="refresh_sm" /></Anchor>
-      </Tooltip>}
+    <div className="callTray stageTray" role="group" aria-label={t("pkYeA6")}>
+      <div className="trayStart" />
+      <div className="trayCenter">
+        <StageControls key={stage.id} channel={channel} stage={stage} state={starting ? undefined : self} call={call} moderator={moderator}>
+          {!starting && <VideoMenu channel={channel} url={url} editStage={moderator && live ? () => openStageTopic(channel, live) : undefined} />}
+        </StageControls>
+        <DisconnectControl call={call} menu={moderator && live ? { label: t("K6/mk3"), items: [{ type: "item", id: "end-stage", label: t("Fmx5y/"),
+          icon: CircleXIcon, color: "danger", action: () => openEndStage(live) }] } : undefined} />
+      </div>
+      <div className="trayEnd">
+        {focused && <TrayVolume key={`${focused.user_id}:${stream}`} focus={focused} stream={stream} />}
+        {child ? <WindowTools /> : <WindowToggle channelId={channel.id} />}
+      </div>
     </div>
   </footer>;
 }
@@ -241,44 +293,4 @@ function StageMenu({ channelId, id, accountId, close }: {
   useEffect(() => { if (empty) close(); }, [empty, close]);
   if (!stage || empty) return null;
   return <ContextMenu items={items} aria-label={stage.topic} onClose={close} />;
-}
-
-function Participant({ channel, stage, state, moderate, camera }: {
-  channel: Channel; stage: StageInstance; state: VoiceState; moderate: boolean; camera: React.ReactNode;
-}) {
-  const user = useUser(state.user_id) ?? state.member?.user;
-  const member = useMember(stage.guild_id, state.user_id) ?? state.member;
-  const name = displayName(user, member) || state.user_id;
-  const role = stageRole(state);
-  const speaker = role === "speaker";
-  const muted = useSessionMuted(state);
-  const speech = useSpeakingProps(state.user_id, channel.id);
-  const src = user ? displayAvatarURL(user, member, stage.guild_id, false, speaker ? 160 : 96) : defaultAvatarURL(state.user_id);
-  const avatar = <Avatar src={src} size={speaker ? 80 : 48} aria-hidden />;
-  const [pending, setPending] = useState(false);
-  function change(action: "invite" | "dismiss" | "move") {
-    setPending(true);
-    void changeStageVoice(stage, state, action).catch(stageFailure).finally(() => setPending(false));
-  }
-  const host = useAccess(() => speaker && hasPermission(computePermissions(channel, state.user_id), STAGE_MODERATOR));
-  return <div className="stageParticipant wc-focus-ring" role="group" aria-label={t("iC/x/Q", { username: name })} {...participantMenuProps(channel, state)} {...speech}>
-    {camera ? <div className="stageCamera">{avatar}{camera}</div> : avatar}
-    {host && <Tooltip text={t("GMZqSi")}><span className="stageHost" role="img" aria-label={t("GMZqSi")}><StageModeratorIcon size="xs" color="var(--white)" /></span></Tooltip>}
-    <div className="stageName">
-      <LocalMuteIcon userId={state.user_id} name={name} />
-      {speaker && (state.mute || muted) && <MicrophoneSlashIcon size="xs" />}
-      {speaker && <BackgroundWarning state={state} />}
-      {moderate && role === "requested" && <Tooltip text={t("TYZgzW")}><span><HandRequestSpeakIcon size="xs" /></span></Tooltip>}
-      <span title={name}>{name}</span>
-    </div>
-    {moderate && <div className="stageModerate">
-      {role === "invited" ? t("PuLLzP") : <Tooltip text={speaker ? t("VK3vQy") : t("f0T7hI")}>
-        <Button variant="secondary" size="small" icon={speaker ? StageMinusIcon : MicrophoneArrowRightIcon}
-          disabled={pending} onClick={() => change(speaker ? "move" : "invite")} />
-      </Tooltip>}
-      {role === "requested" && <Tooltip text={t("moABMy")}>
-        <Button variant="secondary" size="small" icon={XSmallIcon} disabled={pending} onClick={() => change("dismiss")} />
-      </Tooltip>}
-    </div>}
-  </div>;
 }

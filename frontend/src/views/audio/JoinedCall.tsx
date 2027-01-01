@@ -1,33 +1,33 @@
 import { useContext, useLayoutEffect, useState, type ComponentType, type ReactNode } from "react";
-import { Anchor, Text, Tooltip, cx, useEscapeLayer } from "@/components/common";
+import { Text, Tooltip, cx, useEscapeLayer } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import {
-    AppsIcon, ChatIcon, CircleXIcon, DoorExitIcon, GridSquareIcon, LinkExternalSmallIcon, MaximizeIcon, MinimizeIcon, SettingsIcon, UserPlusIcon, type IconProps
+    AppsIcon, ChatIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, DoorExitIcon, FullscreenEnterIcon, FullscreenExitIcon, GridSquareIcon, GroupPlusIcon, type IconProps
 } from "@/icons";
 import { useRoute, type Route } from "@/router";
-import { useCan, useCurrentUser, useGuild, useVoiceStatesForChannel } from "@/stores";
+import { usePhone } from "@/platform/phone";
+import { useCan, useGuild, useVoiceStatesForChannel } from "@/stores";
 import { closeMainActivity, useMainActivityStore } from "@/stores/actions/mainActivity";
 import { voiceAppEnabled } from "@/stores/channelActivity";
 import { useExperimentStore } from "@/stores/experiments";
 import { Permissions } from "@/utils";
 import { MainActivityHost } from "@/views/activities/MainActivity";
 import { RoomApplicationPrompt, useRoomApplication } from "@/views/activities/RoomApplication";
-import { AudioButton } from "@/views/guilds/AccountPanel";
 import { openInviteModal } from "@/views/menus";
-import { useChannelVoiceActions } from "@/views/menus/channelVoiceActions";
-import { openSettings } from "@/views/settings/store";
 import { CallQuest } from "@/views/quests/QuestPanels";
 import { ChannelEventNotice } from "@/views/events/ChannelEventNotice";
 import { CameraControl } from "./CallCamera";
-import { CallRoster, useCallRoster } from "./CallRoster";
+import { CallRoster, useCallRoster, type CallRosterState } from "./CallRoster";
 import { useCallURL } from "./calls";
 import { CallActivityButton, useCallActivityTile } from "./CallActivities";
 import { CallClips } from "./CallClips";
+import { CallHangup } from "./CallHangup";
+import { CallHeader } from "./CallHeader";
+import { CallHeaderContext, type CallHeaderSlots } from "./CallHeaderSlots";
+import { useCallIdle } from "./callIdle";
 import { streamConnection, useLiveVoice, type LiveCall } from "./liveVoice";
 import { ScreenShare } from "./ScreenShare";
-import { WatchedStreams } from "./WatchedStreams";
-import { useSpeakingProps } from "./speaking";
 import { useCallHeight } from "./useCallHeight";
 import { LivingRoom } from "./living/LivingRoom";
 import { RoomControls } from "./living/RoomControls";
@@ -37,7 +37,8 @@ import { VideoMenu } from "./VideoMenu";
 import { voiceStatus } from "./VoicePanel";
 import { VoiceEffectVisuals } from "./VoiceEffectLayer";
 import { VoiceSoundboard } from "./VoiceSoundboard";
-import { DisconnectControl } from "./DisconnectControl";
+import { TrayAudio } from "./TrayAudio";
+import { TrayVolume } from "./TrayVolume";
 import { CallWindowContext, useCallWindow, WindowNotice, WindowToggle, WindowTools } from "./detached/Controls";
 import "./joinedCall.css";
 
@@ -51,27 +52,26 @@ interface ControlProps {
 function Control({ icon: Icon, label, className, action }: ControlProps) {
   return <Tooltip text={label}>
     <button type="button" className={cx("wc-focus-ring", className)} aria-label={label} onClick={action}>
-      <Icon size="refresh_sm" />
+      <Icon size="md" />
     </button>
   </Tooltip>;
 }
 
-function CallAudio({ call, channel, children }: { call: LiveCall; channel: Channel; children?: ReactNode }) {
-  const me = useCurrentUser();
-  const speech = useSpeakingProps(me?.id ?? "", call.channelId);
-  const child = useContext(CallWindowContext);
-  const [endEvent] = useChannelVoiceActions(channel).end.flatMap((item) => item.type === "item" && item.id === "end-event"
-    ? [{ ...item, icon: CircleXIcon, color: "danger" as const }] : []);
-  return <div className="callAudioControls">
-    <AudioButton tray speaking={!!speech} />
-    <AudioButton deafen />
-    <CameraControl channelId={call.channelId} />
-    <span className="callSplit"><ScreenShare call={call} /><WatchedStreams channel={channel} /></span>
-    {children}
-    {call.phase === "connected" && <VoiceSoundboard call={call} tray />}
-    <Control icon={SettingsIcon} className="callSettings" label={t("fC7aQW")} action={() => { child?.surface.focus(true); openSettings("voice-video"); }} />
-    <span className="callSplit"><DisconnectControl call={call}
-      end={endEvent && { label: t("K6/mk3"), item: endEvent }} /></span>
+function CallControls({ call, channel, roster, children, more }: {
+  call: LiveCall; channel: Channel; roster: CallRosterState; children?: ReactNode; more: ReactNode;
+}) {
+  return <div className="trayCenter">
+    <div className="traySection">
+      <TrayAudio call={call} />
+      <CameraControl tray channelId={call.channelId} />
+    </div>
+    <div className="traySection traySecondary">
+      <ScreenShare call={call} />
+      {children}
+      {call.phase === "connected" && <VoiceSoundboard call={call} tray />}
+      {more}
+    </div>
+    <CallHangup call={call} channel={channel} roster={roster} />
   </div>;
 }
 
@@ -108,6 +108,7 @@ interface JoinedProps {
   expanded: boolean;
   expand(value: boolean): void;
   chat?: { open: boolean; toggle(): void };
+  header?: CallHeaderSlots;
 }
 
 export function useJoinedCall(channel: Channel | undefined) {
@@ -122,7 +123,7 @@ export function useJoinedCall(channel: Channel | undefined) {
   return { channel, call, url, expanded, expand: (value: boolean) => setFullView(value ? route : undefined) };
 }
 
-export function JoinedCall({ channel, call, url, chat, expanded, expand }: JoinedProps) {
+export function JoinedCall({ channel, call, url, chat, header, expanded, expand }: JoinedProps) {
   const states = useVoiceStatesForChannel(channel.id);
   const popped = useCallWindow(channel.id);
   const child = useContext(CallWindowContext);
@@ -134,7 +135,10 @@ export function JoinedCall({ channel, call, url, chat, expanded, expand }: Joine
   const compact = !expanded && !chat && !states.some((v) => v.self_video || v.self_stream);
   const { ref, height, separator } = useCallHeight(!chat && !expanded, compact);
   const inApp = useMainActivityStore((s) => s.room?.channelId === channel.id);
-  const inviteLabel = t(inApp ? "OzOM/q" : roster.focus && roster.stream ? "6VQaqd" : "0jeAXt");
+  const inviteLabel = t(inApp ? "OzOM/q" : roster.focus && roster.stream ? "6VQaqd" : "6F9ivu");
+  const phone = usePhone();
+  const idle = useCallIdle(ref, !compact && !phone && !placeholder);
+  const showChat = expanded || !chat;
   const restriction = !call.canHear ? t("btxSdB") : !call.canSpeak ? t("etJjgW") : null;
   const status = call.phase === "connected" ? restriction : voiceStatus(call);
   const channelApp = useExperimentStore(() => !!channel.application_id && voiceAppEnabled(channel));
@@ -145,40 +149,42 @@ export function JoinedCall({ channel, call, url, chat, expanded, expand }: Joine
   const room = useLivingRoom(channel.id, true);
   const grid = useRoomView(s => s.grid);
   const layout = room?.data ? { checked: grid, toggle: () => roomGrid(room, !grid) } : { checked: !roster.focus, toggle: roster.toggleGrid };
-  return <section ref={ref} className={cx("joinedCall", !chat && "privateCall", compact && "compactCall")}
-    data-expanded={expanded} aria-label={t("EZgS+9")} style={{ height }}>
+  return <CallHeaderContext value={header}><section ref={ref} className={cx("joinedCall", !chat && "privateCall", compact ? "compactCall" : "theme-dark theme-midnight images-dark")}
+    data-expanded={expanded} data-idle={idle} aria-label={t("EZgS+9")} style={{ height }}>
     {status && <span className="callStatus body-sm/medium" role="status">{status}</span>}
     {placeholder ? <WindowNotice entry={placeholder} /> : channelApp && connection && !child ?
       <VoiceChannelApp key={channel.application_id} channel={channel} callId={connection.id}>{people}</VoiceChannelApp> : room ?
         <LivingRoom room={room} channel={channel} states={states} roster={roster}>{people}</LivingRoom> : people}
     {!placeholder && connection && roster.effectSession && <VoiceEffectVisuals key={`${channel.id}:${connection.id}:${roster.effectSession}`}
       channel={channel} targets={roster.targets} />}
+    {header && !placeholder && <CallHeader channel={channel} call={call} roster={roster} />}
     {!placeholder && channel.guild_id && <ChannelEventNotice channel={channel} />}
     {!placeholder && !child && <CallQuest userIds={states.map((state) => state.user_id)} />}
     <div className="callTray scroller-thin" role="group" aria-label={t("pkYeA6")}>
-      <div className="callTrayStart">
-        {call.clipsEnabled && <CallClips warning={call.clipsWarning} />}
-        {invite && <Control icon={UserPlusIcon} label={inviteLabel} action={invite} />}
-        {(chat || expanded) && <Control icon={ChatIcon} label={t(!expanded && chat?.open ? "nthdxB" : "5KxXrK")}
-          action={() => {
-            expand(false);
-            if (!expanded || !chat?.open) chat?.toggle();
+      <div className="trayStart">
+        {call.clipsEnabled && (!header || placeholder) && <CallClips warning={call.clipsWarning} />}
+        {invite && <Control icon={GroupPlusIcon} className="trayEdge trayInvite" label={inviteLabel} action={invite} />}
+        {showChat && !child && <Control icon={chat ? ChatIcon : expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon} className="trayEdge"
+          label={t(chat ? "5KxXrK" : expanded ? "kkKapG" : "5MstTl")} action={() => {
+            expand(!expanded);
+            if (chat && !chat.open) chat.toggle();
           }} />}
+        {child && <Control icon={ChatIcon} className="trayEdge" label={t("5KxXrK")} action={() => expand(false)} />}
       </div>
-      <CallAudio call={call} channel={channel}>{!channelApp && <CallActivityButton channel={channel} chat={launcher} />}</CallAudio>
-      <div className="callTrayEnd">
+      <CallControls call={call} channel={channel} roster={roster}
+        more={<VideoMenu channel={channel} invite={invite} inApp={inApp} url={url} grid={placeholder ? undefined : layout} />}>
+        {!channelApp && <CallActivityButton channel={channel} chat={launcher} />}
+      </CallControls>
+      <div className="trayEnd">
         {expanded && room?.data && <RoomControls channel={channel} />}
-        <VideoMenu channel={channel} invite={invite} inApp={inApp} grid={placeholder ? undefined : layout} />
-        <Tooltip text={t("q5jLJB")}>
-          <Anchor href={url} className="wc-focus-ring" aria-label={t("q5jLJB")}><LinkExternalSmallIcon size="refresh_sm" /></Anchor>
-        </Tooltip>
+        {!placeholder && roster.focus && <TrayVolume key={`${roster.focus.user_id}:${roster.stream}`} focus={roster.focus} stream={roster.stream} />}
         {child ? <WindowTools /> : <>
           {!channelApp && <WindowToggle channelId={channel.id} />}
-          {!placeholder && <Control icon={expanded ? MinimizeIcon : MaximizeIcon} label={t(expanded ? "CxOC4U" : "IxVmZi")}
+          {!placeholder && <Control icon={expanded ? FullscreenExitIcon : FullscreenEnterIcon} className="trayEdge" label={t(expanded ? "CxOC4U" : "IxVmZi")}
             action={() => expand(!expanded)} />}
         </>}
       </div>
     </div>
     {separator && <div className="callResize wc-focus-ring" role="separator" aria-label={t("EZgS+9")} aria-orientation="horizontal" tabIndex={0} {...separator} />}
-  </section>;
+  </section></CallHeaderContext>;
 }

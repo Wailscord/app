@@ -1,12 +1,14 @@
-import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Spinner } from "@/components/common";
 import type { Channel, User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
-import { t, useLocale } from "@/i18n";
-import { ArrowAngleRightUpIcon, DownloadIcon, ExperimentalCheckpointIcon, GiftIcon, SendMessageIcon } from "@/icons";
+import { t, useLocale, type MessageKey } from "@/i18n";
+import { ArrowAngleRightUpIcon, DownloadIcon, ExperimentalCheckpointIcon, GiftIcon, SendMessageIcon, UnknownGameIcon } from "@/icons";
+import { surrogateToName } from "@/markdown/emoji";
 import { AppService } from "@/platform/native";
 import { useExperimentBucket, useExperimentStore } from "@/stores/experiments";
 import { useRelationshipStore } from "@/stores/relationship";
+import { applicationIconURL } from "@/utils/cdn";
 import { userName } from "@/utils/names";
 import { ShareCard } from "@/views/chat/message/ShareCard";
 import { giftPanel } from "@/views/billing/gifting/target";
@@ -17,6 +19,7 @@ import { cardPalette, cardStats } from "./card";
 import { CharacterArt } from "./CharacterArt";
 import { CheckpointCard } from "./CheckpointCard";
 import { eligibleSidekick, planCheckpointShare, sendNote, sidekickDM, type Format } from "./messages";
+import { emojiSource, GuildIcon } from "./StatsSlide";
 import type { Recap, Stats } from "./types";
 import "./summary.css";
 
@@ -26,18 +29,26 @@ interface Props {
   session: CheckpointSession;
 }
 
-function Totals({ stats }: { stats: Stats }) {
+function Total({ label, value }: { label: MessageKey; value?: number | null }) {
   const locale = useLocale();
-  const guild = stats.guilds.guilds[0];
-  const cells = [
-    ["MSrV9z", Math.round(stats.voice.total_voice_minutes)], ["hhh11L", stats.messages.num_messages_sent],
-    ["f5S+pt", guild?.num_days_interacted ?? 0], ["8XPMJj", guild?.guild.name],
-    ["xVSlv3", stats.emojis.num_emojis_sent], ["3sARW7", stats.emojis.emojis[0]?.name],
-    ["y2Y1DD", stats.games.total_days_played], ["RbT4Zq", stats.games.games[0]?.game.name],
-  ] as const;
-  return <dl>{cells.map(([label, amount]) => <div key={label}>
-    <dt>{t(label)}</dt><dd>{typeof amount === "number" ? amount.toLocaleString(locale) : amount || t("PoWNfe")}</dd>
-  </div>)}</dl>;
+  return <div><dt className="heading-md/semibold">{t(label)}</dt><dd className="cp-total">{Math.round(value ?? 0).toLocaleString(locale)}</dd></div>;
+}
+
+function Favorite({ label, name, icon }: { label: MessageKey; name?: string; icon?: ReactNode }) {
+  return <div className="cp-favorite"><dt className="heading-md/semibold">{t(label)}</dt>
+    <dd title={name}><span className="cp-favorite-icon">{icon ?? <UnknownGameIcon size={name ? "md" : "lg"} color="currentColor" />}</span>
+      <span className="heading-xl/medium">{name || t("PoWNfe")}</span></dd></div>;
+}
+
+function Totals({ stats: { voice, messages, guilds, emojis, games } }: { stats: Stats }) {
+  const top = guilds.guilds[0], emoji = emojis.emojis[0], game = games.games[0]?.game;
+  const icon = game?.icon_hash && applicationIconURL(game.id, game.icon_hash, 80);
+  return <dl>
+    <Total label="MSrV9z" value={voice.total_voice_minutes} /><Total label="hhh11L" value={messages.num_messages_sent} />
+    <Total label="f5S+pt" value={top?.num_days_interacted} /><Favorite label="8XPMJj" name={top?.guild.name} icon={top && <GuildIcon guild={top.guild} size={40} />} />
+    <Total label="xVSlv3" value={emojis.num_emojis_sent} /><Favorite label="3sARW7" name={emoji && `:${emoji.id ? emoji.name : surrogateToName(emoji.name) ?? emoji.name}:`} icon={emoji && <img src={emojiSource(emoji, 40)} alt="" />} />
+    <Total label="y2Y1DD" value={games.total_days_played} /><Favorite label="RbT4Zq" name={game?.name} icon={icon && <img src={icon} alt="" />} />
+  </dl>;
 }
 
 const formats = [[1, "tUU3fe"], [0, "DZQzJn"], [2, "e2UHGT"]] as const;
@@ -66,11 +77,11 @@ function CardActions({ data, user, session, format, panel }: Props & { format: F
     finally { busy.current = false; if (panel.current) setSaving(false); }
   }
   return <div className="cp-actions">
-    <button className="cp-cta" type="button" disabled={saving} onClick={() => { if (session.current()) setForward(true); }}>
-      {t("I3ltXO")}<ArrowAngleRightUpIcon size="sm" />
+    <button className="cp-button cp-cta cp-filled" type="button" disabled={saving} onClick={() => { if (session.current()) setForward(true); }}>
+      {t("I3ltXO")}<ArrowAngleRightUpIcon size="refresh_sm" color="currentColor" />
     </button>
-    {images && <button className="cp-cta" type="button" disabled={saving} aria-busy={saving} onClick={save}>
-      {t("R3BPH+")}{saving ? <Spinner /> : <DownloadIcon size="sm" />}
+    {images && <button className="cp-button cp-cta" type="button" disabled={saving} aria-busy={saving} onClick={save}>
+      {t("R3BPH+")}{saving ? <Spinner /> : <DownloadIcon size="refresh_sm" color="currentColor" />}
     </button>}
     {forward && <ShareCard title={t(data.stats ? "ILk9eQ" : "osZcXT")} close={() => setForward(false)}
       preview={<div className="cp-forward"><Preview format={format} data={data} user={user} /></div>}
@@ -84,8 +95,8 @@ export function Summary(props: Props) {
   return <section className="cp-summary" aria-label={t("ASrTAc")}>
     <div className="cp-summary-figure" ref={picture}>{character && <CharacterArt character={character} />}</div>
     <div className="cp-results">
-      <h2 tabIndex={-1} ref={focusTitle}><span><ExperimentalCheckpointIcon />{t("ir6nEQ")}</span>{t("y4M1na")}</h2>
-      {stats ? <Totals stats={stats} /> : <><p>{t("GL+yOs")}</p><CardActions {...props} format={1} panel={picture} /></>}
+      <h2 tabIndex={-1} ref={focusTitle} aria-label={t("ASrTAc")} className="display-lg"><span><ExperimentalCheckpointIcon color="currentColor" />{t("ir6nEQ")}</span>{t("y4M1na")}</h2>
+      {stats ? <Totals stats={stats} /> : <><p className="heading-xxl/medium">{t("GL+yOs")}</p><CardActions {...props} format={1} panel={picture} /></>}
     </div>
   </section>;
 }
@@ -97,12 +108,14 @@ export function ShareCards(props: Props) {
   const name = useId();
   const target = useRef<HTMLDivElement>(null);
   return <section className="cp-share">
-    <h2 tabIndex={-1} ref={focusTitle} aria-label={t("P5zyko")}><span><ExperimentalCheckpointIcon />{t("ir6nEQ")}</span>{t("RDE0Sc")}</h2>
-    <p>{t("KXDPot")}</p>
+    <header>
+      <h2 tabIndex={-1} ref={focusTitle} aria-label={t("P5zyko")} className="display-lg"><span><ExperimentalCheckpointIcon color="currentColor" />{t("ir6nEQ")}</span>{t("RDE0Sc")}</h2>
+      <p className="heading-xxl/medium">{t("KXDPot")}</p>
+    </header>
     <div className="cp-formats" role="radiogroup" aria-label={t("KXDPot")}>
       {formats.map(([format, key]) => <label key={format} className="cp-format">
         <div ref={selected === format ? target : null}><Preview data={props.data} user={props.user} format={format} /></div>
-        <span><input type="radio" name={name} checked={selected === format} aria-label={t(key)} onChange={() => setSelected(format)} />{t(key)}</span>
+        <input type="radio" name={name} checked={selected === format} aria-label={t(key)} onChange={() => setSelected(format)} />
       </label>)}
     </div>
     <CardActions {...props} format={selected} panel={target} />

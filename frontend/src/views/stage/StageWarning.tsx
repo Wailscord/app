@@ -59,9 +59,9 @@ export function StageJoinWarning({ channel, peers, confirm, close }: {
 }) {
   const { blocked, mixed, text } = summary(peers, false);
   return <Modal title={t(mixed ? "Uzdyho" : blocked ? "HviVA9" : "wvygk8", { number: peers.size })}
-    subtitle={text} className="stageJoinWarning" onClose={close} footer={<>
-      <Button fullWidth variant="secondary" onClick={close}>{t("CZGqeT")}</Button>
-      <Button fullWidth onClick={confirm}>{t("mbD50D")}</Button>
+    subtitle={text} onClose={close} footer={<>
+      <Button variant="secondary" onClick={close}>{t("CZGqeT")}</Button>
+      <Button onClick={confirm}>{t("mbD50D")}</Button>
     </>}>
     <Participants channel={channel} peers={peers} />
   </Modal>;

@@ -163,7 +163,7 @@ function InteractionCounts({ entry, sidekick = false }: { entry: Pick<GuildStat,
   </div>;
 }
 
-function GuildIcon({ guild, size }: { guild: GuildStat["guild"]; size: number }) {
+export function GuildIcon({ guild, size }: { guild: GuildStat["guild"]; size: number }) {
   const src = guildIconURL({ id: guild.id, icon: guild.icon }, size);
   return src ? <img className="cp-stat-guild-icon" alt="" src={src} />
     : <span className="cp-stat-guild-icon" aria-hidden>{guildAcronym(guild.name)}</span>;
@@ -217,7 +217,7 @@ function TopServer({ entry }: { entry: GuildStat }) {
   </div>;
 }
 
-function emojiSource(emoji: Emoji, size: number) {
+export function emojiSource(emoji: Emoji, size: number) {
   if (emoji.id) return emojiURL(emoji.id, false, size);
   return emojiImageURL(nameToSurrogate(emoji.name) || emoji.name);
 }

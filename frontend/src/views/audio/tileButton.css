@@ -1,0 +1,22 @@
+.tileButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--control-overlay-secondary-icon-default);
+  background: var(--control-overlay-secondary-background-default);
+  border: 1px solid var(--control-overlay-secondary-border-default);
+  border-radius: var(--radius-sm);
+  transition: background-color .15s ease-out, border-color .15s ease-out;
+}
+.tileButton:hover:not(:disabled) { background: var(--control-overlay-secondary-background-hover); border-color: var(--control-overlay-secondary-border-hover); }
+.tileButton:active:not(:disabled) { background: var(--control-overlay-secondary-background-active); border-color: var(--togglebutton-border-active); }
+.tileButton[aria-pressed=true] { background: var(--togglebutton-background-selected); border-color: var(--togglebutton-border-selected); }
+.tileButton[aria-pressed=true]:hover:not(:active) { background: var(--togglebutton-background-selected-hover); }
+.tileButton:disabled { cursor: not-allowed; opacity: .5; }
+.callTile:not(:hover, :focus-within) .tileButton:not([aria-pressed=true]) { display: none; }
+.phone .tileActions .tileButton:not([aria-pressed=true]) { display: none; }

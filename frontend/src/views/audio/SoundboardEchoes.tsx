@@ -3,7 +3,7 @@ import { AnchoredLayer, Avatar, Button, Spinner, Text, Tooltip, useClickOutside,
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { ChevronSmallDownIcon, ClydeIcon, LockIcon, SoundboardIcon } from "@/icons";
+import { ChevronSmallRightIcon, ClydeIcon, EyeSlashIcon, SoundboardIcon } from "@/icons";
 import { canViewGuildContent, useAccess } from "@/stores/channelAccess";
 import { getGuild, isJoinedGuild } from "@/stores/guild";
 import { getMember, useMember, useMemberStore } from "@/stores/member";
@@ -91,20 +91,20 @@ function EchoSource({ entry, close }: DetailsProps) {
   return <div className="echoSource" tabIndex={-1} ref={focusSource}>
     <div className="echoDescription">
       <span className="echoIcon" aria-hidden>{icon ? <img alt="" src={icon} /> : guild ? guildAcronym(guild.name) :
-        id === "0" ? <ClydeIcon size="md" /> : <LockIcon size="md" />}</span>
+        id === "0" ? <ClydeIcon size="refresh_sm" /> : <EyeSlashIcon size="refresh_sm" />}</span>
       <div>
-        <Text variant="body-md/semibold">{guild?.name ?? t(id === "0" ? "rWPrJC" : "T7AWtb")}</Text>
-        <Text variant="body-sm/normal" color="text-subtle">{t(id === "0" ? "ixMwGl" : local ? "l3QzyC" : guild ? "s5No7R" : "Z4UD3R")}</Text>
+        <Text variant="body-sm/medium">{guild?.name ?? t(id === "0" ? "rWPrJC" : "T7AWtb")}</Text>
+        <Text variant="body-xs/medium" color="text-muted">{t(id === "0" ? "ixMwGl" : local ? "l3QzyC" : guild ? "s5No7R" : "Z4UD3R")}</Text>
       </div>
     </div>
-    {local && !premium && <>
-      <Text variant="body-sm/normal">{tx("/ZJIuo", { guildName: local.name, $b: (text, key) => <strong key={key}>{text}</strong> })}</Text>
-      <Button size="small" fullWidth onClick={action}>{t("pj0XBN")}</Button>
-    </>}
-    {!local && guild && <>
-      <Button size="small" fullWidth onClick={action}>{t("BETi5Z")}</Button>
-      <Text variant="body-xs/normal" color="text-subtle">{t("QzKwEQ")}</Text>
-    </>}
+    {local && !premium && <div className="echoUpsell">
+      <Text variant="body-xs/medium" color="text-muted">{tx("/ZJIuo", { guildName: local.name, $b: (text, key) => <strong key={key}>{text}</strong> })}</Text>
+      <Button variant="brand" size="small" fullWidth onClick={action}>{t("pj0XBN")}</Button>
+    </div>}
+    {!local && guild && <div className="echoPreview">
+      <button type="button" className="echoShowSource wc-focus-ring body-sm/medium" onClick={action}>{t("BETi5Z")}</button>
+      <Text variant="body-xs/normal" color="text-muted">{t("QzKwEQ")}</Text>
+    </div>}
   </div>;
 }
 
@@ -115,13 +115,13 @@ function Details({ entry, close, label }: DetailsProps & { label: string }) {
   return <div className="echoDetails scroller-base scroller-thin" role="dialog" aria-label={entry.sound.name}>
     <div className="echoDescription">
       {entry.emoji ? <AccessoryEmoji emoji={{ ...entry.emoji, animated: !reduced && entry.emoji.animated }} size={40} /> : <SoundboardIcon size="md" />}
-      <div><Text variant="heading-md/semibold">{entry.sound.name}</Text>
-        <Text variant="body-sm/normal" color="text-subtle">{label}</Text></div>
+      <div><Text variant="body-sm/medium">{entry.sound.name}</Text>
+        <Text variant="body-xs/medium" color="text-muted">{label}</Text></div>
     </div>
     {expired ? <Text color="text-subtle" variant="body-sm/normal" className="echoDescription">{t("VqNHoS")}</Text> :
       expanded ? <EchoSource entry={entry} close={close} /> :
       <button type="button" className="echoShowSource wc-focus-ring body-sm/medium" onClick={() => setExpanded(true)}>
-        {t("UQT3/h")}<ChevronSmallDownIcon size="xs" />
+        {t("UQT3/h")}<ChevronSmallRightIcon size="xs" />
       </button>}
   </div>;
 }

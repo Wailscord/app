@@ -19,9 +19,9 @@ export function WindowToggle({ channelId }: { channelId: string }) {
   if (!allowed) return null;
   const label = t(detached ? "7Dwcnj" : "JzWezz");
   const Icon = detached ? WindowReturnIcon : WindowLaunchIcon;
-  return <Tooltip text={label}><button type="button" className="wc-focus-ring callWindowButton" aria-label={label}
+  return <Tooltip text={label}><button type="button" className="wc-focus-ring callWindowButton trayEdge" aria-label={label}
     onClick={() => detached ? detached.surface.close() : detachCall({ channelId })}>
-    <Icon size="refresh_sm" />
+    <Icon size="md" />
   </button></Tooltip>;
 }
 
@@ -32,8 +32,8 @@ function Pin({ surface }: { surface: Surface }) {
   }, [surface]);
   const Icon = pinned ? PinUprightSlashIcon : PinUprightIcon;
   const label = t(pinned ? "YdyDM9" : "ZVGHwP");
-  return <Tooltip text={label}><button type="button" className="wc-focus-ring callWindowButton" aria-label={t("ZVGHwP")}
-    aria-pressed={pinned} onClick={() => void surface.pin(!pinned).then(set)}><Icon size="refresh_sm" /></button></Tooltip>;
+  return <Tooltip text={label}><button type="button" className="wc-focus-ring callWindowButton trayEdge" aria-label={t("ZVGHwP")}
+    aria-pressed={pinned} onClick={() => void surface.pin(!pinned).then(set)}><Icon size="md" /></button></Tooltip>;
 }
 
 function Fullscreen({ surface }: { surface: Surface }) {
@@ -42,8 +42,8 @@ function Fullscreen({ surface }: { surface: Surface }) {
   const label = t(mode === "full" ? "Z7MyNB" : "OIDkcp");
   const disabled = mode === "unavailable";
   return <Tooltip text={disabled ? t("Yrz9rv") : label}>
-    <button type="button" className="wc-focus-ring callWindowButton" aria-label={label} aria-disabled={disabled}
-      onClick={surface.toggleFullscreen}><Expand size="refresh_sm" /></button>
+    <button type="button" className="wc-focus-ring callWindowButton trayEdge" aria-label={label} aria-disabled={disabled}
+      onClick={surface.toggleFullscreen}><Expand size="md" /></button>
   </Tooltip>;
 }
 
@@ -53,8 +53,8 @@ export function WindowTools() {
   const { surface } = entry;
   return <>
     {surface.canPin && <Pin surface={surface} />}
-    <Tooltip text={t("7Dwcnj")}><button type="button" className="wc-focus-ring callWindowButton" aria-label={t("7Dwcnj")}
-      onClick={() => { surface.focus(true); surface.close(); }}><WindowReturnIcon size="refresh_sm" /></button></Tooltip>
+    <Tooltip text={t("7Dwcnj")}><button type="button" className="wc-focus-ring callWindowButton trayEdge" aria-label={t("7Dwcnj")}
+      onClick={() => { surface.focus(true); surface.close(); }}><WindowReturnIcon size="md" /></button></Tooltip>
     {surface.canExpand && <Fullscreen surface={surface} />}
   </>;
 }

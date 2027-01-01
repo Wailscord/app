@@ -446,7 +446,7 @@ function Activity({ launch, voice }: { launch: MainActivityLaunch; voice?: Voice
         prompt={prompt.type === "shareLink" ? prompt : prompt.type === "shareMoment"
           ? { ...prompt, preview: (signal: AbortSignal) => AppService.previewMainActivityMoment(id, prompt.requestId, signal) }
           : { ...prompt, preview: (index, signal) => AppService.previewMainActivityAttachment(id, prompt.requestId, index, signal) }} />}
-    {consent && <Modal key={consent.id} title={consent.application.name} size="small" className="nativeOAuthConsentModal" dismissable={!answering}
+    {consent && <Modal key={consent.id} aria-label={consent.application.name} className="nativeOAuthConsentModal" dismissable={!answering}
       onClose={() => void decide(false)} footer={<>
         <Button variant="secondary" disabled={answering} onClick={() => void decide(false)}>{t("ETE/oC")}</Button>
         <OAuthReviewButton submitting={answering} onClick={() => void decide(true)}>{t("y+/PE9")}</OAuthReviewButton>

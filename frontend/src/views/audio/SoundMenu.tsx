@@ -2,7 +2,7 @@ import { useEffect, type MouseEvent } from "react";
 import { ContextMenu, openContextMenu, type MenuEntry } from "@/components/common";
 import type { SoundboardSound } from "@/discord/types";
 import { menuItems, useContributions } from "@/extensions/registry";
-import { DownloadIcon, IdIcon, PencilIcon } from "@/icons";
+import { IdIcon } from "@/icons";
 import { t } from "@/i18n";
 import { DiscordService } from "@/platform/native";
 import { getSoundboardAccess, useGuildSound } from "@/stores/actions/guildSoundboard";
@@ -38,9 +38,9 @@ export function SoundMenu({ accountId, guildId, id, edit, close, picker }: Sound
   const developer = useUserSetting(isDeveloperMode);
   const sound = picker?.sound ?? current?.sound;
   const items: MenuEntry[] = [];
-  if (current?.editable) items.push({ type: "item", id: "edit-soundboard-sound", label: t("ponZcG"), action: edit, icon: PencilIcon });
+  if (current?.editable) items.push({ type: "item", id: "edit-soundboard-sound", label: t("ponZcG"), action: edit });
   if (picker) items.push(...picker.items);
-  if (current) items.push({ type: "item", id: "download-soundboard-sound", label: t("/fzLLK"), icon: DownloadIcon, action: () => {
+  if (current) items.push({ type: "item", id: "download-soundboard-sound", label: t("/fzLLK"), action: () => {
     void DiscordService.saveSound(accountId, guildId, id).catch(() => openAlert({ title: t("mK3tDH"), body: t("jLlfDN") }));
   } });
   if (sound) items.push(...menuItems(menus, "sound", { sound }));

@@ -65,6 +65,12 @@ export function friendInviteReview(app: MainActivityApplication, room: MainActiv
   return { user, source, group, current };
 }
 
+function groupMembers(channel?: Channel) {
+  if (!channel?.name) return;
+  const members = channel.recipient_ids?.map(getUser).filter((user) => user != null) ?? [];
+  return groupInviteName({ ...channel, name: undefined }, members) || undefined;
+}
+
 export interface InviteRecipient {
   key: string;
   label: string;
@@ -96,7 +102,7 @@ export function partyRecipients(account: string, app: string, search: string, li
     const target = channel && gameAudience(channel, account, kind === "moment");
     if (channel && !target) return;
     const label = target?.label ?? (user && (getFriendNickname(user.id) ?? user.global_name ?? user.username));
-    const detail = guild?.name ?? (user && `@${user.username}`);
+    const detail = guild?.name ?? (user ? user.username : groupMembers(channel));
     if (!label || query && !label.toLocaleLowerCase().includes(query) && !detail?.toLocaleLowerCase().includes(query)) return;
     const playing = kind === "party" && !!user && getActivities(user.id).some((a) => a.application_id === app);
     rows.push({ key: user ? `user:${user.id}` : `channel:${channel?.id}`, label, detail, user, playing, channel, target });

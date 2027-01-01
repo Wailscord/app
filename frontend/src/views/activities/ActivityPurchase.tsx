@@ -32,7 +32,7 @@ export function ActivityPurchase({ target, review, opened, finish }: {
   if (!order) {
     const close = () => finish({ outcome: order === null ? "failed" : "canceled" });
     return <Modal title={order === null ? t("0Bf80I") : target.application.name} size="small" onClose={close}
-      footer={<Button onClick={close}>{t(order === null ? "cpT0Cq" : "4gTnU0")}</Button>}>
+      footer={<Button onClick={close}>{t(order === null ? "BddRzS" : "4gTnU0")}</Button>}>
       {order === null ? <Text role="alert">{t("omH3bq")}</Text> : <Spinner />}
     </Modal>;
   }

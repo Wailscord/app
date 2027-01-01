@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Button, Modal, Text } from "@/components/common";
+import { Button, Modal } from "@/components/common";
 import { isActivityRecord, isDiscordActivityMedia, WHITEBOARD_APPLICATION_ID, WHITEBOARD_SCOPES, type ActivityLaunchContext, type EmbeddedActivityApplication } from "@/discord/embeddedActivities";
 import { gameIsRestricted } from "@/discord/games";
 import type { Channel } from "@/discord/types";
@@ -16,6 +16,7 @@ import { Permissions } from "@/utils/permissions";
 import { ActivityInviteForm } from "@/views/menus/InviteFriends";
 import { openModal } from "@/views/menus/shared";
 import { NativeOAuthConsentDetails, OAuthReviewButton } from "../connections/OAuthConsent";
+import { OAuthError } from "../connections/OAuthStatus";
 import { MainActivityImage } from "./MainActivityImage";
 import { MainActivityShare } from "./MainActivityShare";
 import { sendWhiteboardMoment } from "./activityInvite";
@@ -124,10 +125,8 @@ function OAuthConsent({ application, scopes, disclosures, userInstall, cancel, s
     try { await submit(); }
     catch { setFailed(true); setBusy(false); }
   }
-  if (failed) return <Modal title={t("j2d6Km")} size="small" onClose={cancel} footer={<Button onClick={cancel}>{t("cpT0Cq")}</Button>}>
-    <Text role="alert">{t("mqn873")}</Text>
-  </Modal>;
-  return <Modal title={application.name} size="small" className="nativeOAuthConsentModal" onClose={cancel} dismissable={!busy} footer={<>
+  if (failed) return <OAuthError error={undefined} close={cancel} />;
+  return <Modal aria-label={application.name} className="nativeOAuthConsentModal" onClose={cancel} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={cancel}>{t("ETE/oC")}</Button>
     <OAuthReviewButton submitting={busy} onClick={approve}>{t("y+/PE9")}</OAuthReviewButton>
   </>}>

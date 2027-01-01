@@ -61,7 +61,7 @@ function GameRow({ item, launcher, active, onHover, onActive, pending, linkedRow
     onActive(key);
     openLibraryMenu(event, entry);
   }
-  return <div ref={linkedRow} role="row" tabIndex={-1} data-library-key={key} className={cx("library-row", active && "active", !!linkedRow && "linked")} aria-busy={pending}
+  return <div ref={linkedRow} role="row" tabIndex={-1} data-library-key={key} className={cx("library-row", active && "active", !active && !linkedRow && !launcher && "dim", !!linkedRow && "linked")} aria-busy={pending}
     onMouseEnter={() => onHover(key)} onMouseLeave={() => onHover("")} onFocus={() => onActive(key)}
     onContextMenu={menu} onKeyDown={(event) => {
       if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
@@ -77,7 +77,7 @@ function GameRow({ item, launcher, active, onHover, onActive, pending, linkedRow
         </span>
         {entry.isTestMode && <small className="library-test-mode">{t("erOqlh")}</small>}
       </div>
-      {!!(flags & LibraryFlag.Premium) && <Tooltip text={t("tG2SzG")}><NitroWheelIcon size="sm" /></Tooltip>}
+      {!!(flags & LibraryFlag.Premium) && <Tooltip text={t("tG2SzG")}><NitroWheelIcon size="refresh_sm" /></Tooltip>}
     </div>
     <div role="cell" className="library-platform">Discord</div>
     <div role="cell" className={cx("library-lastPlayed", isNew && !playing && "new")}>
@@ -85,8 +85,8 @@ function GameRow({ item, launcher, active, onHover, onActive, pending, linkedRow
     </div>
     <div role="cell" className="library-actions">
       <div className="library-indicators">
-        {!!(flags & LibraryFlag.Private) && <Tooltip text={t("NozAop")}><EyeSlashIcon size="sm" aria-label={t("NozAop")} /></Tooltip>}
-        {!!(flags & LibraryFlag.OverlayDisabled) && <Tooltip text={t("Az9eqn")}><ScreenSlashIcon size="sm" aria-label={t("Az9eqn")} /></Tooltip>}
+        <span>{!!(flags & LibraryFlag.Private) && <Tooltip text={t("NozAop")}><EyeSlashIcon size="refresh_sm" aria-label={t("NozAop")} /></Tooltip>}</span>
+        <span>{!!(flags & LibraryFlag.OverlayDisabled) && <Tooltip text={t("Az9eqn")}><ScreenSlashIcon size="refresh_sm" aria-label={t("Az9eqn")} /></Tooltip>}</span>
       </div>
       <GameAction entry={entry} launcher={launcher} active={active} pending={pending} />
       <button type="button" className="library-more" disabled={pending} aria-haspopup="menu" aria-label={`${t("tKobzb")}: ${name}`}

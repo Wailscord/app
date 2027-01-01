@@ -13,7 +13,6 @@ import { useMissingInput } from "./inputDevices";
 import { useSilentInput } from "./inputSignal";
 import { pictureConnection, useLiveVoice } from "./liveVoice";
 import { useAudio } from "./media";
-import "./inputNotice.css";
 
 const errors = "https://support.discord.com/hc/articles/30952914470807";
 const useDismissed = create<{ missing?: boolean; silence?: boolean; camera?: object }>(() => ({}));
@@ -21,13 +20,12 @@ on(["READY", "LOGOUT", "AUTH_SESSION_CHANGE"], () => useDismissed.setState({}, t
 
 function DismissWarning({ close }: { close(): void }) {
   const [disable, setDisable] = useState(false);
-  return <Modal title={t("zQ1+Jw")} subtitle={t("K1gWXn")} className="silenceWarningDialog" onClose={close} footer={<>
-    <Checkbox checked={disable} labelType="secondary" onChange={setDisable}>{t("XAiAgD")}</Checkbox>
-    <Button onClick={() => {
+  return <Modal title={t("zQ1+Jw")} subtitle={t("K1gWXn")} onClose={close}
+    footerInput={<Checkbox checked={disable} labelType="secondary" onChange={setDisable}>{t("XAiAgD")}</Checkbox>}
+    footer={<Button onClick={() => {
       if (disable) useAudio.setState({ silenceWarning: false });
       close();
-    }}>{t("BddRzS")}</Button>
-  </>} />;
+    }}>{t("BddRzS")}</Button>} />;
 }
 
 interface BannerProps {

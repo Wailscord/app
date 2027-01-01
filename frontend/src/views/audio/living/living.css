@@ -44,7 +44,7 @@
   z-index: -1;
 }
 .livingRoom > .livingBackground { object-fit: cover; filter: brightness(.63); }
-.livingScene button, .livingOptions button, .livingPostures button {
+.livingScene button {
   border: 0;
   padding: 0;
   background: none;
@@ -55,7 +55,7 @@
 .livingSeat, .livingOccupant { position: absolute; transform: translate(-50%, -50%); }
 .livingSeat button {
   display: grid;
-  width: clamp(18px, 7.5cqw, calc(var(--figure) * 1.2));
+  width: calc(max(var(--figure), 24px) * 1.2);
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
@@ -63,19 +63,20 @@
 .livingSeat button::before {
   content: "";
   box-sizing: border-box;
-  background: rgb(255 255 255 / 28%);
-  border: 1px solid rgb(255 255 255 / 48%);
-  box-shadow: 0 0 12px 3px rgb(255 255 255 / 16%);
+  background: var(--white);
+  filter: blur(calc(var(--figure) * .15));
+  opacity: .2;
   border-radius: inherit;
   width: 50%;
   aspect-ratio: 1;
 }
-.livingSeat button:is(:hover, :focus-visible):enabled::before { background: white; transform: scale(1.15); }
+.livingSeat button:is(:hover, :focus-visible):enabled::before { width: 100%; border: 2px solid var(--white); background: var(--background-mod-subtle); filter: none; opacity: 1; }
 .livingOccupant { width: var(--figure); height: var(--figure); }
-.livingOccupant[data-dim=true]:not(:hover,:focus-within) { filter: brightness(.72); }
+.livingOccupant[data-dim=true] .livingFace { filter: brightness(.35); }
+.livingOccupant[data-action=true]:is(:hover, :focus-within, :has([aria-expanded=true])) { transform: translate(-50%, -50%) scale(1.08); }
 .livingOccupant:is(:hover,:focus-within) { z-index: 100000 !important; }
 .livingPerson, .livingFace { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; }
-.livingPerson { box-shadow: 0 2px 6px rgb(0 0 0 / 40%); }
+.livingPerson { filter: var(--shadow-medium-filter); }
 .livingPerson[data-speaking] { outline: 3px solid var(--status-speaking); }
 .livingFace { overflow: hidden; }
 .livingFace .tileCamera { object-fit: cover; }
@@ -93,24 +94,33 @@
   aspect-ratio: 1;
 }
 .livingPerson .participantLocalMute { left: 0; right: auto; }
-.livingPostures {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-8);
-  min-width: 148px;
-  color: var(--text-default);
-  border-radius: 12px;
-  background: var(--background-surface-high);
-  box-shadow: var(--shadow-high);
-}
-.livingPostures button { display: flex; padding: 8px; align-items: center; gap: 8px; border-radius: 6px; }
-.livingPostures button:is(:hover, :focus-visible, [aria-pressed=true]) { background: var(--background-mod-strong); color: var(--text-strong); }
-.livingPostures button span { margin-inline-start: auto; }
+.livingStreaming, .livingExpand { position: absolute; display: grid; place-items: center; border-radius: 50%; }
+.livingStreaming { top: 0; inset-inline-end: 0; width: 36%; aspect-ratio: 1; background: var(--text-voice-connected); }
+.livingExpand { inset: 0; background: rgb(0 0 0 / 50%); color: var(--white); opacity: 0; }
+.livingPerson:is(:hover, :focus-visible) .livingExpand { opacity: 1; }
+.livingPostures { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.livingPostures > div { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: calc(var(--step) * 20px); }
+.livingPostures[data-side=left] { --from: 16px; align-items: flex-end; }
+.livingPostures[data-side=left] > div { flex-direction: row-reverse; margin-inline: 0 calc(var(--step) * 20px); }
+.livingPostures .button { backdrop-filter: blur(50px); }
 .livingOptions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8); }
-.livingOptions button { overflow: hidden; border: 2px solid transparent; border-radius: 10px; padding: 4px 4px 8px; }
-.livingOptions img { display: block; width: 100%; aspect-ratio: 4384 / 3400; object-fit: cover; margin-bottom: var(--space-8); border-radius: 6px; }
-.livingOptions button:hover { background: var(--background-mod-subtle); }
-.livingOptions button.selected { border-color: var(--brand-500); color: var(--text-strong); }
+.livingOptions button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  padding: var(--space-8);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  background: var(--background-mod-muted);
+  color: var(--text-default);
+  text-align: start;
+  cursor: pointer;
+}
+.livingOptions img { display: block; width: 100%; height: auto; }
+.livingOptions button:hover { background: var(--background-mod-normal); }
+.livingOptions button.selected { border: 2px solid var(--background-brand); }
 .livingTV { position: absolute; color: white; isolation: isolate; }
 .livingTV:has(.livingShow) { background: #181929; }
 .livingShow { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -129,25 +139,32 @@
 .livingTV:is(:hover,:focus-within) .livingShow span { display: block; }
 .livingTV:is(:hover,:focus-within) { background: var(--brand-500); }
 @media (prefers-reduced-motion: no-preference) {
-  .livingOccupant { transition: top .3s ease, left .3s ease; }
-  .livingSeat button::before { transition: transform .12s, background-color .12s; }
-  .reduceMotion .livingOccupant, .reduceMotion .livingSeat button::before { transition: none; }
+  .livingOccupant { transition: top .25s ease, left .25s ease, transform .15s ease; }
+  .livingExpand, .livingSharingArt > span { transition: opacity .15s ease; }
+  .livingPostures > div { transition: transform .15s ease-out; animation: livingFan .25s ease-out backwards; animation-delay: calc(var(--step) * 35ms); }
+  .livingPostures > div:is(:hover, :focus-within) { transform: scale(1.05); }
+  .reduceMotion :is(.livingOccupant, .livingExpand, .livingSharingArt > span, .livingPostures > div) { transition: none; animation: none; }
 }
 .livingSharing { display: flex; align-items: center; gap: 8px; }
-.livingSharing > img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-.livingSharing > img.wide { width: 128px; height: 72px; border-radius: var(--radius-sm); }
-.livingSharing > span { display: grid; min-width: 0; }
-.livingSharing > span > :last-child { display: flex; align-items: center; gap: 4px; }
+@keyframes livingFan { from { opacity: 0; translate: var(--from, -16px) 0; } }
+.livingSharingArt { position: relative; flex: none; display: block; width: 48px; height: 48px; overflow: hidden; border-radius: 50%; }
+.livingSharingArt[data-wide=true] { width: 85px; border-radius: var(--radius-xs); }
+.livingSharingArt img { width: 100%; height: 100%; object-fit: cover; }
+.livingSharingArt > span { position: absolute; inset: 0; display: grid; place-items: center; background: var(--opacity-black-60); opacity: 0; }
+.livingWatch:is(:hover, :focus-visible) .livingSharingArt > span { opacity: 1; }
+.livingSharing > span:last-child { display: grid; min-width: 0; text-align: start; }
+.livingSharing > span:last-child > :last-child { display: flex; align-items: center; gap: 4px; }
 .livingOccupant .livingWatch {
   position: absolute;
   bottom: 100%;
   left: 50%;
   z-index: 1;
   width: max-content;
-  max-width: 260px;
+  max-width: 272px;
   padding: 12px;
   border-radius: var(--radius-sm);
   background: var(--background-surface-high);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high);
   color: var(--text-default);
   transform: translateX(-50%);
 }

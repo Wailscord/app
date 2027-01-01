@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Button, Checkbox, Modal, Popout } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import type { Channel, Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { StageIcon, VoiceNormalIcon } from "@/icons";
+import { proxied } from "@/platform/native";
 import {
   computePermissions, getGuild, getVoiceStatesForChannel, isThread, useRelationshipStore, useVoiceStateStore,
 } from "@/stores";
@@ -25,6 +26,8 @@ import { useVoiceSession } from "./VoicePanel";
 import { enterVoiceThread } from "./VoiceThreadJoin";
 import { voiceJoinRequest, type VoiceJoinTarget } from "./voiceTargets";
 
+const FULL_ARTWORK = "https://discord.com/assets/3ca8e729f3fc7da5.svg";
+
 interface EventJoin {
   event: ScheduledEvent;
   host?: boolean;
@@ -42,15 +45,13 @@ interface JoinProps extends VoiceJoinTarget {
 
 function SwitchPrompt({ channel, confirm, close }: { channel: Channel; confirm(): void; close(): void }) {
   const checked = useLocalPrefs((s) => s.disableVoiceChannelChangeAlert);
-  return <Modal className="voiceSwitchDialog" title={t("0LZN5F")} subtitle={tx("vA+uEs", { channel: channel.name ?? t("KNJ6Vq") })} onClose={close}
+  return <Modal title={t("0LZN5F")} subtitle={tx("vA+uEs", { channel: channel.name ?? t("KNJ6Vq") })} onClose={close}
+    footerInput={<Checkbox checked={checked} labelType="secondary" onChange={(value) => setLocalPrefs({ disableVoiceChannelChangeAlert: value })}>{t("JdIQ/Y")}</Checkbox>}
     footer={<>
-      <Checkbox checked={checked} labelType="secondary" onChange={(value) => setLocalPrefs({ disableVoiceChannelChangeAlert: value })}>{t("JdIQ/Y")}</Checkbox>
-      <div className="voiceSwitchActions">
-        <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
-        <Button onClick={(e) => {
-          if (e.isTrusted && !e.currentTarget.closest(".exiting")) confirm();
-        }}>{t("cY+Oob")}</Button>
-      </div>
+      <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
+      <Button onClick={(e) => {
+        if (e.isTrusted && !e.currentTarget.closest(".exiting")) confirm();
+      }}>{t("cY+Oob")}</Button>
     </>} />;
 }
 
@@ -120,13 +121,13 @@ function stageGrowth(guild: Guild | undefined): "7FHbPG" | "tJmOuw" | "8/uDSF" {
   return community ? limit < 10_000 ? "8/uDSF" : "7FHbPG" : !top && limit <= 150 ? "8/uDSF" : "7FHbPG";
 }
 function FullPrompt({ stageId, guildId, close }: { stageId?: string; guildId?: string; close(): void }) {
-  const growth = stageGrowth(getGuild(guildId));
-  if (!stageId || !guildId || growth === "7FHbPG") return <Modal size="small" title={t(stageId ? "pqPQL0" : "elyVbv")} subtitle={t(stageId ? "7FHbPG" : "nIeRep")}
+  if (!stageId || !guildId) return <Modal size="small" title={t("elyVbv")} subtitle={t("nIeRep")}
     onClose={close} footer={<Button autoFocus onClick={close}>{t("BddRzS")}</Button>} />;
-  return <Modal size="small" title={t("pqPQL0")} subtitle={t(growth)} onClose={close} footer={<>
+  const growth = stageGrowth(getGuild(guildId));
+  return <IllustratedModal title={t("pqPQL0")} subtitle={t(growth)} graphic={proxied(FULL_ARTWORK)} onClose={close} footer={growth === "8/uDSF" ? <>
     <Button variant="secondary" onClick={close}>{t("f3Pet9")}</Button>
-    <Button autoFocus onClick={() => { close(); openBoostPerks(guildId); }}>{t("Uj0md3")}</Button>
-  </>} />;
+    <Button variant="expressive" autoFocus onClick={() => { close(); openBoostPerks(guildId); }}>{t("Uj0md3")}</Button>
+  </> : <Button autoFocus onClick={close}>{t("NX+WJN")}</Button>} />;
 }
 
 type Shortcut = () => JoinProps | undefined;
@@ -183,7 +184,7 @@ function JoinButton(props: JoinProps & { disabled: boolean }) {
   }
   const button = target ? <Button variant="success" size="small" disabled={disabled} onClick={block ? undefined : start}>
     {t(stageId ? "ZYO5OK" : "nxUtoQ")}
-  </Button> : <Button variant="success" icon={stageId ? StageIcon : VoiceNormalIcon} disabled={disabled} onClick={block ? undefined : start}>
+  </Button> : <Button variant="overlay-primary" disabled={disabled} onClick={block ? undefined : start}>
     {t(stageId ? "7vb2cc" : "96ANUN")}
   </Button>;
   const guildId = channel.guild_id;

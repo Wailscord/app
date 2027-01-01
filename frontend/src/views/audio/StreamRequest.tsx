@@ -169,9 +169,9 @@ function Prompt({ reminder, channel }: { reminder: Reminder; channel: Channel })
   const action = useStreamAction(message, channel, allowed ? app : undefined, reminder);
   if (!visible || !allowed || action.disabled || action.own) return null;
   return <section className="streamRequestPrompt" role="status">
-    <div><Text variant="body-sm/medium">{t("nAyuPp")}</Text>
+    <div><Text variant="body-sm/medium" color="text-strong">{t("nAyuPp")}</Text>
       <button className="wc-focus-ring" type="button" aria-label={t("WAI6xu")} onClick={dismiss}><XSmallIcon size="xs" /></button></div>
-    <Text color="text-muted" lineClamp={2} variant="body-sm/normal">{tx("EuarXc", { username, usernameHook: (text: ReactNode, key: string) => <Text key={key} tag="span" variant="body-sm/semibold">{text}</Text> })}</Text>
+    <Text color="text-muted" lineClamp={2} variant="body-sm/normal">{tx("EuarXc", { username, usernameHook: (text: ReactNode, key: string) => <Text key={key} tag="span" variant="body-sm/semibold" color="text-default">{text}</Text> })}</Text>
     <Button size="small" fullWidth onClick={event => { if (event.isTrusted) void action.open(); }}>{t("TFn1fS", { gameName: app.name })}</Button>
   </section>;
 }

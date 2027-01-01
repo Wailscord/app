@@ -18,7 +18,7 @@ const Upload = lazy(() => import("./BackgroundUpload").then(m => ({ default: m.B
 function BackgroundOffer({ close, dismiss }: { close(): void; dismiss?(): void }) {
   return <Modal title={t("fHqiDW")} subtitle={t("3AhdkK")} onClose={close} footer={<>
     <Button variant="secondary" onClick={() => { close(); dismiss?.(); openSettings("nitro"); }}>{t("ZnqyZ2")}</Button>
-    <Button icon={NitroWheelIcon} onClick={() => { close(); dismiss?.(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+    <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { close(); dismiss?.(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
   </>}>
     <img alt="" className="videoBackgroundOffer" src={proxied("https://cdn.discordapp.com/assets/content/23197646a32c50a0567843254b454f9364f63488e409760a48fcef695e177401.svg")} />
   </Modal>;

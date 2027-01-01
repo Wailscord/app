@@ -1,6 +1,8 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { Button, Checkbox, Popout, Text, Tooltip } from "@/components/common";
+import { channelPath, navigate } from "@/router";
+import { useMainActivityStore } from "@/stores/actions/mainActivity";
 import type { DirectoryApplication } from "@/discord/appDirectory";
 import { ChannelType, type Channel } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
@@ -21,7 +23,9 @@ import { AppBanner } from "@/views/discoverApps/AppBanner";
 import { useActivityPlay } from "@/views/discoverApps/actions";
 import { openInviteModal } from "@/views/menus";
 import { settingError } from "@/views/settings/prefs";
+import { openVoiceChat } from "./callShortcuts";
 import { CallWindowContext } from "./detached/Controls";
+import { TrayButton } from "./TrayButton";
 import "./callActivities.css";
 
 interface CallChat { open: boolean; toggle(): void }
@@ -71,16 +75,39 @@ export function CallActivityButton({ channel, chat }: { channel: Channel; chat?:
   const badge = useLauncherBadge();
   const later = (value: boolean) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => show(value), value ? OPEN_DELAY : CLOSE_DELAY); };
   const close = () => { window.clearTimeout(timer.current); show(false); };
-  const button = <button type="button" className="wc-focus-ring" aria-label={label} disabled={!!problem || !open} onClick={() => {
-    close();
-    if (taught) void dismissDiscoveryContent(DiscoveryContent.VOICE_PANEL_ACTIVITIES_SHAPES_BUTTON_EDUCATION_TOOLTIP).catch(settingError);
-    if (badge) void dismissVersion(VOICE_LAUNCHER_BADGE, badge).catch(settingError);
-    open?.();
-  }}
-    onMouseEnter={problem ? undefined : () => later(true)} onMouseLeave={() => later(false)}><AppsIcon size="refresh_sm" />{badge > 0 && !problem && <span className="callActivityNews" aria-hidden />}</button>;
-  if (problem) return <Tooltip text={label}><span>{button}</span></Tooltip>;
+  const active = useMainActivityStore((state) => state.room?.channelId === channel.id);
+  const button = <TrayButton icon={AppsIcon} label={label} tip={problem ? label : null} color={active ? "green" : undefined} aria-disabled={!!problem || !open}
+    onClick={() => {
+      if (problem) return;
+      close();
+      if (taught) void dismissDiscoveryContent(DiscoveryContent.VOICE_PANEL_ACTIVITIES_SHAPES_BUTTON_EDUCATION_TOOLTIP).catch(settingError);
+      if (badge) void dismissVersion(VOICE_LAUNCHER_BADGE, badge).catch(settingError);
+      open?.();
+    }} onMouseEnter={problem ? undefined : () => later(true)} onMouseLeave={() => later(false)}>
+    {badge > 0 && !problem && <span className="callActivityNews" aria-hidden />}
+  </TrayButton>;
+  if (problem) return button;
   return <Tooltip text={t("P8vmUv")} forceOpen={taught} shouldShow={taught && !shown} labelChild={false}><span><Popout position="top" spacing={16} animation="fade" shouldShow={shown} onRequestClose={close}
     renderPopout={() => <MiniShelf channel={channel} seeAll={open} close={close} keep={() => window.clearTimeout(timer.current)} leave={() => later(false)} />}>{button}</Popout></span></Tooltip>;
+}
+
+export function SidebarActivities({ channel }: { channel: Channel }) {
+  const problem = useActivityProblem(channel), badge = useLauncherBadge();
+  const active = useMainActivityStore((state) => state.room?.channelId === channel.id);
+  const open = useCallLauncher(channel, { open: false, toggle() {
+    if (channel.guild_id) openVoiceChat(channel);
+    else navigate(channelPath(null, channel.id));
+  } });
+  const label = t(problem ?? "qJvTKQ");
+  return <Tooltip text={label}>
+    <button type="button" className="pbtn_button pbtn_enabled voiceActivities wc-focus-ring" aria-label={label} aria-disabled={!!problem} aria-pressed={active} onClick={() => {
+      if (problem) return;
+      if (badge) void dismissVersion(VOICE_LAUNCHER_BADGE, badge).catch(settingError);
+      open?.();
+    }}>
+      <AppsIcon size="refresh_sm" />{badge > 0 && !problem && <span className="callActivityNews" aria-hidden />}
+    </button>
+  </Tooltip>;
 }
 
 const useClosedTile = create<{ channelId: string | null }>(() => ({ channelId: null }));

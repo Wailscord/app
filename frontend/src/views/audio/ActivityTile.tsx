@@ -36,7 +36,7 @@ export function ActivityTile({ channel, room, width }: { channel: Channel; room:
         {players.slice(0, MOST_AVATARS).map((p) => <Player key={p.user_id} id={p.user_id} channel={channel} size={width > 400 ? 56 : width > 300 ? 32 : 24} />)}
         {players.length > MOST_AVATARS && <Text tag="span" variant="body-sm/semibold" color="none"><OverflowCount count={players.length - MOST_AVATARS} /></Text>}
       </div>
-      <Text variant="body-sm/normal" color="none" lineClamp={1}>{players.length > 1 ? t("cpe6CK", { username, count: players.length - 1 }) : t("7Uuia2", { username })}</Text>
+      <Text className="callActivitySummary" variant="body-sm/normal" color="none" lineClamp={1}>{players.length > 1 ? t("cpe6CK", { username, count: players.length - 1 }) : t("7Uuia2", { username })}</Text>
       <Text className="callActivityName" variant="body-sm/normal" color="none" lineClamp={1}>{app.name}</Text>
       {join && !join.self && <Button variant="overlay-primary" size={width > 400 ? "medium" : "small"} submitting={join.joining} onClick={join.join}>{t("4i2vj+")}</Button>}
       {!join && denied && <Button variant="overlay-primary" size={width > 400 ? "medium" : "small"}

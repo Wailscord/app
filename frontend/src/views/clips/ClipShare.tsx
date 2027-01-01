@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Text } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
+import { ClipsIcon } from "@/icons";
 import { channelPath, navigate } from "@/router";
 import { getChannel } from "@/stores/channel";
 import { ShareCard } from "@/views/chat/message/ShareCard";
@@ -29,8 +30,10 @@ function ClipShare({ owner, clips, done, close }: Selection & { close(): void })
   if (!current) return null;
   return <ShareCard title={t("I8lglT")} subtitle={t("Ey7mOU")} close={close} eligible={row => acceptsClips(row.channel, clips)}
     preview={<div className="clipsShareSummary">
-      <div>{clips.slice(0, 3).map(clip => <ClipStill key={clip.id} owner={owner} clip={clip} />)}</div>
-      <Text variant="body-md/semibold" lineClamp={2}>{clips.length === 1 ? clipName(clips[0]) : t("SJ6pPX", { count: clips.length })}</Text>
+      <div className="clipsShareName"><ClipsIcon size="refresh_sm" color="var(--text-muted)" />
+        <Text variant="body-md/medium" color="text-muted" lineClamp={2}>{clips.length === 1 ? clipName(clips[0]) : t("SJ6pPX", { count: clips.length })}</Text></div>
+      <div className="clipsShareStill"><ClipStill owner={owner} clip={clips[0]} />
+        {clips.length > 1 && <Text className="clipsShareMore" variant="body-xs/semibold">+{clips.length - 1}</Text>}</div>
     </div>}
     plan={(rows, comment, cancelled) => {
       const stop = controller.current;

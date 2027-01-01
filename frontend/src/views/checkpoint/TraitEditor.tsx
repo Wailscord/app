@@ -1,9 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Popout } from "@/components/common";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import {
-  CalendarIcon, ChatIcon, ChevronSmallDownIcon, CircleMinusIcon, EmojiSlightlySmilingFaceIcon,
-  GameControllerIcon, LockIcon, MicrophoneIcon, NitroWheelIcon, ServerIcon,
+  CalendarIcon, ChatIcon, ChevronSmallRightIcon, EmojiSlightlySmilingFaceIcon, GameControllerIcon, MicrophoneIcon, NitroWheelIcon, ServerIcon,
 } from "@/icons";
+import { proxied } from "@/platform/native";
 import { catalog, categoryName, type Rarity } from "./catalog";
 import { CharacterArt, traitImage } from "./CharacterArt";
 import { topPercent } from "./flow";
@@ -20,6 +21,13 @@ interface EditorProps {
   saved: Character | null;
   onChange(value: Character): void;
 }
+
+const frame = (hash: string) => `url("${proxied(`https://discord.com/assets/${hash}.svg`)}")`;
+const frames = {
+  "--cp-frame": frame("e9e4c18f30ac1a2d"), "--cp-frame-selected": frame("5ae87f837776a575"), "--cp-frame-hover": frame("be4f19c00e9ecffa"),
+  "--cp-frame-none": frame("bdb489a0792be1c9"), "--cp-frame-none-selected": frame("915d784282ccae64"), "--cp-frame-none-hover": frame("4012194a8e6c150f"),
+  "--cp-frame-details": frame("91c1c10faf324dd3"),
+} as CSSProperties;
 
 interface Badge {
   label: MessageKey;
@@ -82,42 +90,71 @@ const metrics = {
 
 function Heading({ trait, stats }: Pick<EditorProps, "trait" | "stats">) {
   const locale = useLocale();
-  if (trait === "finalize") return <h2>{t("q2nj/Z")}</h2>;
-  if (trait === "base" || !stats) return <h2>{t(categoryName[trait])}</h2>;
-  const { icon: Icon, label, value } = metrics[trait];
-  const count = value(stats);
-  if (count == null) return <h2>{t(categoryName[trait])}</h2>;
+  if (trait === "finalize") return <h2 className="cp-traits-title heading-xl/medium">{t("q2nj/Z")}</h2>;
+  const metric = trait === "base" || !stats ? undefined : metrics[trait];
+  const count = stats && metric?.value(stats);
+  if (trait === "base" || !metric || !stats || count == null) return <h2 className="cp-traits-title heading-xl/medium">{t(categoryName[trait])}</h2>;
+  const { icon: Icon, label } = metric;
   const percent = topPercent(traitPercentile(trait, stats));
   const amount = Math.round(count);
   return (
     <h2 className="cp-traits-stat" aria-label={t(percent == null ? "+CCx/D" : "USo6cU", { value: amount, label: t(label), percent })}>
-      <strong>{amount.toLocaleString(locale)}</strong>
-      <span><Icon size="xs" color="currentColor" />{t(label)}</span>
-      {percent != null && <small>{t("fOGKA4", { percent })}</small>}
+      {percent != null && <span className="cp-traits-percent mono-md/bold">{t("fOGKA4", { percent })}</span>}
+      <span className="cp-traits-count"><strong>{amount.toLocaleString(locale)}</strong>
+        <span className="heading-xs/semibold"><Icon size="xs" color="currentColor" />{t(label)}</span></span>
     </h2>
   );
 }
 
 const primary: Category[] = ["base", "outfit_color", "outfit"];
 const more: Trait[] = ["aura", "wearable", "shoes", "hat", "face"];
+const HOVER_CLOSE = 150;
 
-function Categories({ category, blocked, onSelect }: { category: Category; blocked: boolean; onSelect(category: Category): void }) {
-  const secondary = !primary.includes(category);
-  return (
-    <div role="group" aria-label={t("Zl5vPW")} className="cp-traits-categories">
-      {primary.map(key => <button key={key} type="button" aria-pressed={category === key} disabled={blocked}
-        onClick={() => onSelect(key)}>{t(categoryName[key])}</button>)}
-      <label data-active={secondary}>
-        <select value={secondary ? category : ""} disabled={blocked}
-          aria-label={secondary ? t("QX1VPx", { category: t(categoryName[category]) }) : t("jepsQ6")}
-          onChange={event => onSelect(event.currentTarget.value as Trait)}>
-          <option value="" disabled hidden>{t("iXpQc+")}</option>
-          {more.map(key => <option key={key} value={key}>{t(categoryName[key])}</option>)}
-        </select>
-        <ChevronSmallDownIcon size="xs" color="currentColor" />
-      </label>
-    </div>
-  );
+interface CategoryProps { category: Category; blocked: boolean; onSelect(category: Category): void }
+
+function step(event: KeyboardEvent<HTMLElement>, selector: string, keys: [string, string]) {
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector));
+  const index = items.findIndex(item => item === document.activeElement), { length } = items;
+  const next = { [keys[0]]: index - 1, [keys[1]]: index + 1, Home: 0, End: length - 1 }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  event.stopPropagation();
+  items[(next + length) % length]?.focus();
+}
+
+function MoreMenu({ category, onSelect, focus }: Omit<CategoryProps, "blocked"> & { focus: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (focus) ref.current?.querySelector<HTMLElement>("[aria-checked=true], button")?.focus(); }, [focus]);
+  return <div ref={ref} className="cp-traits-menu" role="menu" aria-label={t("Zl5vPW")} onKeyDown={event => step(event, "button", ["ArrowUp", "ArrowDown"])}>
+    {more.map(key => <button key={key} type="button" role="menuitemradio" aria-checked={key === category} tabIndex={-1} className="heading-sm/semibold"
+      onClick={() => onSelect(key)}>{t(categoryName[key])}</button>)}
+  </div>;
+}
+
+function MoreCategories({ category, blocked, onSelect }: CategoryProps) {
+  const [open, setOpen] = useState<"hover" | "click">();
+  const timer = useRef(0);
+  const active = !primary.includes(category);
+  const enter = () => { clearTimeout(timer.current); setOpen(mode => mode ?? "hover"); };
+  const leave = () => { timer.current = window.setTimeout(() => setOpen(mode => mode === "hover" ? undefined : mode), HOVER_CLOSE); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return <Popout position="right" align="top" shouldShow={!!open && !blocked} onRequestOpen={() => setOpen("click")} onRequestClose={() => setOpen(undefined)}
+    renderPopout={() => <div onMouseEnter={enter} onMouseLeave={leave}>
+      <MoreMenu category={category} focus={open === "click"} onSelect={key => { setOpen(undefined); onSelect(key); }} />
+    </div>}>
+    <button type="button" role="tab" aria-selected={active} aria-haspopup="menu" disabled={blocked} className="cp-traits-more heading-sm/semibold"
+      aria-label={active ? t("QX1VPx", { category: t(categoryName[category]) }) : t("jepsQ6")} onMouseEnter={enter} onMouseLeave={leave}>
+      {t(active ? categoryName[category] : "iXpQc+")}<ChevronSmallRightIcon size="refresh_sm" color="currentColor" />
+    </button>
+  </Popout>;
+}
+
+function Categories({ category, blocked, onSelect }: CategoryProps) {
+  return <div role="tablist" aria-label={t("Zl5vPW")} className="cp-traits-categories" onKeyDown={event => step(event, "[role=tab]", ["ArrowLeft", "ArrowRight"])}>
+    {primary.map(key => <button key={key} type="button" role="tab" aria-selected={category === key} disabled={blocked} className="heading-sm/semibold"
+      onClick={() => onSelect(key)}>{t(categoryName[key])}</button>)}
+    <MoreCategories category={category} blocked={blocked} onSelect={onSelect} />
+  </div>;
 }
 
 function useOptions(category: Category, { value, stats, hasNitro, saved }: EditorProps, lastColors: Record<number, number>) {
@@ -175,7 +212,7 @@ function ChoiceGrid({ category, selected, options, onHover, onSelect }: GridProp
         if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(":hover")) hover();
       }} onKeyDown={event => { if (event.key.startsWith("Arrow")) event.stopPropagation(); }}>
       {options.map(option => (
-        <label key={option.id} className="cp-traits-option" data-locked={option.locked} data-nitro-preview={option.nitroPreview}
+        <label key={option.id} className="cp-traits-option" data-none={option.id === 0} data-locked={option.locked || option.nitroPreview}
           data-selected={option.id === selected} onMouseEnter={() => hover(option)} onFocus={() => hover(option)}>
           <input type="radio" name={group} aria-label={option.label} checked={option.id === selected}
             aria-disabled={option.locked} onChange={() => {
@@ -183,11 +220,10 @@ function ChoiceGrid({ category, selected, options, onHover, onSelect }: GridProp
               hover();
               onSelect(option.choice);
             }} />
-          {option.thumbnail ? <img src={option.thumbnail} alt="" draggable={false} /> : <CircleMinusIcon size="lg" />}
-          {option.locked && <LockIcon size="xs" className="cp-traits-lock" />}
+          {option.thumbnail && <img src={option.thumbnail} alt="" draggable={false} />}
           {option.badge && (option.rarity === "nitro"
-            ? <NitroWheelIcon size="xs" className="cp-traits-nitro" color="currentColor" />
-            : <span className="cp-traits-dot" style={{ backgroundColor: option.badge.color }} />)}
+            ? <NitroWheelIcon size="custom" width={14} height={14} className="cp-traits-nitro" color="var(--icon-subtle)" />
+            : <span className="cp-traits-rarity" style={{ backgroundColor: option.badge.color }} />)}
         </label>
       ))}
     </div>
@@ -213,28 +249,29 @@ export function TraitEditor(props: EditorProps) {
     onChange({ ...value, [field]: id });
   }
   return (
-    <div className="cp-traits">
-      <CharacterArt className="cp-traits-preview" character={preview} />
+    <div className="cp-traits" style={frames}>
       <div className="cp-traits-controls">
         <Heading trait={trait} stats={stats} />
-        {trait === "finalize"
-          ? <Categories category={tab} blocked={!allowedTrait(field, value[field], stats, hasNitro, saved)}
-              onSelect={next => { setHovered(undefined); setTab(next); }} />
-          : <div className="cp-traits-earned">
-              {tx(earnedLabel[field], { earnedCount, totalCount, countHook: (text, key) => <strong key={key}>{text}</strong> })}
-            </div>}
-        {options.length
-          ? <ChoiceGrid key={category} category={category} selected={selected} options={options}
-              onHover={setHovered} onSelect={select} />
-          : <div className="cp-traits-details"><h3>{t("zsYYN1")}</h3><p>{t("BkuqWx")}</p></div>}
-        {active && <div className="cp-traits-details">
-          <h3>{active.name}
-            {category === "outfit_color" && <span> / {t(catalog.outfit[outfitFamily(active.id)].name)}</span>}
-            {active.badge && <small style={{ backgroundColor: active.badge.color }} data-rarity={active.rarity}>{t(active.badge.label)}</small>}
-          </h3>
-          <p>{active.detail}</p>
-        </div>}
+        <div className="cp-traits-picker">
+          {trait === "finalize"
+            ? <Categories category={tab} blocked={!allowedTrait(field, value[field], stats, hasNitro, saved)}
+                onSelect={next => { setHovered(undefined); setTab(next); }} />
+            : <div className="cp-traits-earned body-md/medium">
+                {tx(earnedLabel[field], { earnedCount, totalCount, countHook: (text, key) => <strong key={key} className="mono-md/bold">{text}</strong> })}
+              </div>}
+          {options.length
+            ? <ChoiceGrid key={category} category={category} selected={selected} options={options}
+                onHover={setHovered} onSelect={select} />
+            : <div className="cp-traits-details"><h3 className="heading-sm/semibold">{t("zsYYN1")}</h3><p className="body-md/medium">{t("BkuqWx")}</p></div>}
+          {active && <div className="cp-traits-slot"><div className="cp-traits-details">
+            <h3 className="heading-sm/semibold">{active.name}
+              {active.badge && <small className="mono-md/bold" style={{ backgroundColor: active.badge.color }}>{t(active.badge.label)}</small>}
+            </h3>
+            {active.detail && <p className="body-md/medium">{active.detail}</p>}
+          </div></div>}
+        </div>
       </div>
+      <CharacterArt className="cp-traits-preview" character={preview} />
     </div>
   );
 }

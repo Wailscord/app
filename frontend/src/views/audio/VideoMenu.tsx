@@ -1,8 +1,9 @@
-import { useContext, useEffect, useState, type ComponentPropsWithRef } from "react";
+import { useContext, useEffect, useState } from "react";
+import { Browser } from "@wailsio/runtime";
 import { Button, Checkbox, ContextMenu, Modal, Popout, Tooltip, type MenuEntry } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
 import { t } from "@/i18n";
-import { BlurBackgroundIcon, EyeIcon, GroupPlusIcon, MoreHorizontalIcon, ScreenArrowIcon, SettingsIcon, UserPlusIcon, VideoIcon, VideoSlashIcon } from "@/icons";
+import { BlurBackgroundIcon, EyeIcon, GroupPlusIcon, LinkExternalSmallIcon, MoreHorizontalIcon, ScreenArrowIcon, SettingsIcon, UserPlusIcon, VideoIcon, VideoSlashIcon } from "@/icons";
 import { isBlocked, isIgnored, useCall, useChannel, useCurrentUser, useRelationshipStore, useVoiceStateStore } from "@/stores";
 import { getLocalVoiceState } from "@/stores/actions/voiceStatus";
 import { cameraOff, setCameraHidden, setSharePreference, setVideosOnly, useParticipantVideo } from "@/stores/participantVideo";
@@ -22,6 +23,7 @@ import { getCallVideo, pictureConnection, useLiveVoice } from "./liveVoice";
 import { CameraReview } from "./CameraReview";
 import { changeScreenQuality, changeScreenSource, setShareHidden, toggleShareControl, useScreenShare } from "./shareScreen";
 import { allowedQuality, frameRates, resolutions, type CustomQuality } from "./screenQuality";
+import { TrayButton } from "./TrayButton";
 import { useVoiceRegions } from "./voiceRegions";
 
 function HidePreview({ account, share, close }: { account: string; share?: number; close(): void }) {
@@ -29,8 +31,8 @@ function HidePreview({ account, share, close }: { account: string; share?: numbe
   const stale = useScreenShare(s => !!share && share !== s.share);
   useEffect(() => { if (stale) close(); }, [stale, close]);
   if (stale) return null;
-  return <Modal title={t(share ? "/lFMWr" : "xzxhZS")} subtitle={t(share ? "xaOX7d" : "oU1p9O")} className="videoConfirmation" onClose={close} footer={<>
-    <Checkbox labelType="secondary" checked={skip} onChange={setSkip}>{t("JdIQ/Y")}</Checkbox>
+  return <Modal title={t(share ? "/lFMWr" : "xzxhZS")} subtitle={t(share ? "xaOX7d" : "oU1p9O")} onClose={close}
+    footerInput={<Checkbox labelType="secondary" checked={skip} onChange={setSkip}>{t("JdIQ/Y")}</Checkbox>} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     <Button onClick={() => {
       if (share) setShareHidden(share, true, skip);
@@ -70,13 +72,15 @@ export function useShareItems(account: string, channel: string, close: () => voi
   const drawing = useAudio(s => s.streamDrawingEnabled);
   const items: MenuEntry[] = [];
   if (!share) return items;
+  const source: MenuEntry = { type: "item", id: "change-windows", label: t(minimal ? "eAktHv" : "qntSal"),
+    icon: ScreenArrowIcon, action: () => { if (share === useScreenShare.getState().share) void changeScreenSource(); } };
+  if (minimal && phase === "connected") items.push(source);
   if (streamMenu && phase === "connected" && quality) items.push(quality);
   if (streamMenu && phase === "connected" && sound) items.push({ type: "checkbox", id: "stream-settings-audio-enable", label: t(minimal ? "af2Tw1" : "ZJEHt7"),
     checked: sound === "on", action: () => { if (share === useScreenShare.getState().share) toggleShareControl("sound"); } });
   if (available) items.push({ type: "checkbox", id: "stream-settings-drawing-enable", label: t("rvEHMm"), checked: drawing,
     action: () => { if (share === useScreenShare.getState().share && useLiveVoice.getState().call?.drawingAvailable) setStreamDrawing(!drawing); } });
-  if (streamMenu && phase === "connected") items.push({ type: "item", id: "change-windows", label: t(minimal ? "eAktHv" : "qntSal"),
-    icon: ScreenArrowIcon, action: () => { if (share === useScreenShare.getState().share) void changeScreenSource(); } });
+  if (streamMenu === true && phase === "connected") items.push(source);
   items.push({ type: "checkbox", id: "self-stream-hide", label: t("aol7iW"), checked: !hidden, action() {
     if (share !== useScreenShare.getState().share) return;
     if (hidden || useParticipantVideo.getState().skipConfirmation) return setShareHidden(share, !hidden);
@@ -180,11 +184,12 @@ interface VideoMenuProps {
   channel: Channel;
   invite?(): void;
   inApp?: boolean;
+  url?: string;
   grid?: { checked: boolean; toggle(): void };
   editStage?(): void;
 }
 
-function VideoOptions({ account, channel, close, invite, inApp, grid, editStage }: VideoMenuProps & { account: string; close(): void }) {
+function VideoOptions({ account, channel, close, invite, inApp, url, grid, editStage }: VideoMenuProps & { account: string; close(): void }) {
   const stage = channel.type === ChannelType.GUILD_STAGE_VOICE;
   const video = useVideoItems(account, account, channel.id, close, stage);
   const region = useCallRegion(channel.id);
@@ -205,22 +210,15 @@ function VideoOptions({ account, channel, close, invite, inApp, grid, editStage 
   });
   items.push({ type: "separator" }, { type: "item", id: "voice-and-video-settings", icon: SettingsIcon,
     label: t("dsXapM"), action: () => openSettings("voice-video") });
+  if (url) items.push({ type: "item", id: "open-in-browser", icon: LinkExternalSmallIcon, label: t("q5jLJB"), action: () => void Browser.OpenURL(url) });
   if (region) items.push(region);
   return <ContextMenu inline items={items} aria-label={t("FTLzdR")} onClose={close} />;
 }
 
-function MoreButton(props: ComponentPropsWithRef<"button">) {
-  return <Tooltip text={t("FTLzdR")} shouldShow={!props["aria-expanded"]}>
-    <button type="button" className="callMore wc-focus-ring" aria-label={t("FTLzdR")} aria-haspopup="menu" {...props}>
-      <MoreHorizontalIcon size="refresh_sm" />
-    </button>
-  </Tooltip>;
-}
-
 export function VideoMenu(props: VideoMenuProps) {
   const me = useCurrentUser();
-  return me && <Popout position="top" align="right" renderPopout={({ closePopout }) =>
+  return me && <Popout position="top" align="right" spacing={16} animation="fade" renderPopout={({ closePopout }) =>
     <VideoOptions account={me.id} {...props} close={closePopout} />}>
-    <MoreButton />
+    <TrayButton icon={MoreHorizontalIcon} label={t("PdRCRg")} aria-haspopup="menu" />
   </Popout>;
 }

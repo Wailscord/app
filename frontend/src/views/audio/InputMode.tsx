@@ -1,19 +1,19 @@
 import { useContext, useState } from "react";
-import { Slider, Text } from "@/components/common";
+import { Field, Slider, Text, useFieldIds } from "@/components/common";
 import { t, tx } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@/icons";
 import { showToast } from "@/extensions/registry";
 import { DiscordService, errorText } from "@/platform/native";
 import { isTalkBinding, saveKeybinds, useKeybinds } from "@/keybinds";
 import { BuiltInConflict, Recorder } from "../settings/Keybinds";
 import { useSettingsNavigation } from "../settings/navigation";
 import { setLocalPrefs, useLocalPrefs } from "../settings/prefs";
-import { RowQuery } from "../settings/search";
+import { RowQuery, useSettingVisible } from "../settings/search";
 import { collapsedSubtitle } from "../settings/collapsed";
 import { settingTitle } from "../settings/renamed";
-import { ControlItem, RadioSetting, SelectSetting, ToggleSetting } from "../settings/ui";
+import { Accordion, RadioSetting, SelectSetting, SettingRow, ToggleSetting } from "../settings/ui";
 import { setDeviceSuggestions, useDeviceSuggestions } from "./deviceSuggestions";
 import { useCurrentUser } from "@/stores/user";
+import { AudioSlider } from "./AudioSlider";
 import { useSpeakingProps } from "./speaking";
 import { microphoneSupport, setInputProfile, setPushToTalk, useAudio, type InputProfile } from "./media";
 
@@ -48,12 +48,7 @@ function AdvancedVoice() {
   const warn = useLocalPrefs((s) => !s.disableVoiceChannelChangeAlert);
   const custom = useAudio((s) => s.inputProfile === "custom");
   const showGain = custom && microphoneSupport().autoGainControl;
-  const Chevron = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-  const title = t(expanded ? "KHsSWK" : "PPDo5V");
-  return <>
-    {!searching && <ControlItem title={title} aria-expanded={expanded} aria-label={title} onClick={() => setExpanded(!expanded)}
-      trailing={<Chevron size="sm" />} description={expanded ? null : collapsedSubtitle([...(showGain ? [t("cUMdH0")] : []), t("uancuJ"), t("gF8HJo"), t("4rsOPQ"), t("jrWHD3")], custom ? 3 : 2)} />}
-    {(expanded || searching) && <>
+  const settings = <>
       {showGain && <ToggleSetting title={t("cUMdH0")} subtitle={t("6EjbvA")} value={gain}
         onChange={(autoGainControl) => useAudio.setState(({ processing }) => ({ processing: { ...processing, autoGainControl } }))} />}
       <ToggleSetting title={t("uancuJ")} subtitle={t("I1Eoqq")} value={priority} onChange={setPriority} />
@@ -62,14 +57,25 @@ function AdvancedVoice() {
         onChange={(silenceWarning) => useAudio.setState({ silenceWarning })} />
       <ToggleSetting title={t("jrWHD3")} subtitle={t("YCCMkJ")} value={warn}
         onChange={(value) => setLocalPrefs({ disableVoiceChannelChangeAlert: !value })} />
-    </>}
-  </>;
+    </>;
+  return searching ? settings : <Accordion title={t(expanded ? "KHsSWK" : "PPDo5V")} expanded={expanded} onToggle={setExpanded}
+    subtitle={collapsedSubtitle([...(showGain ? [t("cUMdH0")] : []), t("uancuJ"), t("gF8HJo"), t("4rsOPQ"), t("jrWHD3")], custom ? 3 : 2)}>{settings}</Accordion>;
 }
 
 function SpeakingMeter({ disabled }: { disabled: boolean }) {
   const speaking = useSpeakingProps(useCurrentUser()?.id ?? "") != null && !disabled;
   return <div role="meter" className="audioSpeakingMeter" data-speaking={speaking || undefined} aria-label={t("GByLar")} aria-disabled={disabled || undefined}
     aria-valuemin={0} aria-valuemax={100} aria-valuenow={speaking ? 100 : 0} aria-valuetext={t(speaking ? "haLKZ0" : "X2hJL7")} />;
+}
+
+function Sensitivity({ disabled }: { disabled: boolean }) {
+  const autoThreshold = useAudio((s) => s.autoThreshold);
+  const threshold = useAudio((s) => s.threshold);
+  if (!useSettingVisible(t("lY6j47"))) return null;
+  return <div className="audioSensitivity">
+    {autoThreshold ? <SpeakingMeter disabled={disabled} /> : <Slider aria-label={t("GByLar")} disabled={disabled} min={-100} max={0} value={threshold}
+      formatValue={(amount) => `${amount.toFixed(0)}dB`} onChange={(threshold) => useAudio.setState({ threshold })} />}
+  </div>;
 }
 
 function CustomProcessing() {
@@ -80,7 +86,7 @@ function CustomProcessing() {
   return <>
     <ToggleSetting title={t("lY6j47")} subtitle={t(autoThreshold ? "JsbzjA" : "MLmyMY")} value={autoThreshold} disabled={pushToTalk}
       onChange={(autoThreshold) => useAudio.setState({ autoThreshold })} />
-    {autoThreshold ? <SpeakingMeter disabled={pushToTalk} /> : <InputSlider delay={false} disabled={pushToTalk} />}
+    <Sensitivity disabled={pushToTalk} />
     {support.noiseSuppression && <SelectSetting title={t("t8Qhib")} subtitle={t("OWKjw5")}
       value={processing.noiseSuppression ? "standard" : "none"}
       options={[{ value: "standard", label: t("qXeYHw") }, { value: "none", label: t("wkYAlz") }]}
@@ -95,32 +101,26 @@ function TalkKeybind() {
   const index = bindings.findIndex(isTalkBinding);
   const binding = bindings[index];
   const { navigate } = useSettingsNavigation();
+  const ids = useFieldIds();
   function record(shortcut: string) {
     if (binding) saveKeybinds(bindings.with(index, { ...binding, shortcut }));
     else saveKeybinds([...bindings, { action: "pushToTalk", shortcut, enabled: true }]);
   }
-  return <div className="audioDevices">
-    <Text variant="body-md/medium" color="text-strong">{t("o+BJQR")}</Text>
-    <Recorder binding={binding} onRecord={record} />
-    <BuiltInConflict shortcut={binding?.shortcut} />
-    {!binding && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("lQiCJ6")}</Text>}
-    <Text variant="body-sm/normal" color="text-subtle">
-      {tx("HVvn5T", { $link: (children, key) => <button key={key} type="button" className="settingsKeybindLink" onClick={() => navigate("system", "keybinds")}>{children}</button> })}
-    </Text>
-  </div>;
+  return <SettingRow title={t("o+BJQR")}>
+    <Field ids={ids} layout="horizontal-responsive" label={t("o+BJQR")} error={binding ? undefined : t("lQiCJ6")}
+      description={tx("HVvn5T", { $link: (children, key) => <button key={key} type="button" className="settingsKeybindLink" onClick={() => navigate("system", "keybinds")}>{children}</button> })}>
+      <div className="audioDevices talkKeybind">
+        <Recorder binding={binding} onRecord={record} />
+        <BuiltInConflict shortcut={binding?.shortcut} />
+      </div>
+    </Field>
+  </SettingRow>;
 }
 
-function InputSlider({ delay, disabled }: { delay: boolean; disabled?: boolean }) {
-  const value = useAudio((s) => delay ? s.releaseDelay : s.threshold);
-  const title = delay ? t("GCNMM8") : t("sqUm+k");
-  return <div className="audioVolume">
-    <div className="audioVolumeLabel">
-      <Text variant="body-md/medium" color="text-strong">{title}</Text>
-      <Text variant="body-sm/medium" tabularNumbers>{value} {delay ? "ms" : "dB"}</Text>
-    </div>
-    <Slider aria-label={title} disabled={disabled} min={delay ? 0 : -100} max={delay ? 2000 : 0} value={value}
-      onChange={(v) => useAudio.setState(delay ? { releaseDelay: v } : { threshold: v })} />
-  </div>;
+function ReleaseDelay() {
+  const value = useAudio((s) => s.releaseDelay);
+  return <AudioSlider title={t("GCNMM8")} max={2000} value={value} onChange={(releaseDelay) => useAudio.setState({ releaseDelay })}
+    format={(amount) => amount >= 1000 ? `${(amount / 1000).toFixed(2)}s` : `${amount.toFixed(0)}\xA0ms`} />;
 }
 
 export function InputMode() {
@@ -132,10 +132,8 @@ export function InputMode() {
     {profile !== "studio" && <ToggleSetting title={t("tG4Np5")} subtitle={t("yept4k")} value={pushToTalk} onChange={setPushToTalk} />}
     {pushToTalk && <>
       <Text variant="body-sm/normal" color="text-subtle">Keep Wailscord focused and close any menus or dialogs to use your shortcut.</Text>
-      <div className="settingsSplit audioColumns">
-        <TalkKeybind />
-        <InputSlider delay />
-      </div>
+      <TalkKeybind />
+      <ReleaseDelay />
     </>}
     <AdvancedVoice />
   </>;

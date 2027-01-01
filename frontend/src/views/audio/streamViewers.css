@@ -69,10 +69,6 @@
 @container tile (width <= 220px) or (height < 116px) {
   .streamTile > :is(.streamViewerStack, .streamViewerCount) { --tile-inset: 4px; }
 }
-@container tile (width < 340px) {
-  .streamTile[data-watching=true]:has(.streamViewerCount) .tileLabel { max-width: calc(100% - 116px); }
-  .streamTile[data-watching=true]:has(.streamViewerStack) .tileLabel { display: none; }
-}
 @container tile (width < 264px) {
   .streamTile > .streamViewerStack { display: none; }
 }

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Avatar, Button, Heading, Modal, SearchBar, Text } from "@/components/common";
+import { Button, Heading, Modal, SearchBar, Text } from "@/components/common";
 import { t } from "@/i18n";
-import { userAvatarURL } from "@/utils/cdn";
+import { assetURL } from "@/utils";
 import { useRecipients, type InviteRecipient } from "./activityInvite";
+import { Recipient } from "./Recipient";
 
 interface Props {
   account: string;
@@ -39,25 +40,21 @@ export function PartyPicker({ account, app, send: invite, onClose }: Props) {
       <Text>{selected.user ? "This sends a direct message with your game invitation." : "Everyone in this conversation can see and use your invitation."}</Text>
     </div>
   </Modal>;
-  return <Modal key="choose" title={title} subtitle={<>{t("qSHshq")}: {app.id}</>} onClose={onClose}
-    footer={<Button onClick={onClose}>{t("XYt3Al")}</Button>}>
-    <SearchBar query={query} onChange={(value) => { search(value); setLimit(40); }} placeholder={t("5h0QOP")} />
+  return <Modal key="choose" title={title} subtitle={<>{t("qSHshq")}: {app.id}</>} onClose={onClose}>
+    <SearchBar query={query} onChange={(value) => { search(value); setLimit(40); }} placeholder={t("5h0QOP")} autoFocus />
     {failed && <Text color="text-feedback-critical" role="alert">{t("I9hCsP")}</Text>}
     <div className="activityInviteList scroller-thin" onScroll={({ currentTarget: list }) => {
       if (rows.length === limit && list.scrollHeight - list.scrollTop - list.clientHeight < 120) setLimit(limit + 40);
     }}>
-      {!rows.length && <Text color="text-subtle">{t("FVJt+8")}</Text>}
+      {!rows.length && <div className="activityInviteEmpty" role="status" aria-label={t("FVJt+8")}
+        style={{ backgroundImage: `url("${assetURL("05207174d5432737.svg")}")` }} />}
       {rows.map((row, i) => <div key={row.key}>
-        {row.playing && !i && <Heading variant="heading-sm/semibold">{t("HBJiRR", { name: app.name })}</Heading>}
-        {!row.playing && rows[i - 1]?.playing && <Heading variant="heading-sm/semibold">{t("Jf0OOQ")}</Heading>}
-        <div className="activityInviteRow">
-          {row.user && <Avatar size={32} src={userAvatarURL(row.user, false, 64)} />}
-          <div className="activityInviteDestination"><Text variant="body-md/semibold"><bdi>{row.label}</bdi></Text>
-            {row.detail && <Text variant="body-sm/normal" color="text-subtle"><bdi>{row.detail}</bdi></Text>}
-          </div>
-          <Button size="small" variant="secondary" disabled={sent.includes(row.key)} onClick={() => { setFailed(false); select(row); }}>
-            {t(sent.includes(row.key) ? "i6A1Xw" : "6F9ivu")}
-          </Button>
+        {row.playing && !i && rows.some((other) => !other.playing) &&
+          <Text className="activityInviteHeader" variant="body-xs/semibold" color="text-muted">{t("HBJiRR", { name: app.name })}</Text>}
+        {!row.playing && rows[i - 1]?.playing && <Text className="activityInviteHeader" variant="body-xs/semibold" color="text-muted">{t("Jf0OOQ")}</Text>}
+        <div className="activityInviteRow clickable" onClick={() => { if (sent.includes(row.key)) return; setFailed(false); select(row); }}>
+          <Recipient row={row} />
+          <Button size="small" variant="secondary" disabled={sent.includes(row.key)}>{t(sent.includes(row.key) ? "i6A1Xw" : "6F9ivu")}</Button>
         </div>
       </div>)}
     </div>

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useEscapeLayer } from "@/components/common";
+import { Slider, useEscapeLayer } from "@/components/common";
 import { VoiceLowIcon, VoiceNormalIcon, VoiceXIcon } from "@/icons";
 import { t } from "@/i18n";
 import { isMock, proxied } from "@/platform/native";
@@ -52,10 +52,10 @@ export function useCheckpointSound(account: string) {
   const control = <div className="cp-volume" onMouseEnter={() => setExpanded(true)} onMouseLeave={event => {
     if (!event.currentTarget.contains(document.activeElement)) setExpanded(false);
   }} onFocus={() => setExpanded(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}>
-    <button type="button" className="cp-top" disabled={mute} ref={ref} aria-label={t(!effective ? "GN0uv6" : "pjF33X")}
+    <button type="button" className="cp-button cp-top" disabled={mute} ref={ref} aria-label={t(!effective ? "GN0uv6" : "pjF33X")}
       onClick={() => update(settings.volume || 1, effective > 0)}><Icon size="xs" /></button>
-    {expanded && <input type="range" min={0} max={100} disabled={mute} aria-label={t("xPHVBs")} value={Math.round(effective * 100)}
-      aria-valuetext={`${Math.round(effective * 100)}%`} onChange={e => update(e.currentTarget.valueAsNumber / 100, false)} />}
+    {expanded && <div className="cp-volume-slider"><Slider aria-label={t("xPHVBs")} min={0} max={100} disabled={mute} value={Math.round(effective * 100)}
+      onChange={value => update(value / 100, false)} /></div>}
     {!isMock && <><audio ref={bg} src={proxied(music)} autoPlay muted={!effective} loop /><audio ref={fx} /></>}
   </div>;
   return { control, play };

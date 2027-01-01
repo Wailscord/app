@@ -63,36 +63,33 @@
   border-radius: var(--radius-sm);
 }
 .accountClipsPicture {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  display: block;
   width: 100%;
   height: 100%;
-  gap: var(--space-4);
-  padding: var(--space-8);
-  color: var(--icon-muted);
+  padding: 0;
   background: none;
   border: none;
   border-radius: inherit;
   cursor: pointer;
   overflow: hidden;
 }
-.accountClipsPicture > span { max-width: 100%; }
-.accountClipsPicture > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+.accountClipsPicture > canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .accountClipsNew { position: absolute; top: var(--space-8); inset-inline-start: var(--space-8); pointer-events: none; }
 .accountClipsActions {
   position: absolute;
-  inset: var(--space-8);
+  inset: 0;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: var(--space-4);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-8);
+  border-radius: inherit;
+  background: rgb(0 0 0 / 40%);
   opacity: 0;
   pointer-events: none;
 }
-.accountClipsActions > .button:last-child { position: absolute; inset-inline-end: 0; bottom: 0; }
+.accountClipsActions > div { display: flex; justify-content: flex-end; gap: var(--space-4); }
+.accountClipsActions > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
 .accountClipsCard:is(:hover, :focus-within) .accountClipsActions { opacity: 1; }
-.accountClipsCard:is(:hover, :focus-within) .accountClipsActions > button { pointer-events: auto; }
+.accountClipsCard:is(:hover, :focus-within) .accountClipsActions .button { pointer-events: auto; }
 .phone .accountClipsCard .accountClipsActions { opacity: 1; }
-.phone .accountClipsCard .accountClipsActions > button { pointer-events: auto; }
+.phone .accountClipsCard .accountClipsActions .button { pointer-events: auto; }

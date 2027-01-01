@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, ContextMenu, Modal, Popout, RadioGroup, Select, Text, Tooltip, type MenuEntry } from "@/components/common";
+import { Button, ContextMenu, Modal, Popout, RadioGroup, Select, Text, TextButton, Tooltip, type MenuEntry } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { BellSlashIcon, HeadphonesIcon, HeadphonesSlashIcon, MicrophoneIcon, MicrophoneSlashIcon, MoreHorizontalIcon, XSmallIcon } from "@/icons";
 import { useChannel } from "@/stores";
@@ -20,13 +20,11 @@ function DeviceDialog({ offer }: { offer: DeviceOffer }) {
   const kind = mode(device);
   const [choice, setChoice] = useState(kind);
   const subtitle = tx(kind === "both" ? "Z7XQcr" : device.audioinput ? "stSaRi" : "jyhYp1", { name: device.name });
-  return <Modal title={t("AbnGI5")} subtitle={subtitle} className="deviceDialog" onClose={offer.dismiss}
+  return <Modal title={t("AbnGI5")} subtitle={subtitle} onClose={offer.dismiss}
+    footerInput={<TextButton className="deviceDialogIgnore" textVariant="body-sm/medium" onClick={() => offer.ignore(device)}>{t("cwS3E6", { device: device.name })}</TextButton>}
     footer={<>
-      <button type="button" className="deviceDialogIgnore wc-focus-ring body-sm/medium" onClick={() => offer.ignore(device)}>{t("cwS3E6", { device: device.name })}</button>
-      <div className="deviceDialogActions">
-        <Button variant="secondary" onClick={offer.dismiss}>{t("vPBgq7")}</Button>
-        <Button onClick={e => { if (e.isTrusted) void offer.select(device, choice); }}>{t("ydkoDT")}</Button>
-      </div>
+      <Button variant="secondary" onClick={offer.dismiss}>{t("vPBgq7")}</Button>
+      <Button onClick={e => { if (e.isTrusted) void offer.select(device, choice); }}>{t("ydkoDT")}</Button>
     </>}>
     {kind === "both" && <RadioGroup aria-label={t("ydkoDT")} value={choice} onChange={(v: SwitchMode) => setChoice(v)} options={[
       { value: "both", label: t("vhxqwT") }, { value: "audioinput", label: t(refreshed("Kqs9+J", "QEdfps")) }, { value: "audiooutput", label: t(refreshed("GGlM3e", "N3MRN+")) },

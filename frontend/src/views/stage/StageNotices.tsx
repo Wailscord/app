@@ -45,14 +45,14 @@ export function VideoStageLimit({ channel }: { channel: Channel }) {
 
 function Point({ icon: Icon, text, critical }: { icon: ComponentType<IconProps>; text: string; critical?: boolean }) {
   return <div className="stageWelcomePoint">
-    <Icon size="custom" width={40} height={40} color={critical ? "var(--icon-feedback-critical)" : "currentColor"} />
+    <Icon size="custom" width={40} height={40} color={critical ? "var(--icon-feedback-critical)" : "var(--text-strong)"} />
     <Text variant="body-md/normal">{text}</Text>
   </div>;
 }
 
 function StageWelcome({ close }: { close(): void }) {
   return <IllustratedModal title={t("UVuXCs")} subtitle={null} graphic={proxied(artwork)} onClose={close}
-    footer={<Button fullWidth autoFocus onClick={close}>{t("obLqZ8")}</Button>}>
+    footer={<Button autoFocus onClick={close}>{t("obLqZ8")}</Button>}>
     <Point icon={MicrophoneSlashIcon} text={t("sBDfo6")} critical />
     <Point icon={PhoneHangUpIcon} text={t("x58YtH")} />
     <Point icon={HandRequestSpeakIcon} text={t("XtVqla")} />

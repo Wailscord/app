@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import { DiscoveryCoachmark } from "@/components/common";
+import { DiscoveryCoachmark, NewBadge } from "@/components/common";
 import { t } from "@/i18n";
 import { proxied } from "@/platform/native";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "@/stores/discovery";
@@ -20,7 +20,7 @@ export function DrawingEducation({ target, show, host = false }: { target: RefOb
     node.addEventListener("click", dismiss, true);
     return () => node.removeEventListener("click", dismiss, true);
   }, [target, shown, id, account]);
-  return shown && <DiscoveryCoachmark shown target={target} position="top" align="end" gradient="blue"
-    title={t("SdXXOA")} body={t(host ? "oX0kVA" : "RIanNU")} graphic={<img src={proxied(graphic)} alt="" />}
+  return shown && <DiscoveryCoachmark shown target={target} position="top" align="center"
+    badge={<NewBadge />} title={t("SdXXOA")} body={t(host ? "oX0kVA" : "RIanNU")} graphic={<img src={proxied(graphic)} alt="" />}
     actions={null} onClose={dismiss} />;
 }

@@ -1,0 +1,11 @@
+.volumeControl { position: relative; }
+.volumeControlSlider { position: absolute; z-index: 1; bottom: 100%; left: calc(50% - 7px); width: 14px; height: 88px; border-radius: 8px; background-color: var(--opacity-black-68); }
+.volumeControlBar { position: absolute; top: 100%; left: 0; direction: ltr; width: 88px; height: 14px; transform: rotate(-90deg); transform-origin: top left; }
+.volumeControlBar::before, .volumeControlFill { content: ""; position: absolute; top: 4px; left: 5px; width: 78px; height: 6px; border-radius: 3px; background-color: hsl(var(--primary-300-hsl) / .3); }
+.volumeControlFill { width: calc(6px + 72px * var(--volume)); background-color: var(--brand-500); }
+.volumeControlFill::after { content: ""; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 5px; background-color: var(--brand-500); transform: scale(0); }
+.volumeControlSlider:is(:hover, :focus-within) .volumeControlFill::after { background-color: var(--brand-560); transform: scale(1); }
+.full-motion .volumeControlFill::after { transition: transform .25s ease-in-out, background-color .25s linear; }
+.volumeControlBar input { appearance: none; position: absolute; inset: 0 5px; width: 78px; height: 14px; margin: 0; background: none; cursor: pointer; }
+.volumeControlBar input::-webkit-slider-thumb { appearance: none; width: 6px; height: 14px; border: 0; background: none; }
+.enable-forced-colors .volumeControlFill { background-color: Highlight; }

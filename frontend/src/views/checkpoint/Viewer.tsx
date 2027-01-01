@@ -32,14 +32,14 @@ const warnings = { face: "4IdR/H", outfit: "NuujPd", hat: "o1Zign", shoes: "sTG4
 
 function Home({ name, reduced, start }: { name: string; reduced: boolean; start(): void }) {
   return <div className="cp-home">
-    <div className="cp-hero"><div><h1>{t("CdU/PF")}</h1><p>{t("xhZ23b", { username: name })}</p></div>
+    <div className="cp-hero">
+      <div><h1 className="display-lg">{t("CdU/PF")}</h1><p className="heading-xxl/medium">{t("xhZ23b", { username: name })}</p></div>
       <div className="cp-symbol">
         {!isMock && <RiveArtwork src={intro} artboard="Entry" stateMachine="State Machine 1" decorative reducedMotion={reduced} dataBinding={binding} />}
-        <ExperimentalCheckpointIcon size="custom" width="100%" height="100%" color="currentColor" />
       </div>
     </div>
-    <button type="button" className="cp-cta" onClick={start}><PlayIcon size="xs" />{t("I0v0Qv")}</button>
-    <div className="cp-credit"><span>{tx("hcNhyq", { learnMoreHook: (children, key) =>
+    <button type="button" className="cp-button cp-cta cp-start" onClick={start}><PlayIcon size="refresh_sm" />{t("I0v0Qv")}</button>
+    <div className="cp-credit body-sm/medium"><span>{tx("hcNhyq", { learnMoreHook: (children, key) =>
       <Anchor key={key} href="https://support.discord.com/hc/articles/36415877391511">{children}</Anchor> })}</span>
       <span>{t("g476ZL", { name: "Exyl" })}</span></div>
   </div>;
@@ -66,7 +66,7 @@ function useTour({ data: initial, session, close }: ViewerProps) {
     allowedTrait(page.trait, value[page.trait], data.stats, nitro, data.character) ? undefined : page.trait;
   const saved = page.kind === "summary" || page.kind === "share";
   const theme = cardTheme(saved ? cardPalette(data.character) : 0);
-  const palette = { "--cp-primary": theme.primary, "--cp-shadow": theme.shadow, "--cp-start": theme.start } as CSSProperties;
+  const palette = { "--cp-primary": theme.primary, "--cp-shadow": theme.shadow, "--cp-start": theme.start, "--cp-border": saved ? theme.primary : "var(--cp-dark)" } as CSSProperties;
   useModalPresence();
   useFocusLock(root);
   useEscapeLayer(close);
@@ -136,16 +136,18 @@ export function Viewer(props: ViewerProps) {
     if (!finalize || e.key === "ArrowLeft") step(e.key === "ArrowLeft" ? -1 : 1);
   }
   if (!user || !session.current()) return null;
-  const nextLabel = t(finalize ? "R3BPH+" : last ? "i4jeWR" : page.kind === "summary" ? "RDE0Sc" : "PDTjLN");
+  const sharing = page.kind === "summary" && !last;
+  const nextLabel = t(finalize ? "R3BPH+" : last ? "i4jeWR" : sharing ? "RDE0Sc" : "PDTjLN");
+  const labeled = finalize || saved;
   const locked = !!blocked && page.kind === "edit";
   return <Layer><div className="layer cp-viewer theme-dark" data-page={page.kind === "stats" ? page.screen : page.kind === "edit" ? page.trait : page.kind}
     role="dialog" aria-modal="true" aria-label={t("CdU/PF")} ref={root} tabIndex={-1} style={palette} onKeyDown={keys}>
     {!reduced && !isMock && page.kind !== "edit" && <video src={proxied(background)} className="cp-bg" autoPlay loop playsInline muted aria-hidden />}
-    <div className="cp-topbar">{control}<button type="button" className="cp-top" aria-label={t("cpT0Cq")} onClick={close}><XSmallIcon size="xs" /></button></div>
+    <div className="cp-topbar">{control}<button type="button" className="cp-button cp-top" aria-label={t("cpT0Cq")} onClick={close}><XSmallIcon size="xs" /></button></div>
     <div className="cp-content" inert={saving}>
       {page.kind === "home" && <Home name={user.global_name || user.username} reduced={reduced} start={() => move(1)} />}
-      {page.kind === "introduction" && <div className="cp-intro"><h1>2026</h1><p>{t(data.stats ? "7YmUVu" : "Fyr+NW")}</p>
-        {!data.stats && <p>{t("2GRr6H")}</p>}</div>}
+      {page.kind === "introduction" && <div className="cp-intro"><h1>2026</h1><p className="heading-xl/medium">{t(data.stats ? "7YmUVu" : "Fyr+NW")}</p>
+        {!data.stats && <p className="heading-xl/medium">{t("2GRr6H")}</p>}</div>}
       {page.kind === "stats" && <StatsSlide data={data} screen={page.screen} onBack={() => move(index - 1)} onNext={() => move(index + 1)}
         sidekickComposer={page.screen === "sidekick" && data.stats?.sidekick && <SidekickComposer session={session} user={data.stats.sidekick.user} />} />}
       {page.kind === "edit" && <TraitEditor key={page.trait} trait={page.trait} value={value} stats={data.stats} saved={data.character} hasNitro={nitro}
@@ -153,27 +155,27 @@ export function Viewer(props: ViewerProps) {
       {page.kind === "summary" && <Summary data={data} user={user} session={session} />}
       {page.kind === "share" && <ShareCards data={data} user={user} session={session} />}
     </div>
-    {page.kind !== "home" && <div className="cp-footer">
-      {(error || locked) && <div className="cp-error" role="alert">{t(locked && blocked ? warnings[blocked] : "fEptJP")}</div>}
-      <div className="cp-arrows">
-        <button type="button" className="cp-round" aria-label={t("13/7kX")} disabled={locked || saving} onClick={() => step(-1)}><ArrowSmallLeftIcon /></button>
-        {page.kind === "summary" && <Tooltip text={t("cWdGf9")}><button type="button" className="cp-round" onClick={() => move(2)}><RetryIcon /></button></Tooltip>}
-        <button type="button" className={finalize || saved ? "cp-cta" : "cp-round"} aria-label={nextLabel} disabled={locked || saving}
-          onKeyDown={event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); }}
-          onClick={event => { if (!finalize || event.detail < 2) step(1); }}>
-          {(finalize || saved) && nextLabel}{saving ? <Spinner /> : page.kind === "summary" && !last ? <ShareIcon size="sm" /> : <ArrowSmallRightIcon />}
-        </button>
-      </div>
+    {page.kind !== "home" && <>
+      {(error || locked) && <div className="cp-error body-sm/medium" role="alert">{t(locked && blocked ? warnings[blocked] : "fEptJP")}</div>}
+      <button type="button" className="cp-button cp-control cp-back" aria-label={t("13/7kX")} disabled={locked || saving} onClick={() => step(-1)}><ArrowSmallLeftIcon color="currentColor" /></button>
+      {page.kind === "summary" && <Tooltip text={t("cWdGf9")}><button type="button" className="cp-button cp-control cp-replay" aria-label={t("cWdGf9")}
+        onClick={() => move(2)}><RetryIcon color="currentColor" /></button></Tooltip>}
+      <button type="button" className={`cp-button cp-control cp-next${labeled ? " cp-cta" : ""}${sharing ? " cp-filled" : ""}`} aria-label={nextLabel} disabled={locked || saving}
+        onKeyDown={event => { if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault(); }}
+        onClick={event => { if (!finalize || event.detail < 2) step(1); }}>
+        {labeled && nextLabel}{saving ? <Spinner type="spinningCircle" /> : sharing ? <ShareIcon size="refresh_sm" color="currentColor" /> :
+          <ArrowSmallRightIcon size={labeled ? "refresh_sm" : "md"} color="currentColor" />}
+      </button>
       {page.chapter && <div className="cp-chapters" role="tablist" aria-label={t("DyMw85")}>
         {tabs.map(({ chapter, i }) => {
           const [Icon, label] = chapters[chapter];
           const active = page.chapter === chapter;
           const available = i <= furthest && !saving && !locked;
           return <Tooltip key={chapter} text={i <= furthest ? t(label) : null}><button type="button" role="tab" aria-label={t(label)}
-            aria-selected={active} disabled={!available || active} className={available || active ? "cp-reached" : ""} onClick={() => move(i)}><Icon size="xs" /></button></Tooltip>;
+            aria-selected={active} disabled={!available || active} className={available || active ? "cp-reached" : ""} onClick={() => move(i)}><span /><Icon size="refresh_sm" color="currentColor" /></button></Tooltip>;
         })}
       </div>}
-    </div>}
+    </>}
   </div></Layer>;
 }
 
