@@ -12,6 +12,7 @@ import { saveSetting } from "@/views/settings/prefs";
 import { CaptureDeviceFields, type CaptureDevice } from "./CaptureDevice";
 import { useLiveVoice } from "./liveVoice";
 import { ScreenPerk, allowedQuality, frameRates, lastScreenChoice, resolutions, screenQuality, standardQuality, type CustomQuality, type ScreenChoice, type ScreenPreset } from "./screenQuality";
+import guide from "./pickerGuide.svg";
 import { chooseScreenSource, stopSharing } from "./shareScreen";
 import "./shareSetup.css";
 
@@ -143,6 +144,7 @@ export function ShareSetup({ channel, destination }: { channel: Channel | undefi
         <Text variant="body-sm/medium" color="text-subtle">{t("sbbPhW", { buttonName: action })}</Text>
       </>}
       <Text variant="body-sm/normal" color="text-muted">{t("MR7/kg")}: <bdi>{destination}</bdi></Text>
+      {!device && <img className="shareGuide" src={guide} width={392} height={254} alt="" draggable={false} />}
     </div>
   </Modal>;
 }

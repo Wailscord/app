@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Button, NewBadge, Text, Tooltip } from "@/components/common";
 import { t } from "@/i18n";
-import { CheckmarkSmallBoldIcon, MoreHorizontalIcon, PencilIcon, ScreenIcon, ShareIcon, StarIcon, StarOutlineIcon, TrashIcon } from "@/icons";
+import { CheckmarkSmallBoldIcon, MoreHorizontalIcon, PencilIcon, ScreenIcon, StarIcon, StarOutlineIcon, TrashIcon } from "@/icons";
 import type { GameRecord } from "@/discord/games";
 import { formatElapsed } from "@/utils/dates";
 import { mediaTime } from "@/views/chat/accessories/mediaTime";
 import { GameIcon } from "@/views/guilds/settings/ServerLinkedGameDetails";
 import { clipName } from "./browse";
 import { confirmDelete } from "./ClipActions";
-import { openClipMenu } from "./ClipMenu";
+import { mainAction, openClipMenu } from "./ClipMenu";
 import { ClipStill } from "./ClipStill";
 import { toggleClipFavorite, useClipPreview, type ClipSession, type LocalClip } from "./library";
 
@@ -19,6 +19,7 @@ export interface ClipHandlers {
   newClipIds: readonly string[];
   selected: readonly string[];
   games: ReadonlyMap<string, GameRecord>;
+  picking: boolean;
   edit(clip: LocalClip): void;
   share(clips: readonly LocalClip[]): void;
   toggle(clip: LocalClip): void;
@@ -73,7 +74,8 @@ function TileActions({ clip, menu }: { clip: LocalClip; menu(event: MouseEvent):
 }
 
 export function ClipTile({ clip, handlers }: { clip: LocalClip; handlers: ClipHandlers }) {
-  const { owner, games, edit, share, toggle } = handlers;
+  const { owner, games, picking, edit, share, toggle } = handlers;
+  const main = mainAction(picking);
   const [playing, play] = useState(false);
   const timer = useRef(0);
   const title = clipName(clip);
@@ -81,20 +83,22 @@ export function ClipTile({ clip, handlers }: { clip: LocalClip; handlers: ClipHa
   const selected = handlers.selected.includes(clip.id), selecting = handlers.selected.length > 0;
   const stop = () => { clearTimeout(timer.current); play(false); };
   useEffect(() => () => clearTimeout(timer.current), []);
-  const menu = (event: MouseEvent) => openClipMenu(event, clip, { edit: () => edit(clip), share: () => share([clip]) });
+  const menu = (event: MouseEvent) => openClipMenu(event, clip, { edit: () => edit(clip), share: () => share([clip]), picking });
   return <article className="clipsTile" data-selected={selected} onContextMenu={menu} onMouseLeave={stop}
     onMouseEnter={() => { timer.current = window.setTimeout(() => play(true), HOVER_DELAY); }}>
-    <button type="button" className="clipsMain wc-focus-ring" aria-label={`${t("bt75uw")} ${title}`} onClick={(event) => {
-      if (selecting || event.shiftKey) toggle(clip); else edit(clip);
+    <button type="button" className="clipsMain wc-focus-ring" aria-label={`${picking ? main.label : t("bt75uw")} ${title}`} onClick={(event) => {
+      if (picking) share([clip]);
+      else if (selecting || event.shiftKey) toggle(clip);
+      else edit(clip);
     }}>
       <ClipStill owner={owner} clip={clip} />
       {playing && !selected && <HoverVideo clip={clip} />}
     </button>
     <div className="clipsScrim" />
     <div className="clipsTileHeader">
-      <button type="button" className="clipsSelect wc-focus-ring" aria-label={`${t("XqMe3N")} ${title}`} aria-pressed={selected} onClick={() => toggle(clip)}>
+      {!picking && <button type="button" className="clipsSelect wc-focus-ring" aria-label={`${t("XqMe3N")} ${title}`} aria-pressed={selected} onClick={() => toggle(clip)}>
         {selected && <CheckmarkSmallBoldIcon size="xs" color="currentColor" />}
-      </button>
+      </button>}
       {handlers.newClipIds.includes(clip.id) && <NewBadge />}
       <TileActions clip={clip} menu={menu} />
     </div>
@@ -112,7 +116,7 @@ export function ClipTile({ clip, handlers }: { clip: LocalClip; handlers: ClipHa
           <Progress />
           <div>
             <Button variant="overlay-secondary" size="small" fullWidth icon={PencilIcon} onClick={() => edit(clip)}>{t("bt75uw")}</Button>
-            <Button size="small" fullWidth icon={ShareIcon} onClick={() => share([clip])}>{t("RDE0Sc")}</Button>
+            <Button size="small" fullWidth icon={main.icon} onClick={() => share([clip])}>{main.label}</Button>
           </div>
         </div>
       </div>

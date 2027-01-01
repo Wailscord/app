@@ -102,7 +102,7 @@ interface HeaderProps {
 export function MainActivityHeader({ app, room, nextToast, audio, close, fail, pip, toggle, reload, popOut, tall, resize }: HeaderProps) {
   const view = t(pip ? "3ejJer" : "brPQ5U");
   const leave = t(toggle ? "R/FK4A" : "WAI6xu");
-  return <div className="mainActivityHeader">
+  return <div className={pip ? "mainActivityHeader theme-dark" : "mainActivityHeader"}>
     {pip && toggle ? <button type="button" className="mainActivityReturn wc-focus-ring" onClick={toggle} aria-label={view} title={t("mSfLs0")}>
       <ArrowSmallLeftIcon size="sm" color="currentColor" />
       <Text tag="span" variant="heading-sm/medium" color="text-strong" lineClamp={1}><bdi>{app.name}</bdi></Text>
@@ -117,5 +117,6 @@ export function MainActivityHeader({ app, room, nextToast, audio, close, fail, p
     {room && !pip && <ActivityMenu app={app} channelId={room.channelId} />}
     {toggle && !pip && <Button variant="icon-only" size="small" icon={MinimizeIcon} onClick={toggle} aria-label={view} title={view} />}
     <Button variant="secondary" size="small" icon={XSmallIcon} onClick={close} aria-label={leave} title={leave} />
+    {pip && <span className="mainActivityGrip" aria-hidden><MoreHorizontalIcon size="xxs" color="currentColor" /></span>}
   </div>;
 }

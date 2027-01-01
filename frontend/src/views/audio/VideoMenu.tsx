@@ -3,12 +3,19 @@ import { Browser } from "@wailsio/runtime";
 import { Button, Checkbox, ContextMenu, Modal, Popout, Tooltip, type MenuEntry } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
 import { t } from "@/i18n";
-import { BlurBackgroundIcon, EyeIcon, GroupPlusIcon, LinkExternalSmallIcon, MoreHorizontalIcon, ScreenArrowIcon, SettingsIcon, UserPlusIcon, VideoIcon, VideoSlashIcon } from "@/icons";
+import { BlurBackgroundIcon, EyeIcon, FlagIcon, GroupPlusIcon, LinkExternalSmallIcon, MoreHorizontalIcon, ScreenArrowIcon, SettingsIcon, UserPlusIcon, VideoIcon, VideoSlashIcon } from "@/icons";
 import { isBlocked, isIgnored, useCall, useChannel, useCurrentUser, useRelationshipStore, useVoiceStateStore } from "@/stores";
+import { useMainActivityStore } from "@/stores/actions/mainActivity";
 import { getLocalVoiceState } from "@/stores/actions/voiceStatus";
+import { loadApplication } from "@/stores/applications";
+import { isPrivateChannel } from "@/stores/channel";
 import { cameraOff, setCameraHidden, setSharePreference, setVideosOnly, useParticipantVideo } from "@/stores/participantVideo";
 import { useGuildSettings } from "@/stores/userGuildSettings";
-import { channelNotificationEntry } from "@/views/menus/notifications";
+import { useUserStore } from "@/stores/user";
+import { ReportApp } from "@/views/chat/message/ReportMessage";
+import { useConsoleEntries } from "@/views/menus/consoleTransfer";
+import { channelNotificationEntry, report } from "@/views/menus/notifications";
+import { openModal } from "@/views/menus/shared";
 import { openStreamQualityUpsell } from "@/views/nitroSubscription/upsells";
 import { openPeopleModal } from "@/views/profile/modalHost";
 import { openSettings } from "@/views/settings/store";
@@ -19,7 +26,7 @@ import { useCallURL } from "./calls";
 import { CallWindowContext } from "./detached/Controls";
 import { setStreamDrawing } from "./drawing/preferences";
 import { useAudio } from "./media";
-import { getCallVideo, pictureConnection, useLiveVoice } from "./liveVoice";
+import { getCallVideo, pictureConnection, privateCallRequest, useLiveVoice } from "./liveVoice";
 import { CameraReview } from "./CameraReview";
 import { changeScreenQuality, changeScreenSource, setShareHidden, toggleShareControl, useScreenShare } from "./shareScreen";
 import { allowedQuality, frameRates, resolutions, type CustomQuality } from "./screenQuality";
@@ -180,6 +187,18 @@ function useCallRegion(id: string): MenuEntry | undefined {
   };
 }
 
+function joinPrivate(channel: Channel) {
+  privateCallRequest(channel, "join")?.connect();
+}
+
+async function reportActivity(id: string, channelId: string) {
+  const owner = useUserStore.getState().authSession;
+  if (!owner) return;
+  const app = await loadApplication(id);
+  if (useUserStore.getState().authSession !== owner) return;
+  openModal((close) => <ReportApp app={app} source={{ entrypoint: "activity_ui_channel_call", channelId }} owner={owner} onClose={close} />);
+}
+
 interface VideoMenuProps {
   channel: Channel;
   invite?(): void;
@@ -195,6 +214,8 @@ function VideoOptions({ account, channel, close, invite, inApp, url, grid, editS
   const region = useCallRegion(channel.id);
   useGuildSettings(stage ? channel.guild_id : null);
   const previews = useCallChatEnabled(channel.id);
+  const transfer = useConsoleEntries(channel, isPrivateChannel(channel) ? joinPrivate : undefined);
+  const activity = useMainActivityStore((s) => s.room?.channelId === channel.id ? s.launch?.applicationId : undefined);
   const items: MenuEntry[] = [];
   if (invite) items.push({ type: "item", id: "invite-friends", icon: inApp ? GroupPlusIcon : UserPlusIcon, label: t(inApp ? "OzOM/q" : "EE+P0H"), action: invite }, { type: "separator" });
   if (stage) {
@@ -212,6 +233,9 @@ function VideoOptions({ account, channel, close, invite, inApp, url, grid, editS
     label: t("dsXapM"), action: () => openSettings("voice-video") });
   if (url) items.push({ type: "item", id: "open-in-browser", icon: LinkExternalSmallIcon, label: t("q5jLJB"), action: () => void Browser.OpenURL(url) });
   if (region) items.push(region);
+  if (transfer.length) items.push({ type: "separator" }, ...transfer);
+  if (activity) items.push({ type: "separator" }, { type: "item", id: "report-app", label: t("NgA5vp"), icon: FlagIcon, color: "danger",
+    action: () => report(reportActivity(activity, channel.id)) });
   return <ContextMenu inline items={items} aria-label={t("FTLzdR")} onClose={close} />;
 }
 

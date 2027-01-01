@@ -18,7 +18,7 @@ import { ClipGallery, openEditor } from "./ClipGallery";
 import { openClipMenu } from "./ClipMenu";
 import { shareClips } from "./ClipShare";
 import { ClipStill } from "./ClipStill";
-import { clipName } from "./browse";
+import { clipName, type ClipPicker } from "./browse";
 import { toggleClipFavorite, useClipLibrary, type ClipLibrary, type ClipSession, type LocalClip } from "./library";
 import { useClipSettings } from "./clipSettings";
 import { clipEncoding } from "./recorder";
@@ -33,17 +33,23 @@ function LibraryState({ library }: { library: ClipLibrary }) {
   </div> : <Text className="accountClipsEmpty" role="status">{t("MKDeyL")}</Text>;
 }
 
+export function openClipPicker(owner: ClipSession, picker: ClipPicker) {
+  return openModal((close) => <GalleryModal owner={owner} picker={picker} close={close} />);
+}
+
 export function pickClips(target: ClipTarget) {
   if (canStageClips(target)) openModal(close => <GalleryModal owner={target.owner} target={target} close={close} />);
 }
 
-function GalleryModal({ owner, initialId, close, target }: { owner: ClipSession; initialId?: string; close(): void; target?: ClipTarget }) {
+function GalleryModal({ owner, initialId, close, target, picker }: {
+  owner: ClipSession; initialId?: string; close(): void; target?: ClipTarget; picker?: ClipPicker;
+}) {
   const library = useClipLibrary();
   const current = useClipTarget(target) && library.owner === owner && !owner.signal.aborted;
   useEffect(() => { if (!current) close(); }, [current, close]);
   if (!current) return null;
   return <Modal aria-label={t("z2jK6X")} className="clipsBrowserModal" size="xxl" onClose={close}>
-    {library.loading || library.error ? <LibraryState library={library} /> : <ClipGallery library={{ ...library, owner }} initialId={initialId} close={close} target={target} />}
+    {library.loading || library.error ? <LibraryState library={library} /> : <ClipGallery library={{ ...library, owner }} initialId={initialId} close={close} target={target} picker={picker} />}
   </Modal>;
 }
 

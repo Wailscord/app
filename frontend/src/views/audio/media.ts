@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { meterInput } from "./inputLevel";
 
 export type InputProfile = "custom" | "isolation" | "studio";
 
@@ -226,6 +227,7 @@ export async function monitorMicrophone(signal: AbortSignal, onEnded: () => void
   context.createMediaStreamSource(stream).connect(input).connect(delay).connect(output);
   await connectOutput(context, output, audiooutput, signal);
   monitorLevel(input, meter, signal, onInput);
+  meterInput(input, signal);
 }
 
 export function monitorLevel(input: GainNode, meter: HTMLMeterElement, signal: AbortSignal, onInput?: (detected: boolean) => void) {

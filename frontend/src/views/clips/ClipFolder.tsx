@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button, Field, Text, TextInput, Tooltip, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { RetryIcon } from "@/icons";
 import { DiscordService, errorText } from "@/platform/native";
 import type { ClipLocation } from "@/platform/types";
-import { InlineNotice, SettingRow } from "@/views/settings/ui";
+import { SettingRow } from "@/views/settings/ui";
 import { useAutoClips } from "./clipSettings";
 import { moveClipGallery, type ClipSession } from "./library";
 

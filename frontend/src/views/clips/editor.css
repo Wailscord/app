@@ -1,5 +1,6 @@
 .clipWorkbench { display: flex; height: 100%; color: var(--text-default); }
-.clipPreview { display: flex; flex: 1; flex-direction: column; isolation: isolate; min-width: 0; overflow: hidden; background: var(--background-base-lowest); }
+.clipPreview { position: relative; display: flex; flex: 1; flex-direction: column; isolation: isolate; min-width: 0; overflow: hidden; background: var(--background-base-lowest); }
+.clipBackdrop { position: absolute; z-index: -1; width: 100%; height: 100%; opacity: .2; filter: blur(100px); transform: scale(.6) translateY(-15%); pointer-events: none; }
 .clipPreview > header { display: flex; align-items: flex-start; gap: var(--space-16); min-width: 0; padding: 16px 16px 0; }
 .clipPreview > header > div { display: flex; flex: 1; flex-direction: column; gap: var(--space-8); min-width: 0; padding-top: 8px; }
 .clipTitleField { width: 100%; padding: 0; border: none; border-radius: var(--radius-xs); color: var(--text-strong); background: none; text-overflow: ellipsis; }
@@ -10,6 +11,8 @@
 .clipFrame { position: relative; container-type: size; width: min(100cqw, 100cqh * var(--clip-aspect, 1.778)); aspect-ratio: var(--clip-aspect, 1.778); overflow: hidden; border-radius: var(--radius-sm); cursor: pointer; }
 .clipFrame::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border-normal); border-radius: inherit; pointer-events: none; }
 .clipFrame canvas { display: block; width: 100%; height: 100%; }
+.clipCropBox { position: absolute; z-index: 2; inset: 0; box-sizing: border-box; width: min(100cqw, 100cqh * var(--crop)); height: min(100cqh, 100cqw / var(--crop)); margin: auto; border: 2px solid var(--background-brand); border-radius: var(--radius-sm); box-shadow: 0 0 0 9999px rgb(0 0 0 / 45%); pointer-events: none; }
+.full-motion .clipCropBox { transition: width .2s ease, height .2s ease; }
 .clipTrackBox { position: absolute; outline-offset: 4px; cursor: grab; touch-action: none; user-select: none; font: 700 1em/1.15 system-ui, sans-serif; text-align: center; white-space: pre; }
 .clipTrackBox:active { cursor: grabbing; }
 .clipTrackBox[data-selected=true] { outline: 2px dashed var(--white-500); }

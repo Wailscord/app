@@ -1,4 +1,4 @@
-import { memo, useCallback, useContext, useLayoutEffect, useState, type CSSProperties } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { LayerDocument } from "@/components/common/layer/Layer";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
@@ -6,6 +6,7 @@ import type { Channel, VoiceState } from "@/discord/types";
 import { S, t } from "@/i18n";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
+import { preloadEffectPlayer, VoiceEffectArt } from "./VoiceEffectArt";
 import { subscribeVoiceEffects } from "./voiceEffectEvents";
 import { voiceVisuals, type EffectTarget, type Visual } from "./voiceEffectVisuals";
 import "./voiceEffectVisuals.css";
@@ -37,7 +38,7 @@ const ParticleGroup = memo(function ParticleGroup({ visual }: { visual: Visual }
   const path = kind === "basic" ? "pop" : variant < 5 ? "bounce" : variant < 10 ? "fan" : variant < 16 ? "wave" : "sweep";
   const count = path === "pop" ? 1 : path === "wave" ? 12 : 5;
   const style = { "--effect-duration": `${duration}ms` } as CSSProperties;
-  return <span className="voiceEffectTile" data-path={path} data-variant={variant} style={style}>
+  return <VoiceEffectArt visual={visual} fallback={<span className="voiceEffectTile" data-path={path} data-variant={variant} style={style}>
     {Array.from({ length: count }, (_, i) => {
       const lane = (i + variant) % count;
       const position = {
@@ -49,7 +50,7 @@ const ParticleGroup = memo(function ParticleGroup({ visual }: { visual: Visual }
       } as CSSProperties;
       return <span key={i} style={position}><AccessoryEmoji emoji={emoji} size={32} /></span>;
     })}
-  </span>;
+  </span>} />;
 });
 
 interface Announcement {
@@ -72,6 +73,7 @@ export function VoiceEffectVisuals({ channel, targets }: { channel: Channel; tar
   const [visuals, render] = useState<Visual[]>([]);
   const [announcement, announce] = useState<Announcement>();
   const owner = useContext(LayerDocument);
+  useEffect(() => { if (!reduced) preloadEffectPlayer(); }, [reduced]);
   useLayoutEffect(() => {
     const document = owner ?? globalThis.document;
     const effects = voiceVisuals(!!channel.guild_id, reduced, render, (users, emojis) => announce({ users, emojis }));

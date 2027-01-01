@@ -7,6 +7,7 @@
 .shareTabs .tabBarItem.selected { background: var(--background-surface-high); color: var(--interactive-text-active); }
 .shareSource { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); box-sizing: border-box; min-height: min(360px, calc(100vh - 300px)); padding: var(--space-16) var(--space-40) var(--space-40); text-align: center; }
 .shareSource .screenQualityFields { width: 100%; text-align: start; }
+.shareGuide { max-width: 100%; height: auto; margin-top: var(--space-16); }
 .shareSetup .modalActionBar { flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .shareSetup .modalActionBarTrailing { display: contents; }
 .shareSetup .modalActionBarTrailing > .button { flex: none; width: auto; }

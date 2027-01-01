@@ -10,6 +10,9 @@
 }
 .cp-viewer:focus { outline: none; }
 .cp-bg { position: absolute; z-index: -1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.cp-scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.cp-scene[data-visible=true] { opacity: 1; transition: opacity .15s ease-out; }
+.cp-viewer[data-scene=true] .cp-traits-preview { opacity: 0; }
 .cp-viewer:has(.cp-bg)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(166.25deg, var(--cp-start) 13.52%, #11333e 79.19%); mix-blend-mode: multiply; }
 .cp-topbar { position: absolute; z-index: 1; top: 32px; inset-inline-end: 32px; display: flex; gap: 10px; }
 .cp-button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; border: 1px solid; color: var(--cp-primary); background: transparent; cursor: pointer; }

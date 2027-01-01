@@ -53,8 +53,17 @@
 .mainActivitySurface.floating.tall .mainActivitySlot{aspect-ratio:auto;height:410px}
 .mainActivitySurface.floating.dockLeft{left:16px;right:auto}
 .mainActivitySurface.floating.dockTop{top:calc(var(--custom-app-top-bar-height) + 16px);bottom:auto}
-.mainActivitySurface.floating .mainActivityHeader{gap:4px;padding-inline:12px 6px;min-height:40px;cursor:grab;user-select:none;touch-action:none}
+.mainActivitySurface.floating .mainActivityHeader{position:relative;box-sizing:border-box;flex:none;gap:4px;height:40px;min-height:0;padding-inline:12px 6px;border-bottom:0;background:var(--black);cursor:grab;user-select:none;touch-action:none}
 .mainActivitySurface.floating .mainActivityHeader:active{cursor:grabbing}
+.mainActivityGrip{position:absolute;inset:0 auto 0 8px;display:flex;align-items:center;color:var(--white);opacity:0;pointer-events:none}
+@media (hover:hover){
+html:not(.phone) .mainActivitySurface.floating.dockTop{top:calc(var(--custom-app-top-bar-height) + 32px)}
+html:not(.phone) .mainActivitySurface.floating.dockTop:has(.mainActivityHeader:is(:hover,:active,:has(:focus-visible,.appChannelNotice:not(:empty)))){top:calc(var(--custom-app-top-bar-height) + 4px)}
+html:not(.phone) .mainActivitySurface.floating .mainActivityHeader:not(:hover,:active,:has(:focus-visible,.appChannelNotice:not(:empty))){height:12px;overflow:hidden}
+html:not(.phone) .mainActivityHeader:not(:hover,:active,:has(:focus-visible,.appChannelNotice:not(:empty)))>.mainActivityGrip{opacity:1}
+html:not(.phone) .mainActivitySurface.floating .mainActivityHeader:not(:hover,:active,:has(:focus-visible,.appChannelNotice:not(:empty)))>:not(.mainActivityGrip,.appChannelNotice){opacity:0}
+.full-motion .mainActivitySurface.floating:not(.dockTop) .mainActivityHeader{transition:height .2s ease-in-out}
+}
 .mainActivityReturn{display:flex;align-items:center;gap:4px;max-width:60%;min-height:32px;padding:0;background:transparent;color:var(--icon-strong);text-align:start}
 .mainActivityReturn>svg{flex:none}
 .mainActivityReturn:hover{text-decoration:underline}

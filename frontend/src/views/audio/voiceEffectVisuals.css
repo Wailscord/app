@@ -55,6 +55,7 @@
   box-shadow: 0 0 16px rgb(0 0 0 / 24%);
 }
 
+.voiceEffectArt { position: absolute; inset: 0; }
 .voiceEffectTile > span {
   --custom-emoji-size-emoji: 24cqmin;
   position: absolute;

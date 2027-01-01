@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Button, ConfirmModal, Modal, Text, Tooltip, useEscapeLayer } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
-import { ArrowLargeLeftIcon, ShareIcon } from "@/icons";
+import { ArrowLargeLeftIcon } from "@/icons";
 import type { LocalClipEdit } from "@/platform/types";
 import { formatElapsed } from "@/utils/dates";
 import { base64 } from "@/utils/mediaBytes";
 import { withImageType } from "@/views/forum/files";
-import { clipName } from "./browse";
+import { clipName, type ClipPicker } from "./browse";
+import { mainAction } from "./ClipMenu";
 import { ClipPreview } from "./ClipPreview";
 import { shareClips } from "./ClipShare";
 import { stageClips, useClipTarget, type ClipTarget } from "@/views/composer/clipDraft";
@@ -17,7 +18,7 @@ import { decodeEdits, loadTrackImages, renderClip, type ClipEdits, type ClipTrac
 import { editorSource, saveClipEdit, useClipLibrary, type ClipSession, type LocalClip } from "./library";
 import "./editor.css";
 
-interface EditorProps { id: string; owner: ClipSession; close(): void; done?(): void; target?: ClipTarget; replace?: PendingClip }
+interface EditorProps { id: string; owner: ClipSession; close(): void; done?(): void; target?: ClipTarget; replace?: PendingClip; picker?: ClipPicker }
 interface Draft {
   source: Blob; url: string; duration: number; saved: ClipEdits; edits: ClipEdits;
   images: Map<string, HTMLImageElement>; title: string; signal: AbortSignal;
@@ -82,7 +83,9 @@ async function commit(clip: LocalClip, draft: Draft) {
   return saveClipEdit(clip, change, signal);
 }
 
-function ClipTitle({ clip, draft, change }: { clip: LocalClip; draft: Draft; change(value: string): void }) {
+interface TitleProps { clip: LocalClip; draft: Draft; change(value: string): void }
+
+function ClipTitle({ clip, draft, change }: TitleProps) {
   const input = useRef<HTMLInputElement>(null);
   const before = useRef(draft.title);
   const [focused, focus] = useState(false);
@@ -93,7 +96,21 @@ function ClipTitle({ clip, draft, change }: { clip: LocalClip; draft: Draft; cha
     onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.blur(); } }} />;
 }
 
-function Workspace({ clip, owner, close, done, target, replace }: EditorProps & { clip: LocalClip }) {
+function EditorHeader({ busy, back, ...title }: TitleProps & { busy: boolean; back(): void }) {
+  const { clip } = title;
+  return <header>
+    <Tooltip text={t("13/7kX")} position="bottom"><Button variant="icon-only" icon={ArrowLargeLeftIcon} aria-label={t("13/7kX")} onClick={back} /></Tooltip>
+    <div>
+      <ClipTitle {...title} />
+      <Text variant="body-xs/normal" color="text-subtle" className="clipMetadata">
+        {clip.applicationName && <span>{clip.applicationName}</span>}<span>{formatElapsed(clip.createdAt)}</span>
+        {busy && <span role="status">{t("2Fp7OP")}</span>}
+      </Text>
+    </div>
+  </header>;
+}
+
+function Workspace({ clip, owner, close, done, target, replace, picker }: EditorProps & { clip: LocalClip }) {
   const { draft, set, failed } = useDraft(owner, clip);
   const [selection, select] = useState("");
   const [busy, setBusy] = useState(false);
@@ -137,29 +154,25 @@ function Workspace({ clip, owner, close, done, target, replace }: EditorProps & 
     }
     set({ ...draft, edits });
   }
-  const share = () => shareClips(owner, [clip], () => { close(); done?.(); }, target);
+  const main = mainAction(!!picker);
+  const finish = () => { close(); done?.(); };
+  const share = () => {
+    if (!picker) return shareClips(owner, [clip], finish, target);
+    finish();
+    picker.pick(clip);
+  };
   return <Modal aria-label={t("bt75uw")} className="clipsEditorModal" size="xxl" onClosing={leave} onClose={close}>
     {!draft || failed ? <div className="localClipEmpty" role="status">{t(failed ? "JmYczQ" : "MKDeyL")}</div> :
       <div className="clipWorkbench" aria-busy={busy} inert={busy || discard}>
         <div className="clipPreview">
-          <header>
-            <Tooltip text={t("13/7kX")} position="bottom"><Button variant="icon-only" icon={ArrowLargeLeftIcon} aria-label={t("13/7kX")}
-              onClick={() => { if (leave() !== false) close(); }} /></Tooltip>
-            <div>
-              <ClipTitle clip={clip} draft={draft} change={title => set({ ...draft, title })} />
-              <Text variant="body-xs/normal" color="text-subtle" className="clipMetadata">
-                {clip.applicationName && <span>{clip.applicationName}</span>}<span>{formatElapsed(clip.createdAt)}</span>
-                {busy && <span role="status">{t("2Fp7OP")}</span>}
-              </Text>
-            </div>
-          </header>
+          <EditorHeader clip={clip} draft={draft} busy={busy} change={title => set({ ...draft, title })} back={() => { if (leave() !== false) close(); }} />
           {decodeFailed ? <div role="alert" className="localClipEmpty">{t("JmYczQ")}</div> : <ClipPreview source={draft.url} duration={draft.duration}
-            edits={draft.edits} images={draft.images} select={select} track={draft.edits.tracks.find(track => track.id === selection)}
+            edits={draft.edits} images={draft.images} cropping={selection === "crop"} select={select} track={draft.edits.tracks.find(track => track.id === selection)}
             failed={() => fail(true)} change={edit} />}
         </div>
-        <ClipTools owner={owner} clip={clip} edits={draft.edits} selection={selection} select={select} image={image} change={edit} share={share}
+        <ClipTools owner={owner} clip={clip} edits={draft.edits} selection={selection} select={select} image={image} change={edit} share={share} picking={!!picker}
           actions={dirty || replace ? <Button fullWidth disabled={!dirty || busy || invalid} submitting={busy} onClick={save}>{t("R3BPH+")}</Button> :
-            <Button fullWidth icon={ShareIcon} onClick={share}>{t("RDE0Sc")}</Button>}
+            <Button fullWidth icon={main.icon} disabled={picker && !picker.eligible(clip)} onClick={share}>{main.label}</Button>}
           reset={() => {
             for (const image of draft.images.values()) image.removeAttribute("src");
             draft.images.clear();

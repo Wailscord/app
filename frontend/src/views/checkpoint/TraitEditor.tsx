@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Popout } from "@/components/common";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import {
@@ -20,6 +20,7 @@ interface EditorProps {
   hasNitro: boolean;
   saved: Character | null;
   onChange(value: Character): void;
+  onPreview(preview: Partial<Character> | undefined): void;
 }
 
 const frame = (hash: string) => `url("${proxied(`https://discord.com/assets/${hash}.svg`)}")`;
@@ -231,7 +232,7 @@ function ChoiceGrid({ category, selected, options, onHover, onSelect }: GridProp
 }
 
 export function TraitEditor(props: EditorProps) {
-  const { trait, value, stats, hasNitro, saved, onChange } = props;
+  const { trait, value, stats, hasNitro, saved, onChange, onPreview } = props;
   const [tab, setTab] = useState<Category>("base");
   const [hovered, setHovered] = useState<Choice>();
   const [lastColors, setLastColors] = useState<Record<number, number>>(() => {
@@ -244,6 +245,10 @@ export function TraitEditor(props: EditorProps) {
   const { field, selected, options, earnedCount, totalCount } = useOptions(category, props, lastColors);
   const active = hovered && options.includes(hovered) ? hovered : options.find(option => option.id === selected);
   const preview = active && active.choice !== value[field] ? { ...value, [field]: active.choice } : value;
+  const showPreview = useEffectEvent(onPreview);
+  const hoveredChoice = preview === value ? undefined : active?.choice;
+  useEffect(() => { showPreview(hoveredChoice == null ? undefined : { [field]: hoveredChoice }); }, [field, hoveredChoice]);
+  useEffect(() => () => showPreview(undefined), []);
   function select(id: number) {
     if (field === "outfit" && id) setLastColors(colors => ({ ...colors, [outfitFamily(id)]: id }));
     onChange({ ...value, [field]: id });

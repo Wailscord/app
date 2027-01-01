@@ -100,6 +100,12 @@
 .audioSensitivity { margin-top: calc(var(--space-xs) * -1); padding-bottom: var(--space-xs); }
 .talkKeybind { width: clamp(160px, 30vw, 300px); }
 .phone .talkKeybind { width: 100%; }
+.audioSensitivity { position: relative; }
+.audioSensitivity .slider { --slider-track-background: var(--green-360); --slider-indicator-background: var(--yellow-300); }
+.audioLevel { position: absolute; top: 10px; inset-inline: 0; height: 4px; overflow: hidden; border-radius: 4px; pointer-events: none; }
+.audioLevel > div { width: 0; height: 100%; background: var(--opacity-black-24); transition: width 35ms ease; }
+.audioSensitivity:has(.slider:is(:hover, :active, .keyboard-mode :focus-within)) .audioLevel { top: 9px; height: 6px; }
+.audioSensitivity .sliderGrabber { z-index: 1; }
 .cameraTest {
   display: flex;
   flex-direction: column;

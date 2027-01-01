@@ -24,7 +24,7 @@ function Session({ clips, handlers, open }: ClipGroup & { handlers: ClipHandlers
           <span>{t("+YIqQM", { count: clips.length })}</span><span>{formatElapsed(createdAt)}</span>
         </Text>
       </div>
-      <Button variant="secondary" size="small" icon={ShareIcon} onClick={() => handlers.share(clips)}>{t("l34lLs")}</Button>
+      {!handlers.picking && <Button variant="secondary" size="small" icon={ShareIcon} onClick={() => handlers.share(clips)}>{t("l34lLs")}</Button>}
     </header>
     <div className="clipsSessionGrid">{clips.slice(0, SESSION_CLIPS).map((clip) => <ClipTile key={clip.id} clip={clip} handlers={handlers} />)}</div>
     {clips.length > SESSION_CLIPS && <Button className="clipsSessionMore" variant="secondary" size="small" onClick={() => open(applicationId)}>{t("pqk9U0")}</Button>}

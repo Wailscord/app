@@ -1,13 +1,14 @@
 import { isAndroid } from "@/platform/phone";
 import { useState } from "react";
 import { Button, Field, Modal, Select, Text, Tooltip, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { RetryIcon } from "@/icons";
 import { clipKeybind, saveKeybinds, useKeybinds } from "@/keybinds";
 import { refreshed } from "@/stores/copyRefresh";
 import { openModal } from "@/views/menus/shared";
 import { Recorder } from "@/views/settings/Keybinds";
-import { Category, InlineNotice, SelectSetting, SettingRow, SliderSetting, ToggleSetting } from "@/views/settings/ui";
+import { Category, SelectSetting, SettingRow, SliderSetting, ToggleSetting } from "@/views/settings/ui";
 import { ClipFolder } from "./ClipFolder";
 import { autoDeleteDays, clipFrameRates, clipLengths, clipResolutions, updateClipSettings, useAutoClips, useClipSettings, type AutoDeleteScope, type ClipSettings } from "./clipSettings";
 import { clipsToDelete, deleteExpiredClips, type ClipSession } from "./library";

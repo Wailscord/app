@@ -19,6 +19,7 @@ import { CallQuest } from "@/views/quests/QuestPanels";
 import { ChannelEventNotice } from "@/views/events/ChannelEventNotice";
 import { CameraControl } from "./CallCamera";
 import { CallRoster, useCallRoster, type CallRosterState } from "./CallRoster";
+import { ConsoleTransfer } from "./ConsoleTransfer";
 import { useCallURL } from "./calls";
 import { CallActivityButton, useCallActivityTile } from "./CallActivities";
 import { CallClips } from "./CallClips";
@@ -145,7 +146,7 @@ export function JoinedCall({ channel, call, url, chat, header, expanded, expand 
   const connection = streamConnection(channel.id);
   const launcher = child ? { open: false, toggle: () => expand(false) } : chat;
   const tile = useCallActivityTile(channel, states.length, launcher);
-  const people = <CallRoster channel={channel} roster={roster} compact={compact} extra={tile} />;
+  const people = <ConsoleTransfer channelId={channel.id}><CallRoster channel={channel} roster={roster} compact={compact} extra={tile} /></ConsoleTransfer>;
   const room = useLivingRoom(channel.id, true);
   const grid = useRoomView(s => s.grid);
   const layout = room?.data ? { checked: grid, toggle: () => roomGrid(room, !grid) } : { checked: !roster.focus, toggle: roster.toggleGrid };

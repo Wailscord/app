@@ -27,6 +27,7 @@ interface Props {
   image(file: File, replace?: ImageTrack): void;
   reset(): void;
   share(): void;
+  picking?: boolean;
   actions: ReactNode;
 }
 
@@ -110,7 +111,7 @@ function ToolPanel({ back, children, footer }: { back(): void; children: ReactNo
   </>;
 }
 
-function ClipInfo({ owner, clip, edits, select, change, reset, share, actions, pick }: Props & { pick(): void }) {
+function ClipInfo({ owner, clip, edits, select, change, reset, share, picking, actions, pick }: Props & { pick(): void }) {
   const favorite = t(clip.isFavorite ? "IZsalP" : "ihBfyA");
   const full = edits.tracks.length >= 20;
   function text() {
@@ -119,7 +120,7 @@ function ClipInfo({ owner, clip, edits, select, change, reset, share, actions, p
     change({ ...edits, tracks: [...edits.tracks, item] });
     select(item.id);
   }
-  const menu = (event: MouseEvent) => openClipMenu(event, clip, { share });
+  const menu = (event: MouseEvent) => openClipMenu(event, clip, { share, picking });
   return <>
     <header>
       <Tooltip text={favorite} position="bottom"><Button variant="icon-only" size="small" icon={clip.isFavorite ? StarIcon : StarOutlineIcon} aria-label={favorite}

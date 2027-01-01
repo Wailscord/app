@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Field, Slider, Text, useFieldIds } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { showToast } from "@/extensions/registry";
@@ -14,6 +14,7 @@ import { Accordion, RadioSetting, SelectSetting, SettingRow, ToggleSetting } fro
 import { setDeviceSuggestions, useDeviceSuggestions } from "./deviceSuggestions";
 import { useCurrentUser } from "@/stores/user";
 import { AudioSlider } from "./AudioSlider";
+import { watchInputLevel } from "./inputLevel";
 import { useSpeakingProps } from "./speaking";
 import { microphoneSupport, setInputProfile, setPushToTalk, useAudio, type InputProfile } from "./media";
 
@@ -68,13 +69,24 @@ function SpeakingMeter({ disabled }: { disabled: boolean }) {
     aria-valuemin={0} aria-valuemax={100} aria-valuenow={speaking ? 100 : 0} aria-valuetext={t(speaking ? "haLKZ0" : "X2hJL7")} />;
 }
 
+function LevelBar() {
+  const fill = useRef<HTMLDivElement>(null);
+  useEffect(() => watchInputLevel((db) => {
+    if (fill.current) fill.current.style.width = `${db + 100}%`;
+  }), []);
+  return <div className="audioLevel" aria-hidden><div ref={fill} /></div>;
+}
+
 function Sensitivity({ disabled }: { disabled: boolean }) {
   const autoThreshold = useAudio((s) => s.autoThreshold);
   const threshold = useAudio((s) => s.threshold);
   if (!useSettingVisible(t("lY6j47"))) return null;
   return <div className="audioSensitivity">
-    {autoThreshold ? <SpeakingMeter disabled={disabled} /> : <Slider aria-label={t("GByLar")} disabled={disabled} min={-100} max={0} value={threshold}
-      formatValue={(amount) => `${amount.toFixed(0)}dB`} onChange={(threshold) => useAudio.setState({ threshold })} />}
+    {autoThreshold ? <SpeakingMeter disabled={disabled} /> : <>
+      <Slider aria-label={t("GByLar")} disabled={disabled} min={-100} max={0} value={threshold}
+        formatValue={(amount) => `${amount.toFixed(0)}dB`} onChange={(threshold) => useAudio.setState({ threshold })} />
+      {!disabled && <LevelBar />}
+    </>}
   </div>;
 }
 

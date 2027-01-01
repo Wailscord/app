@@ -10,7 +10,7 @@ import type { PendingClip } from "@/views/composer/store";
 import { GameIcon } from "@/views/guilds/settings/ServerLinkedGameDetails";
 import { openModal } from "@/views/menus/shared";
 import { openSettings } from "@/views/settings/store";
-import { clipMonths, filterClips, gameFacets, type ClipFilter } from "./browse";
+import { clipMonths, filterClips, gameFacets, type ClipFilter, type ClipPicker } from "./browse";
 import { confirmDelete } from "./ClipActions";
 import { ClipFilters } from "./ClipFilters";
 import { ClipHome } from "./ClipHome";
@@ -23,7 +23,7 @@ const ClipEditor = lazy(async () => ({ default: (await import("./ClipEditor")).C
 const EMPTY_ARTWORK = "https://cdn.discordapp.com/assets/content/1e6b3a97c86291528609222cdeb8b18fdcce3270f796106d4af3d0f7fa3cce18.svg";
 const SHARE_LIMIT = 10;
 
-interface GalleryProps { library: ClipLibrary & { owner: ClipSession }; initialId?: string; close(): void; target?: ClipTarget }
+interface GalleryProps { library: ClipLibrary & { owner: ClipSession }; initialId?: string; close(): void; target?: ClipTarget; picker?: ClipPicker }
 type Page = "home" | "all" | "favorites" | { game: string };
 
 function RailItem({ label, icon, selected, disabled, count = 0, onClick }: {
@@ -102,10 +102,10 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   buttons[next]?.focus();
 }
 
-export function openEditor(owner: ClipSession, clip: LocalClip, done?: () => void, target?: ClipTarget, replace?: PendingClip) {
+export function openEditor(owner: ClipSession, clip: LocalClip, done?: () => void, target?: ClipTarget, replace?: PendingClip, picker?: ClipPicker) {
   markGallerySeen(owner, clip.id);
   openModal(close => <Suspense fallback={null}>
-    <ClipEditor owner={owner} id={clip.id} close={close} done={done} target={target} replace={replace} />
+    <ClipEditor owner={owner} id={clip.id} close={close} done={done} target={target} replace={replace} picker={picker} />
   </Suspense>);
 }
 
@@ -133,9 +133,10 @@ function useSearchShortcut(find: () => void) {
   }, [find]);
 }
 
-export function ClipGallery({ library, initialId, close, target }: GalleryProps) {
+export function ClipGallery({ library: source, initialId, close, target, picker }: GalleryProps) {
+  const library = useMemo(() => picker ? { ...source, clips: source.clips.filter(picker.eligible) } : source, [source, picker]);
   const { clips, owner } = library;
-  const [page, turn] = useState<Page>("home");
+  const [page, turn] = useState<Page>(picker && clips.length ? "all" : "home");
   const [filter, change] = useState(initialFilter);
   const [selected, select] = useState<string[]>([]);
   const initial = useRef(initialId), search = useRef<HTMLInputElement>(null), searching = useRef(false);
@@ -166,9 +167,13 @@ export function ClipGallery({ library, initialId, close, target }: GalleryProps)
   }, []);
   useSearchShortcut(find);
   const handlers: ClipHandlers = {
-    owner, games, newClipIds: library.newClipIds, selected: picked.map((clip) => clip.id),
-    edit: (clip) => openEditor(owner, clip, close, target),
-    share: (selection) => shareClips(owner, selection, close, target),
+    owner, games, picking: !!picker, newClipIds: library.newClipIds, selected: picked.map((clip) => clip.id),
+    edit: (clip) => openEditor(owner, clip, close, target, undefined, picker),
+    share: (selection) => {
+      if (!picker) return shareClips(owner, selection, close, target);
+      close();
+      picker.pick(selection[0]);
+    },
     toggle: ({ id }) => select(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]),
   };
   const title = game ? facets.find((item) => item.id === game)?.name ?? t("dPVrEv") : t(page === "home" ? "iVqj8B" : page === "favorites" ? "9rlCk1" : "dPVrEv");

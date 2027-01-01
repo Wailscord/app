@@ -1,6 +1,11 @@
 import { t } from "@/i18n";
 import type { LocalClip } from "./library";
 
+export interface ClipPicker {
+  eligible(clip: LocalClip): boolean;
+  pick(clip: LocalClip): void;
+}
+
 export const datePresets = {
   today: "yOAWWM", yesterday: "PtV/Ti", threeDays: "xfmv7I", year: "+eE7zX", lastYear: "Nwj9v0", custom: "tv9apA",
 } as const;

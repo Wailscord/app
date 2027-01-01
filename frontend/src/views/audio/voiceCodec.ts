@@ -4,6 +4,7 @@ import { isLinux } from "@/platform/phone";
 import type { VoiceAudio } from "@/platform/types";
 import { getChannel, useChannelStore } from "@/stores/channel";
 import { InputDevices } from "./inputDevices";
+import { meterInput } from "./inputLevel";
 import { InputSignal } from "./inputSignal";
 import { capture, connectOutput, inputChanged, monitorLevel, sensitivity, useAudio } from "./media";
 import { useMutedSpeech } from "./mutedSpeech";
@@ -188,8 +189,10 @@ function encodeInput(context: AudioContext, stream: MediaStream, signal: AbortSi
       fail(error);
     }
   };
-  if (microphone) source.connect(microphone.gain).connect(node).connect(context.destination);
-  else source.connect(node);
+  if (microphone) {
+    source.connect(microphone.gain).connect(node).connect(context.destination);
+    meterInput(microphone.gain, signal);
+  } else source.connect(node);
 }
 
 async function startListening(context: AudioContext, signal: AbortSignal, failed: () => void) {

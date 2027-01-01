@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Anchor, Layer, Spinner, Tooltip, useEscapeLayer, useFocusLock } from "@/components/common";
 import { useModalPresence } from "@/components/common/Modal";
 import { RiveArtwork } from "@/components/common/RiveArtwork";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
+import { usePhone } from "@/platform/phone";
 import { t, tx } from "@/i18n";
 import { ArrowSmallLeftIcon, ArrowSmallRightIcon, CalendarIcon, ChatIcon, EmojiSlightlySmilingFaceIcon, ExperimentalCheckpointIcon,
   FriendsIcon, GameControllerIcon, MicrophoneIcon, PaintPaletteIcon, PlayIcon, RetryIcon, ServerIcon, ShareIcon, XSmallIcon } from "@/icons";
@@ -12,14 +13,17 @@ import type { CheckpointSession } from "./access";
 import { cardPalette, cardTheme } from "./card";
 import { tour } from "./flow";
 import { enter, remember, resume } from "./progress";
+import { sceneStage } from "./sceneState";
 import { useCheckpointSound } from "./Sound";
 import { StatsSlide } from "./StatsSlide";
 import { TraitEditor } from "./TraitEditor";
 import { allowedTrait, blockedTrait, initialCharacter } from "./traits";
 import { Summary, ShareCards, SidekickComposer } from "./Summary";
-import type { Recap, Trait } from "./types";
+import type { Character, Recap, Trait } from "./types";
 import "./viewer.css";
 
+const Scene = lazy(async () => ({ default: (await import("./Scene")).Scene }));
+const BEAM_MS = 750, EXIT_LIMIT = 2000;
 const intro = "https://cdn.discordapp.com/assets/content/b938a7ed497f825ee131572ca37f34e5c674b47edec8a88661d2a7d380966f1c.riv";
 const binding = { iconColor: { color: "#34E2F1" } };
 const background = "https://cdn.discordapp.com/assets/content/a7a4300630ed2733eca4a8bb584c3086a66063d78e2f829faf465d96ff388a93.webm";
@@ -47,6 +51,26 @@ function Home({ name, reduced, start }: { name: string; reduced: boolean; start(
 
 interface ViewerProps { data: Recap; session: CheckpointSession; close(): void }
 
+function useSceneExit(reduced: boolean, sound: () => void) {
+  const [scene, setScene] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const started = useRef<() => void>(undefined);
+  async function leave() {
+    if (!scene || reduced) return;
+    setExiting(true);
+    await new Promise<void>((resolve) => {
+      started.current = () => {
+        sound();
+        setTimeout(resolve, BEAM_MS);
+      };
+      setTimeout(resolve, EXIT_LIMIT);
+    });
+    started.current = undefined;
+    setExiting(false);
+  }
+  return { scene, setScene, exiting, leave, beam: () => started.current?.() };
+}
+
 function useTour({ data: initial, session, close }: ViewerProps) {
   const user = useCurrentUser();
   const nitro = user?.premium_type === 2;
@@ -61,7 +85,7 @@ function useTour({ data: initial, session, close }: ViewerProps) {
   const [error, setError] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
-  const value = { ...initialCharacter(), ...choices };
+  const value = useMemo(() => ({ ...initialCharacter(), ...choices }), [choices]);
   const blocked = page.kind !== "edit" ? undefined : page.trait === "finalize" ? blockedTrait(value, data.stats, nitro, data.character) :
     allowedTrait(page.trait, value[page.trait], data.stats, nitro, data.character) ? undefined : page.trait;
   const saved = page.kind === "summary" || page.kind === "share";
@@ -71,6 +95,7 @@ function useTour({ data: initial, session, close }: ViewerProps) {
   useFocusLock(root);
   useEscapeLayer(close);
   const { control, play } = useCheckpointSound(session.account);
+  const stagecraft = useSceneExit(reduced, () => play("exit"));
   useEffect(() => {
     if (!data.character && session.current()) remember(session.account, page, choices);
   }, [session, data.character, page, choices]);
@@ -100,6 +125,8 @@ function useTour({ data: initial, session, close }: ViewerProps) {
     try {
       await AppService.completeCheckpoint(session.account, session.sessionId, value, session.signal);
       if (!session.current()) return;
+      await stagecraft.leave();
+      if (!session.current()) return;
       setData({ ...data, character: value });
       setStep({ index: index + 1, choices: value });
       setFurthest(index + 1);
@@ -120,13 +147,17 @@ function useTour({ data: initial, session, close }: ViewerProps) {
     setError(false);
   }
   return { data, user, nitro, reduced, page, index, root, value, saving, error, control, tabs, furthest,
-    move, step, change, blocked, palette, saved, finalize, last };
+    move, step, change, blocked, palette, saved, finalize, last, stagecraft };
 }
 
 export function Viewer(props: ViewerProps) {
   const { session, close } = props;
   const { data, user, nitro, reduced, page, index, root, value, saving, error, control, tabs, furthest,
-    move, step, change, blocked, palette, saved, finalize, last } = useTour(props);
+    move, step, change, blocked, palette, saved, finalize, last, stagecraft: { scene, setScene, exiting, beam } } = useTour(props);
+  const [preview, setPreview] = useState<Partial<Character>>();
+  const phone = usePhone();
+  const character = useMemo(() => ({ ...value, ...preview }), [value, preview]);
+  const stage = exiting ? "exit" : sceneStage(page);
   function keys(e: KeyboardEvent) {
     if (!e.currentTarget.contains(e.target as Node)) return;
     if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.nativeEvent.isComposing ||
@@ -141,8 +172,10 @@ export function Viewer(props: ViewerProps) {
   const labeled = finalize || saved;
   const locked = !!blocked && page.kind === "edit";
   return <Layer><div className="layer cp-viewer theme-dark" data-page={page.kind === "stats" ? page.screen : page.kind === "edit" ? page.trait : page.kind}
-    role="dialog" aria-modal="true" aria-label={t("CdU/PF")} ref={root} tabIndex={-1} style={palette} onKeyDown={keys}>
-    {!reduced && !isMock && page.kind !== "edit" && <video src={proxied(background)} className="cp-bg" autoPlay loop playsInline muted aria-hidden />}
+    data-scene={scene && !!stage} role="dialog" aria-modal="true" aria-label={t("CdU/PF")} ref={root} tabIndex={-1} style={palette} onKeyDown={keys}>
+    {!phone && page.kind !== "home" && !saved && <Suspense fallback={null}><Scene stage={stage} character={character} previewing={!!preview} reduced={reduced}
+      pointer={root} onReady={setScene} onExit={beam} /></Suspense>}
+    {!reduced && !isMock && page.kind !== "edit" && !(scene && stage) && <video src={proxied(background)} className="cp-bg" autoPlay loop playsInline muted aria-hidden />}
     <div className="cp-topbar">{control}<button type="button" className="cp-button cp-top" aria-label={t("cpT0Cq")} onClick={close}><XSmallIcon size="xs" /></button></div>
     <div className="cp-content" inert={saving}>
       {page.kind === "home" && <Home name={user.global_name || user.username} reduced={reduced} start={() => move(1)} />}
@@ -151,7 +184,7 @@ export function Viewer(props: ViewerProps) {
       {page.kind === "stats" && <StatsSlide data={data} screen={page.screen} onBack={() => move(index - 1)} onNext={() => move(index + 1)}
         sidekickComposer={page.screen === "sidekick" && data.stats?.sidekick && <SidekickComposer session={session} user={data.stats.sidekick.user} />} />}
       {page.kind === "edit" && <TraitEditor key={page.trait} trait={page.trait} value={value} stats={data.stats} saved={data.character} hasNitro={nitro}
-        onChange={change} />}
+        onChange={change} onPreview={setPreview} />}
       {page.kind === "summary" && <Summary data={data} user={user} session={session} />}
       {page.kind === "share" && <ShareCards data={data} user={user} session={session} />}
     </div>
