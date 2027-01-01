@@ -9,7 +9,8 @@ import "./discoveryCoachmark.css";
 interface DiscoveryCoachmarkProps {
   shown: boolean;
   target: RefObject<HTMLElement | null>;
-  align?: "start" | "end";
+  align?: "start" | "center" | "end";
+  badge?: ReactNode;
   position?: "right" | "left" | "top" | "bottom";
   title: ReactNode;
   body: ReactNode;
@@ -39,7 +40,7 @@ function useTargetVisible(target: RefObject<HTMLElement | null>, enabled: boolea
   return visible;
 }
 
-export function DiscoveryCoachmark({ target, align = "start", position = "right", title, body, graphic, graphicSize = "md", gradient, actions, dismissOnScroll = false, onRender, onClose, ...props }: DiscoveryCoachmarkProps) {
+export function DiscoveryCoachmark({ target, align = "start", position = "right", badge, title, body, graphic, graphicSize = "md", gradient, actions, dismissOnScroll = false, onRender, onClose, ...props }: DiscoveryCoachmarkProps) {
   const allowed = usePart("tips");
   const visible = useTargetVisible(target, props.shown);
   const shown = props.shown && visible && allowed;
@@ -55,12 +56,12 @@ export function DiscoveryCoachmark({ target, align = "start", position = "right"
   }, [shown, dismissOnScroll, onClose]);
   if (!shown) return null;
   const style = gradient ? { "--discovery-gradient-start": `var(--expressive-gradient-${gradient}-start)`, "--discovery-gradient-end": `var(--expressive-gradient-${gradient}-end)` } as CSSProperties : undefined;
-  return <AnchoredLayer target={target} layerRef={layer} position={position} align={align} spacing={14} nudgeIntoViewport={align === "end"}>
+  return <AnchoredLayer target={target} layerRef={layer} position={position} align={align} spacing={14} nudgeIntoViewport={align !== "start"}>
     {(state) => <div className={`popoutAnimator popout-translate popout-${state.position}`}>
       <div className={`discoveryCoachmark${gradient ? " discoveryCoachmarkGradient" : ""}`} data-align={align} style={style} role="dialog" aria-labelledby={`${id}-title`}>
         <button type="button" className="discoveryCoachmarkClose" aria-label={t("cpT0Cq")} onClick={onClose}><XSmallIcon size="sm" color="currentColor" /></button>
         {graphic && <div className={`discoveryCoachmarkGraphic discoveryCoachmarkGraphic-${graphicSize}`}>{graphic}</div>}
-        <div className="discoveryCoachmarkHeader"><Heading level={3} variant="heading-sm/semibold" id={`${id}-title`}>{title}</Heading><Text variant="body-sm/normal" color="text-subtle">{body}</Text></div>
+        <div className="discoveryCoachmarkHeader">{badge && <span className="discoveryCoachmarkBadge">{badge}</span>}<Heading level={3} variant="heading-sm/semibold" id={`${id}-title`}>{title}</Heading><Text variant="body-sm/normal" color="text-subtle">{body}</Text></div>
         {actions && <div className="discoveryCoachmarkActions">{actions}</div>}
         <svg className={`discoveryCoachmarkCaret discoveryCoachmarkCaret-${state.position}`} width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden>
           <path className="discoveryCoachmarkCaretFill" d="M14.0535 9.39127C12.4557 11.2796 9.54425 11.2796 7.94646 9.39127L1 1Q0 0 1 0L21 0Q22 0 21 1L14.0535 9.39127Z" />

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useMemo, useReducer, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useMemo, useReducer, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { ArrowSmallLeftIcon, ChevronSmallRightIcon } from "@/icons";
 import { t } from "@/i18n";
 import { usePhone } from "@/platform/phone";
@@ -6,6 +6,8 @@ import { AnchoredLayer, Layer, useClickOutside, useEscapeLayer, useRestoreFocus 
 import { Checkbox } from "../Checkbox";
 import { RadioIndicator } from "../RadioGroup";
 import { KeyCombo } from "../Misc";
+import { Spinner } from "../Spinner";
+import { useReducedMotion } from "../useReducedMotion";
 import { cx } from "../cx";
 import { childrenToEntries, navigable, type ItemEntry, type MenuEntry } from "./entries";
 import { keyToNavAction, menuNavReducer, type NavAction } from "./navigation";
@@ -43,10 +45,37 @@ function SheetCaret({ open }: { open: () => void }) {
   </button>;
 }
 
+function RowText({ entry }: { entry: Extract<MenuEntry, { type: "item" | "checkbox" | "radio" }> }) {
+  const { iconLeft: Icon, subtextLineClamp: clamp } = entry;
+  return <>
+    {Icon && <div className="menuIconContainer menuIconLeft">
+      {isValidElement(Icon) ? Icon : <Icon className="menuIcon" color="currentColor" size="custom" width={20} height={20} />}
+    </div>}
+    <div className="menuLabel">
+      {entry.label}
+      {entry.subtext != null && <div className={cx("menuSubtext body-xs/normal", clamp != null && "menuSubtextClamp")}
+        style={clamp == null ? undefined : { WebkitLineClamp: clamp }}>{entry.subtext}</div>}
+    </div>
+  </>;
+}
+
+const emptyFaces = ["♫ (つ｡◕‿‿◕｡)つ ♪", "♫ ⊂(｡◕‿‿◕｡⊂) ♪"];
+
+function EmptyMenu() {
+  const still = useReducedMotion();
+  const [face, setFace] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    const timer = setInterval(() => setFace((current) => 1 - current), 700);
+    return () => clearInterval(timer);
+  }, [still]);
+  return <div className="menuItem menuLabelContainer colorDefault disabled"><div className="menuLabel menuEmpty">{emptyFaces[face]}</div></div>;
+}
+
 function run(entry: MenuEntry, close: () => void, event: MouseEvent | KeyboardEvent) {
   if (entry.type === "item") {
     entry.action?.(event);
-    if (!entry.keepOpen) close();
+    if (!entry.keepOpen && !(entry.keepOpenOnShift && event.shiftKey)) close();
   } else if (entry.type === "checkbox" || entry.type === "radio") {
     entry.action();
   }
@@ -76,7 +105,7 @@ function Row({ entry, path }: { entry: Exclude<MenuEntry, { type: "separator" | 
       aria-expanded={hasSub ? open || focused : undefined}
       aria-owns={hasSub && (open || focused) ? `${rowId(navId, path)}-submenu` : undefined}
       data-menu-item="true"
-      className={cx(entry.type === "control" ? "menuControlItem" : "menuItem menuLabelContainer", `color${(entry.color ?? "default").replace(/^./, (c) => c.toUpperCase())}`, focused && "focused", entry.disabled && "disabled")}
+      className={cx(entry.type === "control" ? "menuControlItem" : "menuItem menuLabelContainer", "colorDefault", entry.color && `color${entry.color.replace(/^./, (c) => c.toUpperCase())}`, focused && "focused", entry.disabled && "disabled")}
       onMouseEnter={sheet ? undefined : openRow}
       onClick={entry.disabled ? undefined : hasSub && !entry.action ? sheet ? openRow : undefined : (event) => run(entry, close, event)}
     >
@@ -84,16 +113,15 @@ function Row({ entry, path }: { entry: Exclude<MenuEntry, { type: "separator" | 
         entry.control({ focused })
       ) : (
         <>
-          <div className="menuLabel">
-            {entry.label}
-            {entry.subtext != null && <div className="menuSubtext body-xs/normal">{entry.subtext}</div>}
-          </div>
+          <RowText entry={entry} />
           {entry.type === "item" && entry.shortcut != null && (
             <div className="menuShortcutContainer">
               <KeyCombo shortcut={entry.shortcut} dim />
             </div>
           )}
-          {Icon != null && (
+          {entry.type === "item" && entry.badge != null && <div className="menuBadgeContainer">{entry.badge}</div>}
+          {entry.type === "item" && entry.loading && <div className="menuIconContainer"><Spinner type="pulsingEllipsis" /></div>}
+          {isValidElement(Icon) ? Icon : Icon != null && (
             <div className="menuIconContainer">
               <Icon className="menuIcon" color="currentColor" size="custom" width={20} height={20} />
             </div>
@@ -122,12 +150,16 @@ function Row({ entry, path }: { entry: Exclude<MenuEntry, { type: "separator" | 
 
 function Rows({ entries, parent }: { entries: MenuEntry[]; parent: string[] }): ReactNode[] {
   const out: ReactNode[] = [];
+  let pending = false;
   entries.forEach((e, i) => {
     if (e.type === "separator") {
+      pending = false;
       out.push(<div key={`sep-${i}`} role="separator" className="menuSeparator" />);
-    } else if (e.type === "group") {
+      return;
+    }
+    if (e.type === "group") {
       if (e.items.length === 0) return;
-      if (out.length > 0 && i > 0 && entries[i - 1].type === "group") out.push(<div key={`gsep-${i}`} role="separator" className="menuSeparator" />);
+      if (pending) out.push(<div key={`gsep-${i}`} role="separator" className="menuSeparator" />);
       out.push(
         <div key={e.id ?? `group-${i}`} role="group" aria-label={typeof e.label === "string" ? e.label : undefined}>
           {e.label != null && <div className="menuGroupLabel">{e.label}</div>}
@@ -137,6 +169,7 @@ function Rows({ entries, parent }: { entries: MenuEntry[]; parent: string[] }): 
     } else {
       out.push(<Row key={e.id} entry={e} path={[...parent, e.id]} />);
     }
+    pending = true;
   });
   return out;
 }
@@ -195,6 +228,11 @@ function findEntry(entries: MenuEntry[], path: string[]): MenuEntry | undefined 
   return found;
 }
 
+function focusFirst(initial: Parameters<typeof menuNavReducer>[0]) {
+  const first = typeof document !== "undefined" && document.documentElement.classList.contains("keyboard-mode") ? initial.items.at(0) : undefined;
+  return first ? { ...initial, focusPath: [first.key] } : initial;
+}
+
 export function ContextMenu({ items, onClose, position, variant = "flexible", inline = false, className, children, ...aria }: ContextMenuProps) {
   const navId = useId();
   const sheet = usePhone();
@@ -202,7 +240,7 @@ export function ContextMenu({ items, onClose, position, variant = "flexible", in
   const at = position ?? pointer ?? { x: 0, y: 0 };
   const entries = useMemo(() => items ?? childrenToEntries(children), [items, children]);
   const nav = useMemo(() => navigable(entries), [entries]);
-  const [state, dispatch] = useReducer(menuNavReducer, { items: nav, focusPath: [], hovering: false });
+  const [state, dispatch] = useReducer(menuNavReducer, { items: nav, focusPath: [], hovering: false }, focusFirst);
   useEffect(() => dispatch({ type: "UPDATE_ITEMS", items: nav }), [nav]);
   const menuRef = useRef<HTMLDivElement>(null);
   useRestoreFocus(menuRef);
@@ -256,7 +294,7 @@ export function ContextMenu({ items, onClose, position, variant = "flexible", in
       onContextMenu={(e) => e.preventDefault()}
     >
       <div className="menuScroller scroller-base scroller-thin">
-        {entries.length === 0 ? <div className="menuItem menuLabelContainer colorDefault disabled">No Actions</div> : Rows({ entries, parent: [] })}
+        {entries.length === 0 ? <EmptyMenu /> : Rows({ entries, parent: [] })}
       </div>
     </div>
   );

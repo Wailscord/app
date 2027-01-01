@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { t } from "@/i18n";
-import { CircleCheckIcon, CircleErrorIcon } from "@/icons";
+import { CircleCheckIcon, CircleErrorIcon, type IconProps } from "@/icons";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import "./field.css";
@@ -21,7 +21,9 @@ export interface FieldProps {
   helperText?: ReactNode;
   required?: boolean;
   disabled?: boolean;
-  layout?: "vertical" | "horizontal";
+  layout?: "vertical" | "horizontal" | "horizontal-responsive";
+  badge?: ReactNode;
+  icon?: ComponentType<IconProps>;
   trailingHelper?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -63,7 +65,7 @@ function HelperText({ ids, error, success, helperText, trailing }: { ids: FieldI
   );
 }
 
-export function Field({ ids, label, description, error, success, helperText, required, disabled, layout = "vertical", trailingHelper, className, children }: FieldProps) {
+export function Field({ ids, label, description, error, success, helperText, required, disabled, layout = "vertical", badge, icon: Icon, trailingHelper, className, children }: FieldProps) {
   const hasLabel = label != null && label !== "";
   const hasDescription = description != null && description !== "";
   return (
@@ -77,12 +79,14 @@ export function Field({ ids, label, description, error, success, helperText, req
         <div className="fieldLabelContainer">
           {hasLabel && (
             <Text tag="label" id={ids.labelId} htmlFor={ids.controlId} variant="body-md/medium" color="text-strong" className="fieldLabel">
+              {Icon && <Icon size="xs" aria-hidden className="fieldIcon" />}
               {label}
               {required && (
                 <Text tag="span" aria-hidden variant="body-md/normal" color="text-feedback-critical" className="fieldRequired">
                   *
                 </Text>
               )}
+              {badge && <span className="fieldBadge">{badge}</span>}
             </Text>
           )}
           {hasDescription && (

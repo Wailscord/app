@@ -89,13 +89,14 @@ export function formatDate(date: Date | number | string, format: string): string
   return expandLong(format).replaceAll(TOKENS, (m, literal: string | undefined) => literal ?? token(d, m));
 }
 
-export function shortMessageAge(id: string) {
-  const time = timestampFromId(id);
-  const seconds = (Date.now() - time) / 1000;
-  if (seconds < 3600) return t("N9M4N1", { count: Math.max(1, Math.floor(seconds / 60)) });
-  if (seconds < 86400) return t("p0KedC", { count: Math.floor(seconds / 3600) });
-  if (seconds < 2592000) return t("gjK5av", { count: Math.floor(seconds / 86400) });
-  return seconds < 31104000 ? t("kHo4Or") : formatDate(time, "LL");
+export const shortMessageAge = (id: string) => shortAge(timestampFromId(id));
+
+export function shortAge(time: number | string, posted = false) {
+  const seconds = (Date.now() - new Date(time).getTime()) / 1000;
+  const unit = seconds < 3600 ? 60 : seconds < 86400 ? 3600 : 86400;
+  const key = unit === 60 ? posted ? "nFt9ck" : "N9M4N1" : unit === 3600 ? posted ? "jzCewe" : "p0KedC" : posted ? "U4I0sw" : "gjK5av";
+  if (seconds < 2592000) return t(key, { count: Math.max(1, Math.floor(seconds / unit)) });
+  return seconds < 31104000 ? t(posted ? "nBNJ/L" : "kHo4Or") : formatDate(time, "LL");
 }
 
 export const localTime = (time: Date | string | number) => formatDate(time, "YYYY-MM-DD[T]HH:mm");

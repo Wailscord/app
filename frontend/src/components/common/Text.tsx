@@ -73,7 +73,7 @@ export function Heading({ variant, color = "text-strong", level = 2, lineClamp, 
   const Tag = `h${level}` as const;
   const clamp = lineClamp == null ? null : lineClamp === 1 ? "lineClamp1" : "lineClamp2Plus";
   return (
-    <Tag className={cx("defaultHeading", variant, clamp, className)} style={colorStyle(color, style)} {...rest}>
+    <Tag className={cx("defaultHeading", variant, clamp, className)} style={colorStyle(color, lineClamp != null && lineClamp > 1 ? { WebkitLineClamp: lineClamp, ...style } : style)} {...rest}>
       {children}
     </Tag>
   );

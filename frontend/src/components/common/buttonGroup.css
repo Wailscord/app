@@ -1,0 +1,6 @@
+.buttonGroup { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.buttonGroup.stacked { flex-direction: column; flex-wrap: nowrap; }
+.fullWidthGroup { width: 100%; }
+.buttonGroup.fullWidthGroup > :where(.button.hasText:not(.lookLink), span:has(> .button)) { flex: 1 1 0; min-width: 100px; }
+.buttonGroup.fullWidthGroup.stacked > :where(.button.hasText:not(.lookLink), span:has(> .button)) { flex: none; width: 100%; }
+.fullWidthGroup > span > .button { width: 100%; }

@@ -81,6 +81,31 @@
   margin-inline-start: 8px;
   width: 20px;
 }
+.menuIconLeft {
+  justify-content: center;
+  margin-inline: 0 8px;
+}
+.menuRoleDot {
+  border-radius: 50%;
+  height: 12px;
+  width: 12px;
+}
+.menuBadgeContainer {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  height: 18px;
+  margin-inline-start: 8px;
+}
+.menuSubtextClamp {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: pre;
+}
+.menuEmpty {
+  text-align: center;
+}
 .menuIcon {
   height: 100%;
   width: 100%;
@@ -119,11 +144,18 @@
   min-width: 188px;
 }
 .menuGroupLabel {
+  align-items: center;
+  box-sizing: border-box;
   color: var(--text-muted);
+  display: flex;
   font-family: var(--font-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
+  min-height: 32px;
+  padding: 8px;
+}
+:where(.density-compact) .menuGroupLabel {
   padding: 4px 8px;
 }
 .menuControlItem {
@@ -148,8 +180,11 @@
   outline: 2px solid var(--border-focus);
   outline-offset: -2px;
 }
-.colorDefault.focused .menuCaret, .colorDefault.focused .menuSubtext {
+.colorDefault.focused .menuCaret {
   color: var(--white);
+}
+.colorDefault.focused .menuSubtext {
+  color: var(--text-subtle);
 }
 .colorDefault:active {
   background-color: var(--background-mod-subtle);
@@ -159,36 +194,24 @@
 }
 .colorDanger.focused {
   background-color: var(--background-feedback-mod-critical);
-  border-radius: 4px;
   color: var(--text-feedback-critical);
 }
 .colorDanger:active {
   background-color: var(--background-feedback-mod-critical);
-}
-.colorBrand.focused {
-  background-color: var(--background-brand);
-  border-radius: 4px;
-  color: var(--white);
-}
-.colorBrand .menuLabel {
-  color: var(--text-brand);
-}
-.colorBrand.focused .menuLabel {
-  color: var(--white);
+  color: var(--text-feedback-critical);
 }
 .colorPremium .menuIcon {
   color: var(--guild-boosting-pink);
 }
-.colorPremium.focused {
-  background-color: var(--interactive-background-hover);
-  border-radius: 4px;
+.colorPremium.focused .menuIcon {
+  color: var(--white);
 }
 .colorSuccess, .colorSuccess .menuLabel {
   color: var(--green-230);
 }
 .colorSuccess.focused {
   background-color: var(--green-230);
-  border-radius: 4px;
+  color: var(--white);
 }
 .colorSuccess.focused .menuLabel {
   color: var(--white);

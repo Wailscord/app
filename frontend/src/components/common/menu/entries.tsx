@@ -12,22 +12,30 @@ interface BaseEntry {
   color?: MenuColor;
 }
 
-export interface ItemEntry extends BaseEntry {
+interface RowEntry extends BaseEntry {
+  iconLeft?: ComponentType<IconProps> | ReactElement;
+  subtextLineClamp?: number;
+}
+
+export interface ItemEntry extends RowEntry {
   type: "item";
-  icon?: ComponentType<IconProps>;
+  icon?: ComponentType<IconProps> | ReactElement;
   shortcut?: string;
+  loading?: boolean;
+  badge?: ReactNode;
   action?: (event?: MouseEvent | KeyboardEvent) => void;
   keepOpen?: boolean;
+  keepOpenOnShift?: boolean;
   children?: MenuEntry[];
 }
 
-export interface CheckboxEntry extends BaseEntry {
+export interface CheckboxEntry extends RowEntry {
   type: "checkbox";
   checked: boolean;
   action: () => void;
 }
 
-export interface RadioEntry extends BaseEntry {
+export interface RadioEntry extends RowEntry {
   type: "radio";
   checked: boolean;
   action: () => void;

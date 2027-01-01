@@ -14,19 +14,19 @@
 .fieldContainer[data-layout=vertical] .fieldLabelContainer {
   margin-bottom: var(--space-8);
 }
-.fieldContainer[data-layout=horizontal] {
+.fieldContainer[data-layout^=horizontal] {
   align-items: center;
   column-gap: var(--space-24);
   grid-template-areas: "labels control";
   grid-template-columns: auto auto;
 }
-.fieldContainer[data-layout=horizontal][data-has-description=true] {
+.fieldContainer[data-layout^=horizontal][data-has-description=true] {
   align-items: start;
 }
-.fieldContainer[data-layout=horizontal] .fieldControl {
+.fieldContainer[data-layout^=horizontal] .fieldControl {
   align-items: end;
 }
-.fieldContainer[data-layout=horizontal] .fieldDescription {
+.fieldContainer[data-layout^=horizontal] .fieldDescription {
   max-width: var(--custom-description-max-width);
 }
 .fieldContainer[data-disabled=true] .fieldDescription,
@@ -65,5 +65,13 @@
 }
 .full-motion .statusMessageContainer {
   animation: slideDown .3s ease-in-out;
+}
+.fieldIcon { margin-bottom: -1px; padding-inline-end: var(--space-4); }
+.fieldBadge { margin-inline-start: var(--space-4); }
+@container (max-width: 480px) {
+  .fieldContainer[data-layout=horizontal-responsive] { grid-template-areas: "labels" "control"; grid-template-columns: 1fr; }
+  .fieldContainer[data-layout=horizontal-responsive] .fieldLabelContainer { margin-bottom: var(--space-8); }
+  .fieldContainer[data-layout=horizontal-responsive] .fieldControl { align-items: unset; }
+  .fieldContainer[data-layout=horizontal-responsive] .fieldDescription { max-width: none; }
 }
 .phone .fieldContainer[data-layout=horizontal] { column-gap: var(--space-16); grid-template-columns: minmax(0, 1fr) auto; }

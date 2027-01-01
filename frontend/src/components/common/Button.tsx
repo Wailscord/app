@@ -16,7 +16,8 @@ export type ButtonVariant =
   | "critical-secondary"
   | "icon-only"
   | "overlay-primary"
-  | "overlay-secondary";
+  | "overlay-secondary"
+  | "expressive";
 export type ButtonSize = "tiny" | "small" | "medium" | "large";
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
@@ -30,6 +31,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
   "icon-only": "icon-only",
   "overlay-primary": "overlay-primary",
   "overlay-secondary": "overlay-secondary",
+  expressive: "expressive",
 };
 const SIZE_CLASS: Record<ButtonSize, "xs" | "sm" | "md"> = { tiny: "xs", small: "sm", medium: "md", large: "md" };
 const TEXT_VARIANT = { xs: "body-xs/medium", sm: "body-sm/medium", md: "body-md/medium" } as const;

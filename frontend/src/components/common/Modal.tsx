@@ -3,6 +3,7 @@ import { XLargeIcon } from "@/icons";
 import { t } from "@/i18n";
 import { Layer, useEscapeLayer, useRestoreFocus } from "./layer/Layer";
 import { SPRINGS, springAnimation, springEasing } from "./layer/motion";
+import { ButtonGroup } from "./ButtonGroup";
 import { Button, type ButtonVariant } from "./Button";
 import { Heading, Text } from "./Text";
 import { cx } from "./cx";
@@ -56,7 +57,10 @@ export function useFocusLock(ref: RefObject<HTMLDivElement | null>) {
     if (!el) return;
     const document = el.ownerDocument;
     el.querySelector<HTMLElement>("[autofocus]")?.focus();
-    if (!el.contains(document.activeElement)) el.focus();
+    if (!el.contains(document.activeElement)) {
+      const actions = el.querySelectorAll<HTMLElement>(".modalActionBarTrailing .button:is(.primary, .critical-primary, .expressive):enabled");
+      (actions.item(actions.length - 1) ?? el).focus({ preventScroll: true });
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const nodes = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((node) => node.checkVisibility({ visibilityProperty: true }));
@@ -77,6 +81,30 @@ export function useFocusLock(ref: RefObject<HTMLDivElement | null>) {
     el.addEventListener("keydown", onKey);
     return () => el.removeEventListener("keydown", onKey);
   }, [ref]);
+}
+
+function useScrollEdges(inner: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const content = inner.current, body = content?.parentElement, modal = body?.closest<HTMLElement>(".modalContainer");
+    if (!content || !body || !modal) return;
+    function update() {
+      if (!body || !modal) return;
+      const { scrollHeight, clientHeight, scrollTop } = body;
+      modal.dataset.scrolls = String(scrollHeight > clientHeight + 1);
+      modal.dataset.more = String(scrollHeight - clientHeight - scrollTop > 12);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(body);
+    observer.observe(content);
+    body.addEventListener("scroll", update, { passive: true });
+    return () => { observer.disconnect(); body.removeEventListener("scroll", update); };
+  }, [inner]);
+}
+
+function ModalBody({ bodyRef, children }: Pick<ModalProps, "bodyRef" | "children">) {
+  const inner = useRef<HTMLDivElement>(null);
+  useScrollEdges(inner);
+  return <div ref={bodyRef} className="modalBody scroller-base scroller-thin"><div ref={inner} className="modalBodyInner">{children}</div></div>;
 }
 
 export function Modal({ title, subtitle, onClosing, onClose, size = "medium", footer, footerInput, dismissable = true, paddingSize = "sm", bodyRef, className, children, ...aria }: ModalProps) {
@@ -121,28 +149,26 @@ export function Modal({ title, subtitle, onClosing, onClose, size = "medium", fo
                         {title}
                       </Heading>
                     )}
-                    {subtitle != null && (
-                      <Text variant="body-md/normal" color="text-subtle" className="modalHeaderSubtitle">
-                        {subtitle}
-                      </Text>
-                    )}
                   </div>
                   {dismissable && (
                     <div className="modalHeaderTrailing">
-                      <Button variant="icon-only" size="small" icon={XLargeIcon} aria-label={t("ti7FrI")} onClick={close} />
+                      <Button variant="icon-only" icon={XLargeIcon} aria-label={t("ti7FrI")} onClick={close} />
                     </div>
                   )}
                 </div>
+                {subtitle != null && (
+                  <Text variant="body-md/normal" color="text-subtle" className="modalHeaderSubtitle">
+                    {subtitle}
+                  </Text>
+                )}
               </header>
             )}
-            <div ref={bodyRef} className="modalBody scroller-base scroller-thin">
-              <div className="modalBodyInner">{children}</div>
-            </div>
+            <ModalBody bodyRef={bodyRef}>{children}</ModalBody>
             {footer != null && (
               <footer className="modalSection modalFooter">
                 <div className="modalActionBar">
                   {footerInput}
-                  <div className="modalActionBarTrailing">{footer}</div>
+                  <ButtonGroup fullWidth={footerInput == null} className="modalActionBarTrailing">{footer}</ButtonGroup>
                 </div>
               </footer>
             )}

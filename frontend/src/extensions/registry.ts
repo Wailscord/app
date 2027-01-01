@@ -66,6 +66,7 @@ export interface ToastEntry {
   message: string;
   kind: NonNullable<ToastOptions["kind"]>;
   icon?: ComponentType<IconProps>;
+  durationMs: number;
 }
 
 interface FrontendFailure {
@@ -521,13 +522,19 @@ export function setMinimumToastDuration(ms: number): Unsubscribe {
   return () => { minimumToastMs = previous; };
 }
 
+function expireToast(): void {
+  const [current] = useContributions.getState().toasts;
+  if (!current) return;
+  setTimeout(() => {
+    useContributions.setState((s) => ({ toasts: s.toasts.filter((t) => t.key !== current.key) }));
+    expireToast();
+  }, Math.max(minimumToastMs, current.durationMs));
+}
+
 export function showToast(message: string, options?: ToastOptions, icon?: ToastEntry["icon"]): void {
-  const key = nextKey();
-  useContributions.setState((s) => ({ toasts: [...s.toasts, { key, message, kind: options?.kind ?? "info", icon }] }));
-  setTimeout(
-    () => useContributions.setState((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) })),
-    Math.max(minimumToastMs, options?.durationMs ?? 3000),
-  );
+  const toast = { key: nextKey(), message, kind: options?.kind ?? "info", icon, durationMs: options?.durationMs ?? 3000 };
+  useContributions.setState((s) => ({ toasts: [...s.toasts, toast] }));
+  if (useContributions.getState().toasts.length === 1) expireToast();
 }
 
 async function loadFrontend(info: ExtensionInfo, registry: RegistryEnv): Promise<Activate | undefined> {

@@ -6,9 +6,7 @@
   z-index: 1;
 }
 .illustratedModal .modalHeaderMain { pointer-events: none; }
-.illustratedModal .modalHeaderTrailing { margin-top: calc(var(--custom-modal-padding-md) * -1); }
 .illustratedModal .modalHeaderTrailing .button { background: transparent; border-color: transparent; color: var(--icon-strong); }
-.illustratedModal .modalHeaderTrailing .button .buttonChildrenWrapper { min-height: 38px; min-width: 38px; }
 .illustratedModal .modalHeaderTrailing .icon { height: 20px; width: 20px; }
 .illustratedModal .modalHeaderTrailing .button:hover { color: var(--control-icon-only-icon-hover); }
 .illustratedModal .modalHeaderTrailing .button:active { color: var(--control-icon-only-icon-active); }
@@ -56,8 +54,6 @@
 .illustratedModalGraphicContainer { box-sizing: border-box; max-width: 288px; width: 100%; }
 .illustratedModalImage { align-items: center; aspect-ratio: 16/9; display: flex; justify-content: center; overflow: hidden; pointer-events: none; position: relative; width: 100%; }
 .illustratedModalImage img { max-height: 100%; max-width: 100%; position: absolute; }
-.illustratedModal .modalActionBarTrailing { width: 100%; }
-.illustratedModal .modalActionBarTrailing > .button { flex: 1; }
 @media (max-height: 720px) {
   .illustratedModalImage { max-height: 15vh; }
   @supports (max-height: 1dvh) { .illustratedModalImage { max-height: 15dvh; } }
@@ -65,7 +61,7 @@
 @media (max-height: 430px) { .illustratedModalGraphic { display: none; } }
 @media (max-height: 550px) and (pointer: coarse), (max-width: 485px) {
   .modalOuterContainer:has(> .illustratedModal) { height: 100dvh; padding: 0; }
-  .illustratedModal.modalContainer { --custom-border-radius: 0; --custom-modal-padding-top: var(--custom-modal-padding-sm); border: none; height: 100%; }
+  .illustratedModal.modalContainer { --custom-border-radius: 0; --custom-modal-padding-top: var(--custom-modal-padding-sm); border: none; height: 100%; max-height: none; max-width: none; }
   .illustratedModal .modalScroller { overflow-x: hidden; overflow-y: auto; }
   .platform-android .illustratedModal.modalContainer, .platform-linux .illustratedModal.modalContainer, .platform-osx .illustratedModal.modalContainer, .platform-win .illustratedModal.modalContainer { --custom-modal-padding-top: calc(var(--custom-app-top-bar-height) + var(--custom-modal-padding-sm)); }
 }

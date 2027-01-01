@@ -70,6 +70,7 @@
 .modalContainer.size-lg { max-width: 680px; }
 .modalContainer.size-xl { max-width: 960px; }
 .modalContainer.size-xxl { max-width: 1280px; }
+@container modal-container (min-width: 1080px) { .modalContainer.size-xxl { width: calc(80vw - var(--devtools-sidebar-width, 0px)); } }
 .modalSection {
   box-sizing: border-box;
   flex-grow: 0;
@@ -89,6 +90,7 @@
   gap: var(--space-4);
   min-width: 0;
 }
+.modalHeaderSubtitle { margin-top: var(--space-8); }
 .modalHeaderTitle, .modalHeaderSubtitle {
   overflow-wrap: break-word;
   word-break: break-word;
@@ -99,7 +101,8 @@
   display: flex;
   flex-shrink: 0;
   margin-right: calc((var(--custom-modal-padding) - var(--space-8)) * -1);
-  margin-top: calc(var(--custom-modal-padding-md) * -1 + var(--space-8));
+  margin-top: calc(var(--custom-modal-padding-md) * -1);
+  min-width: var(--space-4);
   padding-left: var(--space-12);
 }
 .modalBody {
@@ -113,9 +116,10 @@
 .modalBodyInner {
   box-sizing: border-box;
   overflow-wrap: break-word;
-  padding: var(--space-8) var(--custom-modal-padding);
+  padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm);
   word-break: break-word;
 }
+.modalBodyInner:empty { padding: 0; }
 .modalFooter {
   overflow-wrap: break-word;
   padding-bottom: 0;
@@ -127,13 +131,28 @@
   gap: var(--custom-modal-padding) var(--space-8);
 }
 .modalActionBarTrailing {
-  display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
-  gap: var(--space-8);
   margin-left: auto;
   max-width: 100%;
 }
+:where(.modalContainer[data-scrolls=true]) .modalHeader { border-bottom: 1px solid var(--border-subtle); padding-bottom: calc(var(--custom-modal-padding-sm) + var(--custom-modal-padding-md)); }
+:where(.modalContainer[data-scrolls=true]) .modalBodyInner { padding-block: var(--space-12); }
+:where(.modalContainer[data-scrolls=true]) .modalFooter { border-top: 1px solid var(--border-subtle); padding-top: calc(var(--custom-modal-padding-md) + var(--custom-modal-padding-sm)); }
+:where(.modalContainer[data-scrolls=true]) .modalScroller:not(:has(> .modalFooter)) { padding-bottom: 0; }
+.modalContainer[data-scrolls=true] > .modalScroller:not(:has(> .modalFooter))::after {
+  background: linear-gradient(to top, var(--background-surface-high) 0, transparent 100%);
+  border-end-start-radius: var(--custom-border-radius);
+  bottom: 0;
+  content: "";
+  height: 60px;
+  inset-inline: 0 var(--space-16);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity .2s ease-out;
+  z-index: 1;
+}
+.modalContainer[data-more=true] > .modalScroller:not(:has(> .modalFooter))::after { opacity: 1; }
 .exiting .focus-rings-ring {
   visibility: hidden;
 }
@@ -142,4 +161,4 @@
   --custom-modal-padding: var(--space-16);
 }
 .phone .modalActionBar { gap: var(--space-8); }
-.phone .modalActionBarTrailing { flex-shrink: 1; justify-content: flex-end; min-width: 0; }
+.phone .modalActionBarTrailing { flex-shrink: 1; min-width: 0; }

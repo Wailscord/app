@@ -262,6 +262,50 @@
   border-color: var(--control-overlay-secondary-border-hover);
   color: var(--control-overlay-secondary-text-hover);
 }
+@property --expressive-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes expressive-glow { to { --expressive-angle: 360deg; } }
+.button.expressive {
+  color: var(--control-expressive-text-default);
+  isolation: isolate;
+}
+.button.expressive:hover {
+  color: var(--control-expressive-text-hover);
+}
+.button.expressive:active {
+  color: var(--control-expressive-text-active);
+}
+.button.expressive::before {
+  background: conic-gradient(from var(--expressive-angle), #25efb0, #20d0ff, #5865f2, #a0a8f8, #ff4cc8, #8855e8, #25efb0);
+  border-radius: 14px;
+  content: "";
+  filter: blur(10px) saturate(var(--saturation-factor, 1));
+  inset: -6px;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.full-motion .button.expressive::before {
+  animation: expressive-glow 6s linear infinite;
+}
+.reduce-motion .button.expressive::before {
+  filter: blur(7px) saturate(var(--saturation-factor, 1));
+}
+.button.expressive:disabled::before {
+  display: none;
+}
+.button.expressive .buttonChildrenWrapper {
+  background-color: var(--control-expressive-background-default);
+  box-shadow: 0 0 0 1px var(--control-expressive-background-default);
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+.button.expressive:hover .buttonChildrenWrapper {
+  background-color: var(--control-expressive-background-hover);
+  box-shadow: 0 0 0 1px var(--control-expressive-background-hover);
+}
+.button.expressive:active .buttonChildrenWrapper {
+  background-color: var(--control-expressive-background-active);
+  box-shadow: none;
+}
 .button.lookLink {
   background: transparent;
   border-color: transparent;
@@ -286,6 +330,9 @@
   border-color: ButtonText;
   color: ButtonText;
   forced-color-adjust: none;
+}
+.enable-forced-colors .button.expressive::before {
+  display: none;
 }
 .phone .button:is(.sm, .xs)::after {
   content: "";

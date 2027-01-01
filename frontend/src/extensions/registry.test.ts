@@ -55,9 +55,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("the notification minimum extends short and default toasts without shortening longer ones", () => {
-  const previous = useContributions.getState().toasts;
-  const messages = () => useContributions.getState().toasts.slice(previous.length).map((toast) => toast.message);
+test("toasts appear one after another, each for at least the notification minimum", () => {
+  const messages = () => useContributions.getState().toasts.map((toast) => toast.message);
   vi.useFakeTimers();
   const restore = setMinimumToastDuration(5000);
   try {
@@ -67,12 +66,18 @@ test("the notification minimum extends short and default toasts without shorteni
     vi.advanceTimersByTime(4999);
     expect(messages()).toEqual(["default", "short", "long"]);
     vi.advanceTimersByTime(1);
+    expect(messages()).toEqual(["short", "long"]);
+    vi.advanceTimersByTime(5000);
     expect(messages()).toEqual(["long"]);
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(6999);
+    expect(messages()).toEqual(["long"]);
+    vi.advanceTimersByTime(1);
+    expect(messages()).toEqual([]);
+    showToast("later");
+    vi.advanceTimersByTime(5000);
     expect(messages()).toEqual([]);
   } finally {
     restore();
-    useContributions.setState({ toasts: previous });
     vi.useRealTimers();
   }
 });

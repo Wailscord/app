@@ -1,0 +1,38 @@
+.textButton {
+  background: none;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  text-align: start;
+  width: min-content;
+}
+.textButton:disabled {
+  cursor: default;
+  opacity: .5;
+}
+.textButton:hover:not(:disabled) .textButtonText {
+  text-decoration: underline;
+}
+.textButton-primary {
+  color: var(--text-brand);
+}
+.textButton-secondary {
+  color: var(--text-strong);
+}
+.textButton-critical {
+  color: var(--text-feedback-critical);
+}
+.phone .textButton {
+  position: relative;
+}
+.phone .textButton::after {
+  content: "";
+  inset: min(0px, calc(50% - 20px)) 0;
+  position: absolute;
+}

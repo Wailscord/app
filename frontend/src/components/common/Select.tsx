@@ -1,18 +1,14 @@
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CheckmarkSmallBoldIcon, ChevronSmallDownIcon, XSmallIcon } from "@/icons";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { ChevronLargeDownIcon, CircleXIcon } from "@/icons";
 import { t } from "@/i18n";
 import { AnchoredLayer, useClickOutside, useEscapeLayer } from "./layer/Layer";
+import { ListBox, type SelectOption } from "./ListBox";
 import { InputWrapper } from "./TextInput";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import "./select.css";
 
-export interface SelectOption<V extends string> {
-  value: V;
-  label: ReactNode;
-  disabled?: boolean;
-  heading?: ReactNode;
-}
+export type { SelectOption } from "./ListBox";
 
 export interface SelectProps<V extends string> {
   options: SelectOption<V>[];
@@ -24,45 +20,9 @@ export interface SelectProps<V extends string> {
   position?: "top" | "bottom";
   maxVisibleItems?: number;
   onClear?: () => void;
+  variant?: "text";
   "aria-label"?: string;
   className?: string;
-}
-
-function SelectList<V extends string>({ id, options, value, active, onPick, onHover, width, maxVisibleItems }: { id: string; options: SelectOption<V>[]; value: V | null | undefined; active: number; onPick: (v: V) => void; onHover: (i: number) => void; width: number; maxVisibleItems?: number }) {
-  const maxHeight = maxVisibleItems && `min(var(--reference-position-layer-max-height, 320px), calc(${maxVisibleItems} * var(--select-option-height) + 10px))`;
-  return (
-    <div className="selectDropdown" style={{ width, maxHeight }}>
-      <div className="listBox scroller-base scroller-thin" role="listbox" id={id} tabIndex={-1}>
-        {options.map((o, i) => (
-          <Fragment key={o.value}>
-          {o.heading != null && <Text variant="body-xs/semibold" color="text-strong" className="listBoxHeading" role="presentation">{o.heading}</Text>}
-          <div
-            id={`${id}-${i}`}
-            role="option"
-            aria-selected={o.value === value}
-            aria-disabled={o.disabled || undefined}
-            data-focus-visible={i === active || undefined}
-            className="listBoxItem"
-            onMouseEnter={() => onHover(i)}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={o.disabled ? undefined : () => onPick(o.value)}
-          >
-            <div className="listBoxItemContent">
-              <Text tag="span" variant="body-md/normal" color="text-strong" className="listBoxItemLabel">
-                {o.label}
-              </Text>
-            </div>
-            {o.value === value && (
-              <div className="listBoxSelectedIcon">
-                <CheckmarkSmallBoldIcon size="xs" color="var(--control-brand-foreground-new)" />
-              </div>
-            )}
-          </div>
-          </Fragment>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 interface SearchableSelectProps {
@@ -125,95 +85,99 @@ export function SearchableSelect({ label, value, text, placeholder, onQueryChang
         }} />
       {onClear && value && <button type="button" className="selectClear" disabled={disabled} aria-label={t("VkKicb")}
         onClick={() => { close(); onClear(); field.current?.querySelector("input")?.focus(); }}>
-        <XSmallIcon size="sm" />
+        <CircleXIcon size="xs" />
       </button>}
-      <span className="selectChevron" aria-hidden><ChevronSmallDownIcon className={cx("selectChevronIcon", open && "isOpen")} size="custom" width={20} height={20} /></span>
+      <span className="selectChevron" aria-hidden><ChevronLargeDownIcon className={cx("selectChevronIcon", open && "isOpen")} size="refresh_sm" /></span>
     </InputWrapper>
     {open && <AnchoredLayer target={field} layerRef={layer} position="bottom" align="start" spacing={4} clampHeight>
-      {() => !items.length ? <div className="selectDropdown selectEmpty" role="status" style={{ width: field.current?.offsetWidth ?? 0 }}>
-        <Text variant="body-md/normal" color="text-muted">{query?.trim() ? t("bPKiId", { query: query.trim() }) : t("db85vU")}</Text>
-      </div> : <SelectList id={id} options={items} active={active} value={value} onPick={pick} onHover={setActive}
-        maxVisibleItems={maxVisibleItems} width={field.current?.offsetWidth ?? 0} />}
+      {() => <ListBox id={id} options={items} selected={value ? [value] : []} active={active} width={field.current?.offsetWidth ?? 0} maxVisibleItems={maxVisibleItems}
+        empty={query?.trim() ? t("bPKiId", { query: query.trim() }) : t("db85vU")} onPick={pick} onHover={setActive} />}
     </AnchoredLayer>}
   </div>;
 }
 
-function Selection({ label, placeholder }: { label?: ReactNode; placeholder: string }) {
-  return label != null
-    ? <Text tag="span" variant="body-md/normal" color="text-strong" lineClamp={1} className="singleSelectOption">{label}</Text>
-    : <span className="selectPlaceholder"><Text tag="span" variant="body-md/normal" color="currentColor" lineClamp={1}>{placeholder}</Text></span>;
-}
+const TYPE_AHEAD = 750;
 
-export function Select<V extends string>({ options, value, onChange, onClear, placeholder = t("A+pfVR"), disabled = false, fullWidth = true, position = "bottom", maxVisibleItems, className, ...aria }: SelectProps<V>) {
-  const id = useId();
+function useSelectList<V extends string>(id: string, options: readonly SelectOption<V>[], value: V | null | undefined, onChange: (value: V) => void) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const fieldRef = useRef<HTMLDivElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
-  const selected = options.find((o) => o.value === value);
-  const refs = useMemo(() => [fieldRef, layerRef], []);
-  useClickOutside(refs, () => setOpen(false), open);
-  useEscapeLayer(() => setOpen(false), open);
-  const pick = (v: V) => {
-    onChange(v);
-    setOpen(false);
-  };
   const followKeyboard = useRef(false);
-  const openList = () => {
-    followKeyboard.current = true;
-    setActive(Math.max(0, options.findIndex((o) => o.value === value)));
-    setOpen(true);
-  };
+  const typed = useRef({ text: "", at: 0 });
   useLayoutEffect(() => {
     if (!open || !followKeyboard.current) return;
     followKeyboard.current = false;
     document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [open, active, id]);
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (!open) return openList();
-      const d = e.key === "ArrowDown" ? 1 : -1;
-      followKeyboard.current = true;
-      setActive((a) => (a + d + options.length) % options.length);
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      const o = options.at(active);
-      if (open && o != null && !o.disabled) pick(o.value);
-      else if (!open) openList();
-    }
+  const move = (index: number) => {
+    followKeyboard.current = true;
+    setActive(index);
+    setOpen(true);
   };
-  return (
-    <div ref={fieldRef} className={cx("selectFieldContainer", fullWidth && "fullWidth", className)} data-mana-component="select">
-      <InputWrapper disabled={disabled} className={cx("selectField", open && "isFocused")}>
-        <button
-          type="button"
-          className="selectButton"
-          role="combobox"
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={open ? id : undefined}
-          aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}
-          aria-label={aria["aria-label"]}
-          disabled={disabled}
-          onClick={() => (open ? setOpen(false) : openList())}
-          onKeyDown={onKeyDown}
-        >
-          <Selection label={selected?.label} placeholder={placeholder} />
-        </button>
-        {onClear && value != null && <button type="button" className="selectClear" disabled={disabled} aria-label={t("VkKicb")}
-          onClick={() => { setOpen(false); onClear(); fieldRef.current?.querySelector<HTMLButtonElement>(".selectButton")?.focus(); }}>
-          <XSmallIcon size="sm" />
-        </button>}
-        <span className="selectChevron" aria-hidden>
-          <ChevronSmallDownIcon className={cx("selectChevronIcon", open && "isOpen")} size="custom" width={20} height={20} color="currentColor" />
-        </span>
-      </InputWrapper>
-      {open && (
-        <AnchoredLayer target={fieldRef} layerRef={layerRef} position={position} align="start" spacing={4} clampHeight>
-          {() => <SelectList id={id} options={options} value={value} active={active} onPick={pick} onHover={setActive} width={fieldRef.current?.offsetWidth ?? 0} maxVisibleItems={maxVisibleItems} />}
-        </AnchoredLayer>
-      )}
-    </div>
-  );
+  const show = () => move(Math.max(0, options.findIndex((option) => option.value === value)));
+  const close = () => setOpen(false);
+  const pick = (next: V) => {
+    onChange(next);
+    close();
+  };
+  const typeAhead = (event: KeyboardEvent) => {
+    if (event.key.length > 1 || event.metaKey || event.ctrlKey || event.altKey) return;
+    const text = (event.timeStamp - typed.current.at < TYPE_AHEAD ? typed.current.text : "") + event.key.toLowerCase();
+    typed.current = { text, at: event.timeStamp };
+    const match = options.findIndex(({ label }) => typeof label === "string" && label.toLowerCase().startsWith(text));
+    if (match >= 0) move(match);
+  };
+  const keyDown = (event: KeyboardEvent) => {
+    const last = options.length - 1;
+    const option = open ? options.at(active) : undefined;
+    const pickActive = () => { if (active >= 0 && option && !option.disabled) pick(option.value); };
+    switch (event.key) {
+      case "ArrowDown": case "ArrowUp": case "PageDown": case "PageUp": {
+        const by = (event.key.startsWith("Page") ? 10 : 1) * (event.key.endsWith("Down") ? 1 : -1);
+        if (open) move(Math.max(0, Math.min(active + by, last)));
+        else show();
+        break;
+      }
+      case "Home": move(0); break;
+      case "End": move(last); break;
+      case "Enter": case " ":
+        if (open) pickActive();
+        else show();
+        break;
+      case "Tab": return pickActive();
+      default: return typeAhead(event);
+    }
+    event.preventDefault();
+  };
+  return { open, active, setActive, show, close, pick, keyDown };
+}
+
+function Selection({ option, placeholder, variant }: { option?: SelectOption<string>; placeholder: string; variant?: "text" }) {
+  if (!option) return <span className="selectPlaceholder"><Text tag="span" variant="body-md/normal" color="currentColor" lineClamp={1}>{placeholder}</Text></span>;
+  return <span className="selectValue">{option.prefix}
+    <Text tag="span" variant={variant ? "body-md/medium" : "body-md/normal"} color={variant ? "text-default" : "text-strong"} lineClamp={1} className="singleSelectOption">{option.label}</Text></span>;
+}
+
+export function Select<V extends string>({ options, value, onChange, onClear, placeholder = t("A+pfVR"), disabled = false, fullWidth = true, position = "bottom",
+  maxVisibleItems, variant, className, ...aria }: SelectProps<V>) {
+  const id = useId();
+  const field = useRef<HTMLDivElement>(null), layer = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
+  const { open, active, setActive, show, close, pick, keyDown } = useSelectList(id, options, value, onChange);
+  const selected = options.find((option) => option.value === value);
+  const refs = useMemo(() => [field, layer], []);
+  useClickOutside(refs, close, open);
+  useEscapeLayer(close, open);
+  return <div ref={field} className={cx("selectFieldContainer", fullWidth && "fullWidth", variant && "selectText", className)} data-mana-component="select">
+    <InputWrapper disabled={disabled} className={cx("selectField", open && "isFocused")}>
+      <button ref={button} type="button" className="selectButton" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined}
+        aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined} aria-label={aria["aria-label"]} disabled={disabled}
+        onClick={open ? close : show} onKeyDown={keyDown}><Selection option={selected} placeholder={placeholder} variant={variant} /></button>
+      {onClear && value != null && <button type="button" className="selectClear" disabled={disabled} aria-label={t("VkKicb")}
+        onClick={() => { close(); onClear(); button.current?.focus(); }}><CircleXIcon size="xs" /></button>}
+      <span className="selectChevron" aria-hidden><ChevronLargeDownIcon className={cx("selectChevronIcon", open && "isOpen")} size="refresh_sm" /></span>
+    </InputWrapper>
+    {open && <AnchoredLayer target={field} layerRef={layer} position={position} align="start" spacing={4} clampHeight>
+      {() => <ListBox id={id} options={options} selected={selected ? [selected.value] : []} active={active} onPick={pick} onHover={setActive}
+        width={field.current?.offsetWidth ?? 0} maxVisibleItems={maxVisibleItems} />}
+    </AnchoredLayer>}
+  </div>;
 }

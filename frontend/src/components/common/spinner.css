@@ -32,7 +32,7 @@
 .spinner {
   display: flex;
 }
-.inner, .spinner {
+.spinner, .spinner > .inner {
   align-items: center;
   justify-content: center;
 }
