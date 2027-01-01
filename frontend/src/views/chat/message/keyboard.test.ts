@@ -26,13 +26,14 @@ describe("focused message keys", () => {
     expect(key("=")).toBeUndefined();
   });
 
-  it("accepts Shift+R for a silent reply but leaves reload and other modified keys alone", () => {
+  it("accepts Shift+R for a silent reply and Shift+P to skip the pin dialog but leaves reload and other modified keys alone", () => {
     expect(key("r")).toBe("R");
     expect(key("R", { shiftKey: true })).toBe("R");
     expect(key("R", { shiftKey: true, metaKey: true })).toBeUndefined();
     expect(key("r", { shiftKey: true, ctrlKey: true })).toBeUndefined();
     expect(key("r", { shiftKey: true, altKey: true })).toBeUndefined();
-    expect(key("p", { shiftKey: true })).toBeUndefined();
+    expect(key("p", { shiftKey: true })).toBe("P");
+    expect(key("e", { shiftKey: true })).toBeUndefined();
   });
 
   it("requires exact copy and mark-unread modifiers", () => {

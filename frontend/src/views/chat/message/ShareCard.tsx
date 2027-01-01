@@ -15,13 +15,14 @@ interface Props {
   title: string;
   subtitle?: string;
   preview?: ReactNode;
+  actions?: ReactNode;
   eligible?(row: Destination): boolean;
   onDelivered?(channelId: string): void;
   close(): void;
   plan(rows: Destination[], comment: string, cancelled: () => boolean): CardShare | undefined;
 }
 
-export function ShareCard({ title, subtitle, preview, close, plan, eligible, onDelivered }: Props) {
+export function ShareCard({ title, subtitle, preview, actions, close, plan, eligible, onDelivered }: Props) {
   const [picked, setPicked] = useState<Destination[]>([]);
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
@@ -62,6 +63,7 @@ export function ShareCard({ title, subtitle, preview, close, plan, eligible, onD
     dismissable={!sending} onClosing={() => { cancelled.current = true; }} footer={<>
       {!retry && <EditInput channel={selected.find(row => row.channel)?.channel ?? noDestination} mode="forward" value={comment}
         onChange={setComment} max={max} disabled={sending} submit={submit} cancel={close} />}
+      {!retry && actions}
       <Button icon={SendMessageIcon} iconPosition="end" aria-describedby={!retry && selected.length ? description : undefined}
         disabled={disabled || sending} submitting={sending} onClick={submit}>
         {retry ? t("w3ND8L") : selected.length > 1 ? t("jWtYUm", { count: selected.length }) : t("TXNS7S")}

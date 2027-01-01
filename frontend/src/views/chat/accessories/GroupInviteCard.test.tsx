@@ -64,6 +64,6 @@ test("missing names, malformed image paths and duplicate IDs cannot falsify the 
   const overflow = render([...preview, ...preview, { id: "4", username: "Third" }, { id: "5", username: "Fourth" }]);
   expect(overflow).toContain("Sender, Visitor and others");
   expect(overflow).toContain("4 Members");
-  expect(overflow).toContain("+1");
+  expect(overflow).toContain("+2");
   expect(render([{ id: "not-an-id", username: "Unexpected" }])).toBe("");
 });

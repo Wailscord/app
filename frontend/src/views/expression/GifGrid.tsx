@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "@/components/common";
 import { t } from "@/i18n";
 import { AnalyticsIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { gifMediaURL } from "@/utils/gif";
 import { openGifMenu } from "./GifCategoryMenu";
-import { favoriteGifKey, masonry, videoSource, type Gif, type GifFavorites } from "./gifs";
+import { favoriteGifKey, gifColumns, masonry, videoSource, type Gif, type GifFavorites } from "./gifs";
 import { GifFavoriteButton } from "./GifFavoriteButton";
 
 let previews: IntersectionObserver | undefined;
@@ -69,7 +69,7 @@ interface ResultsProps {
   select(gif: Gif, shift: boolean): void;
 }
 
-export function GifResults({ gifs, favorites, selected, select }: ResultsProps) {
+function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -78,11 +78,36 @@ export function GifResults({ gifs, favorites, selected, select }: ResultsProps) 
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
+  return { ref, width };
+}
+
+export function GifTiles({ max = 6, className, children }: { max?: number; className?: string; children: ReactNode }) {
+  const { ref, width } = useWidth();
+  return <div ref={ref} className={cx("gifGrid", className)} style={{ gridTemplateColumns: `repeat(${gifColumns(width, max)}, minmax(0, 1fr))` }}>{children}</div>;
+}
+
+export function GifTopicPlaceholders() {
+  return <GifTiles className="gifTopicPlaceholders">{Array.from({ length: 24 }, (_, index) => <span key={index} />)}</GifTiles>;
+}
+
+export function GifPlaceholders() {
+  const { ref, width } = useWidth();
+  const [heights] = useState(() => Array.from({ length: 16 }, () => 120 + Math.floor(Math.random() * 100)));
+  const columns = gifColumns(width, 8);
+  return <div className="gifContent gifPlaceholders" role="status" aria-label={t("pfChQr")}>
+    <div ref={ref} className="gifPlaceholderColumns">{Array.from({ length: columns }, (_, column) => <div key={column}>
+      {heights.map((height, index) => index % columns === column && <span key={index} style={{ height, animationDelay: `${75 * index}ms` }} />)}
+    </div>)}</div>
+  </div>;
+}
+
+export function GifResults({ gifs, favorites, selected, select }: ResultsProps) {
+  const { ref, width } = useWidth();
   const { tiles, height } = useMemo(() => masonry(gifs, width), [gifs, width]);
   return <div ref={ref} className="gifResults" style={{ height }}>
     {tiles.map(({ gif, style }, index) => {
       const saved = !!favorites.gifs && Object.hasOwn(favorites.gifs, favoriteGifKey(gif.url, favorites));
-      return <div className="gifTile" key={gif.url} style={style} onContextMenu={(event) => openGifMenu(event, gif)}>
+      return <div className="gifTile" key={gif.url} style={style} data-tint={index % 3} data-selected={selected != null && selected === gif.url} onContextMenu={(event) => openGifMenu(event, gif)}>
         <button type="button" className="gifSend" aria-label={labelFor(gif.src, index)}
           aria-pressed={selected == null ? undefined : selected === gif.url} onClick={(event) => select(gif, event.shiftKey)}>
           <GifMedia src={gif.src} format={gif.format} />

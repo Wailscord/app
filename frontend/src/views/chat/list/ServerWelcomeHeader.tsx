@@ -30,7 +30,7 @@ const cdn = "https://cdn.discordapp.com/assets/content/";
 const writtenTypes: ReadonlySet<number> = new Set([MessageType.DEFAULT, MessageType.REPLY]);
 const appPerks = [
   ["6f2327d812c75a6d27a59dd476f7e35db632b0e8ca8d3ced52d6ff0c867f6e5f", "0vKo5F"],
-  ["", "CprEDO"],
+  ["96552954edc2aaf6953969b70c978f2601341c8c90edbc90e605e0392cada677", "CprEDO"],
   ["3b8d3a95cbf44767e9a35569bdbebbb5515039e038bfb53924f500e33dc225c4", "wQJMPC"],
 ] as const;
 
@@ -49,7 +49,7 @@ function AppDirectoryIntro({ guildId, onClose }: { guildId: string; onClose: () 
   return <IllustratedModal title={t("2tv5YG")} subtitle={t("pgwlD7")} graphic={proxied(`${cdn}2c7d0b82f2c7be0c182a49fcfab5e6a0b4931dccef76e6a851e54260aebca02a.svg`)}
     onClose={onClose} footer={<Button fullWidth onClick={() => { onClose(); openAppDirectory(guildId); }}>{t("5e8Mrp")}</Button>}>
     <ul className="serverWelcomePerks">{appPerks.map(([icon, key]) => <li key={key}>
-      {icon ? <img alt="" width={24} height={24} src={proxied(`${cdn}${icon}.svg`)} /> : <CheckmarkLargeIcon size="md" />}
+      <img alt="" width={24} height={24} src={proxied(`${cdn}${icon}.svg`)} />
       <Text variant="body-sm/medium">{t(key)}</Text>
     </li>)}</ul>
   </IllustratedModal>;

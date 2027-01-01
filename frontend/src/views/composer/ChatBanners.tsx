@@ -46,7 +46,7 @@ function TimeoutBanner({ guild, until }: { guild: Guild; until: number }) {
         <Button onClick={() => dismissTimeoutNotice(guild.id, until)}>{t("BddRzS")}</Button>
       </div>
     </div>}
-    <Banner icon={<ClockWarningIcon size="md" color="var(--icon-feedback-critical)" />} title={t("9UoK6Y")}
+    <Banner icon={<ClockWarningIcon size="md" color="var(--icon-feedback-critical)" className="chatBannerClock" />} title={t("9UoK6Y")}
       subtitle={tx("4ZwD5G", { link: "https://support.discord.com/hc/articles/4413305239191", $link: link })}>
       <Text variant="body-sm/semibold"><Countdown deadline={until} /></Text>
     </Banner>

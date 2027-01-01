@@ -1,9 +1,9 @@
 import type { ComponentType, ReactNode } from "react";
-import { Avatar, Button, ConfirmModal, openContextMenu, Popout, Text } from "@/components/common";
+import { Avatar, ConfirmModal, openContextMenu, Popout, Text } from "@/components/common";
 import type { Channel, Message } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
-import { ChatWarningIcon, CircleErrorIcon, SettingsInfoIcon, ShieldIcon, type IconProps } from "@/icons";
+import { ChatWarningIcon, CircleErrorIcon, SettingsInfoIcon, type IconProps } from "@/icons";
 import { useUser } from "@/stores";
 import { canManageIncident, canWriteIncident } from "@/stores/actions/guildIncidents";
 import { useAccess } from "@/stores/channelAccess";
@@ -14,6 +14,7 @@ import { openResolveIncident } from "@/views/guilds/ResolveIncident";
 import { openGuildSettings } from "@/views/guilds/settings";
 import { openModal } from "@/views/menus/shared";
 import { UserContextMenu, UserPopout } from "@/views/profile";
+import { FooterAction } from "./FooterAction";
 import { resolutionLabel, type AlertFields } from "./autoModAlert";
 
 interface CardProps {
@@ -47,9 +48,9 @@ function RaidAlert({ message, channel, fields, guildId }: AlertProps) {
   return <Card icon={dm ? CircleErrorIcon : ChatWarningIcon} title={dm ? "8+lHUb" : "xMwcwV"} color="text-feedback-critical"
     details={[joins != null && t("4ylIiu", { joinCount: Number(joins) }), dms != null && t("5C8Mh3", { dmsSent: Number(dms) }), began && relativeTime(began)]}
     footer={manage && <>
-      <Button variant="link" size="small" onClick={(event) => openContextMenu(event, (close) =>
-        <UserContextMenu user={message.author} channelId={channel.id} guildId={guildId} onClose={close} />)}><ShieldIcon size="xs" />{t("DEoVWZ")}</Button>
-      {resolve && <Button variant="link" size="small" onClick={() => openResolveIncident(guildId, message.id)}>{resolutionLabel(fields.resolved_reason)}</Button>}
+      <FooterAction shield textVariant="body-xs/medium" onClick={(event) => openContextMenu(event, (close) =>
+        <UserContextMenu user={message.author} channelId={channel.id} guildId={guildId} onClose={close} />)}>{t("DEoVWZ")}</FooterAction>
+      {resolve && <FooterAction textVariant="body-xs/medium" onClick={() => openResolveIncident(guildId, message.id)}>{resolutionLabel(fields.resolved_reason)}</FooterAction>}
     </>}>
     {began && tx("4QIIZl", { dateTime: new Date(began).toLocaleString(getLocale(), { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) })}
   </Card>;
@@ -64,8 +65,8 @@ function MentionAlert({ fields, guildId }: AlertProps) {
   const manage = useAccess(() => canWriteIncident(guildId));
   return <Card icon={CircleErrorIcon} title="C2uIXE" color="text-feedback-critical" details={[fields.raid_datetime && relativeTime(fields.raid_datetime)]}
     footer={manage && <>
-      <Button variant="link" size="small" onClick={() => removeRestrictions(guildId)}>{t("oX14El")}</Button>
-      <Button variant="link" size="small" onClick={() => openGuildSettings(guildId, "automod")}>{t("1R7QIx")}</Button>
+      <FooterAction textVariant="body-xs/medium" onClick={() => removeRestrictions(guildId)}>{t("oX14El")}</FooterAction>
+      <FooterAction textVariant="body-xs/medium" onClick={() => openGuildSettings(guildId, "automod")}>{t("1R7QIx")}</FooterAction>
     </>}>{t("SWIWEV")}</Card>;
 }
 

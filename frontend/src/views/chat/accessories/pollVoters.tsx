@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Avatar, Button, EmptyState, Modal, Scroller, Spinner, TabBar, Text, Tooltip, openContextMenu } from "@/components/common";
+import { Avatar, Button, EmptyState, Modal, Scroller, Spinner, TabBar, Text, TextButton, Tooltip, openContextMenu } from "@/components/common";
 import type { Channel, User } from "@/discord/types";
 import { getLocale, t } from "@/i18n";
 import { getMember, getRelationship, isBlockedOrIgnored, useChannel, useMember, useRelationship, useUser } from "@/stores";
@@ -42,9 +42,9 @@ export function AnswerVotes({ count, channelId, messageId, answerId }: VotersPro
     return () => { live = false; };
   }, [active, count, channelId, messageId, answerId]);
   return <Tooltip text={active ? previewNames(preview, count, channel?.guild_id) : ""} labelChild={false}>
-    <button className="answerVotes" onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)}
+    <TextButton variant="secondary" textVariant="body-xs/semibold" onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)}
       onFocus={() => setActive(true)} onBlur={() => setActive(false)} aria-description={t("cHfFql")}
-      onClick={() => openPollVoters(channelId, messageId, answerId)}>{t("XRkuof", { count })}</button>
+      onClick={() => openPollVoters(channelId, messageId, answerId)}>{t("XRkuof", { count })}</TextButton>
   </Tooltip>;
 }
 
@@ -55,7 +55,10 @@ function Voter({ voter, channel }: { voter: User; channel: Channel }) {
   return <button className="pollVoter" onClick={() => openUserProfileModal(user.id, channel.guild_id)}
     onContextMenu={(event) => openContextMenu(event, (close) => <UserContextMenu user={user} guildId={channel.guild_id} channelId={channel.id} onClose={close} />)}>
     <Avatar src={displayAvatarURL(user, member, channel.guild_id, false, 32)} size={32} aria-hidden />
-    <span>{displayName(user, member, channel.guild_id ? undefined : relationship)}</span><span>{userTag(user)}</span>
+    <span className="pollVoterInfo">
+      <Text tag="span" variant="body-md/normal">{displayName(user, member, channel.guild_id ? undefined : relationship)}</Text>
+      <span className="pollVoterTag">{userTag(user)}</span>
+    </span>
   </button>;
 }
 
@@ -117,7 +120,7 @@ function PollVoters({ channelId, messageId, answerId, onClose }: VotersProps & {
   const total = totalVotes(counts);
   return <Modal title={poll.question.text || t("RgIi2B")} subtitle={t("XRkuof", { count: total })} size="large" className="pollVotersModal" onClose={onClose}>
     <div className="pollVotersLayout">
-      <Scroller fade className="pollVotersTabs"><TabBar type="side" items={tabs} selected={tab.id} onSelect={(id) => setSelected(Number(id))} aria-label={t("qbir+4")} /></Scroller>
+      <Scroller fade className="pollVotersTabs"><TabBar type="side" look="themed" items={tabs} selected={tab.id} onSelect={(id) => setSelected(Number(id))} aria-label={t("qbir+4")} /></Scroller>
       <div role="tabpanel" aria-label={tab["aria-label"]} className="pollVotersPanel">
         {tab.count > 0 ? <VoterList key={`${selected}:${tab.count}`} channel={channel} answerId={selected} messageId={messageId} count={tab.count} /> : <NoVoters />}
       </div>

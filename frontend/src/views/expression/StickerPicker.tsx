@@ -1,30 +1,29 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Button, cx, SearchBar, Spinner, Tooltip, useEscapeLayer } from "@/components/common";
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { SearchBar, Spinner, Text, TextButton, useEscapeLayer } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Sticker, StickerItem } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { isPhone } from "@/platform/phone";
-import { ChevronSmallDownIcon, ChevronSmallRightIcon, ClockIcon, LockIcon, NitroWheelIcon, PlusMediumIcon, StarIcon, StickerIcon } from "@/icons";
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { getGuildStickerAccess } from "@/stores/actions/guildStickers";
-import { getGuild } from "@/stores/guild";
 import { stickerAvailability, stickerText } from "@/stores/stickerAccess";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
-import { guildIconURL } from "@/utils/cdn";
-import { guildAcronym } from "@/views/guilds/ordering";
-import { openBoostPerks } from "@/views/guildSpace/boosts/BoostPerks";
-import { openGuildSettings } from "@/views/guilds/settings";
 import { StickerDialog, useStickerAccess } from "@/views/guilds/settings/StickerDialog";
 import { openModal } from "@/views/menus/shared";
-import { openStickerMenu } from "@/views/menus/StickerContextMenu";
 import { openNitroPurchase } from "@/views/nitroOrbs";
 import { useProto } from "@/views/settings/prefs";
 import { NitroPill } from "./NitroPill";
 import { navigatePicker } from "./pickerNavigation";
+import { ExpressionInspector } from "./PickerParts";
+import { sortExpressions, usePickerPrefs, usePickerRedesign } from "./pickerRedesign";
 import { usePickerQuery } from "./PickerSearch";
 import { toggleFavoriteSticker, usePickerSettings } from "./pickerSettings";
 import { StickerImage } from "./StickerImage";
+import { CREATE, CreateGlyph, firstSticker, StickerSections, type InspectedSticker } from "./StickerGrid";
+import { StickerRail, StickerSectionIcon } from "./StickerRail";
 import { useStickerPicker, type StickerSection } from "./stickers";
+import type { FrecencyEntry } from "@/utils/frecency";
+import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import "./stickerPicker.css";
 
 interface Props {
@@ -43,86 +42,28 @@ const empty: string[] = [];
 const collapsedPath = ["textAndImages", "stickerPickerCollapsedSections"];
 const suggestions = ["laugh", "wave", "yes", "dance", "sad", "no", "hi", "bye", "cry", "ok"];
 
-function SectionIcon({ section, size, play = false }: { section: StickerSection; size: number; play?: boolean }) {
-  const { kind, id } = section;
-  if (kind === "pack") {
-    const cover = section.stickers.find((s) => s.id === section.cover_sticker_id) ?? section.stickers[0];
-    return <StickerImage size={size} sticker={cover} play={play} />;
-  }
-  if (kind === "guild") {
-    const guild = getGuild(id);
-    if (!guild) return null;
-    return guild.icon ? <img src={guildIconURL(guild, 64, play)} alt="" width={size} height={size} /> :
-      <span className="stickerGuildInitials" aria-hidden style={{ width: size, height: size }}>{guildAcronym(guild.name)}</span>;
-  }
-  const Icon = kind === "favorite" ? StarIcon : kind === "recent" ? ClockIcon : NitroWheelIcon;
-  return <Icon size={size > 16 ? "md" : "xs"} />;
-}
-
-interface RailProps {
-  sections: StickerSection[];
-  selected?: string;
-  jump(id: string): void;
-  play: boolean;
-}
-
-function CategoryRail({ sections, selected, jump, play }: RailProps) {
-  const [hover, setHover] = useState("");
-  const rail = useRef<HTMLDivElement>(null);
-  const first = sections.findIndex((section) => section.kind === "pack");
-  const [shortcut, setShortcut] = useState(first >= 7);
-  useLayoutEffect(() => setShortcut(first >= 7), [first]);
-  const target = () => rail.current?.querySelectorAll<HTMLElement>(".stickerCategory")[first];
-  return <div className="stickerRailWrapper"><div ref={rail} className="stickerRail scroller-base scroller-none" onMouseLeave={() => setHover("")} onScroll={() => {
-    const node = target(), box = rail.current;
-    if (node && box) setShortcut(first >= 7 && node.offsetTop - box.offsetTop > box.scrollTop + box.clientHeight - 32);
-  }}>
-    {sections.map((section, index) => <Tooltip key={section.id} text={section.name} position="left">
-      <button type="button" className="stickerCategory" data-separator={index > 0 && section.kind === "pack" && sections[index - 1].kind !== "pack"}
-        aria-pressed={section.id === selected} aria-label={section.kind === "recent" ? t("RxAmVC") : section.name} onMouseEnter={() => setHover(section.id)}
-        onClick={() => jump(section.id)}>
-        <SectionIcon section={section} size={32} play={play && hover === section.id} />
-      </button>
-    </Tooltip>)}
-  </div>
-    {first >= 7 && <button type="button" className={cx("unicodeShortcut", !shortcut && "hidden")} aria-hidden={!shortcut} tabIndex={shortcut ? 0 : -1}
-      aria-label={t("eMPWlT")} onClick={() => { jump(sections[first].id); target()?.scrollIntoView({ block: "start" }); }}><StickerIcon size="md" /></button>}
-  </div>;
-}
-
-export function StickerInspector({ sticker, source }: { sticker?: Sticker; source?: StickerSection }) {
-  return <div className="stickerInspector" aria-live="polite">
-    {sticker && source && <>
-      <div className="stickerSample">
-        <StickerImage sticker={sticker} size={32} play={false} />
-        <span><SectionIcon section={source} size={16} /></span>
-      </div>
-      <div><strong>{sticker.name}</strong>
-        <div>{tx("cZOkbs", { source: source.name, $b: (text, key) => <strong key={key}>{text}</strong> })}</div>
-      </div>
-    </>}
-  </div>;
+export function StickerInspector({ sticker, source, locked }: { sticker?: Sticker; source?: StickerSection; locked?: boolean }) {
+  const size = usePickerRedesign().enabled ? 40 : 28;
+  if (!sticker) return null;
+  return <ExpressionInspector title={sticker.name} locked={locked ?? source?.locked} graphic={<StickerImage sticker={sticker} size={size} play={false} />}
+    source={source && <StickerSectionIcon section={source} size={32} />}
+    subtitle={source && tx("cZOkbs", { source: source.name, $b: (text, key) => <strong key={key}>{text}</strong> })} />;
 }
 
 function EmptySearch({ select }: { select(value: string): void }) {
-  return <div className="stickerEmptySearch"><span>{t("zc+LQd")}</span>
-    <div>{suggestions.map((word) => <button key={word} type="button" onClick={() => select(word)}>{word}</button>)}</div>
+  return <div className="pickerNoResults">
+    <div>{t("zc+LQd")}</div>
+    <div className="stickerSuggestions">{suggestions.map((word) => <button key={word} type="button" onClick={() => select(word)}>
+      <Text tag="span" variant="body-sm/normal" color="text-default">{word}</Text>
+    </button>)}</div>
   </div>;
 }
 
-function GuildPrompt({ id, close }: { id: string; close(): void }) {
-  const boost = getGuildStickerAccess(id)?.capacity === 0;
-  if (boost) return <div className="stickerPrompt">
-    <span>{t("AXWla1", { count: 15 })}</span>
-    <Button size="small" onClick={() => { close(); openBoostPerks(id); }}>{t("Gb+BJD")}</Button>
-  </div>;
-  return <div className="stickerPrompt">
-    <span>{t("S83wgh")}</span>
-    <Button size="small" onClick={() => {
-      if (!getGuildStickerAccess(id)) return;
-      close();
-      openGuildSettings(id, "stickers");
-    }}>{t("bwNjug")}</Button>
+function EmptyPicker({ buy }: { buy(): void }) {
+  return <div className="stickerEmpty">
+    <Text variant="heading-xl/semibold" className="stickerEmptyTitle">{t("HEm04J")}</Text>
+    <Text variant="body-md/normal" color="text-default" className="stickerEmptyText">{t("FnNud4")}</Text>
+    <NitroButton onClick={buy}>{t("8Sh5fg")}</NitroButton>
   </div>;
 }
 
@@ -135,52 +76,15 @@ export function chooseSticker(channelId: string, sticker: Sticker, favorite: boo
   actions.onClose();
 }
 
-export function stickerLabel({ name, description }: Sticker, locked: boolean) {
-  const label = t("rk6pOw", { stickerName: description ? `${name}, ${description}` : name });
-  return locked ? `${label}, ${t("q1D42l")}` : label;
-}
+const noUsage: Record<string, FrecencyEntry> = {};
 
-type Inspected = { id: string; section: string };
-interface GridProps {
-  section: StickerSection;
-  folded: boolean;
-  toggle(): void;
-  create?: () => void;
-  inspect(at: Inspected): void;
-  at?: Inspected;
-  play: boolean;
-  choose(sticker: Sticker, favorite: boolean): void;
-  locked(sticker: Sticker): boolean;
-  close(): void;
-}
-
-function StickerSectionGrid({ section, folded, toggle, create, inspect, at, play, choose, locked, close }: GridProps) {
-  const { id, name, kind, stickers } = section;
-  const Chevron = folded ? ChevronSmallRightIcon : ChevronSmallDownIcon;
-  const heading = kind !== "search" || section.locked;
-  return <section className="stickerSection" data-sticker-section={id} data-nitro={section.locked} aria-label={name}>
-    {heading && <button className="stickerSectionHeader" type="button" aria-label={t("7lLCjZ", { categoryName: name })}
-      aria-expanded={!folded} onClick={toggle}>
-      <SectionIcon section={section} size={16} /><span>{name}</span><Chevron size="xs" />
-    </button>}
-    {!folded && (stickers.length ? <div className="stickerGrid">
-      {stickers.map((sticker) => {
-        const inspected = at?.id === sticker.id && at.section === id;
-        const lock = !section.locked && locked(sticker);
-        const focus = () => inspect({ section: id, id: sticker.id });
-        return <button type="button" className="stickerItem" key={sticker.id} data-sticker-id={sticker.id}
-          data-inspected={inspected} aria-label={stickerLabel(sticker, lock || !!section.locked)}
-          onMouseEnter={focus} onFocus={focus} onClick={(event) => choose(sticker, event.altKey)}
-          onContextMenu={(event) => openStickerMenu(event, sticker)}>
-          <StickerImage sticker={sticker} size={96} play={play && inspected} />
-          {lock && <span className="stickerItemLock"><LockIcon size="xs" /></span>}
-        </button>;
-      })}
-      {create && <button type="button" className="stickerItem stickerCreate" aria-label={t("UwF+Cw")} onClick={create}>
-        <span><PlusMediumIcon size="sm" /></span>{t("+nEuqr")}
-      </button>}
-    </div> : <GuildPrompt id={id} close={close} />)}
-  </section>;
+function useSortedSections(sections: StickerSection[], query: string) {
+  const { enabled } = usePickerRedesign();
+  const order = usePickerPrefs((state) => state.sort);
+  const usage = usePickerSettings().stickerFrecency?.stickers ?? noUsage;
+  return useMemo(() => !enabled || query || order === "default" ? sections : sections.map((section) => ({ ...section,
+    stickers: sortExpressions(section.stickers, order, { id: (sticker) => sticker.id, name: (sticker) => sticker.name, usage: (sticker) => usage[sticker.id] }) })),
+  [sections, enabled, query, order, usage]);
 }
 
 function useNavigation(initialPackId: string | null | undefined, sections: StickerSection[], query: string) {
@@ -224,7 +128,7 @@ function useNavigation(initialPackId: string | null | undefined, sections: Stick
 
 export function StickerPicker({ channelId, guildId, initialPackId, asText, onSelect, onClose, placeholder, results, onResultsKeyDown }: Props) {
   const [term, setTerm] = usePickerQuery();
-  const [at, inspect] = useState<Inspected>();
+  const [inspected, inspect] = useState<InspectedSticker>();
   const [upsell, showUpsell] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const query = results ? "" : term.trim();
@@ -232,15 +136,21 @@ export function StickerPicker({ channelId, guildId, initialPackId, asText, onSel
   const { favoriteStickers, stickerFrecency } = usePickerSettings();
   const catalog = useStickerPicker(channelId, query, favoriteStickers?.stickerIds ?? empty,
     stickerFrecency?.stickers, access?.stickers.length === 0 ? guild?.id : undefined, asText);
-  const { sections, index, failed, loading, retry } = catalog;
+  const { rail, index, failed, loading, retry } = catalog;
+  const sections = useSortedSections(catalog.sections, query);
   const nav = useNavigation(initialPackId, sections, query);
-  const reduced = useReducedMotion();
-  const play = useUserSetting(animateStickers) !== "never" && !reduced;
+  const reduced = useReducedMotion(), motion = useUserSetting(animateStickers);
+  const animate = reduced ? "never" : motion;
+  const at = inspected ?? firstSticker(sections, nav.collapsed);
   const item = at && index.get(at.id);
   function change(next: string) {
     setTerm(next);
     inspect(undefined);
     search.current?.focus();
+  }
+  function jump(id: string) {
+    if (query) change("");
+    nav.jump(id);
   }
   const dismiss = () => { showUpsell(false); search.current?.focus(); };
   const buy = () => { onClose(); openNitroPurchase(); };
@@ -254,28 +164,28 @@ export function StickerPicker({ channelId, guildId, initialPackId, asText, onSel
     onClose();
     openModal((close) => <StickerDialog guildId={guild.id} accountId={current.accountId} close={close} />);
   } : undefined;
+  const searchable = loading || failed || query !== "" || sections.some(({ stickers }) => stickers.length > 0);
   return <div className="stickerPicker" id="sticker-picker-tab-panel" role="tabpanel"
     onKeyDown={results ? onResultsKeyDown : (event) => { if (!upsell) navigatePicker(event, ".stickerItem:enabled"); }}>
-    <div className="gifHeader" inert={upsell}>
-      <SearchBar inputRef={search} query={term} onChange={change} placeholder={placeholder ?? t(!loading && !failed && !query && !sections.length ? "Pck/4U" : "dt5h1C")} size="md" autoFocus={!isPhone()} />
+    <div className="gifHeader" inert={upsell || !searchable}>
+      <SearchBar inputRef={search} query={term} onChange={change} size="md" autoFocus={!isPhone()}
+        placeholder={inspected && item && !results ? item.sticker.name : placeholder ?? t(searchable ? "dt5h1C" : "Pck/4U")} />
     </div>
-    {results ?? <div className="stickerPickerBody" inert={upsell}>
-      {!query && <CategoryRail sections={sections} selected={nav.selected} jump={nav.jump} play={play} />}
-      <div key={query} className="stickerList scroller-base scroller-thin" ref={nav.list} onScroll={nav.scroll}>
-        {loading && <Spinner type="pulsingEllipsis" aria-label={t("pfChQr")} />}
-        {failed && <div role="alert">{t("O1iRT8")}<Button size="small" onClick={retry}>{t("w3ND8L")}</Button></div>}
-        {!loading && !failed && sections.length === 0 && (query ? <EmptySearch select={change} /> :
-          <div className="stickerEmptySearch"><strong>{t("HEm04J")}</strong><p>{t("FnNud4")}</p><Button icon={NitroWheelIcon} onClick={buy}>{t("8Sh5fg")}</Button></div>)}
-        {sections.map((section) => {
-          const folded = nav.collapsed.includes(section.id) && section.id !== "SEARCH_RESULTS";
-          return <StickerSectionGrid key={section.id} section={section} folded={folded} toggle={() => nav.update(section.id, !folded)}
-            at={at} inspect={inspect} play={play} choose={choose} close={onClose} create={section.id === guildId ? create : undefined}
-            locked={(sticker) => !!index.get(sticker.id)?.section.locked} />;
-        })}
-      </div>
-      <NitroPill text="eontIh" visible={nav.lockedOnly && !query} onOpen={buy} />
-    </div>}
-    {!results && <StickerInspector sticker={item?.sticker} source={item?.section} />}
-    {upsell && <ExpressionUpsell title={t("Eukdgl")} text={t("sMmd7s")} close={dismiss} buy={buy} />}
+    {results ?? <>
+      {loading ? <Spinner className="stickerLoading" aria-label={t("pfChQr")} /> : !searchable ? <EmptyPicker buy={buy} /> : <>
+        <div className="stickerPickerBody" inert={upsell}>
+          <div key={query} className="stickerList scroller-base scroller-thin" ref={nav.list} onScroll={nav.scroll}>
+            {failed && <div role="alert"><Text variant="body-sm/normal">{t("O1iRT8")}</Text><TextButton textVariant="body-sm/medium" onClick={retry}>{t("w3ND8L")}</TextButton></div>}
+            {!failed && !sections.length && <EmptySearch select={change} />}
+            <StickerSections sections={sections} collapsed={nav.collapsed} update={nav.update} selected={nav.selected} at={at} inspect={inspect} animate={animate}
+              choose={choose} close={onClose} create={create} guildId={guildId} locked={(sticker) => !!index.get(sticker.id)?.section.locked} />
+          </div>
+          <NitroPill text="eontIh" visible={nav.lockedOnly && !query} onOpen={buy} />
+        </div>
+        <StickerRail sections={query ? rail : sections} selected={query ? undefined : nav.selected} jump={jump} />
+        {at?.id === CREATE ? <ExpressionInspector title={t("UwF+Cw")} graphic={<CreateGlyph size={24} />} /> : <StickerInspector sticker={item?.sticker} source={item?.section} />}
+      </>}
+    </>}
+    {upsell && <ExpressionUpsell title={t("Eukdgl")} text={t("sMmd7s")} graphic="sticker" close={dismiss} buy={buy} />}
   </div>;
 }

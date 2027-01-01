@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { Button, Modal, Spinner, Text } from "@/components/common";
 import type { Channel } from "@/discord/types";
-import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { AnnouncementsIcon, CircleCheckIcon } from "@/icons";
+import { AnnouncementsIcon } from "@/icons";
 import { useCan, useChannel, useMessage, type ClientMessage } from "@/stores";
 import { DiscordAPIError } from "@/stores/actions";
 import { api } from "@/stores/actions/messages";
 import { openGuildSettings } from "@/views/guilds/settings";
 import { openAlert } from "@/views/menus/alert";
 import { openModal } from "@/views/menus/shared";
-import { MessagePreview } from "../MessagePreview";
 import { publishMessage } from "./actions";
 import { publishPermissions, publishState } from "./publishing";
 
@@ -32,7 +30,6 @@ function PublishMessage({ channelId, messageId, onClose }: { channelId: string; 
     setBusy(true);
     try {
       await publishMessage(channelId, messageId);
-      showToast(t("0MUzM2"), { kind: "success" });
       onClose();
     } catch (failure) {
       if (failure instanceof DiscordAPIError && failure.status === 429 && failure.body.retry_after != null) {
@@ -43,17 +40,14 @@ function PublishMessage({ channelId, messageId, onClose }: { channelId: string; 
       setBusy(false);
     }
   };
-  return <Modal title={t("NRzOyJ")} size="small" onClose={onClose} dismissable={!busy} footer={<>
+  return <Modal title={t("aIz1oV")} size="small" onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
-    <Button submitting={busy} disabled={busy || state !== "publish"} onClick={() => void confirm()}>{t(state === "published" ? "1kWJAr" : "MFGE51")}</Button>
+    <Button submitting={busy} disabled={busy || state !== "publish"} onClick={() => void confirm()}>{t("cY+Oob")}</Button>
   </>}>
-    {channel && message ? <>
-      <div className="publishReach">{servers === undefined ? <Spinner type="spinningCircle" /> : servers > 0 ? <>
+    {channel && message ? <div className="publishReach">{servers === undefined ? <Spinner type="spinningCircle" /> : servers > 0 ? <>
         <Text variant="body-sm/normal">{tx("GCGrNP", { numGuildsFollowing: servers })}</Text>
         <Text variant="body-sm/normal">{tx("IMhGZz", { $link: (children, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={insights}>{children}</button> })}</Text>
-      </> : <Text>{t("8FpqOs")}</Text>}</div>
-      <MessagePreview message={message} channel={channel} />
-    </> : <Text role="alert">{t("U8Rr2l")}</Text>}
+      </> : <Text>{t("8FpqOs")}</Text>}</div> : <Text role="alert">{t("U8Rr2l")}</Text>}
   </Modal>;
 }
 
@@ -61,7 +55,7 @@ export function usePublishAction(message: ClientMessage, channel: Channel, own: 
   const state = publishState(message, channel);
   const allowed = useCan(publishPermissions(own), state == null ? null : channel);
   if (!allowed || state == null) return null;
-  if (state === "published") return { label: t("1kWJAr"), icon: CircleCheckIcon, disabled: true };
+  if (state === "published") return { label: t("1kWJAr"), icon: AnnouncementsIcon, disabled: true };
   return {
     label: t("MFGE51"), icon: AnnouncementsIcon,
     action: () => openModal((close) => <PublishMessage channelId={channel.id} messageId={message.id} onClose={close} />),

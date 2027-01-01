@@ -189,7 +189,7 @@ function SearchGroup({ group, total, offset, expanded, highlightText, jump }: Pi
       {group.hits.map((hit, i) => <li className="searchResult" key={hit.id} tabIndex={0} aria-posinset={offset + group.start + i + 1} aria-setsize={total}
         onKeyDown={(event) => navigateHits(event, hit, jump)} onClick={(event) => jumpFromRow(event, hit, jump)}
         onContextMenu={(event) => open(event, hit)}>
-        <MessagePreview message={hit} channel={channel} rich revealSearchHit={expanded} onMediaMenu={(event, url) => open(event, hit, url)}
+        <MessagePreview message={hit} channel={channel} rich cozy revealSearchHit={expanded} onMediaMenu={(event, url) => open(event, hit, url)}
           resolve={() => visible.current?.includes(hit) ? hit : undefined} />
         <button type="button" className="jumpButton" onClick={() => jump(hit)}>{t("k5WiPf")}</button>
       </li>)}

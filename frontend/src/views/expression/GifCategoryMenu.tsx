@@ -5,6 +5,7 @@ import { LinkIcon, StarIcon } from "@/icons";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserStore } from "@/stores/user";
 import { copyText, openModal } from "@/views/menus/shared";
+import { sheetIcon } from "@/views/chat/message/popouts";
 import { GifCategoryEditor, GifCategoryManager } from "./GifCategoryDialogs";
 import { gifCategoriesEnabled, maxGifCategories, sortedGifCategories, useGifCategoriesEnabled, type FavoriteGifEdit } from "./gifCategories";
 import { favoriteGifKey, type Gif, type GifFavorites, type SavedGifCategory } from "./gifs";
@@ -104,7 +105,7 @@ function favoriteItem(gif: Gif, favorites: GifFavorites, categories: SavedGifCat
   };
   const add = (categoryId?: string) => edit({ kind: "add", gif, categoryId });
   return {
-    type: "item", id: "favorite-gif", label: t("nIH0v8"), icon: StarIcon, action: () => add(),
+    type: "item", id: "favorite-gif", label: t("nIH0v8"), icon: sheetIcon(StarIcon), action: () => add(),
     children: categories.length ? [
       { type: "group", items: [{ type: "item", id: "favorite-gif-uncategorized", label: t("GSfOoo"), action: () => add() }] },
       { type: "group", items: categories.map(({ id, name }) => ({ type: "item", id: `favorite-gif-${id}`, label: name, action: () => add(id) })) },

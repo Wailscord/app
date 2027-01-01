@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Button, Text } from "@/components/common";
+import { Button, Text, TextButton } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import {
@@ -127,7 +127,7 @@ export function ReportFollowUps(props: FollowUpProps) {
       <div className="messageReportFollowUpRows">
         {row(protection, t(settingsLabels[protection][0]), t(settingsLabels[protection][1]), t("A8t4Nf"), t("h+WsPb"))}
       </div>
-      <Button variant="link" disabled={busy} onClick={goToSettings}>{t("olebGx")}</Button>
+      <TextButton disabled={busy} onClick={goToSettings}>{t("olebGx")}</TextButton>
     </section>}
   </>;
 }

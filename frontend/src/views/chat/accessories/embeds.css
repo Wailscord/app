@@ -1,5 +1,8 @@
 .chatAccessories .embed { border-radius: 4px; box-sizing: border-box; display: grid; max-width: max-content; position: relative; font-size: 14px; line-height: 18px; }
 .chatAccessories .embedFull { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-inline-start: 4px solid var(--border-normal); }
+.custom-theme-background .chatAccessories .embedFull { background: var(--background-mod-subtle); }
+.chatAccessories .embed :is(blockquote, pre) { max-width: 100%; }
+.chatAccessories .embed pre { border: none; }
 .chatAccessories .inlineMediaEmbed { max-width: min(100%, 520px); }
 .chatAccessories .componentEmbedContainer { position: relative; max-width: 100%; }
 .embedSuppressButton { display: flex; position: absolute; inset-inline-end: -20px; top: -2px; padding: 2px; background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; opacity: 0; }
@@ -14,6 +17,7 @@
 .chatAccessories .embed a:hover { text-decoration: underline; }
 .chatAccessories .embedProvider { grid-column: 1; font-size: 12px; line-height: 16px; }
 .chatAccessories .embedProvider a { color: var(--interactive-text-default); }
+.chatAccessories .embedProvider a:hover { color: var(--interactive-text-hover); }
 .chatAccessories .embedAuthor { display: flex; align-items: center; grid-column: 1; }
 .chatAccessories .embedAuthorName { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; color: var(--text-strong); }
 .chatAccessories .embedAuthorIcon { border-radius: 50%; width: 24px; height: 24px; object-fit: contain; margin-inline-end: 8px; }
@@ -42,6 +46,8 @@
 .chatAccessories .embedIframe { border: 0; width: 100%; height: 100%; }
 .chatAccessories .embedImages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-width: 488px; }
 .chatAccessories .embedImages .embedImage { grid-column: auto; margin: 0; width: 100% !important; height: 100% !important; }
+.chatAccessories .embedImage.revealed { position: relative; }
+.chatAccessories .embedImage.revealed > button { background: none; border: 0; cursor: pointer; display: block; height: 100%; padding: 0; width: 100%; }
 .chatAccessories .embedImages .embedImage img { width: 100%; height: 100%; max-height: 300px; object-fit: cover; }
 .chatAccessories .embedFooter { display: flex; align-items: center; grid-column: 1; min-width: 0; }
 .chatAccessories .hasThumbnail .embedFooter { grid-column: 1 / 3; }
@@ -49,6 +55,7 @@
 .chatAccessories .embedFooterText { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-default); }
 .chatAccessories .embedFooterSeparator { margin: 0 4px; }
 .chatAccessories .embed .emoji { width: 18px; height: 18px; }
+.chatAccessories .embed :is(h1, h2, h3, h4, h5, h6) .emoji { width: 1.375em; height: 1.375em; }
 .chatAccessories .embedAuthor, .chatAccessories .embedDescription, .chatAccessories .embedFields, .chatAccessories .embedFooter, .chatAccessories .embedMedia, .chatAccessories .embedProvider, .chatAccessories .embedTitle { min-width: 0; overflow-wrap: anywhere; }
 .phone .chatAccessories .embed, .phone .chatAccessories .embed .grid:not(.hasThumbnail) { grid-template-columns: minmax(0, 1fr); }
 .phone .embedSuppressButton { inset-inline-end: 0; top: 0; padding: 12px; opacity: 1; z-index: 1; }

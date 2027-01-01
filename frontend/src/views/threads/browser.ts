@@ -18,6 +18,8 @@ export function threadCreationRights(parent: Channel, fromMessage = false) {
   if (allowPrivate) return "private";
 }
 
+export const threadDraft = (channelId: string) => `new-thread:${channelId}`;
+
 export function visibleThread(thread: Channel | undefined, guildId: string, parentId: string): thread is Channel {
   if (!thread || !isThread(thread) || thread.guild_id !== guildId || thread.parent_id !== parentId) return false;
   const barrier = isArchivedThread(thread) ? historyBarrier(thread, guildId) : channelBarrier(thread, guildId);

@@ -1,35 +1,382 @@
-.pickerSection { position: relative; }
-.pickerSection + .pickerSection { margin-top: var(--space-8); }
-.pickerSectionHeader {
+.pickerChrome {
+  --picker-gutter: var(--space-16);
+  --picker-rail: calc(var(--space-64) + var(--space-8));
+  --picker-list: var(--background-surface-higher);
+  --picker-header: calc(var(--space-40) + var(--picker-gutter));
+  --picker-glow: linear-gradient(90deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end));
+  --picker-glow-opacity: .8;
+  --picker-badge-tint: .8;
+  --picker-badge-text: var(--text-overlay-light);
+  --picker-badge-icon: var(--icon-overlay-light);
+}
+.theme-light .pickerChrome {
+  --picker-glow-opacity: .4;
+  --picker-badge-tint: .3;
+  --picker-badge-text: var(--text-strong);
+  --picker-badge-icon: var(--icon-strong);
+}
+
+.expressionPickerLayer .pickerChrome.positionContainer { margin-inline-end: var(--space-16); max-height: none; max-width: calc(100vw - 32px); pointer-events: auto; width: 544px; }
+.pickerChrome.pickerChrome .contentWrapper {
+  border: 0;
+  border-radius: var(--radius-lg);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.pickerChrome .contentWrapper::after { border-radius: inherit; box-shadow: inset 0 0 0 1px var(--border-subtle); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: 7; }
+.pickerChrome.pickerChrome[data-emoji-only=true] .contentWrapper { grid-template-rows: minmax(0, 1fr); }
+.pickerHeightHandle { cursor: ns-resize; height: var(--space-16); inset: 0 0 auto; position: absolute; touch-action: none; z-index: 8; }
+.pickerHeightHandle::before {
+  border: 1px solid var(--border-normal);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-sizing: border-box;
+  content: "";
+  height: calc(var(--radius-lg) + 36px);
+  inset: 0 0 auto;
+  mask-image: linear-gradient(to bottom, currentColor calc(100% - 32px), transparent);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.full-motion .pickerHeightHandle::before { transition: opacity .15s ease-out, border-color .15s ease-out; }
+.pickerHeightHandle:is(:hover, :active)::before { opacity: 1; }
+.pickerHeightHandle:active::before { border-color: var(--border-strong); }
+.pickerHeightHandle > span { background-color: var(--background-mod-strong); border-radius: var(--radius-round); height: 2px; inset-inline: 0; margin-inline: auto; pointer-events: none; position: absolute; top: 9px; transform: translateY(-50%); width: 48px; }
+.full-motion .pickerHeightHandle > span { transition: height .15s ease-out, background-color .15s ease-out; }
+.pickerHeightHandle:hover > span { background-color: var(--icon-subtle); height: 4px; }
+.pickerHeightHandle:active > span { background-color: var(--icon-strong); height: 4px; }
+
+.pickerChrome .expressionNav { align-items: center; align-self: start; display: flex; gap: var(--space-8); transform-origin: top center; }
+.pickerChrome .navList { gap: var(--space-12); }
+.pickerChrome .navActions { align-items: center; display: flex; gap: var(--space-8); margin-inline-start: auto; }
+.pickerChrome .expressionNav .navItem + .navItem { margin-inline-start: 0; }
+.pickerChrome .expressionNav .navButton {
   align-items: center;
-  background: var(--background-base-lower);
+  border: 1px solid transparent;
   box-sizing: border-box;
   color: var(--text-muted);
   display: flex;
-  gap: var(--space-8);
-  height: var(--space-40);
-  padding: 0 var(--space-8) 0 0;
-  position: sticky;
-  text-align: start;
-  top: 0;
-  width: 100%;
+  height: var(--space-32);
+  justify-content: center;
+  padding: 0 var(--space-12);
+  white-space: nowrap;
+}
+.pickerChrome .expressionNav .navButton:hover { background-color: var(--background-mod-normal); color: var(--interactive-text-hover); }
+.pickerChrome .expressionNav .navButtonActive { background-color: var(--background-mod-muted); border-color: var(--border-muted); color: var(--text-default); }
+.pickerChrome .expressionNav :is(.navButton:active, .navButtonActive:is(:hover, :active)) { background-color: var(--background-mod-strong); color: var(--interactive-text-active); }
+.pickerChrome.pickerChrome .contentWrapper:has(.unifiedSearch) { grid-row-gap: 0; grid-template-rows: 0 minmax(0, 1fr); }
+.pickerChrome .contentWrapper:has(.unifiedSearch) > .expressionNav { opacity: 0; pointer-events: none; scale: .96; visibility: hidden; }
+.full-motion .pickerChrome .expressionNav { transition: opacity .25s cubic-bezier(.22, 1, .36, 1) 50ms, scale .25s cubic-bezier(.22, 1, .36, 1) 50ms; }
+.pickerAction svg { height: 20px; width: 20px; }
+.pickerToneIcon { height: 20px; object-fit: contain; width: 20px; }
+
+.pickerChrome.pickerChrome :is(.emojiPickerHeader, .gifHeader) { border-bottom: 0; box-sizing: border-box; gap: var(--space-12); height: var(--picker-header); padding: 0 var(--picker-gutter) var(--picker-gutter); z-index: 3; }
+.pickerChrome.emojiPickerWrapper:not(.emojiPickerHasTabWrapper) > .emojiPicker {
+  background-color: var(--background-surface-high);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high);
+  height: 420px;
+  max-width: calc(100vw - 32px);
+  width: 544px;
+}
+.pickerChrome:not(.emojiPickerHasTabWrapper) > .emojiPicker { --picker-header: calc(var(--space-40) + 2 * var(--picker-gutter)); }
+.pickerChrome.pickerChrome:not(.emojiPickerHasTabWrapper, .positionContainer, .pickerSheet) .emojiPickerHeader { padding-top: var(--picker-gutter); }
+.soundmojiPicker.pickerChrome:not([data-mode=chat]) { --picker-header: calc(var(--space-40) + var(--space-32)); }
+.soundmojiPicker.pickerChrome.pickerChrome:not([data-mode=chat]) > .soundHeader { padding: var(--space-16); }
+.pickerChrome :is(.emojiPicker, .stickerPicker), .soundmojiPicker.pickerChrome { background-color: var(--background-surface-high); grid-template-columns: var(--picker-rail) minmax(0, 1fr); }
+.pickerChrome :is(.bodyWrapper, .stickerPickerBody, .soundmojiPickerBody, .unifiedMain) {
+  background-color: var(--picker-list);
+  border-start-start-radius: var(--radius-md);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+.pickerChrome :is(.bodyWrapper, .stickerPickerBody, .soundmojiPickerBody, .unifiedMain)::before {
+  border-start-start-radius: inherit;
+  box-shadow: inset 1px 1px 0 0 var(--border-subtle);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
   z-index: 5;
 }
-button.pickerSectionHeader { cursor: pointer; }
-button.pickerSectionHeader:hover { color: var(--text-default); }
-.pickerSectionHeader > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pickerSectionChevron { flex: none; }
-.pickerSectionChevron.isCollapsed { transform: rotate(-90deg); }
-.pickerSectionChevron.isCollapsed:dir(rtl) { transform: rotate(90deg); }
-.full-motion .pickerSectionChevron { transition: transform .15s ease-out; }
-.pickerSectionPreview { display: flex; gap: var(--space-4); margin-inline-start: auto; }
-.pickerSectionPreview :is(img, video) { border-radius: var(--radius-xs); height: 24px; object-fit: cover; width: 24px; }
+.pickerChrome :is(.bodyWrapper, .stickerPickerBody, .soundmojiPickerBody, .unifiedMain)::after {
+  background-color: var(--picker-list);
+  content: "";
+  height: var(--space-96);
+  inset: auto 0 0;
+  mask-image: linear-gradient(180deg, transparent 0, 55%, currentColor);
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+.pickerChrome .stickerPickerBody { display: flex; flex-direction: column; }
+.pickerChrome .soundmojiPicker:has(> .soundHeader):not(:has(> .pickerRail)) > :is(.soundmojiPickerBody, .inspector) { grid-column: 1 / 3; }
+.soundmojiPicker.pickerChrome:not(:has(> .pickerRail)) > .soundmojiPickerBody { border-start-start-radius: 0; grid-column: 1 / 3; }
 
-.gifFrontPage { display: flex; flex: 1; flex-direction: column; min-height: 0; position: relative; }
+.pickerChrome.pickerChrome.pickerChrome .pickerRail { background-color: var(--background-surface-high); border-radius: 0; padding-bottom: var(--picker-gutter); top: var(--picker-header); width: var(--picker-rail); }
+.pickerChrome .pickerRailList { padding: 0 var(--space-16); }
+.pickerChrome .pickerRailItem, .pickerChrome .pickerRailItem[data-tight=true] { border-radius: var(--radius-sm); height: 40px; margin-bottom: var(--space-12); width: 40px; }
+.pickerChrome .pickerRailItem[data-kind=icon] {
+  background-color: var(--background-mod-muted);
+  border: 1px solid var(--border-muted);
+  color: var(--icon-default);
+  display: grid;
+  padding: 0;
+  place-items: center;
+}
+.pickerChrome .pickerRailItem[data-kind=icon]:hover { background-color: var(--background-mod-normal); color: var(--icon-strong); }
+.pickerChrome .pickerRailItem[data-kind=icon][data-selected=true] { background-color: var(--background-mod-strong); color: var(--icon-strong); }
+.pickerChrome .pickerRailItem[aria-disabled=true] { cursor: default; opacity: .4; }
+.pickerChrome .pickerRailItem[data-kind=pack]:is(:hover, [data-selected=true]) { background-color: transparent; }
+.pickerChrome .pickerRailItem[data-kind=pack] { overflow: visible; }
+.pickerChrome .pickerRailItem[data-kind=emojiPack] { padding: var(--space-8); }
+.pickerChrome .pickerRailPill { inset-inline-start: calc(var(--space-16) * -1); }
+.pickerChrome .pickerRailLine { background-color: var(--border-subtle); border: 0; height: 1px; margin: 0 auto var(--space-12); width: var(--space-32); }
+.pickerChrome .pickerRailShortcut { background-color: var(--background-surface-high); border-top: 0; height: 56px; padding-bottom: var(--space-16); }
+.pickerChrome .emojiPackBrowseRow { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.pickerChrome .emojiPackBrowseRow .emojiPackBrowseButton { margin-bottom: var(--space-12); }
+.pickerChrome .pickerGuild > svg { border-radius: var(--radius-sm); overflow: hidden; }
+.pickerChrome .pickerGuild foreignObject { mask: none; }
+.pickerChrome :is(.pickerHeader, .soundmojiHeading) .pickerGuild > svg { border-radius: var(--radius-xs); }
+.pickerChrome .pickerGuildLock { background-color: var(--background-surface-high); border: 1px solid var(--background-surface-high); bottom: -1px; box-sizing: border-box; height: 16px; inset-inline-end: -1px; width: 16px; }
+
+.pickerChrome :is(.pickerHeader, .soundmojiHeading) {
+  background-color: transparent;
+  gap: var(--space-8);
+  height: var(--space-40);
+  padding: 0 var(--space-8) var(--space-8) var(--space-16);
+  z-index: 2;
+}
+.pickerChrome :is(.pickerHeader, .soundmojiHeading):dir(rtl) { padding-inline: var(--space-16) var(--space-8); }
+.pickerChrome .pickerHeader::after { content: none; }
+.pickerChrome :is(.pickerHeader, .soundmojiHeading)::before {
+  background-color: var(--picker-list);
+  content: "";
+  inset: 0 0 calc(var(--space-8) * -1);
+  mask-image: linear-gradient(180deg, currentColor 60%, 85%, transparent);
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.pickerChrome :is(.pickerHeader, .soundmojiHeading)[data-locked=true]::before, .pickerChrome .pickerLocked > .soundmojiHeading::before { opacity: 0; }
+.pickerChrome .pickerHeader[data-locked=true][data-stuck=true] { background-color: transparent; }
+.pickerChrome .pickerHeader[data-locked=true][data-stuck=true]::before { opacity: 1; }
+.pickerChrome .pickerHeader[data-locked=true][data-stuck=true]::after { background: var(--picker-glow); content: ""; display: block; height: auto; inset: 0 0 calc(var(--space-8) * -1); mask-image: linear-gradient(180deg, currentColor 60%, 85%, transparent); opacity: var(--picker-glow-opacity); pointer-events: none; position: absolute; top: 0; z-index: -1; }
+.pickerChrome :is(.pickerHeaderButton, .soundmojiHeading > button) { color: var(--text-muted); flex: 1 1 0; gap: var(--space-8); }
+.pickerChrome :is(.emojiSection, .stickerSection, .pickerSection, .soundmojiList > section):hover :is(.pickerHeaderButton, .soundmojiHeading > button) { color: var(--text-default); }
+.pickerChrome :is(.pickerHeaderLabel, .soundmojiTitle, * + .pickerHeaderLabel) { margin: 0; }
+.pickerChrome .pickerPreview { --size: 20px; align-items: center; display: flex; flex: none; margin-block: calc((18px - var(--size)) / 2); margin-inline-start: auto; pointer-events: none; }
+.pickerChrome .pickerPreview[data-framed=true] { --size: 24px; }
+.pickerPreviewItem {
+  background-color: var(--picker-list);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--picker-list);
+  box-sizing: border-box;
+  flex: none;
+  height: var(--size);
+  margin-inline-end: -4px;
+  position: relative;
+  width: var(--size);
+}
+.pickerPreviewItem > * { border-radius: inherit; display: block; height: 100%; object-fit: cover; width: 100%; }
+[data-framed=true] > .pickerPreviewItem { align-items: center; background-image: linear-gradient(var(--background-mod-muted), var(--background-mod-muted)); display: flex; justify-content: center; }
+[data-framed=true] > .pickerPreviewItem > * { border-radius: 0; height: 20px; object-fit: contain; width: 20px; }
+.full-motion .pickerPreviewItem { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.pickerPreviewCount {
+  align-items: center;
+  background: linear-gradient(var(--background-mod-normal), var(--background-mod-normal)) var(--picker-list);
+  border-radius: var(--radius-round);
+  box-shadow: 0 0 0 2px var(--picker-list);
+  box-sizing: border-box;
+  color: var(--text-muted);
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  height: var(--size);
+  justify-content: center;
+  min-width: calc(3ch + 12px);
+  padding: 0 6px;
+  position: relative;
+}
+:is(.pickerHeader, .soundmojiHeading):hover .pickerPreviewCount { background-image: linear-gradient(var(--background-mod-strong), var(--background-mod-strong)); color: var(--text-default); }
+:is(.pickerHeader, .soundmojiHeading):hover .pickerPreviewItem:nth-child(1) { transform: translateX(-6px) rotate(-9deg) scale(1.12); }
+:is(.pickerHeader, .soundmojiHeading):hover .pickerPreviewItem:nth-child(2) { transform: translateX(-3px) rotate(5deg) scale(1.12); }
+:is(.pickerHeader, .soundmojiHeading):hover .pickerPreviewItem:nth-child(3) { transform: translateX(-1px) rotate(-3deg) scale(1.12); }
+
+.pickerChrome .pickerLocked { background: none; isolation: isolate; }
+.pickerChrome .pickerLocked:not(.emojiSection) { position: relative; }
+.pickerChrome .pickerLocked::before { background: var(--picker-glow); content: ""; inset: 0; opacity: var(--picker-glow-opacity); pointer-events: none; position: absolute; z-index: -1; }
+.pickerChrome :is(.emojiSection, .stickerSection, .unifiedNitro).pickerLocked::before {
+  mask-composite: intersect;
+  mask-image: linear-gradient(to bottom, transparent, currentColor var(--fade-start, 0px)), linear-gradient(to top, transparent, currentColor var(--fade-end, 0px));
+}
+.pickerChrome :not(.pickerLocked) + .pickerLocked { --fade-start: 100px; }
+.pickerChrome .pickerLocked:not(:has(+ .pickerLocked)) { --fade-end: 100px; }
+.pickerChrome :not(.pickerLocked) + :is(.emojiSection, .stickerSection, .unifiedNitro).pickerLocked::before { top: -44px; }
+.pickerChrome .unifiedNitro.pickerLocked { --fade-end: 64px; }
+.pickerChrome .nitroDividerTop { height: 41px; padding: 0; position: relative; z-index: 1; }
+.pickerChrome .nitroDividerTop::before, .pickerChrome .nitroDividerTop::after, .pickerChrome .nitroDividerBottom::before {
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-round);
+  bottom: 11px;
+  content: "";
+  display: block;
+  height: 2px;
+  position: absolute;
+}
+.pickerChrome .nitroDividerTop::before { inset-inline: var(--space-16) calc(50% + var(--space-20)); }
+.pickerChrome .nitroDividerTop::after { inset-inline: calc(50% + var(--space-20)) var(--space-8); }
+.pickerChrome .nitroDividerLine { background: none; position: static; }
+.pickerChrome .nitroDividerLine > span { background-color: var(--background-mod-subtle); border: 0; border-radius: var(--radius-sm); color: var(--icon-strong); height: 40px; inset: auto 0 -8px; margin-inline: auto; transform: none; width: 40px; z-index: 1; }
+.pickerChrome .nitroDividerBottom { height: 33px; padding: 0; position: relative; }
+.pickerChrome .nitroDividerBottom::before { bottom: auto; inset-inline: var(--space-16) var(--space-8); top: calc(50% - 1px); }
+
+.pickerChrome .emojiListRow { column-gap: 2px; grid-template-rows: 48px; padding-inline-start: var(--space-12); }
+.emojiPacksOverlay { background-color: var(--picker-list); border-radius: inherit; display: flex; flex-direction: column; inset: 0; overflow: hidden; position: absolute; z-index: 4; }
+.emojiPacksOverlay > * { flex: 1; }
+.pickerChrome.pickerChrome .contentWrapper:has(.emojiPacksOverlay) { grid-template-rows: auto minmax(0, 1fr); padding-top: 16px; }
+.pickerChrome .contentWrapper:has(.emojiPacksOverlay) > .expressionNav.expressionNav { display: flex; }
+.emojiPacksOverlay .emojiPackBrowser::before { content: none; }
+.emojiPacksOverlay .emojiPackHeader { box-sizing: border-box; min-height: 44px; padding: 0 var(--space-16) var(--space-8); }
+.emojiPacksOverlay .emojiPackList { padding-inline: var(--space-16); }
+.pickerChrome :is(.emojiItem, .newEmojiFrame) { border-radius: var(--radius-sm); }
+.pickerChrome .emojiItem.emojiItemSelected { background-color: var(--interactive-background-selected); box-shadow: none; }
+.pickerChrome .emojiItem:has(.lockedEmoji) > .lockedEmoji { opacity: .6; }
+.pickerChrome .emojiLockIconContainer, .pickerChrome .stickerItem[data-locked=true] > .stickerItemLock {
+  align-items: center;
+  background: var(--picker-list);
+  border-radius: var(--radius-round);
+  color: var(--icon-strong);
+  display: flex;
+  height: 16px;
+  inset: auto 3px 3px auto;
+  justify-content: center;
+  width: 16px;
+}
+.pickerChrome .emojiLockIcon { height: 10px; position: static; margin: 0; width: 10px; }
+.pickerChrome .stickerItemLock > svg { height: 10px; width: 10px; }
+.pickerChrome .stickerItem[data-locked=true] > :first-child { filter: none; opacity: .6; }
+.pickerChrome .stickerList { flex: 1; min-height: 0; padding-bottom: 72px; scroll-padding-top: var(--space-40); }
+.pickerChrome .stickerSection { scroll-margin-top: calc(var(--space-40) * -1); }
+.pickerChrome .stickerSection[data-nitro=true] .pickerHeader { margin-bottom: 0; }
+.pickerChrome .stickerGrid { padding-inline-start: var(--space-12); }
+.pickerChrome .stickerPrompt { background-color: var(--background-mod-subtle); border-radius: var(--radius-sm); margin-inline: var(--space-12) var(--space-4); }
+.pickerChrome .soundmojiList { padding-bottom: 72px; box-sizing: border-box; }
+.pickerChrome .soundmojiGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--space-16) var(--space-8); }
+.pickerChrome .soundTile { background: none; }
+.pickerChrome .soundInsert { background: linear-gradient(var(--background-mod-subtle), var(--background-mod-subtle)) var(--background-surface-highest); }
+.pickerChrome .soundmojiList .nitroDividerTop { height: 41px; padding-top: 0; }
+.pickerChrome .soundVolume { margin-inline-start: 0; }
+.pickerChrome .soundVolumeButton { align-items: center; border-radius: var(--radius-sm); color: var(--icon-muted); display: flex; height: 32px; justify-content: center; width: 32px; }
+.pickerChrome .soundVolumeButton:hover { background-color: var(--background-mod-subtle); color: var(--icon-default); }
+.pickerChrome .emojiNitroPill { inset-block-end: 72px; inset-inline: var(--space-8); z-index: 4; }
+
+.pickerChrome.pickerChrome .inspector {
+  background: none;
+  backdrop-filter: blur(40px) saturate(50%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-medium);
+  gap: var(--space-8);
+  grid-column: 2 / 3;
+  grid-row: auto;
+  height: 56px;
+  inset: auto 0 0;
+  isolation: isolate;
+  margin: var(--space-8);
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-8);
+  pointer-events: none;
+  position: absolute;
+  width: auto;
+  z-index: 4;
+}
+.pickerChrome .inspector::before { background-color: var(--background-surface-highest); border-radius: calc(var(--radius-sm) - 1px); content: ""; inset: 0; opacity: .8; position: absolute; z-index: -1; }
+.pickerChrome .inspector .graphicPrimary, .pickerChrome .inspector .graphicPrimary > * { height: 40px; width: 40px; }
+.pickerChrome .inspector .graphicSecondary { margin: 0; }
+.pickerChrome .inspector .textWrapper { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.pickerChrome .inspector .titleSecondary { color: var(--text-muted); }
+.inspectorMark { align-items: center; color: var(--icon-muted); display: flex; flex: none; height: 32px; justify-content: center; width: 32px; }
+.inspectorMark + .inspectorMark { margin-inline-start: calc(var(--space-8) * -1); }
+.pickerChrome .inspectorBadge {
+  align-self: stretch;
+  background: none;
+  border-radius: 0;
+  color: var(--picker-badge-text);
+  gap: 2px;
+  isolation: isolate;
+  margin-block: calc(var(--space-8) * -1);
+  margin-inline-end: calc(var(--space-12) * -1);
+  padding: 0;
+  padding-inline-end: var(--space-12);
+  position: relative;
+}
+.pickerChrome .inspectorBadge::before {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  box-shadow: inset 0 0 0 1px var(--glow);
+  content: "";
+  inset-block: -1px;
+  inset-inline: -16px -1px;
+  mask-image: radial-gradient(ellipse 75px 300% at 0 50%, transparent 20%, currentColor 100%);
+  opacity: var(--picker-badge-tint);
+  position: absolute;
+  z-index: -1;
+}
+.pickerChrome .inspectorBadge:dir(rtl)::before { border-radius: var(--radius-sm) 0 0 var(--radius-sm); mask-image: radial-gradient(ellipse 75px 300% at 100% 50%, transparent 20%, currentColor 100%); }
+.pickerChrome .inspectorBadge[data-rank=popular]::before { --glow: #db803f; background: linear-gradient(268.26deg, #bf5151, #db803f 102.45%); }
+.pickerChrome .inspectorBadge[data-rank=added]::before { --glow: #60a654; background: linear-gradient(268.26deg, #097d8d, #60a654 102.45%); }
+.pickerChrome .inspectorBadge svg { color: var(--picker-badge-icon); height: 14px; width: 14px; }
+
+.emojiPickerWrapper.pickerChrome.isBurstReactionPicker { box-shadow: none; }
+.emojiPickerWrapper.pickerChrome.isBurstReactionPicker::before { content: none; }
+.pickerChrome.isBurstReactionPicker > .emojiPicker { isolation: isolate; }
+.pickerChrome.pickerChrome.pickerChrome.isBurstReactionPicker :is(.emojiPickerHeader, .pickerRail) { background-color: transparent; }
+.pickerChrome.isBurstReactionPicker > .emojiPicker::before {
+  background: var(--custom-premium-colors-premium-gradient-tier-2-tri-color);
+  content: "";
+  filter: blur(16px);
+  height: 160px;
+  inset: 0 -64px auto;
+  mask-composite: intersect;
+  mask-image:
+    radial-gradient(ellipse 47% 68% at 50% 100%, transparent 20%, currentColor 100%),
+    radial-gradient(ellipse 50% 82% at 50% 100%, transparent 20%, currentColor 100%),
+    linear-gradient(180deg, currentColor 40%, transparent);
+  opacity: .35;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.theme-light .pickerChrome.isBurstReactionPicker > .emojiPicker::before { background: var(--picker-glow); opacity: .14; }
+.full-motion .pickerChrome.isBurstReactionPicker > .emojiPicker::before { animation: burstGlow .4s cubic-bezier(.22, 1, .36, 1) backwards; }
+.pickerChrome.isBurstReactionPicker > .emojiPicker::after {
+  background: linear-gradient(to bottom, transparent, var(--background-surface-high)), var(--custom-premium-colors-premium-gradient-tier-2-tri-color);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  content: "";
+  height: 160px;
+  inset: 0 0 auto;
+  mask: linear-gradient(var(--black), var(--black)) content-box exclude, linear-gradient(var(--black), var(--black));
+  padding: 1px 1px 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 8;
+}
+.theme-light .pickerChrome.isBurstReactionPicker > .emojiPicker::after { background: linear-gradient(to bottom, transparent, var(--background-surface-high)), var(--picker-glow); }
+@keyframes burstGlow { from { opacity: 0; transform: translateY(-100px); } }
+
+.pickerChrome .gifPicker { background: none; border-radius: 0; }
+.pickerChrome .gifPicker .gifHeader { background: none; gap: var(--space-12); }
+.gifFrontPage { background-color: var(--picker-list); display: flex; flex: 1; flex-direction: column; min-height: 0; position: relative; }
+.gifFrontPage::after { box-shadow: inset 0 1px 0 0 var(--border-subtle); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: 7; }
 .gifFrontPage > .spinner { margin: auto; }
-.gifFrontPage .gifContent { padding: 0 var(--space-16) var(--space-16); scroll-padding: var(--space-40) 0 var(--space-96); }
-.gifFrontPage:has(.gifCategoryBar) .gifContent { padding-bottom: calc(var(--space-96) + var(--space-8)); }
-.gifFrontPage .gifCategoryBack { padding-inline: var(--space-16); flex: none; }
+.gifFrontPage .gifContent { padding: 0 var(--space-8) var(--space-8) var(--space-16); scroll-padding: var(--space-40) 0 var(--space-96); }
+.gifFrontPage .gifContent:dir(rtl) { padding-inline: var(--space-16) var(--space-8); }
+.gifFrontPage .pickerHeader, .unifiedList .pickerHeader { padding-inline: 0; }
+.gifFrontPage .pickerHeader::before, .unifiedList .pickerHeader::before { inset-inline: calc(var(--space-16) * -1); }
+.gifFrontPage .pickerSection + .pickerSection { margin-top: var(--space-8); }
+.gifFrontPage:has(.gifCategoryBar) .gifContent { padding-bottom: calc(var(--space-96) + 2px); }
+.gifCategoryBack { align-items: center; background: none; box-sizing: border-box; color: var(--text-muted); cursor: pointer; display: flex; flex: none; gap: var(--space-8); height: var(--space-40); padding: 0 var(--space-16) var(--space-8); text-align: start; width: 100%; }
+.gifCategoryBack:hover { color: var(--text-default); }
 .gifCategoryBack > svg:dir(rtl) { transform: scaleX(-1); }
 .gifCategoryBar {
   background-color: var(--background-surface-highest);
@@ -67,57 +414,42 @@ button.pickerSectionHeader:hover { color: var(--text-default); }
   position: absolute;
   text-align: center;
 }
+.full-motion .gifCategoryLabel { transition: background-color .15s ease-out; }
+.gifCategoryTile:hover .gifCategoryLabel { background-color: var(--background-mod-strong); }
 .gifCategoryTile[aria-pressed=true] .gifCategoryLabel { box-shadow: inset 0 0 0 2px var(--border-focus); }
 
 .unifiedSearch { display: flex; flex: 1; min-height: 0; position: relative; }
-.unifiedRail {
+.pickerChrome.pickerChrome.pickerChrome .unifiedSearch > .pickerRail { bottom: auto; flex: none; position: relative; top: 0; }
+.unifiedMain { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.unifiedList { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 var(--space-4) 72px var(--space-12); position: relative; scroll-padding-top: var(--space-40); }
+.unifiedList:dir(rtl) { padding-inline: var(--space-12) var(--space-4); }
+.unifiedList .pickerHeader { padding-inline: var(--space-4) var(--space-8); }
+.unifiedEmojis { display: grid; gap: 2px; grid-template-columns: repeat(auto-fill, 48px); justify-content: space-between; list-style: none; margin: 0; padding: 0; }
+.unifiedEmojis > li { content-visibility: auto; height: 48px; width: 48px; }
+.unifiedNitro.pickerLocked { margin-inline: calc(var(--space-12) * -1) calc(var(--space-4) * -1); padding: 0 var(--space-4) var(--space-16) var(--space-12); }
+.unifiedNitro .pickerHeaderButton { color: var(--text-default); }
+.unifiedStickers { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.pickerChrome .unifiedStickers .stickerItem {
   align-items: center;
-  background: var(--background-base-lower);
-  display: flex;
-  flex: 0 0 48px;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding-block: var(--space-8);
-}
-.unifiedRail button {
+  aspect-ratio: 1;
   background: none;
   border-radius: var(--radius-sm);
-  color: var(--interactive-text-default);
   cursor: pointer;
-  display: grid;
-  height: 32px;
+  display: flex;
+  height: auto;
+  justify-content: center;
   padding: 0;
-  place-items: center;
-  width: 32px;
-}
-.unifiedRail button:is(:hover, [aria-pressed=true]) { background: var(--background-mod-strong); color: var(--interactive-text-active); }
-.unifiedRail button:disabled { cursor: default; opacity: .4; }
-.unifiedMain { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.unifiedList {
-  background: var(--background-base-lower);
-  flex: 1;
-  min-height: 0;
-  overflow: hidden auto;
-  padding: 0 var(--space-8) var(--space-16) 12px;
-  scroll-padding-top: var(--space-40);
-}
-.unifiedEmojis { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
-.unifiedEmojis > li { content-visibility: auto; height: 48px; width: 48px; }
-.unifiedNitro { color: var(--text-muted); padding-block: var(--space-8); }
-.unifiedStickers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, 98px); justify-content: space-between; }
-.unifiedStickers .stickerItem {
-  background: none;
-  border-radius: 4px;
-  box-sizing: border-box;
-  cursor: pointer;
-  display: grid;
-  height: 98px;
-  padding: 1px;
-  place-items: center;
   position: relative;
-  width: 98px;
+  width: auto;
 }
-.unifiedStickers .stickerItem:is(:hover, :focus-visible) { background-color: var(--interactive-background-selected); }
+.pickerChrome .unifiedStickers .stickerItem::before { content: none; }
+.pickerChrome .unifiedStickers .stickerItem[data-inspected=true] { background-color: var(--interactive-background-selected); }
+.unifiedList .gifResults { margin-inline-end: var(--space-8); }
 .unifiedEmpty { color: var(--text-muted); display: grid; flex: 1; place-items: center; }
-.emojiPicker > .unifiedSearch { grid-column: 1 / -1; grid-row: 2 / -1; }
-.stickerPicker > .unifiedSearch { grid-column: 1 / -1; grid-row: 2 / -1; min-height: 0; }
+.emojiPicker > .unifiedSearch, .stickerPicker > .unifiedSearch { grid-column: 1 / -1; grid-row: 2 / -1; min-height: 0; }
+
+.phone .pickerSheet.pickerChrome .contentWrapper { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.phone .pickerChrome .soundmojiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone .pickerChrome .expressionNav .navButton { min-height: 40px; padding-inline: var(--space-8); }
+.phone .pickerChrome .navList { gap: 0; }
+.phone .pickerChrome .navActions { gap: 0; }

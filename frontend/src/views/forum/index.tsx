@@ -19,7 +19,7 @@ import { isNewPost } from "@/stores/forumNew";
 import { missingForumUnreads, useForumUnreadCount } from "@/stores/forumUnreads";
 import { useThreadMessageCount } from "@/stores/threadCount";
 import { ForumPostData, loadArchivedThreads, loadForumPosts, requestForumUnreads, searchThreads, type ArchivedThreadsOptions } from "@/stores/actions/channels";
-import { displayName, relativeTime, timestampFromId } from "@/utils";
+import { displayName, shortAge, timestampFromId } from "@/utils";
 import { formatDate } from "@/utils/dates";
 import { compareIds, idFromTimestamp } from "@/utils/snowflake";
 import { ChannelHeader } from "@/views/channelHeader";
@@ -66,6 +66,7 @@ function PostCard({ post, parent, preview, onOpen, gallery, fallback }: {
   const replies = useThreadMessageCount(post.id);
   const unread = useForumUnreadCount(post.id);
   const fresh = useReadStateStore(() => isNewPost(post));
+  const byDate = useForumOptions(parent).sortOrder === 1;
   const first = readable && preview && typeof preview === "object" ? preview : undefined;
   const restriction = useRelationshipStore(() => first ? messageRestriction(first) : null);
   const { showAuthor, text, filename, thumbnail, warning, reaction } = useMemo(() => postPreview(first, restriction, gallery, fallback), [first, restriction, gallery, fallback]);
@@ -99,12 +100,12 @@ function PostCard({ post, parent, preview, onOpen, gallery, fallback }: {
   const footer = <div className="footer">
     {!gallery && pill}
     <ChatIcon size="xs" /><Text variant="body-sm/medium">{replies}{unread != null && <Text tag="span" variant="body-sm/semibold" color="text-brand"> ({t("z3PEth", { count: unread })})</Text>}</Text>
-    {gallery ? pill : <Tooltip text={t("13euCd", { timestamp: formatDate(timestampFromId(post.id), "LLLL") })}><span className="lastActivity">{relativeTime(timestampFromId(post.last_message_id ?? post.id))}</span></Tooltip>}
+    {gallery ? pill : <Tooltip text={t("13euCd", { timestamp: formatDate(timestampFromId(post.id), "LLLL") })}><span className="lastActivity">{shortAge(timestampFromId(byDate ? post.id : post.last_message_id ?? post.id))}</span></Tooltip>}
   </div>;
   return <div className="forumPost mainCard" onClick={open} onContextMenu={(event) => openContextMenu(event, (onClose) => <ChannelContextMenu channel={post} onClose={onClose} />)}>
     {gallery ? <>
       <div className="galleryHeader">
-        <div className="galleryAuthor">{author}<Text variant="body-xs/normal">{relativeTime(timestampFromId(post.id))}</Text></div>
+        <div className="galleryAuthor">{author}<Text variant="body-xs/normal">{shortAge(timestampFromId(post.id), true)}</Text></div>
         {title}
       </div>
       <div className="galleryBody">
@@ -161,9 +162,9 @@ function SortButton({ channel, view, showResolved, toggleResolved }: {
   }
   return <Popout position="bottom" align="left" shouldShow={open} onRequestOpen={() => setOpen(true)} onRequestClose={() => setOpen(false)}
     renderPopout={({ closePopout }) => menu(closePopout)}>
-    <Button size="small" variant="secondary" className="forumSort" aria-haspopup="menu" aria-label={t(media ? "JxU0wr" : "xyYt8A")}>
-      <ArrowsUpDownIcon size="xs" />{t(defaults.canEditLayout ? "xyYt8A" : "JxU0wr")}<Chevron width={20} height={20} />
-    </Button>
+    <button type="button" className="forumToolbarButton forumSort wc-focus-ring" aria-haspopup="menu" aria-label={t(media ? "JxU0wr" : "xyYt8A")}>
+      <ArrowsUpDownIcon size="xs" /><Text tag="span" variant="body-sm/medium">{t(defaults.canEditLayout ? "xyYt8A" : "JxU0wr")}</Text><Chevron size="custom" width={20} height={20} />
+    </button>
   </Popout>;
 }
 

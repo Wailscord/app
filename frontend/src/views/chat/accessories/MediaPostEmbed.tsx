@@ -78,7 +78,7 @@ function Post({ target, source, channel, crosspost }: { target: Target; source: 
         </button>
       </Popout>}
       <div className="mediaPostCredit">
-        {name && <button className="wc-focus-ring" onClick={open} disabled={busy}>{parent?.name && <ImageSparkleIcon size="sm" />}
+        {name && <button className="wc-focus-ring" onClick={open} disabled={busy}>{parent?.name && <ImageSparkleIcon size="refresh_sm" />}
           <Text tag="span" variant="heading-sm/semibold" color="text-strong">{name}</Text>
         </button>}
         {user && <Text variant="body-sm/medium" color="text-muted">{tx("voIDKa", { authorName: displayName(user, member),

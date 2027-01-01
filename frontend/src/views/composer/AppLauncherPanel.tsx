@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Anchor, AnchoredLayer, Button, ContextMenu, Popout, Scroller, Spinner, Switch, Text, TextInput, Tooltip, useClickOutside, useEscapeLayer, type MenuEntry } from "@/components/common";
+import { Anchor, AnchoredLayer, Button, ContextMenu, Heading, Popout, Scroller, Spinner, Switch, Text, TextInput, Tooltip, useClickOutside, useEscapeLayer, type MenuEntry } from "@/components/common";
 import type { DirectoryApplication } from "@/discord/appDirectory";
 import { ApplicationFlag, applicationFlags } from "@/discord/applicationFlags";
 import { gameIsRestricted } from "@/discord/games";
@@ -7,8 +7,8 @@ import { ChannelType } from "@/discord/types";
 import { launcherCommandAllowed, type LauncherAccess } from "@/discord/launcherCommands";
 import { platformUnsupported } from "@/discord/mainActivity";
 import { t, tx } from "@/i18n";
-import { ArrowsUpDownIcon, BillIcon, FlagIcon, GroupIcon, LinkIcon, MoreHorizontalIcon, SendMessageIcon, ShopIcon } from "@/icons";
-import { appInstallURL, useAppInstallState } from "@/stores/actions/appInstall";
+import { ArrowsUpDownIcon, BillIcon, ChevronSmallRightIcon, GroupIcon, SendMessageIcon, ShopIcon } from "@/icons";
+import { useAppInstallState } from "@/stores/actions/appInstall";
 import { executeCommand, fetchAppCommandIndex, useCommandRevision, type ApplicationCommand, type CommandIndex } from "@/stores/actions/composer";
 import { canLaunchMainActivity, launchMainActivity } from "@/stores/actions/mainActivity";
 import { isThread } from "@/stores/channel";
@@ -16,17 +16,13 @@ import type { DeveloperShelf } from "@/stores/developerShelf";
 import { authorizeActivityOverride, resetApplicationTestMode, testModeOrigin, useApplicationTestMode, useTestModeAttempt, validActivityOverride } from "@/stores/testMode";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUser, useUserStore } from "@/stores/user";
-import { isDeveloperMode, useUserSetting } from "@/stores/userSettings";
 import { snowflake } from "@/utils/snowflake";
-import { ReportApp } from "@/views/chat/message/ReportMessage";
 import { AppBanner } from "@/views/discoverApps/AppBanner";
 import { AppIcon, DirectoryError } from "@/views/discoverApps/AppCard";
 import { AppDescription } from "@/views/discoverApps/AppDescription";
 import Install from "@/views/discoverApps/Install";
-import { openAppInstall, openAppStore, useActivityDM, useActivityPlay } from "@/views/discoverApps/actions";
+import { useActivityDM, useActivityPlay } from "@/views/discoverApps/actions";
 import { usePublicApp } from "@/views/discoverApps/usePublicApp";
-import { useManagementItems } from "@/views/menus/manageApp";
-import { copyText, openModal } from "@/views/menus/shared";
 import { closeAppLauncher, selectAppCommand, type AppLaunch } from "./appLauncher";
 import { recordAppCommand } from "@/views/expression/pickerSettings";
 import { showActionError } from "@/views/menus/alert";
@@ -34,40 +30,15 @@ import { commandPath, type SlashCommand } from "./autocomplete/commands";
 import type { CommandTarget } from "./commandTargets";
 import { installedSelection, launcherCommands, launcherStartLabel, onDemandCommands } from "./launcherCommands";
 import { builtinId, commandScore, useLauncherData, type LauncherData } from "./launcherData";
-import { BackButton, LauncherHome } from "./LauncherHome";
+import { AppControls, LauncherHeader } from "./LauncherHeader";
+import { LauncherHome } from "./LauncherHome";
+import { GhostCommands } from "./LauncherSkeletons";
 import "@/views/discoverApps/directory.css";
 import "@/views/discoverApps/profile.css";
 import "./appLauncher.css";
 import { launcherAppCurrent } from "@/stores/launcherCatalog";
 
 interface AppProps { app: DirectoryApplication; target: CommandTarget }
-function AppControls({ app, target, data }: AppProps & { data: LauncherData }) {
-  const { testMode } = data;
-  const manage = useManagementItems(data.groups.get(app.id), target.channel.guild_id, data.revision, closeAppLauncher);
-  const owner = useUserStore((s) => s.authSession);
-  const developer = useUserSetting(isDeveloperMode);
-  const install = useAppInstallState(app);
-  if (app.id === builtinId) return null;
-  const items: MenuEntry[] = [];
-  if (app.storefront_available) items.push({ type: "item", id: "store", label: t("kRvlKJ"), action: () => {
-    if (launcherAppCurrent(app, testMode, data.developers)) openAppStore(app, { guildId: target.channel.guild_id });
-  } });
-  if (install === "available") items.push({ type: "item", id: "add", label: t("NgXl3C"), action: () => {
-    if (launcherAppCurrent(app, testMode, data.developers)) openAppInstall(app, target.channel.guild_id);
-  } });
-  items.push(...manage);
-  if (owner) items.push({ type: "item", id: "report", label: t("jhJzez"), color: "danger", icon: FlagIcon,
-    action: () => openModal((close) => <ReportApp app={app} owner={owner} source={{ entrypoint: "app_launcher", channelId: target.channel.id }} onClose={close} />) });
-  if (developer) items.push({ type: "item", id: "copy-id", label: t("+NP/b2"), action: () => copyText(app.id, t("eNjAah")) });
-  const link = app.embedded_surfaces?.includes(0) ? `https://discord.com/activities/${app.id}` : install === "available" ? appInstallURL(app) : undefined;
-  return <>
-    {link && <Button size="small" variant="overlay-secondary" icon={LinkIcon} aria-label={t("WqhZss")} onClick={() => copyText(link, t("L/PwZf"))} />}
-    {!!items.length && <Popout align="right" renderPopout={({ closePopout }) => <ContextMenu inline items={items} aria-label={t("AXIHpV")} onClose={closePopout} />}>
-      <Button size="small" variant="overlay-secondary" icon={MoreHorizontalIcon} aria-label={t("AXIHpV")} />
-    </Popout>}
-  </>;
-}
-
 function SendCommand({ command, target }: { command: SlashCommand; target: CommandTarget }) {
   const [busy, setBusy] = useState(false);
   const { available } = command;
@@ -83,15 +54,18 @@ function SendCommand({ command, target }: { command: SlashCommand; target: Comma
       setBusy(false);
     }
   }
-  return <Button size="small" variant="secondary" icon={SendMessageIcon} iconPosition="end" disabled={busy}
+  return <Button size="medium" variant="secondary" icon={SendMessageIcon} iconPosition="end" disabled={busy}
     aria-label={t("UXw6W2", { commandName: command.name })} onClick={() => void send()}>{t("TXNS7S")}</Button>;
 }
 
 function CommandRows({ commands, choose, target }: { commands: SlashCommand[]; choose(command: SlashCommand): void; target?: CommandTarget }) {
   return commands.map((command) => <div key={`${command.root.id}:${command.name}`} className="appLaunchRow">
     <button type="button" className="wc-focus-ring" onClick={() => choose(command)}>
-      <Text variant="heading-sm/semibold" color="text-strong">/{command.displayName}</Text>
-      <Text variant="body-sm/normal" color="text-subtle" lineClamp={2}>{command.description}</Text>
+      <span className="appLaunchRowText">
+        <Text tag="span" variant="body-sm/semibold" color="text-strong">{command.displayName}</Text>
+        <Text tag="span" variant="body-xs/medium" color="text-muted" lineClamp={1}>{command.description}</Text>
+      </span>
+      {(command.builtin || command.options.length > 0 || !target) && <ChevronSmallRightIcon size="md" />}
     </button>
     {target && !command.builtin && !command.options.length && <SendCommand command={command} target={target} />}
   </div>);
@@ -142,39 +116,56 @@ function CommandOrder({ order, onChange }: { order: string; onChange(order: stri
 }
 
 const empty: SlashCommand[] = [];
-function Commands({ app, target, data }: AppProps & { data: LauncherData }) {
-  const owner = useUserStore((s) => s.authSession);
-  const [order, setOrder] = useState("popular");
-  const [intent, setIntent] = useState<{ command: SlashCommand; owner: object; generation: number }>();
-  const [confirming, setConfirming] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+
+function useAppIndex(app: DirectoryApplication, revision: number, needed: boolean) {
   const [loaded, setLoaded] = useState<{ revision: number; index: CommandIndex | null }>();
-  const index = loaded?.revision === data.revision ? loaded.index : undefined;
+  useEffect(() => {
+    if (!needed) return;
+    let mounted = true;
+    const complete = (index: CommandIndex | null) => { if (mounted) setLoaded({ revision, index }); };
+    void fetchAppCommandIndex(app.id).then(complete, () => complete(null));
+    return () => { mounted = false; };
+  }, [needed, app.id, revision]);
+  return loaded?.revision === revision ? loaded.index : undefined;
+}
+
+function useLaunchDetails({ app, target, data }: AppProps & { data: LauncherData }) {
+  const owner = useUserStore((s) => s.authSession);
   const group = data.groups.get(app.id);
   const activity = data.testMode?.app.id !== app.id || data.testMode.activity;
   const play = useActivityPlay(activity && app.bot?.id && !isThread(target.channel) ? app : undefined, closeAppLauncher,
     { from: "launcher", channelId: target.channel.id });
-  const elsewhere = activity && platformUnsupported(app);
   const available = !group && !data.loading && !data.error && !!owner;
   const install = useAppInstallState(app);
   const onDemand = available && install === "available" && !app.custom_install_url &&
     !!app.integration_types_config?.[1]?.oauth2_install_params;
   const developer = data.developers?.has(app.id) === true;
   const needsIndex = onDemand || (available && (!!play || developer));
-  useEffect(() => {
-    if (!needsIndex) return;
-    let mounted = true;
-    const complete = (index: CommandIndex | null) => { if (mounted) setLoaded({ revision: data.revision, index }); };
-    void fetchAppCommandIndex(app.id).then(complete, () => complete(null));
-    return () => { mounted = false; };
-  }, [needsIndex, app.id, data.revision]);
+  const index = useAppIndex(app, data.revision, needsIndex);
   const primary = group ? group.primary : available && play && index && data.access ? onDemandPrimary(index, app, data.access) : undefined;
   const rows = useMemo(() => group?.commands ?? (onDemand && index && data.access ? onDemandCommands(index, app, data.access) : empty),
     [group, onDemand, index, app, data.access]);
-  const { commands, canSort } = useMemo(() => launcherCommands(rows, order), [rows, order]);
-  const ads = app.embedded_surfaces?.includes(0) && app.embedded_activity_config?.displays_advertisements;
-  const recent = useMemo(() => rows.filter((row) => commandScore(data.commandScores, row) > 0)
-    .sort((a, b) => commandScore(data.commandScores, b) - commandScore(data.commandScores, a)).slice(0, 5), [rows, data.commandScores]);
+  const blocked = activity && (isThread(target.channel) ? primary && t("ddSR3v") : platformUnsupported(app) && t("z2YTgJ"));
+  const warn = developer && !primary && !rows.length && (!!group || index?.application_commands.length === 0);
+  return { owner, group, play, onDemand, primary, rows, blocked, warn, loading: data.loading || needsIndex && index === undefined };
+}
+
+type LaunchDetails = ReturnType<typeof useLaunchDetails>;
+
+function PlaySection({ app, data, details: { primary, play, blocked, warn } }: { app: DirectoryApplication; data: LauncherData; details: LaunchDetails }) {
+  if (warn) return <Text className="launchEntryWarning" role="status" variant="body-sm/normal">
+    {tx("s/3hjE", { $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}
+  </Text>;
+  if (blocked) return <Tooltip text={blocked}>
+    <div className="appLaunchPlay"><Button fullWidth disabled>{primary && launcherStartLabel(primary) || t("zKX8Nu")}</Button></div>
+  </Tooltip>;
+  return play && primary ? <ActivityButtons app={app} data={data} primary={primary} play={play} /> : null;
+}
+
+function useCommandChoice({ app, target, data }: AppProps & { data: LauncherData }, { group, onDemand, owner }: LaunchDetails) {
+  const [intent, setIntent] = useState<{ command: SlashCommand; owner: object; generation: number }>();
+  const [confirming, setConfirming] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     if (!confirming || !intent || data.loading) return;
     const current = owner === intent.owner && intent.generation === useLurkingStore.getState().generation &&
@@ -189,35 +180,34 @@ function Commands({ app, target, data }: AppProps & { data: LauncherData }) {
     if (group) selectAppCommand(target, command);
     else if (onDemand && owner) setIntent({ command, owner, generation: useLurkingStore.getState().generation });
   }
-  return <>
-    {intent && !confirming && <Install app={app} owner={intent.owner} generation={intent.generation}
-      close={() => setIntent(undefined)} onUserInstall={() => setConfirming(true)} />}
-    {primary && activity && isThread(target.channel) && <Tooltip text={t("ddSR3v")}>
-      <div className="appLaunchPlay"><Button fullWidth disabled>{launcherStartLabel(primary) || t("zKX8Nu")}</Button></div>
-    </Tooltip>}
-    {elsewhere && <Text role="status" variant="body-sm/normal" color="text-subtle">{t("z2YTgJ")}</Text>}
-    {play && primary && <ActivityButtons app={app} data={data} primary={primary} play={play} />}
-    {(app.is_monetized || ads) && <div className="appLaunchDisclosures">
-      {app.is_monetized && <Text variant="body-sm/normal" color="text-subtle"><ShopIcon size="sm" />{t("8z5B2U")}</Text>}
-      {ads && <Text variant="body-sm/normal" color="text-subtle"><BillIcon size="sm" />{t("5khEk8")}</Text>}
-    </div>}
-    {(data.loading || confirming || needsIndex && index === undefined) ? <Spinner /> :
-      (data.error || unavailable || needsIndex && index === null) ? <Text className="launchStatus" role="alert">{t("mqn873")}</Text> :
-      developer && !primary && !rows.length && (group || index?.application_commands.length === 0) ? <Text className="launchEntryWarning" role="status" variant="body-sm/normal">
-        {tx("s/3hjE", { $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}
-      </Text> : commands.length > 0 ? <>
-        {recent.length > 0 && <div className="appLaunchCommands">
-          <div><Text variant="heading-sm/semibold">{t("acSE0h")}</Text></div>
-          <CommandRows commands={recent} choose={choose} target={group && target} />
-        </div>}
-        <div className="appLaunchCommands">
-          <div><Text variant="heading-sm/semibold">{t("DUU9L3")}</Text>
-            {canSort && <CommandOrder order={order} onChange={setOrder} />}
-          </div>
-          <CommandRows commands={commands} choose={choose} target={group && target} />
-        </div>
-      </> : group && !primary && <Text className="launchStatus" variant="body-sm/normal" color="text-muted">{tx("WoQXT6", { applicationName: app.name })}</Text>}
-  </>;
+  const dialog = intent && !confirming && <Install app={app} owner={intent.owner} generation={intent.generation}
+    close={() => setIntent(undefined)} onUserInstall={() => setConfirming(true)} />;
+  return { choose, dialog, confirming, unavailable };
+}
+
+function Commands({ details, ...props }: AppProps & { data: LauncherData; details: LaunchDetails }) {
+  const { target, data } = props, { rows, group } = details;
+  const [order, setOrder] = useState("popular");
+  const { commands, canSort } = useMemo(() => launcherCommands(rows, order), [rows, order]);
+  const recent = useMemo(() => rows.filter((row) => commandScore(data.commandScores, row) > 0)
+    .sort((a, b) => commandScore(data.commandScores, b) - commandScore(data.commandScores, a)).slice(0, 5), [rows, data.commandScores]);
+  const { choose, dialog, confirming, unavailable } = useCommandChoice(props, details);
+  const loading = details.loading || confirming;
+  if (unavailable) return <Text className="launchStatus" role="alert">{t("mqn873")}</Text>;
+  if (!loading && !commands.length) return dialog;
+  return <div className="appLaunchCommands">
+    {dialog}
+    {!loading && recent.length > 0 && <>
+      <div className="appLaunchCommandsTitle"><Heading variant="heading-xs/semibold">{t("acSE0h")}</Heading></div>
+      <div className="appLaunchRows"><CommandRows commands={recent} choose={choose} target={group && target} /></div>
+    </>}
+    <div className="appLaunchCommandsTitle"><Heading variant="heading-xs/semibold">{t("DUU9L3")}</Heading>
+      {!loading && canSort && <CommandOrder order={order} onChange={setOrder} />}
+    </div>
+    <div className="appLaunchRows" aria-busy={loading}>
+      {loading ? <GhostCommands /> : <CommandRows commands={commands} choose={choose} target={group && target} />}
+    </div>
+  </div>;
 }
 
 function ActivityOverride({ id, shelf }: { id: string; shelf: DeveloperShelf }) {
@@ -266,6 +256,37 @@ function ActivityTags({ app }: { app: DirectoryApplication }) {
   </div>;
 }
 
+function Disclosures({ app }: { app: DirectoryApplication }) {
+  const ads = app.embedded_surfaces?.includes(0) && app.embedded_activity_config?.displays_advertisements;
+  return (app.is_monetized || ads) && <div className="appLaunchDisclosures">
+    {app.is_monetized && <Text variant="body-sm/normal" color="text-subtle"><ShopIcon size="sm" />{t("8z5B2U")}</Text>}
+    {ads && <Text variant="body-sm/normal" color="text-subtle"><BillIcon size="sm" />{t("5khEk8")}</Text>}
+  </div>;
+}
+
+function Application({ app, target, data }: AppProps & { data: LauncherData }) {
+  const details = useLaunchDetails({ app, target, data });
+  const developer = data.developers?.get(app.id);
+  const canEdit = developer && data.access && launcherAppCurrent(developer, data.testMode, data.developers);
+  const activity = app.embedded_surfaces?.includes(0);
+  const preview = activity && snowflake(app.embedded_activity_config?.activity_preview_video_asset_id);
+  return <>
+    {preview && <AppBanner app={app} mode="detail" teamCover={canEdit ? developer.cover_id ?? null : undefined} />}
+    <div className="appLaunchOverview">
+      <div className="appLaunchTitle">
+        <Text variant="heading-xl/semibold" lineClamp={1} color="text-strong">{app.name}</Text>
+        {!!(applicationFlags(app) & ApplicationFlag.Partner) && <Text variant="body-xs/medium" className="appLaunchPartner">{t("LO4f0P")}</Text>}
+      </div>
+      {activity && <ActivityTags app={app} />}
+      {app.description && <AppDescription description={app.description} picker />}
+      {developer && data.developers && <ActivityOverride id={app.id} shelf={data.developers} />}
+      {activity && <PlaySection app={app} data={data} details={details} />}
+    </div>
+    <Disclosures app={app} />
+    <Commands app={app} target={target} data={data} details={details} />
+  </>;
+}
+
 function Details({ app: source, target, data, back }: AppProps & { data: LauncherData; back(): void }) {
   const test = data.testMode?.app.id === source.id ? data.testMode.app : undefined;
   const record = usePublicApp(source.id === builtinId || test ? undefined : source);
@@ -273,38 +294,27 @@ function Details({ app: source, target, data, back }: AppProps & { data: Launche
   const developer = data.developers?.get(source.id);
   const canEdit = developer && data.access && launcherAppCurrent(developer, data.testMode, data.developers);
   const allowed = data.access && app && !gameIsRestricted(app, data.access.nsfwAllowed) && launcherAppCurrent(app, data.testMode, data.developers);
-  const activity = app?.embedded_surfaces?.includes(0);
-  const preview = activity && snowflake(app?.embedded_activity_config?.activity_preview_video_asset_id);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { ref.current?.focus(); }, []);
-  return <Scroller ref={ref} tabIndex={-1} type="thin" role="region" className="launchDetail" aria-label={t("4OP4Uk", { applicationName: app?.name ?? source.name })}>
-    <div className="appLaunchHeader"><BackButton back={back} />{allowed && <AppControls app={app} target={target} data={data} />}</div>
-    {app === undefined ? <Spinner /> : !allowed ? <>
+  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
+  return <Scroller ref={ref} tabIndex={-1} type="thin" fade role="region" className="launchDetail launchEnter" aria-label={t("4OP4Uk", { applicationName: app?.name ?? source.name })}>
+    <LauncherHeader app={app ?? source} scroller={ref} back={back}>
+      {allowed && <AppControls app={app} target={target} data={data} />}
+    </LauncherHeader>
+    <AppIcon app={app ?? source} size={80} />
+    {app === undefined ? <Spinner /> : allowed ? <Application app={app} target={target} data={data} /> : <>
       <DirectoryError />
       {!app && canEdit && data.developers && <div className="appLaunchOverview">
         <Text variant="heading-xl/semibold" lineClamp={1} color="text-strong">{source.name}</Text>
         <ActivityOverride id={source.id} shelf={data.developers} />
       </div>}
-    </> : <>
-      <AppIcon app={app} size={80} />
-      {preview && <AppBanner app={app} mode="detail" teamCover={canEdit ? developer.cover_id ?? null : undefined} />}
-      <div className="appLaunchOverview">
-        <div className="appLaunchTitle">
-          <Text variant="heading-xl/semibold" lineClamp={1} color="text-strong">{app.name}</Text>
-          {!!(applicationFlags(app) & ApplicationFlag.Partner) && <Text variant="body-xs/medium" className="appLaunchPartner">{t("LO4f0P")}</Text>}
-        </div>
-        {activity && <ActivityTags app={app} />}
-        {app.description && <AppDescription description={app.description} />}
-        {developer && data.developers && <ActivityOverride id={app.id} shelf={data.developers} />}
-      </div>
-      <Commands app={app} target={target} data={data} />
     </>}
   </Scroller>;
 }
 
-export default function AppLauncherPanel({ request, anchor }: { request: AppLaunch; anchor: RefObject<HTMLFormElement | null> }) {
+export default function AppLauncherPanel({ request, anchor }: { request: AppLaunch; anchor: RefObject<HTMLElement | null> }) {
   const { target } = request;
   const [home, setHome] = useState(!request.app);
+  const [moved, setMoved] = useState(!home);
   const data = useLauncherData(target.channel.id, home);
   function select(app: DirectoryApplication) {
     const mode = data.testMode;
@@ -319,13 +329,15 @@ export default function AppLauncherPanel({ request, anchor }: { request: AppLaun
     setSelection(undefined);
   }
   function open(app: DirectoryApplication) {
-    if (launcherAppCurrent(app, data.testMode, data.developers)) setSelection(select(app));
+    if (!launcherAppCurrent(app, data.testMode, data.developers)) return;
+    setMoved(true);
+    setSelection(select(app));
   }
   const ref = useRef<HTMLDivElement>(null);
   useEscapeLayer(closeAppLauncher);
   useClickOutside([ref], closeAppLauncher, true, ".appLauncherTrigger, .menuLayer, .modalOuterContainer, .scrim");
-  return <AnchoredLayer layerRef={ref} target={anchor} position="top" align="end" autoInvert={false} clampHeight spacing={8}>
-    {() => <div className="appLaunchPane" role="dialog" aria-label={t("3CNGLK")}>
+  return <AnchoredLayer layerRef={ref} target={anchor} position="top" align="end" clampHeight spacing={24}>
+    {() => <div className="appLaunchPane" data-moved={moved || undefined} role="dialog" aria-label={t("3CNGLK")}>
       {home && <LauncherHome data={data} voice={request.voice} open={open} hidden={!!app} select={(command) => selectAppCommand(target, command)} />}
       {app && <Details key={app.id} app={app} target={target} data={data} back={() => { setHome(true); setSelection(undefined); }} />}
     </div>}

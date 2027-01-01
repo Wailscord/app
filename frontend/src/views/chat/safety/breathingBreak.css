@@ -21,7 +21,6 @@
   gap: var(--space-8);
   text-align: center;
 }
-.breathingBreak .modalActionBarTrailing { width: 100%; }
 .breathingBreak .modalActionBarTrailing .button { flex: 1 1 180px; }
 .breathingBreak .modalActionBarTrailing .buttonText { white-space: normal; }
 .breathingCycle {

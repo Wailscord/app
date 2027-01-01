@@ -3,11 +3,10 @@ import { t } from "@/i18n";
 import type { InviteRole } from "@/stores/actions/guilds";
 import { intToHex, sortRoles } from "@/utils/colors";
 import "@/views/profile/profile.css";
-import "./inviteRoles.css";
 
 export function InviteRoles({ roles }: { roles?: InviteRole[] | null }) {
   if (!roles?.length) return null;
-  return <section className="up-profileSection inviteRoles">
+  return <section className="up-profileSection">
     <Text variant="body-sm/semibold" color="text-strong">{t("stcSfI")}</Text>
     <ul className="up-rolesRoot" aria-label={t("PCs0oo", { numRoles: roles.length })}>
       {sortRoles(roles).map((role) => <li key={role.id} className="up-role">

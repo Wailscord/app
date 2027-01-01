@@ -186,11 +186,11 @@ export function MessageAccessories({ message, channel, compact = false, onSticke
       <CollectibleEmbeds links={collectibleLinks} message={forwarded ?? message} channel={channel} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
     {embedsVisible && shopLinks && !isEditing && !preview &&
       <GameShopEmbeds links={shopLinks} message={forwarded ?? message} channel={channel} spoiler={spoilerEmbeds} edited={message.edited_timestamp} />}
+    {embedsVisible && !forwarded && !isEditing && !preview && message.embeds.map((embed, index) => embed.type === "post_preview" && embed.url &&
+      <MediaPostEmbed key={`${embed.url}:${index}`} url={embed.url} message={message} channel={channel} spoiler={spoilerEmbeds} flags={embed.flags} />)}
     {local && message.state != null && <PendingFiles message={message} />}
     {!componentsV2 && !message.poll && message.attachments.length > 0 && <Attachments attachments={message.attachments}
       voice={hasFlag(message.flags, MessageFlags.IS_VOICE_MESSAGE)} source={preview || isEditing || forwarded ? undefined : message} />}
-    {embedsVisible && !forwarded && !isEditing && !preview && message.embeds.map((embed, index) => embed.type === "post_preview" && embed.url &&
-      <MediaPostEmbed key={`${embed.url}:${index}`} url={embed.url} message={message} channel={channel} spoiler={spoilerEmbeds} flags={embed.flags} />)}
     {embedsVisible && embedAlbums(message.embeds).map((embed, index) => displayEmbed(embed) &&
       !(hasFlag(embed.flags, ACTIVITY_EMBED) && replacesActivityEmbed(components)) &&
       <MessageEmbed key={index} embed={embed} channelId={channel.id} guildId={channel.guild_id} spoiler={spoilerEmbeds} edited={message.edited_timestamp}

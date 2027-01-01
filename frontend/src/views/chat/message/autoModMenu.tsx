@@ -10,6 +10,7 @@ import { useAccess } from "@/stores/channelAccess";
 import { useUserStore } from "@/stores/user";
 import { Permissions } from "@/utils/permissions";
 import { openModal } from "@/views/menus/shared";
+import { sheetIcon } from "./popouts";
 import { openGuildSettings } from "@/views/guilds/settings";
 import { prepareKeywordRule } from "@/views/guilds/settings/autoModDraft";
 
@@ -61,5 +62,5 @@ export function useAutoModFilter(selection: string, guildId: string | null | und
     })) : [create("add-first-rule", "f72Zqb")];
     if (rules.length && rules.length < LIMIT) children.push({ type: "separator" }, create("add-another-rule", "0K5jDE"));
   }
-  return { type: "item", id: "guild-automod-add-selection", label: t("Kkjv1m", { keywordCount: words.length }), icon: ShieldIcon, children };
+  return { type: "item", id: "guild-automod-add-selection", label: t("Kkjv1m", { keywordCount: words.length }), icon: sheetIcon(ShieldIcon), children };
 }

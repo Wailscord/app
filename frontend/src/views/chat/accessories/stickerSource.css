@@ -14,8 +14,6 @@
   cursor: pointer;
 }
 .sourceStickerLearn:hover { text-decoration: underline; }
-.stickerSourcePopout .sourceGuildMore { display: flex; align-items: center; gap: 4px; }
-.stickerSourcePopout .sourceGuildMore[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .sourceStickerGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

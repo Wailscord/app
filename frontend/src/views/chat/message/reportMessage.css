@@ -6,8 +6,6 @@
 }
 .messageReportModal .modalScroller { flex: 1; }
 .messageReportModal .modalBody { flex: 1 1 auto; }
-.messageReportModal .modalActionBarTrailing { width: 100%; }
-.messageReportModal .modalActionBarTrailing > .button { flex: 1; }
 .messageReportPage {
   position: relative;
   display: flex;

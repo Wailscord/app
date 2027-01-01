@@ -104,9 +104,14 @@ export function savedGifs(favorites: GifFavorites, query: string): Gif[] {
 }
 
 const GAP = 12;
+const INSET = 32;
+
+export function gifColumns(width: number, max: number) {
+  return Math.max(1, Math.min(max, Math.floor((width + INSET) / 200)));
+}
 
 export function masonry(gifs: Gif[], width: number) {
-  const columns = Math.max(1, Math.min(8, Math.floor(width / 200)));
+  const columns = gifColumns(width, 8);
   const columnWidth = (width - GAP * (columns - 1)) / columns;
   const heights = new Array<number>(columns).fill(0);
   const tiles = gifs.map((gif) => {

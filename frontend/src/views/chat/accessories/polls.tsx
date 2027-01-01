@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import type { Message, Poll } from "@/discord/types";
-import { Button, Tooltip } from "@/components/common";
-import { CheckmarkSmallIcon } from "@/icons";
+import { Button, cx, Text, TextButton } from "@/components/common";
+import { canMemberInteract } from "@/discord/polls";
+import { CheckmarkLargeIcon, CircleCheckIcon } from "@/icons";
 import { t } from "@/i18n";
 import { announce } from "@/components/common/announce";
-import { getChannel, isLurkingGuild } from "@/stores";
+import { MarkdownNodes, parserFor, RULES } from "@/markdown";
+import { getChannel, getCurrentUserId, isLurkingGuild, useMember } from "@/stores";
 import { votePoll } from "@/stores/actions";
 import { joinPreviewedGuild } from "@/stores/actions/lurking";
 import { guildVerification } from "@/stores/guildVerification";
@@ -23,28 +25,65 @@ export function expiryLabel(expiry: string, now: number): string {
   return t("3SLXAz", { minutes });
 }
 
-export function PollQuestion({ poll }: { poll: Poll }) {
-  return <div className="question">{poll.question.emoji && <AccessoryEmoji emoji={poll.question.emoji} size={24} />}{poll.question.text}</div>;
+const pollRules = Object.fromEntries(
+  ["escape", "emoticon", "text", "strong", "em", "u", "s", "inlineCode", "timestamp"].flatMap((name) => RULES[name] ? [[name, RULES[name]]] : []),
+);
+const parsePoll = parserFor(pollRules);
+
+function PollText({ text }: { text: string }) {
+  const nodes = useMemo(() => parsePoll(text, { inline: true, allowLinks: false, allowHeading: false, allowList: false }), [text]);
+  return <span className="markup pollMarkup"><MarkdownNodes nodes={nodes} /></span>;
 }
 
-function PollAnswer({ answer, message, count, percentage, selected, voted, results, multi, expired, leader, interactive, onSelect }: {
-  answer: Poll["answers"][number]; message: Message; count: number; percentage: number; selected: boolean; voted: boolean;
-  results: boolean; multi: boolean; expired: boolean; leader: boolean; interactive: boolean; onSelect(): void;
-}) {
-  const style = expired && leader ? "victorStyles" : voted ? "votedStyles" : "normalStyles";
-  const content = <span className="answerInner">
-    {results && <span className="votePercentageBar" style={{ width: `${percentage}%` }} />}
-    {answer.poll_media.emoji && <AccessoryEmoji emoji={answer.poll_media.emoji} size={24} />}
-    <span className="answerText">{answer.poll_media.text}</span>
-    {results && <span className="votesData">
-      {interactive ? <AnswerVotes channelId={message.channel_id} messageId={message.id} answerId={answer.answer_id} count={count} /> : <span className="answerVotes">{t("XRkuof", { count })}</span>}
-      <span className="votePercentage">{percentage}%</span>
-    </span>}
-    {results && voted && <Tooltip text={t("8DAM+5")}><span className="pollMyVote"><CheckmarkSmallIcon size="sm" /></span></Tooltip>}
-    {!results && interactive && <span className={`pollSelection ${multi ? "checkbox" : "radio"}`}>{selected && <CheckmarkSmallIcon size="sm" />}</span>}
+export function PollQuestion({ poll }: { poll: Poll }) {
+  return <div className="question">{poll.question.emoji && <AccessoryEmoji emoji={poll.question.emoji} size={24} />}<PollText text={poll.question.text ?? ""} /></div>;
+}
+
+function VotedIcon({ expired, victor }: { expired: boolean; victor: boolean }) {
+  const [color, background] = !expired ? ["var(--brand-500)", "var(--white)"]
+    : victor ? ["var(--control-connected-background-default)", "var(--white)"] : ["var(--icon-strong)", "var(--background-mod-muted)"];
+  return <span className="pollSelection" role="img" aria-label={t("8DAM+5")}>
+    <CircleCheckIcon size="custom" width={24} height={24} color={color} secondaryColor={background} aria-hidden />
   </span>;
-  if (results || !interactive) return <li className={`answer ${style}`}>{content}</li>;
-  return <button className={`answer ${style}${selected ? " selected" : ""}`} onClick={onSelect} role={multi ? "checkbox" : "radio"} aria-checked={selected}>{content}</button>;
+}
+
+function SelectionIcon({ multi, selected }: { multi: boolean; selected: boolean }) {
+  if (multi) return <span className={cx("pollSelection", "pollCheckbox", selected && "pollCheckboxSelected")} aria-hidden="true">
+    {selected && <CheckmarkLargeIcon size="custom" width={17} height={17} color="var(--white)" />}
+  </span>;
+  return <svg className="pollSelection" width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="var(--text-default)" strokeWidth="2" />
+    {selected && <circle cx="12" cy="12" r="5" fill="var(--control-brand-foreground)" />}
+  </svg>;
+}
+
+function PollAnswer({ answer, message, count, percentage, selected, voted, results, multi, expired, leader, interactive, focusable, onSelect }: {
+  answer: Poll["answers"][number]; message: Message; count: number; percentage: number; selected: boolean; voted: boolean;
+  results: boolean; multi: boolean; expired: boolean; leader: boolean; interactive: boolean; focusable: boolean; onSelect(): void;
+}) {
+  const style = expired ? leader && "victorStyles" : voted && "votedStyles";
+  const content = <span className="answerInner">
+    {results && <span className="votePercentageBar" style={{ width: `${percentage}%` }} aria-hidden="true" />}
+    {answer.poll_media.emoji && <AccessoryEmoji emoji={answer.poll_media.emoji} size={24} />}
+    <Text tag="span" variant="body-sm/semibold" color="none" className="answerText"><PollText text={answer.poll_media.text ?? ""} /></Text>
+    {results && <span className="votesData">
+      {interactive ? <AnswerVotes channelId={message.channel_id} messageId={message.id} answerId={answer.answer_id} count={count} />
+        : <Text tag="span" variant="body-xs/semibold" color="none">{t("XRkuof", { count })}</Text>}
+      <Text tag="span" variant="body-md/semibold" color="none">{percentage}%</Text>
+    </span>}
+    {results ? voted && <VotedIcon expired={expired} victor={leader} /> : interactive && <SelectionIcon multi={multi} selected={selected} />}
+  </span>;
+  if (results || !interactive) return <li className={cx("answer", style)}>{content}</li>;
+  return <button type="button" className={cx("answer", selected && "selected")} onClick={onSelect} role={multi ? "checkbox" : "radio"}
+    aria-checked={selected} tabIndex={focusable ? 0 : -1}>{content}</button>;
+}
+
+function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
+  const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
+  if (!step) return;
+  const options = [...event.currentTarget.querySelectorAll<HTMLElement>(".answer")];
+  event.preventDefault();
+  options.at((options.findIndex((option) => option === document.activeElement) + step) % options.length)?.focus();
 }
 
 type PollAction = "view" | "vote" | "remove";
@@ -65,6 +104,8 @@ export function pollBlocked(channelId: string, action: PollAction): boolean {
 }
 
 export function MessagePoll({ message, poll }: { message: Message; poll: Poll }) {
+  const member = useMember(getChannel(message.channel_id)?.guild_id, getCurrentUserId() ?? "");
+  const muted = !!member && !canMemberInteract({ ...member, pending: false });
   const live = useLivePoll(message.channel_id, message.id);
   const interactive = live?.message === message;
   const { closed, now } = usePollClock(poll);
@@ -95,34 +136,36 @@ export function MessagePoll({ message, poll }: { message: Message; poll: Poll })
     if (submitting) return;
     setSelected((previous) => previous.includes(id) ? previous.filter((answer) => answer !== id) : poll.allow_multiselect ? [...previous, id] : [id]);
   };
-  const answers = poll.answers.map((answer) => {
+  const answers = poll.answers.map((answer, index) => {
     const count = counts.find((result) => result.id === answer.answer_id);
     return <PollAnswer key={answer.answer_id} answer={answer} message={message} count={count?.count ?? 0} percentage={percentages.get(answer.answer_id) ?? 0}
       selected={selected.includes(answer.answer_id)} voted={count?.me_voted ?? false} results={results} multi={poll.allow_multiselect} expired={closed}
-      leader={leader > 0 && count?.count === leader} interactive={interactive} onSelect={() => toggle(answer.answer_id)} />;
+      leader={leader > 0 && count?.count === leader} interactive={interactive}
+      focusable={poll.allow_multiselect || (selected.length ? selected.includes(answer.answer_id) : index === 0)} onSelect={() => toggle(answer.answer_id)} />;
   });
   const expiry = closed ? t("e+J3JZ") : poll.expiry && expiryLabel(poll.expiry, now);
-  return <div className="pollContainer normalStylesDefault">
+  return <div className="pollContainer">
     <div className="pollHeader">
       <PollQuestion poll={poll} />
-      {interactive && !closed && <div className="prompt">{t(poll.allow_multiselect ? "yCXvxa" : "9Y2wKO")}</div>}
+      {interactive && !closed && <Text color="text-muted" className="prompt">{t(poll.allow_multiselect ? "yCXvxa" : "9Y2wKO")}</Text>}
     </div>
     {results || !interactive ? <ul className="answersContainer" aria-label={t("sJpqBS")}>{answers}</ul> :
-      <div className="answersContainer" role={poll.allow_multiselect ? "group" : "radiogroup"} aria-label={t("sJpqBS")}>{answers}</div>}
+      <div className="answersContainer" role={poll.allow_multiselect ? "group" : "radiogroup"}
+        aria-label={t("sJpqBS")} onKeyDown={poll.allow_multiselect ? undefined : moveRadio}>{answers}</div>}
     <div className="pollBottomBar">
-      <span className="pollExpiry">
-        {interactive ? <button className="pollTotal" aria-description={t("cHfFql")} onClick={() => {
+      <div className="pollDetails">
+        {interactive ? <TextButton variant="secondary" textVariant="body-sm/medium" aria-description={t("cHfFql")} onClick={() => {
           if (!pollBlocked(message.channel_id, "view")) openPollVoters(message.channel_id, message.id, poll.answers[0].answer_id);
-        }}>{t("XRkuof", { count: total })}</button>
-          : closed ? t("XRkuof", { count: total }) : t("trrip0")}
-        {(interactive || closed) && expiry && <><span className="pollBottomSeparator" />{expiry}</>}
-      </span>
-      {interactive && !closed && <div className="pollActions">
-        {!results && <button className="showResults" disabled={submitting} onClick={() => { setSelected([]); setShowResults(true); }}>{t("/KHAUF")}</button>}
+        }}>{t("XRkuof", { count: total })}</TextButton>
+          : <Text color="text-muted">{closed ? t("XRkuof", { count: total }) : t("trrip0")}</Text>}
+        {(interactive || closed) && expiry && <Text color="text-muted">{expiry}</Text>}
+      </div>
+      {interactive && !closed && <>
+        {!results && <TextButton variant="secondary" textVariant="body-sm/medium" disabled={submitting} onClick={() => { setSelected([]); setShowResults(true); }}>{t("/KHAUF")}</TextButton>}
         {hasVoted ? <Button variant="secondary" size="small" disabled={submitting} onClick={() => void submit([])}>{t("XhQEh8")}</Button>
           : results ? <Button variant="secondary" size="small" onClick={() => setShowResults(false)}>{t("gNj6In")}</Button>
-          : <Button size="small" disabled={submitting || selected.length === 0} onClick={() => void submit(selected)}>{t("JwkNU4")}</Button>}
-      </div>}
+          : <Button size="small" disabled={submitting || muted || selected.length === 0} onClick={() => void submit(selected)}>{t("JwkNU4")}</Button>}
+      </>}
     </div>
   </div>;
 }

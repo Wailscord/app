@@ -5,6 +5,7 @@ import { parseMessage } from "@/markdown";
 import { emit, getChannel, getMessage, useGuildStore, useUserStore } from "@/stores";
 import { useTemplateLinks, watchTemplateLink } from "@/stores/actions/guildTemplates";
 import { DiscordService } from "@/platform/native";
+import { useEventStore } from "@/stores/events";
 import { useLurkingStore } from "@/stores/lurking";
 import { Permissions } from "@/utils/permissions";
 import { useStreamerMode } from "@/views/settings/streamerMode";
@@ -144,4 +145,20 @@ test("spoilers, forwarded and suppressed links, old messages and hidden authors 
   useStreamerMode.setState({ enabled: false });
   emit("RELATIONSHIP_IGNORE_USER_SUCCESS", { userId: "2" });
   expect(render([channelLink, profileLink])).not.toMatch(/Movie night|Robin/);
+});
+
+test("event links show a card only for an event the viewer can see", () => {
+  expect(links("https://discord.com/events/10/20 https://canary.discord.com/events/10/20/30")).toEqual([
+    { guildId: "10", eventId: "20" }, { guildId: "10", eventId: "20", occurrenceId: "30" }]);
+  const event = { id: "20", guild_id: "10", name: "Movie marathon", status: 1, entity_type: 2, channel_id: room.id,
+    scheduled_start_time: "2100-01-01T18:00:00Z", scheduled_end_time: null };
+  emit("GUILD_SCHEDULED_EVENT_CREATE", event);
+  Object.assign(useEventStore.getInitialState(), useEventStore.getState());
+  const html = render([{ guildId: "10", eventId: "20" }]);
+  expect(html).toContain("Movie marathon");
+  expect(html).toContain("Interested");
+  expect(render([{ guildId: "10", eventId: "21" }])).not.toContain("eventInviteCard");
+  emit("GUILD_SCHEDULED_EVENT_UPDATE", { ...event, channel_id: "99" });
+  Object.assign(useEventStore.getInitialState(), useEventStore.getState());
+  expect(render([{ guildId: "10", eventId: "20" }])).not.toContain("eventInviteCard");
 });

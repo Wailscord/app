@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Checkbox, Field, InputWrapper, Modal, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
+import { Button, Checkbox, Field, Modal, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
 import { fieldError, initialAnswers, readInteractionModal, required, submittedComponents, submittedFiles, type Answer, type InteractionModal, type ModalInput } from "@/discord/interactionModal";
 import { t, tx } from "@/i18n";
 import { CircleInformationIcon } from "@/icons";
@@ -43,10 +43,8 @@ function FormInput({ modal, input, value, label = input.label, description, disa
     return input.style === 2 ? <TextArea {...text} rows={4} showCharacterCount /> : <TextInput {...text} />;
   }
   return <Field {...props} ids={ids}>
-    <InputWrapper disabled={disabled} error={!!error}>
-      <InteractionSelect component={input} context={modal} selected={value as string[]} onChange={onChange} disabled={disabled} id={ids.controlId}
-        label={label} descriptionId={description ? ids.descriptionId : undefined} errorId={error ? ids.errorId : undefined} />
-    </InputWrapper>
+    <InteractionSelect component={input} context={modal} selected={value as string[]} onChange={onChange} disabled={disabled} id={ids.controlId}
+      label={label} descriptionId={description ? ids.descriptionId : undefined} errorId={error ? ids.errorId : undefined} />
   </Field>;
 }
 

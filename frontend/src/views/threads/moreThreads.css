@@ -11,9 +11,12 @@
   padding: var(--space-8);
 }
 .moreThreads-title { padding: var(--space-xs) var(--space-xs) 2px; }
-.moreThreads-row { align-items: center; border-radius: 4px; color: var(--text-default); cursor: pointer; display: flex; gap: var(--space-xs); padding: 8px var(--space-xs); }
+.moreThreads-row { align-items: center; border-radius: 4px; color: var(--text-default); column-gap: 1ch; cursor: pointer; display: flex; padding: 8px var(--space-xs); }
 .moreThreads-row:hover { background: var(--background-mod-normal); color: var(--text-strong); }
+.moreThreads-row > :first-child { margin-inline-end: calc(var(--space-xs) - 1ch); }
 .moreThreads-row > svg, .moreThreads-row > :first-child { flex: none; }
-.moreThreads-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moreThreads-bullet, .moreThreads-time { color: var(--text-muted); flex: none; }
+.moreThreads-row:hover .moreThreads-time { color: var(--text-strong); }
+.moreThreads-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .threadBrowserModal .modalHeader { display: none; }
 .threadBrowserModal .modalBodyInner { padding: 0; }

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, Popout, Text } from "@/components/common";
+import { Popout, Text, TextButton } from "@/components/common";
 import type { Channel, ForumTag } from "@/discord/types";
 import { t } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@/icons";
@@ -26,10 +26,10 @@ export function TagFilter({ channel, selected, onChange }: TagFilterProps) {
     if (!next.delete(id)) next.add(id);
     onChange(next);
   }
-  const chip = (tag: ForumTag) => <Button key={tag.id} size="small" variant={selected.has(tag.id) ? "brand" : "secondary"} aria-pressed={selected.has(tag.id)}
+  const chip = (tag: ForumTag) => <button type="button" key={tag.id} className="forumFilterTag wc-focus-ring" aria-pressed={selected.has(tag.id)}
     aria-label={t("iyRTLm", { tagName: tag.name })} onClick={() => toggle(tag.id)} onContextMenu={(event) => openTagMenu(event, tag)}>
     <TagLabel tag={tag} guildId={channel.guild_id} />
-  </Button>;
+  </button>;
   if (!tags.length) return null;
   const Chevron = open ? ChevronSmallUpIcon : ChevronSmallDownIcon;
   return <>
@@ -38,11 +38,12 @@ export function TagFilter({ channel, selected, onChange }: TagFilterProps) {
       renderPopout={({ closePopout }) => <div className="forumTagPopout" role="dialog" aria-label={t("TdqRTh")}>
         <div className="forumTagPopout-header"><Text variant="heading-sm/semibold">{t("HPu3kq")}</Text><span className="forumTagCount body-xs/medium">{selected.size}</span></div>
         <div className="forumTags scroller-thin">{tags.map(chip)}</div>
-        <Button size="small" variant="link" onClick={() => { onChange(new Set()); closePopout(); }}>{t("98EPQP")}</Button>
+        <div className="forumTagPopout-separator" />
+        <TextButton onClick={() => { onChange(new Set()); closePopout(); }}>{t("98EPQP")}</TextButton>
       </div>}>
-      <Button size="small" variant="secondary" aria-label={t(selected.size ? "IkpM1T" : "9vKK/N")} aria-haspopup="dialog">
-        {selected.size ? <span className="forumTagCount body-xs/medium">{selected.size}</span> : t("fZ8hzm")}<Chevron width={20} height={20} />
-      </Button>
+      <button type="button" className="forumToolbarButton wc-focus-ring" aria-label={t(selected.size ? "IkpM1T" : "9vKK/N")} aria-haspopup="dialog">
+        {selected.size ? <span className="forumTagCount body-xs/medium">{selected.size}</span> : t("fZ8hzm")}<Chevron size="custom" width={20} height={20} />
+      </button>
     </Popout>}
   </>;
 }

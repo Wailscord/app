@@ -142,7 +142,7 @@ function BottomBar({ messages, requests, jump, atBottom }: {
   return jump.returnTo ? <ReplyReturnBar onJump={jump.returnTo} /> : <JumpToPresentBar loading={loading} onJump={jump.present} />;
 }
 
-function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; guildId: string | null; readable: boolean }) {
+function ChannelMessageList({ channel, guildId, readable, cozy }: { channel: Channel; guildId: string | null; readable: boolean; cozy?: boolean }) {
   const channelId = channel.id;
   const messages = useChannelMessages(channelId);
   const parent = useChannel(channel.type === ChannelType.PUBLIC_THREAD || channel.type === ChannelType.MEDIA_THREAD ? channel.parent_id : null);
@@ -152,7 +152,7 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
   useClearPublishBumps(channelId);
   const oldestUnreadId = useOldestUnread(channelId);
   const hasUnread = useUnreadHistory(channelId);
-  const compact = useUserSetting(isCompact);
+  const compact = useUserSetting(isCompact) && !cozy;
   const editingStarter = useUIState((s) => !!pinned && s.editing[channelId] === channelId);
   const usersTyping = useTypingUsers(channelId);
   const currentUser = useCurrentUser();
@@ -201,7 +201,7 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
           {!bottom && channel.type === ChannelType.DM && <DirectGreeting channel={channel} />}
           <li className="messagesNavigationHelp" id="messagesNavigationDescription" aria-hidden>{t("Spb3s/")}</li>
         </ol>
-        <div className={cx("scrollerSpacer", rows.length === 0 && "empty")} aria-hidden="true" />
+        <div className={cx("scrollerSpacer", rows.length === 0 && "empty", forum && !top && rows.length === 1 && rows[0].key === channelId && "emptyForum")} aria-hidden="true" />
       </div>
     </Scroller>
     <div className={cx("chatGradientBase", typing ? viewport.atBottom ? "chatTypingGradientAtBottom" : "chatTypingGradientNotAtBottom" : "chatGradient")} />
@@ -221,13 +221,13 @@ function ChannelMessageList({ channel, guildId, readable }: { channel: Channel; 
   </MediaJump>;
 }
 
-export function MessageList({ channelId, guildId }: { channelId: string; guildId: string | null }) {
+export function MessageList({ channelId, guildId, cozy }: { channelId: string; guildId: string | null; cozy?: boolean }) {
   const channel = useChannel(channelId);
   const readable = useCanReadHistory(channel);
   const generation = useMessageStore((s) => s.generation);
   const scope = useEmojiPackScope(channelId, channel?.guild_id);
   if (!channel) return null;
   return <EmojiSourceContext value={readable && !isMessageRequest(channel) ? scope : null}>
-    <ChannelMessageList key={`${channelId}:${generation}:${readable}`} channel={channel} guildId={guildId} readable={readable} />
+    <ChannelMessageList key={`${channelId}:${generation}:${readable}`} channel={channel} guildId={guildId} readable={readable} cozy={cozy} />
   </EmojiSourceContext>;
 }

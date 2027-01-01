@@ -31,11 +31,11 @@ interface BodyProps {
   resolve?: () => Message | undefined;
 }
 
-export function MessagePreview({ message, channel, className, groupStart = true, rich = false, revealSearchHit = false, onMediaMenu, resolve }: BodyProps & {
-  className?: string; groupStart?: boolean; revealSearchHit?: boolean;
+export function MessagePreview({ message, channel, className, groupStart = true, rich = false, cozy = false, revealSearchHit = false, onMediaMenu, resolve }: BodyProps & {
+  className?: string; groupStart?: boolean; cozy?: boolean; revealSearchHit?: boolean;
 }) {
-  const compact = useUserSetting(isCompact);
-  const avatar = useUserSetting(() => !isCompact() || displayCompactAvatars());
+  const compact = useUserSetting(isCompact) && !cozy;
+  const avatar = useUserSetting(displayCompactAvatars) || !compact;
   const barrier = useAccess(() => message.channel_id === channel.id
     ? historyBarrier(channel, message.guild_id ?? channel.guild_id ?? null) : "denied");
   const restriction = useRelationshipStore(() => messageRestriction(message));

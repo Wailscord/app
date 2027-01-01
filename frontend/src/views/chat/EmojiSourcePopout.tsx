@@ -14,14 +14,14 @@ import { getMember } from "@/stores/member";
 import { can } from "@/stores/permission";
 import { getCurrentUser, useCurrentUser } from "@/stores/user";
 import { animateEmoji, useUserSetting } from "@/stores/userSettings";
-import { emojiURL, guildIconURL } from "@/utils/cdn";
+import { emojiURL } from "@/utils/cdn";
 import { Permissions } from "@/utils/permissions";
 import { snowflake } from "@/utils/snowflake";
-import { guildAcronym } from "@/views/guilds/ordering";
 import { joinDiscoveredServer } from "@/views/guilds/visitDiscoveredServer";
 import { openNitroPurchase, openNitroPurchaseForServer } from "@/views/nitroOrbs";
 import { currentEmojiPackScope, openEmojiPacks, useHasEmojiPackTarget, type EmojiPackScope } from "./emojiPackTarget";
 import { lookupEmojiSource, type EmojiSource, type PreviewEmoji } from "./emojiSource";
+import { SourceGuildIdentity } from "./SourceGuildIdentity";
 import "./emojiSource.css";
 
 type CustomEmoji = Extract<MarkdownNode, { type: "customEmoji" }>;
@@ -118,25 +118,15 @@ function Preview({ name, emojis, animate }: { name: string; emojis: PreviewEmoji
   </div>;
 }
 
-function GuildDetails({ guild, animate }: { guild: GuildSource; animate: boolean }) {
+function GuildDetails({ guild, animate, joinShown, close }: { guild: GuildSource; animate: boolean; joinShown: boolean; close(): void }) {
   const joined = useAccess(() => isJoinedGuild(guild.id));
-  const icon = guild.icon && (joined || guild.discoverable) ? guildIconURL({ id: guild.id, icon: guild.icon }, 32, animate) : undefined;
   const [expanded, setExpanded] = useState(false);
   return <section className="sourceGuild">
     <Text variant="body-sm/medium" color="text-subtle">{t(joined ? "ohTzZH" : "eLfh+a")}</Text>
-    <div className="sourceGuildIdentity">
-      {icon ? <img src={icon} alt="" /> : <span aria-hidden="true">{guildAcronym(guild.name)}</span>}
-      <div>
-        <Text variant="heading-sm/semibold">{guild.name}</Text>
-        <Text variant="body-xs/normal" color="text-subtle">
-          {guild.online != null && <span className="sourceGuildOnline">{t("LC+S+m", { membersOnline: guild.online })}</span>}
-          {t(guild.discoverable ? "inyJqO" : "H29mx4")}
-        </Text>
-      </div>
-    </div>
+    <SourceGuildIdentity guild={guild} animate={animate} joinShown={joinShown} close={close} />
     {!joined && guild.previews.length > 1 && <>
       <button type="button" className="sourceGuildMore wc-focus-ring" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t("pnsAS2")}
+        <Text tag="span" variant="body-xs/normal" color="none">{t("pnsAS2")}</Text><ChevronSmallDownIcon size="xs" />
       </button>
       {expanded && <Preview name={guild.name} emojis={guild.previews} animate={animate} />}
     </>}
@@ -232,6 +222,6 @@ function EmojiDetailsContent({ scope, node, source, close, embedded }: DetailsPr
           } : purchase}>{t(tier2 ? "DtK5IG" : "gl/XHJ")}</Button>}
         </>}
       </div>
-      {guild && <GuildDetails guild={guild} animate={animate} />}
+      {guild && <GuildDetails guild={guild} animate={animate} joinShown={description === "xE9WGt"} close={close} />}
   </>;
 }

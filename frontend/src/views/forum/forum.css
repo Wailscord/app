@@ -3,10 +3,14 @@
 .forumScroller { flex: 1; min-width: 0; padding: 24px 16px; }
 .forumContent { max-width: 1000px; margin: 0 auto; }
 .forumView .mainCard { background: var(--background-gradient-high, var(--background-base-low)); border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 8px); }
-.forumFilters { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
-.forumSort { flex-shrink: 0; }
-.forumSort .buttonText { display: flex; align-items: center; gap: 8px; }
-.forumFilterDivider { width: 1px; align-self: stretch; background: var(--border-subtle); }
+.forumFilters { align-items: center; color: var(--text-muted); display: flex; margin-bottom: 20px; }
+.forumToolbarButton { align-items: center; background: var(--control-secondary-background-default); border: 1px solid var(--border-subtle); border-radius: 20px; box-sizing: border-box; color: var(--interactive-text-default); cursor: pointer; display: flex; flex-shrink: 0; gap: 4px; height: 32px; margin-inline-start: 8px; padding-inline: 12px 4px; font-size: 14px; font-weight: 500; }
+.forumToolbarButton:hover { background: var(--control-secondary-background-hover); }
+.forumToolbarButton:active { background: var(--control-secondary-background-active); }
+.forumToolbarButton:has(.forumTagCount) { padding-inline-start: 4px; }
+.forumToolbarButton.forumSort { border-radius: var(--radius-xl); margin: 0; padding-inline: 12px 8px; }
+.forumSort > span { color: var(--interactive-text-default); margin-inline: 8px 4px; }
+.forumFilterDivider { background: var(--border-subtle); border-radius: var(--radius-xs); flex: none; height: 24px; margin-inline: 16px; width: 2px; }
 .forumPost { box-sizing: border-box; display: flex; align-items: start; padding: 12px 10px; min-height: 102px; cursor: pointer; margin-bottom: 16px; color: var(--text-default); overflow: hidden; }
 .forumPost:hover { background: var(--background-surface-high); border-color: var(--border-strong); box-shadow: var(--shadow-low); }
 .forumPost:active { background: var(--interactive-background-active); }
@@ -47,10 +51,11 @@
 .forumGallery .footer { width: 100%; margin-top: 12px; }
 .forumGallery .forumReaction { margin-inline-start: auto; }
 .forumTagRow { flex: 0 1 auto; flex-wrap: wrap; height: 32px; min-width: 0; overflow: hidden; }
-.forumTagPopout { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); display: grid; gap: 12px; justify-items: start; max-width: 360px; padding: 12px; }
-.forumTagPopout-header { align-items: center; display: flex; gap: 8px; }
+.forumTagPopout { background: var(--background-surface-higher); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-medium); box-sizing: content-box; max-width: calc(100vw - 48px); padding: 16px; width: 336px; }
+.forumTagPopout-header { align-items: center; display: flex; gap: 8px; margin-bottom: 8px; padding: 4px 8px; }
+.forumTagPopout-separator { background: var(--border-subtle); height: 1px; margin: 16px 4px 8px; }
 .forumTagPopout > .forumTags { flex-wrap: wrap; max-height: 320px; overflow-y: auto; }
-.forumTagCount { background: var(--brand-500); border-radius: 8px; color: var(--white); min-width: 16px; padding: 0 4px; text-align: center; }
+.forumTagCount { background: var(--brand-500); border-radius: 50%; box-sizing: content-box; color: var(--white); min-width: 16px; padding: 2px; text-align: center; }
 .forumNewPosts { background: var(--background-mod-subtle); border-radius: var(--radius-sm); cursor: pointer; margin-bottom: 16px; padding: 8px; text-align: center; }
 .forumNewPosts:hover { background: var(--background-mod-normal); }
 .forumFirstPost { align-items: center; display: flex; flex-direction: column; gap: 4px; padding: 40px 16px; text-align: center; }

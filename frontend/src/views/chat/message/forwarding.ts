@@ -75,6 +75,7 @@ export interface Destination {
   channel?: Channel;
   user?: User;
   guild?: string;
+  members?: string[];
   search: string;
 }
 
@@ -91,7 +92,8 @@ export function forwardDestinations(source: Channel | null, privateOnly = false,
     const name = privateChannelName(dm, users, getFriendNickname);
     if (!name) continue;
     const members = users.map((user) => `${user.username} ${user.global_name ?? ""}`).join(" ");
-    destinations.push({ id: dm.id, name, channel: dm, user: dm.type === ChannelType.DM ? users[0] : undefined, search: `${name} ${members}`.toLocaleLowerCase() });
+    destinations.push({ id: dm.id, name, channel: dm, user: dm.type === ChannelType.DM ? users[0] : undefined,
+      members: dm.type === ChannelType.GROUP_DM ? users.map((user) => displayName(user)) : undefined, search: `${name} ${members}`.toLocaleLowerCase() });
   }
   if (!privateOnly) for (const channel of useChannelStore.getState().channels.values()) {
     if (!channel.name || isPrivateChannel(channel) || !accept(channel)) continue;

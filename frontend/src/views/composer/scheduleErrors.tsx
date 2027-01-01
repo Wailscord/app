@@ -21,7 +21,7 @@ function openLimitOffer() {
   openModal((close) => <IllustratedModal title={t("GNoaxo", { premiumMax })} subtitle={t("YnsakI", { premiumMax })} graphic={proxied(art)} onClose={close}
     footer={<>
       <Button variant="secondary" onClick={() => { close(); navigate("/store"); }}>{t("PcTCB7")}</Button>
-      <Button icon={NitroWheelIcon} onClick={() => { close(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+      <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { close(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
     </>} />);
 }
 

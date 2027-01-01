@@ -15,11 +15,6 @@
   order: -1;
 }
 
-.gifCategoryManager .modalActionBarTrailing,
-.gifCategoryEditor .modalActionBarTrailing {
-  width: 100%;
-}
-
 .gifCategoryList {
   display: flex;
   flex-direction: column;

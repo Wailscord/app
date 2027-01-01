@@ -1,9 +1,13 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type MouseEvent, type ReactNode } from "react";
 import { ChannelType, type Channel, type Message } from "@/discord/types";
 import { PencilIcon, PinIcon, PollsIcon, ThreadIcon } from "@/icons";
-import { Popout, Tag, openContextMenu } from "@/components/common";
+import { Clickable, Popout, Tag, openContextMenu } from "@/components/common";
 import { PinsPopout } from "@/views/pins";
 import { BoostGem } from "@/views/party/Cannon";
+import { openBoostPerks } from "@/views/guildSpace/boosts/BoostPerks";
+import { boostLevelName } from "@/views/guildSpace/boosts/model";
+import { ThreadsPopout } from "@/views/threads";
+import { useUIState } from "@/views/uiState";
 import { t, tx, type FormatValues, type MessageKey } from "@/i18n";
 import { PollResult } from "./PollResult";
 import { GreetingCTA } from "./GreetingCTA";
@@ -20,13 +24,15 @@ import { PremiumNotice } from "./PremiumNotice";
 import { PremiumGroupInvite } from "./PremiumGroupInvite";
 import { PremiumReferral } from "./PremiumReferral";
 import { GuildSpaceSystemMessage } from "./GuildSpaceSystemMessage";
-import { getChannel, getMember, isInterviewChannel, isThread, useCall, useCurrentUser, useGuild, useMember, useChannel, useVoiceStateStore } from "@/stores";
+import { getMember, isInterviewChannel, isThread, useCall, useCurrentUser, useGuild, useMember, useChannel, useVoiceStateStore } from "@/stores";
 import { assetURL, displayName } from "@/utils";
 import { useCallURL } from "@/views/audio/calls";
+import { EditGroupModal } from "@/views/channelHeader/GroupDMTitle";
+import { groupDMName } from "@/views/menus/groupDM";
+import { openModal } from "@/views/menus/shared";
 import { CallJoinLink } from "@/views/channelHeader/CallActions";
 import { callHistory } from "../presentation";
 import { channelPath, navigate } from "@/router";
-import { canOpenChannelTab, useChannelTabs } from "@/router/channelTabs";
 import { ChannelContextMenu } from "@/views/menus";
 import { MessageType } from "../../constants";
 import { useInterview, useInterviewGuild } from "../../interview";
@@ -34,6 +40,7 @@ import { Username } from "../Header";
 import { joinMessageKey } from "./replyCopy";
 import { SystemRow } from "./SystemRow";
 
+const ServerProfile = lazy(() => import("@/views/guilds/ServerProfile"));
 const joinIcon = <img src={assetURL("8b9de960da063cb9.svg")} alt="" />;
 const leaveIcon = <img src={assetURL("53e42368b1409f1a.svg")} alt="" />;
 
@@ -75,6 +82,39 @@ function recipientCopy(message: Message, channel: Channel, values: FormatValues)
   return tx(added ? "MMN2Jq" : removedOther ? "L2FyVq" : "5v2xa8", values);
 }
 
+function editGroup(channel: Channel): FormatValues {
+  const open = () => openModal((close) => <EditGroupModal channel={channel} fallback={groupDMName({ ...channel, name: null })} onClose={close} />);
+  return {
+    editGroupButton: t("5Q9+/L"), onEditGroup: "",
+    $link: (children, key) => <a key={key} className="systemEditGroup" role="button" tabIndex={0} onClick={open}>{children}</a>,
+  };
+}
+
+function pollTitle(message: Message) {
+  const title = message.embeds[0]?.fields?.find((field) => field.name === "poll_question_text")?.value ?? "";
+  const letters = [...title];
+  return letters.length > 50 ? `${letters.slice(0, 49).join("").replace(/[\s.]+$/, "")}\u2026` : title;
+}
+
+function ThreadLink({ id, channel, children }: { id?: string; channel: Channel; children: ReactNode }) {
+  const thread = useChannel(id);
+  const open = (event: MouseEvent) => {
+    if (!id) return;
+    if (event.shiftKey) navigate(channelPath(channel.guild_id ?? null, id));
+    else useUIState.getState().setSidePanel(channel.id, { kind: "thread", panel: { parentChannelId: channel.id, threadId: id } });
+  };
+  return <a role="button" tabIndex={0} onClick={open} onContextMenu={(event) => {
+    if (thread && isThread(thread) && thread.parent_id === channel.id) openContextMenu(event, (close) => <ChannelContextMenu channel={thread} onClose={close} />);
+  }}>{thread?.name ?? children}</a>;
+}
+
+function FollowedServer({ id, children }: { id?: string; children: ReactNode }) {
+  if (!id) return children;
+  return <Popout position="right" renderPopout={({ closePopout }) => <Suspense fallback={null}><ServerProfile id={id} close={closePopout} /></Suspense>}>
+    <a role="button" tabIndex={0}>{children}</a>
+  </Popout>;
+}
+
 function systemCopy(message: Message, channel: Channel, values: FormatValues): [ReactNode, ReactNode] | null {
   function interview(label: MessageKey, fallback: MessageKey): ReactNode {
     return isInterviewChannel(channel) && message.channel_id === channel.id
@@ -85,16 +125,9 @@ function systemCopy(message: Message, channel: Channel, values: FormatValues): [
   const jump = () => { if (reference?.message_id != null) navigate(channelPath(reference.guild_id ?? channel.guild_id ?? null, reference.channel_id ?? channel.id, reference.message_id)); };
   const link = (children: ReactNode, key: string, action?: string) => {
     if (action === "pins") return <Popout key={key} position="bottom" align="right" renderPopout={({ closePopout }) => <PinsPopout channel={channel} onClose={closePopout} />}><a role="button" tabIndex={0}>{children}</a></Popout>;
-    if (action === "thread") return <a key={key} role="button" tabIndex={0}
-      onClick={() => navigate(channelPath(channel.guild_id ?? null, reference?.channel_id))}
-      onContextMenu={event => {
-        if (!useChannelTabs.getState().treatment) return;
-        const thread = getChannel(reference?.channel_id);
-        if (thread && isThread(thread) && thread.guild_id === channel.guild_id && thread.parent_id === channel.id && canOpenChannelTab(thread)) {
-          openContextMenu(event, close => <ChannelContextMenu channel={thread} onClose={close} />);
-        }
-      }}>{children}</a>;
-    return <a key={key} role="button" tabIndex={0} onClick={action === "threads" ? () => navigate(channelPath(channel.guild_id ?? null, channel.id)) : jump}>{children}</a>;
+    if (action === "threads") return <Popout key={key} position="bottom" align="right" renderPopout={({ closePopout }) => <ThreadsPopout channel={channel} onClose={closePopout} />}><a role="button" tabIndex={0}>{children}</a></Popout>;
+    if (action === "thread") return <ThreadLink key={key} id={reference?.channel_id} channel={channel}>{children}</ThreadLink>;
+    return <a key={key} role="button" tabIndex={0} onClick={jump}>{children}</a>;
   };
   switch (message.type) {
     case MessageType.USER_JOIN:
@@ -105,10 +138,10 @@ function systemCopy(message: Message, channel: Channel, values: FormatValues): [
       return [recipientCopy(message, channel, values), message.type === MessageType.RECIPIENT_ADD ? joinIcon : leaveIcon];
     case MessageType.CHANNEL_NAME_CHANGE: {
       const key = channel.type === ChannelType.GROUP_DM ? message.content === "" ? "AI1ZZr" : "geP3rU" : channel.parent_id != null ? "8qFYH7" : "oItgEw";
-      return [tx(key, { ...values, channelName: message.content }), <PencilIcon size="xs" />];
+      return [tx(key, { ...values, ...editGroup(channel), channelName: message.content }), <PencilIcon size="xs" />];
     }
     case MessageType.CHANNEL_ICON_CHANGE:
-      return [tx("4wLp25", values), <PencilIcon size="xs" />];
+      return [tx("4wLp25", { ...values, ...editGroup(channel) }), <PencilIcon size="xs" />];
     case MessageType.CHANNEL_PINNED_MESSAGE:
       return [tx(reference != null ? "yIDvPL" : "R7vZGZ", { ...values, messageOnClick: "message", pinsActionOnClick: "pins", $link: link }), <PinIcon size="sm" />];
     case MessageType.GUILD_BOOST:
@@ -117,10 +150,13 @@ function systemCopy(message: Message, channel: Channel, values: FormatValues): [
     case MessageType.GUILD_BOOST_TIER_3: {
       const multiple = Number(message.content) > 1;
       const tier = message.type > 8 && values.guildName != null;
-      return [tx(tier ? multiple ? "PO9uJD" : "cUfTTE" : multiple ? "yfC9ds" : "57St/7", { ...values, numSubscriptions: Number(message.content) || 1, newTierName: `Level ${message.type - 8}` }), <BoostGem />];
+      const boost = () => { if (channel.guild_id) openBoostPerks(channel.guild_id); };
+      const copy = tx(tier ? multiple ? "PO9uJD" : "cUfTTE" : multiple ? "yfC9ds" : "57St/7", { ...values, numSubscriptions: Number(message.content) || 1, newTierName: boostLevelName(message.type - 8) });
+      return [<span className="systemBoost" onClick={(event) => { if (event.target === event.currentTarget) boost(); }}>{copy}</span>,
+        <Clickable aria-label={t("Gb+BJD")} onClick={boost}><BoostGem /></Clickable>];
     }
     case MessageType.CHANNEL_FOLLOW_ADD:
-      return [tx("47CZc2", { ...values, webhookName: message.content, webhookNameHook: (children, key) => <span key={key}>{children}</span> }), joinIcon];
+      return [tx("47CZc2", { ...values, webhookName: message.content, webhookNameHook: (children, key) => <FollowedServer key={key} id={reference?.guild_id}>{children}</FollowedServer> }), joinIcon];
     case MessageType.THREAD_CREATED:
       return [tx("cZ9Uf2", { ...values, actorName: values.username, actorHook: values.usernameHook, threadName: message.content, threadOnClick: "thread", viewThreadsOnClick: "threads", $link: link }), <ThreadIcon size="md" />];
     case MessageType.THREAD_STARTER_MESSAGE:
@@ -132,7 +168,7 @@ function systemCopy(message: Message, channel: Channel, values: FormatValues): [
     case MessageType.GUILD_JOIN_REQUEST_WITHDRAWN_NOTIFICATION:
       return [interview("Kpkesg", "BMlbE7"), leaveIcon];
     case MessageType.POLL_RESULT:
-      return [tx("VJcK41", { ...values, title: message.embeds[0]?.fields?.find((field) => field.name === "poll_question_text")?.value ?? "", titleOnClick: "message", $link: link }), <PollsIcon size="xs" />];
+      return [tx("VJcK41", { ...values, title: pollTitle(message), titleOnClick: "message", $link: link }), <PollsIcon size="xs" />];
     default:
       return null;
   }

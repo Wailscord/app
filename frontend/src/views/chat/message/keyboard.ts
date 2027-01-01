@@ -28,13 +28,12 @@ export function messageKey(event: MessageKeyEvent) {
     return;
   }
   if (key === "+") return "Plus";
-  if (shiftKey && key.toLowerCase() === "r") return "R";
-  if (shiftKey) return;
+  const shifted = key.toUpperCase();
+  if (shiftKey) return shifted === "P" || shifted === "R" || shifted === "F" || shifted === "T" ? shifted : undefined;
   if (key === "ArrowUp" || key === "ArrowDown" || key === "Backspace") return key;
   if (key === "Escape") return "esc";
   if (key.length === 1) {
-    const letter = key.toUpperCase();
-    return messageShortcuts.find(({ shortcut }) => shortcut === letter)?.shortcut;
+    return shifted === "T" ? "T" : messageShortcuts.find(({ shortcut }) => shortcut === shifted)?.shortcut;
   }
 }
 

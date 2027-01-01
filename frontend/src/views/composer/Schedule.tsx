@@ -1,11 +1,12 @@
 import { useId, useState } from "react";
-import { Button, Clickable, Modal, Text, TextInput, type MenuEntry } from "@/components/common";
+import { Button, Clickable, Modal, Text, type MenuEntry } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { CalendarPlusIcon, CircleXIcon } from "@/icons";
 import { t } from "@/i18n";
 import { scheduleError, scheduleRange, setDraftTime, useScheduledMessages } from "@/stores/scheduledMessages";
 import { useUserStore } from "@/stores/user";
 import { localInstant, localTime } from "@/utils/dates";
+import { DateField, TimeField } from "@/views/events/DateTimeFields";
 import { openModal } from "@/views/menus/shared";
 import "./schedule.css";
 
@@ -66,10 +67,10 @@ function ScheduleDialog({ value, messageId, onClear, onCancel, onSubmit, close }
     <Button variant="secondary" disabled={busy} onClick={onClear ? () => { onClear(); close(); } : cancel}>{t(onClear ? "VkKicb" : "ETE/oC")}</Button>
     <Button type="submit" form={formId} submitting={busy} disabled={busy || !!problem}>{t(messageId ? "VZANAD" : "iQ1SwX")}</Button>
   </>}>
-    <form id={formId} onSubmit={(event) => { event.preventDefault(); void submit(); }} onChange={() => setError("")}>
+    <form id={formId} onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="scheduleFields">
-        <TextInput autoFocus type="date" label={t("pSZKvM")} required disabled={busy} min={localTime(range.min).slice(0, 10)} max={localTime(range.max).slice(0, 10)} value={day} onChange={setDay} />
-        <TextInput type="time" label={t("GOmEb8")} required disabled={busy} value={time} onChange={setTime} error={problem} />
+        <DateField label={t("pSZKvM")} required disabled={busy} min={localTime(range.min).slice(0, 10)} max={localTime(range.max).slice(0, 10)} value={day} onChange={(next) => { setDay(next); setError(""); }} />
+        <TimeField label={t("GOmEb8")} required disabled={busy} value={time} onChange={(next) => { setTime(next); setError(""); }} error={problem} />
       </div>
       {error && !problem && <Text role="alert" color="text-feedback-critical">{error}</Text>}
     </form>
@@ -100,7 +101,7 @@ export function scheduleMenu(channelId: string): MenuEntry {
     return { type: "item", id: label, label: t(label), action: () => setDraftTime(channelId, date.toISOString()) };
   };
   return {
-    type: "item", id: "scheduled_message", icon: CalendarPlusIcon, label: t("3+ii4F"),
+    type: "item", id: "scheduled_message", icon: CalendarPlusIcon, label: t("3+ii4F"), action: () => editTime(channelId),
     children: [choice(9), choice(13), choice(9, true), { type: "separator" },
       { type: "item", id: "custom-time", label: t("stHooC"), action: () => editTime(channelId) }],
   };

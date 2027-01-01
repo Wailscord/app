@@ -16,7 +16,7 @@ import { uploadFiles } from "../fileTransfer";
 import { executeCommand, type CommandOption, type CommandOptionValue } from "@/stores/actions/composer";
 import { typedEmoji } from "../content";
 import { Editor, type EditorHandle } from "../editor/Editor";
-import { openGroupDMModal } from "@/views/menus/groupDM";
+import { openLeaveGroup } from "@/views/menus/groupDM";
 import { scheduledToast } from "../Schedule";
 import { submitDraft, type Expression } from "../submit";
 import { Autocomplete, optionResults, useAutocompleteResults, type AutocompleteAction } from "./Autocomplete";
@@ -78,7 +78,7 @@ function useCommandSubmit(props: CommandInputProps, root: React.RefObject<HTMLDi
       if (builtin === "leave") {
         requireBuiltin(channel, builtin);
         const silent = args.options.some((option) => "value" in option && option.value === true);
-        openGroupDMModal(channel.id, "leave", silent);
+        openLeaveGroup(channel.id, silent);
       } else if (builtin === "gif" || builtin === "sticker") {
         if (!expression) throw new Error(t("xi5aah"));
         requireBuiltin(channel, builtin);

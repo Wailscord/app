@@ -10,8 +10,10 @@ import { t, tx } from "@/i18n";
 import { deleteFailedMessage, deleteMessage, pinMessage, unpinMessage } from "@/stores/actions";
 import { reopenThread } from "@/stores/actions/channels";
 import { ActionError } from "@/stores/actions/messages";
+import { isPhone } from "@/platform/phone";
 import { Permissions } from "@/utils/permissions";
 import { openCreateThread } from "@/views/composer/Creation";
+import { setMessagePopout } from "./popouts";
 import { ReactionPicker } from "./ReactionPicker";
 import { ReportMessage } from "./ReportMessage";
 import { openAlert, showActionError } from "@/views/menus/alert";
@@ -76,7 +78,7 @@ export async function unpin(channel: Channel, messageId: string, allowed: () => 
 
 function DialogMessage({ message, channel, children }: { message: ClientMessage; channel: Channel; children?: ReactNode }) {
   return <>
-    <div className="messageDialogPreview" inert><MessagePreview message={message} channel={channel} /></div>
+    <div className="messageDialogPreview" inert><MessagePreview message={message} channel={channel} rich cozy /></div>
     {children}
   </>;
 }
@@ -174,6 +176,7 @@ export function confirmPinMessage(message: ClientMessage, channel: Channel, skip
 }
 
 export function openReactionPicker(message: ClientMessage, channel: Channel): void {
+  if (!isPhone() && document.querySelector(`.messageListItem [data-message-id="${message.id}"]`)) return setMessagePopout(message.id, "reactions", true);
   openModal((close) => <Modal title={t("lfIHs4")} size="dynamic" onClose={close}>
     <ReactionPicker message={message} channel={channel} onClose={close} />
   </Modal>);

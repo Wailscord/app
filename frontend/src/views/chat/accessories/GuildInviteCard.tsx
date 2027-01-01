@@ -1,5 +1,5 @@
 import { useCallback, useId, useState } from "react";
-import { Button, cx } from "@/components/common";
+import { Button, TextButton, cx } from "@/components/common";
 import { t } from "@/i18n";
 import type { GuildProfile, InviteRole } from "@/stores/actions/guilds";
 import { ProfileDetails } from "@/views/guilds/ProfileDetails";
@@ -28,16 +28,17 @@ export function GuildInviteCard({ profile, roles, label, activate, visit }: {
     onClick={(event) => event.stopPropagation()}>
     <div className="guildInviteViewport">
       <div id={detailsId} ref={measure}>
-        <ProfileDetails guild={profile} collapsed={collapsed} visit={collapsible && expanded ? visit : undefined}>
+        <ProfileDetails guild={profile} collapsed={collapsed} visit={collapsible ? visit : undefined}>
           <InviteRoles roles={roles} />
         </ProfileDetails>
       </div>
     </div>
-    {collapsible && <Button className="guildInviteToggle" size="small" variant={collapsed ? "link" : "secondary"}
-      aria-controls={detailsId} aria-expanded={expanded} aria-label={collapsed ? t("dcl9MQ") : undefined}
-      onClick={() => setExpanded(!expanded)}>{collapsed ? null : t("xdCLeM")}</Button>}
+    {collapsed && <button type="button" className="guildInviteToggle" aria-controls={detailsId} aria-expanded={false} aria-label={t("dcl9MQ")}
+      onClick={() => setExpanded(true)} />}
+    {collapsible && expanded && <TextButton className="guildInviteHide" variant="secondary" textVariant="body-xs/medium"
+      aria-controls={detailsId} aria-expanded onClick={() => setExpanded(false)}>{t("xdCLeM")}</TextButton>}
     <div className="guildInviteFooter">
-      <Button fullWidth size="small" onClick={activate}>{label}</Button>
+      <Button fullWidth size="small" variant="success" onClick={activate}>{label}</Button>
     </div>
   </div>;
 }

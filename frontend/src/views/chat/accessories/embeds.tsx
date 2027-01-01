@@ -19,7 +19,7 @@ import { MediaSlot } from "../mediaPip/MediaSlot";
 import { MediaPlayback } from "../mediaPip/report";
 import { VideoEmbedPlayer } from "./VideoEmbedPlayer";
 import { embedFieldLayout } from "./embedFields";
-import { MediaWarning, ObscuredMedia } from "./attachments";
+import { HideMedia, MediaWarning, ObscuredMedia } from "./attachments";
 import { AttachmentMessage } from "./AttachmentActions";
 import { animatedImage, gifVideo } from "./postedGif";
 import { GifPreview, PostedGifStar } from "./PostedGifControls";
@@ -39,11 +39,13 @@ function EmbedImages({ images, thumbnail = false, animation }: { images: EmbedIm
   const openLink = scope?.openLink;
   const album = images.length > 1;
   const buttons = images.map((media, index) => {
-    const { warning, activate } = tile(index);
+    const { warning, activate, hide } = tile(index);
     const size = fitSize({ width: media.width ?? 400, height: media.height ?? 300, maxWidth: thumbnail ? 80 : 400, maxHeight: thumbnail ? 80 : 300 });
     const className = thumbnail ? "embedThumbnail" : album ? "embedImage" : "embedImage embedMedia";
     const style = { width: size.width, aspectRatio: `${size.width} / ${size.height}` };
-    if (warning) return <div key={index} className={className} style={style}><MediaWarning warning={warning} onReveal={activate} /></div>;
+    if (warning) return <div key={index} className={className} data-hidden={warning} style={style}>
+      {warning === "spoiler" && <img className="obscuredMedia" src={proxied(media.proxy_url ?? media.url)} alt="" loading="lazy" />}
+      <MediaWarning warning={warning} onReveal={activate} /></div>;
     const label = media.description?.trim() || mediaFilename(media) || t("Z0i3Gp");
     const onContextMenu = openLink && ((event: React.MouseEvent) => openLink(event, media.url));
     const gif = animation ?? (!thumbnail && animatedImage(media));
@@ -52,10 +54,12 @@ function EmbedImages({ images, thumbnail = false, animation }: { images: EmbedIm
       onContextMenu={animation && openGif ? (event) => openGif(event, animation) : onContextMenu}>
       <GifPreview gif={gif} label={label} open={activate} />
       <PostedGifStar gif={gif} />
+      {hide && <HideMedia onHide={hide} />}
     </div>;
-    return <button key={index} className={className} style={style} onClick={activate} onContextMenu={onContextMenu}>
-      <img src={proxied(media.proxy_url ?? media.url)} alt={label} width={size.width} height={size.height} loading="lazy" />
-    </button>;
+    const image = <img src={proxied(media.proxy_url ?? media.url)} alt={label} width={size.width} height={size.height} loading="lazy" />;
+    return hide ? <div key={index} className={`${className} revealed`} style={style} onContextMenu={onContextMenu}>
+      <button onClick={activate}>{image}</button><HideMedia onHide={hide} />
+    </div> : <button key={index} className={className} style={style} onClick={activate} onContextMenu={onContextMenu}>{image}</button>;
   });
   return <>
     {album ? <div className="embedImages embedMedia">{buttons}</div> : buttons}
@@ -93,7 +97,8 @@ function EmbedVideo({ embed, video, size, external }: {
   const posterFlags = poster && mediaWarning(poster, false) === "spoiler" ? AttachmentFlags.IS_SPOILER : poster?.flags ?? 0;
   const imageFlags = embed.image && mediaWarning(embed.image, false) === "spoiler" ? AttachmentFlags.IS_SPOILER : embed.image?.flags ?? 0;
   const gallery = useMediaGallery([{ ...video, flags: (video.flags ?? 0) | posterFlags | imageFlags, videoSrc: src, description: embed.title }]);
-  const { warning, activate } = gallery.tile(0);
+  const { warning, activate, hide } = gallery.tile(0);
+  const hideAgain = hide && <HideMedia onHide={hide} />;
   const scope = useContext(AttachmentMessage);
   const openLink = scope?.openLink;
   const onContextMenu = openLink && ((event: React.MouseEvent) => openLink(event, video.url));
@@ -102,11 +107,12 @@ function EmbedVideo({ embed, video, size, external }: {
   const style = { width: size.width, aspectRatio: `${size.width} / ${size.height}` };
   if (warning) return <div className="embedVideo embedMedia" style={style}><MediaWarning warning={warning} onReveal={activate} /></div>;
   if (external?.provider === "youtube" || external?.provider === "tiktok") return <div className="embedVideo embedMedia" style={style} onContextMenu={onContextMenu}>
-    <VideoEmbedPlayer surface="chat" {...external} label={label} poster={posterSrc} />
+    <VideoEmbedPlayer surface="chat" {...external} label={label} poster={posterSrc} />{hideAgain}
   </div>;
   if (external) return <div className="embedVideo embedMedia" style={style} onContextMenu={onContextMenu}>
     {playing ? <EmbeddedFrame src={external.src} label={label} />
       : <>{posterSrc && <img src={proxied(posterSrc)} alt="" />}<button className="embedVideoActions" onClick={() => setPlaying(true)} aria-label={t("R3aFPe")}><PlayIcon size="lg" /></button></>}
+    {hideAgain}
   </div>;
   const item = gifVideo(embed);
   const openGif = scope?.openGif;
@@ -114,7 +120,7 @@ function EmbedVideo({ embed, video, size, external }: {
     onContextMenu={openGif ? (event) => openGif(event, item) : onContextMenu}>
     <GifPreview video={src} gif={item} poster={posterSrc} label={embed.title || t("I5gL2H")} open={activate} />
     <PostedGifStar gif={item} />
-    {gallery.viewer}
+    {hideAgain}{gallery.viewer}
   </div>;
   return <div className="embedVideo embedMedia" style={style} onContextMenu={onContextMenu}>
     {gif ? <>
@@ -122,7 +128,7 @@ function EmbedVideo({ embed, video, size, external }: {
         <video aria-label={label} src={proxied(src)} poster={proxied(posterSrc)} autoPlay={autoPlay} controls={!autoPlay} loop muted playsInline onError={() => setFailed(true)} />}
       <ExpandVideo onOpen={activate} />
     </> : <VideoPlayer src={src} poster={posterSrc} label={label} preload={video.proxy_url ? "metadata" : "none"} onOpen={activate} />}
-    {gallery.viewer}
+    {hideAgain}{gallery.viewer}
   </div>;
 }
 
@@ -237,7 +243,7 @@ function EmbedContent({ embed, original, guildId, channelId, inline, suppressibl
       {thumbnail}
       {(embed.footer || embed.timestamp) && <div className="embedFooter embedMargin">
         {icon && <img className="embedFooterIcon" src={proxied(icon)} alt="" />}
-        <span className="embedFooterText">{embed.footer?.text}{embed.footer && embed.timestamp && <span className="embedFooterSeparator">*</span>}{embed.timestamp && <time dateTime={embed.timestamp}>{calendarFormat(new Date(embed.timestamp))}</time>}</span>
+        <span className="embedFooterText">{embed.footer?.text}{embed.footer && embed.timestamp && <span className="embedFooterSeparator">•</span>}{embed.timestamp && <time dateTime={embed.timestamp}>{calendarFormat(new Date(embed.timestamp))}</time>}</span>
       </div>}
     </div></div>
   </article>;

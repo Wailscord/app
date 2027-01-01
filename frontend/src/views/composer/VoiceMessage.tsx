@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Modal, Tooltip, cx } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { ChannelType, type Channel } from "@/discord/types";
@@ -8,7 +8,8 @@ import { channelPath, navigate } from "@/router";
 import { getChannel, getForumParent, getFriendNickname, getUser, useChannel, useGuild, useUserStore } from "@/stores";
 import { channelIconURL, guildIconURL, userAvatarURL } from "@/utils/cdn";
 import { privateChannelName } from "@/utils/names";
-import { VoicePlayback, mediaTime } from "@/views/chat/accessories/media";
+import { VoicePlayback } from "@/views/chat/accessories/media";
+import { mediaTime } from "@/views/chat/accessories/mediaTime";
 import { ChannelIcon } from "@/views/guilds/ChannelIcon";
 import { useUIState } from "@/views/uiState";
 import { ReplyBar } from "./ReplyBar";
@@ -18,13 +19,26 @@ import "./voiceMessage.css";
 
 type Session = VoiceDraft["session"];
 
-function CaptureWave({ session, live, reduced }: { session: Session; live: boolean; reduced: boolean }) {
+const COLLAPSE_MS = 100;
+
+function collapsed(since: number | undefined, now: number, index: number, count: number) {
+  if (since == null) return 1;
+  const delay = count > 1 ? (1 - index / (count - 1)) * 40 : 0;
+  const progress = Math.max(0, Math.min((now - since - delay) / 60, 1));
+  return 1 - progress * progress;
+}
+
+interface CaptureWaveProps { session: Session; live: boolean; reduced: boolean; collapsing: boolean; onCollapsed(): void }
+
+function CaptureWave({ session, live, reduced, collapsing, onCollapsed }: CaptureWaveProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const levels = useRef<number[]>([]);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const values: number[] = [];
+    const values = levels.current;
+    let since: number | undefined;
     let last = 0, level = 0;
     function draw(now: number) {
       if (!canvas || !ctx) return;
@@ -47,24 +61,26 @@ function CaptureWave({ session, live, reduced }: { session: Session; live: boole
       ctx.beginPath();
       const shift = live && !reduced ? (now - last) / 8 : 0;
       for (let i = 0; i < count; i++) {
-        const height = 2 + (values[values.length - i - 1] ?? 0) * 22;
+        const height = 2 + (values[values.length - i - 1] ?? 0) * 22 * collapsed(since, now, i, count);
         ctx.roundRect(width - shift - 6 * i - 2, (32 - height) / 2, 2, height, 1);
       }
       ctx.fill();
     }
     const observer = new ResizeObserver(() => draw(performance.now()));
     observer.observe(canvas);
-    if (!live) return () => observer.disconnect();
+    if (!live && !collapsing) return () => observer.disconnect();
     let frame = requestAnimationFrame(function tick(now) {
+      if (collapsing) since ??= now;
       draw(now);
+      if (since != null && now - since >= COLLAPSE_MS) return onCollapsed();
       frame = requestAnimationFrame(tick);
     });
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [live, reduced, session]);
+  }, [live, reduced, session, collapsing, onCollapsed]);
   return <canvas ref={ref} className="voiceCaptureWave" aria-hidden />;
 }
 
-function Timer({ start, reduced }: { start?: number; reduced: boolean }) {
+function Timer({ start, recorded, reduced }: { start?: number; recorded?: number; reduced: boolean }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     if (start == null) return;
@@ -72,7 +88,7 @@ function Timer({ start, reduced }: { start?: number; reduced: boolean }) {
     return () => clearInterval(timer);
   }, [start]);
   const warning = seconds >= 1185 ? "urgent" : seconds >= 1170 ? "approaching" : undefined;
-  return <span role="timer" className={cx("voiceTime body-sm/normal", start != null && "recording", warning, reduced && "reduced")}>{mediaTime(seconds)}</span>;
+  return <span role="timer" className={cx("voiceTime body-sm/normal", start != null && "recording", warning, reduced && "reduced")}>{mediaTime(recorded ?? seconds)}</span>;
 }
 
 function Controls({ draft }: { draft: VoiceDraft }) {
@@ -80,22 +96,25 @@ function Controls({ draft }: { draft: VoiceDraft }) {
   const reduced = useReducedMotion();
   const { phase, session } = draft;
   const enabled = phase === "recording" || phase === "recorded";
+  const [settled, setSettled] = useState("url" in draft);
+  const onCollapsed = useCallback(() => setSettled(true), []);
+  const collapsing = "url" in draft && !settled && !reduced;
   useLayoutEffect(() => {
     if (enabled && document.activeElement === document.body) send.current?.focus();
   }, [enabled]);
   return <div className="voiceBar" role="group" aria-label={t("lwy6aX")} aria-busy={!enabled}>
-    {"url" in draft ? <VoicePlayback src={draft.url} seconds={draft.note.duration_secs} waveform={draft.note.waveform} /> :
+    {"url" in draft && !collapsing ? <VoicePlayback src={draft.url} seconds={draft.note.duration_secs} waveform={draft.note.waveform} /> :
       <div className="voiceCapture">
         {phase === "recording" && <Tooltip text={t("hHBkuG")} labelChild={false}>
           <button type="button" className="voiceBarButton" aria-label={t("cmFRF+")} onClick={() => finishVoice(draft)}><StopIcon size="refresh_sm" /></button>
         </Tooltip>}
-        <CaptureWave session={session} live={phase === "recording"} reduced={reduced} />
-        <Timer start={phase === "recording" ? draft.start : undefined} reduced={reduced} />
+        <CaptureWave session={session} live={phase === "recording"} reduced={reduced} collapsing={collapsing} onCollapsed={onCollapsed} />
+        <Timer start={phase === "recording" ? draft.start : undefined} recorded={"note" in draft ? Math.round(draft.note.duration_secs) : undefined} reduced={reduced} />
       </div>}
     <div className="voiceBarDivider" />
     <Tooltip text={t("oyYWHE")} labelChild={false}><button type="button" className="voiceBarButton" aria-label={t("RdK9sV")}
       disabled={phase === "sending"} onClick={() => discardVoice(draft)}><TrashIcon size="refresh_sm" /></button></Tooltip>
-    <Tooltip text={t("TXNS7S")} labelChild={false}><button type="button" ref={send} className="voiceBarButton voiceSend" aria-label={t("+8GStU")}
+    <Tooltip text={t("TXNS7S")} labelChild={false}><button type="button" ref={send} className="button textAreaButton sendButton" aria-label={t("+8GStU")}
       disabled={!enabled} onClick={() => finishVoice(draft, true)} onKeyDown={e => {
         if (e.key !== "Enter") return;
         e.preventDefault();

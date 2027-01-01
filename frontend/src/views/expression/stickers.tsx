@@ -184,8 +184,8 @@ export function useStickerPicker(channelId: string, query: string, favorites: st
     for (const section of inventory) for (const sticker of section.stickers) result.set(sticker.id, { section, sticker });
     return result;
   }, [inventory]);
-  const sections = useMemo(() => {
-    if (query) return searchSections(searchStickers(inventory, query, history, true));
+  const results = useMemo(() => query ? searchSections(searchStickers(inventory, query, history, true)) : undefined, [query, inventory, history]);
+  const rail = useMemo(() => {
     const result: StickerSection[] = [];
     const saved: Sticker[] = [];
     for (const id of favorites) {
@@ -198,8 +198,8 @@ export function useStickerPicker(channelId: string, query: string, favorites: st
     const guild = getGuild(emptyGuild);
     if (guild && !inventory.some((s) => s.id === guild.id)) result.push({ kind: "guild", id: guild.id, name: guild.name, stickers: [] });
     return result.concat(inventory);
-  }, [query, inventory, index, history, favorites, emptyGuild]);
-  return { ...status, index, sections };
+  }, [inventory, index, history, favorites, emptyGuild]);
+  return { ...status, index, rail, sections: results ?? rail };
 }
 
 export function StickerPreview({ sticker, size }: { sticker: Sticker; size: number }) {

@@ -9,6 +9,7 @@ import { GifMedia, GifResults, navigateGifs } from "./GifGrid";
 import { GifSearchResults } from "./GifPicker";
 import { frequentGifs } from "./frequentGifs";
 import { savedGifs, type Gif, type GifFavorites } from "./gifs";
+import { PreviewStack } from "./PickerParts";
 import { useGifSearch, useGifTopics } from "./gifSearch";
 import { useGifSearchLabel } from "./gifSource";
 import { PickerSection, useCollapsedSections } from "./PickerSection";
@@ -20,7 +21,7 @@ import "./pickerRedesign.css";
 const empty: GifFavorites = {};
 
 export function GifThumbnails({ gifs }: { gifs: Gif[] }) {
-  return gifs.slice(0, 3).map((gif) => <GifMedia key={gif.url} src={gif.src} format={gif.format} />);
+  return <PreviewStack total={gifs.length} items={gifs.slice(0, 3).map((gif) => <GifMedia key={gif.url} src={gif.src} format={gif.format} />)} />;
 }
 
 interface Results {

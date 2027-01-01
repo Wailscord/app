@@ -13,7 +13,7 @@ import { useUIState } from "@/views/uiState";
 import { MessageContextMenu } from "../MessageContextMenu";
 import { MessageAccessories } from "../accessories";
 import { AttachmentMessage } from "../accessories/AttachmentActions";
-import { hasFlag, isSystemMessage, MessageFlags } from "../constants";
+import { hasFlag, isSystemMessage, MessageFlags, MessageType } from "../constants";
 import { useAutoModNotices } from "@/stores/autoModNotices";
 import { getHourCycle } from "@/stores/userSettings";
 import { EphemeralNotice } from "./EphemeralNotice";
@@ -24,6 +24,7 @@ import { messageAction } from "./dialogs";
 import { trackShiftKey } from "./keyboard";
 import { EditedMarker, MessageAvatar, MessageHeader, MessageTimestamp } from "./Header";
 import { InteractionHeader, ReplyLine } from "./Reply";
+import { useMessagePopout } from "./popouts";
 import { Toolbar } from "./Toolbar";
 import { highlightsMention } from "./presentation";
 import type { useOfficialMessages } from "./official";
@@ -54,6 +55,7 @@ export const Message = memo(function Message({ message, channel, guildId = chann
   useTimeLabels();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const popout = useMessagePopout((state) => state.id === message.id ? state.kind : undefined);
   const phone = usePhone();
   const me = useCurrentUser();
   const member = useMember(guildId, me?.id);
@@ -74,12 +76,12 @@ export const Message = memo(function Message({ message, channel, guildId = chann
   const contextMenu = (event: MouseEvent, sticker?: StickerItem, attachment?: AttachmentContext, gif?: Gif) => {
     if (deleted) return event.preventDefault();
     const link = !attachment && event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[data-content-link]")?.href : undefined;
-    const emoji = event.target instanceof HTMLImageElement && event.target.dataset.type === "emoji" && event.target.dataset.id
-      ? { id: event.target.dataset.id, animated: /animated(=|%3D)true/.test(event.target.src) } : undefined;
+    const emoji = event.target instanceof HTMLImageElement && event.target.dataset.type === "emoji"
+      ? { id: event.target.dataset.id, name: event.target.dataset.name, animated: /animated(=|%3D)true/.test(event.target.src) } : undefined;
     openContextMenu(event, (close) => <MessageContextMenu message={message} channelId={channel.id} link={link} sticker={sticker} attachment={attachment} gif={gif} emoji={emoji} onClose={close} />);
   };
   return <div className={cx("chatMessage message wrapper", compact ? "compact" : "cozy cozyMessage", groupStart && "groupStart", system && "systemMessage",
-    highlightsMention(message, me?.id, member) && "mentioned", ephemeral && "ephemeral", replying && "replying", reply && "hasReply", refused && "automodMessage",
+    highlightsMention(message, me?.id, member) && "mentioned", ephemeral && "ephemeral", message.type === MessageType.NITRO_NOTIFICATION && "nitroMessage", popout && "selected", message.interaction && message.state === "SENDING" && "interactionSending", replying && "replying", reply && "hasReply", refused && "automodMessage",
     message.thread != null && "hasThread", highlighted && "backgroundFlash", isEditing && "editing", deleted && "deletedMessage", official?.style && "guildOfficialMessage")}
     style={official?.style} aria-description={official && t("GzDTxY")}
     role="article" aria-roledescription={t("BAB0yK")} aria-labelledby={labels} tabIndex={-1} data-message-id={message.id}
@@ -114,6 +116,6 @@ export const Message = memo(function Message({ message, channel, guildId = chann
     {!system && !isEditing && message.content === "" && !compact && <EditedMarker message={message} />}
     <Slot name="message.accessories" props={ctx} />
     {ephemeral && <EphemeralNotice message={message} />}
-    {!isEditing && !deleted && !phone && (hovered || focused) && <Toolbar message={message} channel={channel} />}
+    {!isEditing && !deleted && !phone && (hovered || focused || popout) && <Toolbar message={message} channel={channel} popout={popout} />}
   </div>;
 });

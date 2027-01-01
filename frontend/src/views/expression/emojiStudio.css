@@ -1,14 +1,30 @@
-.emojiStudioBody { display: flex; min-height: 480px; }
-.emojiStudioEditor {
-  align-items: center;
+.modalContainer.emojiStudio { height: 100%; max-height: min(672px, calc(100vh - 80px)); max-width: min(960px, calc(100vw - 80px)); overflow: hidden; }
+.emojiStudio > .modalScroller { height: 100%; padding: 0; }
+.emojiStudio .modalHeader { display: none; }
+.emojiStudio .modalBody { flex: 1; overflow: hidden; }
+.emojiStudio .modalBodyInner { height: 100%; padding: 0; }
+.emojiStudioBody {
   background: url("/dmedia/discord.com/assets/96ba973c7c08a9ce.svg") repeat;
-  border-radius: var(--radius-md);
   display: flex;
-  flex: 1;
-  justify-content: center;
+  height: 100%;
+  isolation: isolate;
   overflow: hidden;
   position: relative;
 }
+.theme-light .emojiStudioBody { background-image: url("/dmedia/discord.com/assets/d19b0a10ace71825.svg"); }
+.emojiStudioBody::after {
+  background: linear-gradient(180deg, var(--background-base-lower), transparent 80px), linear-gradient(0deg, var(--background-base-lower), transparent 88px);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+.emojiStudioEditor { align-items: center; display: flex; flex: 1; justify-content: center; min-width: 0; position: relative; }
+.emojiStudioTitle { align-items: center; display: flex; height: 40px; inset-inline: 0; justify-content: center; pointer-events: none; position: absolute; top: 20px; z-index: 2; }
+.emojiStudio :is(.emojiStudioClose, .emojiStudioReset) { position: absolute; top: 20px; z-index: 3; }
+.emojiStudio .emojiStudioClose { inset-inline-start: 20px; }
+.emojiStudio .emojiStudioReset { inset-inline-end: 20px; }
 .emojiStudioStage { align-items: center; cursor: grab; display: flex; height: 100%; justify-content: center; position: relative; touch-action: none; width: 100%; }
 .emojiStudioStage.dragging { cursor: grabbing; }
 .emojiStudioStage > img { flex: none; max-width: none; position: absolute; will-change: transform; }
@@ -25,23 +41,41 @@
   width: 288px;
 }
 .emojiStudioStage.dragging .emojiStudioFrame { box-shadow: color-mix(in srgb, var(--background-base-lowest) 40%, transparent) 0 0 0 9999px; }
-.emojiStudioFrame > * { opacity: .4; position: absolute; top: calc(100% + 12px); }
-.emojiStudioTools, .emojiStudioFixed { background: var(--background-surface-high); border: 1px solid var(--border-muted); border-radius: 12px; bottom: 16px; position: absolute; }
-.emojiStudioTools { align-items: center; display: flex; inset-inline: 24px; }
-.emojiStudioTools > div { align-items: center; display: flex; gap: var(--space-4); padding: var(--space-4); }
-.emojiStudioTools > .emojiStudioZoom { border-inline-start: 1px solid var(--border-subtle); flex: 1; }
-.emojiStudioZoom > .slider { flex: 1; }
-.emojiStudioFixed { padding: 12px 16px; }
-.emojiStudioReset { inset-inline-end: 12px; position: absolute; top: 12px; }
-.emojiStudioSide { box-sizing: border-box; display: flex; flex: 0 0 288px; flex-direction: column; gap: 24px; padding-inline-start: 24px; }
+.emojiStudioFrame > * { margin-top: 24px; opacity: .4; position: absolute; top: 288px; transition: opacity 170ms ease-out; white-space: nowrap; }
+.emojiStudioStage.dragging .emojiStudioFrame > * { opacity: 0; }
+.emojiStudioTools, .emojiStudioFixed { align-items: center; background-color: var(--background-surface-high); border: 1px solid var(--border-muted); border-radius: 12px; bottom: 24px; display: flex; position: absolute; z-index: 2; }
+.emojiStudioTools { max-width: 480px; width: calc(100% - 48px); }
+.emojiStudioTools > div { align-items: center; display: flex; gap: var(--space-xxs); justify-content: center; padding: var(--space-xxs); }
+.emojiStudioTools > .emojiStudioZoom { border-inline-start: 1px solid var(--border-subtle); flex-grow: 1; }
+.emojiStudioZoom > .slider { flex-grow: 1; }
+.emojiStudioTools .button svg { height: 20px; width: 20px; }
+.emojiStudioFixed { border-color: var(--border-subtle); padding: 12px 16px; }
+.emojiStudioSide {
+  background-color: var(--background-surface-high);
+  border-inline-start: 1px solid var(--border-muted);
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 288px;
+  flex-direction: column;
+  gap: 24px;
+  overflow: hidden auto;
+  padding: 24px;
+  z-index: 2;
+}
 .emojiStudioSide > * { flex: none; }
-.emojiStudioPreviews { display: flex; gap: var(--space-12); list-style: none; margin: 8px 0 0; padding: 0; }
-.emojiStudioPreviews li { align-items: center; aspect-ratio: 1; background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; flex: 1; justify-content: center; }
-.emojiStudioReaction { align-items: center; background: var(--background-mod-subtle); border-radius: 8px; display: flex; font-weight: var(--font-weight-semibold); gap: 6px; padding: 5px 8px; }
-.emojiStudioReaction :is(img, .emojiStudioBlank) { height: 20px; object-fit: contain; width: 20px; }
+.emojiStudioPreviews { display: flex; gap: var(--space-sm); list-style: none; margin: 8px 0 0; padding: 0; }
+.emojiStudioPreviews li { align-items: center; aspect-ratio: 1; background-color: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-sizing: border-box; display: flex; flex: 1; justify-content: center; }
+.emojiStudioReaction { align-items: center; background-color: var(--background-mod-subtle); border-radius: 8px; box-sizing: border-box; display: flex; height: 30px; padding: 2px 6px; }
+.emojiStudioReaction :is(img, .emojiStudioBlank) { height: 20px; margin: 2px; object-fit: contain; width: 20px; }
+.emojiStudioReaction > span:last-child { font-weight: var(--font-weight-semibold); margin-inline-start: 6px; min-width: 12px; text-align: center; }
 .emojiStudioJumbo :is(img, .emojiStudioBlank) { display: block; height: 48px; object-fit: contain; width: 48px; }
-.emojiStudioBlank { background: var(--background-mod-normal); border-radius: 50%; display: inline-block; }
+.emojiStudioBlank { background: url("/dmedia/discord.com/assets/83762ac0469037e2.svg") no-repeat 50% / contain; display: inline-block; opacity: .161; }
+.theme-light .emojiStudioBlank { opacity: .5; }
 .emojiStudioTarget { display: flex; gap: 8px; justify-content: space-between; }
 .emojiStudioTarget > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .emojiStudioTarget > span:last-child { color: var(--text-muted); flex: none; }
-.emojiStudioFoot { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+.emojiStudioFoot { display: flex; flex-direction: column; gap: 12px; margin-block-start: auto; }
+.phone .modalContainer.emojiStudio { max-height: 100%; max-width: 100%; }
+.phone .emojiStudioBody { flex-direction: column; overflow-y: auto; }
+.phone .emojiStudioEditor { flex: 0 0 460px; overflow: hidden; }
+.phone .emojiStudioSide { border-inline-start: 0; border-top: 1px solid var(--border-muted); flex: 1 0 auto; overflow: visible; }

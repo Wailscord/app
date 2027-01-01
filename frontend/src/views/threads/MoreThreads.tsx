@@ -4,7 +4,7 @@ import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { ForumIcon, ThreadIcon } from "@/icons";
 import { channelPath, navigate } from "@/router";
-import { can, getActiveThreads, isForumLike, useUser } from "@/stores";
+import { can, getActiveThreads, isForumLike, isForumPost, useUser } from "@/stores";
 import { useAccess } from "@/stores/channelAccess";
 import { displayAvatarURL, Permissions } from "@/utils";
 import { shortMessageAge } from "@/utils/dates";
@@ -22,11 +22,12 @@ function MoreRow({ thread, close }: { thread: Channel; close(): void }) {
   const owner = useUser(thread.owner_id);
   return <Clickable className="moreThreads-row" onClick={(event) => {
     close();
-    if (thread.guild_id && thread.parent_id) openListedThread(thread.guild_id, thread.parent_id, thread.id, event.shiftKey);
+    if (thread.guild_id && thread.parent_id) openListedThread(thread.guild_id, thread.parent_id, thread.id, isForumPost(thread) ? !event.shiftKey : event.shiftKey);
   }}>
     <Avatar size={16} aria-hidden src={displayAvatarURL(owner ?? { id: thread.owner_id ?? "0", discriminator: "0", avatar: null }, undefined, null)} />
     <span className="moreThreads-name body-sm/normal"><ThreadUnreadDot threadId={thread.id} />{thread.name}</span>
-    <Text tag="span" variant="body-sm/normal" color="text-muted">{shortMessageAge(thread.last_message_id ?? thread.id)}</Text>
+    <span className="moreThreads-bullet body-sm/normal" aria-hidden>&bull;</span>
+    <span className="moreThreads-time body-sm/normal">{shortMessageAge(thread.last_message_id ?? thread.id)}</span>
   </Clickable>;
 }
 

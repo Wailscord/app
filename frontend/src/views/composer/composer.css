@@ -24,7 +24,7 @@
   margin-bottom: var(--custom-chat-input-margin-bottom);
   position: relative;
   text-indent: 0;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease;
   width: 100%;
 }
 
@@ -110,7 +110,9 @@
 }
 
 .channelTextArea .inner {
+  align-items: stretch;
   display: flex;
+  justify-content: flex-start;
   padding-inline-start: calc(var(--space-16) - 1px);
   position: relative;
 }
@@ -119,8 +121,16 @@
   cursor: not-allowed;
 }
 
+.channelTextArea.charCountShowing {
+  --custom-channel-textarea-editor-min-height: calc(var(--custom-channel-textarea-text-area-height) + var(--chat-markup-line-height));
+}
+
 .channelTextArea.charCountShowing .inner {
   min-height: calc(var(--custom-channel-textarea-text-area-height) + var(--space-32));
+}
+
+.channelTextArea.charCountUpsellShowing .inner {
+  min-height: calc(var(--custom-channel-textarea-text-area-height) * 2);
 }
 
 .channelTextArea .textArea {
@@ -148,7 +158,7 @@
 .slateTextArea {
   box-sizing: border-box;
   caret-color: var(--text-default);
-  min-height: var(--custom-channel-textarea-text-area-height);
+  min-height: var(--custom-channel-textarea-editor-min-height, var(--custom-channel-textarea-text-area-height));
   outline: none;
   overflow-wrap: anywhere;
   padding: calc((var(--custom-channel-textarea-text-area-height) - var(--chat-markup-line-height)) / 2) 0;
@@ -381,9 +391,12 @@ button.commandMention:focus-visible {
 .commandBar > span { flex: none; }
 .commandBar > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .commandBarText { color: var(--text-muted); }
-.attachedSticker { margin: 12px 16px 4px; position: relative; width: 48px; }
-.attachedStickerRemove { background: var(--background-surface-high); border-radius: 50%; color: var(--interactive-text-default); cursor: pointer; display: flex; inset-inline-end: -12px; position: absolute; top: -8px; }
+.attachedSticker { padding-block: 10px; padding-inline: 16px 0; }
+.attachedStickerPreview { display: inline-block; margin-inline-end: 4px; position: relative; vertical-align: top; }
+.attachedStickerRemove { background: var(--channeltextarea-background); border-radius: 50%; color: var(--interactive-text-default); cursor: pointer; inset-inline-end: 0; line-height: 0; position: absolute; top: 0; z-index: 1; }
 .attachedStickerRemove:hover { color: var(--interactive-text-hover); }
+.attachedStickerDivider { border-top: thin solid var(--border-subtle); margin-inline-start: 16px; }
+.launcherAnchor { align-self: center; height: 0; visibility: hidden; width: 0; }
 .threadNudge { cursor: pointer; display: flex; gap: 8px; padding: 0 16px 8px; }
 .postMediaPreview { align-items: center; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; justify-content: space-between; padding: 12px 16px; }
 .postMediaPreview > :is(img, video) { border-radius: var(--radius-sm); height: 72px; object-fit: cover; order: 1; width: 72px; }
@@ -432,6 +445,10 @@ button.commandMention:focus-visible {
 .channelTextArea .textAreaButton:enabled:hover {
   background-color: var(--interactive-background-selected);
   color: var(--interactive-text-hover);
+}
+
+.channelTextArea .textAreaButton:enabled:active {
+  color: var(--interactive-text-active);
 }
 
 .channelTextArea .textAreaButton.active .buttonWrapper,
@@ -565,6 +582,9 @@ button.commandMention:focus-visible {
 
 .stackedBars {
   background: var(--background-surface-higher);
+}
+
+.stackedBars:first-child {
   border-start-end-radius: var(--radius-sm);
   border-start-start-radius: var(--radius-sm);
 }
@@ -606,6 +626,14 @@ button.commandMention:focus-visible {
 
 .replyName {
   font-weight: var(--font-weight-semibold);
+}
+
+.replyName .roleDot {
+  border-radius: 50%;
+  display: inline-block;
+  height: 10px;
+  margin-inline-end: 4px;
+  width: 10px;
 }
 
 .replyActions {
@@ -674,9 +702,7 @@ button.commandMention:focus-visible {
 .characterCount .premiumFlair { color: var(--interactive-text-default); display: inline-flex; }
 .characterCount .premiumFlair:not(:last-child) { margin-inline-end: 4px; }
 .characterCountSelect { color: var(--text-feedback-critical); cursor: pointer; font-variant-numeric: tabular-nums; text-decoration: underline; }
-.slateTextArea [data-overflow] { background-color: color-mix(in srgb, var(--text-feedback-critical) 24%, transparent); }
-.channelTextAreaWithTypingIndicator .characterCount { margin: 0 14px 10px; position: static; }
-.channelTextAreaWithTypingIndicator.charCountShowing .inner { min-height: var(--custom-channel-textarea-text-area-height); }
+.slateTextArea [data-overflow] { background-color: var(--background-feedback-mod-critical); color: var(--text-feedback-critical); }
 .messageLengthNudge, .messageLengthBanner {
   align-items: center;
   background: var(--background-surface-highest);
@@ -692,7 +718,7 @@ button.commandMention:focus-visible {
 .messageLengthLink, .characterCountSelect { background: transparent; border: 0; padding: 0; }
 .messageLengthLink { color: var(--text-link); cursor: pointer; font: inherit; }
 .messageLengthLink:hover { text-decoration: underline; }
-.characterCount[data-refresh] { margin: 0 var(--space-16) var(--space-16); }
+.characterCount[data-refresh] { margin: 0 var(--space-16) var(--space-16); position: static; }
 .messageLengthBanner { border-radius: var(--radius-md); gap: 16px; justify-content: space-between; padding: 8px 8px 8px 16px; width: 100%; }
 .messageLengthModal .modalHeader { position: relative; }
 .messageLengthModal .modalHeaderTrailing { position: absolute; inset-block-start: 0; inset-inline-end: 8px; margin: 0; }
@@ -700,47 +726,6 @@ button.commandMention:focus-visible {
 .messageLengthModal .modalHeaderTitle img { display: block; margin: 0 auto 16px; max-height: 15vh; max-width: 100%; }
 .messageLengthModal .modalScroller { background: linear-gradient(180deg, color-mix(in srgb, var(--premium-tier-2, #c66ae6) 25%, transparent), transparent 55%); }
 .messageLengthModal .modalBodyInner p + p { margin-top: 8px; }
-.messageLengthModal .modalActionBarTrailing { flex: 1; }
-.messageLengthModal .modalActionBarTrailing > button { flex: 1; }
-
-.chatBlocker {
-  align-items: center;
-  background-color: var(--background-base-low);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  display: flex;
-  min-height: var(--space-32);
-  justify-content: space-between;
-  margin-bottom: var(--space-8);
-  padding: 8px 0;
-  position: relative;
-  z-index: 1;
-}
-
-.chatBlockerContent {
-  align-items: center;
-  display: flex;
-  min-height: 40px;
-  margin-inline-start: 16px;
-}
-
-.chatBlockerImage {
-  border-radius: var(--radius-sm);
-  width: 40px;
-  height: 40px;
-  margin-inline: -8px 16px;
-}
-
-.chatBlockerText {
-  color: var(--text-default);
-  overflow: hidden;
-}
-
-.chatBlockerButtons {
-  display: flex;
-  flex-shrink: 0;
-  margin-inline: 12px;
-}
 
 .channelAttachmentArea {
   display: flex;

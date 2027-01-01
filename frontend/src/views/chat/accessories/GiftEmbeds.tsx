@@ -1,6 +1,6 @@
 import { Browser } from "@wailsio/runtime";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Spinner } from "@/components/common";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button, Clickable, Spinner } from "@/components/common";
 import { ChannelType, type Channel, type CurrentUser, type Message } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { GiftIcon, InventoryIcon } from "@/icons";
@@ -22,6 +22,7 @@ import { giftRecipient, useGiftEnabled } from "@/views/billing/gifting/target";
 import { openGift } from "@/views/composer/Creation";
 import { openSettings } from "@/views/settings/store";
 import { MediaWarning } from "./attachments";
+import { StoreTile } from "./StoreTile";
 import { usePrivateShareSource } from "./useShopSource";
 import "./giftEmbeds.css";
 
@@ -40,7 +41,7 @@ export function GiftEmbeds({ message, channel, codes, spoiler }: Source & { code
   if (spoiler && revealed !== message) return <MediaWarning warning="spoiler" onReveal={() => setRevealed(message)} />;
   const giftBack = treatment === 1 && canSend && channel.type === ChannelType.DM && message.author.id !== me.id &&
     !message.webhook_id && giftRecipient(channel)?.id === message.author.id;
-  return <div className="chatGifts">{codes.map((code) => <GiftPreview key={code} {...{ message, channel, current, code, me, giftBack }} />)}</div>;
+  return <div className="storeTiles">{codes.map((code) => <GiftPreview key={code} {...{ message, channel, current, code, me, giftBack }} />)}</div>;
 }
 
 function GiftPreview(props: CardProps) {
@@ -70,41 +71,30 @@ function GiftPreview(props: CardProps) {
     const timeout = setTimeout(() => setNow(Date.now()), left % 3600_000 + 1);
     return () => clearTimeout(timeout);
   }, [expires, now]);
-  if (!seen || !gift) return <div ref={ref} className="chatGiftCard chatGiftSkeleton" role="status" aria-label={t("ZTNur7")}><div /><div /></div>;
-  if (gift === "failed" || gift === "limited") return <Tile title={t("Vo5yHw")} body={t(gift === "limited" ? "GX91jv" : "s9+XlB")}
+  if (!seen || !gift) return <div ref={ref} className="storeTile chatGiftSkeleton" role="status" aria-label={t("ZTNur7")}><div /><div /></div>;
+  if (gift === "failed" || gift === "limited") return <StoreTile title={t("Vo5yHw")} body={t(gift === "limited" ? "GX91jv" : "s9+XlB")}
     actions={<Button size="small" onClick={() => { if (current()) { retryChatGift(code); setAttempt((a) => a + 1); } }}>{t("w3ND8L")}</Button>} />;
   const self = (typeof gift === "object" ? gift.senderId : undefined) === me.id ||
     (typeof gift !== "object" || !gift.senderId) && message.author.id === me.id;
   if (typeof gift === "string" || expires <= now && !gift.redeemed && !gift.claimed) {
-    return <Tile title={t(self ? "mT9B49" : "Vo5yHw")} body={t(gift === "unsupported" ? "QXgO5w" : self ? "eEM3dq" : "tB8S6u")}
+    return <StoreTile title={t(self ? "mT9B49" : "Vo5yHw")} body={t(gift === "unsupported" ? "QXgO5w" : self ? "eEM3dq" : "tB8S6u")}
       actions={self ? <Button size="small" onClick={() => current() && openSettings("gift-inventory")}>{t("jcSP+g")}</Button> : <>
         <Button size="small" variant={props.giftBack ? "secondary" : "brand"} disabled>{t("bUvv1f")}</Button><GiftBack {...props} primary /></>} />;
   }
-  if (gift.promotion) return <Tile title={t("X4p5uH")} media={<GiftMedia gift={gift} />} body={t("VIuwD7")}
+  if (gift.promotion) return <StoreTile title={t("X4p5uH")} media={<GiftMedia gift={gift} />} body={t("VIuwD7")}
     actions={<Button size="small" disabled={isMock} onClick={() => {
       if (current() && !isMock && gift === chatGift(code) && gift.expires > Date.now()) void Browser.OpenURL(`https://discord.com/billing/promotions/${code}`);
     }}>{t("71nuwc")}</Button>} />;
   return <AvailableGift {...props} gift={gift} now={now} self={self} />;
 }
 
-function Tile({ title, media, body, actions, inspect }: {
-  title: string; media?: ReactNode; body: ReactNode; actions: ReactNode; inspect?: () => void;
-}) {
-  return <div className="chatGiftCard">
-    {media && <div className="chatGiftMedia">{media}</div>}
-    <div className="chatGiftDescription">
-      <h3>{inspect ? <button className="chatGiftInspect" onClick={inspect}>{title}</button> : title}</h3>
-      <div className="chatGiftBody">{body}</div><div className="chatGiftActions">{actions}</div>
-    </div>
-  </div>;
-}
 function GiftMedia({ gift }: { gift: GiftDetails }) {
   if (gift.style && !gift.gameItem) return <div className={gift.style <= 3 ? "chatGiftWrap seasonal" : "chatGiftWrap"}>
     <GiftArt style={gift.style} selected size={234} />
   </div>;
   const image = storeAssetURL(gift.applicationId, gift.image, 600);
   const icon = !image && giftIcon(gift.skuId);
-  return image ? <img className="chatGiftCover" src={image} alt="" /> : icon ? <img className="chatGiftIcon" src={icon} alt="" /> : <GiftIcon width={70} height={70} />;
+  return image ? <img className="storeTileCover" src={image} alt="" /> : icon ? <img className="chatGiftIcon" src={icon} alt="" /> : <GiftIcon width={70} height={70} />;
 }
 function GiftBack({ giftBack, current, channel, primary }: CardProps & { primary: boolean }) {
   return giftBack ? <Button icon={GiftIcon} size="small" variant={primary ? "brand" : "secondary"}
@@ -187,16 +177,21 @@ function AvailableGift(props: CardProps & { gift: GiftDetails; now: number; self
   }
   const title = note ? t("t1SOId", { recipientDisplayName: userName(me) }) : t(gift.plan ? self ? "2PJ1NP" : "hrnGng" : self ? "QLEMld" : "W4DBcy");
   const left = !gift.redeemed && !gift.claimed && !owned;
+  const expiry = left && Number.isFinite(gift.expires) &&
+    t(self && gift.plan?.agreement ? "P9ZU7b" : "nZBvUR", { hours: Math.max(0, Math.floor((gift.expires - now) / 3600_000)) });
+  const giftBack = props.giftBack && !self;
   return <>
-    <Tile title={title} media={<GiftMedia gift={gift} />} inspect={gift.plan ? () => { if (current()) openSettings("nitro"); } : undefined}
+    <StoreTile title={title} media={<GiftMedia gift={gift} />} inspect={gift.plan ? () => { if (current()) openSettings("nitro"); } : undefined}
       body={<>{description(gift, self, me, owned, note?.message)}
-        {left && gift.maxUses > 1 && <div className="chatGiftCount">{t(gift.plan ? "4iHwKT" : "YeLq88", { remaining: gift.maxUses - gift.uses, total: gift.maxUses })}</div>}
-        {left && Number.isFinite(gift.expires) && <div className="chatGiftExpiry">{t(self && gift.plan?.agreement ? "P9ZU7b" : "nZBvUR", { hours: Math.max(0, Math.floor((gift.expires - now) / 3600_000)) })}</div>}
+        {giftBack && expiry && <div className="chatGiftExpiry">{expiry}</div>}
         {error && left && <div role="alert">{error}</div>}</>}
+      metadata={left && <>
+        {gift.maxUses > 1 && <div>{t(gift.plan ? "4iHwKT" : "YeLq88", { remaining: gift.maxUses - gift.uses, total: gift.maxUses })}</div>}
+        {!giftBack && expiry && <div>{expiry}</div>}</>}
       actions={<><Button size="small" submitting={busy} disabled={disabled || busy} variant={props.giftBack && disabled ? "secondary" : "brand"}
         onClick={() => void inspect()}>{t(gift.redeemed ? "BTihou" : gift.styled ? "TiZFqX" : "bUvv1f")}</Button>
         {!self && <GiftBack {...props} primary={disabled} />}
-        {owned && <Button size="small" variant="link" icon={InventoryIcon} onClick={() => navigate("/library")}>{t(hidden ? "Wi99Ro" : "+tXad7")}</Button>}</>} />
+        {owned && <Clickable className="chatGiftLibrary" onClick={() => navigate("/library")}><InventoryIcon />{t(hidden ? "Wi99Ro" : "+tXad7")}</Clickable>}</>} />
     {review && <Suspense fallback={<Spinner aria-label={t("ZTNur7")} />}><AcceptGift {...review} custom={note} close={close} /></Suspense>}
   </>;
 }

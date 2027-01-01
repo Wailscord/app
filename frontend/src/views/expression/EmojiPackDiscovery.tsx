@@ -26,9 +26,9 @@ export function EmojiPackCoachmark({ channelId, target }: { channelId: string; t
   const reduce = useReducedMotion();
   const close = () => { void dismissDiscoveryContent(popover).catch(settingError); };
   if (!visible) return null;
-  return <DiscoveryCoachmark shown target={target} align="end" position="top" onClose={close} gradient="nitro-pink"
+  return <DiscoveryCoachmark shown target={target} align="center" position="top" onClose={close} gradient="nitro-pink"
     graphic={<img src={proxied(reduce ? still : animated)} alt="" className="emojiPackIllustration" />}
-    title={<><TextBadge expressive>{t("oW0eUd")}</TextBadge> {t("6mcVBm")}</>} body={t("RhpNnh")}
+    badge={<TextBadge expressive>{t("oW0eUd")}</TextBadge>} title={t("6mcVBm")} body={t("RhpNnh")}
     actions={<Button onClick={() => { close(); openEmojiPacks(channelId); }}>{t("HtUpwy")}</Button>} />;
 }
 

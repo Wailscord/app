@@ -27,7 +27,6 @@
 }
 .dmSafetyModal.modalContainer { width: min(440px, 100%); }
 .dmSafetyModal .modalActionBarTrailing { width: 100%; justify-content: space-between; }
-.dmSafetyModal .modalActionBarTrailing .button { color: var(--interactive-text-default); }
 .dmSafetyModal .modalHeaderTrailing, .dmSafetyTakeover .modalHeader { display: none; }
 .dmSafetyModal .modalHeaderTitle { text-align: center; font-size: 20px; }
 .dmSafetyTakeover .modalBodyInner { padding: var(--space-16) var(--space-32) var(--space-32); text-align: center; }
@@ -59,7 +58,10 @@
 .dmSafetyFeedback button { display: flex; border-radius: 50%; background: var(--background-base-lower); border: 1px solid var(--border-subtle); padding: 6px; cursor: pointer; color: var(--interactive-text-default); }
 .dmSafetyFeedback button:hover { background: var(--background-mod-subtle); }
 .dmSafetyFeedback button[aria-pressed=true] { border-color: var(--text-brand); color: var(--text-brand); cursor: default; }
+.dmContactHeader { align-items: center; display: flex; flex-direction: column; gap: 16px; text-align: center; }
+.dmContactOther { margin-top: 16px; }
+.dmContactGuide { margin-top: 8px; text-align: center; }
+.dmContactDecision .dmSafetyRow > svg { color: var(--icon-subtle); }
 .dmContactAvatar { position: relative; }
-.dmContactAvatar > svg { position: absolute; bottom: -3px; inset-inline-end: -4px; background: var(--background-surface-high); border-radius: 50%; padding: 2px; }
-.dmContactDecision .dmSafetyRow:first-child { padding-top: 0; }
+.dmContactAvatar > svg { position: absolute; bottom: -8px; inset-inline-end: -8px; background: var(--background-surface-high); border-radius: 50%; box-sizing: content-box; padding: 4px; }
 .dmContactDecision .dmSafetyGroup > .dmSafetyRow { padding-block: var(--space-16); }

@@ -44,7 +44,7 @@ test("ended members cannot join or RSVP, while nonmembers still get the server j
   expect(visitor).not.toContain("disabled");
 });
 
-test("external live events have a static details action and never turn the supplied location into a navigation link", () => {
+test("external live events open their details and never turn the supplied location into a navigation link", () => {
   const external = { ...event, entity_type: External, channel_id: null, status: Active, entity_metadata: { location: "https://example.com/meet" } };
   const html = render({ event: external });
   expect(html).toContain("Happening Now");
@@ -52,7 +52,8 @@ test("external live events have a static details action and never turn the suppl
   expect(html).not.toMatch(/<a\b/);
   expect(html).not.toContain("eventInviteLocationLink");
   expect(action(html)).toContain("View Details");
-  expect(action(html)).toContain("disabled");
+  expect(action(html)).toContain("secondary");
+  expect(action(html)).not.toContain("disabled");
   expect(action(render({ event: { ...external, status: Completed } }))).toContain("Event is over");
 });
 

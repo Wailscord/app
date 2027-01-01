@@ -16,11 +16,13 @@
 .chatMessageList .scrollerInner:focus { outline: none; }
 .chatMessageList .scrollerSpacer { display: block; flex: 0 0 auto; height: 40px; pointer-events: none; width: 1px; }
 .chatMessageList .scrollerSpacer.empty { height: 36px; }
+.chatMessageList .scrollerSpacer.emptyForum { height: 32px; }
 .chatMessageList .topBuffer { height: 16px; }
 .chatMessageList .messageListItem { list-style: none; position: relative; outline: none; }
 .chatMessageList .revealedGroup { background-color: var(--message-background-hover); display: flow-root; }
 .chatMessageList .restrictedMessages { -webkit-user-select: none; user-select: none; }
 .restrictedMessages .systemMessageContainer { color: var(--text-default); }
+.suspendedMessages .systemMessageContainer { color: var(--channels-default); }
 .restrictedMessages .iconContainer { color: var(--text-muted); }
 .restrictedMessages .revealMessages { background: none; padding: 0; color: var(--text-muted); cursor: pointer; font: inherit; }
 .restrictedMessages:hover .revealMessages, .restrictedMessages .revealMessages:focus-visible { color: var(--text-link); }
@@ -33,4 +35,4 @@
 .messagesNavigationHelp { display: none; }
 .loadMoreMessages { background: none; border: 0; color: var(--text-link); cursor: pointer; font: inherit; font-size: 14px; margin: 8px auto; display: block; }
 .loadMoreMessages:hover { text-decoration: underline; }
-.loadMoreMessages[aria-disabled=true] { cursor: default; opacity: .5; text-decoration: none; }
+.loadMoreMessages[aria-disabled=true] { cursor: default; opacity: .6; text-decoration: none; }

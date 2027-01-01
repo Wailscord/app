@@ -1,118 +1,72 @@
-.expressionNav .navList {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.expressionNav .navButton:has(.textBadge) {
-  align-items: center;
-  display: flex;
-  gap: 4px;
-  height: 30px;
-}
 .soundmojiPicker {
+  background-color: var(--background-base-low);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) 48px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   position: relative;
 }
-.soundmojiGain {
-  background: var(--background-surface-highest);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-high);
-  inset-block-start: 48px;
-  inset-inline-end: 8px;
-  padding: 16px;
-  position: absolute;
-  width: 240px;
-  z-index: 3;
+.expressionPickerLayer .soundmojiPicker { border-radius: 0 0 var(--radius-sm) var(--radius-sm); overflow: hidden; }
+.soundmojiLoading { grid-column: 1 / -1; grid-row: 1 / -1; place-self: center; }
+.soundmojiPicker > .soundHeader { gap: 0; grid-column: 1 / 3; z-index: 1; }
+.soundmojiPicker[data-mode=chat] > .soundHeader { background-color: var(--background-surface-high); }
+.soundmojiPicker:not([data-mode=chat]) > .soundHeader { border-bottom: 0; padding: 12px; }
+.soundVolume { display: flex; flex: none; margin-inline-start: var(--space-12); }
+.soundmojiPicker:not([data-mode=chat]) > .pickerRail { top: 64px; }
+.soundmojiPicker > .inspector { grid-column: 2; grid-row: 3; }
+.soundVolumeButton { background: none; color: var(--interactive-text-default); cursor: pointer; flex: none; height: 24px; padding: 0; transition: color .2s ease; width: 24px; }
+.soundVolumeButton:is(:focus-visible, :hover) { color: var(--interactive-text-hover); }
+.soundVolumeCard { background-color: var(--background-surface-high); border-radius: var(--radius-sm); box-shadow: var(--shadow-border), var(--shadow-high); display: flex; flex-direction: column; min-width: 188px; padding: var(--space-12); }
+.soundmojiPickerBody { display: flex; flex-direction: column; grid-column: 2; grid-row: 2; min-height: 0; min-width: 0; }
+.soundmojiError { align-items: center; display: flex; gap: 8px; padding: 8px; }
+.soundmojiListWrapper { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.soundmojiList { height: 100%; overflow: hidden scroll; position: relative; }
+.soundmojiList > section[data-end=last]::after { content: ""; display: block; height: 70px; }
+.soundmojiList > section[data-end=nitro] { margin-bottom: var(--space-4); }
+.soundmojiList > section[data-end=nitro]::after { content: ""; display: block; height: 20px; }
+.soundmojiList > section[data-end][data-locked=true]::after { background: linear-gradient(90deg, var(--expressive-gradient-nitro-pink-start) 0, var(--expressive-gradient-nitro-pink-end) 100%); }
+.theme-light .soundmojiList > section[data-end][data-locked=true]::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 40%, transparent), color-mix(in srgb, var(--expressive-gradient-nitro-pink-end) 40%, transparent));
 }
-.soundmojiPickerBody {
-  background: var(--background-base-low);
-  display: flex;
-  min-height: 0;
-}
-.soundmojiRail {
+.soundmojiList .nitroDividerTop { height: 33px; padding-top: 20px; }
+.soundmojiHeading {
   align-items: center;
-  background: var(--background-base-lower);
-  display: flex;
-  flex: 0 0 48px;
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
-  padding-block: 8px;
-}
-.soundmojiRail button {
-  align-items: center;
-  background: none;
-  border-radius: var(--radius-sm);
-  color: var(--interactive-text-default);
-  display: flex;
-  flex: 0 0 36px;
-  font-size: 13px;
-  font-weight: 600;
-  justify-content: center;
-  width: 36px;
-}
-.soundmojiRail :is(button:hover, button[aria-pressed=true]) {
-  background: var(--background-mod-strong);
-  color: var(--interactive-text-active);
-}
-.soundmojiRail img {
-  border-radius: 50%;
-  height: 28px;
-  width: 28px;
-}
-.soundmojiList {
-  flex: 1;
-  overflow-y: auto;
-  padding-inline: 8px;
-  scroll-padding-top: 32px;
-}
-.soundmojiList > [role=alert], .soundmojiPicker .noResults {
-  align-items: center;
-  color: var(--text-subtle);
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  min-height: 110px;
-}
-.soundmojiHeading, .soundmojiLocked {
-  align-items: center;
+  background-color: var(--background-base-low);
   box-sizing: border-box;
-  background: var(--background-base-low);
-  color: var(--interactive-text-default);
   display: flex;
-  font-size: 14px;
-  font-weight: 600;
-  gap: 5px;
   height: 32px;
-  padding-inline: 8px;
+  padding-inline: 8px 4px;
   position: sticky;
   top: 0;
-  width: 100%;
   z-index: 2;
 }
-.soundmojiHeading:hover { color: var(--interactive-text-hover); }
-.soundmojiHeading:disabled { cursor: default; }
-.soundmojiLocked {
-  background: linear-gradient(90deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end));
-  border-radius: var(--radius-sm);
-  color: var(--white);
-  position: static;
-}
-.soundmojiLocked button { background: none; color: inherit; font: inherit; padding: 0; text-decoration: underline; }
+.pickerLocked > .soundmojiHeading { background-color: transparent; position: relative; }
+.soundmojiHeading > button { align-items: center; background: none; color: var(--interactive-text-default); cursor: pointer; display: flex; min-width: 0; padding: 0; }
+.soundmojiHeading > button:hover { color: var(--interactive-text-active); }
+.soundmojiHeading svg { flex: none; }
+.soundmojiTitle { margin: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soundmojiHeading .textBadge { flex: none; margin-inline: var(--space-4); }
 .soundmojiGrid {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-block: 4px;
+  grid-template-columns: repeat(auto-fill, 148px);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  padding-inline-start: 8px;
 }
-.soundmojiList > section:last-child { padding-bottom: 20px; }
-.soundTile {
-  background: var(--background-base-lower);
-  border-radius: var(--radius-sm);
-  height: 40px;
-  position: relative;
+.pickerRailDot {
+  background: var(--badge-primary-background);
+  border: 2px solid var(--background-base-lower);
+  border-radius: var(--radius-round);
+  bottom: -2px;
+  height: 8px;
+  inset-inline-end: -2px;
+  position: absolute;
+  width: 8px;
 }
+
+.soundTile { background: var(--background-base-lower); border-radius: var(--radius-sm); height: 40px; list-style: none; position: relative; }
 .soundInsert, .soundUpload {
   align-items: center;
   background: var(--background-mod-subtle);
@@ -120,73 +74,97 @@
   border-radius: var(--radius-sm);
   box-sizing: border-box;
   color: var(--text-strong);
+  cursor: pointer;
   display: flex;
-  font-size: 12px;
-  font-weight: 600;
-  gap: 4px;
   height: 40px;
   justify-content: center;
   overflow: hidden;
+  padding: 0;
+  position: relative;
   width: 100%;
 }
-.soundUpload:disabled { color: var(--text-muted); cursor: not-allowed; }
+.soundUpload { background: none; border: 1px dashed var(--border-subtle); color: var(--text-muted); gap: 3px; }
+.soundUpload:hover { border-color: var(--border-normal); color: var(--text-default); }
+.soundUpload:focus-visible { border-color: var(--border-strong); color: var(--text-default); }
+.soundUpload[aria-disabled=true] { border-color: var(--border-subtle); color: var(--text-muted); cursor: default; }
+.high-contrast-mode .soundInsert { border-color: var(--border-muted); }
+.soundTile:is(:hover, :focus-within) .soundInsert { border-color: var(--border-subtle); }
 .soundTile[data-playing=true] .soundInsert { border-color: var(--brand-500); }
-.soundmojiGrid .soundInfo {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  overflow: hidden;
-  padding: 8px;
+.full-motion .soundInsert:active { transform: translateY(2px); }
+.soundInsert[aria-disabled=true] { cursor: default; }
+.soundInsert.isNew { background: var(--background-mod-normal); }
+.soundSheen { background: linear-gradient(110deg, transparent 30%, var(--background-mod-strong) 50%, transparent 70%); inset: 0; pointer-events: none; position: absolute; transform: translateX(-100%); }
+.full-motion .soundSheen { animation: soundSheen 1.5s ease-in-out 2; }
+@keyframes soundSheen { to { transform: translateX(100%); } }
+.soundInfo { align-items: center; display: flex; flex: 1; gap: 8px; justify-content: center; overflow: hidden; padding: 8px; }
+.soundInfo > :not(.soundName) { flex: none; }
+.soundName { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: center; word-break: break-word; }
+.soundName.hasEmoji { text-align: start; }
+.soundOverlay, .soundSides { opacity: 0; pointer-events: none; position: absolute; transition: opacity .2s ease; visibility: hidden; }
+.soundOverlay {
+  background: color-mix(in srgb, var(--background-surface-highest) 80%, transparent);
+  color: var(--interactive-text-active);
+  display: grid;
+  inset: 0;
+  place-items: center;
 }
-.soundmojiGrid .soundInfo > span:last-child {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-height: 15px;
-  overflow: hidden;
-  word-break: break-word;
-}
-.soundTile[data-locked=true] .soundInfo { opacity: .6; }
-.soundTile .soundOverlay, .soundTile .soundPreview, .soundTile .soundFavorite {
+.soundSides { align-items: center; display: flex; inset: 0 0 0 0; justify-content: space-between; }
+.soundSide {
   align-items: center;
   background: none;
-  color: var(--interactive-text-active);
+  color: var(--interactive-text-default);
   display: flex;
-  inset-block: 0;
+  height: 40px;
   justify-content: center;
-  opacity: 0;
+  padding: 0 8px;
+}
+button.soundSide { cursor: pointer; }
+.soundSide:is(:hover, :focus-visible) { color: var(--interactive-text-hover); }
+.soundSide[data-active=true] { color: var(--text-feedback-warning); }
+.soundTile:is(:hover, :focus-within) :is(.soundOverlay, .soundSides), .soundTile[data-lock=always] .soundOverlay { opacity: 1; visibility: visible; }
+.soundTile:is(:hover, :focus-within) .soundSide { pointer-events: auto; }
+
+.suggestedCard { background: var(--background-surface-high); border-radius: var(--radius-md); padding: var(--space-md); }
+.suggestedCard > header { align-items: center; display: flex; gap: var(--space-xxs); }
+.suggestedCard > header > .textButton { margin-inline-start: auto; }
+.suggestedGrid { display: grid; gap: var(--space-xs); grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: var(--space-sm) 0 0; }
+.soundPlaceholder {
+  background-image: linear-gradient(to right, var(--background-mod-muted) 0, var(--background-mod-subtle) 50%, var(--background-mod-muted) 100%);
+  background-size: 200% 100%;
+  border-radius: var(--radius-sm);
+  height: 40px;
+}
+.full-motion .soundPlaceholder { animation: soundPlaceholder 1.5s ease-in-out infinite; }
+@keyframes soundPlaceholder { 0%, to { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.suggestedOffer {
+  align-items: center;
+  background: var(--background-surface-high);
+  display: flex;
+  gap: var(--space-16);
+  isolation: isolate;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: var(--space-sm) var(--space-md);
+  position: relative;
+}
+.suggestedOffer::before {
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-pink-end) 0, var(--expressive-gradient-nitro-pink-start) 100%);
+  content: "";
+  inset: 0 0 -900%;
+  mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, var(--black) 100%);
   pointer-events: none;
   position: absolute;
-  width: 36px;
+  z-index: -1;
 }
-.soundTile .soundOverlay {
-  background: color-mix(in srgb, var(--background-surface-highest) 80%, transparent);
-  border-radius: inherit;
-  inset-inline: 0;
-  width: auto;
-}
-.soundTile .soundPreview { inset-inline-start: 0; }
-.soundTile .soundFavorite { inset-inline-end: 0; }
-.soundTile .soundFavorite[aria-pressed=true], .soundmojiInspector svg { color: var(--text-feedback-warning); }
-.soundTile:is(:hover, :focus-within) :is(.soundOverlay, .soundPreview, .soundFavorite) { opacity: 1; }
-.soundTile:is(:hover, :focus-within) :is(.soundPreview, .soundFavorite) { pointer-events: auto; }
-.soundTile :is(.soundPreview, .soundFavorite):hover { background: var(--background-mod-normal); }
-.soundmojiInspector {
-  align-items: center;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  display: flex;
-  font-size: 14px;
-  gap: 8px;
-  overflow: hidden;
-  padding-inline: 16px;
-  white-space: nowrap;
-}
-.soundmojiInspector strong { color: var(--text-strong); }
-.soundmojiInspector [role=alert] { color: var(--text-feedback-critical); white-space: normal; }
-.phone .soundTile :is(.soundPreview, .soundFavorite) { opacity: 1; pointer-events: auto; }
-.phone .soundmojiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.phone .soundTile, .phone .soundTile .soundInsert { height: 48px; }
-.phone .soundTile .soundInfo { padding-inline: 36px; }
+.theme-light .suggestedOffer { background: var(--background-base-lowest); border-top: 1px solid var(--border-subtle); }
+.theme-light .suggestedOffer::before { bottom: -212.5%; opacity: .35; }
+
+.phone .soundSides { opacity: 1; visibility: visible; }
+.phone .soundSide { pointer-events: auto; }
+.phone .soundOverlay { display: none; }
+.phone .soundTile[data-lock=always] .soundOverlay { display: grid; }
+.phone .soundmojiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline-end: 8px; }
+.phone .soundTile, .phone :is(.soundInsert, .soundUpload, .soundSide) { height: 48px; }
+.phone .soundInfo { padding-inline: 32px; }
+@media (max-width: 430px) { .suggestedGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 399px) { .phone .soundmojiGrid { grid-template-columns: minmax(0, 1fr); } }

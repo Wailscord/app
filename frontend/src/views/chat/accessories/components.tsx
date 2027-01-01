@@ -1,9 +1,9 @@
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { Channel, Component, Emoji, Message } from "@/discord/types";
 import { Button, ContextMenu, openContextMenu, Tooltip } from "@/components/common";
 import type { DirectoryApplication } from "@/discord/appDirectory";
 import { defaultSelection, type SelectComponent } from "@/discord/interactionModal";
-import { LinkExternalSmallIcon, ShopIcon } from "@/icons";
+import { ShopIcon, WindowLaunchIcon } from "@/icons";
 import { Markdown, parseMessage } from "@/markdown";
 import { contentLink } from "@/markdown/links";
 import { t } from "@/i18n";
@@ -87,9 +87,12 @@ function ComponentButton({ message, component, disabled }: ActionProps) {
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setBusy(false); }
   };
-  const content = <>{component.emoji && <AccessoryEmoji emoji={component.emoji} size={20} />}{component.label}{style === 5 && <LinkExternalSmallIcon size="xs" />}</>;
-  if (style === 5) return <a className={`componentButtonLink${component.disabled ? " disabled" : ""}`} aria-disabled={component.disabled}
-    onContextMenu={(event) => { if (component.url) { event.stopPropagation(); openLinkMenu(event, component.url); } }} {...contentLink(component.disabled ? undefined : component.url)}>{content}</a>;
+  const content = <>{component.emoji && <AccessoryEmoji emoji={component.emoji} size={20} />}{component.label && <span className="buttonLabel">{component.label}</span>}
+    {style === 5 && <WindowLaunchIcon size="xs" />}</>;
+  if (style === 5) return <a className="button secondary sm hasText wc-focus-ring componentButton" aria-disabled={component.disabled}
+    onContextMenu={(event) => { if (component.url) { event.stopPropagation(); openLinkMenu(event, component.url); } }} {...contentLink(component.disabled ? undefined : component.url)}>
+    <span className="buttonChildrenWrapper"><span className="buttonChildren body-sm/medium"><span className="buttonText">{content}</span></span></span>
+  </a>;
   return <div className="componentButtonWrapper">
     <Button size="small" variant={variant} className="componentButton" disabled={disabled || component.disabled || !component.custom_id || busy}
       submitting={busy} onClick={() => void click()}>{content}</Button>
@@ -110,7 +113,8 @@ function ComponentSelect({ component, message, disabled }: ActionProps) {
     finally { setBusy(false); }
   };
   return <div className="componentSelectWrapper">
-    <InteractionSelect component={component} context={message} selected={selected} disabled={disabled || !!component.disabled || !component.custom_id || busy} onChange={(next) => void select(next)} />
+    <InteractionSelect component={component} context={message} selected={selected} disabled={disabled || !!component.disabled || !component.custom_id || busy}
+      loading={busy} onChange={(next) => void select(next)} />
     {error && <span className="accessoryError" role="alert">{error}</span>}
   </div>;
 }
@@ -123,7 +127,7 @@ function ComponentThumbnail({ component, message }: { component: MessageComponen
   const gif = animatedImage(attachment);
   const label = attachment.description || attachment.filename || t("6x6fVg");
   const show = () => setOpen(attachment.url);
-  return <ObscuredMedia media={attachment}>
+  return <ObscuredMedia media={attachment} blurred>
     <Tooltip text={attachment.description ?? ""} shouldShow={!!attachment.description}>
       {gif ? <span><GifPreview className="componentThumbnailButton" imageClassName="componentThumbnail" gif={gif} label={label} onContextMenu={onContextMenu} open={show} /></span>
         : <button className="componentThumbnailButton" onContextMenu={onContextMenu} onClick={show}><img className="componentThumbnail" src={proxied(attachment.proxy_url)} alt={label} /></button>}
@@ -145,24 +149,29 @@ function ComponentNode({ raw, context }: { raw: Component; context: NodeContext 
   switch (component.type) {
     case 1: return <div className="componentActionRow">{render(component.components)}</div>;
     case 2: return <ComponentButton message={message} component={component} disabled={disabled} />;
-    case 3: case 5: case 6: case 7: case 8: return <ComponentSelect component={component} message={message} disabled={disabled} />;
-    case 9: case 29: return <div className="componentSection">
-      {component.leading_accessory && <ComponentNode raw={component.leading_accessory} context={context} />}
-      <div className="componentSectionText">{render(component.components)}</div>
-      {trailing && <ComponentNode raw={trailing} context={context} />}
-    </div>;
+    case 3: case 5: case 6: case 7: case 8: return <ComponentSelect key={defaultSelection(component).join()} component={component} message={message} disabled={disabled} />;
+    case 9: case 29: {
+      const inline = !!component.leading_accessory || trailing?.type !== 11;
+      const accessory = trailing && <ComponentNode raw={trailing} context={context} />;
+      return <div className={`componentSection${inline ? " inline" : ""}`}>
+        {component.leading_accessory && <ComponentNode raw={component.leading_accessory} context={context} />}
+        {!inline && <div className="componentSectionFloat">{accessory}</div>}
+        <div className="componentSectionText">{render(component.components)}</div>
+        {inline && accessory}
+      </div>;
+    }
     case 10: return <div className="componentTextDisplay markup"><Markdown nodes={parseMessage(component.content ?? "")} guildId={message.guild_id} channelId={message.channel_id} /></div>;
     case 11: return <ComponentThumbnail component={component} message={message} />;
     case 12: return <Attachments componentGallery attachments={(component.items ?? []).map((item, index) => componentAttachment(item.media, index, message, item.description, component.spoiler || item.spoiler))} />;
-    case 13: return file && <ObscuredMedia media={file}><FileCard attachment={{ ...file, filename: (component.name ?? file.filename) || t("GnuJ5u"), size: component.size ?? file.size }} /></ObscuredMedia>;
+    case 13: return file && <ObscuredMedia media={file} blurred><FileCard attachment={{ ...file, filename: (component.name ?? file.filename) || t("GnuJ5u"), size: component.size ?? file.size }} /></ObscuredMedia>;
     case 14: return <div className={`componentSeparator${component.divider === false ? " noDivider" : ""}${component.spacing === 2 ? " large" : ""}`} />;
     case ACTIVITY_COMPONENT:
       if (!context.shareChannel || !isSharedActivity(raw.content_inventory_entry)) return null;
       return <SharedActivity message={message} channel={context.shareChannel} entry={raw.content_inventory_entry}
         spoiler={context.spoiler || !!component.spoiler} />;
-    case 17: return <ObscuredMedia spoiler={component.spoiler}>
+    case 17: return <ObscuredMedia spoiler={component.spoiler} blurred>
       <div className={`componentContainer${component.accent_color != null ? " accented" : ""}`}
-        style={{ borderInlineStartColor: component.accent_color != null ? (intToHex(component.accent_color) ?? undefined) : undefined }}>
+        style={component.accent_color != null ? { "--component-accent": intToHex(component.accent_color) ?? undefined } as CSSProperties : undefined}>
         {render(component.components)}
       </div>
     </ObscuredMedia>;

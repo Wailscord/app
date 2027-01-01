@@ -2,11 +2,9 @@
 .voiceBar, .voiceCapture, .voiceReview { display: flex; align-items: center; flex: 1; min-width: 0; gap: var(--space-16); }
 .voiceBar { min-height: var(--custom-channel-textarea-text-area-height); box-sizing: border-box; gap: var(--space-8); padding-inline-end: 6px; }
 .has-webkit-scrollbar .voiceBar { padding-inline-end: 0; }
-.voiceBarButton { display: grid; place-items: center; background: none; border: 0; color: var(--interactive-text-default); width: 32px; height: 32px; padding: 4px; cursor: pointer; border-radius: var(--radius-sm); flex: none; }
-.voiceBarButton:hover { color: var(--interactive-text-hover); }
-.voiceBarButton:active { color: var(--interactive-text-active); }
-.voiceBarButton.voiceSend { color: var(--text-brand); transition: color .25s ease-in-out; }
-.voiceBarButton.voiceSend svg { width: 20px; height: 20px; }
+.voiceBarButton { display: grid; place-items: center; background: none; border: 0; color: var(--interactive-text-default); width: 32px; height: 32px; padding: 0; cursor: pointer; border-radius: 8px; flex: none; transition-duration: .2s; }
+.voiceBarButton:enabled:hover { background-color: var(--interactive-background-selected); color: var(--interactive-text-hover); }
+.voiceBarButton:enabled:active, .voiceBarButton:enabled:has(svg:hover) { color: var(--interactive-text-active); }
 .voiceBarButton:disabled { color: var(--icon-muted); cursor: not-allowed; }
 .voiceCaptureWave { flex: 1; min-width: 0; width: 0; height: 32px; margin-block: -4px; color: var(--interactive-text-active); mask-image: linear-gradient(to right, transparent, black 12%); }
 .voiceBar .voiceTime { min-width: 32px; }
@@ -17,7 +15,7 @@
 .voiceCapture .urgent { animation-duration: .5s; }
 .voiceCapture .reduced { animation-duration: 2s; }
 @keyframes voiceLimit { 50% { color: var(--text-feedback-critical); } }
-.voiceReview .voiceSeek { width: 0; flex: 1; margin-inline-start: 4px; }
+.voiceReview .voiceSeek { width: 0; flex: 1; margin-block: -4px; margin-inline-start: 4px; }
 .voiceReview .accessoryError { max-width: 30%; }
 .voiceBarDivider { height: var(--chat-markup-line-height, 22px); width: 1px; background: var(--border-subtle); flex: none; }
 .voiceConflict .modalActionBarTrailing { display: flex; flex-direction: column; width: 100%; gap: var(--space-8); }

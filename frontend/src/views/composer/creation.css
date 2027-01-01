@@ -15,8 +15,26 @@
   gap: var(--space-8);
 }
 
-.composerPollField .button {
-  align-self: flex-start;
+.composerPollField .composerPollAdd {
+  align-self: flex-end;
+}
+
+.composerPollEmoji {
+  position: relative;
+}
+
+.composerPollEmoji > svg {
+  color: var(--interactive-text-default);
+  opacity: 0;
+  position: absolute;
+}
+
+.composerPollEmoji:is(:hover, :focus-visible) > svg {
+  opacity: 1;
+}
+
+.composerPollEmoji:is(:hover, :focus-visible) > .emoji {
+  opacity: .15;
 }
 
 .composerPollField .textInputContainer .button {
@@ -24,15 +42,6 @@
 }
 
 .composerPollField .emoji {
-  height: 20px;
-  width: 20px;
-}
-
-.composerPollModal .modalActionBarTrailing {
-  align-items: center;
-  width: 100%;
-}
-
-.composerPollModal .checkboxOption {
-  margin-inline-end: auto;
+  height: 22px;
+  width: 22px;
 }

@@ -45,7 +45,7 @@ function LengthNudge({ refresh }: { refresh: boolean }) {
   const values = { $link: link(() => showLongerMessages()) };
   if (refresh) return <div className="messageLengthBanner">
     <Text variant="body-sm/normal">{tx("dDIU0a", values)}</Text>
-    <Button size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</Button>
+    <NitroButton size="small" onClick={() => openNitroPurchase()}>{t("pj0XBN")}</NitroButton>
   </div>;
   return <div className="messageLengthNudge">
     <NitroWheelIcon width={18} height={18} />

@@ -1,6 +1,7 @@
 .forumGuide-form { display: grid; gap: 16px; }
 .forumGuide-roles { display: grid; gap: 8px; max-height: 200px; overflow-y: auto; }
 .forumGuide-tags { margin-top: 0; }
+.forumGuide-selectAll { margin-top: 12px; }
 .forumGuide { background: var(--background-base-low); border-radius: var(--radius-md); margin: 0 0 16px; padding: 16px; }
 .forumGuide-header { align-items: center; display: flex; gap: 8px; }
 .forumGuide-count { flex: 1; }

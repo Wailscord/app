@@ -36,7 +36,6 @@
 .button.primary.squadCTA { background: linear-gradient(110deg, #8547c6, #ab3e95); color: white; }
 .button.primary.squadCTA:hover { filter: brightness(1.12); }
 .button.secondary.squadLearn { width: max-content; min-height: 40px; padding: 8px 15px; font-size: 14px; font-weight: 500; text-decoration: none; }
-.squadActivated .modalActionBarTrailing { width: 100%; }
 .squadReview .modalHeader { position: absolute; inset: 0 0 auto; z-index: 1; }
 .squadReview .modalBodyInner, .squadActivated .modalBodyInner { text-align: center; overflow-wrap: anywhere; }
 .squadReviewHero { background: radial-gradient(ellipse at top, #fa5ebb80, #6558f433 60%, transparent 76%); margin: -8px calc(-1 * var(--custom-modal-padding)) 8px; padding-top: 20px; }

@@ -1,17 +1,29 @@
-.channelSearch { margin: 0 8px; width: 144px; flex: 0 1 auto; transition: width .25s ease; }
-.channelSearch.open { width: 240px; }
-.channelSearch > .searchBar { display: flex; align-items: center; height: 24px; padding: 0 4px; background: var(--input-background-default); border-radius: 4px; border: 1px solid var(--input-border-default); min-width: 0; }
-.channelSearch input { width: 100%; min-width: 0; padding: 0 2px; background: transparent; border: none; outline: none; font-size: 14px; line-height: 20px; color: var(--text-default); }
-.channelSearch input::placeholder { color: var(--text-muted); }
-.channelSearch .searchIcon { display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--icon-muted); flex-shrink: 0; }
-.searchAutocomplete { width: min(384px, calc(100vw - 32px)); max-height: min(var(--reference-position-layer-max-height, 420px), 420px); display: flex; flex-direction: column; border-radius: 8px; box-shadow: var(--shadow-border), var(--shadow-high); background: var(--background-surface-high); padding: 8px; }
-.searchAutocomplete [role="listbox"] { overflow-y: auto; min-height: 0; }
-.searchAutocomplete .searchOption > :first-child { flex-shrink: 0; }
+.channelSearch { flex: 0 1 244px; margin-inline-start: 4px; max-width: 244px; width: clamp(64px, 100cqi - 320px, 244px); }
+.channelSearch > .searchBar { align-items: center; background: var(--background-gradient-low, var(--input-background-default)); border: 1px solid var(--input-border-default); border-radius: var(--radius-sm); box-sizing: border-box; cursor: text; display: flex; height: 32px; min-width: 0; overflow: hidden; position: relative; }
+.density-compact .channelSearch > .searchBar { height: 28px; }
+.channelSearch input, .searchTokens { border: none; box-sizing: border-box; flex: 1; font-size: 14px; font-weight: 500; line-height: 22px; min-width: 0; outline: none; padding: 0 8px; }
+.channelSearch input { background: transparent; color: var(--text-default); position: relative; }
+.channelSearch input::placeholder { color: var(--input-placeholder-text-default); }
+.searchTokens { color: transparent; inset-block: 4px; inset-inline: 0 24px; overflow: hidden; position: absolute; white-space: pre; }
+.searchTokens > :is(.searchFilter, .searchAnswer) { background: var(--background-surface-highest); border-radius: var(--radius-xs); box-shadow: 0 0 0 1px var(--border-muted); padding-block: 2px; }
+.searchTokens > .searchFilter:has(+ .searchAnswer) { border-end-end-radius: 0; border-start-end-radius: 0; clip-path: inset(-1px 0 -1px -1px); }
+.searchTokens > .searchFilter + .searchAnswer { border-end-start-radius: 0; border-start-start-radius: 0; clip-path: inset(-1px -1px -1px 0); }
+.channelSearch .searchIcon { color: var(--interactive-text-default); cursor: text; flex-shrink: 0; height: 24px; position: relative; width: 24px; }
+.channelSearch .searchIcon[data-empty="false"] { cursor: pointer; }
+.channelSearch .searchIcon > svg { height: 16px; inset: 4px; opacity: 0; position: absolute; transform: rotate(90deg); width: 16px; }
+.full-motion .channelSearch .searchIcon > svg { transition: transform .1s ease-out, opacity .1s ease-out; }
+.channelSearch .searchIcon[data-empty="true"] > :first-child, .channelSearch .searchIcon[data-empty="false"] > :last-child { opacity: 1; transform: none; }
+.channelSearch .searchIcon[data-empty="false"]:hover { color: var(--interactive-text-hover); }
+.channelSearch .searchIcon[data-empty="false"]:active { color: var(--interactive-text-active); }
+.searchAutocomplete { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); box-sizing: border-box; display: flex; flex-direction: column; max-height: min(var(--reference-position-layer-max-height, 100vh), calc(100vh - 32px - 56px - 49px)); overflow: hidden; padding: 12px 8px; width: 356px; }
+.searchAutocomplete.searchDates { padding: 0; }
+.searchDates .calendarPicker { border: 0; box-shadow: none; margin-inline: auto; }
+.searchAutocomplete [role="listbox"] { display: grid; gap: 4px; min-height: 0; overflow-y: auto; }
 .dmSearchScope.topPill { gap: 4px; }
 .dmSearchScope.topPill .tabBarItem { justify-content: center; flex: 1; margin: 0; font-size: 14px; }
-.searchOptionHeading { padding: 8px; text-transform: uppercase; }
-.searchHistoryHeading { display: flex; padding-inline-end: 8px; align-items: center; justify-content: space-between; }
-.searchClearHistory { display: flex; color: var(--text-subtle); }
+.searchOptionHeading { align-items: center; box-sizing: border-box; display: flex; justify-content: space-between; min-height: 29px; padding: 4px 8px; }
+.searchDivider { background: var(--border-subtle); height: 1px; margin: 4px -8px; }
+.searchClearHistory { color: var(--text-subtle); display: flex; }
 .searchClearHistory:hover, .searchClearHistory:focus-visible { color: var(--text-strong); }
 .searchHistoryLabel { font-weight: var(--font-weight-semibold); line-height: 22px; }
 .searchHistoryLabel .searchHistoryFilter, .searchHistoryLabel .searchHistoryAnswer {
@@ -19,10 +31,15 @@
 }
 .searchHistoryLabel .searchHistoryFilter { border-radius: var(--radius-xs) 0 0 var(--radius-xs); padding-inline-end: 2px; }
 .searchHistoryAnswer { border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
-.searchOption { display: flex; gap: 8px; align-items: center; padding: 8px; min-height: 32px; border-radius: 4px; color: var(--text-strong); font-size: 14px; }
-.searchOption.selected { background: var(--interactive-background-hover); }
-.searchOption span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-.searchOptionDescription { color: var(--text-muted); margin-inline-start: auto; font-size: 12px; }
+.searchOption { align-items: center; border-radius: var(--radius-sm); color: var(--text-strong); cursor: pointer; display: flex; font-size: 14px; min-width: 0; overflow: hidden; padding: 4px 8px; }
+.searchOption.suggested { color: var(--text-subtle); }
+.searchOption:is(:hover, :active, [aria-selected="true"]) { background: var(--background-mod-subtle); color: var(--text-strong); }
+.searchOptionIcon { color: var(--text-muted); display: flex; flex: none; margin-inline-end: 8px; width: 20px; }
+.searchOption > div { flex: 1; mask-image: linear-gradient(to right, #000 90%, transparent 100%); min-width: 0; overflow: hidden; white-space: nowrap; }
+.searchLabelParts { align-items: center; display: flex; gap: 4px; }
+.searchChannelName { align-items: center; display: flex; gap: 4px; }
+.searchChannelName > svg { color: var(--text-default); }
+.searchOptionDescription { color: var(--text-muted); font-size: 12px; margin-inline-start: auto; }
 .searchResultsPanel { width: 418px; min-width: 300px; max-width: 50%; display: flex; flex-direction: column; border-left: 1px solid var(--border-subtle); background: var(--background-base-lowest); height: 100%; flex-shrink: 0; }
 .searchResultsHeader { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); }
 .searchCount { flex: 1 1 max-content; }
@@ -81,8 +98,6 @@
   .searchPagination button, .searchPagination input { margin-inline: 2px; padding-inline: 4px; }
 }
 
-.searchFiltersModal .modalActionBarTrailing { width: 100%; justify-content: flex-end; }
-.searchFiltersModal .searchClearFilters { margin-inline-end: auto; }
 .searchLimit { flex-basis: 100%; }
 .searchFilterSection { padding-block-end: 20px; }
 .searchFilterSection:first-child { padding-block-start: 12px; }
@@ -113,13 +128,13 @@
 .phone .channelSearch .searchIcon { width: 40px; height: 40px; }
 .phone .channelSearch:not(.open) > .searchBar { justify-content: center; padding: 0; border-color: transparent; background: transparent; }
 .phone .channelSearch:not(.open) input { position: absolute; inset: 0; opacity: 0; z-index: 1; }
-.phone .channelSearch:not(.open) .searchIcon svg { width: 20px; height: 20px; }
+.phone .channelSearch .searchIcon > svg { height: 20px; inset: 10px; width: 20px; }
 .phone .channelSearch.open { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; width: auto; padding: 4px 8px 4px 4px; background: var(--background-base-lower); z-index: 1; }
 .phone .channelSearch.open > .searchBar { flex: 1; padding-inline: 8px 0; }
 .phone .channelSearch.open input { font-size: 16px; }
 .phone .channelSearch .searchBack { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--icon-subtle); }
 .phone .searchAutocomplete { box-sizing: border-box; width: calc(100vw - 24px); max-height: var(--reference-position-layer-max-height); }
-.phone .searchOption, .phone .searchHistoryHeading { min-height: 44px; }
+.phone .searchOption, .phone .searchOptionHeading { min-height: 44px; }
 .phone .searchClearHistory { display: grid; place-items: center; width: 40px; height: 40px; }
 .phone .searchResult .jumpButton { display: none; }
 .phone .searchResultsHeader { padding-inline: 12px 4px; }

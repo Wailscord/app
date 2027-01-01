@@ -1,10 +1,10 @@
 import { useFlagAge } from "@/views/forum/flagAge";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Popout, Scroller, SearchBar, Spinner, Text, openContextMenu } from "@/components/common";
+import { Button, Popout, Scroller, SearchBar, Spinner, Text } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
-import { ModerationIcon, MoreHorizontalIcon, ThreadIcon, XLargeIcon } from "@/icons";
+import { ModerationIcon, MoreHorizontalIcon, ThreadIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
-import { isPhone } from "@/platform/phone";
+import { isPhone, usePhone } from "@/platform/phone";
 import { getChannel, hasJoinedThread, isArchivedThread, isThread, useActiveThreads, useCan, useChannel, useCurrentUser, useMember, useMessage } from "@/stores";
 import { loadArchivedThreads, resolveThread, searchThreads } from "@/stores/actions/channels";
 import type { ThreadBrowserLocation } from "@/stores/actions/creation";
@@ -26,6 +26,8 @@ import { isModeratorReportChannel } from "@/stores/channel";
 import { openSideThread } from "@/stores/readState";
 import { openModView } from "@/views/guilds/modView/state";
 import "./threads.css";
+
+const emptyArt = "https://cdn.discordapp.com/assets/content/a55e53565529b99537f24e9111b39ad84565ad76ac91760cfb5450a069dd640c.svg";
 
 interface ThreadPage {
   ids: Set<string>;
@@ -163,7 +165,7 @@ function ThreadBrowser({ parent, guildId, readable, onClose }: BrowserProps) {
         if (list.scrollHeight - list.scrollTop - list.clientHeight < 200) page.load();
       }}>
       {groups.map(({ label, threads }) => threads.length === 0 ? null : <section key={label}>
-        {label && <Text className="sectionHeader" variant="body-xs/semibold">{label}</Text>}
+        {label && <Text className="sectionHeader" variant="body-sm/medium">{label}</Text>}
         {threads.map((thread) => <ThreadRow key={thread.id} thread={thread} open={(shift) => open(thread.id, shift)} />)}
       </section>)}
       {loading && <div className={empty ? "threadsLoading" : "threadsFooter"}><Spinner /></div>}
@@ -175,10 +177,10 @@ function ThreadBrowser({ parent, guildId, readable, onClose }: BrowserProps) {
         <Button variant="secondary" size="small" onClick={page.load}>{t("F4MCUO")}</Button>
       </div>}
       {empty && page.status === "done" && <div className="threadsEmpty" role="status">
-        <ThreadIcon size="lg" />
+        <img className="threadsEmpty-art" src={emptyArt} width={256} height={144} alt="" />
         <Text variant="heading-xl/semibold">{t("HgTQ8p")}</Text>
-        <Text>{t("jmq9GC")}</Text>
-        {canCreate && <Button onClick={() => create("Thread Browser Empty State")}>{t("rBIGBL")}</Button>}
+        <Text color="text-default">{t("jmq9GC")}</Text>
+        {canCreate && <Button className="threadsEmpty-create" onClick={() => create("Thread Browser Empty State")}>{t("rBIGBL")}</Button>}
       </div>}
     </Scroller>
   </div>;
@@ -216,7 +218,12 @@ function ReportedMember({ post }: { post: Channel }) {
 }
 
 export function ThreadMenuButton({ thread, split }: { thread: Channel; split?: boolean }) {
-  return <HeaderIcon icon={MoreHorizontalIcon} label={t("Xm41aV")} onClick={(event) => openContextMenu(event, (onClose) => <ChannelContextMenu channel={thread} split={split} onClose={onClose} />)} />;
+  const [open, setOpen] = useState(false);
+  const phone = usePhone();
+  return <Popout shouldShow={open} onRequestClose={() => setOpen(false)} align="right" animation="none" autoInvert={false}
+    renderPopout={({ closePopout }) => <ChannelContextMenu inline={!phone} channel={thread} split={split} onClose={closePopout} />}>
+    <HeaderIcon icon={MoreHorizontalIcon} label={t("UKOtz+")} selected={open} aria-haspopup="menu" onClick={() => setOpen(!open)} />
+  </Popout>;
 }
 
 function matchesThread(channel: Channel, guildId: string, parentChannelId?: string) {
@@ -276,7 +283,7 @@ export function ThreadPanel({ parentChannelId, threadId }: { parentChannelId: st
     return <aside className="threadPanel" aria-label={t("E3H5lE")}>
       <header className="threadHeader">
         <Text className="threadTitle">{t("E3H5lE")}</Text>
-        <HeaderIcon icon={XLargeIcon} label={t("DiGJy3")} onClick={close} />
+        <HeaderIcon icon={XSmallIcon} label={t("cpT0Cq")} onClick={close} />
       </header>
       {thread == null && parent?.guild_id != null
         ? <ThreadLoader key={threadId} threadId={threadId} guildId={parent.guild_id} parentChannelId={parentChannelId} />
@@ -289,9 +296,9 @@ export function ThreadPanel({ parentChannelId, threadId }: { parentChannelId: st
       <ThreadIcon size="refresh_sm" />
       <Text variant="body-md/medium" color="text-strong" className="threadTitle">{thread.name}</Text>
       <NotificationsButton channel={thread} />
-      <ThreadMenuButton thread={thread} split />
       {isModeratorReportChannel(parent) && <ReportedMember post={thread} />}
-      <HeaderIcon icon={XLargeIcon} label={t("DiGJy3")} onClick={close} />
+      <ThreadMenuButton thread={thread} split />
+      <HeaderIcon icon={XSmallIcon} label={t("cpT0Cq")} onClick={close} />
     </header>
     <ThreadNotice key={thread.id} thread={thread} />
     <ThreadMessages thread={thread} />

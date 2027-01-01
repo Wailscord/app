@@ -8,8 +8,9 @@
 .serverWelcomeStep:hover { background-color: var(--background-mod-subtle); }
 .serverWelcomeStep > img { filter: saturate(var(--saturation-factor, 1)); }
 .serverWelcomeStep > div { flex: 1; font-weight: var(--font-weight-semibold); }
-.serverWelcomeStep > svg { color: var(--icon-muted); flex: none; }
+.serverWelcomeStep > svg { margin-inline-start: 4px; color: var(--icon-muted); flex: none; }
 .serverWelcomeStep.done > :is(img, div, svg) { opacity: .6; }
 .serverWelcomeStep.done > svg { background-color: var(--status-positive); border-radius: 50%; color: var(--white); height: 16px; padding: 4px; width: 16px; }
-.serverWelcomePerks { display: flex; flex-direction: column; gap: 16px; list-style: none; padding: 0 var(--custom-modal-padding); }
-.serverWelcomePerks li { align-items: center; display: flex; gap: 12px; }
+.serverWelcomePerks { background: var(--background-surface-higher); border: 1px solid var(--border-subtle); border-radius: 8px; box-sizing: border-box; list-style: none; margin: 16px var(--custom-modal-padding) 0; padding: 8px 16px; }
+.serverWelcomePerks li { align-items: center; display: flex; gap: 8px; padding-block: 8px; }
+.serverWelcomePerks li + li { border-top: 1px solid var(--border-subtle); margin-top: 8px; padding-top: 16px; }

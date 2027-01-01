@@ -3,8 +3,9 @@ import { DiscordService } from "@/platform/native";
 import { emit } from "@/stores/dispatcher";
 import { useUserSettingsStore } from "@/stores/userSettings";
 import { favoriteKey, favoriteKeys, resolveEmojis, unicodeByFirstName, withTone, type PickerEmoji } from "./emojiData";
-import { layout, move, rowAt, type Section } from "./emojiGrid";
+import { COMFORTABLE, layout, move, rowAt, type Section } from "./emojiGrid";
 import { masonry, savedGifs, toggleGif, type Gif, type GifFavorites } from "./gifs";
+import { sortExpressions } from "./pickerRedesign";
 import { editFavoriteGifs, toggleFavoriteEmoji } from "./pickerSettings";
 
 const account = vi.hoisted(() => ({
@@ -35,7 +36,7 @@ describe("emoji keyboard navigation", () => {
     const sections = [section("a", 12), section("b", 2)];
     const compact = layout(sections, 9, new Set(), new Set(), 127);
     const last = move(compact, { sectionId: "a", index: 0 }, "End");
-    const wide = layout(sections, 8, new Set(), new Set(), 127, 56);
+    const wide = layout(sections, 8, new Set(), new Set(), 127, COMFORTABLE);
     const row = wide[rowAt(wide, last)];
     expect(row.top).toBe(127 + 32 + 56);
     expect(move(wide, last, "ArrowUp")).toEqual({ sectionId: "a", index: 0 });
@@ -64,8 +65,15 @@ describe("emoji keyboard navigation", () => {
     expect(rowAt(empty, end)).toBe(-1);
   });
 
+  it("makes room for the Nitro dividers around the locked servers", () => {
+    const laid = layout([section("a", 3), { ...section("b", 3), locked: true }, section("c", 3)], 3, new Set(), new Set());
+    const headers = laid.filter((row) => row.count === 0);
+    expect(headers.map((row) => row.footer)).toEqual(["top", "bottom", undefined]);
+    expect(headers.map((row) => row.top)).toEqual([0, 32 + 48 + 41, 2 * (32 + 48) + 41 + 33]);
+  });
+
   it("keeps the third row toggle reachable and restores every locked emoji on expand", () => {
-    const server = { ...section("guild", 12), locked: true };
+    const server = { ...section("guild", 12), guildId: "1", locked: true };
     const folded = layout([server], 3, new Set(), new Set());
     const last = move(folded, null, "End");
     expect(last).toEqual({ sectionId: "guild", index: 8 });
@@ -76,6 +84,20 @@ describe("emoji keyboard navigation", () => {
     expect(move(expanded, collapse, "ArrowLeft")).toEqual({ sectionId: "guild", index: 11 });
     expect(move(layout([section("guild", 12)], 3, new Set(), new Set()), null, "End")).toEqual({ sectionId: "guild", index: 11 });
   });
+});
+
+it("sorts expressions by age, use and name without touching the saved order", () => {
+  const items = [{ id: "20", name: "beta" }, { id: "100", name: "Alpha" }, { id: "3", name: "gamma" }];
+  const usage: Record<string, { totalUses: number; recentUses: string[] }> = {
+    20: { totalUses: 2, recentUses: ["900"] }, 3: { totalUses: 9, recentUses: ["50", "100"] },
+  };
+  const sorted = (order: Parameters<typeof sortExpressions>[1]) =>
+    sortExpressions(items, order, { id: (item) => item.id, name: (item) => item.name, usage: (item) => usage[item.id] }).map((item) => item.id);
+  expect(sorted("newest")).toEqual(["100", "20", "3"]);
+  expect(sorted("frequent")).toEqual(["3", "20", "100"]);
+  expect(sorted("recent")).toEqual(["20", "3", "100"]);
+  expect(sorted("alphabetical")).toEqual(["100", "20", "3"]);
+  expect(sorted("default")).toEqual(["20", "100", "3"]);
 });
 
 describe("expression favorites", () => {

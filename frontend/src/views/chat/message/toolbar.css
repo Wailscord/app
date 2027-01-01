@@ -1,11 +1,18 @@
-.chatMessage .messageToolbar { position: absolute; inset-block: -38px 0; inset-inline-end: 0; padding-inline: 32px 14px; opacity: 0; pointer-events: none; z-index: 2; -webkit-user-select: none; user-select: none; }
-.chatMessage:hover .messageToolbar, .chatMessage:focus-within .messageToolbar, .chatMessage .messageToolbar:focus-within { opacity: 1; }
-.chatMessage .messageToolbar .buttonsInner { position: sticky; top: 4px; pointer-events: auto; display: grid; grid-auto-flow: column; align-items: center; height: 32px; box-sizing: content-box; padding: 2px; border-radius: 8px; background: var(--background-surface-high); border: 1px solid var(--border-muted); box-shadow: var(--shadow-low); }
+.chatMessage .messageToolbar { position: absolute; inset-block: -34px 0; inset-inline-end: 0; padding-inline: 32px 14px; opacity: 0; pointer-events: none; z-index: 2; -webkit-user-select: none; user-select: none; }
+.chatMessage:hover .messageToolbar, .chatMessage.selected .messageToolbar, .chatMessage:focus-within .messageToolbar, .chatMessage .messageToolbar:focus-within { opacity: 1; }
+.chatMessage .messageToolbar .buttonsInner { position: sticky; top: 4px; pointer-events: auto; display: grid; grid-auto-flow: column; align-items: center; box-sizing: content-box; padding: 2px; border-radius: 8px; background: var(--background-surface-high); border: 1px solid var(--border-muted); box-shadow: var(--shadow-low); }
 .chatMessage .messageToolbar .buttonsInner:hover { border-color: var(--border-subtle); box-shadow: var(--shadow-medium); }
-.chatMessage .messageToolbar .button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; padding: 2px; border: 0; border-radius: 6px; background: transparent; color: var(--interactive-icon-default); cursor: pointer; }
-.chatMessage .messageToolbar .button:hover { background: var(--interactive-background-hover); color: var(--interactive-icon-hover); }
-.chatMessage .messageToolbar .button:disabled { opacity: .5; cursor: not-allowed; }
-.chatMessage .messageToolbar .button.dangerous { color: var(--icon-feedback-critical); }
-.chatMessage .messageToolbar .icon { width: 20px; height: 20px; transition: transform .1s; }
-.chatMessage .messageToolbar .button:hover .icon { transform: scale(1.1); }
-.chatMessage .messageToolbar .separator { position: static; opacity: 1; width: 1px; height: 24px; margin: 2px 4px; background: var(--border-muted); z-index: auto; }
+.chatMessage .messageToolbar .button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 28px; height: 28px; padding: 2px; border: 0; border-radius: 6px; background: transparent; color: var(--interactive-text-default); cursor: pointer; }
+.chatMessage .messageToolbar .button:hover { background: var(--interactive-background-hover); color: var(--interactive-text-hover); }
+.chatMessage .messageToolbar .button:active { background: var(--interactive-background-active); color: var(--interactive-text-active); }
+.chatMessage .messageToolbar .button.selected { background: var(--interactive-background-selected); color: var(--interactive-text-active); }
+.chatMessage .messageToolbar .button:disabled { background: transparent; color: var(--interactive-text-default); cursor: default; opacity: .5; }
+.chatMessage .messageToolbar .button.dangerous { color: var(--control-critical-secondary-text-default); }
+.chatMessage .messageToolbar .button.dangerous:hover { color: var(--control-critical-secondary-text-hover); }
+.chatMessage .messageToolbar .button.dangerous:active { color: var(--control-critical-secondary-text-active); }
+.chatMessage .messageToolbar .icon { display: block; width: 20px; height: 20px; object-fit: contain; }
+.full-motion .chatMessage .messageToolbar .icon { transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+.chatMessage .messageToolbar .button:hover:not(:disabled) .icon { transform: scale(1.1); }
+.chatMessage .messageToolbar .button:active:not(:disabled) .icon { transform: scale(1); }
+.chatMessage .messageToolbar .separator { position: static; opacity: 1; width: 1px; height: 24px; margin: 2px 4px; background: var(--border-subtle); border-radius: 100px; z-index: auto; }
+.emojiTooltipText { text-align: center; }

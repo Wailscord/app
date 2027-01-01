@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
-import { OverflowCount, Avatar, Button, Heading, Text, Tooltip } from "@/components/common";
-import type { Channel, Role, User } from "@/discord/types";
-import { GroupIcon, LockIcon, PencilIcon } from "@/icons";
+import { useMemo, useState, type CSSProperties } from "react";
+import { OverflowCount, Avatar, Button, Heading, Text, Tooltip, cx } from "@/components/common";
+import { ChannelType, type Channel, type Role, type User } from "@/discord/types";
+import { AppsLockIcon, ChatIcon, GroupIcon, LinkIcon, PencilIcon, TextLockIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { Markdown, parseTopic } from "@/markdown";
 import { computePermissions, getGuild, getMember, getSortedRoles, getUser, useCan, useChannelStore, useGuildStore, useMemberStore } from "@/stores";
@@ -64,10 +64,12 @@ function AddTargetsModal({ channel, close }: { channel: PermissionChannel; close
 
 function RoleRow({ role, guildId, last }: { role: Role; guildId: string; last: boolean }) {
   const settings = useCan(Permissions.MANAGE_ROLES, getGuild(guildId));
-  const content = <><span className="channelAudienceDot" style={{ background: intToHex(role.color) ?? "var(--role-default)" }} />{role.name}</>;
-  const className = `channelAudienceRole${last ? " last" : ""}`;
-  return settings ? <button type="button" className={`${className} wc-focus-ring`} onClick={() => openGuildSettings(guildId, "members")}>{content}</button>
-    : <span className={className}>{content}</span>;
+  const linked = role.tags?.guild_connections !== undefined;
+  const style = { "--role": intToHex(role.color) ?? "var(--role-default)" } as CSSProperties;
+  const content = <><span className={cx("channelAudienceDot", linked && "linked")}>{linked && <LinkIcon size="custom" width={9} height={9} color="var(--white)" />}</span>{role.name}</>;
+  const className = cx("channelAudienceRole", last && "last");
+  return settings ? <button type="button" style={style} className={cx(className, "wc-focus-ring")} onClick={() => openGuildSettings(guildId, "members")}>{content}</button>
+    : <span style={style} className={className}>{content}</span>;
 }
 
 function People({ users, guildId, only }: { users: User[]; guildId: string; only: boolean }) {
@@ -89,12 +91,14 @@ export function PrivateChannelWelcome({ channel, name }: { channel: PermissionCh
   const versions = [useChannelStore((s) => s.v), useGuildStore((s) => s.v), useMemberStore((s) => s.v), useUserStore((s) => s.v)];
   const { roles, users } = useMemo(() => channelAudience(channel), [channel, session, ...versions]);
   const manageChannel = useCan(Permissions.MANAGE_CHANNELS, channel), manageRoles = useCan(Permissions.MANAGE_ROLES, channel);
+  const Icon = channel.type === ChannelType.GUILD_APP ? AppsLockIcon :
+    channel.type === ChannelType.GUILD_VOICE || channel.type === ChannelType.GUILD_STAGE_VOICE ? ChatIcon : TextLockIcon;
   return <div className="channelWelcome container" id={`chat-messages-${channel.id}-${channel.id}`}>
-    <div className="emptyChannelIcon emptyChannelIconComponent"><LockIcon size="custom" width={42} height={42} color="var(--icon-strong)" /></div>
+    <div className="emptyChannelIcon"><Icon size="custom" width={42} height={42} color="var(--icon-strong)" /></div>
     <Heading level={3} className="header" variant="heading-xxl/semibold">{t("I3R7Vn", { channelName: name })}</Heading>
     <Text className="description">{tx("QuwqjG", { channelName: name, topicHook: (_children, key) =>
       <Markdown key={key} nodes={nodes} channelId={channel.id} guildId={channel.guild_id} /> })}</Text>
-    {(manageChannel || manageRoles) && <div className="welcomeButtons">
+    {(manageChannel || manageRoles) && <div className="welcomeButtons channelButtons">
       <Button size="small" variant="secondary" icon={GroupIcon} onClick={() => openModal((close) => <AddTargetsModal channel={channel} close={close} />)}>{t("dMJ3Y6")}</Button>
       <Button size="small" variant="secondary" icon={PencilIcon} onClick={() => openModal((close) => <ChannelActionModal channel={channel} onClose={close} />)}>{t("3gUsJb")}</Button>
     </div>}

@@ -15,7 +15,7 @@ function RemovalNotice({ removal: { message, thread, notice }, close }: { remova
   const channel = useChannel(message?.channel_id) ?? thread;
   return <Modal size="small" title={t(thread ? "8czF24" : "StrErG")} subtitle={thread?.name} onClose={close}
     footer={<Button autoFocus onClick={close}>{t("BddRzS")}</Button>}>
-    {message && channel ? <div inert><MessagePreview message={message} channel={channel} /></div> : <Text variant="body-md/normal">{notice}</Text>}
+    {message && channel ? <div inert><MessagePreview message={message} channel={channel} cozy /></div> : <Text variant="body-md/normal">{notice}</Text>}
   </Modal>;
 }
 

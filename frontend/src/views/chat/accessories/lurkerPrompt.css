@@ -1,3 +1,6 @@
-.lurkerPrompt { display: flex; align-items: flex-start; gap: 24px; max-width: 420px; padding: 16px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); cursor: default; }
+.lurkerPrompt { display: flex; align-items: flex-start; gap: 24px; max-width: 440px; padding: 16px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); cursor: default; }
 .lurkerPrompt > img { flex: none; width: 64px; height: 64px; }
+.lurkerPrompt-cancel { background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; font-size: 14px; font-weight: 500; padding: 0; }
+.lurkerPrompt-cancel:hover { color: var(--interactive-text-hover); }
+.lurkerPrompt-cancel:active { color: var(--interactive-text-active); }
 .lurkerPrompt footer { display: flex; align-items: center; gap: 24px; margin-top: 16px; }

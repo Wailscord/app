@@ -18,7 +18,7 @@ function useHighlight() {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   useEffect(() => {
     if (highlighted == null) return;
-    const timer = setTimeout(() => setHighlighted(null), 2000);
+    const timer = setTimeout(() => setHighlighted(null), 2600);
     return () => clearTimeout(timer);
   }, [highlighted]);
   return [highlighted, setHighlighted] as const;
@@ -116,7 +116,7 @@ export function useMessageJump(
     topicTarget.current = null;
     viewport.scrollTop += node.getBoundingClientRect().top - viewport.getBoundingClientRect().top - inset;
     setTarget(null);
-    setHighlighted(topic?.flash === false ? null : id);
+    setHighlighted(topic?.flash === false || storeJump && messages.jumpFlash === false ? null : id);
     remember();
   }, [messages, requestedId, storeJump, scroller, messageNode, remember, present, pinnedId, setHighlighted]);
   const returnTo = useReplyReturn(route, routeId, channelId);

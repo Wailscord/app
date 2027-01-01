@@ -18,6 +18,8 @@ export interface Row {
   start: number;
   count: number;
   toggle?: boolean;
+  span: number;
+  footer?: "top" | "bottom";
 }
 
 export interface Position {
@@ -25,25 +27,51 @@ export interface Position {
   index: number;
 }
 
-export const CELL = 48;
-export const HEADER = 32;
+export interface GridSize {
+  cell: number;
+  pitch: number;
+  header: number;
+  gap: number;
+  inset: number;
+  end: number;
+}
 
-export function layout(sections: Section[], columns: number, collapsed: Set<string>, expanded: Set<string>, bannerHeight = 0, cell = CELL): Row[] {
+export const COMPACT: GridSize = { cell: 48, pitch: 48, header: 32, gap: 12, inset: 8, end: 8 };
+export const COMFORTABLE: GridSize = { ...COMPACT, cell: 56, pitch: 56 };
+export const SPACED: GridSize = { cell: 48, pitch: 50, header: 40, gap: 0, inset: 12, end: 72 };
+export const NITRO_TOP = 41;
+export const NITRO_BOTTOM = 33;
+const SEARCH_TOP = 8;
+
+export function layout(sections: Section[], columns: number, collapsed: Set<string>, expanded: Set<string>, bannerHeight = 0, size = COMPACT): Row[] {
   const rows: Row[] = [];
   let top = bannerHeight;
-  for (const section of sections) {
-    rows.push({ top, height: HEADER, section, start: 0, count: 0 });
-    top += HEADER;
-    if (collapsed.has(section.id)) continue;
-    const toggle = section.locked === true && section.emojis.length > columns * 3;
-    const count = toggle ? (expanded.has(section.id) ? section.emojis.length + 1 : columns * 3) : section.emojis.length;
-    for (let start = 0; start < count; start += columns) {
-      rows.push({ top, height: cell, section, start, count: Math.min(columns, count - start), toggle: toggle && start + columns >= count });
-      top += cell;
-    }
-    top += 12;
+  for (const [i, section] of sections.entries()) {
+    const headed = section.id !== "search";
+    const header: Row = { top, height: headed ? size.header : SEARCH_TOP, section, start: 0, count: 0, span: 0 };
+    rows.push(header);
+    top += header.height;
+    const open = !collapsed.has(section.id);
+    if (open) top = addRows(rows, section, top, columns, expanded.has(section.id), size.pitch);
+    const next = sections.at(i + 1);
+    if (section.locked && !next?.locked) header.footer = "bottom";
+    else if (!section.locked && next?.locked) header.footer = "top";
+    if (header.footer) top += header.footer === "top" ? NITRO_TOP : NITRO_BOTTOM;
+    else if (open && next) top += size.gap;
+    header.span = top - header.top;
   }
   return rows;
+}
+
+function addRows(rows: Row[], section: Section, start: number, columns: number, expanded: boolean, cell: number): number {
+  let top = start;
+  const toggle = section.locked === true && section.guildId != null && section.emojis.length > columns * 3;
+  const count = !toggle ? section.emojis.length : expanded ? section.emojis.length + 1 : columns * 3;
+  for (let index = 0; index < count; index += columns) {
+    rows.push({ top, height: cell, section, start: index, count: Math.min(columns, count - index), span: 0, toggle: toggle && index + columns >= count });
+    top += cell;
+  }
+  return top;
 }
 
 export function rowAt(rows: Row[], position: Position | null): number {

@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Avatar, Checkbox, Scroller, SearchBar, Text } from "@/components/common";
+import { Checkbox, Scroller, SearchBar, Text } from "@/components/common";
 import { MessageKey, t } from "@/i18n";
-import { channelIconURL, userAvatarURL } from "@/utils";
-import { ChannelIcon } from "@/views/guilds/ChannelIcon";
+import { ForumIcon, TextIcon } from "@/icons";
+import { isForumLike, isThread, useChannel } from "@/stores";
+import { relativeTime, timestampFromId, userTag } from "@/utils";
+import { DestinationIcon } from "./DestinationIcon";
 import { MAX_DESTINATIONS } from "./forwardBatch";
 import { searchDestinations, type Destination } from "./forwarding";
 
@@ -19,11 +21,24 @@ interface PickerProps {
 
 const forwardNotices = { added: "u2qHzE", removed: "+yF0ds" } as const;
 
-export function DestinationIcon({ row }: { row: Destination }) {
-  if (row.user) return <Avatar size={32} src={userAvatarURL(row.user, false, 64)} />;
-  if (!row.channel) return null;
-  if (row.guild == null) return <Avatar size={32} src={channelIconURL(row.channel, 64)} />;
-  return <span className="forwardChannelIcon"><ChannelIcon channel={row.channel} /></span>;
+function memberNames({ channel, members = [] }: Destination) {
+  if (!channel?.name || !members.length) return;
+  const [first, second, third] = members;
+  if (members.length === 1) return t("J+Wpst", { first });
+  if (members.length === 2) return t("gwRP0Y", { first, second });
+  if (members.length === 3) return t("QDB5et", { first, second, third });
+  return t("VYfueb", { first, second, third, count: members.length - 3 });
+}
+
+function Details({ row }: { row: Destination }) {
+  const { channel, user, guild } = row;
+  const parent = useChannel(channel && isThread(channel) ? channel.parent_id : undefined);
+  if (user) return userTag(user);
+  if (!guild) return memberNames(row);
+  if (!channel || !parent) return guild;
+  const Icon = isForumLike(parent) ? ForumIcon : TextIcon;
+  return <span className="forwardThread"><Icon size="custom" width={12} height={12} /><span>{parent.name}</span>
+    {channel.last_message_id && <span className="forwardThreadTime">&bull; {relativeTime(timestampFromId(channel.last_message_id))}</span>}</span>;
 }
 
 const PAGE = 40;
@@ -83,13 +98,12 @@ export function ForwardPicker({ excludeId, issueFor, destinations, selected, onC
         const checked = ids.includes(row.id);
         const issue = issueFor?.(row);
         const disabled = !checked && (issue != null || ids.length === max);
-        const sub = issue ? t(issue) : row.guild ?? (row.user?.username !== row.name ? row.user?.username : undefined);
         return <button key={row.id} type="button" className="forwardRow" role="checkbox" aria-checked={checked} aria-label={checked ? t("QymItZ", { text: row.name }) : undefined}
           disabled={disabled} onClick={() => toggle(row, checked)}>
           <DestinationIcon row={row} />
           <span className="forwardName">
-            <Text tag="span" variant="body-md/medium" lineClamp={1}>{row.name}</Text>
-            {sub && <Text tag="span" variant="body-sm/normal" color={issue ? "text-feedback-warning" : "text-subtle"} lineClamp={issue ? 2 : 1}>{sub}</Text>}
+            <Text tag="strong" variant="body-md/semibold" color={disabled ? "text-muted" : "text-default"} lineClamp={1}>{row.name}</Text>
+            <Text tag="span" variant="body-xs/normal" color="text-muted" lineClamp={issue ? 2 : 1}>{issue ? t(issue) : <Details row={row} />}</Text>
           </span>
           <Checkbox displayOnly checked={checked} disabled={disabled} />
         </button>;

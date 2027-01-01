@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, ContextMenu, Field, Modal, Popout, Select, Slider, Text, TextInput, Tooltip, useFieldIds, cx } from "@/components/common";
+import { Button, ContextMenu, Field, Heading, Modal, Popout, Select, Slider, Text, TextInput, Tooltip, useFieldIds, cx } from "@/components/common";
 import type { Emoji } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { FlipHorizontalIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, RotateIcon, UnsendIcon } from "@/icons";
+import { FlipHorizontalIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, RotateIcon, UnsendIcon, XLargeIcon } from "@/icons";
 import { getGuild, useGuilds } from "@/stores";
 import { createGuildEmoji, deleteGuildEmoji, emojiAlias, emojiSlots, EMOJI_MAX_KB, emojiUploadFailure, getGuildEmojiAccess } from "@/stores/actions/guildEmoji";
 import { emojiURL } from "@/utils/cdn";
@@ -191,12 +191,15 @@ function EmojiStudio({ file, source, guildId, replaces, close }: StudioProps) {
       setBusy(false);
     }
   }
-  return <Modal title={t(replaces ? "FOYn8U" : "iMJO37")} className="emojiStudio" size="large" onClose={leave} onClosing={() => studio.changed ? (leave(), false) : undefined} dismissable={!busy}>
+  const title = t(replaces ? "FOYn8U" : "iMJO37");
+  return <Modal aria-label={title} className="emojiStudio" size="dynamic" onClose={leave} onClosing={() => studio.changed ? (leave(), false) : undefined} dismissable={!busy}>
     <div className="emojiStudioBody">
       <div className="emojiStudioEditor">
         <StudioStage studio={studio} source={source} locked={avif || busy} />
         {avif ? <Text className="emojiStudioFixed" variant="body-sm/normal" color="text-muted">{t("AjdEvM")}</Text>
           : <StudioTools edit={studio.edit} change={studio.change} />}
+        <div className="emojiStudioTitle"><Heading variant="heading-lg/medium" color="text-strong">{title}</Heading></div>
+        <Button className="emojiStudioClose" variant="icon-only" icon={XLargeIcon} aria-label={t("cpT0Cq")} disabled={busy} onClick={close} />
         <Popout position="bottom" align="right" renderPopout={({ closePopout }) => <ContextMenu inline aria-label={t("vznjTl")} onClose={closePopout}
           items={[{ type: "item", id: "emoji-studio-reset", label: t("ka3Yhm"), color: "danger", action: () => studio.reset() }]} />}>
           <Button className="emojiStudioReset" variant="icon-only" icon={UnsendIcon} aria-label={t("u8IcM0")} />

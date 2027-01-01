@@ -145,7 +145,7 @@ test("highlighting cannot expose hidden hits, spoilers or invite codes in Stream
   expect(list).toMatch(/spoilerContent hidden.*aria-hidden="true".*<span class="highlight">release<\/span>/);
 });
 
-test("rich search hits show media, embed fields and forwarded content with highlights, but not hidden attachments", () => {
+test("rich search hits show media, embed fields and forwarded content with highlights, spoilers only blurred and no sensitive or blocked media", () => {
   const w = new Writer("50", null);
   w.say(6, "ada", "Photos", { attachments: [
     image("river.jpg", 640, 480), image("SPOILER_lake.png", 640, 480), image("sensitive.png", 200, 200, { flags: 16 }),
@@ -159,7 +159,9 @@ test("rich search hits show media, embed fields and forwarded content with highl
   expect(list).toContain('alt="ford.png"');
   expect(list).toContain('By the <span class="highlight">river</span>');
   expect(list).toContain('<strong><span class="highlight">River</span></strong>');
-  expect(list).not.toMatch(/lake\.png|sensitive\.png|blocked\.png|staff\.png/);
+  expect(list).toMatch(/<img class="obscuredMedia"[^>]*SPOILER_lake\.png[^>]*alt=""/);
+  expect(list).not.toContain('alt="SPOILER_lake.png"');
+  expect(list).not.toMatch(/sensitive\.png|blocked\.png|staff\.png/);
   expect(list.match(/class="obscureWarning/g)).toHaveLength(2);
 });
 
@@ -167,7 +169,7 @@ test("component embeds render nested Markdown, not interaction payloads or inter
   const w = new Writer("50", null);
   const components = [{ type: 17, components: [
     { type: 9, components: [{ type: 10, content: "Meet at **noon**" }], accessory: { type: 2, custom_id: "private", label: "Accept" } },
-    { type: 17, spoiler: true, components: [{ type: 10, content: "private" }] },
+    { type: 17, spoiler: true, components: [{ type: 10, content: "blurred" }] },
   ] }];
   const card = { type: "components", title: "private", components };
   const row = w.say(2, "pingu", "", { embeds: [card, { type: "safety_system_notification", title: "private" },
@@ -176,6 +178,7 @@ test("component embeds render nested Markdown, not interaction payloads or inter
   expect(html).toContain("Meet at <strong>noon</strong>");
   expect(html).toContain("Visible article");
   expect(html).toContain("Accept");
+  expect(html).toMatch(/class="obscuredContent" inert="">.*blurred/);
   expect(html).not.toContain("private");
   const channel = getChannel("50");
   assert.isDefined(channel);

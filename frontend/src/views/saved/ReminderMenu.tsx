@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Modal, Text, TextInput, type MenuEntry } from "@/components/common";
+import { Button, Modal, Text, type MenuEntry } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { BookmarkIcon, BookmarkOutlineIcon, CheckmarkSmallIcon, ClockIcon } from "@/icons";
@@ -11,8 +11,10 @@ import { savedSession, useSavedMessages } from "@/stores/savedMessages";
 import { Permissions } from "@/utils";
 import { localInstant, localTime, relativeText } from "@/utils/dates";
 import { MessageFlags } from "@/views/chat/constants";
+import { sheetIcon } from "@/views/chat/message/popouts";
 import { dispatchHeaderShortcut } from "@/keybinds";
 import { updateUserSettings } from "@/stores/actions/misc";
+import { DateField, TimeField } from "@/views/events/DateTimeFields";
 import { openAlert } from "@/views/menus/alert";
 import { openModal } from "@/views/menus/shared";
 import { settingError } from "@/views/settings/prefs";
@@ -84,14 +86,14 @@ function CustomReminder({ save, close }: { save: (dueAt: Date) => Promise<void>;
       setError(errorText(e, true));
     }
   };
-  return <Modal title={t("VKsXpY")} size="small" onClose={close} dismissable={!saving} footer={<>
+  return <Modal title={t("VKsXpY")} onClose={close} dismissable={!saving} footer={<>
     <Button variant="secondary" disabled={saving} onClick={close}>{t("ETE/oC")}</Button>
     <Button type="submit" form="customReminder" disabled={saving} submitting={saving}>{t("R3BPH+")}</Button>
   </>}>
     <form id="customReminder" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <div className="savedReminderFields">
-        <TextInput type="date" label={t("pSZKvM")} required min={localTime(new Date()).slice(0, 10)} value={day} onChange={setDay} />
-        <TextInput type="time" label={t("GOmEb8")} required value={time} onChange={setTime} />
+        <DateField label={t("pSZKvM")} required min={localTime(new Date()).slice(0, 10)} value={day} onChange={setDay} />
+        <TimeField label={t("GOmEb8")} required value={time} onChange={setTime} />
       </div>
       {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
     </form>
@@ -156,6 +158,6 @@ export function useSaveMenu(message: ClientMessage, channel: Channel, options?: 
     if (entries.length) entries.push({ type: "separator" });
     return entries.concat(children);
   }
-  entries.push({ type: "item", id: "reminder", disabled, label: t(due == null ? "mJ3P0N" : "vrbqs1"), icon: ClockIcon, children });
+  entries.push({ type: "item", id: "reminder", disabled, label: t(due == null ? "mJ3P0N" : "vrbqs1"), icon: sheetIcon(ClockIcon), children });
   return entries;
 }

@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef, type MouseEventHandler, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEventHandler, type ReactNode, type RefObject } from "react";
 import { gameIsRestricted } from "@/discord/games";
-import type { Channel, Emoji, Message, SoundboardSound, Sticker, StickerItem } from "@/discord/types";
-import { Avatar, cx, Tooltip, type AvatarStatus } from "@/components/common";
+import type { Channel, Emoji, Message, Role, SoundboardSound, Sticker, StickerItem } from "@/discord/types";
+import { Avatar, cx, TextButton, type AvatarStatus } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import { applyHooks, useHasHook, useHookRevision } from "@/extensions/hooks";
-import { GameControllerIcon, SlashIcon, TextIcon, VoiceNormalIcon } from "@/icons";
-import { t, tx, type MessageKey } from "@/i18n";
+import { SlashIcon, UnknownGameIcon } from "@/icons";
+import { t, type MessageKey } from "@/i18n";
 import { emojiImageURL } from "@/markdown";
 import { surrogateToName } from "@/markdown/emoji";
-import { getChannel, getCurrentUser, getMessages, getNick, getStatus, isVoiceChannel, useUser } from "@/stores";
+import { getChannel, getCurrentUser, getGuild, getMessages, getNick, getStatus, useUser } from "@/stores";
 import { reactionAccess } from "@/stores/actions/reactions";
 import type { CommandOption, StickerPack } from "@/stores/actions/composer";
 import { usePickerPacks, useUsablePacks, type EmojiPack } from "@/stores/emojiPacks";
-import { displayAvatarURL, emojiURL, intToHex } from "@/utils";
+import { displayAvatarURL, emojiURL, roleColor, roleGradientCSS } from "@/utils";
 import { StickerPreview, useStickerSections } from "@/views/expression/stickers";
 import { usePickerSettings } from "@/views/expression/pickerSettings";
 import { searchSoundmoji } from "@/views/expression/soundmoji";
@@ -25,13 +25,17 @@ import { timestampChoices } from "@/utils/dateInput";
 import { autocompleteGames, normalizeGameQuery, useGamesSearch, type Suggestion } from "@/views/discoverGames/search";
 import { GamePlatforms } from "@/views/gameProfile/GamePlatforms";
 import { gameAssetURL } from "@/views/gameProfile/media";
+import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
+import { useLocalPrefs } from "@/views/settings/prefs";
 import { setting } from "@/stores/userSettings";
 import { openLegacyInputNotice } from "../LegacyInputNotice";
 import { useTimestampEditor } from "../TimestampEditor";
 import type { CommandFields, SlashCommand } from "./commands";
 import type { OptionChoices } from "./optionChoices";
-import { installedGroups, useInstalledIndexes } from "../launcherCommands";
-import { suggestedCommands } from "./suggestedCommands";
+import { installedGroups, useInstalledIndexes, type AppGroup } from "../launcherCommands";
+import { usageScores, commandScore } from "../launcherData";
+import { CommandContent, CommandPlaceholders, CommandRail, CommandSectionHeader, type CommandSection } from "./CommandBrowser";
+import { builtinGroup, commandSections, commandText, suggestedCommands } from "./suggestedCommands";
 import type { TypedCommands } from "./typedCommands";
 import { gameMentionsEnabled, queryChannels, queryEmojis, queryMentions, type MentionResults } from "./queries";
 import { builtinCommands } from "./builtins";
@@ -52,6 +56,7 @@ interface Row {
   key: string;
   action: AutocompleteAction;
   content: ReactNode;
+  small?: boolean;
   divider?: boolean;
   groupTitle?: ReactNode;
   onContextMenu?: MouseEventHandler;
@@ -61,7 +66,9 @@ export interface AutocompleteResults {
   title: ReactNode;
   rows: Row[];
   note?: ReactNode;
-  loading?: boolean;
+  empty?: string;
+  loading?: ReactNode;
+  browser?: { all: CommandSection[]; sections: CommandSection[]; filter?: string; onFilter(id?: string): void };
   mentions?: boolean;
   trailing?: ReactNode;
 }
@@ -84,10 +91,21 @@ function Content({ icon, heading, note, secondary }: { icon?: ReactNode; heading
 }
 
 function title(withQuery: MessageKey, without: MessageKey, prefix: string, query: string): ReactNode {
-  return query === "" ? t(without) : tx(withQuery, { prefix });
+  return query === "" ? t(without) : t(withQuery, { prefix });
 }
 
-function mentionResults(channel: Channel, query: string, { users, globals, roles }: MentionResults): AutocompleteResults {
+function RoleName({ role, guildId }: { role: Role; guildId?: string }) {
+  const mode = useLocalPrefs((state) => state.roleStyle);
+  const found = roleColor(role, getGuild(guildId));
+  const gradient = found?.colors ? roleGradientCSS(found.colors) : undefined;
+  const style = mode !== "username" || !found ? undefined : gradient ? { backgroundImage: gradient, backgroundClip: "text", color: "transparent" } : { color: found.color };
+  return <>
+    {mode === "dot" && found && <span className="autocompleteRoleDot" style={{ background: gradient ?? found.color }} />}
+    <span style={style}>@{role.name}</span>
+  </>;
+}
+
+function mentionResults(channel: Channel, query: string, { users, globals, roles }: MentionResults, describe = true): AutocompleteResults {
   const rows: Row[] = [];
   for (const { user, nick } of users)
     rows.push({
@@ -101,14 +119,13 @@ function mentionResults(channel: Channel, query: string, { users, globals, roles
         />
       ),
     });
-  globals.forEach((g, i) => rows.push({ key: g.text, divider: i === 0 && users.length > 0, action: { kind: "insert", text: g.text }, content: <Content heading={g.text} secondary={g.description} /> }));
+  globals.forEach((g, i) => rows.push({ key: g.text, divider: i === 0 && users.length > 0, action: { kind: "insert", text: g.text }, content: <Content heading={g.text} secondary={describe ? g.description : undefined} /> }));
   roles.forEach((r, i) => {
-    const color = intToHex(r.color) ?? undefined;
     rows.push({
       key: `r${r.id}`,
       divider: i === 0 && rows.length > 0,
       action: { kind: "insert", text: `<@&${r.id}>` },
-      content: <Content heading={<span style={{ color }}>@{r.name}</span>} secondary={t("/91tbr")} />,
+      content: <Content heading={<RoleName role={r} guildId={channel.guild_id} />} secondary={describe ? t("/91tbr") : undefined} />,
     });
   });
   const key: [MessageKey, MessageKey] = users.length === 0 && globals.length > 0 ? ["pg0anB", "+1H47t"] : users.length === 0 && roles.length > 0 ? ["MLiD1e", "LPJmL/"] : ["rPNimn", "9Oq93m"];
@@ -119,11 +136,11 @@ function channelResults(channel: Channel, input: string, types?: number[], optio
   const voice = !option && input.startsWith("!");
   const query = voice ? input.slice(1) : input;
   const rows = queryChannels(channel, query, 10, types, option ? undefined : voice).map((c) => {
-    const Icon = isVoiceChannel(c) ? VoiceNormalIcon : TextIcon;
+    const Icon = channelTypeIcon(c);
     return { key: c.id, action: { kind: "insert", text: `<#${c.id}>` } as const, content: <Content icon={<Icon size="xs" color="currentColor" className="icon" />} heading={c.name} secondary={getChannel(c.parent_id)?.name} /> };
   });
   const [withQuery, without]: [MessageKey, MessageKey] = voice ? ["rMUL3+", "CYnO4s"] : option ? ["upNFT5", "OGiMXJ"] : ["UhnmJD", "nIfr0Y"];
-  return { title: title(withQuery, without, query, query), rows };
+  return { title: title(withQuery, without, voice ? `#!${query}` : `#${query}`, query), rows };
 }
 
 export function emojiResults(query: string, sections: StickerPack[], packs?: readonly EmojiPack[], groups?: readonly SoundGroup[]): AutocompleteResults {
@@ -139,7 +156,8 @@ export function emojiResults(query: string, sections: StickerPack[], packs?: rea
   const rows: Row[] = emojis.map((e: PickerEmoji) => {
     const src = e.type === "custom" ? emojiURL(e.id, e.animated) : emojiImageURL(e.surrogates);
     const text = e.type === "custom" ? `<${e.animated ? "a" : ""}:${e.name}:${e.id}>` : e.surrogates;
-    return { key: e.type === "custom" ? e.id : e.surrogates, action: { kind: "insert", text } as const, content: <Content icon={<img className="emojiImage" src={src} alt="" />} heading={`:${emojiName(e)}:`} /> };
+    return { key: e.type === "custom" ? e.id : e.surrogates, small: true, action: { kind: "insert", text } as const,
+      content: <Content icon={<img className="emojiImage" src={src} alt="" />} heading={`:${emojiName(e)}:`} secondary={e.type === "custom" ? getGuild(e.guildId)?.name : undefined} /> };
   });
   let heading = title("ksAVYt", "sMOuuS", `:${query}`, query);
   if (stickers?.rows.length) {
@@ -184,6 +202,7 @@ export function stickerResults(prefix: string, sections: StickerPack[], limit = 
     for (const sticker of section.stickers) {
       rows.push({
         key: `sticker-${sticker.id}`,
+        small: true,
         action: { kind: "sticker", sticker },
         onContextMenu: (event) => openStickerMenu(event, sticker),
         content: <Content icon={<StickerPreview sticker={sticker} size={40} />} heading={sticker.name} note={similar(sticker, prefix)} secondary={section.name} />,
@@ -194,25 +213,14 @@ export function stickerResults(prefix: string, sections: StickerPack[], limit = 
   return { title: title("uferGG", "fT+Yjp", prefix, prefix), rows };
 }
 
-function CommandPreview({ options }: { options: CommandOption[] }) {
-  const optional = options.filter((option) => !option.required);
-  const label = (option: CommandOption) => option.name_localized ?? option.name;
-  return <>
-    {options.filter((option) => option.required).map((option) => <span key={option.name} className="commandPreviewOption required">{label(option)}</span>)}
-    {optional.length > 0 && <Tooltip delay={200} text={optional.map(label).join(", ")}>
-      <span className="commandPreviewCount text-muted body-sm/normal">{t("0mI72g", { count: String(optional.length) })}</span>
-    </Tooltip>}
-  </>;
-}
-
 function gameResults(query: string, games: Suggestion[]): AutocompleteResults {
   return {
     title: title("/U2VW+", "URyqtP", `@${query}`, query),
     rows: games.filter((game) => !gameIsRestricted(game, getCurrentUser()?.nsfw_allowed)).slice(0, 10).map((game) => {
-      const icon = gameAssetURL(game.id, game.icon, 24);
+      const icon = gameAssetURL(game.id, game.icon, 32);
       return {
         key: `g${game.id}`, action: { kind: "insert", text: `<@$${game.id}>` },
-        content: <Content icon={icon ? <img className="emojiImage" src={icon} alt="" /> : <GameControllerIcon size="xs" color="currentColor" className="icon" />}
+        content: <Content icon={icon ? <img className="icon" src={icon} alt="" /> : <UnknownGameIcon size="md" />}
           heading={game.name} secondary={game.platform_availability?.length ? <GamePlatforms available={game.platform_availability} /> : undefined} />,
       };
     }),
@@ -236,7 +244,7 @@ export function timestampResults(query: string, editable: boolean): Autocomplete
   const open: Row = { key: "editor", action: { kind: "timestamp", timestamp }, content: <Content heading={t("Z1+mZU")} /> };
   return {
     title: heading, rows: text ? [...rows, open] : [open, ...rows],
-    note: !text ? t("260qZS") : !choices.length ? tx("h55fr3", { query }) : undefined,
+    note: !text ? t("260qZS") : !choices.length ? t("h55fr3", { query }) : undefined,
   };
 }
 
@@ -245,38 +253,58 @@ function reactionResults(channel: Channel, query: string, packs?: readonly Emoji
   if (!message || reactionAccess(message) !== "create") return null;
   const rows = queryEmojis(query, 50, packs).map((e): Row => ({
     key: e.type === "custom" ? e.id : e.surrogates,
+    small: true,
     action: { kind: "react", message, emoji: e.type === "custom" ? { id: e.id, name: e.name, animated: e.animated } : { id: null, name: e.surrogates } },
-    content: <Content icon={<img className="emojiImage" src={e.type === "custom" ? emojiURL(e.id, e.animated) : emojiImageURL(e.surrogates)} alt="" />} heading={`:${emojiName(e)}:`} />,
+    content: <Content icon={<img className="emojiImage" src={e.type === "custom" ? emojiURL(e.id, e.animated) : emojiImageURL(e.surrogates)} alt="" />} heading={`:${emojiName(e)}:`} secondary={e.type === "custom" ? getGuild(e.guildId)?.name : undefined} />,
   }));
   return { title: title("o1Nmpc", "sMOuuS", `+:${query}`, query), rows };
 }
 
-const commandRows = (commands: readonly SlashCommand[]) => commands.map((c): Row => ({
-  key: `${c.root.id}:${c.name}`,
-  action: { kind: "command", command: c },
-  content: <Content icon={<SlashIcon size="xs" color="currentColor" className="icon" />} heading={
-    <>{`/${c.displayName}`}<CommandPreview options={c.options} /></>
-  } secondary={c.description} />,
-}));
+const commandRow = (command: SlashCommand, app?: AppGroup["app"], section = "", source = true): Row => ({
+  key: `${section}${command.root.id}:${command.name}`,
+  action: { kind: "command", command },
+  content: <CommandContent command={command} app={app} source={source} />,
+});
 
-export const typedResults = ({ commands }: TypedCommands): AutocompleteResults => ({ title: t("0hKkS+"), rows: commandRows(commands) });
+export const typedResults = ({ commands, groups }: TypedCommands): AutocompleteResults => ({
+  title: t("0hKkS+"), rows: commands.map((command) => commandRow(command, groups?.get(command.root.application_id)?.app)),
+});
 
-function commandResults(channel: Channel, commands: SlashCommand[], query: string, botName?: string): AutocompleteResults {
-  const q = query.toLocaleLowerCase();
-  const matches = botName == null ? builtinCommands(channel, q) : commands;
-  const builtinCount = botName == null ? matches.length : 0;
-  if (botName == null) {
-    for (const command of commands) {
-      if (matches.length >= 20) break;
-      matches.push(command);
-    }
-  }
-  const rows = commandRows(matches);
-  if (builtinCount && rows.length > builtinCount) rows[builtinCount].groupTitle = t("0hKkS+");
-  const title = botName == null ? t(builtinCount ? "fI5MTa" : "0hKkS+") : tx("HFRoZR", { prefix: `@${botName} ${query}` });
-  const trailing = setting("textAndImages", "useLegacyChatInput") === true
-    ? <button type="button" className="anchor body-xs/normal" onClick={openLegacyInputNotice}>{t("8a0P0y")}</button> : undefined;
-  return { title, rows, trailing };
+interface CommandContext {
+  groups: ReadonlyMap<string, AppGroup>;
+  loading: boolean;
+  filter?: string;
+  onFilter(id?: string): void;
+  commandScore(command: SlashCommand): number;
+  appScore(id: string): number;
+}
+
+function legacyCommands(channel: Channel, query: string): AutocompleteResults {
+  const rows = builtinCommands(channel, query.toLocaleLowerCase()).map((command): Row => ({
+    key: command.name, action: { kind: "command", command },
+    content: <Content icon={<SlashIcon size="xs" color="currentColor" className="icon" />} heading={command.displayName} secondary={command.description} />,
+  }));
+  return { title: title("HFRoZR", "0hKkS+", `/${query}`, query), rows,
+    trailing: <TextButton textVariant="body-xs/medium" onClick={openLegacyInputNotice}>{t("8a0P0y")}</TextButton> };
+}
+
+function commandBrowser(context: CommandContext): AutocompleteResults {
+  const sections = commandSections(context.groups, context.commandScore, context.appScore);
+  const shown = sections.filter(({ id }) => context.filter == null || id === context.filter);
+  const rows = shown.flatMap(({ id, commands }) => commands.map((command): Row =>
+    commandRow(command, context.groups.get(command.root.application_id)?.app, `${id}-`, id === "frecency")));
+  return { title: null, rows, loading: context.loading && <CommandPlaceholders count={7} />,
+    browser: { all: sections, sections: shown, filter: context.filter, onFilter: context.onFilter } };
+}
+
+function commandResults(query: string, context: CommandContext, botId?: string, botName?: string): AutocompleteResults {
+  const commands = suggestedCommands(context.groups, query, botId, context.commandScore);
+  const text = commandText(query);
+  return {
+    title: botName == null ? title("HFRoZR", "0hKkS+", `/${text}`, text) : t("HFRoZR", { prefix: `@${botName} ${query}` }),
+    rows: commands.map((command) => commandRow(command, context.groups.get(command.root.application_id)?.app)),
+    loading: context.loading && <CommandPlaceholders count={3} image />,
+  };
 }
 
 export function optionResults(channel: Channel, command: SlashCommand, fields: CommandFields, active: CommandOption | undefined, text: string, remote?: OptionChoices): AutocompleteResults | null {
@@ -292,10 +320,11 @@ export function optionResults(channel: Channel, command: SlashCommand, fields: C
     }));
     return { title: required ? title("iO/jnA", "7II2G3", q, q) : title("pg0anB", "+1H47t", q, q), rows };
   }
+  const heading = title("pg0anB", "+1H47t", q, q);
   if (remote) {
     const rows = remote.choices?.map((c, i) => ({ key: `${i}:${c.value}`, action: { kind: "choice", text: c.name } as const, content: <Content heading={c.name} /> })) ?? [];
-    const note = remote.failed ? t("rTAbPn") : remote.choices && !rows.length ? t("41014u") : undefined;
-    return { title: active.description_localized ?? active.description, rows, note, loading: !remote.choices && !remote.failed };
+    return { title: heading, rows, empty: remote.failed ? t("rTAbPn") : remote.choices && !rows.length ? t("41014u") : undefined,
+      loading: !remote.choices && !remote.failed && <ChoicePlaceholders /> };
   }
   const choices: CommandOption["choices"] = active.type === 5 ? [{ name: "True", value: "true" }, { name: "False", value: "false" }] : active.choices;
   if (choices?.length) {
@@ -305,15 +334,44 @@ export function optionResults(channel: Channel, command: SlashCommand, fields: C
       action: { kind: "choice", text: c.name_localized ?? c.name } as const,
       content: <Content heading={c.name_localized ?? c.name} />,
     }));
-    return { title: active.description_localized ?? active.description, rows, note: rows.length ? undefined : t("41014u") };
+    return { title: heading, rows, empty: rows.length ? undefined : t("41014u") };
   }
   if (active.type === 7) return channelResults(channel, q.replace(/^#/, ""), active.channel_types, true);
   if (![6, 8, 9].includes(active.type)) return null;
   const query = q.replace(/^@/, "");
-  return mentionResults(channel, query, queryMentions(channel, query, 10, command.builtin === "msg" ? "recipient" : active.type));
+  return mentionResults(channel, query, queryMentions(channel, query, 10, command.builtin === "msg" ? "recipient" : active.type), false);
+}
+
+function ChoicePlaceholders() {
+  const [widths] = useState(() => Array.from({ length: 5 }, () => 60 + Math.random() * 60));
+  return <div aria-busy>{widths.map((width, i) => <div key={i} className="base"><div className="autocompletePlaceholder" style={{ width }} /></div>)}</div>;
 }
 
 const noGames: Suggestion[] = [];
+
+function useCommandResults(channel: Channel, trigger: AutocompleteTrigger | null, includeApps: boolean) {
+  const query = trigger?.type === "commands" ? trigger.query : undefined;
+  const botId = trigger?.botId;
+  const bot = useUser(botId);
+  const wantsCommands = query != null && includeApps && (botId == null || bot?.bot === true);
+  const { indexes, access, loading } = useInstalledIndexes(wantsCommands ? channel.id : undefined);
+  const installed = useMemo(() => indexes && access ? installedGroups(indexes, access) : undefined, [indexes, access]);
+  const { applicationFrecency, applicationCommandFrecency } = usePickerSettings(query != null);
+  const [filter, setFilter] = useState<string>();
+  if (filter != null && query !== "") setFilter(undefined);
+  if (query == null) return null;
+  if (botId != null && (!installed || !bot?.bot)) return null;
+  if (botId == null && setting("textAndImages", "useLegacyChatInput") === true) return legacyCommands(channel, query);
+  const now = Date.now();
+  const apps = usageScores(applicationFrecency?.applications, now), commands = usageScores(applicationCommandFrecency?.applicationCommands, now, true);
+  const builtin = botId == null ? builtinGroup(channel) : undefined;
+  const context: CommandContext = {
+    groups: new Map([...installed ?? [], ...builtin ? [[builtin.app.id, builtin] as const] : []]), loading, filter, onFilter: setFilter,
+    commandScore: (command) => commandScore(commands, command), appScore: (id) => apps.get(id)?.score ?? 0,
+  };
+  const name = botId && bot ? getNick(channel.guild_id, botId) ?? bot.global_name ?? bot.username : undefined;
+  return query === "" && botId == null ? commandBrowser(context) : commandResults(query, context, botId, name);
+}
 
 function useGameChoices(input: string | undefined) {
   const query = input != null && gameMentionsEnabled() ? normalizeGameQuery(input) : "";
@@ -330,11 +388,7 @@ export function useAutocompleteResults(channel: Channel, trigger: AutocompleteTr
   const stickers = useStickerSections(channel.id, includeStickers && trigger?.type === "emojis" ? trigger.query : null);
   usePickerPacks(trigger?.type === "emojis");
   const packs = useUsablePacks();
-  const botId = trigger?.botId;
-  const bot = useUser(botId);
-  const wantsCommands = trigger?.type === "commands" && includeApps && (botId == null || bot?.bot === true);
-  const { indexes, access } = useInstalledIndexes(wantsCommands ? channel.id : undefined);
-  const groups = useMemo(() => indexes && access && installedGroups(indexes, access), [indexes, access]);
+  const commands = useCommandResults(channel, trigger, includeApps);
   const games = useGameChoices(trigger?.type === "games" ? trigger.query : undefined);
   const editor = useTimestampEditor();
   const revision = useHookRevision();
@@ -351,11 +405,7 @@ export function useAutocompleteResults(channel: Channel, trigger: AutocompleteTr
     if (trigger.type === "reactions") return reactionResults(channel, trigger.query, packs);
     return emojiResults(trigger.query, stickers, packs, sounds);
   }, [channel, trigger, stickers, packs, sounds, games, editor, editing, revision, favoriteEmojis]);
-  if (trigger?.type !== "commands") return other;
-  if (botId != null && (!groups || !bot?.bot)) return null;
-  const commands = groups ? suggestedCommands(groups, trigger.query, botId) : [];
-  const name = botId && bot ? getNick(channel.guild_id, botId) ?? bot.global_name ?? bot.username : undefined;
-  return commandResults(channel, commands, trigger.query, name);
+  return trigger?.type === "commands" ? commands : other;
 }
 
 export interface AutocompleteProps {
@@ -376,39 +426,54 @@ export function Autocomplete({ results, selected, onHover, onSelect }: Autocompl
     const timer = setTimeout(() => announce(t("VRczbQ", { count: mentions }), "polite"), 500);
     return () => clearTimeout(timer);
   }, [mentions]);
-  if (results.rows.length === 0 && results.note == null && !results.loading) return null;
+  if (results.rows.length === 0 && results.note == null && results.empty == null && !results.loading) return null;
   return (
-    <div className="autocomplete_attached autocompleteAttached" onMouseDown={(e) => e.preventDefault()}>
+    <div className={cx("autocomplete_attached autocompleteAttached", results.browser && "commandBrowser")} onMouseDown={(e) => e.preventDefault()}>
       <div className="autocompleteBox">
-        <div className="autocompleteInner autocompleteScroller scroller-base scroller-thin" role="listbox" id="channel-autocomplete" style={{ maxHeight: 490 }}>
-          <div className="base">
-            <h3 className="contentTitle body-xs/semibold">{results.title}</h3>
-            {results.trailing}
-          </div>
-          {results.note != null && <div className="autocompleteNote text-muted body-sm/normal" role="status">{results.note}</div>}
-          {results.loading && [0, 1, 2, 3].map((i) => <div key={i} className="autocompletePlaceholder" aria-hidden />)}
-          {results.rows.map((row, i) => (
-            <div key={row.key} className={cx("autocompleteRow", row.divider && "withDivider")}>
-              {row.divider && <div className="divider" />}
-              {row.groupTitle && <h3 className="contentTitle body-xs/semibold">{row.groupTitle}</h3>}
-              <div
-                id={`autocomplete-${i}`}
-                ref={selected === i ? selectedRef : null}
-                role="option"
-                aria-selected={selected === i}
-                data-sound-id={row.action.kind === "soundmoji" ? row.action.sound.sound_id : undefined}
-                aria-description={row.action.kind === "sticker" ? t("oOJ7KU") : undefined}
-                className="clickable"
-                onMouseMove={() => selected !== i && onHover(i)}
-                onClick={() => onSelect(i)}
-                onContextMenu={row.onContextMenu}
-              >
-                <div className="base">{row.content}</div>
-              </div>
-            </div>
-          ))}
+        {results.browser && <CommandRail {...results.browser} />}
+        <div className="autocompleteInner autocompleteScroller scroller-base scroller-thin" role="listbox" id="channel-autocomplete">
+          {results.empty != null ? <div className="autocompleteEmpty" role="status">{results.empty}</div> : <>
+            {results.title != null && <div className="base autocompleteTitle">
+              <h3 className="contentTitle body-xs/semibold">{results.title}</h3>
+              {results.trailing}
+            </div>}
+            {results.note != null && <div className="autocompleteNote text-muted body-sm/normal" role="status">{results.note}</div>}
+            <ResultRows results={results} selected={selected} selectedRef={selectedRef} onHover={onHover} onSelect={onSelect} />
+          </>}
         </div>
       </div>
     </div>
   );
+}
+
+function ResultRows({ results, selected, selectedRef, onHover, onSelect }: AutocompleteProps & { selectedRef: RefObject<HTMLDivElement | null> }) {
+  const row = (item: Row, i: number) => <div key={item.key} className={cx("autocompleteRow", item.small && "autocompleteRowSmall", item.divider && "withDivider")}>
+    {item.divider && <div className="divider" />}
+    {item.groupTitle && <div className="base autocompleteTitle"><h3 className="contentTitle body-xs/semibold">{item.groupTitle}</h3></div>}
+    <div
+      id={`autocomplete-${i}`}
+      ref={selected === i ? selectedRef : null}
+      role="option"
+      aria-selected={selected === i}
+      data-sound-id={item.action.kind === "soundmoji" ? item.action.sound.sound_id : undefined}
+      aria-description={item.action.kind === "sticker" ? t("oOJ7KU") : undefined}
+      className="clickable"
+      onMouseMove={() => selected !== i && onHover(i)}
+      onClick={() => onSelect(i)}
+      onContextMenu={item.onContextMenu}
+    >
+      <div className="base">{item.content}</div>
+    </div>
+  </div>;
+  if (!results.browser) return <>{results.rows.map(row)}{results.loading}</>;
+  let start = 0;
+  return results.browser.sections.map((section, index) => {
+    const first = start;
+    start += section.commands.length;
+    return <ul key={section.id} role="group" aria-label={section.name} className="commandSection">
+      <CommandSectionHeader section={section} />
+      {results.rows.slice(first, start).map((item, i) => row(item, first + i))}
+      {index === 0 && results.loading}
+    </ul>;
+  });
 }

@@ -1,21 +1,23 @@
 import { useDeferredValue, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Tooltip, useEscapeLayer } from "@/components/common";
+import { cx, useEscapeLayer } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Sticker, StickerItem } from "@/discord/types";
 import { useHookRevision } from "@/extensions/hooks";
-import { GifIcon, LockIcon, ReactionIcon, StickerIcon } from "@/icons";
+import { GifIcon, NitroWheelIcon, ReactionIcon, StickerIcon } from "@/icons";
 import { t } from "@/i18n";
 import { usePickerPacks } from "@/stores/emojiPacks";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
 import { openStickerMenu } from "@/views/menus/StickerContextMenu";
 import { openNitroPurchase } from "@/views/nitroOrbs";
-import { chooseEmoji, EmojiCell, Inspector, pickerLocked, useSections, type PickedEmoji } from "./EmojiPicker";
+import { chooseEmoji, EmojiCell, EmojiThumbnail, Inspector, pickerLocked, useSections, type PickedEmoji } from "./EmojiPicker";
 import { favoriteKey, type PickerEmoji } from "./emojiData";
 import { GifThumbnails } from "./GifFrontPicker";
 import { GifResults } from "./GifGrid";
 import type { Gif, GifFavorites } from "./gifs";
 import { useGifSearch } from "./gifSearch";
 import { navigatePicker } from "./pickerNavigation";
+import { ListHeader, NitroDivider, PreviewStack } from "./PickerParts";
+import { PickerRail } from "./PickerRail";
 import { PickerSection, useCollapsedSections } from "./PickerSection";
 import { toggleFavoriteEmoji, usePickerSettings } from "./pickerSettings";
 import { RoleEmojiUpsell } from "./RoleEmojiUpsell";
@@ -40,12 +42,12 @@ export function navigateUnified(event: KeyboardEvent<HTMLDivElement>) {
 
 type Inspected = { emoji: PickerEmoji } | { sticker: Sticker };
 
-function EmojiMatches({ id, emojis, locked, favorites, choose, inspect }: {
-  id: string; emojis: PickerEmoji[]; locked: boolean; favorites: Set<string>;
+function EmojiMatches({ id, emojis, locked, favorites, current, choose, inspect }: {
+  id: string; emojis: PickerEmoji[]; locked: boolean; favorites: Set<string>; current?: PickerEmoji;
   choose(emoji: PickerEmoji, alt: boolean, shift: boolean): void; inspect(item: Inspected): void;
 }) {
   return <ul className="unifiedEmojis" role="row">
-    {emojis.map((emoji, index) => <EmojiCell key={index} id={`${id}-${index}`} emoji={emoji} locked={locked} inspected={false}
+    {emojis.map((emoji, index) => <EmojiCell key={index} id={`${id}-${index}`} emoji={emoji} locked={locked} lockShown={false} inspected={emoji === current}
       favorite={favorites.has(favoriteKey(emoji))} onInspect={() => inspect({ emoji })}
       onSelect={(event) => choose(emoji, event.altKey, event.shiftKey)} onFavorite={() => toggleFavoriteEmoji(emoji)} />)}
   </ul>;
@@ -56,21 +58,24 @@ function StickerMatches({ stickers, locked, play, current, choose, inspect }: {
   choose(sticker: Sticker, favorite: boolean): void; inspect(item: Inspected): void;
 }) {
   return <div className="unifiedStickers">
-    {stickers.map((sticker) => <button type="button" className="stickerItem" key={sticker.id}
+    {stickers.map((sticker) => <button type="button" className="stickerItem" key={sticker.id} data-inspected={current === sticker.id}
       aria-label={locked ? `${sticker.name}, ${t("q1D42l")}` : sticker.name}
       onMouseEnter={() => inspect({ sticker })} onFocus={() => inspect({ sticker })}
       onClick={(event) => choose(sticker, event.altKey)} onContextMenu={(event) => openStickerMenu(event, sticker)}>
       <StickerImage sticker={sticker} size={96} play={play && current === sticker.id} />
-      {locked && <span className="stickerItemLock"><LockIcon size="xs" /></span>}
     </button>)}
   </div>;
 }
 
-function NitroMatches({ label, children }: { label: string; children: ReactNode }) {
-  return <div role="group" aria-label={label}>
-    <div className="unifiedNitro body-sm/semibold">{label}</div>
-    {children}
-  </div>;
+function NitroMatches({ label, divided, scoped, children }: { label: string; divided: boolean; scoped: boolean; children: ReactNode }) {
+  return <>
+    {divided && <NitroDivider />}
+    <div className={cx("unifiedNitro", !scoped && "pickerLocked")} role="group" aria-label={label}>
+      <ListHeader name={label} icon={<NitroWheelIcon size="xs" color="currentColor" />} locked />
+      {children}
+    </div>
+    {!scoped && <NitroDivider bottom />}
+  </>;
 }
 
 function useMatches(channelId: string, guildId: string | null | undefined, query: string, stickersAsText?: boolean) {
@@ -97,16 +102,12 @@ function useMatches(channelId: string, guildId: string | null | undefined, query
 
 function Rail({ order, shown, active, jump }: { order: Kind[]; shown: Kind[]; active?: Kind; jump(kind: Kind): void }) {
   const names = labels();
-  return <div className="unifiedRail">
-    {order.map((kind) => {
-      const Icon = ICONS[kind];
-      return <Tooltip key={kind} text={names[kind]} position="left">
-        <button type="button" aria-label={names[kind]} aria-pressed={kind === active} disabled={!shown.includes(kind)} onClick={() => jump(kind)}>
-          <Icon size="md" color="currentColor" />
-        </button>
-      </Tooltip>;
-    })}
-  </div>;
+  const entries = order.map((kind) => {
+    const Icon = ICONS[kind];
+    return { id: kind, label: names[kind], kind: "icon" as const, disabled: !shown.includes(kind),
+      render: () => <Icon size="custom" width={20} height={20} color="currentColor" /> };
+  });
+  return <PickerRail entries={entries} active={active ? order.indexOf(active) : -1} onJump={(index) => jump(order[index])} />;
 }
 
 const labels = () => ({ emoji: t("T/w5HF"), sticker: t("u3qPjv"), gif: t("uSmpaV") });
@@ -130,8 +131,23 @@ function useSectionList(shown: Kind[]) {
   return { list, jump, scroll, collapsed, setOpen, active: active && shown.includes(active) ? active : shown[0] };
 }
 
+function useInspected(primary: Kind, emojis: Split<PickerEmoji>, stickers: Split<Sticker>) {
+  const [inspected, inspect] = useState<Inspected>();
+  const live = inspected && ("emoji" in inspected ? emojis.ready.includes(inspected.emoji) || emojis.locked.includes(inspected.emoji) :
+    stickers.ready.includes(inspected.sticker) || stickers.locked.includes(inspected.sticker));
+  if (live) return { ...inspected, inspect };
+  if (primary === "emoji") return { emoji: emojis.ready[0] ?? emojis.locked[0], inspect };
+  return { sticker: primary === "sticker" ? stickers.ready[0] ?? stickers.locked[0] : undefined, inspect };
+}
+
+interface Split<T> {
+  ready: T[];
+  locked: T[];
+}
+
 interface Props {
   primary: Kind;
+  scoped: boolean;
   query: string;
   channelId: string;
   guildId: string | null | undefined;
@@ -142,15 +158,17 @@ interface Props {
   onClose(): void;
 }
 
-export function UnifiedSearch({ primary, query: live, channelId, guildId, stickersAsText, onSelectEmoji, onSelectSticker, onSelectGif, onClose }: Props) {
+export function UnifiedSearch({ primary, scoped, query: live, channelId, guildId, stickersAsText, onSelectEmoji, onSelectSticker, onSelectGif, onClose }: Props) {
   const query = useDeferredValue(live);
   const { emojis, favorites, stickers, stickerIndex, gifs, favoriteGifs } = useMatches(channelId, guildId, query, stickersAsText);
-  const [inspected, inspect] = useState<Inspected>();
+  const { inspect, ...inspected } = useInspected(primary, emojis, stickers);
+  const emoji = "emoji" in inspected ? inspected.emoji : undefined;
+  const current = "sticker" in inspected ? inspected.sticker : undefined;
   const [upsell, showUpsell] = useState<"emoji" | "sticker">();
   const [roleOffer, setRoleOffer] = useState<string>();
   const reduced = useReducedMotion();
   const play = useUserSetting(animateStickers) !== "never" && !reduced;
-  const order = [primary, ...KINDS.filter((kind) => kind !== primary)];
+  const order = scoped ? [primary] : [primary, ...KINDS.filter((kind) => kind !== primary)];
   const has = {
     emoji: emojis.ready.length + emojis.locked.length > 0,
     sticker: stickers.ready.length + stickers.locked.length > 0,
@@ -164,47 +182,45 @@ export function UnifiedSearch({ primary, query: live, channelId, guildId, sticke
     chooseEmoji(emoji, { guildId, channelId, message: true, onSelect: onSelectEmoji, onClose }, favorites.has(favoriteKey(emoji)), alt, shift, { role: setRoleOffer, nitro: () => showUpsell("emoji") });
   const pickSticker = (sticker: Sticker, favorite: boolean) =>
     chooseSticker(channelId, sticker, favorite, { asText: stickersAsText, onSelect: onSelectSticker, onClose, onLocked: () => showUpsell("sticker") });
-  const current = inspected && "sticker" in inspected ? inspected.sticker : undefined;
-  const common = { favorites, choose: pickEmoji, inspect };
+  const common = { favorites, current: emoji, choose: pickEmoji, inspect };
   const sticky = { play, current: current?.id, choose: pickSticker, inspect };
   const names = labels();
   const content = {
     emoji: () => <div role="grid" aria-label={names.emoji}>
       <EmojiMatches id="unified-emoji" emojis={emojis.ready} locked={false} {...common} />
-      {emojis.locked.length > 0 && <NitroMatches label={t("flJBig")}>
+      {emojis.locked.length > 0 && <NitroMatches label={t("flJBig")} divided={emojis.ready.length > 0} scoped={scoped}>
         <EmojiMatches id="unified-emoji-nitro" emojis={emojis.locked} locked {...common} />
       </NitroMatches>}
     </div>,
     sticker: () => <>
       <StickerMatches stickers={stickers.ready} locked={false} {...sticky} />
-      {stickers.locked.length > 0 && <NitroMatches label={t("ewW6pM")}><StickerMatches stickers={stickers.locked} locked {...sticky} /></NitroMatches>}
+      {stickers.locked.length > 0 && <NitroMatches label={t("ewW6pM")} divided={stickers.ready.length > 0} scoped={scoped}><StickerMatches stickers={stickers.locked} locked {...sticky} /></NitroMatches>}
     </>,
     gif: () => <GifResults gifs={gifs.data ?? []} favorites={favoriteGifs} select={(gif, insert) => onSelectGif(gif, insert, query)} />,
   };
+  const allEmojis = emojis.ready.concat(emojis.locked), allStickers = stickers.ready.concat(stickers.locked);
   const preview = {
-    emoji: null,
-    sticker: stickers.ready.slice(0, 3).map((sticker) => <StickerImage key={sticker.id} sticker={sticker} size={20} play={false} />),
+    emoji: <PreviewStack framed total={allEmojis.length} items={allEmojis.slice(0, 3).map((item) => <EmojiThumbnail key={favoriteKey(item)} emoji={item} />)} />,
+    sticker: <PreviewStack framed total={allStickers.length} items={allStickers.slice(0, 3).map((sticker) => <StickerImage key={sticker.id} sticker={sticker} size={20} play={false} />)} />,
     gif: <GifThumbnails gifs={gifs.data ?? []} />,
   };
-  const emoji = inspected && "emoji" in inspected ? inspected.emoji : undefined;
-  const fallback = emojis.ready[0] ?? null;
   return <div className="unifiedSearch" role="group" aria-label={t("bGjkAy")}>
     <Rail order={order} shown={shown} active={nav.active} jump={nav.jump} />
     <div className="unifiedMain">
       {shown.length === 0 ? <div className="unifiedEmpty body-md/medium">{t("prSmEH")}</div> :
         <div key={query} ref={nav.list} className="unifiedList scroller-base scroller-thin" onScroll={nav.scroll}>
           {shown.map((kind) => {
-            const Icon = ICONS[kind], open = !nav.collapsed.includes(kind);
+            const Icon = ICONS[kind], open = scoped || !nav.collapsed.includes(kind);
             return <PickerSection key={kind} id={kind} name={names[kind]} icon={<Icon size="xs" color="currentColor" />} open={open}
-              onToggle={() => nav.setOpen(kind, !open)} preview={preview[kind]}>
+              onToggle={scoped ? undefined : () => nav.setOpen(kind, !open)} preview={preview[kind]}>
               {content[kind]()}
             </PickerSection>;
           })}
         </div>}
-      {current ? <StickerInspector sticker={current} source={stickerIndex.get(current.id)?.section} /> :
-        <Inspector emoji={emoji ?? fallback} favorite={false} />}
+      {current ? <StickerInspector sticker={current} source={stickerIndex.get(current.id)?.section} locked={stickers.locked.includes(current)} /> :
+        <Inspector emoji={emoji ?? null} favorite={false} locked={!!emoji && emojis.locked.includes(emoji)} />}
     </div>
-    {upsell && <ExpressionUpsell title={t(upsell === "emoji" ? "0+11FF" : "Eukdgl")} text={t(upsell === "emoji" ? "dURIzS" : "sMmd7s")}
+    {upsell && <ExpressionUpsell title={t(upsell === "emoji" ? "0+11FF" : "Eukdgl")} text={t(upsell === "emoji" ? "dURIzS" : "sMmd7s")} graphic={upsell}
       close={closeUpsell} buy={() => { onClose(); openNitroPurchase(); }} />}
     {roleOffer && <RoleEmojiUpsell guildId={roleOffer} onClose={() => setRoleOffer(undefined)} onLeave={onClose} />}
   </div>;

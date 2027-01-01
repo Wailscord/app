@@ -7,10 +7,11 @@ import { copyText } from "@/views/menus/shared";
 import { useUIState } from "@/views/uiState";
 import { hasFlag, isEditableMessage, MessageFlags, messageText } from "../constants";
 import { canDeleteMessage, canMarkMessageUnread, canPinMessage, markMessageUnread, messageSpeechAction, replyToMessage } from "../message/actions";
-import { confirmDeleteMessage, confirmPinMessage, messageAction, openReactionPicker } from "../message/dialogs";
+import { confirmDeleteMessage, confirmPinMessage, messageAction, openMessageThread, openReactionPicker } from "../message/dialogs";
 import { canForward } from "../message/forwarding";
 import { openForwardMessage } from "../message/ForwardMessage";
 import { messageKey } from "../message/keyboard";
+import { threadCreationRights } from "@/views/threads/browser";
 import { focusScrollDelta, visibleEdgeIndex } from "./scrollMath";
 
 const rowSelector = ".messageListItem > .chatMessage[data-message-id]:not(.editing), .messageListItem .revealMessages";
@@ -79,7 +80,7 @@ export function handleMessageKey(event: KeyboardEvent<HTMLDivElement>, channel: 
         break;
       case "P":
         if (!canPinMessage(message)) return;
-        confirmPinMessage(message, channel);
+        confirmPinMessage(message, channel, event.shiftKey);
         break;
       case "Plus":
         if (reactionAccess(message) !== "create") return;
@@ -91,6 +92,10 @@ export function handleMessageKey(event: KeyboardEvent<HTMLDivElement>, channel: 
       case "F":
         if (!canForward(message)) return;
         openForwardMessage(message, channel);
+        break;
+      case "T":
+        if (!message.thread && (event.shiftKey || !threadCreationRights(channel, true))) return;
+        openMessageThread(message, channel);
         break;
       case "S": {
         const speak = messageSpeechAction(message);

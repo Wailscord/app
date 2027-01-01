@@ -62,7 +62,7 @@ function DeleteFlagged({ message, channel, post, close }: { message: Message; ch
       if (open && resolve) await resolveFlag(post.id);
     } catch (error) { showActionError(error); }
   }}>
-    <div className="messageDialogPreview" inert><MessagePreview message={message} channel={channel} /></div>
+    <div className="messageDialogPreview" inert><MessagePreview message={message} channel={channel} rich cozy /></div>
     {open && <div className="messageDialogExtra"><Checkbox checked={resolve} onChange={setResolve}>{t(refreshed("8yIKem", "1q35pq"))}</Checkbox></div>}
   </ConfirmModal>;
 }

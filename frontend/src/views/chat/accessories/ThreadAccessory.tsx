@@ -4,7 +4,7 @@ import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { getThreadPreview, isArchivedThread, useChannel, useMessageStore, type ClientMessage } from "@/stores";
 import { channelPath, navigate } from "@/router";
-import { relativeTime, timestampFromId } from "@/utils";
+import { shortAge, timestampFromId } from "@/utils";
 import { compareIds } from "@/utils/snowflake";
 import { ThreadSnippet } from "@/views/threads/ThreadRow";
 import { ThreadUnreadDot } from "@/views/threads/ThreadUnreadDot";
@@ -27,7 +27,7 @@ function LastActivity({ thread }: { thread: Channel }) {
   const time = thread.last_message_id ? timestampFromId(thread.last_message_id) : thread.thread_metadata?.create_timestamp ?? timestampFromId(thread.id);
   return <>
     {message ? <span className="threadAccessorySnippet"><ThreadSnippet message={message} thread={thread} /></span> : <span>{t("ZTo4HS")}</span>}
-    <span className="threadAccessoryTime">{relativeTime(time)}</span>
+    <span className="threadAccessoryTime">{shortAge(time)}</span>
   </>;
 }
 

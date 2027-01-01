@@ -71,23 +71,24 @@ export function EventInviteCard({ event, date, guild, channel, member, intereste
   const creator = event.creator;
   const creatorName = userName(creator);
   const icon = guildIconURL(guild, 48);
+  const time = <Text variant="body-sm/semibold" color={live ? "text-feedback-positive" : soon ? "text-brand" : "text-default"}><time dateTime={start} title={soon ? undefined : fullTimestamp(start)}>{status}</time></Text>;
   const label = !member ? "XpeFYr" : live ? external ? "GoCQxU" : connected ? "aW2YlJ" : "XpeFYr" : ended ? "Pj7Xrv" : "DlcqlU";
-  const staticAction = member && (ended || live && external);
+  const details = member && live && external;
   const actionIcon = member && !live && !ended ? interested ? CheckmarkLargeIcon : BellIcon : undefined;
-  const active = !member || live && !external || !ended && interested;
+  const active = !details && (!member || live || !ended && interested);
   return <div className={cx("eventInviteCard", member && "eventInviteClickable")} onClick={(click) => { click.stopPropagation(); if (member) onOpen(); }}>
     {event.image && <div className="eventInviteBanner" data-type="event-image" style={{ backgroundImage: `url(${proxied(`https://cdn.discordapp.com/guild-events/${event.id}/${encodeURIComponent(event.image)}.webp?size=1024`)})` }} />}
     <div className="eventInviteStatusRow">
       <div className={cx("eventInviteStatus", repeat && "eventInviteRecurring")}>
         <StatusIcon size="custom" width={20} height={20} color={canceled ? "var(--text-feedback-critical)" : live ? "var(--text-feedback-positive)" : "var(--text-brand)"} />
         <div className="eventInviteStatusLabel">
-          <Text variant="body-sm/semibold" color={live ? "text-feedback-positive" : soon ? "text-brand" : "text-default"}><time dateTime={start} title={fullTimestamp(start)}>{status}</time></Text>
+          {soon ? <Tooltip position="right" text={eventDateLabel(start)}>{time}</Tooltip> : time}
           {repeat && <Text variant="body-xs/normal">{repeat}</Text>}
         </div>
       </div>
       <div className="eventInviteSpacer" />
       {creator && creatorName && <Tooltip text={t("+3iypQ", { username: creatorName })}><img className="eventInviteCreator" src={userAvatarURL(creator, false, 20)} width={20} height={20} alt={creatorName} /></Tooltip>}
-      {event.user_count != null && <div className="eventInviteCount" role="group" aria-label={t("+DLsD8", { count: event.user_count })}><GroupIcon size="xxs" color="currentColor" /><Text variant="body-sm/normal">{event.user_count}</Text></div>}
+      {event.user_count != null && <Tooltip text={t("+DLsD8", { count: event.user_count })}><div className="eventInviteCount" role="group" aria-label={t("+DLsD8", { count: event.user_count })}><GroupIcon size="xxs" color="currentColor" /><Text variant="body-sm/normal">{event.user_count}</Text></div></Tooltip>}
     </div>
     <Heading level={3} variant="heading-lg/medium" className="eventInviteName">{member ? <button type="button" className="eventInviteTextButton" onClick={(click) => { click.stopPropagation(); onOpen(); }}>{event.name}</button> : event.name}</Heading>
     {event.description && <div className="eventInviteDescription markup"><Markdown nodes={descriptionNodes(parseGuildEvent(event.description), member)} guildId={member ? event.guild_id : undefined} animateEmoji={false} /></div>}
@@ -99,7 +100,7 @@ export function EventInviteCard({ event, date, guild, channel, member, intereste
           {location && <div className="eventInviteLocation">{member && !external ? <button type="button" className="eventInviteLocationLink" onClick={(click) => { click.stopPropagation(); onLocation(); }}><Location size="xs" /><Text variant="body-xs/normal" className="eventInviteLocationText">{location}</Text></button> : <><Location size="xs" /><Text variant="body-xs/normal" className="eventInviteLocationText">{location}</Text></>}</div>}
         </div>
       </div>
-      <Button className="eventInviteAction" title={actionTitle} variant={active ? "success" : "secondary"} disabled={disabled || busy || staticAction} submitting={busy} icon={actionIcon} onClick={staticAction ? undefined : (click) => { click.stopPropagation(); onAction(); }}>{t(label)}</Button>
+      <Button className="eventInviteAction" title={actionTitle} variant={active ? "success" : "secondary"} disabled={disabled || busy || member && ended} submitting={busy} icon={actionIcon} onClick={details ? undefined : (click) => { click.stopPropagation(); onAction(); }}>{t(label)}</Button>
     </div>
   </div>;
 }

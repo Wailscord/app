@@ -40,7 +40,7 @@
 .emojiSourcePopout .sourceEmojiAction { margin-top: 16px; }
 .sourceGuild { background: var(--background-base-lower); }
 .sourceGuildIdentity, .sourceGuild .sourceEmojiPreview { margin-top: 8px; }
-.sourceGuildIdentity > :is(img, span) {
+.sourceGuildIdentity > :is(img, span), .sourceGuildIcon > :is(img, span) {
   display: grid;
   place-items: center;
   flex: none;
@@ -51,9 +51,15 @@
   background: var(--background-mod-subtle);
   font-size: 12px;
 }
-.sourceGuildOnline { margin-inline-end: 8px; }
+.sourceGuildIcon { flex: none; }
+.sourceGuildStatus { display: flex; align-items: center; }
+.sourceGuildDot { flex: none; width: 4px; height: 4px; margin-inline: 8px; border-radius: 50%; background: var(--background-mod-muted); }
+.sourceGuildJoin:is(:hover, :focus-visible) > span { text-decoration: underline; }
 .sourceGuild .sourceEmojiPreview { justify-content: start; gap: 8px; }
 .sourceGuildMore {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 8px;
   padding: 0;
   background: none;
@@ -62,3 +68,5 @@
   cursor: pointer;
 }
 .sourceGuildMore:hover { color: var(--interactive-text-active); }
+.sourceGuildMore[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.full-motion .sourceGuildMore svg { transition: transform .1s; }

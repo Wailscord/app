@@ -1,25 +1,27 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnchoredLayer, Clickable, Text, useEscapeLayer } from "@/components/common";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { AnchoredLayer, Avatar, Clickable, cx, Text, useEscapeLayer } from "@/components/common";
 import { announce } from "@/components/common/announce";
-import type { Channel } from "@/discord/types";
+import type { Channel, User } from "@/discord/types";
 import { openAlert } from "@/views/menus/alert";
 import { ArrowLargeLeftIcon, AtIcon, AttachmentIcon, FiltersHorizontalIcon, MagnifyingGlassIcon, TextIcon, UserIcon, XSmallIcon } from "@/icons";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import { useHeaderShortcut } from "@/keybinds";
 import { usePhone } from "@/platform/phone";
-import { crossDMSearchEnabled, getChannel, getCurrentUserId, isListedConversation, useChannelStore, useGuildStore, useMemberStore, useRelationshipStore, useUserSetting, useUserStore } from "@/stores";
+import { crossDMSearchEnabled, getChannel, getCurrentUserId, getGuild, isListedConversation, useChannelStore, useGuildStore, useMemberStore, useRelationshipStore, useUserSetting, useUserStore } from "@/stores";
 import { searchGuildMembers } from "@/stores/actions/composer";
 import { channelBarrier, useAccess } from "@/stores/channelAccess";
 import { MAX_QUERY, useSearchHistoryStore } from "@/stores/searchHistory";
 import { canSmartSearch, smartChannel, useSmartAccess } from "@/stores/smartSearch";
 import { useSuggestedSearches } from "@/stores/suggestedSearches";
+import { userAvatarURL, userTag } from "@/utils";
+import { Calendar } from "@/views/events/DateTimeFields";
 import { containsInvite, hideInstantInvites, hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { useChatSidePanel, useUIState } from "@/views/uiState";
 import { DMSearchScope, type DMScope, type SearchPanel } from "./DMSearchScope";
-import { answer, available, choices, inChannels, prefix, type Choice, type Scope } from "./filters";
+import { answer, available, choices, FIRST_SEARCH_DAY, inChannels, prefix, today, type Choice, type Scope } from "./filters";
 import { conversationName, currentChannelFilter, localDMQuery, searchResolver } from "./resolver";
 import { ChoiceIcon, SearchFiltersModal } from "./SearchFiltersModal";
-import { HistoryHeading, HistoryLabel, historyOptions, recordQuery } from "./SearchHistory";
+import { HistoryHeading, HistoryLabel, historyOptions, recordQuery, SearchHeading } from "./SearchHistory";
 import { activeFilter, tokenize, type FilterName, type Token } from "./tokenizer";
 import "./search.css";
 import "./smartSearch.css";
@@ -29,6 +31,8 @@ interface Suggestion extends Choice {
   heading?: MessageKey;
   search?: Token[];
   field?: FilterName;
+  hint?: [filter: string, text: string];
+  calendar?: boolean;
 }
 const TITLES: Partial<Record<FilterName, MessageKey>> = {
   FROM: "catERA", MENTIONS: "l3K4B/", IN: "vHyCgl", HAS: "IC7gHM", PINNED: "3O97d7", AUTHOR_TYPE: "PRnhjj",
@@ -41,9 +45,9 @@ const QUICK_FILTERS = [
 function filterRows(scope: Scope, hidden: boolean): Suggestion[] {
   const rows: Suggestion[] = [];
   for (const [name, icon, key, hint] of QUICK_FILTERS) {
-    if (available(name, scope, hidden)) rows.push({ icon, label: t(key), description: `${prefix(name)} ${t(hint)}`, value: prefix(name), filter: true });
+    if (available(name, scope, hidden)) rows.push({ icon, label: t(key), hint: [prefix(name), t(hint)], value: prefix(name), filter: true });
   }
-  rows.push({ icon: FiltersHorizontalIcon, label: t("diOL4i"), description: t("1axf1T"), value: "", more: true });
+  rows.push({ icon: FiltersHorizontalIcon, label: t("diOL4i"), hint: ["", t("1axf1T")], value: "", more: true });
   rows[0].heading = "UdhTtk";
   return rows;
 }
@@ -53,7 +57,7 @@ function answerRows(channel: Channel, text: string, scope: Scope, hidden: boolea
   for (const [field, icon] of [["FROM", UserIcon], ["IN", TextIcon], ["MENTIONS", AtIcon]] as const) {
     if (!available(field, scope, hidden)) continue;
     for (const [i, choice] of choices(field, channel, scope, text, ids).slice(0, 3).entries()) {
-      rows.push({ ...choice, field, icon, heading: i ? undefined : TITLES[field], description: choice.user ? `${prefix(field)} ${choice.user.username}` : choice.description });
+      rows.push({ ...choice, field, icon, heading: i ? undefined : TITLES[field], hint: choice.user && [prefix(field), choice.user.username] });
     }
   }
   return rows;
@@ -68,7 +72,8 @@ export function suggestions(channel: Channel, query: string, caret: number, scop
   const end = active.answer?.end ?? typed?.end ?? caret;
   const items: Suggestion[] = [];
   if (field) {
-    if (available(field, scope, hidden)) {
+    if (field === "BEFORE" || field === "ON" || field === "AFTER") items.push({ label: "", value: "", calendar: true });
+    else if (available(field, scope, hidden)) {
       for (const choice of choices(field, channel, scope, active.text, inChannels(tokens))) items.push(choice);
       if (items.length) items[0] = { ...items[0], heading: TITLES[field] };
     }
@@ -184,27 +189,60 @@ function useSuggestions(channel: Channel, query: string, caret: number, scope: S
   return { ...options, ask, loading: questions.loading && !questions.items.length };
 }
 
-function Suggestions({ channel, items, selected, loading, choose, highlight }: {
-  channel: Channel; items: Suggestion[]; selected: number; loading: boolean;
-  choose: (option: Suggestion) => void; highlight: (index: number) => void;
+function SearchPeople({ user, name, children }: { user?: User; name: string; children?: ReactNode }) {
+  return <span className="searchLabelParts">
+    {user && <Avatar src={userAvatarURL(user, false, 16)} size={16} />}
+    <Text tag="span" variant="body-sm/semibold">{name}</Text>{children}
+  </span>;
+}
+
+function SuggestionLabel({ item, guildId }: { item: Suggestion; guildId?: string }) {
+  if (item.search) return <Text tag="span" variant="body-sm/medium" color="text-strong" className="searchLabelParts">
+    {tx("rCnaoo", { value: <HistoryLabel key="value" tokens={item.search} guildId={guildId} /> })}
+  </Text>;
+  if (item.tokens) return <HistoryLabel tokens={item.tokens} guildId={guildId} />;
+  if (item.user) return item.field ? <SearchPeople user={item.user} name={item.label} />
+    : <SearchPeople name={item.label}><Text tag="span" variant="body-sm/medium" color="text-subtle">{userTag(item.user)}</Text></SearchPeople>;
+  if (item.channel && item.field) return <span className="searchLabelParts">
+    <Text tag="span" variant="body-sm/medium" color="text-strong">{prefix(item.field)}</Text>
+    <span className="searchChannelName"><ChoiceIcon choice={item} size={14} /><Text tag="span" variant="body-sm/semibold" color="text-strong">{item.label}</Text></span>
+  </span>;
+  return <Text variant={item.channel ? "body-sm/semibold" : "body-sm/medium"} color={item.suggested ? "currentColor" : "text-strong"}>{item.label}</Text>;
+}
+
+function SuggestionHint({ hint: [filter, text] }: { hint: [string, string] }) {
+  return <span className="searchLabelParts">
+    {filter && <Text tag="span" variant="body-sm/semibold" color="text-subtle">{filter}</Text>}
+    <Text tag="span" variant="body-sm/medium" color="text-muted">{text}</Text>
+  </span>;
+}
+
+const questionSlots = [0, 1, 2];
+
+function Suggestions({ channel, items, selected, loading, choose, reset }: {
+  channel: Channel; items: Suggestion[]; selected: number; loading: boolean; choose: (option: Suggestion) => void; reset: () => void;
 }) {
   return <div id="search-autocomplete" role="listbox" aria-busy={loading} aria-label={t("8Zkyw+")} className="scroller-base scroller-thin">
-    {items.map((s, i) => <Fragment key={`${i}:${s.value}`}>
-      {s.heading && <Text variant="body-xs/semibold" color="text-muted" className="searchOptionHeading">{t(s.heading)}</Text>}
-      {s.suggested && !items[i - 1]?.suggested && <Text variant="body-xs/semibold" color="text-muted" className="searchOptionHeading">{t("HbJ7eD")}</Text>}
-      {s.tokens && !items[i - 1]?.tokens && <HistoryHeading id={channel.guild_id ?? channel.id} reset={() => highlight(-1)} />}
-      <Clickable id={`search-option-${i}`} role="option" tabIndex={-1} aria-selected={selected === i}
-        aria-label={s.search ? t("rCnaoo", { value: s.value }) : s.tokens || s.suggested ? t("WoiGrV", { suggestion: s.value }) : undefined}
-        className={`searchOption ${selected === i ? "selected" : ""}`} onMouseMove={() => highlight(i)} onClick={() => choose(s)}>
-        {s.icon ? <s.icon size="sm" /> : <ChoiceIcon choice={s} />}
-        {s.search ? <span>{tx("rCnaoo", { value: <HistoryLabel key="value" tokens={s.search} guildId={channel.guild_id} /> })}</span> : s.tokens ? <HistoryLabel tokens={s.tokens} guildId={channel.guild_id} /> : <span>{s.label}</span>}
-        {s.description && <span className="searchOptionDescription">{s.description}</span>}
-      </Clickable>
-      {s.more && loading && <div aria-hidden>
-        <Text variant="body-xs/semibold" color="text-muted" className="searchOptionHeading">{t("HbJ7eD")}</Text>
-        {[0, 1, 2].map((n) => <span className="smartQuestionLoading" key={n} />)}
-      </div>}
-    </Fragment>)}
+    {items.map((s, i) => {
+      const heading = s.heading ?? (s.suggested && !items[i - 1]?.suggested ? "HbJ7eD" : undefined);
+      const history = s.tokens && !items[i - 1]?.tokens;
+      return <Fragment key={`${i}:${s.value}`}>
+        {i > 0 && (heading || history) && <div className="searchDivider" />}
+        {heading && <SearchHeading title={heading} />}
+        {history && <HistoryHeading id={channel.guild_id ?? channel.id} reset={reset} />}
+        <Clickable id={`search-option-${i}`} role="option" tabIndex={-1} aria-selected={selected === i}
+          aria-label={s.search ? t("rCnaoo", { value: s.value }) : s.tokens || s.suggested ? t("WoiGrV", { suggestion: s.value }) : undefined}
+          className={cx("searchOption", s.suggested && "suggested")} onClick={() => choose(s)}>
+          <span className="searchOptionIcon">{s.icon ? <s.icon size="sm" /> : <ChoiceIcon choice={s} />}</span>
+          <div><SuggestionLabel item={s} guildId={channel.guild_id} />{s.hint && <SuggestionHint hint={s.hint} />}</div>
+        </Clickable>
+        {s.more && loading && <div aria-hidden>
+          <div className="searchDivider" />
+          <SearchHeading title="HbJ7eD" />
+          {questionSlots.map((n) => <span className="smartQuestionLoading" key={n} />)}
+        </div>}
+      </Fragment>;
+    })}
   </div>;
 }
 
@@ -216,8 +254,20 @@ function useSelected({ items, answering }: { items: Suggestion[]; answering: boo
   return items.findIndex((s) => s.suggested === selection.suggested && s.field === selection.field && s.value === selection.value);
 }
 
+function nextOption(selected: number, count: number, down: boolean) {
+  const index = down ? (selected + 1) % count : (Math.max(0, selected) + count - 1) % count;
+  document.getElementById(`search-option-${index}`)?.scrollIntoView({ block: "nearest" });
+  return index;
+}
+
+function SearchPopup({ input, calendar, children }: { input: RefObject<HTMLInputElement | null>; calendar?: boolean; children: ReactNode }) {
+  return <div className={cx("searchAutocomplete", calendar && "searchDates")} onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => {
+    if (e.key === "Escape" || !calendar && (e.key === "Enter" || e.key === "ArrowDown")) { e.preventDefault(); input.current?.focus(); }
+  }}>{children}</div>;
+}
+
 function searchPlaceholder(channel: Channel, scope: Scope, hidden: boolean) {
-  if (scope === "guild") return t("pw+r5b");
+  if (scope === "guild") return t("LDZtFO", { name: getGuild(channel.guild_id)?.name ?? "" });
   if (scope === "allDMs") return t("m7OrlR");
   return hidden ? t("jRkYAh") : t("LDZtFO", { name: conversationName(channel) });
 }
@@ -229,9 +279,25 @@ function completeQuery(query: string, start: number, end: number, value: string)
 }
 
 function ClearButton({ empty, onClear }: { empty: boolean; onClear(): void }) {
-  return <Clickable className="searchIcon" aria-label={empty ? t("pw+r5b") : t("DiGJy3")} onClick={onClear}>
-    {empty ? <MagnifyingGlassIcon size="xs" /> : <XSmallIcon size="xs" />}
+  return <Clickable className="searchIcon" data-empty={empty} aria-label={empty ? t("pw+r5b") : t("DiGJy3")} onMouseDown={(e) => e.preventDefault()} onClick={onClear}>
+    <MagnifyingGlassIcon size="xs" /><XSmallIcon size="xs" />
   </Clickable>;
+}
+
+function SearchTokens({ input, query, guildId }: { input: RefObject<HTMLInputElement | null>; query: string; guildId?: string }) {
+  const mirror = useRef<HTMLDivElement>(null);
+  const tokens = useMemo(() => tokenize(query, searchResolver(guildId)), [query, guildId]);
+  useLayoutEffect(() => {
+    const field = input.current;
+    if (!field) return;
+    const follow = () => { if (mirror.current) mirror.current.scrollLeft = field.scrollLeft; };
+    follow();
+    field.addEventListener("scroll", follow);
+    return () => field.removeEventListener("scroll", follow);
+  }, [input, query]);
+  return <div ref={mirror} className="searchTokens" aria-hidden="true">
+    {tokens.map((token) => <span key={token.start} className={token.type.startsWith("FILTER_") ? "searchFilter" : token.type.startsWith("ANSWER_") ? "searchAnswer" : undefined}>{token.full()}</span>)}
+  </div>;
 }
 
 function SearchBox({ channel, account, allByDefault }: { channel: Channel; account: string; allByDefault: boolean }) {
@@ -261,6 +327,12 @@ function SearchBox({ channel, account, allByDefault }: { channel: Channel; accou
     requestAnimationFrame(() => inputRef.current?.setSelectionRange(pos, pos));
   };
   const clear = () => { setQuery(""); setCaret(0); setSelected(-1); };
+  const pickDate = (date: string) => submit(completeQuery(query, options.start, options.end, date).next, scope);
+  const reset = () => {
+    const typing = focused || !query;
+    if (query) submit("", scope);
+    if (typing) inputRef.current?.focus();
+  };
   const keyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
     if (e.key === "Escape") {
@@ -268,16 +340,11 @@ function SearchBox({ channel, account, allByDefault }: { channel: Channel; accou
       else submit("", scope);
     } else if (e.key === "ArrowUp" && canChooseScope && selected <= 0) {
       layerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
-    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && options.items.length) {
-      const n = options.items.length;
-      const index = e.key === "ArrowDown" ? (selected + 1) % n : (Math.max(0, selected) + n - 1) % n;
-      setSelected(index);
-      document.getElementById(`search-option-${index}`)?.scrollIntoView({ block: "nearest" });
+    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && options.items.length && !options.items[0].calendar) {
+      setSelected(nextOption(selected, options.items.length, e.key === "ArrowDown"));
     } else if (e.key === "Enter") {
-      if (options.items[selected]) choose(options.items[selected]);
+      if (options.items[selected] && !options.items[selected].calendar) choose(options.items[selected]);
       else if (query.trim()) submit(query, scope);
-    } else if (e.key === "Tab" && !e.shiftKey && options.items[Math.max(0, selected)]) {
-      choose(options.items[Math.max(0, selected)]);
     } else return;
     e.preventDefault(); e.stopPropagation();
   };
@@ -289,18 +356,17 @@ function SearchBox({ channel, account, allByDefault }: { channel: Channel; accou
       {phone && (focused || query !== "") && <Clickable className="searchBack" aria-label={t("B9vzIP")} onMouseDown={(e) => e.preventDefault()}
         onClick={() => submit("", scope)}><ArrowLargeLeftIcon size="sm" /></Clickable>}
       <div className="searchBar">
+        <SearchTokens input={inputRef} query={query} guildId={channel.guild_id} />
         <input ref={inputRef} role="combobox" aria-expanded={expanded} aria-controls={expanded ? "search-autocomplete" : undefined} aria-label={t("pw+r5b")}
           aria-activedescendant={options.items[selected] && `search-option-${selected}`} placeholder={searchPlaceholder(channel, scope, hidden)} value={query} maxLength={MAX_QUERY}
           onChange={(e) => { setQuery(e.currentTarget.value); setCaret(e.currentTarget.selectionStart ?? 0); setSelected(-1); }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)} onFocus={() => { setFocused(true); setSelected(-1); }} onKeyDown={keyDown} />
-        <ClearButton empty={query === ""} onClear={() => { if (query) clear(); inputRef.current?.focus(); }} />
+        <ClearButton empty={query === ""} onClear={reset} />
       </div>
       {dialog && <SearchFiltersModal key={String(hidden)} channel={channel} scope={dialog.scope} query={dialog.query} hidden={hidden}
         onClose={() => setDialog(undefined)} apply={(value) => submit(value, dialog.scope)} />}
       {expanded && <AnchoredLayer target={rootRef} layerRef={layerRef} position="bottom" align="end" spacing={8} clampHeight>{() =>
-        <div className="searchAutocomplete" onMouseDown={(e) => e.preventDefault()} onKeyDown={(e) => {
-          if (["Enter", "Escape", "ArrowDown"].includes(e.key)) { e.preventDefault(); inputRef.current?.focus(); }
-        }}>
+        <SearchPopup input={inputRef} calendar={options.items[0]?.calendar}>
           {canChooseScope && scope !== "guild" && <DMSearchScope scope={scope} onChange={(target) => {
             if (target === "dm" && query.includes(":")) {
               const { value } = localDMQuery(query);
@@ -308,8 +374,8 @@ function SearchBox({ channel, account, allByDefault }: { channel: Channel; accou
             }
             setDraftScope(target); setSelected(-1);
           }} />}
-          <Suggestions channel={channel} items={options.items} selected={selected} loading={options.loading} choose={choose} highlight={setSelected} />
-        </div>}
+          {options.items[0]?.calendar ? <Calendar value={today()} min={FIRST_SEARCH_DAY} max={today()} autoFocus={false} onSelect={pickDate} /> : <Suggestions channel={channel} items={options.items} selected={selected} loading={options.loading} choose={choose} reset={() => setSelected(-1)} />}
+        </SearchPopup>}
       </AnchoredLayer>}
     </div>
   );

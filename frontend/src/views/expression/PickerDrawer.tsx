@@ -1,15 +1,20 @@
 import { createContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { AnchoredLayer, Layer } from "@/components/common";
+import { AnchoredLayer, cx, Layer } from "@/components/common";
 import { t } from "@/i18n";
 import { usePhone } from "@/platform/phone";
 import { setLocalPrefs, useLocalPrefs } from "@/views/settings/prefs";
-import { CELL } from "./emojiGrid";
+import { COMFORTABLE, COMPACT } from "./emojiGrid";
+import { setPickerPrefs, usePickerPrefs, usePickerRedesign } from "./pickerRedesign";
 
 const minimum = 498;
 const startInset = 16;
 const endInset = 24;
 
-export const PickerCellSize = createContext(CELL);
+const margin = 16;
+const spacing = 8;
+const minimumHeight = 480;
+
+export const PickerGridSize = createContext(COMPACT);
 
 interface Props {
   anchor: RefObject<HTMLElement | null>;
@@ -41,7 +46,64 @@ function useMaximumWidth(anchor: RefObject<HTMLElement | null>, rtl: boolean) {
   return maximum;
 }
 
-export function PickerDrawer({ anchor, drawer, channelId, emojiOnly, children }: Props) {
+function useMaximumHeight(anchor: RefObject<HTMLElement | null>) {
+  const [maximum, setMaximum] = useState(window.innerHeight - margin);
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (anchor.current) setMaximum(Math.max(0, anchor.current.getBoundingClientRect().top - spacing - margin));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [anchor]);
+  return maximum;
+}
+
+function TallDrawer({ anchor, drawer, channelId, emojiOnly, children }: Props) {
+  const saved = usePickerPrefs((state) => state.height);
+  const maximum = useMaximumHeight(anchor);
+  const [drag, setDrag] = useState<number>();
+  const origin = useRef<{ id: number; y: number; height: number }>(null);
+  const height = Math.min(maximum, Math.max(minimumHeight, drag ?? saved));
+  function resize(event: PointerEvent<HTMLDivElement>) {
+    const start = origin.current;
+    if (start?.id === event.pointerId) setDrag(start.height + Math.round(start.y - event.clientY));
+  }
+  function finish() {
+    if (origin.current && drag !== undefined) setPickerPrefs({ height });
+    origin.current = null;
+    setDrag(undefined);
+  }
+  return <AnchoredLayer target={anchor} position="top" align={document.dir === "rtl" ? "start" : "end"} spacing={spacing}
+    nudgeIntoViewport={false} className="expressionPickerLayer">
+    {() => <section className="positionContainer pickerChrome" style={{ height }} data-emoji-only={emojiOnly} role="dialog"
+      data-composer-channel={channelId} aria-label={t(emojiOnly ? "lPHwuQ" : "Utlwvi")}>
+      <div className="contentWrapper" ref={drawer}>
+        <div className="pickerHeightHandle" aria-hidden onPointerDown={(event) => {
+          if (event.button !== 0 || !event.isPrimary) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          origin.current = { id: event.pointerId, y: event.clientY, height };
+        }} onPointerMove={resize} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}><span /></div>
+        {children}
+      </div>
+    </section>}
+  </AnchoredLayer>;
+}
+
+export function PickerDrawer(props: Props) {
+  const redesign = usePickerRedesign().enabled;
+  const phone = usePhone();
+  if (phone) return <Layer>
+    <section className={cx("layer expressionPickerLayer pickerSheet", redesign && "pickerChrome")} data-emoji-only={props.emojiOnly} role="dialog"
+      data-composer-channel={props.channelId} aria-label={t(props.emojiOnly ? "lPHwuQ" : "Utlwvi")}>
+      <div className="contentWrapper" ref={props.drawer}>{props.children}</div>
+    </section>
+  </Layer>;
+  return redesign ? <TallDrawer {...props} /> : <WideDrawer {...props} />;
+}
+
+function WideDrawer({ anchor, drawer, channelId, emojiOnly, children }: Props) {
   const rtl = document.dir === "rtl";
   const saved = useLocalPrefs((s) => s.expressionPickerWidth);
   const maximum = useMaximumWidth(anchor, rtl);
@@ -80,12 +142,6 @@ export function PickerDrawer({ anchor, drawer, channelId, emojiOnly, children }:
     setDrag(undefined);
   }
   const label = t(emojiOnly ? "lPHwuQ" : "Utlwvi");
-  const phone = usePhone();
-  if (phone) return <Layer>
-    <section className="layer expressionPickerLayer pickerSheet" data-emoji-only={emojiOnly} role="dialog" data-composer-channel={channelId} aria-label={label}>
-      <div className="contentWrapper" ref={drawer}>{children}</div>
-    </section>
-  </Layer>;
   return <AnchoredLayer target={anchor} position="top" align={rtl ? "start" : "end"} spacing={8}
     nudgeIntoViewport={false} className="expressionPickerLayer">
     {() => <section className="positionContainer" style={{ width: maximum, marginInlineEnd: endInset }}
@@ -101,7 +157,7 @@ export function PickerDrawer({ anchor, drawer, channelId, emojiOnly, children }:
             origin.current = { id: event.pointerId, x: event.clientX, width };
           }} onPointerMove={resize} onPointerUp={resize} onPointerCancel={cancel} onLostPointerCapture={cancel} />
         <div className="contentWrapper">
-          <PickerCellSize value={width >= minimum + 40 ? 56 : CELL}>{children}</PickerCellSize>
+          <PickerGridSize value={width >= minimum + 40 ? COMFORTABLE : COMPACT}>{children}</PickerGridSize>
         </div>
       </div>
     </section>}

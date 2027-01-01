@@ -13,7 +13,18 @@
   --divider-color: var(--background-feedback-notification);
 }
 .messageDivider.divider.hasContent { margin-top: 24px; margin-bottom: 8px; }
-.messageDivider.divider.beforeGroup:not(.hasContent) { margin-top: 8px; margin-bottom: -1px; }
+.messageDivider.divider.beforeGroup:not(.hasContent) { margin-top: 0; margin-bottom: -1px; top: 8px; }
+.group-spacing-0 .messageDivider.divider { margin-top: 0; margin-bottom: -1px; }
+.group-spacing-0 .messageDivider.divider.beforeGroup:not(.hasContent) { top: 0; }
+.group-spacing-0 .messageDivider.divider.hasContent { margin-block: 24px; }
+.group-spacing-4 .messageDivider.divider { margin-top: -1px; margin-bottom: 0; }
+.group-spacing-4 .messageDivider.divider.beforeGroup:not(.hasContent) { margin-top: 0; margin-bottom: -1px; top: 2px; }
+.group-spacing-4 .messageDivider.divider.hasContent { margin-top: 24px; margin-bottom: 20px; }
+.group-spacing-8 .messageDivider.divider { margin-block: 2px; }
+.group-spacing-8 .messageDivider.divider.beforeGroup:not(.hasContent) { margin-top: 0; margin-bottom: -1px; top: 4px; }
+.group-spacing-8 .messageDivider.divider.hasContent { margin-top: 24px; margin-bottom: 16px; }
+.group-spacing-24 .messageDivider.divider.beforeGroup:not(.hasContent) { top: 12px; }
+.group-spacing-24 .messageDivider.divider.hasContent { margin-bottom: 0; }
 .messageDivider.divider.isUnread { border-color: var(--divider-color); }
 .messageDivider > .content {
   background: var(--background-gradient-chat, var(--background-base-lower));

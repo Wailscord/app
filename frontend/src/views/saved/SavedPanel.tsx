@@ -123,7 +123,7 @@ function SavedCard({ row, now, onJump }: { row: SavedMessage; now: number; onJum
       </div>
     </header>
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-    {available && <div className="inboxCardBody"><MessagePreview message={message} channel={channel} /></div>}
+    {available && <div className="inboxCardBody"><MessagePreview message={message} channel={channel} rich /></div>}
   </section>;
 }
 

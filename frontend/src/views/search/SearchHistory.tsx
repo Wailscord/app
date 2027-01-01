@@ -1,6 +1,6 @@
 import { Avatar, Clickable, Text, Tooltip } from "@/components/common";
 import { TextIcon, TrashIcon } from "@/icons";
-import { t } from "@/i18n";
+import { t, type MessageKey } from "@/i18n";
 import { getUser } from "@/stores";
 import { clearSearchHistory, rememberSearch, useSearchHistoryStore } from "@/stores/searchHistory";
 import { userAvatarURL } from "@/utils";
@@ -29,9 +29,13 @@ export function historyOptions(id: string, scope: Scope) {
   return items;
 }
 
+export function SearchHeading({ title }: { title: MessageKey }) {
+  return <div className="searchOptionHeading"><Text variant="body-xs/semibold" color="text-subtle">{t(title)}</Text></div>;
+}
+
 export function HistoryHeading({ id, reset }: { id: string; reset: () => void }) {
-  return <div className="searchHistoryHeading">
-    <Text variant="body-xs/semibold" color="text-muted" className="searchOptionHeading">{t("tSZd5c")}</Text>
+  return <div className="searchOptionHeading">
+    <Text variant="body-xs/semibold" color="text-subtle">{t("tSZd5c")}</Text>
     <Tooltip text={t("dwAvX1")} position="left">
       <Clickable className="searchClearHistory" onClick={() => { clearSearchHistory(id); reset(); }}><TrashIcon size="sm" /></Clickable>
     </Tooltip>

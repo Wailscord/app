@@ -9,6 +9,7 @@ import type { SlashCommand } from "./commands";
 export interface TypedCommands {
   commands: SlashCommand[];
   chosen?: SlashCommand;
+  groups?: ReadonlyMap<string, AppGroup>;
 }
 
 export function typedArgument(command: SlashCommand, value: string): string | undefined {
@@ -47,7 +48,10 @@ export function useTypedCommands(channel: Channel, value: string, apps: boolean)
   const revision = useHookRevision();
   const { indexes, access, loading } = useInstalledIndexes(typing && apps ? channel.id : undefined);
   const groups = useMemo(() => indexes && access && installedGroups(indexes, access), [indexes, access]);
-  return useMemo(() => typing && !loading ? findTypedCommands(channel.id, value, everyCommand(channel, groups)) : undefined,
+  return useMemo(() => {
+    const found = typing && !loading ? findTypedCommands(channel.id, value, everyCommand(channel, groups)) : undefined;
+    return found && { ...found, groups };
+  },
     [channel, value, typing, loading, groups, revision]);
 }
 

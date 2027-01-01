@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Anchor, Button, Modal, Spinner, Text } from "@/components/common";
+import { Anchor, Button, Modal, Spinner, Text, TextButton } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t, tx, useLocale } from "@/i18n";
 import { CheckmarkLargeIcon, CopyIcon } from "@/icons";
@@ -71,8 +71,7 @@ function Instructions({ server, cover, current, onClose, copy, copied }: Connect
       <Text variant="heading-lg/semibold" color="text-strong">{server.name}</Text>
       <Text variant="body-md/normal" color="text-subtle">{t("4HqfaU")}</Text>
     </div>
-    {steps === undefined ? <Spinner /> : steps === null ? <div role="alert">{t("+gWbn7")} <Button variant="link"
-      onClick={() => retry((count) => count + 1)}>{t("w3ND8L")}</Button></div> : <ol className="serverInstructionsList">
+    {steps === undefined ? <Spinner /> : steps === null ? <div role="alert">{t("+gWbn7")} <TextButton onClick={() => retry((count) => count + 1)}>{t("w3ND8L")}</TextButton></div> : <ol className="serverInstructionsList">
       {steps.map((nodes, index) => <li key={index}><span>{t("oSU1fF", { step: index + 1 })}</span>
         <Text className="markup" variant="body-sm/normal" color="text-subtle"><Markdown nodes={nodes} /></Text></li>)}
     </ol>}

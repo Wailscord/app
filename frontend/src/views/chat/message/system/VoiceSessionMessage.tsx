@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Popout, Scroller, Text, Tooltip } from "@/components/common";
-import { ChannelType, type Channel, type Message, type User } from "@/discord/types";
+import { Button, Popout, Text, TextBadge } from "@/components/common";
+import { ChannelType, type Channel, type Message } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { ScreenStreamIcon, ScreenXIcon, VoiceNormalIcon } from "@/icons";
 import { watchAfterVoiceJoin } from "@/markdown/voiceInvite";
+import { proxied } from "@/platform/native";
 import { channelPath, getRoute, navigate } from "@/router";
 import { getVoiceSessionId, useVoiceSessionId } from "@/stores/actions/voiceStatus";
 import { useAccess } from "@/stores/channelAccess";
 import { useGuild } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
-import { getMember, useMemberStore } from "@/stores/member";
+import { useMemberStore } from "@/stores/member";
 import { getMessage } from "@/stores/message";
 import { useActivities } from "@/stores/presence";
 import { isBlockedOrIgnored, useRelationshipStore } from "@/stores/relationship";
@@ -18,17 +19,17 @@ import { useStage } from "@/stores/stage";
 import { useUserStore } from "@/stores/user";
 import { liveInviteStream, useVoiceInviteState, voiceInviteChannel, type VoiceInviteTarget } from "@/stores/voiceInvites";
 import { getVoiceState } from "@/stores/voiceState";
-import { displayAvatarURL, guildIconURL } from "@/utils/cdn";
-import { displayName } from "@/utils/names";
+import { guildIconURL } from "@/utils/cdn";
 import { joinVoiceShortcut } from "@/views/audio/GuildVoiceJoin";
 import { voiceJoinRequest } from "@/views/audio/voiceTargets";
 import { useWatchLabels } from "@/views/audio/watchLabels";
 import { useWatching, watchStream } from "@/views/audio/watchStream";
 import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
 import { guildAcronym } from "@/views/guilds/ordering";
-import { UserPopout } from "@/views/profile";
+import { useStreamPreview } from "@/views/members/activity/ActivityRoom";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { MessageType } from "../../constants";
+import { ParticipantList, ParticipantStack } from "../../ParticipantStack";
 import { Username } from "../Header";
 import { SystemRow } from "./SystemRow";
 import { guildStreamData, voiceSessionChannel, voiceSessionData, guildNoticeAccount } from "./voiceSessionCopy";
@@ -36,39 +37,6 @@ import "./voiceSession.css";
 
 type Props = { message: Message; channel: Channel; compact: boolean };
 type RoomProps = { message: Message; channel: Channel; account: string; target: VoiceInviteTarget };
-
-function ParticipantList({ users, channel }: { users: User[]; channel: Channel }) {
-  return <Scroller className="voiceSessionParticipants" role="list" aria-label={t("jNqDh/")} onClick={(event) => event.stopPropagation()}>
-    {users.map((user) => {
-      const member = getMember(channel.guild_id, user.id);
-      return <div key={user.id} role="listitem">
-        <Popout position="left" renderPopout={({ closePopout }) => <UserPopout userId={user.id} guildId={channel.guild_id} channelId={channel.id} onClose={closePopout} />}>
-          <button type="button" className="voiceSessionParticipant">
-            <img width={24} height={24} src={displayAvatarURL(user, member, channel.guild_id, false, 24)} alt="" />
-            <Text variant="body-sm/semibold" lineClamp={1}>{displayName(user, member)}</Text>
-          </button>
-        </Popout>
-      </div>;
-    })}
-  </Scroller>;
-}
-
-function LiveParticipants({ users, channel }: { users: User[]; channel: Channel }) {
-  if (!users.length) return null;
-  const overflow = users.length > 6 ? users.length - 5 : 0;
-  return <div className="voiceSessionFaces" role="group" aria-label={t("jNqDh/")}>
-    {(overflow ? users.slice(0, 5) : users).map((user) => {
-      const member = getMember(channel.guild_id, user.id);
-      const name = displayName(user, member);
-      return <Tooltip key={user.id} text={name}>
-        <img width={32} height={32} src={displayAvatarURL(user, member, channel.guild_id, false, 32)} alt={name} />
-      </Tooltip>;
-    })}
-    {overflow > 0 && <Popout renderPopout={() => <ParticipantList users={users} channel={channel} />}>
-      <button type="button" aria-label={t("R8Z8Qr", { count: overflow })} className="body-sm/medium">{overflow > 99 ? ">99" : `+${overflow}`}</button>
-    </Popout>}
-  </div>;
-}
 
 function useRoomActions({ message, channel, account, target }: RoomProps, close?: () => void) {
   const state = useVoiceInviteState(target);
@@ -113,11 +81,12 @@ function useRoomActions({ message, channel, account, target }: RoomProps, close?
     } else joinVoiceShortcut(() => current() ? request() : undefined);
   }
 
-  return { room, state, stream, own, watching, request, stageRoom, activate };
+  return { room, state, stream, streamTarget, own, watching, request, stageRoom, activate };
 }
 
 function RoomPreview({ close, ...props }: RoomProps & { close(): void }) {
-  const { room, state, stream, own, watching, request, stageRoom, activate } = useRoomActions(props, close);
+  const { room, state, stream, streamTarget, own, watching, request, stageRoom, activate } = useRoomActions(props, close);
+  const preview = proxied(useStreamPreview(streamTarget || undefined, stream));
   const { label, description, blocked } = useWatchLabels({ channel: room, own, watching: !!watching, connected: state.connected, canJoin: !!request });
   const guild = useGuild(props.target.guildId);
   const selected = useSelectedGuildId();
@@ -135,14 +104,15 @@ function RoomPreview({ close, ...props }: RoomProps & { close(): void }) {
     </> : name}</div>
     <div className="voiceSessionBody">
       {stream && <section>
-        <Text variant="body-xs/medium" color="text-muted">{t("HV97U/")}</Text>
+        <div className="voiceSessionLabel"><Text variant="body-xs/medium" color="text-muted">{t("HV97U/")}</Text><TextBadge>{t("dI3q4h")}</TextBadge></div>
         <button type="button" className="voiceSessionStream" disabled={blocked || !state.connected && (!request || own)} aria-label={description} onClick={event => activate(true, event.shiftKey)}>
-          <ScreenStreamIcon size="md" /><Text variant="body-sm/semibold">{label}</Text>
+          {preview ? <img src={preview} alt="" /> : <ScreenStreamIcon size="md" />}
+          <span className="voiceSessionWatch"><Text variant="body-sm/semibold" color="text-overlay-light">{label}</Text></span>
         </button>
       </section>}
       <section>
-        <Text variant="body-xs/medium" color="text-muted">{t(stageRoom ? "QygGCN" : "msxteM")}</Text>
-        <LiveParticipants users={state.participants} channel={room} />
+        <Text className="voiceSessionLabel" variant="body-xs/medium" color="text-muted">{t(stageRoom ? "QygGCN" : "msxteM")}</Text>
+        <ParticipantStack className="voiceSessionFaces" users={state.participants} channel={room} max={6} />
       </section>
       <Button fullWidth size="small" variant={state.connected ? "secondary" : "success"} disabled={!state.connected && !request} onClick={() => activate(false)}>
         {t(state.connected ? "3xjX0U" : "VJlc0S")}
@@ -160,7 +130,7 @@ function RoomTrigger({ children, label, ...props }: RoomProps & { children: Reac
     if (delay) timer.current = window.setTimeout(() => setShown(open), delay);
     else setShown(open);
   }
-  return <Popout shouldShow={shown} onRequestOpen={() => toggle(true)} onRequestClose={() => toggle(false)}
+  return <Popout position="right" shouldShow={shown} onRequestOpen={() => toggle(true)} onRequestClose={() => toggle(false)}
     renderPopout={({ closePopout }) => <div onMouseEnter={() => toggle(true)} onMouseLeave={() => toggle(false, 175)}
       onFocus={() => toggle(true)} onClick={(event) => event.stopPropagation()}>
       <RoomPreview {...props} close={closePopout} />
@@ -175,7 +145,7 @@ function GuildStream(props: RoomProps & { compact: boolean; username: string }) 
   const activity = useActivities(message.author.id).find((a) => a.type === 0);
   if (!stream) return null;
   const join = !own && (state.connected || !!request);
-  return <SystemRow message={message} compact={compact} icon={<ScreenStreamIcon size="sm" />}>
+  return <SystemRow message={message} compact={compact} icon={<TextBadge>{t("dI3q4h")}</TextBadge>}>
     {tx("FKXvaI", { username, activityName: activity?.name ?? "unknown", onJoinStream: "watch",
       usernameHook: (_text, key) => <Username key={key} user={message.author} channel={channel} />,
       $link: (text, key) => join && <button type="button" className="voiceSessionLink" key={key} onClick={event => activate(true, event.shiftKey)}>{text}</button>,

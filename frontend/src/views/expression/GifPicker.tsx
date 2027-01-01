@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { Button, SearchBar, Spinner, useEscapeLayer } from "@/components/common";
+import { Button, SearchBar, useEscapeLayer } from "@/components/common";
 import { Slot } from "@/extensions/Slot";
 import { ArrowSmallLeftIcon, StarIcon } from "@/icons";
 import { t } from "@/i18n";
 import { isPhone } from "@/platform/phone";
 import { validGif } from "@/utils/gif";
 import { ManageGifCategories } from "./GifCategoryMenu";
-import { GifResults, GifTile, navigateGifs } from "./GifGrid";
+import { GifPlaceholders, GifResults, GifTile, GifTiles, GifTopicPlaceholders, navigateGifs } from "./GifGrid";
 import { sortedGifCategories, useGifCategoriesEnabled } from "./gifCategories";
 import { savedGifs, type Gif, type GifFavorites, type SavedGifCategory } from "./gifs";
 import { useGifSearch, useGifSuggestions, useGifTopics } from "./gifSearch";
@@ -22,7 +22,7 @@ function EmptyFavorites() {
   return <div className="gifEmptyFavorites">{Array.from({ length: 36 }, (_, i) => {
     const key = i === 0 ? "3gyw4Z" : i === 1 ? "yThUi4" : i === 2 ? "MeP0SF" : i === 18 ? "5u99Xb" : i === 35 ? "o6CLL4" : null;
     return key ? <div className="gifEmptyHint" key={key}>
-      {i === 0 && <StarIcon size="lg" />}<span>{t(key)}</span>
+      {i === 0 && <StarIcon size="custom" width={29} height={29} color="currentColor" />}<span>{t(key)}</span>
     </div> : <div key={i} aria-hidden />;
   })}</div>;
 }
@@ -65,10 +65,10 @@ function Favorites({ favorites, items, categories, current, open, query, selecte
     return <div className="gifEmpty">{t(query ? "ZH4o6l" : "QivJT2")}</div>;
   }
   return <>
-    {groups && <div className="gifGrid gifFolders">
+    {groups && <GifTiles max={8} className="gifFolders">
       {categories.map((category) => <GifTile key={category.id} kind="folder" label={category.name}
         src={groups.previews.get(category.id) ?? fallback} onClick={() => open(category.id)} />)}
-    </div>}
+    </GifTiles>}
     {groups && visible.length > 0 && <div className="gifSectionTitle body-sm/semibold">{t("GSfOoo")}</div>}
     {visible.length > 0 && <GifResults gifs={visible} favorites={favorites} select={select} selected={selected} />}
   </>;
@@ -100,7 +100,7 @@ export function GifSearchResults({ term, instant, favorites, select, suggest }: 
 }) {
   const results = useGifSearch(term, instant ? "instant" : "picker");
   if (results.failed) return <Retry retry={results.retry} />;
-  if (!results.data) return <Spinner />;
+  if (!results.data) return <GifPlaceholders />;
   if (!results.data.length) return <div className="gifEmpty">{t("5dX4UM")}</div>;
   return <ScrollResults key={term} items={results.data} favorites={favorites} select={select} term={term} suggest={suggest} />;
 }
@@ -128,6 +128,7 @@ export function GifPicker({ onSelect, initialQuery, selected, hideFavorites = fa
   const favoriteQuery = saved ? term : "";
   const needFavorites = home && !hideFavorites || saved;
   const items = useMemo(() => needFavorites ? savedGifs(favorites, favoriteQuery) : [], [favorites, favoriteQuery, needFavorites]);
+  const sample = useMemo(() => items[Math.floor(Math.random() * items.length)], [items]);
   const hasFavorites = !!items.length || (!!favoriteQuery && !!favorites.gifs && Object.keys(favorites.gifs).length > 0);
   const categories = useMemo(() => saved && enabled ? sortedGifCategories(favorites) : [], [saved, enabled, favorites]);
   const current = hasFavorites ? categories.find((c) => c.id === folder) : undefined;
@@ -156,20 +157,19 @@ export function GifPicker({ onSelect, initialQuery, selected, hideFavorites = fa
   }
   function content() {
     if (home) return <div className="gifContent scroller-base scroller-thin">
-      <div className="gifGrid">
-        {!hideFavorites && <GifTile kind="favorites" src={items[0]?.src ?? fallback} label={t("y3LQCG")} onClick={() => show("favorites")} />}
-        {topics.data?.preview && <GifTile kind="trending" src={topics.data.preview} label={t("H6zNFz")} onClick={() => show("trending")} />}
-        {topics.data?.categories.map((category) => <GifTile key={category.name} src={category.src} label={category.name} onClick={() => search(category.name)} />)}
-      </div>
-      {topics.failed ? <Retry retry={topics.retry} /> : !topics.data && <Spinner />}
+      {topics.data ? <GifTiles>
+        {!hideFavorites && <GifTile kind="favorites" src={sample?.src ?? fallback} label={t("y3LQCG")} onClick={() => show("favorites")} />}
+        {topics.data.preview && <GifTile kind="trending" src={topics.data.preview} label={t("H6zNFz")} onClick={() => show("trending")} />}
+        {topics.data.categories.map((category) => <GifTile key={category.name} src={category.src} label={category.name} onClick={() => search(category.name)} />)}
+      </GifTiles> : topics.failed ? <Retry retry={topics.retry} /> : <GifTopicPlaceholders />}
     </div>;
-    if (saved && !hasFavorites) return <div className="gifContent scroller-base scroller-thin"><EmptyFavorites /></div>;
+    if (saved && !hasFavorites) return <div className="gifContent gifHints scroller-base scroller-thin"><EmptyFavorites /></div>;
     if (saved) return <div className="gifContent scroller-base scroller-thin" key={`${current?.id}:${term}`}>
       <Favorites favorites={favorites} categories={categories} current={current} items={items} query={term}
         open={(id) => show("favorites", id)} selected={selected} select={select} />
     </div>;
     if (results.failed) return <Retry retry={results.retry} />;
-    if (!results.data) return <Spinner />;
+    if (!results.data) return <GifPlaceholders />;
     if (!results.data.length) return <div className="gifEmpty">{t("5dX4UM")}</div>;
     return <ScrollResults key={term} items={results.data} favorites={favorites} select={select} selected={selected} term={term} suggest={search} />;
   }

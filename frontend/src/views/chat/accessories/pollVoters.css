@@ -1,16 +1,20 @@
 .pollVotersModal .modalBodyInner { padding: var(--space-8) 0 0; }
-.pollVotersLayout { display: grid; grid-template-columns: 38% minmax(0, 1fr); height: min(384px, 52vh); border-top: 1px solid var(--border-subtle); }
-.pollVotersTabs, .pollVotersList { min-height: 0; padding: 12px 4px 0 16px; }
-.pollVotersTabs { border-inline-end: 1px solid var(--border-subtle); }
-.pollVotersTabs .side .tabBarItem { display: flex; align-items: center; gap: 8px; padding: 10px 8px; font-size: 16px; font-weight: 600; }
-.pollVotersTabs .emoji { flex: none; }
-.pollVotersOption, .pollVoter > span { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.pollVotersPanel { display: flex; min-height: 0; }
-.pollVotersList { flex: 1; min-width: 0; }
-.pollVoter { width: 100%; height: 52px; display: flex; align-items: center; gap: 8px; text-align: start; font-size: 16px; line-height: 20px; color: var(--text-default); background: transparent; padding: 0 8px; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
-.pollVoter:hover, .pollVoter:focus-visible { background: var(--background-mod-subtle); }
-.pollVoter .avatarWrapper { flex-shrink: 0; margin-inline-end: 4px; }
-.pollVoter > span:last-child { color: var(--text-muted); font-size: 14px; }
+.pollVotersLayout { display: flex; height: 100vh; max-height: min(640px, calc(100vh - 240px)); border-top: 1px solid var(--border-subtle); padding-inline-start: 24px; }
+.pollVotersTabs { box-sizing: content-box; flex: 0 0 auto; width: 220px; margin-top: 16px; padding-inline-end: 24px; border-inline-end: 1px solid var(--border-subtle); }
+.pollVotersTabs .side .tabBarItem { display: flex; align-items: center; height: 32px; margin-bottom: 4px; padding: 4px 8px; box-sizing: border-box; overflow: hidden; border-radius: 4px; color: var(--text-default); font-size: 16px; font-weight: 600; }
+.pollVotersTabs .side .tabBarItem:hover { background: var(--interactive-background-hover); }
+.pollVotersTabs .side .tabBarItem.selected { background: var(--background-base-lowest); }
+.pollVotersTabs .emoji { flex: none; width: 16px; height: 16px; margin-inline: 4px 8px; }
+.pollVotersTabs .pollVotersOption + span { margin-inline-start: 2px; }
+.pollVotersOption, .pollVoterInfo > * { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.pollVotersPanel { display: flex; flex: 1; min-width: 1px; min-height: 0; }
+.pollVotersList { flex: 1; min-width: 0; padding: 12px 24px 0; }
+.pollVoter { width: 100%; height: 52px; display: flex; align-items: center; text-align: start; color: var(--text-default); background: transparent; padding: 0; border: 0; cursor: pointer; overflow: hidden; }
+.pollVoter .avatarWrapper { flex-shrink: 0; margin-inline-end: 8px; }
+.pollVoterInfo { display: flex; flex-direction: column; min-width: 0; }
+.pollVoterTag { font-size: 12px; font-weight: 500; line-height: 14px; opacity: .6; }
 .pollVotersLoading, .pollVotersError { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
 .pollVotersError { flex-direction: column; padding: 16px; }
 .pollNoVoters { text-align: center; margin: auto; padding: 16px; }
+.phone .pollVotersLayout { flex-direction: column; padding-inline-start: 0; }
+.phone .pollVotersTabs { width: auto; max-height: 40%; margin: 0; padding: 12px 16px; border-inline-end: 0; border-bottom: 1px solid var(--border-subtle); }

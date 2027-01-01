@@ -10,7 +10,6 @@
 .profileLinkCard { box-sizing: border-box; width: min(300px, 100%); border-radius: var(--radius-md); overflow: hidden; }
 .profileLinkCard .up-nameSection, .profileLinkCard .up-mutuals, .profileLinkCard [role="status"] { padding-inline: 16px; }
 .profileLinkCard .up-header, .profileLinkCard [role="status"] { margin-bottom: 8px; }
-.profileLinkCard .up-statusBubble { position: relative; inset: auto; margin: -8px 16px 0 105px; max-width: calc(100% - 121px); }
 .profileLinkCard .up-mutuals { margin-top: 8px; }
 .profileLinkCard footer { padding: 16px; }
 .profileLinkCard .profileLinkPrivate { height: 32px; background: var(--background-mod-subtle); }

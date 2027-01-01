@@ -5,8 +5,6 @@
 .chatMediaViewer .modalScroller, .chatMediaViewer .modalBody, .chatMediaViewer .modalBodyInner, .mediaViewerFrame { display: contents; }
 .chatMediaViewer .modalHeader { position: absolute; inset-inline-end: 0; top: 0; padding: 0; z-index: 2; pointer-events: auto; }
 .chatMediaViewer .modalHeaderTrailing { margin: 0; padding: 0; }
-.mediaVolumePopout { padding: 8px; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: var(--shadow-medium); }
-.mediaVolumePopout input { accent-color: var(--brand-500); width: 100px; }
 .mediaViewerCanvas { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .chatMediaViewer:has(.mediaViewerThumbnails) .mediaViewerCanvas { grid-column: 2; }
 .mediaViewerSlot { grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; }
@@ -74,32 +72,29 @@
 .videoOpenViewer:hover, .videoOpenViewer:focus-visible { background: #000e; }
 .videoWrapper .accessoryError { position: absolute; top: 8px; inset-inline: 8px 46px; width: fit-content; padding: 4px 8px; background: #000b; color: var(--white); border-radius: 4px; pointer-events: none; }
 .clipPlayer .accessoryError { top: auto; bottom: 40px; }
-.videoWrapper .playCenter { position: absolute; inset: 0; margin: auto; height: 48px; width: 48px; padding: 8px; display: grid; place-items: center; background: #0009; border: 0; border-radius: 50%; color: white; cursor: pointer; }
-.videoControls { align-items: center; display: flex; gap: 4px; background: #0009; position: absolute; bottom: 0; inset-inline: 0; height: 36px; padding: 0 4px; opacity: 0; transition: opacity .15s; }
-.videoWrapper:hover .videoControls, .videoWrapper:focus-within .videoControls { opacity: 1; }
-.videoControls button, .audioControls button { background: none; border: 0; padding: 4px; cursor: pointer; color: var(--white); flex: 0 0 auto; display: grid; place-items: center; }
-.videoControls input, .audioControls input { flex: 1; min-width: 20px; height: 4px; accent-color: var(--white); cursor: pointer; }
-.videoControls .volumeSlider { width: 50px; flex: 0 1 50px; }
-@container (width < 220px) { .videoControls .durationTimeDisplay { display: none; } }
 @container (width < 135px) {
   .videoOpenViewer ~ .videoControls, .clipHeader { display: none; }
+  .playCover > span { width: 32px; height: 32px; }
   .videoWrapper .videoOpenViewer { top: 2px; inset-inline-end: 2px; width: 24px; height: 24px; }
-  .videoWrapper .playCenter { width: 32px; height: 32px; padding: 0; }
 }
-.durationTimeDisplay { font-family: var(--font-code); font-size: 12px; line-height: 12px; white-space: nowrap; color: var(--white); }
 .wrapperAudio { background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; width: 432px; max-width: 100%; box-sizing: border-box; }
 .audioMetadata { display: flex; align-items: flex-start; font-size: 14px; line-height: 20px; }
 .audioMetadata > a { color: var(--interactive-text-default); }
-.audioMetadata .metadataContent { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.audioMetadata > img { flex: none; }
+.audioMetadata .metadataContent { flex: 1; padding: 0 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .audioMetadata .metadataSize { color: var(--text-muted); font-size: 12px; }
-.audioControls { display: flex; align-items: center; width: 100%; gap: 8px; background: #0006; border-radius: 4px; margin-top: 4px; }
 .voiceMessage { position: relative; background: var(--background-mod-subtle); border-radius: 24px; box-sizing: border-box; padding: 12px; width: fit-content; max-width: 100%; }
 .voiceMessage .audioControls { position: relative; background: none; margin: 0; gap: 12px; }
+.voiceMessage .audioControls > button { display: grid; place-items: center; flex: none; padding: 4px; border: 0; cursor: pointer; }
+.voiceMessage .mediaButton { width: 24px; height: 24px; padding: 0; color: var(--interactive-text-default); }
+.voiceMessage .mediaButton:hover { color: var(--interactive-text-hover); }
+.voiceMessage.playing .mediaButton { color: var(--brand-200); }
+.voiceMessage.playing .mediaButton:hover { color: var(--white); }
 .voiceMessage .controlIcon { border-radius: 50%; background: linear-gradient(151.11deg, var(--brand-460) 16.55%, var(--brand-560) 104.36%); color: var(--white); width: 32px; height: 32px; margin: -4px 0 -4px -4px; }
 .voiceMessage .controlIcon:active { transform: scale(.875); }
-.voiceMessage .audioVolume, .voiceMessage .voiceTime { color: var(--interactive-text-default); }
+.voiceMessage .voiceTime { color: var(--interactive-text-default); }
 .voiceMessage.playing .controlIcon { background: var(--white); color: var(--brand-500); }
-.voiceMessage.playing .audioVolume, .voiceMessage.playing .voiceTime { color: var(--white); }
+.voiceMessage.playing .voiceTime { color: var(--white); }
 .voiceRipple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; border: 1px solid var(--border-subtle); pointer-events: none; }
 .voiceRipple::before { content: ""; position: absolute; top: 50%; left: 24px; width: 0; aspect-ratio: 1; background: var(--brand-530); transform: translate(-50%, -50%); transition: width .2s ease-in-out; border-radius: 50%; }
 .voiceMessage.playing .voiceRipple::before { width: 200%; }
@@ -129,7 +124,4 @@
 .phone .mediaViewerActions :is(a, button) { width: 40px; height: 40px; }
 .phone :is(.mediaViewerPrevious, .mediaViewerNext) { grid-row: 3; }
 .phone .videoWrapper .videoOpenViewer { width: 40px; height: 40px; }
-.phone .videoControls { height: 44px; }
-.phone .videoControls button, .phone .audioControls button { min-width: 36px; min-height: 40px; }
-.phone .videoControls .volumeSlider { display: none; }
 .phone .voiceMessage .controlIcon { min-width: 40px; width: 40px; height: 40px; }

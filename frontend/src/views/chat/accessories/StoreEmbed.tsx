@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from "react";
-import { Button, Text } from "@/components/common";
+import { Button } from "@/components/common";
 import { t } from "@/i18n";
 import { navigate } from "@/router";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
@@ -8,7 +8,7 @@ import { storeAssetURL } from "@/utils/cdn";
 import { snowflake } from "@/utils/snowflake";
 import { billingMoney } from "@/views/billing/data";
 import type { Embed } from "@/discord/types";
-import "./storeEmbed.css";
+import { StoreTile } from "./StoreTile";
 
 interface Price { amount: number; currency: string; sale_amount?: number | null; sale_percentage?: number | null }
 interface StoreSKU {
@@ -40,13 +40,12 @@ export function StoreEmbed({ skuId, children }: { skuId: string; children: React
   if (!data?.sku) return children;
   const { sku, tagline, thumbnail } = data, art = storeAssetURL(sku.application_id, thumbnail?.id, 600), sale = sku.price?.sale_percentage;
   const award = sku.exclusive ? t("8IfYqa") : winners.has(sku.id) ? t("14lP0W") : undefined;
-  return <article className="embed storeEmbed">
-    {art && <div className="storeEmbed-art"><img src={art} alt="" />{award && <span className="body-xs/semibold">{award}</span>}</div>}
-    <Text variant="heading-md/semibold" color="text-strong">{sku.name}</Text>
-    {tagline && <Text variant="body-sm/normal">{tagline}</Text>}
-    <div className="storeEmbed-actions">
-      <Button size="small" onClick={() => navigate("/store")}>{t("W+NB90")}</Button>
-      {!sku.premium && <Text tag="span" variant="body-sm/semibold">{sale ? <><s>{sku.price && billingMoney(sku.price.amount, sku.price.currency)}</s> </> : null}{storePrice(sku)}{sale ? ` -${sale}%` : ""}</Text>}
-    </div>
-  </article>;
+  return <div className="storeTiles"><StoreTile title={sku.name} body={tagline}
+    media={art && <><img className="storeTileCover" src={art} alt="" />{award && <span className="storeTileAward">{award}</span>}</>}
+    actions={<>
+      <Button size="small" variant="success" onClick={() => navigate("/store")}>{t("W+NB90")}</Button>
+      {!sku.premium && <span className="storeTilePrice">
+        {!!sale && sku.price && <><span>-{sale}%</span><s>{billingMoney(sku.price.amount, sku.price.currency)}</s></>}<span>{storePrice(sku)}</span>
+      </span>}
+    </>} /></div>;
 }

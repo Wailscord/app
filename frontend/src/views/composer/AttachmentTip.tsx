@@ -57,6 +57,6 @@ export function useAttachmentTip(channelId: string, target: RefObject<HTMLElemen
     <DiscoveryCoachmark shown target={target} position="top" onClose={dismiss} graphic={<img className="basicUploadArt" src={proxied(file)} alt="" />}
       title={<><TextBadge>{t("oW0eUd")}</TextBadge> {subscriber ? t("BZm6pe", { maxSize }) : t("p7a7oc")}</>}
       body={t(subscriber ? "IEqWmf" : "Z8GK4c", { maxSize })}
-      actions={subscriber ? confirm : <Button icon={NitroWheelIcon} onClick={subscribe}>{t("9CM5v9")}</Button>} />;
+      actions={subscriber ? confirm : <Button variant="expressive" icon={NitroWheelIcon} onClick={subscribe}>{t("9CM5v9")}</Button>} />;
   return { dismiss, view };
 }

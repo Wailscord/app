@@ -25,6 +25,7 @@ body > .mediaPipNode { display: none; }
   margin: 0;
   border: none;
 }
+.mediaPipMount:has(.wrapperAudio, .voiceMessage) { overflow: visible; }
 .mediaPipMount .embedVideo { position: absolute; inset: 0; width: auto !important; height: auto; aspect-ratio: auto !important; }
 .mediaPipMount .videoOpenViewer, .mediaPipMount .downloadButton { display: none; }
 .mediaPipMount .videoEmbedActive { grid-template-rows: 1fr; }

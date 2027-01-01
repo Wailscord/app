@@ -1,11 +1,23 @@
 .forumTags { display: flex; flex-wrap: wrap; gap: 8px; }
-.forumTags > button { border-radius: 16px; }
+.forumFilterTag { align-items: center; background: var(--control-secondary-background-default); border: 1px solid var(--border-subtle); border-radius: 20px; box-sizing: border-box; color: var(--control-secondary-text-default); cursor: pointer; display: inline-flex; font-size: 14px; font-weight: 600; height: 32px; line-height: 18px; max-width: 100%; padding: 0 12px; }
+.full-motion .forumFilterTag { transition: background-color .2s ease; }
+.forumFilterTag:disabled { cursor: not-allowed; opacity: .5; }
+.forumFilterTag:enabled:hover { background: var(--control-secondary-background-hover); }
+.forumFilterTag:enabled:active { background: var(--control-secondary-background-active); }
+.forumFilterTag[aria-pressed="true"] { background: var(--brand-15a); border-color: var(--brand-500); color: var(--reaction-text-reacted-default); }
+.theme-light .forumFilterTag[aria-pressed="true"] { background: var(--brand-160); }
+.forumFilterTag[aria-pressed="true"]:enabled:hover { background: var(--opacity-blurple-32); }
+.forumFilterTag[aria-pressed="true"]:enabled:active { background: var(--opacity-blurple-12); }
+.forumFilterTag .forumTagLabel { gap: 6px; }
+.forumTags > .button { border-radius: 16px; }
+.forumFilterTag .forumTagLabel .emoji { height: 14px; width: 14px; }
 .editForumTags [data-drop-target] { outline: 2px solid var(--border-focus); }
-.removeForumTag { margin-inline-end: auto; }
 .postTags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-.forumTag { display: inline-flex; align-items: center; min-width: 0; border-radius: 12px; padding: 2px 8px; background: var(--background-mod-subtle); color: var(--text-default); font-size: 12px; line-height: 16px; font-weight: 600; }
+.forumTag { display: inline-flex; align-items: center; min-width: 0; box-sizing: border-box; height: 24px; border: 1px solid var(--border-subtle); border-radius: 20px; padding: 0 8px; background: var(--control-secondary-background-default); color: var(--control-secondary-text-default); font-size: 12px; line-height: 16px; font-weight: 600; }
 .forumTagLabel { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .forumTagLabel > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forumTagLabel .emoji { display: block; width: 16px; height: 16px; margin: 0; }
+.forumTag .forumTagLabel { gap: 6px; }
+.forumTag .forumTagLabel .emoji { height: 12px; width: 12px; }
 .forumPost .postTags { flex-wrap: nowrap; max-width: 100%; }
 .forumPost .forumTag[tabindex] { flex-shrink: 0; }

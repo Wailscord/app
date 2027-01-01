@@ -97,14 +97,12 @@ function ForwardMessage({ message, channel, only, onClose, drafts, cached }: For
   const submit = () => void send();
   return <Modal title={t(retry ? "/OPIaM" : "+SkRRj")} onClose={onClose} dismissable={!pending} className="forwardMessageModal"
     subtitle={!retry && (count === MAX_DESTINATIONS ? t("3Fbkir", { count }) : t("VA+btJ"))}
-    footer={<>
-      {!retry && <EditInput channel={selected.find((row) => row.channel)?.channel ?? noDestination} mode="forward" value={comment}
-        onChange={(value) => { setComment(value); setDraft(draftKey, value); }} max={max} disabled={pending} submit={submit} cancel={onClose} />}
-      <Button icon={SendMessageIcon} iconPosition="end" aria-describedby={!retry && count ? description : undefined}
+    footerInput={!retry && <EditInput channel={selected.find((row) => row.channel)?.channel ?? noDestination} mode="forward" value={comment}
+      onChange={(value) => { setComment(value); setDraft(draftKey, value); }} max={max} disabled={pending} submit={submit} cancel={onClose} />}
+    footer={<Button icon={SendMessageIcon} iconPosition="end" aria-describedby={!retry && count ? description : undefined}
         disabled={pending || (!retry && disabled)} submitting={pending} onClick={submit}>
         {retry ? t("w3ND8L") : count > 1 ? t("jWtYUm", { count }) : t("TXNS7S")}
-      </Button>
-    </>}>
+      </Button>}>
     {retry ? <FailedDestinations batch={retry} /> : <>
       <span className="hiddenVisually" id={description}>{t("5X5Oe2", { names: selected.map((row) => row.name).join(", ") })}</span>
       <div inert={pending}><ForwardPicker excludeId={source.id} issueFor={(row) => forwardIssue(source, parts, row.channel)}

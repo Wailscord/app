@@ -27,6 +27,14 @@ function mediaSummary(parts: Partial<Message>) {
   if (stickers?.length) return { Icon: StickerIcon, label: stickers.map((s) => s.name).join(", ") };
 }
 
+function Thumbnail({ src, video, more }: { src: string; video: boolean; more: number }) {
+  const poster = video ? `${src}${src.includes("?") ? "&" : "?"}format=webp` : src;
+  const picture = <div className="forwardThumbnail" data-video={video || undefined}>
+    <img src={proxied(poster)} alt="" />{video && <CirclePlayIcon size="md" color="white" />}
+  </div>;
+  return more > 0 ? <div className="forwardPile">{picture}<Text tag="span" variant="body-xs/semibold">+{more}</Text></div> : picture;
+}
+
 export function ForwardPreview({ message, parts, partial }: { message: Message; parts: Partial<Message>; partial: boolean }) {
   const showSpoilers = useUserSetting(renderSpoilers) === "ALWAYS";
   const embeds = showsEmbeds(message.flags) && showsEmbeds(parts.flags) ? parts.embeds : undefined;
@@ -35,7 +43,9 @@ export function ForwardPreview({ message, parts, partial }: { message: Message; 
   const checkpoint = parts.components?.map((component) => component.type === 20 ? parseCheckpointCard(component.checkpoint_data, true) : null).find(Boolean);
   const file = parts.attachments?.[0];
   const embed = !file && embeds?.find(previewEmbed);
-  const thumbnail = file ? mediaKind(file, true) === "IMAGE" && file :
+  const kind = file && mediaKind(file, true);
+  const video = kind === "VIDEO" || kind === "CLIP";
+  const thumbnail = file ? (video || kind === "IMAGE") && file :
     embed && !(embed.video && mediaWarning(embed.video, showSpoilers)) && (embed.thumbnail ?? embedImages(embed)[0]);
   return <div className="forwardPreview" aria-label={t("0mUmIh")} role="group">
     <div className="forwardPreviewContent">
@@ -45,6 +55,7 @@ export function ForwardPreview({ message, parts, partial }: { message: Message; 
         <Text tag="span" variant="body-sm/medium" color="text-muted" lineClamp={1}>{summary.label}</Text>
       </div>}
     </div>
-    {thumbnail && !mediaWarning(thumbnail, showSpoilers) && <img src={proxied(thumbnail.proxy_url ?? thumbnail.url)} width={56} height={56} alt="" />}
+    {thumbnail && !mediaWarning(thumbnail, showSpoilers) &&
+      <Thumbnail src={thumbnail.proxy_url ?? thumbnail.url} video={video} more={(parts.attachments?.length ?? 1) - 1} />}
   </div>;
 }

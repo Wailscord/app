@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Checkbox, Modal, Text, TextInput, Tooltip } from "@/components/common";
+import { Button, Checkbox, Modal, Text, TextButton, TextInput, Tooltip } from "@/components/common";
 import type { Channel, Role } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { getChannel, getSortedRoles } from "@/stores";
@@ -138,11 +138,11 @@ function RecommendedTags({ channel, close }: { channel: Channel; close(): void }
     <div className="forumTags forumGuide-tags">
       {recommended.map((name) => {
         const added = existing.has(name);
-        return <Tooltip key={name} text={added ? t("7aCPJG") : undefined}><span><Button size="small" disabled={added || busy} aria-pressed={added || selected.has(name)}
-          variant={selected.has(name) ? "brand" : "secondary"} onClick={() => toggle(name)}><TagLabel tag={{ id: name, name, moderated: false, emoji_id: null, emoji_name: null }} /></Button></span></Tooltip>;
+        return <Tooltip key={name} text={added ? t("7aCPJG") : undefined}><span><button type="button" className="forumFilterTag wc-focus-ring" disabled={added || busy} aria-pressed={added || selected.has(name)}
+          onClick={() => toggle(name)}><TagLabel tag={{ id: name, name, moderated: false, emoji_id: null, emoji_name: null }} /></button></span></Tooltip>;
       })}
-      <Button size="small" variant="link" disabled={busy} onClick={() => setSelected(new Set(recommended.filter((name) => !existing.has(name))))}>{t("F5YBmi")}</Button>
     </div>
+    <TextButton className="forumGuide-selectAll" disabled={busy} onClick={() => setSelected(new Set(recommended.filter((name) => !existing.has(name))))}>{t("F5YBmi")}</TextButton>
   </Modal>;
 }
 

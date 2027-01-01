@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import type { Channel, Message } from "@/discord/types";
-import { Button, ConfirmModal, Tag, Tooltip, openContextMenu, type MenuEntry } from "@/components/common";
-import { CheckmarkLargeIcon, FlagIcon, ShieldIcon, TrashIcon, type IconProps } from "@/icons";
+import { ConfirmModal, Tag, Tooltip, openContextMenu, type MenuEntry } from "@/components/common";
+import { CheckmarkLargeIcon, FlagIcon, TrashIcon, type IconProps } from "@/icons";
 import { t, tx, type FormatValues, type MessageKey } from "@/i18n";
 import { Markdown, MarkdownHighlight, parseMessage } from "@/markdown";
 import { channelPath, navigate } from "@/router";
@@ -17,6 +17,7 @@ import { messageAction } from "../dialogs";
 import { MessageType } from "../../constants";
 import { ActivityAlert } from "./ActivityAlert";
 import { AlertAction, alertFields, alertHeading, profileField, takenActions, timeoutLabel, type AlertFields, type TakenAction } from "./autoModAlert";
+import { FooterAction } from "./FooterAction";
 import { incidentTime } from "./replyCopy";
 
 interface NoticeProps { message: Message; channel: Channel; compact: boolean }
@@ -57,7 +58,7 @@ function TakenActionIcon({ action, guildId }: { action: TakenAction; guildId: st
   if (!details) return null;
   const { Icon, text } = details;
   const label = user && t(text, { userName: member?.nick || userTag(user), timestamp: relativeTime(action.ts) });
-  return label ? <Tooltip text={label}><span role="img" aria-label={label}><Icon size="xs" /></span></Tooltip> : <Icon size="xs" />;
+  return label ? <Tooltip text={label}><span role="img" aria-label={label}><Icon size="xs" color={action.type === AlertAction.Complete ? "var(--text-feedback-positive)" : "currentColor"} /></span></Tooltip> : <Icon size="xs" />;
 }
 
 function matchedText(match: string | undefined) {
@@ -80,12 +81,12 @@ function AlertFooter({ message, channel, fields, guildId }: Omit<NoticeProps, "c
     onClose={close} onConfirm={() => act(AlertAction.Report)} />);
   const { channel_id: source } = fields;
   return <div className="footerContainer">
-    <Button variant="link" size="small" onClick={(event) => openContextMenu(event, (close) =>
-      <UserContextMenu user={message.author} channelId={channel.id} guildId={guildId} mediaItems={completion} onClose={close} />)}><ShieldIcon size="xs" />{t("DEoVWZ")}</Button>
-    {source && <Button variant="link" size="small" onClick={() => navigate(channelPath(guildId, source, message.id))}>{t("jtkj06")}</Button>}
-    {manage && <Button variant="link" size="small" onClick={report}>{t("94JbM3")}</Button>}
+    <FooterAction shield onClick={(event) => openContextMenu(event, (close) =>
+      <UserContextMenu user={message.author} channelId={channel.id} guildId={guildId} mediaItems={completion} onClose={close} />)}>{t("DEoVWZ")}</FooterAction>
+    {source && <FooterAction onClick={() => navigate(channelPath(guildId, source, message.id))}>{t("jtkj06")}</FooterAction>}
+    {manage && <FooterAction onClick={report}>{t("94JbM3")}</FooterAction>}
     {manage && fields.flagged_message_id && !done(AlertAction.DeleteMessage) &&
-      <Button variant="link" size="small" onClick={() => messageAction(act(AlertAction.DeleteMessage))}>{t("3A52tY")}</Button>}
+      <FooterAction onClick={() => messageAction(act(AlertAction.DeleteMessage))}>{t("3A52tY")}</FooterAction>}
     {!!taken?.length && <span className="automodActions">{taken.map((action) => <TakenActionIcon key={action.type} action={action} guildId={guildId} />)}</span>}
   </div>;
 }

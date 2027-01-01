@@ -1,22 +1,24 @@
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
-import { Clickable, ContextMenu, SearchBar, Text, Tooltip, cx, openContextMenu, type MenuEntry } from "@/components/common";
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Clickable, ContextMenu, SearchBar, Text, TextButton, Tooltip, cx, openContextMenu, type MenuEntry } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import { WindowImage } from "@/components/common/WindowImage";
 import type { EmojiContext } from "@/extensions/api";
 import { applyHooks, useHasHook, useHookRevision } from "@/extensions/hooks";
 import { useExtensionMenuItems } from "@/extensions/Slot";
-import { BicycleIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, ClockIcon, FireIcon, FlagIcon, FoodIcon, GameControllerIcon, HeartIcon, IdIcon, LinkIcon, LockIcon, NatureIcon, ObjectIcon, ReactionIcon, SparklesIcon, StarIcon, StarOutlineIcon, XSmallIcon, type IconProps } from "@/icons";
+import { HeartIcon, IdIcon, LinkIcon, LockIcon, SparklesIcon, StarIcon, StarOutlineIcon, XSmallIcon } from "@/icons";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import { isPhone } from "@/platform/phone";
 import { emojiImageURL } from "@/markdown";
-import { getCurrentUser, getGuild, setting, useCurrentUser, useGuilds, useUserSetting } from "@/stores";
+import { getCurrentUser, getGuild, useCurrentUser, useGuilds } from "@/stores";
 import { readJSON, writeJSON } from "@/stores/core";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "@/stores/discovery";
 import { usablePackEmoji, useEmojiPacks, usePickerPacks, type EmojiPack, type PackEmoji } from "@/stores/emojiPacks";
 import { Button, Spinner, useEscapeLayer } from "@/components/common";
 import { NitroWheelIcon } from "@/icons";
 import { openNitroPurchase } from "@/views/nitroOrbs";
-import { openEmojiStudio } from "./EmojiStudio";
+import { sheetIcon } from "@/views/chat/message/popouts";
+import { useProto } from "@/views/settings/prefs";
+import { EmojiRail, EmojiSectionIcon } from "./EmojiRail";
 import { ExpressionUpsell } from "./ExpressionUpsell";
 import { NitroPill } from "./NitroPill";
 import { EmojiPackBrowser } from "./EmojiPackBrowser";
@@ -25,13 +27,10 @@ import { dismissPackDiscovery, packBannerHeight, PackDiscoveryBanner, usePackDis
 import { useMemberStore } from "@/stores/member";
 import { typingEmojiChoices, usableTypingEmoji } from "@/stores/typingEmoji";
 import { frecencyScore } from "@/utils/frecency";
-import { snowflake } from "@/utils/snowflake";
 import { showToast } from "@/extensions/registry";
-import { updateUserSettings } from "@/stores/actions";
 import { isDeveloperMode } from "@/stores/userSettings";
 import { copyText } from "@/views/menus/shared";
-import { EMOJI_MIME_TYPES } from "@/stores/actions/guildEmoji";
-import { emojiURL, guildIconURL } from "@/utils";
+import { emojiURL } from "@/utils";
 import {
     DIVERSITY_SURROGATES,
     UNICODE_CATEGORIES,
@@ -43,23 +42,27 @@ import {
     emojiName,
     favoriteKey,
     favoriteKeys,
+    frecencyKey,
     frequentlyUsed,
     includePacks,
     packEmoji,
     resolveEmojis,
     searchEmojis,
-    toneIndex,
     withTone,
     type PickerEmoji,
 } from "./emojiData";
-import { HEADER, layout, move, rowAt, type Position, type Row, type Section } from "./emojiGrid";
+import { layout, move, rowAt, SPACED, type GridSize, type Position, type Row, type Section } from "./emojiGrid";
 import { newestEmojis, useTopRow } from "./newEmojis";
-import { PickerCellSize } from "./PickerDrawer";
+import { AddEmojiButton, PickerOptions, saveTone, TONE_NAMES, toneImage, useTone } from "./PickerActions";
+import { PickerGridSize } from "./PickerDrawer";
+import { ExpressionInspector, GuildGlyph, ListHeader, NitroDivider, PreviewStack } from "./PickerParts";
+import { sortExpressions, usePickerPrefs, usePickerRedesign, type SortOrder } from "./pickerRedesign";
 import { usePickerQuery } from "./PickerSearch";
 import { pinEmojiPack, recordUse, toggleFavoriteEmoji, usePickerSettings, useTopEmojis } from "./pickerSettings";
 import { RoleEmojiUpsell, roleEmojiLock } from "./RoleEmojiUpsell";
 import { NitroExpiryNotice } from "@/views/nitroSubscription/ExpiryNotice";
 import "./emojiPicker.css";
+import "./pickerRedesign.css";
 
 export type PickedEmoji = {
   id: string | null;
@@ -84,20 +87,6 @@ export interface EmojiPickerProps {
   results?: ReactNode;
   onResultsKeyDown?(event: KeyboardEvent<HTMLDivElement>): void;
 }
-
-const CATEGORY_ICONS: Record<string, ComponentType<IconProps>> = {
-  top: FireIcon,
-  recent: ClockIcon,
-  favorites: StarIcon,
-  people: ReactionIcon,
-  nature: NatureIcon,
-  food: FoodIcon,
-  activity: GameControllerIcon,
-  travel: BicycleIcon,
-  objects: ObjectIcon,
-  symbols: HeartIcon,
-  flags: FlagIcon,
-};
 
 const CATEGORY_NAMES: Record<string, MessageKey> = {
   recent: "5TvaSm",
@@ -132,7 +121,7 @@ export function useSections(guildId: string | null | undefined, inTabWrapper: bo
   const premium = (useCurrentUser()?.premium_type ?? 0) > 0;
   const settings = usePickerSettings();
   const top = useTopEmojis(inTabWrapper ? guildId : null);
-  const tone = useUserSetting(() => toneIndex(String(setting("textAndImages", "diversitySurrogate") ?? "")));
+  const tone = useTone();
   const favorites = useMemo(() => favoriteKeys(settings.favoriteEmojis?.emojis ?? []), [settings.favoriteEmojis]);
   const custom = useMemo(() => {
     if (unicodeOnly) return new Map<string, PickerEmoji>();
@@ -145,13 +134,15 @@ export function useSections(guildId: string | null | undefined, inTabWrapper: bo
     }
     return available;
   }, [guilds, guildId, relatedEmoji, unicodeOnly, typingIndicator, membership, packs]);
-  const sections = useMemo(() => {
+  const found = useMemo(() => {
+    if (query === "") return;
+    const history = emojiFrecency();
+    const results = searchEmojis(query, [...custom.values(), ...allUnicode()], (k) => (history[k] == null ? null : frecencyScore(history[k])));
+    return [{ id: "search", name: t("sMOuuS"), emojis: results.map((e) => withTone(e, tone)) }];
+  }, [query, custom, settings, tone, locale]);
+  const rail = useMemo(() => {
     const out: Section[] = [];
     const history = emojiFrecency();
-    if (query !== "") {
-      const results = searchEmojis(query, [...custom.values(), ...allUnicode()], (k) => (history[k] == null ? null : frecencyScore(history[k])));
-      return [{ id: "search", name: t("sMOuuS"), emojis: results.map((e) => withTone(e, tone)) }];
-    }
     const current = getGuild(guildId);
     if (current != null && inTabWrapper) {
       const added = newestEmojis(current.id, custom);
@@ -183,8 +174,8 @@ export function useSections(guildId: string | null | undefined, inTabWrapper: bo
       if (section.guildId == null) section.emojis = section.emojis.map((e) => withTone(e, tone));
     }
     return out;
-  }, [guildId, guilds, premium, custom, settings, favorites, query, tone, top, locale, inTabWrapper, relatedEmoji, typingIndicator, packs]);
-  return { sections, favorites, tone };
+  }, [guildId, guilds, premium, custom, settings, favorites, tone, top, locale, inTabWrapper, relatedEmoji, typingIndicator, packs]);
+  return { sections: found ?? rail, rail, favorites, tone };
 }
 
 function copyEntries(emoji: PickerEmoji): MenuEntry[] {
@@ -203,16 +194,18 @@ function EmojiMenu({ context, entries, onClose }: { context: EmojiContext; entri
   return <ContextMenu onClose={onClose} aria-label={t("XoasSC")} items={items.length ? [...entries, { type: "separator" }, ...items] : entries} />;
 }
 
-export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, onInspect, onFavorite, hint, attributes }: {
+export function EmojiCell({ id, emoji, locked, lockShown = locked, favorite, inspected, onSelect, onInspect, onFavorite, hint, pulse, attributes }: {
   id: string;
   emoji: PickerEmoji;
   locked: boolean;
+  lockShown?: boolean;
   favorite: boolean;
   inspected: boolean;
   onSelect(event: MouseEvent): void;
   onInspect(): void;
   onFavorite(): void;
   hint?: boolean;
+  pulse?: boolean;
   attributes?: HTMLAttributes<HTMLElement>;
 }) {
   const src = emoji.type === "custom" ? emojiURL(emoji.id, emoji.animated, 48) : emojiImageURL(emoji.surrogates);
@@ -223,7 +216,7 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
       type="button"
       id={id}
       tabIndex={-1}
-      className={cx("emojiItem", inspected && "emojiItemSelected")}
+      className={cx("emojiItem", inspected && "emojiItemSelected", pulse && "showPulse")}
       aria-label={favorite ? t("9FI9Z0", { names }) : names}
       aria-disabled={locked}
       onMouseMove={onInspect}
@@ -231,8 +224,8 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
       onClick={onSelect}
       onContextMenu={(event) => openContextMenu(event, (close) => {
         const action: MenuEntry = {
-          type: "item", id: "favorite", label: t(favorite ? "Ay49KA" : "nNsr67"),
-          icon: favorite ? StarIcon : StarOutlineIcon, disabled: locked && !favorite, action: onFavorite,
+          type: "item", id: favorite ? "unfavorite" : "favorite", label: t(favorite ? "Ay49KA" : "nNsr67"),
+          icon: sheetIcon(favorite ? StarOutlineIcon : StarIcon), disabled: locked && !favorite, action: onFavorite,
         };
         const entries = [action, ...copyEntries(emoji)];
         if (emoji.type === "custom") {
@@ -243,12 +236,8 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
         return <EmojiMenu context={{ emoji: { id: null, name: emoji.surrogates } }} entries={entries} onClose={close} />;
       })}
     >
-      <WindowImage className={cx("emojiSpriteImage", locked && "lockedEmoji")} src={src} alt={emojiName(emoji)} loading="lazy" draggable={false} />
-      {locked && (
-        <div className="emojiLockIconContainer" style={{ width: 16, height: 16 }}>
-          <LockIcon size="custom" width={12} height={12} color="currentColor" className="emojiLockIcon" />
-        </div>
-      )}
+      <WindowImage className={cx("emojiSpriteImage", lockShown && "lockedEmoji")} src={src} alt={emojiName(emoji)} loading="lazy" draggable={false} />
+      {lockShown && <span className="emojiLockIconContainer"><LockIcon size="xs" color="currentColor" className="emojiLockIcon" /></span>}
     </button>
   );
   return <li {...attributes} role="gridcell" aria-selected={inspected}>
@@ -256,11 +245,8 @@ export function EmojiCell({ id, emoji, locked, favorite, inspected, onSelect, on
   </li>;
 }
 
-const TONE_NAMES: MessageKey[] = ["bGN1ow", "BVK5b/", "xJWOK8", "MB+T5g", "MODud2", "0uzqsc"];
-
 function DiversitySelector({ tone, onChange }: { tone: number; onChange(tone: number): void }) {
   const [open, setOpen] = useState(false);
-  const hand = (i: number) => emojiImageURL(`\u{1F44F}${DIVERSITY_SURROGATES[i]}`);
   const order = [tone, ...[...DIVERSITY_SURROGATES.keys()].filter((i) => i !== tone)];
   const button = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null);
   useEffect(() => { if (open) list.current?.querySelector<HTMLElement>("[role=option]")?.focus(); }, [open]);
@@ -282,7 +268,7 @@ function DiversitySelector({ tone, onChange }: { tone: number; onChange(tone: nu
   return (
     <div className="diversitySelector">
       <button ref={button} type="button" className="diversitySelectorButton" aria-label={t("2SfnMp", { skinTone: t(TONE_NAMES[tone]) })} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <WindowImage className="diversityEmojiItemImage" src={hand(tone)} alt="" />
+        <WindowImage className="diversityEmojiItemImage" src={toneImage(tone)} alt="" />
       </button>
       {open && (
         <div ref={list} className="diversitySelectorOptions" role="listbox" onKeyDown={onKeyDown}>
@@ -299,80 +285,13 @@ function DiversitySelector({ tone, onChange }: { tone: number; onChange(tone: nu
                 setOpen(false);
               }}
             >
-              <WindowImage className="diversityEmojiItemImage" src={hand(i)} alt="" />
+              <WindowImage className="diversityEmojiItemImage" src={toneImage(i)} alt="" />
             </div>
           ))}
         </div>
       )}
     </div>
   );
-}
-
-function CategoryRail({ sections, active, onJump, onBrowse, discovery }: {
-  sections: Section[]; active: number; onJump(index: number): void; onBrowse?: () => void; discovery: boolean;
-}) {
-  const list = useRef<HTMLDivElement>(null);
-  const first = sections.findIndex((s) => s.guildId == null && s.packId == null && UNICODE_CATEGORIES.some((id) => id === s.id));
-  const [shortcut, setShortcut] = useState(first >= 7);
-  useLayoutEffect(() => setShortcut(first >= 7), [first]);
-  const target = () => list.current?.querySelector<HTMLElement>(`[data-category="${first}"]`);
-  function onScroll() {
-    const node = target(), box = list.current;
-    if (node && box) setShortcut(first >= 7 && node.offsetTop - box.offsetTop > box.scrollTop + box.clientHeight - 32);
-  }
-  return (
-    <div className="categoryListWrapper">
-      <div ref={list} className="categoryListScroller scroller-base scroller-none" onScroll={onScroll}>
-        {onBrowse && <Tooltip text={t("3D0GLv")} position="right">
-          <button type="button" className="emojiPackBrowseButton categoryItem wc-focus-ring" data-new={discovery}
-            aria-label={discovery ? `${t("3D0GLv")}, ${t("y2b7CA")}` : t("3D0GLv")} onClick={onBrowse}>
-            <NitroWheelIcon size="md" />
-          </button>
-        </Tooltip>}
-        {sections.map((s, i) => {
-          const guild = s.guildId == null ? undefined : getGuild(s.guildId);
-          const Icon = CATEGORY_ICONS[s.id];
-          const button =
-            guild != null ? (
-              <div className="categoryItem categoryItemGuildCategory" role="button" tabIndex={-1} aria-label={guild.name} onClick={() => onJump(i)}>
-                {guild.icon != null ? <WindowImage className={cx("guildIcon", i === active && "selected")} src={guildIconURL(guild, 64)} alt="" /> : <div className="guildIconAcronym">{guild.name.slice(0, 2)}</div>}
-              </div>
-            ) : (
-              <div className={cx("categoryItem categoryItemDefaultCategory", i === active && "categoryItemDefaultCategorySelected")} role="button" tabIndex={-1} aria-label={s.name} onClick={() => onJump(i)}>
-                {snowflake(s.packIcon) ? <WindowImage src={emojiURL(s.packIcon, false, 24)} alt="" width={24} height={24} /> :
-                  Icon != null && <Icon size="custom" width={24} height={24} color="currentColor" className="categoryIcon" />}
-              </div>
-            );
-          const next = sections[i + 1];
-          return (
-            <div key={s.id} data-category={i}>
-              {guild != null ? <Tooltip text={guild.name} position="right">{button}</Tooltip> : button}
-              {(guild == null && next?.guildId != null) || (guild != null && next?.guildId == null) ? <hr className="guildCategorySeparator" /> : null}
-            </div>
-          );
-        })}
-      </div>
-      {first >= 7 && <button type="button" className={cx("unicodeShortcut", !shortcut && "hidden")} aria-hidden={!shortcut} tabIndex={shortcut ? 0 : -1}
-        aria-label={t("dT0ctw")} onClick={() => {
-          onJump(first);
-          target()?.scrollIntoView({ block: "start" });
-        }}><ReactionIcon size="custom" width={24} height={24} /></button>}
-    </div>
-  );
-}
-
-function AddEmojiButton({ guildId, close }: { guildId: string | null | undefined; close(): void }) {
-  const input = useRef<HTMLInputElement>(null);
-  return <>
-    <Button variant="secondary" size="small" onClick={() => input.current?.click()}>{t("iMJO37")}</Button>
-    <input ref={input} hidden type="file" accept={EMOJI_MIME_TYPES.join(",")} onChange={(event) => {
-      const file = event.currentTarget.files?.[0];
-      event.currentTarget.value = "";
-      if (!file) return;
-      close();
-      openEmojiStudio(file, guildId).catch(() => showToast(t("+ITMYX"), { kind: "error" }));
-    }} />
-  </>;
 }
 
 function useResultAnnouncement(query: string, found: boolean) {
@@ -384,31 +303,23 @@ function useResultAnnouncement(query: string, found: boolean) {
   }, [query, found]);
 }
 
-export function Inspector({ emoji, favorite, rank }: { emoji: PickerEmoji | null; favorite: boolean; rank?: "popular" | "added" }) {
-  if (emoji == null) return <div className="inspector" />;
+export function Inspector({ emoji, favorite, rank, locked }: { emoji: PickerEmoji | null; favorite: boolean; rank?: "popular" | "added"; locked?: boolean }) {
+  if (emoji == null) return null;
   const src = emoji.type === "custom" ? emojiURL(emoji.id, emoji.animated, 48) : emojiImageURL(emoji.surrogates);
   const guild = emoji.type === "custom" ? getGuild(emoji.guildId) : undefined;
   const pack = emoji.type === "custom" && emoji.packId ? useEmojiPacks.getState().byEmoji.get(emoji.id) : undefined;
-  return (
-    <div className="inspector">
-      <div className="graphicPrimary" aria-hidden>
-        <WindowImage src={src} alt="" className="inspectorEmoji" />
-      </div>
-      <div className="textWrapper">
-        <div className="titlePrimary body-md/semibold">
-          {favorite && <StarIcon size="custom" width={15} height={15} className="inspectorFavorite" color="currentColor" aria-label={t("+fdUkf", { names: `:${emojiName(emoji)}:` })} />}
-          :{emojiName(emoji)}:
-        </div>
-        {guild != null && <div className="titleSecondary body-xs/normal">{tx("KFW2aY", { guildName: guild.name })}</div>}
-        {pack && <div className="titleSecondary body-xs/normal">{tx("VEfeux", { packName: <>
-          <NitroWheelIcon aria-label={t("leUgZw")} size="custom" width={10} height={10} /> {pack.name}</> })}</div>}
-      </div>
-      {rank ? <div className="inspectorBadge" data-rank={rank}>
-        {rank === "popular" ? <FireIcon size="xs" color="currentColor" /> : <SparklesIcon size="xs" color="currentColor" />}
-        <Text tag="span" variant="body-sm/semibold" color="text-overlay-light">{t(rank === "popular" ? "TR2B4T" : "1aZ4V6")}</Text>
-      </div> : guild?.icon != null && <WindowImage className="graphicSecondary" src={guildIconURL(guild, 32)} alt="" aria-hidden />}
-    </div>
-  );
+  return <ExpressionInspector title={`:${emojiName(emoji)}:`} favorite={favorite} rank={rank} locked={locked} graphic={<WindowImage src={src} alt="" />}
+    source={guild && <GuildGlyph guild={guild} animate />}
+    subtitle={guild ? tx("KFW2aY", { guildName: guild.name }) : pack && tx("VEfeux", { packName: <>
+      <NitroWheelIcon aria-label={t("leUgZw")} size="custom" width={10} height={10} color="currentColor" /> {pack.name}</> })} />;
+}
+
+function ServerToggleIcon({ open, selected }: { open: boolean; selected?: boolean }) {
+  return <svg className="serverToggleIcon" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden>
+    {selected && <rect width={32} height={32} rx={16} fill="currentColor" fillOpacity={.1} stroke="none" />}
+    <rect x={.5} y={.5} width={31} height={31} rx={15.5} strokeOpacity={.15} />
+    <path d={open ? "M10.67 18 16 12.67 21.33 18" : "M10.67 14 16 19.33 21.33 14"} strokeWidth={1.33} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
 }
 
 function toggled(previous: Set<string>, id: string) {
@@ -418,13 +329,62 @@ function toggled(previous: Set<string>, id: string) {
 }
 
 const EXPANDED_KEY = "EmojiStore.expandedSectionsByGuildIds";
+const collapsedPath = ["textAndImages", "emojiPickerCollapsedSections"];
+const noSections: string[] = [];
+const COLLAPSE_IDS: Record<string, string> = { top: "TOP_GUILD_EMOJI", favorites: "FAVORITES", recent: "RECENT", "search-locked": "PREMIUM_UPSELL" };
+
+function collapseId({ id, guildId, packId }: Section) {
+  return guildId ?? (packId ? `pack:${packId}` : COLLAPSE_IDS[id] ?? id);
+}
+
+function useCollapsed(sections: Section[]) {
+  const [saved, save] = useProto(collapsedPath, noSections);
+  const collapsed = useMemo(() => new Set(sections.filter((section) => saved.includes(collapseId(section))).map(({ id }) => id)), [sections, saved]);
+  function toggle(section: Section) {
+    const id = collapseId(section);
+    save(saved.includes(id) ? saved.filter((entry) => entry !== id) : [...saved, id]);
+  }
+  return { collapsed, toggle };
+}
 
 function emojiAt(row: Row, index: number) {
   return row.toggle && index === row.start + row.count - 1 ? null : row.section.emojis[index];
 }
 
-function useEmojiGrid(sections: Section[], bannerHeight: number) {
-  const [collapsed, setCollapsed] = useState(() => new Set<string>());
+interface EmojiGrid {
+  gridId: string;
+  size: GridSize;
+  search: RefObject<HTMLInputElement | null>;
+  scroller: RefObject<HTMLDivElement | null>;
+  position: Position | null;
+  setPosition(position: Position | null): void;
+  collapsed: Set<string>;
+  toggle(section: Section): void;
+  expanded: Set<string>;
+  scroll(top: number): void;
+  setScrollTop(top: number): void;
+  active?: Section;
+  row?: Row;
+  shown: Position | null;
+  inspected: PickerEmoji | null;
+  visible: Row[];
+  total: number;
+  lockedOnly: boolean;
+  jump(id: string): void;
+  toggleRows(id: string): void;
+  navigate(key: string, ctrl: boolean): void;
+}
+
+function useSearchFocus(search: React.RefObject<HTMLInputElement | null>) {
+  useEffect(() => {
+    if (isPhone()) return;
+    const frame = requestAnimationFrame(() => search.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [search]);
+}
+
+function useEmojiGrid(sections: Section[], bannerHeight: number): EmojiGrid {
+  const { collapsed, toggle } = useCollapsed(sections);
   const [expanded, setExpanded] = useState(() => new Set(readJSON<string[]>(EXPANDED_KEY, [])));
   const [position, setPosition] = useState<Position | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -433,30 +393,31 @@ function useEmojiGrid(sections: Section[], bannerHeight: number) {
   const scroller = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const gridId = useId();
-  const cell = useContext(PickerCellSize);
-  useEffect(() => {
-    if (isPhone()) return;
-    const frame = requestAnimationFrame(() => search.current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  const comfortable = useContext(PickerGridSize);
+  const size = usePickerRedesign().enabled ? SPACED : comfortable;
+  useSearchFocus(search);
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el == null) return;
     const ro = new ResizeObserver(([entry]) => {
       setHeight(el.clientHeight);
-      setColumns(Math.max(1, Math.floor(entry.contentRect.width / cell)));
+      setColumns(Math.max(1, Math.floor((entry.contentRect.width - size.inset) / size.pitch)));
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [cell]);
-  const rows = useMemo(() => layout(sections, columns, collapsed, expanded, bannerHeight, cell),
-    [sections, columns, collapsed, expanded, bannerHeight, cell]);
+  }, [size]);
+  const rows = useMemo(() => layout(sections, columns, collapsed, expanded, bannerHeight, size),
+    [sections, columns, collapsed, expanded, bannerHeight, size]);
   const active = rows.findLast((r) => r.count === 0 && r.top <= scrollTop + 1)?.section ?? sections[0];
   const row = rows[rowAt(rows, position)];
-  const inspected = row && position ? emojiAt(row, position.index) : null;
-  const last = rows.at(-1);
-  const total = last == null ? 0 : last.top + last.height + 8;
-  const visible = rows.filter((r) => r.top + r.height > scrollTop - 200 && r.top < scrollTop + height + 200);
+  const first = rows.find((r) => r.count > 0);
+  const shown = row ? position : first ? { sectionId: first.section.id, index: 0 } : null;
+  const inspected = shown && emojiAt(row ?? first, shown.index);
+  const headers = rows.filter((r) => r.count === 0);
+  const last = headers.at(-1);
+  const total = last == null ? 0 : last.top + last.span + size.end;
+  const visible = rows.filter((r) => r.top + (r.span || r.height) > scrollTop - 200 && r.top < scrollTop + height + 200);
+  const lockedOnly = headers.every((r) => r.section.locked || r.top + r.span <= scrollTop || r.top >= scrollTop + height);
   const selectedId = position && visible.includes(row) ? `${gridId}-${position.sectionId}-${position.index}` : undefined;
   useLayoutEffect(() => {
     const input = search.current;
@@ -474,8 +435,9 @@ function useEmojiGrid(sections: Section[], bannerHeight: number) {
 
   function jump(id: string) {
     setPosition({ sectionId: id, index: 0 });
-    if (collapsed.has(id)) setCollapsed(toggled(collapsed, id));
-    scroll(rows.find((r) => r.section.id === id)?.top ?? 0);
+    const target = rows.find((r) => r.section.id === id);
+    if (target && collapsed.has(id)) toggle(target.section);
+    scroll(target?.top ?? 0);
     if (!isPhone()) search.current?.focus();
   }
 
@@ -492,117 +454,125 @@ function useEmojiGrid(sections: Section[], bannerHeight: number) {
     if (next == null) return;
     setPosition(next);
     const target = rows[rowAt(rows, next)];
-    if (target.top < scrollTop + HEADER) scroll(target.top - HEADER);
+    if (target.top < scrollTop + size.header) scroll(target.top - size.header);
     else if (target.top + target.height > scrollTop + height) scroll(target.top + target.height - height);
     search.current?.focus({ preventScroll: true });
   }
 
-  return { gridId, search, scroller, position, setPosition, collapsed, setCollapsed, expanded, scroll, setScrollTop, active, row, inspected, visible, total, jump, toggleRows, navigate };
+  return { gridId, size, search, scroller, position, setPosition, collapsed, toggle, expanded, scroll, setScrollTop, active, row, shown, inspected, visible, total, lockedOnly, jump, toggleRows, navigate };
 }
 
 interface EmojiRowsProps {
   banner?: React.ReactNode;
   removePack(id: string): void;
-  grid: {
-    gridId: string;
-    scroller: RefObject<HTMLDivElement | null>;
-    position: Position | null;
-    setPosition(position: Position | null): void;
-    collapsed: Set<string>;
-    setCollapsed(next: Set<string>): void;
-    expanded: Set<string>;
-    active: Section;
-    row?: Row;
-    visible: Row[];
-    total: number;
-    setScrollTop(top: number): void;
-  };
+  grid: EmojiGrid;
   locked(emoji: PickerEmoji): boolean;
   favorites: Set<string>;
   unseen(id: string): boolean;
+  onHover(name: string): void;
   activate(row: Row, index: number, alt: boolean, shift: boolean): void;
 }
 
 const favoriteHint = "hotspot:FAVORITE_EMOJI_TOOLTIP";
 
-function NewEmojiFrame({ row, unseen }: { row: Row; unseen(id: string): boolean }) {
+function NewEmojiFrame({ row, size, top, unseen }: { row: Row; size: GridSize; top: number; unseen(id: string): boolean }) {
   const { emojis, added = 0 } = row.section;
   const fresh = emojis.slice(row.start, row.start + row.count).map((emoji, index) =>
     row.start + index >= emojis.length - added && emoji.type === "custom" && unseen(emoji.id));
   const first = fresh.indexOf(true), count = fresh.filter(Boolean).length;
   if (!count) return null;
-  return <div className="newEmojiFrame" aria-hidden style={{ top: row.top, height: row.height, insetInlineStart: first * row.height, width: count * row.height }}>
-    <div className="newEmojiBadge" style={{ width: row.height }}>
+  const { cell, inset, pitch } = size;
+  return <div className="newEmojiFrame" aria-hidden style={{ top, height: cell, insetInlineStart: inset + first * pitch, width: (count - 1) * pitch + cell }}>
+    <div className="newEmojiBadge" style={{ width: cell }}>
       <SparklesIcon size="custom" width={12} height={12} color="currentColor" />
       <Text tag="span" variant="body-xs/semibold" color="text-overlay-light">{t("y2b7CA")}</Text>
     </div>
   </div>;
 }
 
-function EmojiRows({ grid, locked, favorites, unseen, activate, banner, removePack }: EmojiRowsProps) {
-  const { gridId, scroller, position, setPosition, collapsed, setCollapsed, expanded, row, visible, total, setScrollTop } = grid;
+export function EmojiThumbnail({ emoji }: { emoji: PickerEmoji }) {
+  return <WindowImage src={emoji.type === "custom" ? emojiURL(emoji.id, false, 48) : emojiImageURL(emoji.surrogates)} alt="" />;
+}
+
+function SectionTitle({ grid, section, removePack }: Pick<EmojiRowsProps, "grid" | "removePack"> & { section: Section }) {
+  const { collapsed, toggle, position, setPosition, active } = grid;
+  const { id, packId, name } = section;
+  return <ListHeader name={name} icon={<EmojiSectionIcon section={section} size={16} />} open={!collapsed.has(id)} locked={section.locked} stuck={active === section}
+    preview={<PreviewStack framed total={section.emojis.length} items={section.emojis.slice(0, 3).map((emoji) => <EmojiThumbnail key={favoriteKey(emoji)} emoji={emoji} />)} />}
+    onToggle={() => {
+      toggle(section);
+      if (position?.sectionId === id) setPosition(null);
+    }}>
+    {packId && <TextButton className="emojiPackRemove" variant="secondary" textVariant="body-sm/medium" aria-label={`${t("2zxYCx")} ${name}`}
+      onClick={() => removePack(packId)}>{t("2zxYCx")}</TextButton>}
+  </ListHeader>;
+}
+
+function useFavoritePulse(favorites: Set<string>) {
+  const [pulse, setPulse] = useState("");
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function start(cell: string, emoji: PickerEmoji) {
+    if (favorites.has(favoriteKey(emoji))) return;
+    clearTimeout(timer.current);
+    setPulse(cell);
+    timer.current = window.setTimeout(() => setPulse(""), 300);
+  }
+  return { pulse, start };
+}
+
+function EmojiRows(props: EmojiRowsProps) {
+  const { grid, locked, favorites, unseen, activate, banner, removePack, onHover } = props;
+  const { gridId, size, scroller, shown, setPosition, expanded, visible, total, setScrollTop } = grid;
   const [hint, setHint] = useState(() => !readJSON(favoriteHint, false));
+  const { pulse, start } = useFavoritePulse(favorites);
   const decorated = useHasHook("emoji.cell");
   useHookRevision();
   useEffect(() => () => writeJSON(favoriteHint, true), []);
-  function renderRow(r: Row) {
-    const section = r.section;
-    const id = section.id;
-    if (r.count === 0) {
-      const open = !collapsed.has(id);
-      const packId = section.packId;
-      return (
-        <div key={id} className="sectionHeader" style={{ top: r.top }}>
-          {id === "search" ? <span className="headerLabel body-sm/semibold">{section.name}</span> : (
-            <button type="button" className="sectionHeaderButton interactive" aria-expanded={open} onClick={() => {
-              setCollapsed(toggled(collapsed, id));
-              if (position?.sectionId === id) setPosition(null);
-            }}>
-              {packId && <NitroWheelIcon size="xs" className="emojiPackWheel" />}
-              <span className="headerLabel body-sm/semibold">{section.name}</span>
-              <ChevronSmallDownIcon size="custom" width={16} height={16} color="currentColor" className={cx("headerCollapseIcon", !open && "headerCollapseIconCollapsed")} />
-            </button>
-          )}
-          {packId && <button className="emojiPackRemove body-sm/medium" type="button" aria-label={`${t("2zxYCx")} ${section.name}`}
-            onClick={() => removePack(packId)}>{t("2zxYCx")}</button>}
-        </div>
-      );
-    }
-    return (
-      <ul key={`${id}-${r.start}`} className="emojiListRow" role="row" style={{ top: r.top, height: r.height, gridAutoColumns: r.height }}>
-        {Array.from({ length: r.count }, (_, column) => {
-          const index = r.start + column;
-          const emoji = emojiAt(r, index);
-          const selected = row === r && position?.index === index;
-          const inspect = () => { if (!selected) setPosition({ sectionId: id, index }); };
-          const select = (event: MouseEvent) => { setHint(false); activate(r, index, event.altKey, event.shiftKey); };
-          const cellId = `${gridId}-${id}-${index}`;
-          if (emoji == null) {
-            const open = expanded.has(id);
-            const Icon = open ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-            return (
-              <li key="toggle" role="gridcell" aria-selected={selected}>
-                <button type="button" id={cellId} className={cx("emojiItem serverToggle", selected && "emojiItemSelected")} aria-label={t(open ? "/K2RDH" : "NZI2Zk")} aria-expanded={open} onMouseMove={inspect} onFocus={inspect} onClick={select}>
-                  <Icon size="md" />
-                </button>
-              </li>
-            );
-          }
-          return <EmojiCell key={index} attributes={decorated ? applyHooks("emoji.cell", {}, { emoji, id: favoriteKey(emoji), section: id }) : undefined} id={cellId} emoji={emoji} locked={locked(emoji)} favorite={favorites.has(favoriteKey(emoji))} inspected={selected} onInspect={inspect} onSelect={select} onFavorite={() => activate(r, index, true, false)} hint={hint} />;
-        })}
-      </ul>
-    );
+  function renderCell(r: Row, index: number) {
+    const { section } = r, { id } = section;
+    const emoji = emojiAt(r, index);
+    const selected = shown?.sectionId === id && shown.index === index;
+    const open = expanded.has(id);
+    const label = emoji ? `:${emojiName(emoji)}:` : t(open ? "/K2RDH" : "NZI2Zk");
+    const cellId = `${gridId}-${id}-${index}`;
+    const inspect = () => {
+      onHover(label);
+      if (!selected) setPosition({ sectionId: id, index });
+    };
+    const select = (event: MouseEvent) => {
+      setHint(false);
+      if (emoji && event.altKey) start(cellId, emoji);
+      activate(r, index, event.altKey, event.shiftKey);
+    };
+    if (!emoji) return <li key="toggle" role="gridcell" aria-selected={selected}>
+      <button type="button" id={cellId} className="emojiItem serverToggle" aria-label={label} aria-expanded={open} onMouseMove={inspect} onFocus={inspect} onClick={select}>
+        <ServerToggleIcon open={open} selected={selected} />
+      </button>
+    </li>;
+    const blocked = locked(emoji);
+    return <EmojiCell key={index} attributes={decorated ? applyHooks("emoji.cell", {}, { emoji, id: favoriteKey(emoji), section: id }) : undefined} id={cellId} emoji={emoji}
+      locked={blocked} lockShown={blocked && !section.locked} favorite={favorites.has(favoriteKey(emoji))} inspected={selected} pulse={pulse === cellId}
+      onInspect={inspect} onSelect={select} onFavorite={() => activate(r, index, true, false)} hint={hint} />;
   }
-  return (
-    <div id={gridId} ref={scroller} className="emojiList scroller-base scroller-thin" role="grid" aria-label={t("Xu3wE3")} onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
-      <div style={{ height: total, position: "relative" }}>
-        {banner}
-        {visible.map(renderRow)}
-        {visible.map((r) => r.count > 0 && r.section.added ? <NewEmojiFrame key={`new-${r.start}`} row={r} unseen={unseen} /> : null)}
-        {grid.active.id === "search" && grid.active.emojis.length === 0 && <div className="noSearchResults body-md/medium">{t("FVJt+8")}</div>}
-      </div>
+  function renderSection(header: Row) {
+    const { section, footer } = header;
+    return <div key={section.id} role="rowgroup" className={cx("emojiSection", section.locked && "pickerLocked")} style={{ top: header.top, height: header.span }}>
+      {section.id !== "search" && <SectionTitle grid={grid} section={section} removePack={removePack} />}
+      {visible.map((r) => r.section === section && r.count > 0 && <ul key={r.start} className="emojiListRow" role="row"
+        style={{ top: r.top - header.top, height: r.height, gridAutoColumns: size.cell }}>
+        {Array.from({ length: r.count }, (_, column) => renderCell(r, r.start + column))}
+      </ul>)}
+      {visible.map((r) => r.section === section && r.count > 0 && section.added ? <NewEmojiFrame key={`new-${r.start}`} row={r} size={size} top={r.top - header.top} unseen={unseen} /> : null)}
+      {footer && <div className="emojiSectionFooter"><NitroDivider bottom={footer === "bottom"} /></div>}
+    </div>;
+  }
+  return <div id={gridId} ref={scroller} className="emojiList scroller-base scroller-thin" role="grid" aria-label={t("Xu3wE3")} onMouseLeave={() => onHover("")} onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
+    <div style={{ height: total, position: "relative" }}>
+      {banner}
+      {visible.map((r) => r.count === 0 && renderSection(r))}
     </div>
-  );
+  </div>;
 }
 
 function viewNitro(close: () => void) {
@@ -650,7 +620,7 @@ export function chooseEmoji(emoji: PickerEmoji, props: EmojiChoice, favorite: bo
 interface PickerOffer { guildId?: string }
 function LockedEmojiOffer({ offer: { guildId }, onClose, onLeave }: { offer: PickerOffer; onClose(): void; onLeave(): void }) {
   return guildId ? <RoleEmojiUpsell guildId={guildId} onClose={onClose} onLeave={onLeave} /> :
-    <ExpressionUpsell title={t("0+11FF")} text={t("dURIzS")} close={onClose} buy={() => viewNitro(onLeave)} />;
+    <ExpressionUpsell title={t("0+11FF")} text={t("dURIzS")} graphic="emoji" close={onClose} buy={() => viewNitro(onLeave)} />;
 }
 
 function FavoriteTip() {
@@ -658,14 +628,14 @@ function FavoriteTip() {
   const shown = useDiscoveryContent(DiscoveryContent.EMOJI_PICKER_FAVORITE_EMOJIS_TIP, !favorites?.length);
   if (!shown) return null;
   return <div className="emojiFavoriteTip">
-    <HeartIcon size="custom" width={16} height={16} className="emojiFavoriteTip-heart" />
+    <HeartIcon size="custom" width={24} height={16} color="currentColor" className="emojiFavoriteTip-heart" />
     <Text variant="body-xs/normal" className="emojiFavoriteTip-text">{t("xdRf69")}</Text>
     <Clickable className="emojiFavoriteTip-close" aria-label={t("WAI6xu")} onClick={() => void dismissDiscoveryContent(DiscoveryContent.EMOJI_PICKER_FAVORITE_EMOJIS_TIP)
       .catch(() => showToast(t("F8FvUy"), { kind: "error" }))}><XSmallIcon size="custom" width={14} height={14} color="currentColor" /></Clickable>
   </div>;
 }
 
-type GridProps = EmojiPickerProps & { packs?: readonly EmojiPack[]; onBrowse(): void };
+type GridProps = EmojiPickerProps & { packs?: readonly EmojiPack[]; pane?: ReactNode; onBrowse(): void; onLeavePacks(): void };
 
 export function EmojiPicker(props: EmojiPickerProps) {
   const { inTabWrapper, relatedEmoji, unicodeOnly, gift, initialPackId } = props;
@@ -673,17 +643,17 @@ export function EmojiPicker(props: EmojiPickerProps) {
   const [target, setTarget] = useState(initialPackId);
   const show = !!catalog && target !== undefined;
   const back = () => setTarget(undefined);
-  return <div className={cx("emojiPickerWrapper", inTabWrapper && "emojiPickerHasTabWrapper", props.reaction?.burst && "isBurstReactionPicker")}>
-    <NitroExpiryNotice onClose={props.onClose} />
-    <FavoriteTip />
-    {show ? <div className="emojiPicker">
+  const redesign = usePickerRedesign().enabled;
+  return <div className={cx("emojiPickerWrapper", redesign && "pickerChrome", inTabWrapper && "emojiPickerHasTabWrapper", props.reaction?.burst && "isBurstReactionPicker")}>
+    {show && !redesign ? <div className="emojiPicker">
       <PackPane catalog={catalog} targetId={target ?? undefined} back={back} picker={props} />
-    </div> : <PickerGrid {...props} packs={catalog?.packs} onBrowse={() => setTarget(null)} />}
+    </div> : <PickerGrid {...props} packs={catalog?.packs} onBrowse={() => setTarget(null)} onLeavePacks={back}
+      pane={show && <PackPane inline catalog={catalog} targetId={target ?? undefined} back={back} picker={props} />} />}
   </div>;
 }
 
-function PackPane({ catalog, targetId, back, picker }: {
-  catalog: NonNullable<ReturnType<typeof usePickerPacks>>; targetId?: string; back(): void; picker: EmojiPickerProps;
+function PackPane({ catalog, targetId, inline, back, picker }: {
+  catalog: NonNullable<ReturnType<typeof usePickerPacks>>; targetId?: string; inline?: boolean; back(): void; picker: EmojiPickerProps;
 }) {
   const settings = usePickerSettings();
   const favorites = useMemo(() => favoriteKeys(settings.favoriteEmojis?.emojis ?? []), [settings.favoriteEmojis]);
@@ -697,39 +667,145 @@ function PackPane({ catalog, targetId, back, picker }: {
     const pack = catalog.byEmoji.get(emoji.id);
     if (pack && catalog === useEmojiPacks.getState()) selectPackItem(packEmoji(emoji, pack.id), picker, alt, shift);
   }
-  return <EmojiPackBrowser packs={catalog.packs} targetId={targetId} favorites={favorites} onBack={back}
+  return <EmojiPackBrowser packs={catalog.packs} inline={inline} targetId={targetId} favorites={favorites} onBack={back}
     pinned={settings.pinnedEmojiPacks?.packIds ?? []} onPin={pinEmojiPack} onSelect={select} onNitro={() => viewNitro(picker.onClose)} />;
 }
 
-function useUnlockedSections(sections: Section[], { message, guildId, channelId }: EmojiPickerProps): Section[] {
-  const unlocking = useHasHook("emoji.locked") && message;
+function arrange(section: Section, locked: (emoji: PickerEmoji) => boolean, premium: boolean): Section | Section[] {
+  if (section.id === "top") return section;
+  const ready: PickerEmoji[] = [], blocked: PickerEmoji[] = [];
+  for (const emoji of section.emojis) (locked(emoji) ? blocked : ready).push(emoji);
+  if (!blocked.length) return section.locked ? { ...section, locked: false } : section;
+  if (section.id !== "search") return { ...section, emojis: ready.concat(blocked) };
+  const nitro: Section = { id: "search-locked", name: t("pAF6xE"), emojis: blocked, locked: !premium };
+  return ready.length ? [{ ...section, emojis: ready }, nitro] : nitro;
+}
+
+function sortSection(section: Section, order: SortOrder): Section {
+  if (section.id === "top" || section.id === "search") return section;
+  const history = emojiFrecency();
+  return { ...section, emojis: sortExpressions(section.emojis, order, {
+    id: (emoji) => emoji.type === "custom" ? emoji.id : undefined, name: emojiName, usage: (emoji) => history[frecencyKey(emoji)],
+  }) };
+}
+
+function useArrangedSections(sections: Section[], { message, guildId, channelId, relatedEmoji, typingIndicator, unicodeOnly }: EmojiPickerProps): Section[] {
+  const premium = (useCurrentUser()?.premium_type ?? 0) > 0;
   const revision = useHookRevision();
-  return useMemo(() => unlocking ? sections.map((section) => section.locked && !section.emojis.some((emoji) => pickerLocked(emoji, { message, guildId, channelId }))
-    ? { ...section, locked: false } : section) : sections, [sections, unlocking, message, guildId, channelId, revision]);
+  const redesign = usePickerRedesign().enabled;
+  const sort = usePickerPrefs((state) => state.sort);
+  const order = redesign && !relatedEmoji && !unicodeOnly ? sort : "default";
+  return useMemo(() => {
+    const sorted = order === "default" ? sections : sections.map((section) => sortSection(section, order));
+    return relatedEmoji || typingIndicator ? sorted :
+      sorted.flatMap((section) => arrange(section, (emoji) => pickerLocked(emoji, { message, guildId, channelId }), premium));
+  }, [sections, order, message, guildId, channelId, relatedEmoji, typingIndicator, premium, revision]);
+}
+
+function useSectionJump(query: string, clear: () => void, jump: (id: string) => void) {
+  const [pending, setPending] = useState<string>();
+  useLayoutEffect(() => {
+    if (!pending || query) return;
+    setPending(undefined);
+    jump(pending);
+  }, [pending, query, jump]);
+  return (id: string) => {
+    if (!query) return jump(id);
+    setPending(id);
+    clear();
+  };
+}
+
+interface PickerKeys {
+  grid: EmojiGrid;
+  query: string;
+  activate(row: Row, index: number, alt: boolean, shift: boolean): void;
+}
+
+function handlePickerKey(event: KeyboardEvent<HTMLDivElement>, { grid, query, activate }: PickerKeys) {
+  const { search, position, row } = grid;
+  const inSearch = event.target === search.current;
+  if (!inSearch && !(event.target instanceof Element && event.target.closest(".emojiItem"))) return;
+  if (event.key === "Enter" || (!inSearch && event.key === " ")) {
+    event.preventDefault();
+    event.stopPropagation();
+    const at = position && row ? { row, index: position.index } : query ? { row: grid.visible.find((r) => r.count > 0), index: 0 } : undefined;
+    if (at?.row && !event.repeat) activate(at.row, at.index, event.altKey, event.shiftKey);
+    return;
+  }
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+  if (inSearch && query && !event.ctrlKey && (event.key === "Home" || event.key === "End")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  grid.navigate(event.key, event.ctrlKey || event.metaKey);
+}
+
+interface PickerHeaderProps {
+  picker: GridProps;
+  search: RefObject<HTMLInputElement | null>;
+  query: string;
+  change(value: string): void;
+  hovered: string;
+  tone: number;
+  custom: boolean;
+  focusSearch(): void;
+}
+
+function PickerHeader({ picker, search, query, change, hovered, tone, custom, focusSearch }: PickerHeaderProps) {
+  const { reaction, placeholder, guildId, onClose, inTabWrapper, relatedEmoji, unicodeOnly } = picker;
+  const redesign = usePickerRedesign().enabled;
+  const tabbed = inTabWrapper && !relatedEmoji;
+  const fallback = placeholder ?? t(reaction ? reaction.burst ? "h7ES+n" : "6any2A" : "KgK5qg");
+  return <div className="emojiPickerHeader">
+    <SearchBar query={query} inputRef={search} onChange={change} size="md" autoFocus={!isPhone()} aria-label={t("tCauZX")} placeholder={hovered || fallback} />
+    {reaction && <SuperReactionToggle burst={reaction.burst} onClose={onClose} toggle={() => { reaction.toggle(); focusSearch(); }} />}
+    {!redesign ? <DiversitySelector tone={tone} onChange={saveTone} /> : !tabbed && <PickerOptions tones sort={!relatedEmoji && !unicodeOnly} />}
+    {custom && !(redesign && tabbed) && <AddEmojiButton compact={redesign} guildId={guildId} close={onClose} />}
+  </div>;
+}
+
+function GridInspector({ grid, favorites, rank, locked }: {
+  grid: EmojiGrid; favorites: Set<string>; rank?: "popular" | "added"; locked(emoji: PickerEmoji): boolean;
+}) {
+  const { inspected, shown, row, expanded } = grid;
+  if (inspected) return <Inspector emoji={inspected} favorite={favorites.has(favoriteKey(inspected))} rank={rank} locked={locked(inspected)} />;
+  if (!shown || !row) return null;
+  const open = expanded.has(row.section.id);
+  return <ExpressionInspector title={t(open ? "/K2RDH" : "NZI2Zk")} graphic={<ServerToggleIcon open={open} />} />;
 }
 
 function PickerGrid(props: GridProps) {
-  const { guildId, onClose, inTabWrapper = false, relatedEmoji = false, unicodeOnly = false, typingIndicator = false, packs, results } = props;
+  const { guildId, onClose, inTabWrapper = false, relatedEmoji = false, unicodeOnly = false, typingIndicator = false, packs, pane, results } = props;
   const [query, setQuery] = usePickerQuery();
   const discovery = usePackDiscovery(!!packs && !query);
-  const { sections: found, favorites, tone } = useSections(guildId, inTabWrapper, results ? "" : query, relatedEmoji, unicodeOnly, typingIndicator, packs);
-  const sections = useUnlockedSections(found, props);
+  const { sections: found, rail, favorites, tone } = useSections(guildId, inTabWrapper, results ? "" : query, relatedEmoji, unicodeOnly, typingIndicator, packs);
+  const sections = useArrangedSections(found, props);
+  const [hovered, setHovered] = useState("");
   const locked = (emoji: PickerEmoji) => !relatedEmoji && !typingIndicator && pickerLocked(emoji, props);
   const [offer, setOffer] = useState<PickerOffer>();
   const offers = { role: (guildId: string) => setOffer({ guildId }), nitro: () => setOffer({}) };
   const grid = useEmojiGrid(sections, discovery ? packBannerHeight : 0);
-  const { search, position, setPosition, row, active, scroll, jump, inspected } = grid;
+  const { search, setPosition, active, scroll } = grid;
   const premium = (useCurrentUser()?.premium_type ?? 0) > 0;
   const custom = !relatedEmoji && !unicodeOnly && !typingIndicator && !props.gift;
-  const lockedOnly = custom && !premium && !query && grid.visible.length > 0 && grid.visible.every((r) => r.section.locked);
-  useResultAnnouncement(query, sections.some((s) => s.emojis.length > 0));
-  const favorite = inspected != null && favorites.has(favoriteKey(inspected));
-  const { rank, unseen } = useTopRow(guildId, sections, position);
+  const lockedOnly = custom && !premium && !query && sections.length > 0 && grid.lockedOnly;
+  const empty = query !== "" && !sections.some((s) => s.emojis.length > 0);
+  useResultAnnouncement(query, !empty);
+  const listed = query ? rail : sections;
+  const { rank, unseen } = useTopRow(guildId, sections, grid.shown);
   function browse() {
     if (discovery) dismissPackDiscovery();
     props.onBrowse();
   }
   function focusSearch() { if (!isPhone()) search.current?.focus({ preventScroll: true }); }
+  function change(value: string) {
+    props.onLeavePacks();
+    setQuery(value);
+    setHovered("");
+    setPosition(null);
+    scroll(0);
+  }
+  const jump = useSectionJump(results ? "" : query, () => change(""), grid.jump);
 
   function activate(r: Row, index: number, alt: boolean, shift: boolean) {
     const emoji = emojiAt(r, index);
@@ -745,47 +821,29 @@ function PickerGrid(props: GridProps) {
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.nativeEvent.isComposing || event.keyCode === 229 || event.defaultPrevented) return;
     if (event.key === "Escape") return offer ? setOffer(undefined) : onClose();
-    if (offer) return;
-    const inSearch = event.target === search.current;
-    if (!inSearch && !(event.target instanceof Element && event.target.closest(".emojiItem"))) return;
-    if (event.key === "Enter" || (!inSearch && event.key === " ")) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (row && position && !event.repeat) activate(row, position.index, event.altKey, event.shiftKey);
-      return;
-    }
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
-    if (inSearch && query && !event.ctrlKey && (event.key === "Home" || event.key === "End")) return;
-    event.preventDefault();
-    event.stopPropagation();
-    grid.navigate(event.key, event.ctrlKey || event.metaKey);
+    if (!offer) handlePickerKey(event, { grid, query, activate });
   }
 
   return (
       <div className="emojiPicker" id={inTabWrapper && !relatedEmoji ? "emoji-picker-tab-panel" : undefined} role="tabpanel" onKeyDown={results ? props.onResultsKeyDown : onKeyDown}>
-        <div className="emojiPickerHeader">
-          <SearchBar query={query} inputRef={search} onChange={(value) => {
-            setQuery(value);
-            setPosition(value ? { sectionId: "search", index: 0 } : null);
-            scroll(0);
-          }} placeholder={props.placeholder ?? t(props.reaction ? props.reaction.burst ? "h7ES+n" : "6any2A" : "KgK5qg")} size="md" autoFocus={!isPhone()} aria-label={t("tCauZX")} />
-          {props.reaction && <SuperReactionToggle burst={props.reaction.burst} onClose={onClose}
-            toggle={() => { props.reaction?.toggle(); focusSearch(); }} />}
-          <DiversitySelector tone={tone} onChange={(i) => updateUserSettings({ textAndImages: { diversitySurrogate: DIVERSITY_SURROGATES[i] } }).catch((err: unknown) => console.error("[emoji] tone update failed", err))} />
-          {custom && (!props.channelId || guildId) && <AddEmojiButton guildId={guildId} close={onClose} />}
-        </div>
-        {query === "" && <CategoryRail sections={sections} active={sections.indexOf(active)} onJump={(i) => jump(sections[i].id)}
-          discovery={discovery} onBrowse={packs ? browse : undefined} />}
+        <PickerHeader picker={props} search={search} query={query} change={change} hovered={hovered} tone={tone} custom={custom} focusSearch={focusSearch} />
+        {!results && <EmojiRail sections={listed} active={query || pane ? -1 : listed.findIndex((s) => s.id === active?.id)}
+          onJump={(i) => { props.onLeavePacks(); jump(listed[i].id); }} discovery={discovery} browsing={!!pane} onBrowse={packs ? browse : undefined} />}
         {results ?? <div className="bodyWrapper">
-          <div className="emojiPickerListWrapper">
-            {query && !grid.visible.some((r) => r.count > 0) && <Text className="emojiNoResults" variant="body-md/normal" color="text-muted">{t("IxxiKF")}</Text>}
-            <EmojiRows grid={grid} locked={locked} favorites={favorites} unseen={unseen} activate={activate}
+          <div inert={!!pane}>
+            <NitroExpiryNotice onClose={onClose} />
+            <FavoriteTip />
+          </div>
+          <div className="emojiPickerListWrapper" inert={!!pane}>
+            {empty && <div className="pickerNoResults"><Text variant="body-md/normal" color="text-muted">{t("IxxiKF")}</Text></div>}
+            <EmojiRows grid={grid} locked={locked} favorites={favorites} unseen={unseen} activate={activate} onHover={setHovered}
               removePack={(id) => { focusSearch(); pinEmojiPack(id, false); }}
               banner={discovery && <PackDiscoveryBanner onView={browse} onDismiss={() => { focusSearch(); dismissPackDiscovery(); }} />} />
             {custom && !premium && <NitroPill text="gMVjeS" visible={lockedOnly} onOpen={() => viewNitro(onClose)} />}
           </div>
+          {pane && <div className="emojiPacksOverlay">{pane}</div>}
         </div>}
-        {!results && <Inspector emoji={inspected} favorite={favorite} rank={rank} />}
+        {!results && !pane && <GridInspector grid={grid} favorites={favorites} rank={rank} locked={locked} />}
         {offer && <LockedEmojiOffer offer={offer} onClose={() => { setOffer(undefined); focusSearch(); }} onLeave={onClose} />}
       </div>
   );

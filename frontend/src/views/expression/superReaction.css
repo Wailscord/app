@@ -20,17 +20,20 @@
 .superReactionOffer {
   background: var(--background-surface-high);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-border), var(--shadow-high);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high);
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  padding: 20px 16px 16px;
+  isolation: isolate;
+  padding: var(--space-4);
   position: relative;
   text-align: center;
-  width: 268px;
+  width: 240px;
 }
-.superReactionOffer > video { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); object-fit: cover; width: 100%; }
-.superReactionOffer .superReactionClose { inset-inline-end: 4px; position: absolute; top: 4px; }
-.superReactionOffer > :is(h1,h2,h3) { margin: 0 var(--space-12); }
+.superReactionOffer > video { border-radius: var(--radius-sm); display: block; width: 100%; }
+.superReactionOffer .superReactionClose { inset-inline-end: 7px; position: absolute; top: 7px; z-index: 2; }
+.superReactionCopy { align-items: center; display: flex; flex-direction: column; gap: var(--space-4); margin: var(--space-20) 0; padding: 0 var(--space-16); text-wrap: pretty; }
+.superReactionCopy > .textBadge { margin-bottom: var(--space-12); }
+.superReactionAction { padding: 0 var(--space-16) var(--space-16); }
+.superReactionCaret { inset-inline-start: calc(50% - 11px); pointer-events: none; position: absolute; }
+[data-side=bottom] .superReactionCaret { bottom: calc(100% - 1px); transform: rotate(180deg); }
+[data-side=top] .superReactionCaret { top: calc(100% - 1px); }
 .superReactionToggle[data-reduced-motion=true], .superReactionToggle[data-reduced-motion=true] > svg { transition: none; }

@@ -23,11 +23,14 @@ import { hasFlag, isHistoryMessage, MessageFlags } from "../constants";
 import { messageRestriction } from "../restrictions";
 import { messageSound, pendingSound } from "./messageSounds";
 
-const codedLink = /\/(?:discovery\/applications|application-directory|activities|users|game-servers\/share)\/|discord\.(?:gg|new)\/|discord(?:app)?\.com\/(?:invite|template)\/|\/channels\/\d{1,20}\/(?:shop|\d+)\b|\/oauth2\/authorize\b|#itemSkuId=/i;
+const codedLink = /\/(?:discovery\/applications|application-directory|activities|events|users|game-servers\/share)\/|discord\.(?:gg|new)\/|discord(?:app)?\.com\/(?:invite|template)\/|\/channels\/\d{1,20}\/(?:shop|\d+)\b|\/oauth2\/authorize\b|#itemSkuId=/i;
 
-export type SocialLink = { userId: string } | { guildId: string; channelId: string } | { template: string };
+export interface EventLink { guildId: string; eventId: string; occurrenceId?: string }
+
+export type SocialLink = { userId: string } | { guildId: string; channelId: string } | { template: string } | EventLink;
 
 export function socialLinkKey(link: SocialLink) {
+  if ("eventId" in link) return `event:${link.guildId}/${link.eventId}/${link.occurrenceId ?? ""}`;
   return "template" in link ? `template:${link.template}` : "userId" in link ? link.userId : `${link.guildId}/${link.channelId}`;
 }
 
@@ -77,7 +80,7 @@ function appLink(target: Destination | undefined, raw: string): AppMessageLink |
   if (/\/store(?:\/\d+)?\/?$/.test(path)) return { id: view.applicationId, store: { skuId: view.skuId } };
 }
 
-function socialLink(target: Extract<Destination, { kind: "profile" | "channel" | "template" }>, raw: string): SocialLink | undefined {
+function socialLink(target: Extract<Destination, { kind: "profile" | "channel" | "template" | "event" }>, raw: string): SocialLink | undefined {
   const path = /^https?:\/\/[^/?#@]+(\/[^?#]*)/i.exec(raw)?.[1];
   if (target.kind === "template") {
     const { code } = target;
@@ -87,6 +90,10 @@ function socialLink(target: Extract<Destination, { kind: "profile" | "channel" |
   if (target.kind === "profile") {
     if (!target.tab && (path === `/users/${target.id}` || path === `/users/${target.id}/`)) return { userId: target.id };
     return;
+  }
+  if (target.kind === "event") {
+    const { guildId, eventId, occurrenceId } = target;
+    return occurrenceId ? { guildId, eventId, occurrenceId } : { guildId, eventId };
   }
   const { guildId, channelId } = target;
   if (snowflake(guildId) && snowflake(channelId) && path === `/channels/${guildId}/${channelId}`) return { guildId, channelId };
@@ -154,7 +161,7 @@ export function messageLinks(nodes: MarkdownNode[], includeCards: boolean) {
       if (hidden) spoiler = true;
       return;
     }
-    if (target?.kind === "profile" || target?.kind === "channel" || target?.kind === "template") {
+    if (target?.kind === "profile" || target?.kind === "channel" || target?.kind === "template" || target?.kind === "event") {
       const link = socialLink(target, raw);
       if (!link) return;
       const key = socialLinkKey(link);

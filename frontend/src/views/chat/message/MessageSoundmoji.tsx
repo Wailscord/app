@@ -10,10 +10,8 @@ import { getChannel } from "@/stores/channel";
 import { canReadHistory, canViewGuildContent, useAccess } from "@/stores/channelAccess";
 import { getGuild, isJoinedGuild } from "@/stores/guild";
 import { getMessage, type ClientMessage } from "@/stores/message";
-import { guildIconURL } from "@/utils/cdn";
 import { SoundmojiVolume } from "@/views/audio/SoundboardVolume";
 import { canUseSoundsEverywhere, useSoundmojiPlayback, useSoundmojiSending } from "@/views/expression/soundmoji";
-import { guildAcronym } from "@/views/guilds/ordering";
 import { visitDiscoveredServer } from "@/views/guilds/visitDiscoveredServer";
 import { openNitroPurchase } from "@/views/nitroOrbs";
 import { AccessoryEmoji } from "../accessories/emoji";
@@ -21,6 +19,7 @@ import { isHistoryMessage } from "../constants";
 import { currentEmojiPackScope, type EmojiPackScope } from "../emojiPackTarget";
 import { readEmojiSource } from "../emojiSource";
 import { messageRestriction } from "../restrictions";
+import { SourceGuildIdentity } from "../SourceGuildIdentity";
 import { lookupSoundGuild, pendingSound, type SoundGuild } from "./messageSounds";
 import "../emojiSource.css";
 import "./soundmoji.css";
@@ -170,7 +169,6 @@ function SoundInfo(props: Actions & { source?: SoundGuild | null; close(): void 
   const joined = !!local;
   const guild = local === undefined ? source : local && readEmojiSource({ type: "GUILD",
     guild: { id, name: local.name, features: local.features, icon: local.icon } });
-  const icon = guild?.type === "GUILD" && guild.icon && guildIconURL({ id, icon: guild.icon }, 32, false);
   function activate() {
     if (!current(props) || !sending || canUseSoundsEverywhere() !== premium) return;
     close();
@@ -186,16 +184,7 @@ function SoundInfo(props: Actions & { source?: SoundGuild | null; close(): void 
       </div>
       {guild?.type === "GUILD" && <section className="sourceGuild">
         <Text variant="body-sm/medium" color="text-subtle">{t(joined ? "tGDabk" : "rnOmOa")}</Text>
-        <div className="sourceGuildIdentity">
-          {icon ? <img src={icon} alt="" /> : <span aria-hidden="true">{guildAcronym(guild.name)}</span>}
-          <div>
-            <Text variant="heading-sm/semibold">{guild.name}</Text>
-            <Text variant="body-xs/normal" color="text-subtle">
-              {guild.online != null && <span className="sourceGuildOnline">{t("LC+S+m", { membersOnline: guild.online })}</span>}
-              {t(guild.discoverable ? "inyJqO" : "H29mx4")}
-            </Text>
-          </div>
-        </div>
+        <SourceGuildIdentity guild={guild} joinShown={sending && premium && !joined} close={close} />
         {sending && (!premium || !joined) && <Button fullWidth size="small" className="sourceEmojiAction" onClick={activate}>
           {t(premium ? "riu2R5" : "pj0XBN")}
         </Button>}

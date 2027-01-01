@@ -25,6 +25,8 @@
   object-fit: cover;
 }
 .mediaPostLock { place-items: center; cursor: pointer; border: 0; padding: 0; }
+.mediaPostLock::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.mediaPostLock:hover::after { background: var(--interactive-background-hover); }
 .mediaPostAuthor, .mediaPostCredit > button {
   display: flex;
   padding: 0;
@@ -51,6 +53,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.mediaPostBody > * { line-height: 22px; }
 .mediaPostBody > :last-child { width: min(360px, 100%); }
 .mediaPostFooter {
   display: flex;

@@ -60,7 +60,7 @@ export function useAutocomplete(channel: Channel, value: string, caret: number, 
     if (match?.type === "reactions" && !commands) return null;
     return mode === "voiceStatus" && match?.type !== "emojis" ? null : match;
   }, [value, caret, focused, commands, mode, suggest, typed]);
-  const manual = trigger?.botId != null;
+  const manual = trigger?.botId != null || trigger?.type === "commands" && trigger.query === "" && !typed;
   const key = trigger == null ? null : `${channel.id}:${trigger.type}:${trigger.botId ?? ""}:${trigger.start}:${trigger.end}:${trigger.query}`;
   const [focus, setFocus] = useState<{ key: string | null; row?: string; dismissed?: boolean }>();
   if (focus && focus.key !== key) setFocus(undefined);
@@ -70,17 +70,18 @@ export function useAutocomplete(channel: Channel, value: string, caret: number, 
   const found = useAutocompleteResults(channel, typed ? null : active, includeStickers, mode === "compose", suggestions, mode === "edit");
   const listed = useMemo(() => typed && typedResults(typed), [typed]);
   const results = typed ? active && listed || null : found;
-  const open = results != null && results.rows.length > 0;
+  const open = results != null && (results.rows.length > 0 || !!results.loading);
   const index = focus?.row == null ? -1 : results?.rows.findIndex((row) => row.key === focus.row) ?? -1;
   const selected = index >= 0 ? index : manual ? undefined : 0;
   const setSelected = (i: number) => setFocus(i < 0 ? undefined : { key, row: results?.rows[i]?.key });
-  const ac = { trigger, results, open, selected, setSelected, dismiss: () => setFocus({ key, dismissed: true }) };
+  const ac = { trigger, manual, results, open, selected, setSelected, dismiss: () => setFocus({ key, dismissed: true }) };
   return { ac, soundmoji };
 }
 
 interface SuggestionsProps {
   ac: {
     trigger: AutocompleteTrigger | null;
+    manual?: boolean;
     results: AutocompleteResults | null;
     open: boolean;
     selected?: number;
@@ -94,7 +95,7 @@ export function Suggestions({ ac, pick }: SuggestionsProps) {
   const { results, selected, setSelected } = ac;
   useEscapeLayer(ac.dismiss, isPhone() && ac.open);
   if (!ac.open || !results) return null;
-  return <Autocomplete results={results} selected={selected ?? -1} onHover={(i) => setSelected(ac.trigger?.botId ? -1 : i)} onSelect={(i) => pick(results.rows[i].action)} />;
+  return <Autocomplete results={results} selected={selected ?? -1} onHover={(i) => setSelected(ac.manual ? -1 : i)} onSelect={(i) => pick(results.rows[i].action)} />;
 }
 
 interface KeyContext extends SuggestionsProps {

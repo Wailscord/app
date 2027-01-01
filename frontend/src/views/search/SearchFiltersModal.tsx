@@ -1,15 +1,17 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { AnchoredLayer, Avatar, Button, Checkbox, Clickable, InputWrapper, Modal, Select, Text, TextInput, useEscapeLayer } from "@/components/common";
-import type { Channel } from "@/discord/types";
+import { AnchoredLayer, Avatar, Button, Checkbox, Clickable, InputWrapper, Modal, Select, Text, TextButton, useEscapeLayer } from "@/components/common";
+import { ChannelType, type Channel } from "@/discord/types";
 import {
   ArrowAngleRightUpIcon, ChevronSmallDownIcon, EmbedIcon, FileIcon, ImageIcon, LinkIcon, PlusMediumIcon, PollsIcon,
-  RobotIcon, SoundboardIcon, StickerIcon, TextIcon, TrashIcon, UserIcon, VideoIcon, WebhookIcon, XSmallIcon, type IconProps,
+  RobotIcon, SoundboardIcon, StickerIcon, TrashIcon, UserIcon, VideoIcon, WebhookIcon, XSmallIcon, type IconProps,
 } from "@/icons";
 import { t } from "@/i18n";
-import { getCurrentUser, useChannelStore, useGuildStore, useMemberStore, useRelationshipStore, useUserStore } from "@/stores";
+import { getCurrentUser, getUser, useChannelStore, useGuildStore, useMemberStore, useRelationshipStore, useUserStore } from "@/stores";
 import { MAX_QUERY } from "@/stores/searchHistory";
-import { localTime, userAvatarURL } from "@/utils";
-import { answer, available, choices, filterQuery, prefix, splitFilters, type Choice, type ChoiceField, type DateField, type Scope, type Term } from "./filters";
+import { channelIconURL, userAvatarURL } from "@/utils";
+import { DateField as DateInput } from "@/views/events/DateTimeFields";
+import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
+import { answer, available, FIRST_SEARCH_DAY, today, choices, filterQuery, prefix, splitFilters, type Choice, type ChoiceField, type DateField, type Scope, type Term } from "./filters";
 import { conversationName, searchResolver } from "./resolver";
 import { tokenize } from "./tokenizer";
 
@@ -18,10 +20,15 @@ const icons: Record<string, React.ComponentType<IconProps>> = {
   sticker: StickerIcon, snapshot: ArrowAngleRightUpIcon, user: UserIcon, bot: RobotIcon, webhook: WebhookIcon,
 };
 
-export function ChoiceIcon({ choice }: { choice: Choice }) {
+export function ChoiceIcon({ choice, size = 20 }: { choice: Choice; size?: 14 | 20 }) {
   if (choice.user) return <Avatar src={userAvatarURL(choice.user, false, 20)} size={20} />;
-  const Icon = choice.channel ? TextIcon : icons[choice.value.replace(/^-/, "")];
-  return Icon ? <Icon size="sm" /> : null;
+  const { channel } = choice;
+  if (channel && !channel.guild_id) {
+    const user = channel.type === ChannelType.DM ? getUser(channel.recipient_ids?.[0] ?? channel.recipients?.[0]?.id ?? "") : undefined;
+    return <Avatar src={user ? userAvatarURL(user, false, 20) : channelIconURL(channel, 20)} size={size === 14 ? 16 : 20} />;
+  }
+  const Icon = channel ? channelTypeIcon(channel) : icons[choice.value.replace(/^-/, "")];
+  return Icon ? <Icon size="custom" width={size} height={size} /> : null;
 }
 
 function chipLabel({ field, text }: Term) {
@@ -141,7 +148,6 @@ const isDate = (item: Term) => item.field === "BEFORE" || item.field === "AFTER"
 
 function DateFilters({ terms, update }: Pick<PickerProps, "terms" | "update">) {
   const dates = terms.filter(isDate);
-  const today = localTime(new Date()).slice(0, 10);
   function change(target: Term | null, field: DateField, value: string) {
     const next = { field, value, text: `${prefix(field)} ${value}` };
     update(target ? terms.map((item) => item === target ? next : item) : [...terms, next]);
@@ -153,12 +159,12 @@ function DateFilters({ terms, update }: Pick<PickerProps, "terms" | "update">) {
       <Select<DateField> aria-label={t("ArxagQ")} value={term.field as DateField} onChange={(field) => change(term, field, term.value)} options={[
         { value: "BEFORE", label: t("ptL/DP") }, { value: "AFTER", label: t("waQeEV") }, { value: "ON", label: t("LT5TnZ") },
       ]} />
-      <TextInput type="date" aria-label={t("oesnwm")} required min="2015-05-15" max={today} value={term.value} onChange={(value) => change(term, term.field as DateField, value)} />
+      <DateInput label={t("oesnwm")} hideLabel min={FIRST_SEARCH_DAY} max={today()} value={term.value} onChange={(value) => change(term, term.field as DateField, value)} />
       <Clickable className="searchFilterRemove" aria-label={t("2LwBlF", { filterNumber: index + 1 })} onClick={() => update(terms.filter((item) => item !== term))}>
         <TrashIcon size="md" />
       </Clickable>
     </div>)}
-    {dates.length < 4 && <Button variant="secondary" fullWidth icon={PlusMediumIcon} onClick={() => change(null, "BEFORE", today)}>{t("iP9YpB")}</Button>}
+    {dates.length < 4 && <Button variant="secondary" fullWidth icon={PlusMediumIcon} onClick={() => change(null, "BEFORE", today())}>{t("iP9YpB")}</Button>}
   </section>;
 }
 
@@ -181,8 +187,7 @@ export function SearchFiltersModal({ channel, scope, query, hidden, onClose, app
   useRelationshipStore((s) => s.v);
   useUserStore((s) => s.v);
   const next = filterQuery(terms, initial.rest);
-  const today = localTime(new Date()).slice(0, 10);
-  const invalid = terms.some((item) => isDate(item) && !initial.terms.includes(item) && (item.value < "2015-05-15" || item.value > today));
+  const invalid = terms.some((item) => isDate(item) && !initial.terms.includes(item) && (item.value < FIRST_SEARCH_DAY || item.value > today()));
   const unchanged = next === filterQuery(initial.terms, initial.rest);
   function update(items: Term[]) {
     const tooLong = filterQuery(items, initial.rest).length > MAX_QUERY;
@@ -197,11 +202,12 @@ export function SearchFiltersModal({ channel, scope, query, hidden, onClose, app
   const picker = { terms, optionsFor, update };
   const username = getCurrentUser()?.username;
   const allowPeople = available("FROM", scope, hidden);
-  return <Modal title={t("F8a0W/")} className="searchFiltersModal" onClose={onClose} footer={<>
-    {limit && <Text className="searchLimit" role="alert" color="text-feedback-critical">{t("zzAcsv")}</Text>}
-    <Button className="searchClearFilters" variant="link" disabled={!terms.length} onClick={() => update([])}>
+  return <Modal title={t("F8a0W/")} className="searchFiltersModal" onClose={onClose} footerInput={<>
+    <TextButton disabled={!terms.length} onClick={() => update([])}>
       {t("YfwFu1")}{terms.length > 0 && ` (${terms.length})`}
-    </Button>
+    </TextButton>
+    {limit && <Text className="searchLimit" role="alert" color="text-feedback-critical">{t("zzAcsv")}</Text>}
+  </>} footer={<>
     <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>
     <Button disabled={unchanged || invalid} onClick={() => apply(next)}>{t("qDzapn")}</Button>
   </>}>

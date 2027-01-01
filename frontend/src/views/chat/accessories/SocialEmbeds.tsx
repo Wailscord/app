@@ -35,6 +35,7 @@ import { socialLinkKey, type SocialLink } from "../message/markup";
 import { messageRestriction } from "../restrictions";
 import { PendingCard } from "./AppDirectoryEmbeds";
 import { ObscuredMedia } from "./attachments";
+import { EventLinkEmbed } from "./EventLinkEmbed";
 import "./socialEmbeds.css";
 
 interface Props { links: SocialLink[]; channel: Channel; message: Message; spoiler: boolean }
@@ -130,6 +131,7 @@ export function SocialEmbeds({ links, channel, message, spoiler }: Props) {
   return links.map((link) => {
     const key = `${generation}:${message.id}:${message.edited_timestamp}:${socialLinkKey(link)}`;
     const card = "template" in link ? <TemplateEmbed key={key} code={link.template} current={current} /> :
+      "eventId" in link ? <EventLinkEmbed key={key} link={link} current={current} /> :
       "userId" in link ? <ProfileEmbed key={key} userId={link.userId} guildId={channel.guild_id ?? undefined} current={current} /> :
         <RoomEmbed key={key} link={link} current={current} />;
     return spoiler ? <ObscuredMedia key={key} spoiler>{card}</ObscuredMedia> : card;

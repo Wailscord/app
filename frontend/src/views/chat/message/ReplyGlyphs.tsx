@@ -13,10 +13,9 @@ export function replySystemIcon(type: number): SystemIcon | null {
 }
 
 export function ReplySystemIcon({ kind }: { kind: SystemIcon }) {
-  if (kind === "join") return <svg className="replySystemIcon" width={18} height={18} viewBox="0 0 18 18" aria-hidden="true"><path fill="#3ba55c" d="M0 8h14.2l-3.6-3.6L12 3l6 6-6 6-1.4-1.4 3.6-3.6H0" /></svg>;
+  if (kind === "join") return <svg className="replySystemIcon" width={12} height={12} viewBox="0 0 18 18" aria-hidden="true"><path fill="#3ba55c" d="M0 8h14.2l-3.6-3.6L12 3l6 6-6 6-1.4-1.4 3.6-3.6H0" /></svg>;
   const Icon = kind === "ticket" ? TicketIcon : PollsIcon;
-  const size = kind === "ticket" ? 24 : 20;
-  return <Icon className="replySystemIcon" size="custom" width={size} height={size} aria-hidden="true" />;
+  return <Icon className="replySystemIcon" size="custom" width={kind === "ticket" ? 12 : 20} height={kind === "ticket" ? 12 : 20} aria-hidden="true" />;
 }
 
 export function ReplyFallbackIcon({ contextMenu }: { contextMenu: boolean }) {

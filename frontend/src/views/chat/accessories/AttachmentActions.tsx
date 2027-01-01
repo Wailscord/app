@@ -4,7 +4,7 @@ import type { Attachment } from "@/discord/types";
 import type { Gif } from "@/views/expression/gifs";
 import type { AttachmentContext } from "@/extensions/api";
 import { menuItems, showToast, useContributions } from "@/extensions/registry";
-import { CircleInformationIcon, CopyIcon, DownloadIcon, IdIcon, ImageIcon, LinkIcon } from "@/icons";
+import { BrowserIcon, CircleInformationIcon, DownloadIcon, IdIcon, ImageIcon, LinkIcon } from "@/icons";
 import { t } from "@/i18n";
 import { openContentLink } from "@/markdown/links";
 import { DiscordService, proxied } from "@/platform/native";
@@ -15,6 +15,7 @@ import { clipboardPNG } from "@/utils/clipboardPNG";
 import { copyText } from "@/views/menus/shared";
 import { mediaFilename, type GalleryMedia } from "./gallery";
 import { mediaKind } from "./mosaic";
+import { sheetIcon } from "../message/popouts";
 
 export const AttachmentMessage = createContext<{
   message: ClientMessage;
@@ -91,25 +92,27 @@ function canCopy(file: Attachment) {
   return /\.(?:jpe?g|jfif|png|webp|avif)$/i.test(file.filename) && typeof ClipboardItem !== "undefined" && !!navigator.clipboard?.write;
 }
 
-export function useAttachmentMenu(target: AttachmentContext | undefined, developer: boolean): MenuEntry[] {
+export function useAttachmentMenu(target: AttachmentContext | undefined, developer: boolean): { media: MenuEntry[]; links: MenuEntry[] } {
   const menus = useContributions((s) => s.menus);
   const readable = useAccess(() => !!target && canDownloadMedia(target.channelId));
   const current = useMessageStore(() => !!target && currentAttachment(target));
-  if (!target || !readable || !current) return [];
+  if (!target || !readable || !current) return { media: [], links: [] };
   const file = target.attachment;
   const kind = mediaKind(file, true);
   const image = kind === "IMAGE";
   const video = kind === "VIDEO" || kind === "CLIP";
-  const items: MenuEntry[] = [];
-  if (image && canCopy(file)) items.push({ type: "item", id: "copy-image", label: t("tvUqWn"), icon: ImageIcon, action: () => void copyImage(target) });
-  items.push(
-    { type: "item", id: "save-attachment", label: t(image ? "PeXhgO" : video ? "JVuuz3" : "vbAEaA"), icon: image ? ImageIcon : DownloadIcon, action: () => void saveAttachment(target) },
-    { type: "item", id: "copy-attachment-link", label: t(image || video ? "92CPQ+" : "z4sP5J"), icon: CopyIcon, action: () => copyText(file.url, t("L/PwZf"), t("uVV00B")) },
-    { type: "item", id: "open-attachment", label: t(image ? "w8ldGK" : video ? "q5FbIB" : "COq6kk"), icon: LinkIcon, action: () => openContentLink(file.url) },
+  const media: MenuEntry[] = [];
+  if (image && canCopy(file)) media.push({ type: "item", id: "copy-image", label: t("tvUqWn"), icon: sheetIcon(ImageIcon), action: () => void copyImage(target) });
+  media.push(
+    { type: "item", id: "save-attachment", label: t(image ? "PeXhgO" : video ? "JVuuz3" : "vbAEaA"), icon: image || video ? sheetIcon(ImageIcon) : DownloadIcon, action: () => void saveAttachment(target) },
     ...menuItems(menus, "attachment", target),
   );
-  if (developer) items.push({ type: "item", id: "copy-attachment-id", label: t("nwg3lR"), icon: IdIcon, action: () => copyText(file.id) });
-  return items;
+  const links: MenuEntry[] = [
+    { type: "item", id: "copy-attachment-link", label: t(image ? "8xHmxo" : video ? "92CPQ+" : "WqhZss"), icon: sheetIcon(LinkIcon), action: () => copyText(file.url, t("L/PwZf"), t("uVV00B")) },
+    { type: "item", id: "open-attachment", label: t(image ? "w8ldGK" : video ? "q5FbIB" : "wuRE8M"), icon: sheetIcon(BrowserIcon), action: () => openContentLink(file.url) },
+  ];
+  if (developer) links.push({ type: "item", id: "copy-attachment-id", label: t("nwg3lR"), icon: IdIcon, action: () => copyText(file.id) });
+  return { media, links };
 }
 
 function viewerDetails({ filename, size, width, height, description }: AttachmentContext["attachment"]): MenuEntry {
@@ -122,7 +125,8 @@ function viewerDetails({ filename, size, width, height, description }: Attachmen
 
 function ViewerMenu({ target, onClose }: { target: AttachmentContext; onClose(): void }) {
   const developer = useUserSetting(isDeveloperMode);
-  const items = useAttachmentMenu(target, developer);
+  const { media, links } = useAttachmentMenu(target, developer);
+  const items = [...media, ...links];
   const id = items.findIndex((item) => item.id === "copy-attachment-id");
   if (items.length) items.splice(id < 0 ? items.length : id, 0, viewerDetails(target.attachment));
   useEffect(() => { if (!items.length) onClose(); }, [items.length, onClose]);

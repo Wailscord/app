@@ -1,15 +1,17 @@
 import { Clickable, Text, Tooltip } from "@/components/common";
-import type { Channel, Message } from "@/discord/types";
+import type { Channel, DisplayNameStyles, Message } from "@/discord/types";
 import { AtIcon, CircleXIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { channelPath, navigate } from "@/router";
 import { getMessage, isPrivateChannel, useCurrentUser, useMember, useMemberColor, useRelationship, useUser } from "@/stores";
 import { useAccess } from "@/stores/channelAccess";
 import { useMessageStore } from "@/stores/message";
-import { displayName } from "@/utils";
+import { displayName, roleGradientCSS } from "@/utils";
 import { MessageType } from "@/views/chat/constants";
 import { openMessageThread } from "@/views/chat/message/dialogs";
 import { threadCreationRights } from "@/views/threads/browser";
+import { StyledName } from "@/views/profile/StyledName";
+import { useLocalPrefs } from "@/views/settings/prefs";
 import { useUIState, type PendingReply } from "@/views/uiState";
 
 interface ReplyBarProps {
@@ -25,6 +27,16 @@ function replyChain(channelId: string, id: string) {
     next = message.message_reference.message_id;
   }
   return 10;
+}
+
+function ReplyName({ name, color, styles }: { name: string; color: ReturnType<typeof useMemberColor>; styles?: DisplayNameStyles | null }) {
+  const roleStyle = useLocalPrefs((s) => s.roleStyle);
+  const colored = roleStyle === "username" ? color : null;
+  const style = colored?.colors ? { backgroundClip: "text", backgroundImage: roleGradientCSS(colored.colors), color: "transparent" } : { color: colored?.color };
+  return <span className="replyName" style={style}>
+    {roleStyle === "dot" && color && <span className="roleDot" style={{ backgroundColor: color.color }} />}
+    <StyledName name={name} styles={styles} />
+  </span>;
 }
 
 export function ReplyBar({ channel, reply }: ReplyBarProps) {
@@ -52,9 +64,7 @@ export function ReplyBar({ channel, reply }: ReplyBarProps) {
             <div className="replyLabel body-sm/normal" style={{ color: "var(--text-default)" }}>
               {tx("8E4GxS", {
                 userHook: (_children, key) => (
-                  <span key={key} className="replyName" style={{ color: color?.color ?? undefined }}>
-                    {name}
-                  </span>
+                  <ReplyName key={key} name={name} color={color} styles={member?.display_name_styles ?? author.display_name_styles} />
                 ),
               })}
             </div>

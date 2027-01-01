@@ -1,8 +1,8 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Button, ContextMenu, Popout, Scroller, Spinner, Text, Tooltip } from "@/components/common";
+import { Button, ContextMenu, Popout, Scroller, Spinner, Text, TextButton, Tooltip } from "@/components/common";
 import type { Channel, Message } from "@/discord/types";
 import { t } from "@/i18n";
-import { BellIcon, CheckmarkLargeIcon, ChevronSmallRightIcon, DoubleCheckmarkIcon } from "@/icons";
+import { BellIcon, CheckmarkLargeIcon, DoubleCheckmarkIcon } from "@/icons";
 import { isMac, useHeaderShortcut } from "@/keybinds";
 import {
   getActiveThreads, getCurrentUserId, isBlockedOrIgnored, isForumLike, isGuildOrCategoryOrChannelMuted, isThread,
@@ -88,8 +88,8 @@ function PreviewRows({ rows, channel, entry, jump }: { rows: Message[]; channel:
           onClick={(event) => jump(channel, message.id, event.shiftKey)}>{t("k5WiPf")}</Button>}
       </div>
     </Fragment>)}
-    {compareIds(last?.id, entry.through) < 0 && <Button size="small" variant="link" icon={ChevronSmallRightIcon} iconPosition="end"
-      onClick={(event) => jump(channel, last?.id ?? entry.first ?? entry.after, event.shiftKey)}>{t("9OB9hq")}</Button>}
+    {compareIds(last?.id, entry.through) < 0 && <div className="inboxShowAll"><TextButton
+      onClick={(event) => jump(channel, last?.id ?? entry.first ?? entry.after, event.shiftKey)}>{`${t("9OB9hq")} \u203A`}</TextButton></div>}
   </>;
 }
 
@@ -100,8 +100,8 @@ function ForumRows({ entry, channel, jump }: { entry: UnreadEntry; channel: Chan
     !(post.owner_id && isBlockedOrIgnored(post.owner_id))).sort((a, b) => compareIds(a.id, b.id));
   return <>
     <ForumPosts channel={channel} posts={posts.slice(0, previewLimit)} onOpen={(post, shift) => jump(post, undefined, shift)} />
-    {(!posts.length || posts.length > previewLimit) && <Button size="small" variant="link"
-      onClick={(event) => jump(channel, undefined, event.shiftKey)}>{t("9OB9hq")}</Button>}
+    {(!posts.length || posts.length > previewLimit) && <div className="inboxShowAll"><TextButton
+      onClick={(event) => jump(channel, undefined, event.shiftKey)}>{`${t("9OB9hq")} \u203A`}</TextButton></div>}
   </>;
 }
 

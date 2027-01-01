@@ -43,9 +43,9 @@ export function RestrictedGroup({ group, compact, jump, renderMessage }: {
   return <>
     {before && unread && <MessageDivider item={unread} beforeGroup={false} />}
     <li className={cx("messageListItem", expanded && "revealedGroup")} id={expanded ? undefined : `chat-messages-${first.channel_id}-${first.id}`}>
-      <div className={cx("chatMessage systemMessage restrictedMessages", compact ? "compact" : "cozy")} role="group">
+      <div className={cx("chatMessage systemMessage restrictedMessages", reason === "suspended" && "suspendedMessages", compact ? "compact" : "cozy")} role="group">
         <div className="systemMessageContainer">
-          <span className="iconContainer" aria-hidden><Icon size="sm" /></span>
+          <span className="iconContainer" aria-hidden><Icon size={reason === "suspended" ? "sm" : "xs"} /></span>
           <span className="systemMessageContent" id={label}>{reason === "unlinked" ? unlinkedText(messages) : restrictionText(reason, messages.length)}</span>
           {canReveal && <> {"\u2014"} <button type="button" className="revealMessages" aria-expanded={expanded}
             aria-describedby={label} onClick={() => setOpen(!expanded)}>{t(expanded ? "fgq1gs" : "XJuakA")}</button></>}

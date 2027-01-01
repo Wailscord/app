@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Anchor, Button, Heading, Modal, Scroller, Text } from "@/components/common";
+import { Anchor, Button, Clickable, Heading, Modal, Scroller, Text } from "@/components/common";
 import type { Channel, Guild } from "@/discord/types";
-import { LockIcon, TextWarningIcon } from "@/icons";
+import { LockIcon } from "@/icons";
 import { t, tx, type TagHandler } from "@/i18n";
 import { canGoBack, goInHistory, navigate } from "@/router";
 import { agreeToRestrictedContent, setSpoilerAgreement, spoilerSource, type ChannelBarrier } from "@/stores/channelAccess";
@@ -53,13 +53,13 @@ function SpoilerGate({ source, dismiss }: { source: Channel; dismiss: () => void
       </Heading>
       {!!source.topic?.trim() && <>
         <div ref={topic} className="spoilerGateTopic">{markup}</div>
-        {truncated && <Button variant="link" onClick={() => setExpanded(true)}>{t("/QvRak")}</Button>}
+        {truncated && <Clickable className="spoilerGateExpand" onClick={() => setExpanded(true)}><Text variant="body-md/medium" color="text-brand">{t("/QvRak")}</Text></Clickable>}
         <div className="spoilerGateDivider" />
       </>}
-      <Text color="text-subtle">{t("08bm2Z")}</Text>
+      <Text variant="body-md/medium" color="text-subtle">{t("08bm2Z")}</Text>
       <div className="channelGateActions">
-        <Button variant="secondary" onClick={dismiss}>{t("/g10LC")}</Button>
         <Button onClick={() => setSpoilerAgreement(source.id, true)}>{t("KmRwcW")}</Button>
+        <Button variant="secondary" onClick={dismiss}>{t("/g10LC")}</Button>
       </div>
     </div>
     {expanded && <Modal title={t("X8jMDh")} size="medium" onClose={() => setExpanded(false)}>{markup}</Modal>}
@@ -80,13 +80,11 @@ function RestrictedGate({ space, guildId, dismiss, prompt }: { space: "server" |
   }
   const back = <Button key="back" variant={copy.emphasizeBack ? "brand" : "secondary"} onClick={dismiss}>{t(copy.disagreement)}</Button>;
   const confirm = copy.agreement && guildId && <Button key="confirm" variant={copy.emphasizeBack ? "secondary" : "brand"} onClick={agree}>{t(copy.agreement)}</Button>;
-  const Icon = copy.agreement ? TextWarningIcon : LockIcon;
   return <section className="channelGate" aria-label={t(copy.title)}>
     <div role="alert">
-      <Icon size="custom" width={64} height={64} className="channelGateIcon" />
       <Heading variant="heading-xl/semibold" color="text-strong">{t(copy.title)}</Heading>
-      <Text color="text-subtle">{tx(copy.description, { helpURL, guildName, $link: helpLink })}</Text>
-      <div className="channelGateActions">{copy.emphasizeBack ? <>{confirm}{back}</> : <>{back}{confirm}</>}</div>
+      <Text variant="body-md/medium" color="text-subtle">{tx(copy.description, { helpURL, guildName, $link: helpLink })}</Text>
+      <div className="channelGateActions">{copy.emphasizeBack ? <>{back}{confirm}</> : <>{confirm}{back}</>}</div>
     </div>
     {asking && <AgeGateModal source={space} onClose={() => setAsking(false)} onDismiss={dismiss} />}
     {verifying && <AgeVerification onClose={() => setVerifying(false)} />}

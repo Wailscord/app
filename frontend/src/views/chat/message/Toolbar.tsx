@@ -1,8 +1,8 @@
-import { useMemo, type ComponentType, type MouseEvent } from "react";
+import { useMemo, type ButtonHTMLAttributes, type ComponentType, type MouseEvent, type Ref } from "react";
 import type { Channel, Emoji } from "@/discord/types";
 import { threadCreationRights } from "@/views/threads/browser";
-import { MenuPositionContext, Popout, Tooltip, cx, openContextMenu } from "@/components/common";
-import { ArrowAngleLeftUpIcon, BookmarkIcon, BookmarkOutlineIcon, ChatMarkUnreadIcon, CircleQuestionIcon, IdIcon, LinkIcon, MoreHorizontalIcon, PencilIcon, PinIcon, ReactionIcon, RetryIcon, ShareIcon, ThreadIcon, TrashIcon, type IconProps } from "@/icons";
+import { MenuPositionContext, Popout, Text, Tooltip, cx, openContextMenu } from "@/components/common";
+import { ArrowAngleLeftUpIcon, ArrowAngleRightUpIcon, BookmarkIcon, BookmarkOutlineIcon, ChatMarkUnreadIcon, CircleQuestionIcon, IdIcon, LinkIcon, MoreHorizontalIcon, PencilIcon, PinIcon, ReactionIcon, RetryIcon, ThreadIcon, TrashIcon, type IconProps } from "@/icons";
 import { t } from "@/i18n";
 import { emojiImageURL } from "@/markdown";
 import type { IconButtonProps } from "@/extensions/api";
@@ -26,6 +26,7 @@ import { confirmDeleteMessage, confirmPinMessage, messageAction, openMessageThre
 import { canForward } from "./forwarding";
 import { openForwardMessage } from "./ForwardMessage";
 import { useShiftHeld } from "./keyboard";
+import { setMessagePopout } from "./popouts";
 import { usePublishAction } from "./PublishMessage";
 import "./toolbar.css";
 
@@ -37,24 +38,31 @@ export function QuickReaction({ emoji, message, onClose }: { emoji: PickerEmoji;
   const value = reactionEmoji(emoji);
   const selected = message.reactions?.some((reaction) => reaction.me && sameEmoji(reaction.emoji, value));
   const name = emojiName(emoji);
-  return <Tooltip labelChild={false} text={onClose ? `:${name}:` : <><strong>:{name}:</strong><div>{t(selected ? "wunKKA" : "XVx5BN")}</div></>}>
+  return <Tooltip labelChild={false} text={onClose ? `:${name}:` : <>
+    <Text variant="body-sm/medium" color="text-strong" className="emojiTooltipText">:{name}:</Text>
+    <Text variant="body-xs/normal" color="text-default" className="emojiTooltipText">{t(selected ? "wunKKA" : "XVx5BN")}</Text>
+  </>}>
     <button className="button hoverBarButton" aria-label={t(selected ? "vjeruO" : onClose ? "/iYSo6" : "L1JQwE", { emojiName: name })} aria-pressed={selected}
-      onClick={() => {
+      onClick={(event) => {
         void reactToMessage(message, value, !selected, false, onClose ? "Message Context Menu" : "Message Hover Bar");
-        onClose?.();
+        if (!event.shiftKey) onClose?.();
       }}>
       <img className="icon" src={emoji.type === "unicode" ? emojiImageURL(emoji.surrogates) : emojiURL(emoji.id, emoji.animated, 32)} alt={emojiName(emoji)} />
     </button>
   </Tooltip>;
 }
 
-function ToolbarButton({ label, icon: Icon, action, danger = false, disabled }: { label: string; icon: ComponentType<IconProps>; action?: (event: MouseEvent<HTMLButtonElement>) => void; danger?: boolean; disabled?: boolean }) {
-  return <Tooltip text={label}><button className={cx("button hoverBarButton", danger && "dangerous")} aria-label={label} disabled={disabled} onClick={action}><Icon size="sm" className="icon" /></button></Tooltip>;
+function ToolbarButton({ label, icon: Icon, action, danger = false, selected, disabled }: { label: string; icon: ComponentType<IconProps>; action?: (event: MouseEvent<HTMLButtonElement>) => void; danger?: boolean; selected?: boolean; disabled?: boolean }) {
+  return <Tooltip text={label}><button className={cx("button hoverBarButton", danger && "dangerous", selected && "selected")} aria-label={label} disabled={disabled} onClick={action}><Icon size="sm" className="icon" /></button></Tooltip>;
 }
 
 export function MessageButton({ label, pressed, disabled, onClick, onContextMenu, children }: IconButtonProps) {
   return <Tooltip text={label}><button type="button" className="button hoverBarButton" aria-label={label} aria-pressed={pressed} disabled={disabled}
     onClick={onClick} onContextMenu={onContextMenu}>{children}</button></Tooltip>;
+}
+
+function ReactButton(props: ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
+  return <Tooltip text={t("lfIHs4")}><button type="button" className="button hoverBarButton" aria-label={t("lfIHs4")} {...props}><ReactionIcon size="sm" className="icon" /></button></Tooltip>;
 }
 
 function BookmarkButton({ message, channel }: { message: ClientMessage; channel: Channel }) {
@@ -64,7 +72,7 @@ function BookmarkButton({ message, channel }: { message: ClientMessage; channel:
   return <ToolbarButton label={t(saved ? "LHUP9D" : "9p3D9p")} icon={saved ? BookmarkIcon : BookmarkOutlineIcon} disabled={entry.disabled} action={() => entry.action?.()} />;
 }
 
-export function Toolbar({ message, channel }: { message: ClientMessage; channel: Channel }) {
+export function Toolbar({ message, channel, popout }: { message: ClientMessage; channel: Channel; popout?: string }) {
   const me = useCurrentUser();
   const own = message.author.id === me?.id;
   const publish = usePublishAction(message, channel, own);
@@ -81,37 +89,42 @@ export function Toolbar({ message, channel }: { message: ClientMessage; channel:
   const canThread = useAccess(() => !!threadCreationRights(channel, true));
   const canReply = useCanReply(message);
   const canMark = useAccess(() => shift && canMarkMessageUnread(message));
+  const expanded = shift && !popout;
+  const threadButton = (existing: boolean) => (message.thread != null) === existing && (existing || canThread)
+    ? <ToolbarButton label={t(existing ? "39d0Wj" : "rBIGBL")} icon={ThreadIcon} action={() => openMessageThread(message, channel)} /> : null;
   const reply = (event: MouseEvent) => replyToMessage(message, event.shiftKey);
   const ctx = { message, channel, guildId: channel.guild_id };
   if (message.state === "SENDING" || hasFlag(message.flags, MessageFlags.EPHEMERAL) && message.state !== "SEND_FAILED") return null;
   const more = (event: MouseEvent<HTMLButtonElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    openContextMenu(event, (close) => <MenuPositionContext.Provider value={{ x: bounds.left - 228, y: bounds.top }}><MessageContextMenu message={message} channelId={channel.id} onClose={close} /></MenuPositionContext.Provider>);
+    openContextMenu(event, (close) => <MenuPositionContext.Provider value={{ x: bounds.left - 228, y: bounds.top }}><MessageContextMenu message={message} channelId={channel.id} selection="" toolbar onClose={close} /></MenuPositionContext.Provider>);
   };
   return <div className="buttonContainer messageToolbar" role="group" aria-label={t("Lv7LxN")}><div className="buttonsInner wrapper popover">
     {message.state === "SEND_FAILED" ? <>
       <ToolbarButton label={t("5911Lb")} icon={RetryIcon} action={() => messageAction(retrySend(message))} />
-      {canDelete && <ToolbarButton label={t("oyYWHE")} icon={TrashIcon} danger action={() => confirmDeleteMessage(message, channel)} />}
+      {canDelete && <ToolbarButton label={t("oyYWHE")} icon={TrashIcon} action={() => confirmDeleteMessage(message, channel)} />}
     </> : <>
-      {shift ? <>
+      {expanded ? <>
         {developer && <ToolbarButton label={t("zBoHlf")} icon={IdIcon} action={() => copyText(message.id)} />}
         <ToolbarButton label={t("WqhZss")} icon={LinkIcon} action={() => copyText(messageLink(message, channel.guild_id))} />
         {canConfigure && channel.guild_id && <ToolbarButton label={t("NpHUi1")} icon={CircleQuestionIcon} action={() => openGuildSettings(channel.guild_id ?? "", "engagement")} />}
         {canMark && <ToolbarButton label={t("RpE9k7")} icon={ChatMarkUnreadIcon} action={() => messageAction(markMessageUnread(channel, message.id))} />}
         <BookmarkButton message={message} channel={channel} />
         {canPin && <ToolbarButton label={t(message.pinned ? "Bse+F/" : "CvQ18w")} icon={PinIcon} action={() => confirmPinMessage(message, channel, true)} />}
-        {(canThread || message.thread != null) && <ToolbarButton label={t(message.thread == null ? "rBIGBL" : "39d0Wj")} icon={ThreadIcon} action={() => openMessageThread(message, channel)} />}
+        {canForward(message) && threadButton(false)}
         {own && canReply && <ToolbarButton label={t("5IEsGx")} icon={ArrowAngleLeftUpIcon} action={reply} />}
       </> : canReact && <>{quick.map((emoji) => <QuickReaction key={emoji.type === "custom" ? emoji.id : emoji.index} emoji={emoji} message={message} />)}<div className="separator" /></>}
-      {canReact && <Popout position="left" align="top" renderPopout={({ closePopout }) => <ReactionPicker message={message} channel={channel} onClose={closePopout} />}>
-        <button className="button hoverBarButton" aria-label={t("lfIHs4")} title={t("lfIHs4")}><ReactionIcon size="sm" /></button>
+      {canReact && <Popout position="left" align="top" animation="fade" shouldShow={popout === "reactions"} onRequestOpen={() => setMessagePopout(message.id, "reactions", true)}
+        onRequestClose={() => setMessagePopout(message.id, "reactions", false)} renderPopout={({ closePopout }) => <ReactionPicker message={message} channel={channel} onClose={closePopout} />}>
+        <ReactButton />
       </Popout>}
       {!own && canReply && <ToolbarButton label={t("5IEsGx")} icon={ArrowAngleLeftUpIcon} action={reply} />}
       {own && isEditableMessage(message) && <ToolbarButton label={t("bt75uw")} icon={PencilIcon} action={() => useUIState.getState().setEditing(channel.id, message.id)} />}
-      {canForward(message) && <ToolbarButton label={t("I3ltXO")} icon={ShareIcon} action={() => openForwardMessage(message, channel)} />}
+      {canForward(message) && <ToolbarButton label={t("I3ltXO")} icon={ArrowAngleRightUpIcon} action={() => openForwardMessage(message, channel)} />}
+      {threadButton(true) ?? (!canForward(message) && threadButton(false))}
       {official && <ToolbarButton {...official} />}
       {publish && <ToolbarButton {...publish} />}
-      {shift && canDelete ? <ToolbarButton label={t("oyYWHE")} icon={TrashIcon} danger action={() => confirmDeleteMessage(message, channel, true)} /> : <ToolbarButton label={t("UKOtz+")} icon={MoreHorizontalIcon} action={more} />}
+      {expanded && canDelete ? <ToolbarButton label={t("oyYWHE")} icon={TrashIcon} danger action={() => confirmDeleteMessage(message, channel, true)} /> : <ToolbarButton label={t("UKOtz+")} icon={MoreHorizontalIcon} selected={popout === "more"} action={more} />}
     </>}
     <Slot name="message.toolbar" props={ctx} />
   </div></div>;

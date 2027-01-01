@@ -17,6 +17,7 @@
 .autocompleteScroller {
   display: flex;
   flex-direction: column;
+  max-height: min(490px, calc(100vh - 176px));
   overflow-y: auto;
   padding-bottom: 8px;
 }
@@ -32,6 +33,12 @@
   border-radius: 3px;
   padding: 8px;
 }
+
+.autocompleteRowSmall .clickable > .base { padding: 4px 8px; }
+.autocompleteRow > .autocompleteTitle { margin-inline: -8px; }
+.autocompleteRow > .divider:has(+ .autocompleteTitle) { padding-bottom: 0; }
+.autocompleteRow.withDivider > .autocompleteTitle > .contentTitle { padding-top: 0; }
+.autocompleteTitle { display: flex; justify-content: space-between; }
 
 .autocompleteBox .clickable[role="option"] > .base {
   cursor: pointer;
@@ -93,25 +100,12 @@
   white-space: nowrap;
 }
 
-.autocompleteRowHeading .commandPreviewOption {
-  background: var(--background-mod-normal);
-  border-radius: 4px;
-  color: var(--text-subtle);
-  font-size: 13px;
-  margin-inline-start: 6px;
-  padding: 2px 6px;
-}
-
-.autocompleteRowHeading .commandPreviewOption.required {
-  color: var(--text-default);
-  font-weight: var(--font-weight-semibold);
-}
-
-.autocompleteRowContentPrimary > .autocompleteRowContentSecondary { margin-inline-start: 0; text-align: start; }
-.autocompleteRowHeading .commandPreviewCount { margin-inline-start: 6px; }
+.autocompleteRowContentPrimary > .autocompleteRowContentSecondary { margin-block-start: 2px; margin-inline-start: 0; text-align: start; }
+.autocompleteRoleDot { border-radius: 50%; display: inline-block; height: 10px; margin-inline-end: 4px; width: 10px; }
 .autocompleteNote { padding: 8px 16px; }
-.autocompletePlaceholder { background: var(--background-mod-normal); border-radius: 4px; height: 16px; margin: 8px 16px; }
-.autocompletePlaceholder:nth-of-type(even) { width: 60%; }
+.autocompletePlaceholder { background: var(--background-base-low); border-radius: 16px; height: 16px; margin-top: 8px; }
+.autocompleteEmpty { align-items: center; color: var(--primary-400); display: flex; font-size: 14px; font-weight: var(--font-weight-medium); height: 200px; justify-content: center; }
+.theme-light .autocompleteEmpty { color: #99aab5; }
 
 .autocompleteRowContentSecondary {
   color: var(--interactive-text-default);

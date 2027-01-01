@@ -1,35 +1,37 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Button, SearchBar, Spinner, Tooltip, useEscapeLayer } from "@/components/common";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
+import { Button, cx, Popout, SearchBar, Spinner, Text, TextBadge, TextButton, Tooltip, useEscapeLayer } from "@/components/common";
 import type { SoundboardSound } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { isPhone } from "@/platform/phone";
-import { ChevronSmallDownIcon, ChevronSmallRightIcon, ClockIcon, FireIcon, HeadphonesIcon, LockIcon, NitroWheelIcon, PlayIcon,
-  PlusMediumIcon, SoundboardIcon, StarIcon, StarOutlineIcon, StopIcon, VoiceNormalIcon, XLargeIcon } from "@/icons";
-import { getSoundboardAccess } from "@/stores/actions/guildSoundboard";
-import { newSoundCount } from "@/stores/newSounds";
+import { ChevronSmallDownIcon, ClockIcon, ClydeIcon, ImageIcon, MagnifyingGlassIcon, NitroWheelIcon, SoundboardIcon, StarIcon, TrophyIcon, VoiceNormalIcon, VoiceXIcon, XLargeIcon,
+  type IconProps } from "@/icons";
+import { newSounds } from "@/stores/newSounds";
 import { api } from "@/stores/actions/messages";
 import { useChannel } from "@/stores/channel";
 import { useAccess } from "@/stores/channelAccess";
 import { getGuild } from "@/stores/guild";
 import { canBrowseGuildSounds, getGuildSounds, soundId } from "@/stores/soundboard";
 import { useCurrentUser } from "@/stores/user";
-import { guildIconURL } from "@/utils/cdn";
+import { useUserSetting } from "@/stores/userSettings";
 import { compareIds } from "@/utils/snowflake";
 import { useLiveVoice } from "@/views/audio/liveVoice";
-import { SoundboardVolume, SoundmojiVolume } from "@/views/audio/SoundboardVolume";
-import { getPickerSound, type SoundGroup } from "@/views/audio/soundLibrary";
-import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
-import { SoundDialog } from "@/views/guilds/settings/SoundDialog";
-import { canEncodeSound } from "@/views/guilds/settings/soundFile";
-import { openModal } from "@/views/menus/shared";
+import { soundboardVolume } from "@/views/audio/soundPreview";
+import type { SoundGroup } from "@/views/audio/soundLibrary";
+import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import { openNitroPurchase } from "@/views/nitroOrbs";
 import { useProto } from "@/views/settings/prefs";
 import { frecencyValue, type FrecencyEntry } from "@/utils/frecency";
 import { navigatePicker } from "./pickerNavigation";
 import { ExpressionUpsell } from "./ExpressionUpsell";
+import { NitroPill } from "./NitroPill";
+import { ExpressionInspector, GuildGlyph, NitroDivider, PreviewStack } from "./PickerParts";
+import { usePickerRedesign } from "./pickerRedesign";
+import { PickerRail, type RailEntry } from "./PickerRail";
 import { usePickerQuery } from "./PickerSearch";
-import { toggleFavoriteSound, usePickerSettings } from "./pickerSettings";
-import { canInsertSoundmoji, canUseSoundsEverywhere, getSoundmoji, searchSoundmoji, useSoundmojiLibrary, useSoundmojiPlayback } from "./soundmoji";
+import { usePickerSettings } from "./pickerSettings";
+import { canInsertSoundmoji, canUseSoundsEverywhere, searchSoundmoji, useSoundmojiLibrary, useSoundmojiPlayback } from "./soundmoji";
+import { AddSound, SoundIcon, SoundTile, type SoundMode } from "./SoundTile";
+import { openSoundVolumeMenu, SoundmojiVolumeCard } from "./SoundVolume";
 import "./soundmojiPicker.css";
 
 interface Props {
@@ -39,6 +41,7 @@ interface Props {
 }
 
 const empty: string[] = [];
+const noLocks: ReadonlySet<string> = new Set();
 const collapsedPath = ["textAndImages", "soundboardPickerCollapsedSections"];
 
 function useTopSounds() {
@@ -119,11 +122,6 @@ function useSections(groups: SoundGroup[], home: string | null | undefined, quer
       }
     }
     const list: SoundGroup[] = [];
-    if (query) {
-      const results = searchSoundmoji(query, groups, locked);
-      if (results.length) list.push({ id: "search", title: t("zkoeq/"), sounds: results });
-      return { list, locked, lockedIds };
-    }
     function add(id: string, title: string, ids: Iterable<string>) {
       const items: SoundboardSound[] = [];
       for (const key of ids) {
@@ -157,43 +155,50 @@ function useSections(groups: SoundGroup[], home: string | null | undefined, quer
     }
     if (premium) discord();
     return { list, locked, lockedIds };
-  }, [groups, home, premium, favorites, top, playedSoundFrecency, query, entrance]);
-  return { ...sections, favorites };
+  }, [groups, home, premium, favorites, top, playedSoundFrecency, entrance]);
+  const found = useMemo(() => {
+    if (!query) return;
+    const sounds = searchSoundmoji(query, groups, sections.locked);
+    return sounds.length ? [{ id: "search", title: t("zkoeq/"), sounds }] : [];
+  }, [query, groups, sections]);
+  return { ...sections, shown: found ?? sections.list, favorites, premium };
 }
 
-export function SoundIcon({ sound }: { sound: SoundboardSound }) {
-  return sound.emoji_id || sound.emoji_name ? <AccessoryEmoji emoji={{ id: sound.emoji_id ?? null, name: sound.emoji_name ?? null }} size={20} /> : null;
-}
+const ICONS: Record<string, ComponentType<IconProps>> = {
+  "0": StarIcon,
+  "2": ClydeIcon,
+  "4": ClockIcon,
+  "5": TrophyIcon,
+  "6": NitroWheelIcon,
+  search: MagnifyingGlassIcon,
+};
 
-function SectionIcon({ id }: { id: string }) {
+function SectionIcon({ id, size, selected, locked }: { id: string; size: number; selected?: boolean; locked?: boolean }) {
   const guild = getGuild(id);
-  if (guild) return guild.icon ? <img alt="" src={guildIconURL(guild, 64)} /> : <>{guild.name.slice(0, 2)}</>;
-  const Icon = id === "6" ? NitroWheelIcon : id === "5" ? FireIcon : id === "4" ? ClockIcon : id === "0" ? StarIcon : SoundboardIcon;
-  return <Icon size="md" />;
+  if (guild) return <GuildGlyph guild={guild} size={size} animate={selected} locked={locked} />;
+  const Icon = ICONS[id] ?? SoundboardIcon;
+  return <Icon size="custom" width={size} height={size} color="currentColor" />;
 }
 
-function AddSound({ id, empty, onClose }: { id: string; empty: boolean; onClose(): void }) {
-  const [encoding, setEncoding] = useState(false);
-  const guild = getGuild(id);
-  const canUpload = useAccess(() => getSoundboardAccess(id)?.canUpload);
-  useEffect(() => { if (canUpload) void canEncodeSound().then(setEncoding); }, [canUpload]);
-  if (!guild || (!empty && !canUpload)) return null;
-  const title = !canUpload ? t("fHo+z1") : !encoding ? "This device can't encode Opus audio for uploads." : t("c1qVYh", { guildName: guild.name });
-  return <button type="button" className="soundTile soundUpload" disabled={!canUpload || !encoding} title={title}
-    onClick={() => {
-      const access = getSoundboardAccess(id);
-      if (!access?.canUpload) return;
-      onClose();
-      openModal((close) => <SoundDialog guild={guild} accountId={access.accountId} close={close} />);
-    }}><PlusMediumIcon size="xs" />{t("8Fu/S7")}</button>;
-}
-
-function sectionAtTop(list: HTMLDivElement) {
-  const edge = list.getBoundingClientRect().top + 35;
-  for (const section of list.querySelectorAll<HTMLElement>("[data-sound-section]")) {
-    if (section.getBoundingClientRect().bottom > edge) return section.dataset.soundSection ?? "";
+function useListScroll(shown: SoundGroup[], query: string) {
+  const list = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState("");
+  const [lockedVisible, setLockedVisible] = useState(false);
+  function scroll() {
+    const el = list.current;
+    if (!el) return;
+    const { top, bottom } = el.getBoundingClientRect();
+    let current = "", locked = false;
+    for (const section of el.querySelectorAll<HTMLElement>("[data-sound-section]")) {
+      const box = section.getBoundingClientRect();
+      if (!current && box.bottom > top + 20) current = section.dataset.soundSection ?? "";
+      if (section.dataset.locked === "true" && box.bottom > top && box.top < bottom) locked = true;
+    }
+    setActive(current);
+    setLockedVisible(locked && !query);
   }
-  return "";
+  useEffect(scroll, [shown, query]);
+  return { list, scroll, lockedVisible, setActive, selected: shown.some((item) => item.id === active) ? active : shown[0]?.id };
 }
 
 function upsell(closePicker: () => void) {
@@ -203,7 +208,7 @@ function upsell(closePicker: () => void) {
 
 interface BrowserProps {
   channelId?: string;
-  mode: "chat" | "voice" | "entrance";
+  mode: SoundMode;
   library: ReturnType<typeof useSoundmojiLibrary>;
   playback: ReturnType<typeof useSoundmojiPlayback>;
   disabled?: boolean;
@@ -213,41 +218,17 @@ interface BrowserProps {
   onMenu?(event: MouseEvent, sound: SoundboardSound): void;
 }
 
-interface TileProps extends Pick<BrowserProps, "mode" | "onMenu" | "disabled"> {
-  sound: SoundboardSound;
-  playing: boolean;
-  locked: boolean;
-  favorite: boolean;
-  mark?: "favorite" | "frequent" | "none";
-  inspect?(sound: SoundboardSound): void;
-  choose(sound: SoundboardSound, keep: boolean): void;
-  play(sound: SoundboardSound): void;
-  stop(): void;
+function SuggestionOffer({ open }: { open(): void }) {
+  return <div className="suggestedOffer">
+    <Text variant="body-sm/medium" color="text-default">{tx("tw/SSq", { nitroTierName: t("Ipxkog"), $link: (text, key) =>
+      <button type="button" className="anchor" key={key} onClick={open}>{text}</button> })}</Text>
+    <NitroButton size="small" short onClick={open}>{t("pj0XBN")}</NitroButton>
+  </div>;
 }
 
-function SoundTile({ sound, playing, locked, favorite, mark, inspect, choose, play, stop, mode, onMenu, disabled }: TileProps) {
-  const { sound_id: id, guild_id, name } = sound;
-  const Favorite = favorite ? StarIcon : StarOutlineIcon;
-  const Preview = playing ? StopIcon : HeadphonesIcon;
-  const Insert = locked ? LockIcon : PlayIcon;
-  const labels = { emojiName: sound.emoji_name ?? "", soundName: name };
-  const current = () => (mode === "chat" ? getSoundmoji(guild_id, id) : getPickerSound(guild_id, id, "preview")) === sound;
-  const hover = () => inspect?.(sound);
-  const unavailable = sound.available === false;
-  const label = mode === "voice" ? `${t("M+BhUW")} ${name}` : name;
-  return <div className="soundTile" data-locked={locked || disabled} data-playing={playing} onMouseEnter={hover} onFocus={hover}
-    onContextMenu={onMenu && ((event) => { if (current()) onMenu(event, sound); })}>
-    <button type="button" className="soundInsert" aria-label={label} title={unavailable ? t("MDOXJR") : name}
-      aria-disabled={disabled || unavailable} onClick={(event) => { if (!disabled && !unavailable && current()) choose(sound, event.shiftKey); }}>
-      <span className="soundInfo"><SoundIcon sound={sound} /><span>{name}</span></span>
-      <span className="soundOverlay"><Insert size="sm" /></span>
-    </button>
-    <button type="button" className="soundPreview" disabled={unavailable} aria-label={playing ? t("hHBkuG") : t("/8fYO5", labels)} aria-pressed={playing}
-      onClick={() => { if (playing) stop(); else if (current()) play(sound); }}><Preview size="xs" /></button>
-    {!mark ? <button type="button" className="soundFavorite" aria-label={t(favorite ? "lQLsjc" : "Y5DOs4", labels)} aria-pressed={favorite}
-      onClick={() => toggleFavoriteSound(id, current)}><Favorite size="xs" /></button> : mark !== "none" &&
-      <Tooltip text={t(mark === "favorite" ? "iJA/TE" : "+cGVV6")}><span className="soundFavorite">{mark === "favorite" ? <StarIcon size="xs" /> : <ClockIcon size="xs" />}</span></Tooltip>}
-  </div>;
+function LibraryError({ library }: Pick<BrowserProps, "library">) {
+  return library.error && <div role="alert" className="soundmojiError"><Text variant="body-sm/normal">{library.error}</Text>
+    <TextButton textVariant="body-sm/medium" onClick={library.retry}>{t("w3ND8L")}</TextButton></div>;
 }
 
 export function SuggestedSounds({ library, channelId, onSelect, onClose, playback, onMenu, disabled, notice, expand }:
@@ -259,25 +240,25 @@ export function SuggestedSounds({ library, channelId, onSelect, onClose, playbac
   const { selected, locked } = useMemo(() => suggestedSounds(library.groups, home, premium, favorites, playedSoundFrecency?.playedSounds),
     [library.groups, home, premium, favorites, playedSoundFrecency]);
   const open = () => upsell(onClose);
+  const mark = (id: string) => favorites.has(id) ? "favorite" : playedSoundFrecency?.playedSounds?.[id] ? "frequent" : "none";
   return <div className="suggestedSounds scroller-base scroller-thin" onKeyDown={(event) => navigatePicker(event, ".soundInsert")}>
-    <header className="body-sm/medium"><SoundboardIcon size="xs" />{t("1a/hIV")}
-      <button type="button" className="wc-focus-ring" onClick={expand}>{t("hmBVph")}</button>
-    </header>
-    {notice}
-    {library.loading ? <div className="soundmojiGrid" aria-busy="true" aria-label={t("pfChQr")}>
-      {Array.from({ length: 6 }, (_, index) => <span className="soundTile" key={index} />)}
-    </div> : <div className="soundmojiGrid">
-      {selected.map((sound) => <SoundTile key={sound.sound_id} sound={sound} mode="voice" onMenu={onMenu} disabled={disabled}
-        locked={locked === sound} favorite={favorites.has(sound.sound_id)}
-        mark={favorites.has(sound.sound_id) ? "favorite" : playedSoundFrecency?.playedSounds?.[sound.sound_id] ? "frequent" : "none"} playing={playback.playing === sound.sound_id}
-        choose={sound === locked ? open : onSelect} play={playback.play} stop={playback.stop} />)}
-    </div>}
-    {library.error && <div role="alert">{library.error} <Button size="small" onClick={library.retry}>{t("w3ND8L")}</Button></div>}
-    {playback.error && <span role="alert">{playback.error}</span>}
-    {locked && <div className="soundmojiLocked body-sm/medium">
-      {tx("tw/SSq", { nitroTierName: t("Ipxkog"), $link: (text, key) => <button type="button" key={key} onClick={open}>{text}</button> })}
-      <Button size="small" onClick={open}>{t("pj0XBN")}</Button>
-    </div>}
+    <div className="suggestedCard">
+      <header>
+        <SoundboardIcon size="xs" color="var(--icon-default)" />
+        <Text variant="body-sm/medium" color="text-default">{t("1a/hIV")}</Text>
+        <TextButton textVariant="body-sm/medium" onClick={expand}>{t("hmBVph")}</TextButton>
+      </header>
+      {notice}
+      <ul className="suggestedGrid" aria-busy={library.loading} aria-label={library.loading ? t("pfChQr") : t("1a/hIV")}>
+        {library.loading ? Array.from({ length: 6 }, (_, index) => <li className="soundPlaceholder" key={index} />) :
+          selected.map((sound) => <SoundTile key={sound.sound_id} sound={sound} mode="voice" onMenu={onMenu} disabled={disabled}
+            lock={locked === sound ? "always" : undefined} favorite={favorites.has(sound.sound_id)} mark={mark(sound.sound_id)} playing={playback.playing === sound.sound_id}
+            choose={sound === locked ? open : onSelect} play={playback.play} stop={playback.stop} />)}
+      </ul>
+      <LibraryError library={library} />
+      {playback.error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{playback.error}</Text>}
+    </div>
+    {locked && <SuggestionOffer open={open} />}
   </div>;
 }
 
@@ -287,110 +268,189 @@ export function SoundmojiPicker({ channelId, onSelect, onClose }: Props) {
   return <SoundBrowser mode="chat" library={library} playback={playback} channelId={channelId} onSelect={onSelect} onClose={onClose} />;
 }
 
-function SoundSearch({ mode, search, update, volume, toggle, close }: {
-  mode: BrowserProps["mode"]; search: string; update(value: string): void; volume: boolean; toggle(): void; close(): void;
-}) {
+function VolumeButton({ mode, guildId }: { mode: SoundMode; guildId?: string | null }) {
+  const muted = useUserSetting(soundboardVolume) === 0;
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  if (mode === "chat") return <Tooltip text={t("19lt24")} shouldShow={!open} labelChild={false}><span className="soundVolume">
+    <Popout position="top" shouldShow={open} onRequestOpen={() => setOpen(true)} onRequestClose={close} renderPopout={() => <SoundmojiVolumeCard />}>
+      <button type="button" className="soundVolumeButton wc-focus-ring" aria-label={t("19lt24")}><VoiceNormalIcon size="md" color="currentColor" /></button>
+    </Popout>
+  </span></Tooltip>;
+  const Icon = muted ? VoiceXIcon : VoiceNormalIcon;
+  return <span className="soundVolume">
+    <button type="button" className="soundVolumeButton wc-focus-ring" aria-label={t("wQKOBb")} onClick={(event) => openSoundVolumeMenu(event, guildId)}>
+      <Icon size="md" color="currentColor" />
+    </button>
+  </span>;
+}
+
+interface SearchProps {
+  mode: SoundMode;
+  guildId?: string | null;
+  search: string;
+  update(value: string): void;
+  close(): void;
+}
+
+function SoundSearch({ mode, guildId, search, update, close }: SearchProps) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (mode === "chat" || isPhone()) return;
     const frame = requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
   }, [mode]);
-  return <div className="gifHeader">
+  return <div className="gifHeader soundHeader">
     <SearchBar inputRef={input} query={search} onChange={update} placeholder={t("sKt3xS")} size="md" autoFocus={mode === "chat" && !isPhone()} />
-    <Button variant="icon-only" size="small" icon={VoiceNormalIcon} aria-label={t(mode === "chat" ? "19lt24" : "kbFsAD")}
-      aria-expanded={volume} onClick={toggle} />
-    {mode !== "chat" && <Button size="small" variant="icon-only" icon={XLargeIcon} aria-label={t("ti7FrI")} onClick={close} />}
-    {volume && <div className="soundmojiGain">{mode === "chat" ? <SoundmojiVolume compact /> : <SoundboardVolume />}</div>}
+    <VolumeButton mode={mode} guildId={guildId} />
+    {mode !== "chat" && isPhone() && <Button size="small" variant="icon-only" icon={XLargeIcon} aria-label={t("ti7FrI")} onClick={close} />}
   </div>;
 }
 
-function SectionRail({ sections, selected, fresh, guildId, jump }: {
-  sections: readonly { id: string; title: string }[]; selected?: string; fresh: number; guildId?: string | null; jump(id: string): void;
-}) {
-  return <div className="soundmojiRail scroller-base scroller-none">
-    {sections.map(({ id, title }) => {
-      const label = fresh > 0 && id === guildId ? `${title}, ${t("uXsbSw", { count: fresh })}` : title;
-      return <button key={id} type="button" aria-label={label} aria-pressed={id === selected} title={label} onClick={() => jump(id)}>
-        <SectionIcon id={id} />
-      </button>;
-    })}
+interface RailProps {
+  sections: readonly SoundGroup[];
+  selected?: string;
+  fresh: number;
+  guildId?: string | null;
+  locked: ReadonlySet<string>;
+  jump(id: string): void;
+}
+
+function SectionRail({ sections, selected, fresh, guildId, locked, jump }: RailProps) {
+  const entries = sections.map(({ id, title }): RailEntry => {
+    const added = fresh > 0 && id === guildId && t("uXsbSw", { count: fresh });
+    return { id, kind: getGuild(id) ? "guild" : "icon", label: added ? `${title}, ${added}` : title,
+      tooltip: added ? <><div>{title}</div><div>{added}</div></> : title,
+      render: (chosen, { tile, icon }) => <><SectionIcon id={id} size={getGuild(id) ? tile : icon} selected={chosen} locked={locked.has(id)} />{added && <span className="pickerRailDot" aria-hidden />}</> };
+  });
+  return <PickerRail entries={entries} active={sections.findIndex(({ id }) => id === selected)} onJump={(index) => jump(sections[index].id)} />;
+}
+
+function SectionHeader({ section, folded, fresh, toggle }: { section: SoundGroup; folded: boolean; fresh: boolean; toggle(): void }) {
+  const { id, title, sounds } = section;
+  const redesign = usePickerRedesign().enabled;
+  return <div className="soundmojiHeading">
+    <button type="button" aria-expanded={!folded} onClick={toggle}>
+      <SectionIcon id={id} size={16} />
+      <Text tag="span" variant="body-sm/semibold" color="none" className="soundmojiTitle">{title}</Text>
+      {id === "6" && <TextBadge>{t("oW0eUd")}</TextBadge>}
+      {fresh && <TextBadge>{t("y2b7CA")}</TextBadge>}
+      <ChevronSmallDownIcon size="xs" color="currentColor" className={cx("pickerHeaderChevron", folded && "isCollapsed")} />
+      {redesign && folded && <PreviewStack framed total={sounds.length} items={sounds.slice(0, 3).map((sound) => <SoundIcon key={sound.sound_id} sound={sound} size={20} />)} />}
+    </button>
   </div>;
+}
+
+function SoundInspector({ sound, favorite }: { sound?: SoundboardSound; favorite: boolean }) {
+  if (!sound) return null;
+  const guild = getGuild(sound.guild_id);
+  const icon = sound.emoji_id || sound.emoji_name ? <SoundIcon sound={sound} size={28} /> : <ImageIcon size="custom" width={28} height={28} color="var(--interactive-text-default)" />;
+  return <ExpressionInspector title={sound.name} favorite={favorite} graphic={icon} source={guild && <GuildGlyph guild={guild} />} subtitle={guild?.name} />;
+}
+
+interface SectionsProps extends Omit<BrowserProps, "channelId" | "library" | "notice" | "onSelect"> {
+  sections: SoundGroup[];
+  collapsed: readonly string[];
+  locked: ReadonlySet<string>;
+  lockedIds: ReadonlySet<string>;
+  favorites: ReadonlySet<string>;
+  guildId?: string | null;
+  fresh: ReadonlySet<string>;
+  offers: boolean;
+  toggle(id: string): void;
+  inspect(sound: SoundboardSound): void;
+  choose(sound: SoundboardSound, keep: boolean): void;
+}
+
+function SoundSections(props: SectionsProps) {
+  const { sections, collapsed, locked, lockedIds, favorites, guildId, fresh, offers, mode, playback, onMenu, disabled, onClose, toggle, inspect, choose } = props;
+  const lastLocked = offers ? sections.findLastIndex(({ id }) => locked.has(id)) : -1;
+  return sections.map((section, index) => {
+    const { id, sounds } = section;
+    const folded = collapsed.includes(id);
+    const nitro = offers && locked.has(id);
+    const end = offers && index === sections.length - 1 ? "last" : index === lastLocked ? "nitro" : undefined;
+    return <section key={id} data-sound-section={id} data-locked={nitro} data-end={end} aria-label={section.title}>
+      {nitro && !locked.has(sections[index - 1]?.id) && <NitroDivider />}
+      <div className={cx("soundSectionBody", nitro && "pickerLocked")}>
+        <SectionHeader section={section} folded={folded} fresh={fresh.size > 0 && id === guildId} toggle={() => toggle(id)} />
+        {!folded && <ul className="soundmojiGrid">
+          {sounds.map((sound) => <SoundTile key={sound.sound_id} sound={sound} mode={mode} onMenu={onMenu} disabled={disabled} fresh={fresh.has(sound.sound_id)}
+            lock={mode === "chat" || !lockedIds.has(sound.sound_id) ? undefined : nitro ? "section" : "always"}
+            playing={playback.playing === sound.sound_id} favorite={favorites.has(sound.sound_id)}
+            inspect={inspect} choose={choose} play={playback.play} stop={playback.stop} />)}
+          {guildId === id && <AddSound id={id} onClose={onClose} />}
+        </ul>}
+      </div>
+    </section>;
+  });
+}
+
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useProto(collapsedPath, empty);
+  const toggle = (id: string) => setCollapsed(collapsed.includes(id) ? collapsed.filter((key) => key !== id) : [...collapsed, id]);
+  return { collapsed, toggle };
 }
 
 export function SoundBrowser({ mode, library, channelId, onSelect, onClose, playback, onMenu, disabled, notice }: BrowserProps) {
   const [search, setSearch] = usePickerQuery();
-  const [volume, setVolume] = useState(false);
   const [inspected, inspect] = useState<SoundboardSound>();
-  const listRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState("");
-  const [collapsed, setCollapsed] = useProto(collapsedPath, empty);
-  const channel = useChannel(channelId);
-  const [fresh] = useState(() => mode === "voice" ? newSoundCount(channel?.guild_id) : 0);
+  const [pending, setPending] = useState<string>();
+  const { collapsed, toggle } = useCollapsed();
+  const redesign = usePickerRedesign().enabled;
+  const guildId = useChannel(channelId)?.guild_id;
+  const [fresh] = useState(() => new Set(mode === "voice" ? newSounds(guildId).map((sound) => sound.sound_id) : []));
   const query = search.trim();
-  const { list, favorites, locked, lockedIds } = useSections(library.groups, channel?.guild_id, query, mode === "entrance");
-  useEscapeLayer(() => setSearch(""), search !== "" && !volume);
-  useEscapeLayer(() => setVolume(false), volume);
-  const selected = list.some((item) => item.id === active) ? active : list[0]?.id;
-  const highlighted = inspected && list.some((section) => section.sounds.includes(inspected)) ? inspected : undefined;
-  const jump = (id: string) => {
-    if (collapsed.includes(id)) setCollapsed(collapsed.filter((key) => key !== id));
-    setActive(id);
-    listRef.current?.querySelector(`[data-sound-section="${id}"]`)?.scrollIntoView({ block: "start" });
-  };
+  const { list, shown, favorites, premium, locked, lockedIds } = useSections(library.groups, guildId, query, mode === "entrance");
+  const nav = useListScroll(shown, query);
+  const offers = !premium && locked.size > 0;
+  useEscapeLayer(() => setSearch(""), search !== "");
+  useEffect(() => {
+    if (!pending || query) return;
+    setPending(undefined);
+    nav.list.current?.querySelector(`[data-sound-section="${pending}"]`)?.scrollIntoView({ block: "start" });
+  }, [pending, query]);
+  function jump(id: string) {
+    if (collapsed.includes(id)) toggle(id);
+    nav.setActive(id);
+    setSearch("");
+    setPending(id);
+  }
   const [offered, offer] = useState(false);
   useEscapeLayer(() => offer(false), offered);
   const open = () => upsell(onClose);
-  const choose = (sound: SoundboardSound, keep: boolean) => {
+  function choose(sound: SoundboardSound, keep: boolean) {
     if (lockedIds.has(sound.sound_id)) return offer(true);
     if (mode === "chat" && (!channelId || !canInsertSoundmoji(channelId, sound))) return;
     onSelect(sound);
     if (!keep && mode === "chat") onClose();
-  };
+  }
   const panel = mode === "chat" ? { id: "soundmoji-picker-tab-panel", role: "tabpanel" } : undefined;
-  return <div className="soundmojiPicker" {...panel} onKeyDown={(event) => {
+  if (library.loading) return <div className="soundmojiPicker" {...panel}><Spinner className="soundmojiLoading" aria-label={t("pfChQr")} /></div>;
+  const highlighted = inspected && shown.some((section) => section.sounds.includes(inspected)) ? inspected : shown[0]?.sounds[0];
+  return <div className={cx("soundmojiPicker", redesign && "pickerChrome")} data-mode={mode} {...panel} onKeyDown={(event) => {
     if (event.key === "Enter" && mode === "voice" && event.target instanceof HTMLInputElement) return;
-    navigatePicker(event, ".soundInsert, .soundUpload:enabled");
+    navigatePicker(event, ".soundInsert, .soundUpload");
   }}>
-    <SoundSearch mode={mode} search={search} volume={volume} toggle={() => setVolume(!volume)} close={onClose} update={(value) => {
+    <SoundSearch mode={mode} guildId={guildId} search={search} close={onClose} update={(value) => {
       if (mode !== "chat") playback.stop();
-      setSearch(value); setVolume(false); setActive(""); inspect(undefined);
+      setSearch(value); nav.setActive(""); inspect(undefined);
     }} />
-    <div className="soundmojiPickerBody" onPointerDown={() => setVolume(false)}>
-      {!query && <SectionRail sections={list} selected={selected} fresh={fresh} guildId={channel?.guild_id} jump={jump} />}
-      <div key={query} ref={listRef} className="soundmojiList scroller-base scroller-thin" onScroll={(event) => setActive(sectionAtTop(event.currentTarget))}>
-        {notice}
-        {library.loading && <Spinner type="pulsingEllipsis" aria-label={t("pfChQr")} />}
-        {library.error && <div role="alert">{library.error} <Button size="small" onClick={library.retry}>{t("w3ND8L")}</Button></div>}
-        {!library.loading && !library.error && !list.length && <div className="noResults body-md/medium">{t("bgDdNK")}</div>}
-        {list.map(({ id, title, sounds }, index) => {
-          const folded = !query && collapsed.includes(id);
-          const premium = locked.has(id);
-          const Chevron = folded ? ChevronSmallRightIcon : ChevronSmallDownIcon;
-          return <section key={id} data-sound-section={id} aria-label={title}>
-            {premium && !locked.has(list[index - 1]?.id) && <div className="soundmojiLocked">
-              <NitroWheelIcon size="sm" />{tx("tw/SSq", { nitroTierName: t("Ipxkog"), $link: (text, key) =>
-                <button type="button" key={key} onClick={open}>{text}</button> })}
-            </div>}
-            <button type="button" className="soundmojiHeading" disabled={!!query} aria-expanded={!folded} onClick={() => setCollapsed(folded ? collapsed.filter((key) => id !== key) : [...collapsed, id])}>
-              {!query && <Chevron size="xs" />}{title}{premium && <LockIcon size="xs" />}
-            </button>
-            {!folded && <div className="soundmojiGrid">
-              {sounds.map((sound) => <SoundTile key={sound.sound_id} sound={sound} locked={lockedIds.has(sound.sound_id)} mode={mode} onMenu={onMenu} disabled={disabled}
-                playing={playback.playing === sound.sound_id} favorite={favorites.has(sound.sound_id)}
-                inspect={inspect} choose={choose} play={playback.play} stop={playback.stop} />)}
-              {channel?.guild_id === id && <AddSound id={id} empty={!sounds.length} onClose={onClose} />}
-            </div>}
-          </section>;
-        })}
+    <div className="soundmojiPickerBody">
+      {notice}
+      {playback.error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert" className="soundmojiError">{playback.error}</Text>}
+      <LibraryError library={library} />
+      <div className="soundmojiListWrapper">
+        {query && !shown.length && <div className="pickerNoResults">{t("bgDdNK")}</div>}
+        <div key={query} ref={nav.list} className="soundmojiList scroller-base scroller-thin" onScroll={nav.scroll}>
+          <SoundSections sections={shown} collapsed={collapsed} locked={locked} lockedIds={lockedIds} favorites={favorites} guildId={guildId} fresh={fresh} offers={offers}
+            mode={mode} playback={playback} onMenu={onMenu} disabled={disabled} onClose={onClose} toggle={toggle} inspect={inspect} choose={choose} />
+        </div>
+        {offers && <NitroPill text="tw/SSq" visible={nav.lockedVisible} onOpen={open} />}
       </div>
     </div>
-    {offered && <ExpressionUpsell title={t(mode === "chat" ? "rZEEvU" : "jGDYF0")} text={t(mode === "chat" ? "ZPNG5A" : "grL/hg")} close={() => offer(false)} buy={open} />}
-    <div className="soundmojiInspector" aria-live="polite">
-      {playback.error ? <span role="alert">{playback.error}</span> : highlighted && <>
-        <SoundIcon sound={highlighted} /><strong>{highlighted.name}</strong>{favorites.has(highlighted.sound_id) && <StarIcon size="xs" />}
-        {getGuild(highlighted.guild_id)?.name}
-      </>}
-    </div>
+    {!(redesign && query) && <SectionRail sections={list} selected={query ? undefined : nav.selected} fresh={fresh.size} guildId={guildId} locked={offers ? locked : noLocks} jump={jump} />}
+    {(query || redesign) && <SoundInspector sound={highlighted} favorite={!!highlighted && favorites.has(highlighted.sound_id)} />}
+    {offered && <ExpressionUpsell title={t(mode === "chat" ? "rZEEvU" : "jGDYF0")} text={t(mode === "chat" ? "ZPNG5A" : "grL/hg")} graphic="sound" close={() => offer(false)} buy={open} />}
   </div>;
 }

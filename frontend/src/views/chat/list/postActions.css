@@ -55,4 +55,5 @@
 .reportTools { display: flex; gap: 4px; }
 .postRepliesDivider { background: var(--border-subtle); height: 8px; margin-bottom: 16px; }
 .postPrompt { background: var(--background-mod-normal); border-radius: 12px; display: flex; gap: 16px; margin: 16px; max-width: 448px; padding: 12px; position: relative; }
+.postPromptWave { flex: none; height: 40px; width: 40px; }
 .postPrompt::after { border-inline: 10px solid transparent; border-top: 10px solid var(--background-mod-normal); bottom: -10px; content: ""; inset-inline-start: 100px; position: absolute; }

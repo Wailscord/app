@@ -30,7 +30,7 @@ function VoiceMember({ user, guildId, channelId, size, row = false }: { user: Us
     <img width={size} height={size} src={displayAvatarURL(user, member, guildId, false, size)} alt="" draggable={false} />
     {row && <Text variant="body-sm/medium" tag="span" lineClamp={1}>{name}</Text>}
   </button>;
-  const profile = <Popout position="right" align="top" renderPopout={({ closePopout }) => <UserPopout userId={user.id} guildId={guildId} channelId={channelId} onClose={closePopout} />}>{button}</Popout>;
+  const profile = <Popout position={row ? "left" : "right"} align={row ? "center" : "top"} renderPopout={({ closePopout }) => <UserPopout userId={user.id} guildId={guildId} channelId={channelId} onClose={closePopout} />}>{button}</Popout>;
   return row ? profile : <Tooltip text={name}><span className="voiceInviteFaceTooltip">{profile}</span></Tooltip>;
 }
 
@@ -41,7 +41,7 @@ function VoiceOverflow({ users, guildId, channelId }: { users: User[]; guildId: 
   function open() { clearTimeout(timer.current); setShown(true); }
   function closeSoon() { clearTimeout(timer.current); timer.current = setTimeout(() => setShown(false), 300); }
   const count = users.length - 3;
-  return <Popout shouldShow={shown} onRequestOpen={open} onRequestClose={() => { clearTimeout(timer.current); setShown(false); }} renderPopout={() => <div className="voiceInvitePopover" onMouseEnter={open} onMouseLeave={closeSoon} onFocus={open} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) closeSoon(); }}>
+  return <Popout position="right" shouldShow={shown} onRequestOpen={open} onRequestClose={() => { clearTimeout(timer.current); setShown(false); }} renderPopout={() => <div className="voiceInvitePopover" onMouseEnter={open} onMouseLeave={closeSoon} onFocus={open} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) closeSoon(); }}>
     <Scroller className="voiceInviteUserList" fade role="list" aria-label={t("9Oq93m")}>
       {users.map((user) => <div key={user.id} role="listitem"><VoiceMember user={user} guildId={guildId} channelId={channelId} size={24} row /></div>)}
     </Scroller>
@@ -78,8 +78,8 @@ export function VoiceInviteCard({ channel, guild, users, authorId, own, connecte
       <div className="voiceInviteBody">
         <div className={`voiceInviteContent${users.length === 0 ? " voiceInviteContentFull" : ""}`}>
           <Tooltip text={`${guild.name} / ${channel.name}`}>
-            <button type="button" className="voiceInviteBreadcrumb body-sm/medium" onClick={(event) => { event.stopPropagation(); onVisit(); }}>
-              <ChannelIcon size="custom" width={16} height={16} /><span>{guild.name} / {channel.name}</span><ChevronSmallRightIcon size="custom" width={12} height={12} />
+            <button type="button" className="voiceInviteBreadcrumb body-xs/medium" onClick={(event) => { event.stopPropagation(); onVisit(); }}>
+              <ChannelIcon size="custom" width={12} height={12} /><span>{guild.name} / {channel.name}</span><ChevronSmallRightIcon size="custom" width={12} height={12} />
             </button>
           </Tooltip>
           <div className="voiceInviteLabels"><Text variant="body-md/medium" lineClamp={3}>{label}</Text>{users.length === 0 && <Text variant="body-sm/normal" color="text-muted">{t("wM2WTM")}</Text>}</div>

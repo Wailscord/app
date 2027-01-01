@@ -1,20 +1,42 @@
+.expressionUpsellScrim { background-color: var(--background-scrim); inset: 0; position: fixed; z-index: 1000; }
 .expressionUpsell {
   align-items: center;
-  background: linear-gradient(140deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)), var(--background-surface-high);
+  background-color: var(--background-base-low);
   border-radius: var(--radius-sm);
+  bottom: 0;
   box-sizing: border-box;
-  color: var(--white);
   display: flex;
   flex-direction: column;
-  font-size: 14px;
-  gap: 16px;
-  inset: 0;
-  justify-content: center;
-  padding: 56px;
+  isolation: isolate;
   position: absolute;
-  text-align: center;
-  z-index: 101;
+  width: 100%;
+  z-index: 1001;
 }
-.expressionUpsell strong { font-size: 22px; }
-.expressionUpsell p { font-size: 16px; line-height: 1.4; margin: 0; }
-.expressionUpsellClose { background: none; border: 0; color: inherit; cursor: pointer; display: grid; inset-inline-end: 16px; padding: 0; position: absolute; top: 16px; }
+.expressionUpsell::before {
+  background: linear-gradient(270deg in oklab, var(--expressive-gradient-nitro-pink-end) 0, var(--expressive-gradient-nitro-pink-start) 100%);
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  mask-image: radial-gradient(100% 100% at 50% 100%, transparent 60%, var(--black) 100%);
+  position: absolute;
+  z-index: -1;
+}
+.expressionUpsell .expressionUpsellClose { color: var(--interactive-text-active); inset-inline-end: 0; margin: var(--space-16); position: absolute; top: 0; z-index: 1; }
+.expressionUpsell[data-color=green]::before { background: linear-gradient(270deg in oklab, var(--expressive-gradient-green-end) 0, var(--expressive-gradient-green-start) 100%); }
+.expressionUpsellContent {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-32) var(--space-32) var(--space-12);
+  text-align: center;
+  width: 100%;
+}
+.expressionUpsellGraphic { align-items: center; box-sizing: border-box; display: flex; justify-content: center; padding: 20px 0 16px; width: 100%; }
+.expressionUpsellGraphic > video { aspect-ratio: 16 / 9; max-height: 100%; width: 100%; }
+.expressionUpsellGraphic > img { height: auto; max-width: 100%; }
+.expressionUpsell .expressionUpsellTitle { margin: var(--space-32) 0 var(--space-16); max-width: 250px; }
+.expressionUpsellText { max-width: 380px; }
+.expressionUpsellFooter { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: var(--space-8); padding: var(--space-8) var(--space-32) var(--space-32); width: 100%; }
+.phone .expressionUpsell .expressionUpsellTitle { margin-top: 0; }
+.phone .expressionUpsellFooter { padding-inline: var(--space-16); }

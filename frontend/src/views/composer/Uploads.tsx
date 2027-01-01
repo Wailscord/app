@@ -9,6 +9,7 @@ import { t, tx } from "@/i18n";
 import { openModal } from "@/views/menus/shared";
 import { assetURL, formatFileSize } from "@/utils";
 import { formatDate } from "@/utils/dates";
+import { attachmentFileIcon } from "@/views/chat/accessories/fileTypes";
 import { MediaViewer } from "@/views/chat/accessories/media";
 import { ClipStill } from "@/views/clips/ClipStill";
 import { savedRevision, useClipLibrary } from "@/views/clips/library";
@@ -17,46 +18,28 @@ import { useComposerStore, type PendingClip, type PendingUpload, type TrayUpload
 import { useTrayProgress } from "./transferProgress";
 import "./uploadProgress.css";
 
-const FILE_ICONS: Record<string, string> = {
-  video: "98178bd2173d947a",
-  acrobat: "a42338c030af6d9c",
-  archive: "f89b66e97ea52ba7",
-  code: "f4bad77442422ded",
-  document: "9ebe3ef63aafee84",
-  spreadsheet: "b8ca4488a6d443bc",
-  webcode: "6e688b0c124e0ca8",
-  audio: "a6db1d05d35f13d0",
-  unknown: "94660b205108a49f",
-};
-
-function classify(file: File): string {
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (file.type.startsWith("video/")) return "video";
-  if (file.type.startsWith("audio/")) return "audio";
-  if (ext === "pdf") return "acrobat";
-  if (["zip", "rar", "7z", "tar", "gz"].includes(ext)) return "archive";
-  if (["html", "css", "xml"].includes(ext)) return "webcode";
-  if (["js", "ts", "go", "py", "rs", "c", "cpp", "java", "json", "sh"].includes(ext)) return "code";
-  if (["csv", "xls", "xlsx", "ods"].includes(ext)) return "spreadsheet";
-  if (["txt", "md", "doc", "docx", "rtf"].includes(ext)) return "document";
-  return "unknown";
+function uploadIcon(file: File) {
+  if (file.type.startsWith("image/vnd.adobe.photoshop")) return assetURL("1084490cf680dd7c.svg");
+  if (file.type.startsWith("image/svg+xml")) return assetURL("6e688b0c124e0ca8.svg");
+  if (file.type.startsWith("video/")) return assetURL("98178bd2173d947a.svg");
+  return assetURL(attachmentFileIcon(file.name).asset);
 }
 
 function EditUploadModal({ channelId, upload, onClose }: { channelId: string; upload: PendingUpload; onClose(): void }) {
   const preview = upload.preview ? <AttachmentPreview src={upload.preview} /> :
-    <img height={130} width={100} alt="" src={assetURL(`${FILE_ICONS[classify(upload.file)]}.svg`)} />;
+    <img height={130} width={100} alt="" src={uploadIcon(upload.file)} />;
   return <ModifyAttachment initial={upload} preview={preview} allowDescription={/^(image|video)\//.test(upload.file.type)} allowSpoiler={!upload.isThumbnail}
     onClose={onClose} onSave={(details) => useComposerStore.getState().updateUpload(channelId, upload.id, details)} />;
 }
 
-function VideoPreview({ file, className }: { file: File; className: string }) {
+function VideoPreview({ file, className, onError }: { file: File; className: string; onError(): void }) {
   const attach = useCallback((video: HTMLVideoElement | null) => {
     if (!video) return;
     const url = URL.createObjectURL(file);
     video.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return <video ref={attach} className={className} aria-hidden muted playsInline preload="metadata" />;
+  return <video ref={attach} className={className} aria-hidden muted playsInline preload="metadata" onError={onError} />;
 }
 
 function ClipUpload({ upload, disabled }: { upload: PendingClip; disabled: boolean }) {
@@ -88,21 +71,25 @@ function OpenUpload({ upload: { filename, description: alt }, src, children }: {
     onClick={() => openModal((close) => <MediaViewer hideMediaOptions item={{ url: src, filename, description: alt, videoSrc: null }} onClose={close} />)}>{children}</button>;
 }
 
-export function UploadPreview({ upload, compact = false }: { upload: TrayUpload; compact?: boolean }) {
-  if (upload.clip) return null;
+export function UploadPreview({ upload }: { upload: TrayUpload }) {
+  return upload.clip ? null : <FilePreview upload={upload} />;
+}
+
+function FilePreview({ upload }: { upload: PendingUpload }) {
   const spoiler = upload.spoiler || upload.filename.startsWith("SPOILER_");
-  const video = compact && upload.file.type.startsWith("video/");
+  const [broken, setBroken] = useState(false);
+  const video = !broken && upload.file.type.startsWith("video/");
   const mediaClass = cx("uploadMedia", spoiler && "uploadSpoiler");
-  const alt = compact && upload.description;
+  const alt = upload.description && (upload.preview || video);
   return <span className="mediaContainer">
     {upload.preview || video ? (
       <span className="spoilerWrapper">
         {upload.preview
           ? <OpenUpload upload={upload} src={upload.preview}><img className={mediaClass} src={upload.preview} alt={upload.description || t("lduvqL")} /></OpenUpload>
-          : <VideoPreview file={upload.file} className={mediaClass} />}
+          : <VideoPreview file={upload.file} className={mediaClass} onError={() => setBroken(true)} />}
       </span>
     ) : (
-      <img className="uploadIcon" src={assetURL(`${FILE_ICONS[classify(upload.file)]}.svg`)} draggable={false} alt="" />
+      <img className="uploadIcon" src={uploadIcon(upload.file)} draggable={false} alt="" />
     )}
     {(spoiler || alt) && <span className="uploadTags">
       {alt && <span className="altTag">{t("QEW81z")}</span>}
@@ -151,7 +138,7 @@ function TrayCard({ channelId, upload, compact = false, disabled = false, childr
     <li className="upload" tabIndex={disabled ? -1 : 0} aria-label={compact ? upload.filename : undefined}
       onKeyDown={(compact || upload.clip) && !disabled ? handleKey : undefined}>
       <div className="uploadContainer">
-        {children ?? <UploadPreview upload={upload} compact={compact} />}
+        {children ?? <UploadPreview upload={upload} />}
         {!compact && !upload.clip && <div className="filenameContainer" aria-hidden>
           <div className="uploadFilename body-sm/normal">{upload.filename}</div>
         </div>}
@@ -276,10 +263,10 @@ export function UploadArea({ container, destination, title, instructions, draggi
               <img className="uploadDropIcon one" src={assetURL("5dea307a4037ec4e.svg")} draggable={false} alt="" />
             </div>
             <div className="wrapThree">
-              <img className="uploadDropIcon three" src={assetURL(`${FILE_ICONS.code}.svg`)} draggable={false} alt="" />
+              <img className="uploadDropIcon three" src={assetURL("f4bad77442422ded.svg")} draggable={false} alt="" />
             </div>
             <div className="wrapTwo">
-              <img className="uploadDropIcon two" src={assetURL(`${FILE_ICONS.document}.svg`)} draggable={false} alt="" />
+              <img className="uploadDropIcon two" src={assetURL("9ebe3ef63aafee84.svg")} draggable={false} alt="" />
             </div>
           </div>
           <div className="uploadTitle">{dragging === "instant" ? t("h76ulG") : title ?? tx("dYP2Fc", { destination })}</div>

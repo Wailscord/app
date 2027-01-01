@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button, Checkbox, ContextMenu, Modal, openContextMenu, Popout, Select, Text, TextArea, TextInput, Tooltip } from "@/components/common";
 import type { Channel } from "@/discord/types";
-import { CalendarPlusIcon, PlusSmallIcon, ReactionIcon, TrashIcon } from "@/icons";
+import { CalendarPlusIcon, PencilIcon, PlusSmallIcon, ReactionIcon, TrashIcon } from "@/icons";
 import { t } from "@/i18n";
 import {
   getCurrentUserId, getDraft, isPrivateChannel, setDraft, useCan, useChannel,
@@ -11,7 +11,7 @@ import { createPoll } from "@/stores/actions/creation";
 import { ActionError } from "@/stores/actions/messages";
 import { useAccess } from "@/stores/channelAccess";
 import { guildVerification } from "@/stores/guildVerification";
-import { threadCreationRights } from "@/views/threads/browser";
+import { threadCreationRights, threadDraft } from "@/views/threads/browser";
 import { channelPath, getRoute, navigate } from "@/router";
 import { useUIState, type ThreadOrigin } from "@/views/uiState";
 import { Permissions } from "@/utils";
@@ -33,12 +33,13 @@ interface CreationModalProps {
   check?: () => boolean;
   children: ReactNode;
   footer?(busy: boolean): ReactNode;
+  footerInput?(busy: boolean): ReactNode;
   onClosing?: () => false | void;
   onClose(): void;
   onSubmit(): Promise<void>;
 }
 
-function CreationModal({ title, action, valid, check, children, footer, onClosing, onClose, onSubmit }: CreationModalProps) {
+function CreationModal({ title, action, valid, check, children, footer, footerInput, onClosing, onClose, onSubmit }: CreationModalProps) {
   const formId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -61,7 +62,7 @@ function CreationModal({ title, action, valid, check, children, footer, onClosin
       onClosing={onClosing}
       onClose={onClose}
       dismissable={!busy}
-      className={footer != null ? "composerPollModal" : undefined}
+      footerInput={footerInput?.(busy)}
       footer={<>
         {footer?.(busy) ?? <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>}
         <Button type="submit" form={formId} disabled={!valid || busy} submitting={busy}>{action}</Button>
@@ -157,8 +158,8 @@ function PollDialog({ channel, onClose }: CreationProps) {
         }
         if (timestamp) scheduledToast(timestamp);
       }}
+      footerInput={(busy) => <Checkbox disabled={busy} checked={allowMultiSelect} onChange={setAllowMultiSelect}>{t("Ux+iQU")}</Checkbox>}
       footer={(busy) => <>
-        <Checkbox disabled={busy} checked={allowMultiSelect} onChange={setAllowMultiSelect}>{t("Ux+iQU")}</Checkbox>
         {(timestamp || canSchedule || isPrivateChannel(channel)) && <Tooltip text={label}>
           <Button variant={timestamp ? "success" : "secondary"} icon={CalendarPlusIcon} aria-label={label} disabled={busy} onClick={pickTime} />
         </Tooltip>}
@@ -174,17 +175,18 @@ function PollDialog({ channel, onClose }: CreationProps) {
   );
 }
 
-function AnswerEmoji({ channel, emoji, answerNumber, onChange }: { channel: Channel; emoji?: PickedEmoji; answerNumber: number; onChange(emoji?: PickedEmoji): void }) {
-  const [picking, setPicking] = useState(false);
+function AnswerEmoji({ channel, emoji, answerNumber, picking, setPicking, onChange }: {
+  channel: Channel; emoji?: PickedEmoji; answerNumber: number; picking: boolean; setPicking(open: boolean): void; onChange(emoji?: PickedEmoji): void;
+}) {
   const button = !emoji ? <Button size="small" variant="icon-only" icon={ReactionIcon} aria-label={t("emdpNo", { answerNumber })} />
-    : <button type="button" className="button icon-only textInputIconButton" aria-haspopup="menu" aria-label={t("ncOAha", { emojiName: emoji.name ?? "", answerNumber })}
+    : <button type="button" className="button icon-only textInputIconButton composerPollEmoji" aria-haspopup="menu" aria-label={t("ncOAha", { emojiName: emoji.name ?? "", answerNumber })}
       onClick={(event) => {
         event.stopPropagation();
         openContextMenu(event, (close) => <ContextMenu aria-label={t("cV+h7B")} onClose={close} items={[
           { type: "item", id: "poll-media-replace", label: t("CZeRhU"), action: () => setPicking(true) },
           { type: "item", id: "poll-media-delete", label: t("IhMxgu"), color: "danger", action: () => onChange() },
         ]} />);
-      }}><AccessoryEmoji emoji={emoji} /></button>;
+      }}><AccessoryEmoji emoji={emoji} /><PencilIcon size="custom" width={16} height={16} aria-hidden /></button>;
   return <Popout animation="none" spacing={2} shouldShow={picking} onRequestOpen={() => { if (!emoji) setPicking(true); }} onRequestClose={() => setPicking(false)}
     renderPopout={({ closePopout }) => <EmojiPicker guildId={channel.guild_id} channelId={channel.id} onSelect={onChange} onClose={closePopout} />}>
     {button}
@@ -201,6 +203,9 @@ interface PollAnswersProps {
 
 function PollAnswers({ channel, answers, setAnswers, errors, inputs }: PollAnswersProps) {
   const nextId = useRef(2);
+  const [picking, setPicking] = useState<number>();
+  const add = useRef<HTMLButtonElement>(null);
+  const removals = useRef<(HTMLButtonElement | null)[]>([]);
   const addAnswer = () => {
     if (answers.length < 10) setAnswers([...answers, { id: nextId.current++, text: "" }]);
   };
@@ -222,23 +227,31 @@ function PollAnswers({ channel, answers, setAnswers, errors, inputs }: PollAnswe
               error={errors[id]}
               onChange={(value) => update(index, { text: value })}
               onKeyDown={(event) => {
+                if (event.key.toLowerCase() === "e" && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  return setPicking(picking === id ? undefined : id);
+                }
                 if (event.key !== "Enter" || event.metaKey || event.ctrlKey || event.nativeEvent.isComposing) return;
                 event.preventDefault();
                 if (index + 1 < answers.length) inputs.current[index + 1]?.focus();
                 else addAnswer();
               }}
-              prefix={<AnswerEmoji channel={channel} emoji={emoji} answerNumber={index + 1} onChange={(value) => {
+              prefix={<AnswerEmoji channel={channel} emoji={emoji} answerNumber={index + 1} picking={picking === id}
+                setPicking={(open) => setPicking(open ? id : undefined)} onChange={(value) => {
                 update(index, { emoji: value });
                 inputs.current[index]?.focus();
               }} />}
-              trailing={answers.length > 1 && <Button size="small" variant="icon-only" icon={TrashIcon} aria-label={t("22fjEc", number)} onClick={() => {
-                (inputs.current[index + 1] ?? inputs.current[index - 1])?.focus();
-                setAnswers(answers.toSpliced(index, 1));
-              }} />}
+              trailing={answers.length > 1 && <Button ref={(button) => { removals.current[index] = button; }} size="small" variant="icon-only" icon={TrashIcon}
+                aria-label={t("22fjEc", number)} onClick={() => {
+                  if (answers.length === 2) add.current?.focus();
+                  else removals.current[index === answers.length - 1 ? index - 1 : index + 1]?.focus();
+                  setAnswers(answers.toSpliced(index, 1));
+                }} />}
             />
           );
         })}
-        {answers.length < 10 && <Button variant="secondary" icon={PlusSmallIcon} onClick={addAnswer}>{t("B2Uvme")}</Button>}
+        {answers.length < 10 && <Button ref={add} className="composerPollAdd" variant="secondary" icon={PlusSmallIcon} onClick={addAnswer}>{t("B2Uvme")}</Button>}
       </div>
   );
 }
@@ -248,6 +261,12 @@ export function openCreateThread(channel: Channel, origin?: ThreadOrigin) {
   if (!account || !threadCreationRights(channel, origin != null && "messageId" in origin)) return;
   const route = getRoute();
   if (route.name !== "channel" || route.channelId !== channel.id) navigate(channelPath(channel.guild_id ?? null, channel.id));
+  const draft = threadDraft(channel.id);
+  if (!getDraft(draft)) {
+    const text = getDraft(channel.id);
+    setDraft(channel.id, "");
+    setDraft(draft, text);
+  }
   useUIState.getState().setSidePanel(channel.id, { kind: "createThread", origin, account });
 }
 

@@ -6,6 +6,6 @@
 .threadAccessoryBottom { align-items: center; display: flex; margin-top: 2px; }
 .threadAccessorySnippet { align-items: center; display: flex; min-width: 0; overflow: hidden; -webkit-user-select: none; user-select: none; white-space: nowrap; }
 .threadAccessoryTime { color: var(--text-muted); flex-shrink: 0; margin-inline-start: 8px; }
-.chatMessage.cozy.hasThread::after { border: solid var(--border-subtle); border-end-start-radius: 8px; border-width: 0 0 2px 2px; bottom: 29px; content: ""; inset-inline-start: 35px; position: absolute; top: 48px; width: 32px; }
+.chatMessage.cozy.hasThread::after { border: solid var(--spine-default); border-end-start-radius: 8px; border-width: 0 0 2px 2px; bottom: 29px; content: ""; inset-inline-start: 35px; position: absolute; top: 48px; width: 32px; }
 .chatMessage.cozy.hasThread.systemMessage::after { top: 28px; }
 .chatMessage.cozy.hasThread.hasReply::after { top: 70px; }

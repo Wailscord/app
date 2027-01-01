@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal } from "@/components/common";
+import { Button, Modal, TextButton } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { UploadRefused } from "@/platform/uploadRefused";
@@ -62,8 +62,7 @@ function AddPostMedia({ channel, uploads, send, close }: { channel: Channel; upl
       close();
     }
   }
-  return <Modal title={t("+SZF6S")} subtitle={t("0Ycgw5")} onClose={close} dismissable={!busy} footer={<>
-    <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
+  return <Modal title={t("+SZF6S")} subtitle={t("0Ycgw5")} onClose={close} dismissable={!busy} footerInput={<TextButton variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</TextButton>} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => { close(); send(); }}>{t("8rKVHL")}</Button>
     <Button autoFocus submitting={busy} onClick={() => void add()}>{t("d611xH")}</Button>
   </>}>

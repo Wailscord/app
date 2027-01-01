@@ -1,0 +1,5 @@
+.destinationIcon { display: block; flex: none; height: 32px; width: 32px; }
+.destinationIcon > svg { display: block; }
+.destinationIcon img { border-radius: var(--radius-sm); display: block; }
+.destinationAcronym { align-items: center; background: var(--background-mod-strong); border-radius: var(--radius-sm); color: var(--text-default); display: flex; font-weight: 500; height: 24px; justify-content: center; line-height: 1.2em; white-space: nowrap; width: 24px; }
+.destinationIcon .destinationType { background: var(--background-mod-strong); border-radius: 50%; box-sizing: content-box; color: var(--text-subtle); margin-block-start: -15px; margin-inline-start: 12px; overflow: visible; padding: 4px; position: relative; }

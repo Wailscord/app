@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Button, Field, Modal, Select, Text, TextInput, useFieldIds } from "@/components/common";
+import { Button, Field, Modal, Select, Text, useFieldIds } from "@/components/common";
 import { getLocale, t } from "@/i18n";
 import { localInstant, localTime, TIMESTAMP_STYLES } from "@/utils/dates";
 import { useExperimentBucket } from "@/stores/experiments";
+import { DateField, TimeField } from "@/views/events/DateTimeFields";
 import { openModal } from "@/views/menus/shared";
 import "./schedule.css";
 
@@ -45,8 +46,8 @@ function TimestampDialog({ timestamp, format: initial, inserting, onSave, close 
     <Button disabled={!valid} onClick={() => { onSave(`<t:${Math.floor(ms / 1000)}:${format}>`); close(); }}>{t("R3BPH+")}</Button>
   </>}>
     <div className="scheduleFields">
-      <TextInput type="date" label={t("pSZKvM")} required value={day} onChange={setDay} />
-      <TextInput autoFocus type="time" step={exact ? 1 : undefined} label={t("GOmEb8")} required
+      <DateField label={t("pSZKvM")} required value={day} onChange={setDay} />
+      <TimeField label={t("GOmEb8")} required interval={30} seconds={exact}
         value={exact ? `${time}:${String(seconds).padStart(2, "0")}` : time}
         onChange={(next) => { setTime(next.slice(0, 5)); if (exact) setSeconds(Number(next.slice(6, 8)) || 0); }} />
     </div>

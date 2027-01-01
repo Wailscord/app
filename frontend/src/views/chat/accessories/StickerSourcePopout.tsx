@@ -10,14 +10,14 @@ import { isJoinedGuild } from "@/stores/guild";
 import { getMessage } from "@/stores/message";
 import { getCurrentUser, useCurrentUser } from "@/stores/user";
 import { animateStickers, useUserSetting } from "@/stores/userSettings";
-import { guildIconURL } from "@/utils/cdn";
 import { messageStickers } from "@/utils/stickers";
 import { StickerImage } from "@/views/expression/StickerImage";
-import { guildAcronym } from "@/views/guilds/ordering";
+import { joinDiscoveredServer } from "@/views/guilds/visitDiscoveredServer";
 import { openNitroPurchase } from "@/views/nitroOrbs";
 import { currentEmojiPackScope, openStickerPack, useHasStickerPackTarget, type EmojiPackScope } from "../emojiPackTarget";
 import { isHistoryMessage } from "../constants";
 import { messageRestriction } from "../restrictions";
+import { SourceGuildIdentity } from "../SourceGuildIdentity";
 import { hasNitroPerk } from "@/discord/nitroPerk";
 import { lookupStickerSource, type StickerSource } from "./stickerSource";
 import "../emojiSource.css";
@@ -60,31 +60,29 @@ export function StickerSourcePopout({ children, ...trigger }: Trigger & Pick<Pop
     }
     void lookupStickerSource(sticker.id, controller.signal, () => current(trigger)).then(finish, () => finish(null));
   }
-  return <Popout shouldShow={lookup?.scope === scope} onRequestOpen={open} onRequestClose={close}
+  return <Popout position="right" shouldShow={lookup?.scope === scope} onRequestOpen={open} onRequestClose={close}
     renderPopout={({ closePopout }) => <StickerDetails {...trigger} source={lookup?.source} close={closePopout} />}>
     {children}
   </Popout>;
 }
 
-function GuildCard({ guild, joined, play }: { guild: Extract<StickerSource, { type: "guild" }>["guild"]; joined: boolean; play: boolean }) {
+interface GuildCardProps {
+  guild: Extract<StickerSource, { type: "guild" }>["guild"];
+  joined: boolean;
+  play: boolean;
+  joinShown: boolean;
+  close(): void;
+}
+
+function GuildCard({ guild, joined, play, joinShown, close }: GuildCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<string>();
-  const icon = guild.icon && guildIconURL({ id: guild.id, icon: guild.icon }, 32, false);
   return <section className="sourceGuild">
-    <Text variant="body-sm/normal">{t(joined ? "kx6pEG" : "pDE7Gb")}</Text>
-    <div className="sourceGuildIdentity">
-      {icon ? <img src={icon} alt="" /> : <span aria-hidden="true">{guildAcronym(guild.name)}</span>}
-      <div>
-        <Text variant="heading-sm/semibold">{guild.name}</Text>
-        <Text variant="body-xs/normal" color="text-subtle">
-          {guild.online != null && <span className="sourceGuildOnline">{t("LC+S+m", { membersOnline: guild.online })}</span>}
-          {t(guild.discoverable ? "inyJqO" : "H29mx4")}
-        </Text>
-      </div>
-    </div>
+    <Text variant="body-sm/normal" color="text-subtle">{t(joined ? "kx6pEG" : "pDE7Gb")}</Text>
+    <SourceGuildIdentity guild={guild} joinShown={joinShown} close={close} />
     {!joined && guild.stickers.length > 0 && <>
       <button type="button" className="sourceGuildMore wc-focus-ring" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t("vtH5hn")}<ChevronSmallDownIcon size="sm" />
+        <Text tag="span" variant="body-xs/normal" color="none">{t("vtH5hn")}</Text><ChevronSmallDownIcon size="xs" />
       </button>
       {expanded && <div className="sourceStickerGrid" role="group" aria-label={guild.name}>
         {guild.stickers.map((item) => <Tooltip key={item.id} text={item.name}>
@@ -109,6 +107,12 @@ function StickerDetails({ source, close, ...trigger }: Trigger & { source?: Stic
   const joined = useAccess(() => isJoinedGuild(guild?.id));
   const local = guild?.id === scope.guildId;
   const visible = guild && (joined || guild.discoverable);
+  const canJoin = visible && !joined && premium;
+  function join() {
+    if (!guild || !current(trigger)) return;
+    close();
+    joinDiscoveredServer(guild.id);
+  }
   function purchase() {
     if (!current(trigger) || hasNitroPerk(getCurrentUser(), 3)) return;
     close();
@@ -141,8 +145,9 @@ function StickerDetails({ source, close, ...trigger }: Trigger & { source?: Stic
             </div>
           </div>
           {visible && !premium && <Button fullWidth size="small" className="sourceEmojiAction" onClick={purchase}>{t("gl/XHJ")}</Button>}
+          {canJoin && <Button fullWidth size="small" autoFocus className="sourceEmojiAction" onClick={join}>{t("riu2R5")}</Button>}
         </div>
-        {visible && <GuildCard guild={guild} joined={joined} play={play} />}
+        {visible && <GuildCard guild={guild} joined={joined} play={play} joinShown={!!canJoin} close={close} />}
       </>}
   </div>;
 }

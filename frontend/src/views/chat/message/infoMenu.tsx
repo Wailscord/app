@@ -1,13 +1,19 @@
 import type { MenuEntry } from "@/components/common";
 import type { Channel, User } from "@/discord/types";
-import { CircleInformationIcon, IdIcon, LinkIcon } from "@/icons";
+import { CircleInformationIcon, StarIcon, StarOutlineIcon } from "@/icons";
 import { t } from "@/i18n";
 import { openContentLink } from "@/markdown/links";
+import { useUsablePacks } from "@/stores/emojiPacks";
 import { getMember, useGuild, useUser, type ClientMessage } from "@/stores";
 import { useFetchedUser } from "@/stores/actions/people";
 import { displayAvatarURL, emojiURL, guildIconURL } from "@/utils";
 import { copyText } from "@/views/menus/shared";
 import { openUserProfileModal } from "@/views/profile/UserProfileModal";
+import { customEmojiById, favoriteKey, favoriteKeys, unicodeByFirstName } from "@/views/expression/emojiData";
+import { toggleFavoriteEmoji, usePickerSettings } from "@/views/expression/pickerSettings";
+import { sheetIcon } from "./popouts";
+
+export interface MessageEmoji { id?: string; name?: string; animated: boolean }
 
 const OWNER_GUILD = "0", OWNER_USER = "1";
 
@@ -25,25 +31,35 @@ export function useInteractionInfo(message: ClientMessage, channel: Channel): Me
   const guildId = channel.guild_id ?? undefined;
   const person = (id: string, user: User, subtext: string): MenuEntry => ({
     type: "item", id, label: user.username, subtext, action: () => openUserProfileModal(user.id, guildId),
-    icon: menuImage(displayAvatarURL(user, getMember(guildId, user.id), guildId, false, 32)),
+    iconLeft: menuImage(displayAvatarURL(user, getMember(guildId, user.id), guildId, false, 32)),
   });
   const children: MenuEntry[] = [];
   const installed = t("ShLXXB", { application: message.author.username });
   if (guild) {
     const icon = guildIconURL(guild, 32);
-    children.push({ type: "item", id: "integration-owner", disabled: true, label: guild.name, subtext: installed, icon: icon ? menuImage(icon) : undefined });
+    children.push({ type: "item", id: "integration-owner", disabled: true, label: guild.name, subtext: installed, iconLeft: icon ? menuImage(icon) : undefined });
   } else if (installer) children.push(person("integration-owner", installer, installed));
   const user = known ?? metadata.user;
   if (user?.username) children.push(person("interaction-user", user as User, t("04gxNg")));
-  return { type: "item", id: "view-interaction-info", label: t("Rjezbz"), icon: CircleInformationIcon, children };
+  return { type: "item", id: "view-interaction-info", label: t("Rjezbz"), icon: sheetIcon(CircleInformationIcon), children };
 }
 
 export function emojiDetails(copyMessage: MenuEntry, emoji: { id: string; animated: boolean }): MenuEntry {
   const link = emojiURL(emoji.id, emoji.animated, 128);
-  return { type: "item", id: "message-details", label: t("IqqJNI"), icon: CircleInformationIcon, children: [
+  return { type: "item", id: "message-details", label: t("IqqJNI"), icon: sheetIcon(CircleInformationIcon), children: [
     copyMessage,
-    { type: "item", id: "copy-item-id", label: t("Ap2oVy"), icon: IdIcon, action: () => copyText(emoji.id) },
-    { type: "item", id: "copy-image-link", label: t("cIoudn"), icon: LinkIcon, action: () => copyText(link) },
-    { type: "item", id: "open-image-link", label: t("gDAM2n"), icon: LinkIcon, action: () => openContentLink(link) },
+    { type: "item", id: "copy-item-id", label: t("Ap2oVy"), action: () => copyText(emoji.id) },
+    { type: "item", id: "copy-image-link", label: t("cIoudn"), action: () => copyText(link) },
+    { type: "item", id: "open-image-link", label: t("gDAM2n"), action: () => openContentLink(link) },
   ] };
+}
+
+export function useFavoriteEmojiItem(emoji: MessageEmoji | undefined): MenuEntry | null {
+  const packs = useUsablePacks();
+  const { favoriteEmojis } = usePickerSettings(emoji != null);
+  const known = emoji?.id ? customEmojiById(packs).get(emoji.id) : emoji?.name ? unicodeByFirstName(emoji.name) : undefined;
+  if (!known) return null;
+  const favorite = favoriteKeys(favoriteEmojis?.emojis ?? []).has(favoriteKey(known));
+  return { type: "item", id: favorite ? "unfavorite" : "favorite", label: t(favorite ? "Ay49KA" : "nNsr67"),
+    icon: sheetIcon(favorite ? StarOutlineIcon : StarIcon), action: () => toggleFavoriteEmoji(known) };
 }

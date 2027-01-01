@@ -21,7 +21,7 @@ export function PendingFiles({ message }: { message: ClientMessage }) {
     <div className="attachmentInner">
       <div className="pendingFilesHeader">
         <span className="pendingFilesName" dir="auto" title={label}>{label}</span>
-        {!failed && upload.sentBytes < upload.totalBytes && <span className="fileSize">{formatFileSize(upload.totalBytes)}</span>}
+        {!failed && upload.sentBytes < upload.totalBytes && <span className="fileSize">{`\u2014 ${formatFileSize(upload.totalBytes)}`}</span>}
       </div>
       {failed ? <div className="fileSize pendingFilesError" role="alert">{t(message.pendingSend?.attachments ? "Q0x94X" : "AUIsQU")}</div>
         : <UploadProgress upload={upload} label={label} />}
@@ -37,7 +37,7 @@ function UploadProgress({ upload, label }: { upload: ChatUpload; label: string }
     {sentBytes >= totalBytes ? <div className="fileSize pendingFilesProcessing" role="status">{t("jfKTes")}</div>
       : <div className="pendingFilesTrack" role="progressbar" aria-label={label} aria-valuenow={percent}><div style={{ width: `${percent}%` }} /></div>}
     {cancel && <Tooltip text={t("ETE/oC")}>
-      <button type="button" className="pendingFilesCancel" aria-label={t("ETE/oC")} onClick={cancel}><XSmallIcon size="sm" color="currentColor" /></button>
+      <button type="button" className="pendingFilesCancel" aria-label={t("ETE/oC")} onClick={cancel}><XSmallIcon size="md" color="currentColor" /></button>
     </Tooltip>}
   </div>;
 }

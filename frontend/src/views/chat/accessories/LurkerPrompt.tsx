@@ -19,9 +19,9 @@ export function LurkerPrompt({ guildId, onClose }: { guildId: string; onClose: (
     <img alt="" src={assetURL("dc0be2895b8884fd.svg")} />
     <div>
       <Heading variant="heading-sm/semibold">{t("GXvlU9")}</Heading>
-      <Text variant="body-sm/normal">{t("d7b1p6")}</Text>
+      <Text variant="body-sm/normal" color="text-default">{t("d7b1p6")}</Text>
       <footer><Button submitting={joining} onClick={() => void join()}>{t("9VLmlZ")}</Button>
-        <Button variant="link" onClick={onClose}>{t("2m+Sqk")}</Button></footer>
+        <button type="button" className="lurkerPrompt-cancel wc-focus-ring" onClick={onClose}>{t("2m+Sqk")}</button></footer>
     </div>
   </div>;
 }

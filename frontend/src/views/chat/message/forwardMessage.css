@@ -19,23 +19,22 @@
   border: none;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--interactive-text-default);
+  color: var(--text-default);
   text-align: start;
   cursor: pointer;
 }
-.forwardRow:enabled:is(:hover, :focus-visible) { background: var(--background-mod-subtle); }
-.forwardRow:disabled { opacity: .55; cursor: not-allowed; }
+.forwardRow:enabled:is(:hover, :focus-visible) { background: var(--interactive-background-hover); }
+.forwardRow:disabled { cursor: not-allowed; }
+.forwardRow:disabled > :first-child { opacity: .5; }
+.forwardThread { align-items: center; display: inline-flex; gap: 2px; max-width: 100%; vertical-align: bottom; }
+.forwardThread > svg { flex: none; }
+.forwardThread > :nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.forwardThreadTime { flex: none; margin-inline-start: 2px; }
 .forwardName, .forwardPreviewContent {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-.forwardChannelIcon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
 }
 .forwardEmpty { padding: 16px 24px; text-align: center; }
 .forwardPreview {
@@ -52,13 +51,14 @@
   inset-inline-start: 0;
   height: 100%;
   width: 4px;
-  border-radius: 4px;
-  background: var(--border-strong);
+  border-radius: 2px;
+  background: var(--border-subtle);
 }
 .forwardPreviewText {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  color: var(--text-subtle);
   line-height: 20px;
   max-height: 40px;
   overflow: hidden;
@@ -66,9 +66,16 @@
   overflow-wrap: anywhere;
 }
 .forwardSummary { display: flex; gap: 6px; align-items: center; color: var(--text-muted); }
-.forwardPreview > img { border-radius: var(--radius-sm); object-fit: cover; }
-.forwardMessageModal .modalActionBarTrailing { width: 100%; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
-.forwardMessageModal .channelTextArea { flex: 1; min-width: 0; margin: 0; --custom-channel-textarea-text-area-height: 38px; }
+.forwardThumbnail { border-radius: 8px; flex: none; height: 56px; overflow: hidden; position: relative; width: 56px; }
+.forwardThumbnail img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.forwardThumbnail[data-video] { background: #000; }
+.forwardThumbnail[data-video] img { opacity: .6; }
+.forwardThumbnail > svg { inset: calc(50% - 12px) auto auto calc(50% - 12px); position: absolute; }
+.forwardPile { flex: none; position: relative; }
+.forwardPile > .forwardThumbnail { mask: url("#svg-mask-forward-attachment-pile-overflow"); }
+.forwardPile > :last-child { align-items: center; background: var(--background-mod-strong); border-radius: 8px; display: flex; height: 16px; inset: auto 0 0 auto; justify-content: center; padding: 4px; position: absolute; width: 16px; }
+.forwardMessageModal .modalActionBar { align-items: flex-start; }
+.forwardMessageModal .channelTextArea { flex: 1 1 60%; min-width: 0; margin: 0; --custom-channel-textarea-text-area-height: 38px; }
 .forwardMessageModal .scrollableContainer { max-height: 88px; }
 .forwardMessageModal .channelTextArea .inner { padding-inline-start: 16px; }
 .forwardFailures { display: flex; flex-direction: column; gap: var(--space-8); }

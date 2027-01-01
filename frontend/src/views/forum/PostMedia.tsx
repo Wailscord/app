@@ -74,7 +74,7 @@ function PostFiles({ channel, tray, disabled, addFiles }: PostMediaProps) {
           onFocus={() => { if (collapsed) setOpen(true); }}
           onClick={() => collapsed ? setOpen(true) : input.current?.click()}>
           {collapsed && uploads ? <>
-            <UploadPreview upload={uploads[0]} compact />
+            <UploadPreview upload={uploads[0]} />
             <span id={badge} className="postMediaBadge body-xs/semibold">{count}</span>
           </> : <ImagePlusIcon size="custom" width={28} height={28} color="currentColor" />}
         </button>
@@ -102,7 +102,7 @@ function PostThumbnail({ tray, disabled, maxMB, channel, content }: PostMediaPro
     onClick={() => input.current?.click()}>
     {count ? <>
       <span className="postThumbnailMosaic" data-count={count} aria-hidden>
-        {previews.map((upload) => <UploadPreview key={upload.id} upload={upload} compact />)}
+        {previews.map((upload) => <UploadPreview key={upload.id} upload={upload} />)}
         {links.map((src) => <img className="uploadMedia" key={src} src={proxied(src)} alt="" />)}
       </span>
       <span className="postThumbnailChange body-xs/medium">

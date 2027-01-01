@@ -6,7 +6,7 @@ import { ThreadIcon } from "@/icons";
 import { getThreadPreview, isArchivedThread, useMember, useMemberColor, useMessageStore, useRelationshipStore, useUser } from "@/stores";
 import { requestMembers } from "@/stores/actions/members";
 import { useCanReadHistory, useChannelBarrier } from "@/stores/channelAccess";
-import { defaultAvatarURL, displayAvatarURL, displayName, relativeTime, timestampFromId } from "@/utils";
+import { defaultAvatarURL, displayAvatarURL, displayName, roleGradientCSS, shortAge, timestampFromId } from "@/utils";
 import { messageRestriction } from "@/views/chat/restrictions";
 import { InlinePreviewIcon, useInlinePreview } from "@/views/chat/message/inlinePreview";
 import { ChannelContextMenu } from "@/views/menus";
@@ -16,8 +16,9 @@ import { ThreadUnreadDot } from "./ThreadUnreadDot";
 function ThreadAuthor({ thread, author, archived }: { thread: Channel; author: User; archived: boolean }) {
   const member = useMember(thread.guild_id, author.id);
   const color = useMemberColor(thread.guild_id, author.id);
-  const colored = useLocalPrefs((s) => s.roleStyle === "username");
-  const name = <span className="threadAuthor" style={{ color: colored ? color?.color : undefined }}>{displayName(author, member)}</span>;
+  const colored = useLocalPrefs((s) => s.roleStyle === "username") ? color : null;
+  const style = colored?.colors ? { backgroundClip: "text", backgroundImage: roleGradientCSS(colored.colors), color: "transparent" } : { color: colored?.color };
+  const name = <span className="threadAuthor" style={style}>{displayName(author, member)}</span>;
   useEffect(() => {
     if (!member && thread.guild_id) requestMembers(thread.guild_id, [author.id]);
   }, [thread.guild_id, author.id, member]);
@@ -36,7 +37,7 @@ function ArchivedActivity({ thread }: { thread: Channel }) {
   return <>
     {owner ? <><ThreadAuthor thread={thread} author={owner} archived /><span className="threadBullet">&bull;</span></> :
       <span className="threadAvatar"><ThreadIcon size="custom" width={10} height={10} /></span>}
-    {t("5Wk9+o", { time: relativeTime(time) })}
+    {t("5Wk9+o", { time: shortAge(time) })}
   </>;
 }
 
@@ -58,7 +59,7 @@ function ActiveActivity({ thread }: { thread: Channel }) {
   const time = thread.last_message_id ? timestampFromId(thread.last_message_id) : thread.thread_metadata?.create_timestamp ?? timestampFromId(thread.id);
   return <>
     {message ? <ThreadSnippet message={message} thread={thread} /> : t("Jmh6n9")}
-    <span className="threadBullet">&bull;</span>{relativeTime(time)}
+    <span className="threadSeparator">&bull;</span>{shortAge(time)}
   </>;
 }
 
@@ -90,9 +91,9 @@ export function ThreadRow({ thread, open, channelName }: { thread: Channel; open
     }}
     onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={thread} onClose={close} />)}>
     <div className="threadRowMain">
-      <Text variant="heading-sm/semibold"><ThreadUnreadDot threadId={thread.id} />{thread.name}{channelName && <Text tag="span" className="threadRowChannel" variant="body-sm/medium" color="text-muted">{channelName}</Text>}</Text>
+      <Text variant="heading-sm/semibold" color="text-default"><ThreadUnreadDot threadId={thread.id} />{thread.name}{channelName && <Text tag="span" className="threadRowChannel" variant="body-sm/medium" color="text-muted">{channelName}</Text>}</Text>
       <Text variant="body-sm/normal" className="threadActivity">
-        {spoiler ? t("5uaI/7") : !readable ? <em>{t("aBNTxl")}</em> : isArchivedThread(thread) ? <ArchivedActivity thread={thread} /> : <ActiveActivity thread={thread} />}
+        {spoiler ? <em>{t("5uaI/7")}</em> : !readable ? <em>{t("aBNTxl")}</em> : isArchivedThread(thread) ? <ArchivedActivity thread={thread} /> : <ActiveActivity thread={thread} />}
       </Text>
     </div>
     {thread.guild_id && !!participants?.length && <Participants guildId={thread.guild_id} ids={participants} count={thread.member_count ?? 0} />}

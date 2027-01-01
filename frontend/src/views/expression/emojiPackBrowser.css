@@ -69,24 +69,6 @@
   margin-inline-end: calc(var(--space-10) - var(--space-4));
 }
 
-.emojiPackHeader .button.emojiPackNitro {
-  background-color: var(--control-expressive-background-default);
-  border-color: var(--control-expressive-border-default);
-  color: var(--control-expressive-text-default);
-}
-
-.emojiPackHeader .button.emojiPackNitro:hover {
-  background-color: var(--control-expressive-background-hover);
-  border-color: var(--control-expressive-border-hover);
-  color: var(--control-expressive-text-hover);
-}
-
-.emojiPackHeader .button.emojiPackNitro:active {
-  background-color: var(--control-expressive-background-active);
-  border-color: var(--control-expressive-border-active);
-  color: var(--control-expressive-text-active);
-}
-
 .emojiPackList {
   display: flex;
   flex-direction: column;

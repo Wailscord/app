@@ -3,9 +3,9 @@ import type { Attachment, Message } from "@/discord/types";
 import { useAccess } from "@/stores/channelAccess";
 import { canEditAttachments } from "../message/attachmentEdits";
 import { AttachmentButtons } from "./AttachmentButtons";
-import { Popout, Text } from "@/components/common";
+import { Button, Popout, Text } from "@/components/common";
 import { Slot } from "@/extensions/Slot";
-import { ImageWarningIcon } from "@/icons";
+import { EyeIcon, ImageWarningIcon } from "@/icons";
 import { t } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { proxied } from "@/platform/native";
@@ -31,13 +31,22 @@ export function MediaWarning({ warning, single = true, onReveal }: { warning: "s
   </button>;
 }
 
-export function ObscuredMedia({ media, spoiler, sensitive, children }: { media?: GalleryMedia; spoiler?: boolean; sensitive?: boolean; children: ReactNode }) {
+export function HideMedia({ onHide }: { onHide(): void }) {
+  return <div className="obscureButtonContainer">
+    <Button size="small" variant="overlay-secondary" icon={EyeIcon} aria-label={t("ex5G9m")} onClick={(event) => { event.stopPropagation(); onHide(); }} />
+  </div>;
+}
+
+export function ObscuredMedia({ media, spoiler, sensitive, blurred, children }: { media?: GalleryMedia; spoiler?: boolean; sensitive?: boolean; blurred?: boolean; children: ReactNode }) {
   const showSpoilers = useUserSetting(renderSpoilers) === "ALWAYS";
   const [revealed, setRevealed] = useState<string | null>(null);
   const warning = sensitive ? "explicit" : media ? mediaWarning(media, showSpoilers) : spoiler && !showSpoilers ? "spoiler" : null;
   const key = warning && media ? galleryKey(media, 0) : warning;
-  return <div className="spoilerContainer attachmentContainer">
-    {warning && revealed !== key ? <MediaWarning warning={warning} onReveal={() => setRevealed(key)} /> : children}
+  const hidden = warning && revealed !== key ? warning : null;
+  return <div className="spoilerContainer attachmentContainer" data-hidden={hidden ?? undefined}>
+    {hidden === "spoiler" && blurred ? <div className={media ? "obscuredFile" : "obscuredContent"} inert>{children}</div> : !hidden && children}
+    {hidden && <MediaWarning warning={hidden} onReveal={() => setRevealed(key)} />}
+    {warning === "explicit" && !hidden && <HideMedia onHide={() => setRevealed(null)} />}
   </div>;
 }
 
@@ -54,16 +63,15 @@ export function FileCard({ attachment }: { attachment: Attachment }) {
   </div>{target && <Slot name="attachment.file" props={target} />}</>;
 }
 
-function VisualAttachment({ attachment, cell, single, warning, activate, editable, gallery }: {
-  attachment: Attachment; cell: MosaicCell; single: boolean; warning: "spoiler" | "explicit" | null; activate(): void; editable?: Message; gallery?: boolean;
+function VisualAttachment({ attachment, cell, single, warning, activate, hide, editable, gallery }: {
+  attachment: Attachment; cell: MosaicCell; single: boolean; warning: "spoiler" | "explicit" | null; activate(): void; hide?(): void; editable?: Message; gallery?: boolean;
 }) {
   const { onContextMenu } = useAttachment(warning ? undefined : attachment);
   const showDescription = useUserSetting(() => !!attachment.description && viewImageDescriptions());
   const size = cell.gridItem ? { width: cell.maxWidth, height: cell.maxHeight } : fitSize({ width: attachment.width ?? cell.maxWidth, height: attachment.height ?? cell.maxHeight, maxWidth: cell.maxWidth, maxHeight: cell.maxHeight });
   const small = size.width < 40 || size.height < 40;
   const box = { width: size.width, aspectRatio: `${size.width} / ${size.height}` };
-  if (warning) return <div className="mosaicItem" style={small ? undefined : box}><MediaWarning warning={warning} single={single} onReveal={activate} /></div>;
-  if (small) return <FileCard attachment={attachment} />;
+  if (small && !warning) return <FileCard attachment={attachment} />;
   const kind = mediaKind(attachment, true);
   const image = kind === "IMAGE";
   const gif = image && animatedImage(attachment);
@@ -71,6 +79,10 @@ function VisualAttachment({ attachment, cell, single, warning, activate, editabl
     ? `${attachment.proxy_url}${attachment.proxy_url.includes("?") ? "&" : "?"}format=webp`
     : attachment.proxy_url;
   const label = attachment.description?.trim() || attachment.filename;
+  if (warning) return <div className="mosaicItem" data-hidden={warning} style={small ? undefined : box}>
+    {warning === "spoiler" && !small && <img className="obscuredMedia" src={proxied(source)} alt="" loading="lazy" />}
+    <MediaWarning warning={warning} single={single} onReveal={activate} />
+  </div>;
   return <div className={`mosaicItem${cell.gridItem ? " mosaicItemGrid" : ""}`} style={box} onContextMenu={onContextMenu}>
     {gif ? <>
       <GifPreview gif={gif} className="imageWrapper" label={label} open={activate} />
@@ -82,13 +94,14 @@ function VisualAttachment({ attachment, cell, single, warning, activate, editabl
         </MediaSlot>}
     <AttachmentButtons message={editable} file={attachment} kind={kind} single={single} />
     {image && showDescription && <AltText description={attachment.description ?? ""} />}
+    {hide && <HideMedia onHide={hide} />}
   </div>;
 }
 
 function AltText({ description }: { description: string }) {
-  return <Popout renderPopout={() => <div role="dialog" className="altTextPopout" aria-label={t("fSiQ3A")} tabIndex={-1}>
-    <Text variant="body-xs/semibold" color="text-strong">{t("fSiQ3A")}</Text>
-    <Text variant="body-md/normal" selectable>{description}</Text>
+  return <Popout position="right" animation="fade" renderPopout={() => <div role="dialog" className="altTextPopout" aria-label={t("fSiQ3A")} tabIndex={-1}>
+    <span className="altTextPopoutTitle">{t("fSiQ3A")}</span>
+    <Text variant="body-md/normal" color="none" selectable>{description}</Text>
   </div>}>
     <button type="button" className="mediaMosaicAltText" aria-label={t("fSiQ3A")}>{t("jCV1Tz")}</button>
   </Popout>;
@@ -117,7 +130,7 @@ export function Attachments({ attachments, voice = false, source, componentGalle
       </div>)}</div>}
     {nonVisual.length > 0 && <div className="nonVisualMediaItemContainer">{nonVisual.map((attachment) => {
       const kind = mediaKind(attachment, inline);
-      return <div className="nonVisualMediaItem" key={attachment.id}><ObscuredMedia media={attachment}>
+      return <div className="nonVisualMediaItem" key={attachment.id}><ObscuredMedia media={attachment} blurred>
         {kind === "AUDIO" ? <MediaSlot source={{ file: attachment, gallery: componentGallery }} audio>
             <AudioPlayer key={attachment.url} attachment={attachment} voice={voice} />
           </MediaSlot>

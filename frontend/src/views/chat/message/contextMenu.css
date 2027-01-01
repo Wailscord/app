@@ -1,8 +1,10 @@
 .menu.messageContextMenu { width: 220px; }
-.messageQuickReactions { display: flex; justify-content: space-around; gap: 4px; padding: 4px; }
-.messageQuickReactions .button { display: flex; justify-content: center; align-items: center; width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
-.messageQuickReactions .button:hover { background: var(--interactive-background-hover); }
-.messageQuickReactions .icon { width: 24px; height: 24px; }
+.messageQuickReactions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-items: center; padding: 8px; }
+.menuControlItem:has(> .messageQuickReactions) { padding: 0; }
+.messageQuickReactions .button { display: flex; justify-content: center; align-items: center; width: 44px; height: 44px; max-height: none; padding: 0; border: 0; border-radius: 8px; background: var(--background-mod-subtle); cursor: pointer; }
+.messageQuickReactions .button:hover { background: var(--background-mod-normal); }
+.messageQuickReactions .button:active { background: var(--background-mod-muted); }
+.messageQuickReactions .icon { display: block; width: 20px; height: 20px; object-fit: contain; }
 .menuReactionIcon { width: 18px; height: 18px; }
 .messageInteractionIcon { border-radius: 50%; object-fit: cover; }
 .phone .menu.messageContextMenu { width: 100%; }

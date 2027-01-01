@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { ChannelType, type Channel, type SoundboardSound, type User } from "@/discord/types";
-import { Button, Heading, Text, cx } from "@/components/common";
+import { Button, Text, cx } from "@/components/common";
 import { ComboIndicator } from "@/views/party/ComboIndicator";
 import { partyTyped } from "@/views/party/triggers";
 import { WindowLaunchIcon } from "@/icons";
@@ -15,7 +15,8 @@ import { useExperimentBucket } from "@/stores/experiments";
 import { threadCreationRights } from "@/views/threads/browser";
 import { MemberScreening } from "@/views/guilds/MemberScreening";
 import { useChatBanner } from "./ChatBanners";
-import { FollowBlocker, LobbyBlocker, useLobbyGate } from "./ChannelBlockers";
+import { FollowBlocker, InputPlaceholder, LobbyBlocker, useLobbyGate } from "./ChannelBlockers";
+import { ChatBlocker } from "./ChatBlocker";
 import { GuildVerification } from "@/views/guilds/GuildVerification";
 import { guildVerification } from "@/stores/guildVerification";
 import {
@@ -173,12 +174,14 @@ export function Composer({ channel }: ComposerProps) {
   const canSend = useCan(Permissions.SEND_MESSAGES, channel), lobby = useLobbyGate(channel);
   const banner = useChatBanner(channel);
   const follow = channel.type === ChannelType.GUILD_ANNOUNCEMENT && news && !canSend;
-  if (member?.pending) return <MemberScreening key={`${member.guild_id}:${me?.id}`} guildId={member.guild_id} />;
-  if (verification && channel.guild_id) return <GuildVerification key={`${channel.guild_id}:${me?.id}`} guildId={channel.guild_id} block={verification} />;
-  if (follow) return <FollowBlocker key={channel.id} channel={channel} />;
-  if (lobby !== null && canSend) return <LobbyBlocker gate={lobby} />;
-  if (official) return <OfficialNotice changelog={isChangelogDM(channel)} />;
+  const claim = verification?.kind === "claim", role = verification?.kind === "role";
   if (banner) return banner;
+  if (follow) return <FollowBlocker key={channel.id} channel={channel} />;
+  if (member?.pending && !claim) return <MemberScreening key={`${member.guild_id}:${me?.id}`} guildId={member.guild_id} />;
+  if (lobby && !claim && !role) return <LobbyBlocker gate={lobby} />;
+  if (verification && channel.guild_id) return <GuildVerification key={`${channel.guild_id}:${me?.id}`} guildId={channel.guild_id} block={verification} />;
+  if (lobby === undefined) return <InputPlaceholder />;
+  if (official) return <OfficialNotice changelog={isChangelogDM(channel)} />;
   return <ChannelComposer key={channel.id} channel={channel} />;
 }
 
@@ -506,6 +509,7 @@ function TextComposer({ channel }: ComposerProps) {
   const form = useRef<HTMLFormElement>(null);
   const picker = useChatPicker(channel.id, channel.guild_id, !state.disabled && !state.blocked && !command);
   const launcher = useLaunchedApp(channel.id);
+  const launcherAnchor = useRef<HTMLDivElement>(null);
   const sendFiles = useCallback((files: File[]) => void sendDroppedFiles(id, files).catch(showActionError), [id]);
   const acceptsFiles = !command || (command.builtin != null && isTextCommand(command.builtin));
   const dragging = useDragUpload(form, acceptsFiles && !state.disabled && !state.blocked && state.canAttach, addFiles, sendFiles);
@@ -514,18 +518,18 @@ function TextComposer({ channel }: ComposerProps) {
   const scheduled = useScheduledMessages((s) => s.drafts.get(channel.id));
   const [commandBar, setCommandBar] = useState<HTMLElement | null>(null);
   const commanding = command != null && !state.disabled;
-  const stacked = commanding || reply != null || scheduled != null || timeHint != null;
+  const stacked = commanding || reply != null || scheduled != null;
   if (state.blocked) return <BlockedNotice userId={state.recipient?.id ?? ""} />;
   return (
     <form ref={form} data-composer-channel={channel.id} className="form formWithLoadedChatInput" onSubmit={(e) => e.preventDefault()}>
       <UploadArea container={form.current?.parentElement ?? null} destination={state.placeholderName} dragging={dragging} />
-      <div ref={container} className={cx("channelTextArea channelTextAreaWithTypingIndicator", state.disabled && "channelTextAreaDisabled", showCount && "charCountShowing", (dragging || dropping) && "highlighted")}>
+      <div ref={container} className={cx("channelTextArea channelTextAreaWithTypingIndicator", state.disabled && "channelTextAreaDisabled", showCount && "charCountShowing", remaining <= state.maxLength / 10 && state.maxLength === 2000 && showCount && "charCountUpsellShowing", (dragging || dropping) && "highlighted")}>
+        {timeHint}
         {stacked && (
           <div className="stackedBars">
             {commanding && <div ref={setCommandBar} />}
             {reply && <ReplyBar channel={channel} reply={reply} />}
             {scheduled != null && <ScheduleBar channelId={channel.id} value={scheduled} />}
-            {timeHint}
           </div>
         )}
         {acceptsFiles && <UploadFeedback channelId={channel.id} onRetry={() => void doSubmit()} disabled={state.disabled || !state.canAttach || command != null || remaining < 0} />}
@@ -539,6 +543,7 @@ function TextComposer({ channel }: ComposerProps) {
                   onSubmit={doSubmit} sendDisabled={sendDisabled} hasText={!!editorProps.value.trim()}>
                   <Editor {...editorProps} />
                 </InputRow>}
+            <div ref={launcherAnchor} className="launcherAnchor" />
           </div>
         </div>
         {suggestions}
@@ -547,7 +552,7 @@ function TextComposer({ channel }: ComposerProps) {
       <ComboIndicator channelId={id} container={container} />
       <SendWarning channelId={channel.id} anchor={container} />
       <TypingIndicator channelId={channel.id} />
-      {launcher && <Suspense fallback={null}><AppLauncherPanel key={launcher.app?.id} request={launcher} anchor={form} /></Suspense>}
+      {launcher && <Suspense fallback={null}><AppLauncherPanel key={launcher.app?.id} request={launcher} anchor={launcherAnchor} /></Suspense>}
       {picker != null && <ComposerPicker channel={channel} picker={picker} commanding={command != null} anchor={form} editor={editor} onSubmit={doSubmit} />}
     </form>
   );
@@ -567,7 +572,7 @@ interface InputRowProps {
 }
 
 function InputRow({ channel, state, children, onUpload, onUseApps, picker, buttons, onSubmit, sendDisabled, hasText }: InputRowProps) {
-  const unavailable = useComposerStore((s) => !!s.uploading[channel.id] || (!hasText && !s.uploads[channel.id]?.length));
+  const unavailable = useComposerStore((s) => !!s.uploading[channel.id] || (!hasText && !s.uploads[channel.id]?.length && !s.stickers[channel.id]));
   const scheduling = useScheduledMessages((s) => s.creating.has(channel.id));
   return <>
     {!state.disabled && <AttachButton channel={channel} canAttach={state.canAttach} canCreateThread={state.canCreateThread}
@@ -578,24 +583,9 @@ function InputRow({ channel, state, children, onUpload, onUseApps, picker, butto
   </>;
 }
 
-function ChatBlocker({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  return <div className="form formWithLoadedChatInput">
-    <div className="chatBlocker">
-      <div className="chatBlockerContent">
-        {subtitle && <img className="chatBlockerImage" src={assetURL("f13bb5d4ef6ec865.svg")} alt="" />}
-        <div className="chatBlockerText">
-          <Heading variant="heading-sm/semibold" color="text-default">{title}</Heading>
-          {subtitle && <Text variant="body-xs/normal" color="text-muted">{subtitle}</Text>}
-        </div>
-      </div>
-      <div className="chatBlockerButtons">{children}</div>
-    </div>
-  </div>;
-}
-
 function OfficialNotice({ changelog }: { changelog: boolean }) {
   const url = changelog ? "https://discord.com/category/product" : "https://support.discord.com/hc/articles/360036118732";
-  return <ChatBlocker title={t("Bt2N7D")} subtitle={t("n/Vzkw")}>
+  return <ChatBlocker title={t("Bt2N7D")} subtitle={t("n/Vzkw")} image={assetURL("f13bb5d4ef6ec865.svg")}>
     <Button size="small" variant="secondary" icon={changelog ? WindowLaunchIcon : undefined} onClick={() => openContentLink(url)}>
       {t(changelog ? "+KSnWX" : "hvVgAZ")}
     </Button>

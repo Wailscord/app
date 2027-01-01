@@ -1,0 +1,46 @@
+.chatBlocker {
+  align-items: center;
+  background-color: var(--background-base-low);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-8);
+  min-height: var(--space-32);
+  padding: 8px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.chatBlockerContent {
+  align-items: center;
+  display: flex;
+  margin-inline-start: 16px;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.chatBlockerImage {
+  border-radius: var(--radius-sm);
+  height: 40px;
+  margin-inline: -8px 16px;
+  width: 40px;
+}
+
+.chatBlockerText { min-width: 0; overflow: hidden; }
+.chatBlockerText > h2 { -webkit-box-orient: vertical; display: -webkit-box; -webkit-line-clamp: 2; overflow: hidden; }
+
+.chatBlockerButtons {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  margin-inline: 12px;
+}
+
+.chatBlockerCountdown { color: var(--text-muted); font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+
+.chatInputPlaceholder { display: flex; gap: 8px; height: 44px; margin-bottom: 24px; padding: 0 8px; }
+.chatInputPlaceholder > div { background-color: var(--background-mod-muted); border-radius: var(--radius-sm); }
+.chatInputPlaceholder > :first-child { flex: 1; }
+.chatInputPlaceholder > :last-child { width: 44px; }

@@ -37,7 +37,7 @@ export function ModifyAttachment({ initial, preview, posted, allowDescription, a
       setSaving(false);
     }
   }
-  return <Modal title={t("Y8ujqr")} size="small" onClose={onClose} footer={<>
+  return <Modal title={t("Y8ujqr")} onClose={onClose} footer={<>
     <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>
     <Button variant="brand" submitting={saving} onClick={() => void save()}>{t("TY+auE")}</Button>
   </>}>

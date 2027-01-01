@@ -1,0 +1,51 @@
+.videoControls, .audioControls { display: flex; align-items: center; width: 100%; }
+.videoControls { position: absolute; inset-inline: 0; bottom: -10px; height: 32px; padding-bottom: 10px; background: var(--opacity-black-60); color: var(--white); }
+.full-motion .videoWrapper[data-playing=true] .videoControls { transition: transform .35s cubic-bezier(.3, 1.3, .6, 1); }
+.videoWrapper[data-idle=true]:not(:has(:focus-visible, .videoControls :active)) .videoControls { transform: translateY(100%); }
+.audioControls { margin-top: 4px; border-radius: var(--radius-sm); background: var(--opacity-black-40); color: var(--white); }
+.mediaButton { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 4px; border: 0; background: none; color: inherit; cursor: pointer; }
+.mediaButton:active { transform: translateY(1px); }
+.videoControls > .mediaButton { margin-inline-end: 8px; }
+.videoControls > .mediaButton:last-child { margin-inline-end: 0; }
+.durationTimeDisplay { flex: none; margin: 4px; font: var(--font-weight-medium) 12px/12px var(--font-code); white-space: nowrap; }
+.durationTimeDisplay > span { margin: 0 2px; }
+@container (width <= 250px) { .durationTimeDisplay { display: none; } }
+.mediaVolume .volumeControlSlider { bottom: calc(100% + 4px); left: calc(50% - 8px); }
+.mediaBar { position: relative; flex: 1 1 auto; align-self: stretch; display: flex; align-items: center; min-width: 0; margin: 0 7px; direction: ltr; }
+.mediaBar input { appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; background: none; outline: none; cursor: pointer; touch-action: none; }
+.mediaBar input:disabled { cursor: default; }
+.mediaBar input::-webkit-slider-thumb { appearance: none; width: 1px; height: 32px; border: 0; background: none; }
+.mediaBar input::-moz-range-thumb { width: 1px; height: 32px; border: 0; background: none; }
+.mediaBarTrack { position: relative; flex: 1 1 auto; height: 6px; }
+.mediaBarTrack::before { content: ""; position: absolute; inset: 0 -3px; border-radius: 3px; background: hsl(var(--primary-300-hsl) / .3); }
+.mediaBar:hover .mediaBarTrack::before { box-shadow: 0 1px 1px var(--opacity-black-28); }
+.mediaBar:has(input:focus-visible) .mediaBarTrack::before { outline: 2px solid var(--border-focus); outline-offset: 4px; }
+.mediaBarBuffer, .mediaBarPreview, .mediaBarProgress { position: absolute; top: 0; left: 0; height: 100%; }
+.mediaBarBuffer, .mediaBarPreview { background: var(--white); opacity: .3; }
+.mediaBarPreview { left: -3px; width: calc(var(--hover) + 6px); border-radius: 3px; opacity: 0; }
+.mediaBar:hover .mediaBarPreview { opacity: .3; }
+.mediaBarProgress { left: -3px; width: calc(var(--progress, 0%) + 6px); border-radius: 3px; background: var(--brand-500); }
+.mediaBarGrabber { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 5px; background: var(--brand-500); transform: scale(0); }
+.full-motion .mediaBarGrabber { transition: transform .25s ease-in-out, background-color .25s linear; }
+.mediaBar:is(:hover, [data-dragging=true], :has(input:focus-visible)) .mediaBarGrabber { background: var(--brand-560); transform: scale(1); }
+.mediaBarBubble { position: absolute; top: -28px; left: var(--hover); padding: 0 8px; border-radius: 3px; background: var(--black); color: var(--primary-100); font-size: 12px; font-weight: var(--font-weight-semibold); line-height: 18px; text-align: center; transform: translateX(-50%); opacity: 0; transition: opacity .2s ease-out; pointer-events: none; }
+.mediaBarBubble::before { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--black); }
+.mediaBar[data-dragging=true] .mediaBarBubble { left: var(--progress, 0%); }
+.mediaBar:is(:hover, [data-dragging=true]) .mediaBarBubble { opacity: 1; }
+.enable-forced-colors .mediaBarProgress { background: Highlight; }
+
+.playCover { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; color: var(--white); cursor: pointer; outline: none; }
+.playCover > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--black); opacity: .6; transition: opacity .25s; }
+.playCover svg { transform: translateX(1px); }
+.playCover:hover > span { opacity: .8; }
+.playCover:active > span { transform: translateY(1px); }
+.playCover:focus-visible > span { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.playPausePop { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: var(--opacity-black-60); color: var(--white); opacity: 0; pointer-events: none; }
+.full-motion .playPausePop { animation: playPausePop .4s linear; }
+@keyframes playPausePop { 0% { opacity: 0; transform: scale(1); } 50% { opacity: .8; } to { opacity: 0; transform: scale(1.6); } }
+.videoWrapper:fullscreen { width: 100%; height: 100%; border-radius: 0; }
+.videoWrapper:fullscreen .videoOpenViewer { display: none; }
+
+.phone .videoControls { height: 44px; }
+.phone .videoControls button, .phone .audioControls button { min-width: 36px; min-height: 40px; }
+.phone .mediaBarGrabber { transform: scale(1); }

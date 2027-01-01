@@ -7,13 +7,16 @@ import { ArrowSmallLeftIcon, ChevronSmallDownIcon, ChevronSmallRightIcon, MinusI
 import { animateEmoji, useCurrentUser, useUserSetting } from "@/stores";
 import type { EmojiPack, PackEmoji } from "@/stores/emojiPacks";
 import { emojiURL } from "@/utils";
+import { sheetIcon } from "@/views/chat/message/popouts";
 import { watchFocus } from "@/views/guilds/DMIdentity";
+import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import "./emojiPackBrowser.css";
 
 interface EmojiPackBrowserProps {
   packs: readonly EmojiPack[];
   pinned: readonly string[];
   targetId?: string;
+  inline?: boolean;
   onBack(): void;
   onPin(id: string, pinned: boolean): void;
   onSelect(emoji: PackEmoji, alt: boolean, shift: boolean): void;
@@ -139,9 +142,9 @@ const PackRow = memo(function PackRow({ pack, pinned, target, animate, onPin, on
                       onSelect(emoji, event.altKey, event.shiftKey);
                     }}
                     onContextMenu={pack.available ? (event) => openContextMenu(event, (close) => (
-                      <ContextMenu onClose={close} aria-label={label} items={[{
-                        type: "item", id: "favorite", label: t(favorite ? "Ay49KA" : "nNsr67"),
-                        icon: favorite ? StarIcon : StarOutlineIcon, action: () => onSelect(emoji, true, false),
+                      <ContextMenu onClose={close} aria-label={t("XoasSC")} items={[{
+                        type: "item", id: favorite ? "unfavorite" : "favorite", label: t(favorite ? "Ay49KA" : "nNsr67"),
+                        icon: sheetIcon(favorite ? StarOutlineIcon : StarIcon), action: () => onSelect(emoji, true, false),
                       }]} />
                     )) : undefined}
                   >
@@ -157,7 +160,7 @@ const PackRow = memo(function PackRow({ pack, pinned, target, animate, onPin, on
   );
 });
 
-export function EmojiPackBrowser({ packs, pinned, targetId, onBack, onPin, onSelect, onNitro, favorites }: EmojiPackBrowserProps) {
+export function EmojiPackBrowser({ packs, pinned, targetId, inline, onBack, onPin, onSelect, onNitro, favorites }: EmojiPackBrowserProps) {
   const premium = useCurrentUser()?.premium_type === 2;
   const autoplay = useUserSetting(animateEmoji);
   const reduce = useReducedMotion();
@@ -172,14 +175,14 @@ export function EmojiPackBrowser({ packs, pinned, targetId, onBack, onPin, onSel
     <div className="emojiPackBrowser">
       <div className="emojiPackHeader">
         <div className="emojiPackHeaderTitle">
-          <Tooltip text={backLabel} position="right">
+          {!inline && <Tooltip text={backLabel} position="right">
             <Button className="emojiPackBack" variant="icon-only" size="small" icon={ArrowSmallLeftIcon} aria-label={backLabel} autoFocus={!hasTarget} onClick={onBack} />
-          </Tooltip>
+          </Tooltip>}
           <NitroWheelIcon size="xs" color="currentColor" />
           <Heading variant="heading-sm/semibold">{t("0+5+Oy")}</Heading>
           <TextBadge>{t("oW0eUd")}</TextBadge>
         </div>
-        {!premium && <Button className="emojiPackNitro" size="small" icon={NitroWheelIcon} onClick={onNitro}>{t("hIVbiP")}</Button>}
+        {!premium && <NitroButton size="small" short onClick={onNitro}>{t("hIVbiP")}</NitroButton>}
       </div>
       <Scroller className="emojiPackList">
         {packs.map((pack, index) => (

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
-import { Badge, ContextMenu, Tooltip, cx, type MenuEntry } from "@/components/common";
+import { AnchoredLayer, ContextMenu, TextBadge, Tooltip, cx, type MenuEntry } from "@/components/common";
 import { usePart } from "@/extensions/Part";
 import type { IconButtonProps } from "@/extensions/api";
 import { Slot } from "@/extensions/Slot";
@@ -210,7 +210,7 @@ function clipEntry(channel: Channel, library: ClipLibrary, capturing: boolean): 
   const target = clipTarget(channel, library.owner);
   const count = library.newClipIds.length;
   if (canStageClips(target)) return { type: "item", id: "share-clip", icon: ClipsIcon,
-    label: <>{t("o034cv")}{count > 0 && <Badge count={count} />}</>,
+    label: t("o034cv"), badge: count > 0 ? <TextBadge>{String(count)}</TextBadge> : undefined,
     action: () => void import("@/views/clips/AccountClips").then(({ pickClips }) => pickClips(target)) };
 }
 
@@ -262,7 +262,7 @@ export function AttachButton({ channel, canAttach, canCreateThread, onUpload, on
   }), [channel, canAttach, canCreateThread, allowVoice, busy]);
   useLayoutEffect(() => registerComposerShortcuts(channel.id, shortcuts), [channel.id, shortcuts]);
   const button = useRef<HTMLButtonElement>(null);
-  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null);
+  const [menu, setMenu] = useState<MenuEntry[] | null>(null);
   const schedule = isPrivateChannel(channel) || canSchedule;
   const launched = useLaunchedApp(channel.id);
   const phone = usePhone();
@@ -271,8 +271,6 @@ export function AttachButton({ channel, canAttach, canCreateThread, onUpload, on
   const hasTarget = !!launch;
   useLayoutEffect(() => { setMenu(null); }, [channel.id, canAttach, allowVoice, busy, hasTarget, canPoll, schedule, canCreateThread, appsButton, library.owner]);
   const open = () => {
-    const r = button.current?.getBoundingClientRect();
-    if (r == null) return;
     const items: MenuEntry[] = [];
     if (shortcuts.upload) {
       items.push({ type: "item", id: "upload-file", label: t("d3+iYs"), icon: FileUpIcon, action: shortcuts.upload });
@@ -295,7 +293,7 @@ export function AttachButton({ channel, canAttach, canCreateThread, onUpload, on
     if (allowVoice) items.push({ type: "item", id: "voice-message", label: t("lwy6aX"), icon: MicrophoneIcon,
       disabled: busy, action: () => setConflict(requestVoice(channel)) });
     hint.dismiss();
-    setMenu({ x: r.left, y: r.top - 8 - (items.length * 34 + 16), items });
+    setMenu(items.map((entry) => entry.type === "item" ? { ...entry, icon: undefined, iconLeft: entry.icon } : entry));
   };
   return (
     <div className="attachWrapper">
@@ -305,7 +303,10 @@ export function AttachButton({ channel, canAttach, canCreateThread, onUpload, on
           <PlusLargeIcon size="refresh_sm" color="currentColor" className="attachButtonPlus" />
         </div>
       </button>
-      {menu != null && <ContextMenu items={menu.items} position={menu} onClose={() => setMenu(null)} aria-label={t("Xm41aV")} />}
+      {menu != null && (phone ? <ContextMenu items={menu} onClose={() => setMenu(null)} aria-label={t("Xm41aV")} />
+        : <AnchoredLayer target={button} position="top" align="start" spacing={8} className="menuLayer" clampHeight>
+          {() => <ContextMenu inline items={menu} onClose={() => setMenu(null)} aria-label={t("Xm41aV")} />}
+        </AnchoredLayer>)}
       {conflict && allowVoice && <VoiceConflict nonce={conflict} target={channel} close={() => setConflict(undefined)} />}
       {hint.view}
     </div>

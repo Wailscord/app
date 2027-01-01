@@ -8,6 +8,9 @@ import { channelAnswer, conversationName, searchableChannels, searchResolver } f
 import { AUTHOR_TYPES, dateWords, FILTER_KEYS, HAS_VALUES, type FilterName, type Token } from "./tokenizer";
 
 export type Scope = SearchPanel["scope"];
+export const FIRST_SEARCH_DAY = "2015-05-15";
+export const today = () => localTime(new Date()).slice(0, 10);
+
 export type DateField = "BEFORE" | "ON" | "AFTER";
 export type ChoiceField = "FROM" | "MENTIONS" | "IN" | "HAS" | "AUTHOR_TYPE" | "PINNED";
 export interface Choice {

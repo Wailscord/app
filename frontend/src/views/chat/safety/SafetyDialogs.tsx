@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { Avatar, Button, Clickable, Heading, Modal, Text } from "@/components/common";
+import { Avatar, Button, Clickable, Heading, Modal, Text, TextButton } from "@/components/common";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import type { User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
-import { ChatIcon, ChevronSmallRightIcon, CircleCheckIcon, CircleXIcon, DenyIcon, EyeSlashIcon, FlagIcon, ThumbsDownIcon, ThumbsUpIcon, WarningIcon } from "@/icons";
+import { ChatIcon, ChevronSmallRightIcon, CircleCheckIcon, CircleInformationIcon, CircleXIcon, DenyIcon, EyeSlashIcon, FlagIcon, ThumbsDownIcon, ThumbsUpIcon, WarningIcon } from "@/icons";
 import { openContentLink } from "@/markdown/links";
 import { proxied } from "@/platform/native";
 import type { Warning } from "@/stores/actions/directSafety";
@@ -71,8 +71,8 @@ function Tips() {
 }
 
 function Footer({ busy, close, back }: { busy: boolean; close(): void; back?: () => void }) {
-  return <><Button variant="link" size="small" disabled={busy} onClick={close}>{t("cpT0Cq")}</Button>
-    {back && <Button variant="link" size="small" disabled={busy} onClick={back}>{t("13/7kX")}</Button>}</>;
+  return <><TextButton variant="secondary" textVariant="body-sm/normal" disabled={busy} onClick={close}>{t("cpT0Cq")}</TextButton>
+    {back && <TextButton variant="secondary" textVariant="body-sm/normal" disabled={busy} onClick={back}>{t("13/7kX")}</TextButton>}</>;
 }
 
 function Takeover({ page, name, open, close, busy, blocked, block, report, reported, canReport }: Props) {
@@ -166,22 +166,22 @@ function ContactDecision({ sender, name, page, close, open, busy, blocked, ignor
   const cancel = fromMore ? () => open("more") : close;
   const title = t(ignoring ? "WrQD/Y" : "CIbzHR", { username: name });
   return <Modal className="dmContactDecision" aria-label={title} dismissable={!busy} onClose={cancel} footer={<>
-    <Button variant="link" onClick={cancel} disabled={busy}>{t("ETE/oC")}</Button>
+    <Button variant="secondary" onClick={cancel} disabled={busy}>{t("ETE/oC")}</Button>
     <Button variant={ignoring ? "brand" : "danger"} submitting={busy} disabled={blocked || ignoring && ignored} onClick={ignoring ? ignore : () => block()}>{t(ignoring ? "ytCpKs" : "l4Emac")}</Button>
   </>}>
-    <div className="dmSafetyRow"><div className="dmContactAvatar"><Avatar size={56} src={userAvatarURL(sender, false, 64)} aria-hidden />
+    <div className="dmContactHeader"><div className="dmContactAvatar"><Avatar size={56} src={userAvatarURL(sender, false, 64)} aria-hidden />
       {ignoring ? <EyeSlashIcon /> : <DenyIcon />}</div>
-      <div className="dmSafetyDetails"><Heading variant="heading-xl/semibold">{title}</Heading>
+      <div><Heading variant="heading-xl/semibold" color="text-strong">{title}</Heading>
         <Text variant="body-md/medium">{t(ignoring ? "JKL1u1" : "S70jou")}</Text></div>
     </div>
     {(ignoring ? ignoreEffects : blockEffects).map(([title, detail], i) => <div key={title} className="dmSafetyRow">
-      {i < 2 ? <CircleCheckIcon /> : <WarningIcon />}
-      <div className="dmSafetyDetails"><Text variant="body-md/semibold">{t(title)}</Text><Text variant="body-xs/medium" color="text-subtle">{t(detail)}</Text></div>
+      {i < 2 ? <CircleCheckIcon /> : ignoring ? <CircleInformationIcon /> : <WarningIcon />}
+      <div className="dmSafetyDetails"><Text variant="body-md/semibold" color="text-strong">{t(title)}</Text><Text variant="body-xs/medium" color="text-subtle">{t(detail)}</Text></div>
     </div>)}
-    {!ignored && <><Text variant="body-sm/medium">{t(ignoring ? "1v01gh" : "+BJTcB")}</Text><div className="dmSafetyGroup">
+    {!ignored && <><Text variant="body-sm/semibold" color="text-default" className="dmContactOther">{t(ignoring ? "1v01gh" : "+BJTcB")}</Text><div className="dmSafetyGroup">
       <Row title={ignoring ? "bwxY30" : "hC8tcc"} description={ignoring ? "NTnf1T" : "If89rE"}>
         <Button size="small" variant="secondary" disabled={busy} onClick={() => open(ignoring ? fromMore ? "more-block" : "confirm-block" : "confirm-ignore")}>{t(ignoring ? "QdfUHE" : "mxJOd9")}</Button>
-      </Row></div><Text variant="body-sm/medium">{tx(ignoring ? "Hjvqr6" : "DJN6eZ", { articleLink: guide })}</Text></>}
+      </Row></div><Text variant="body-sm/medium" className="dmContactGuide">{tx(ignoring ? "Hjvqr6" : "DJN6eZ", { articleLink: guide })}</Text></>}
   </Modal>;
 }
 

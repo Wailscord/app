@@ -1,0 +1,38 @@
+.commandRow { align-items: center; display: flex; height: 40px; }
+.commandRowIcon { align-self: flex-start; flex: none; margin-inline-end: 16px; margin-top: 4px; }
+.commandAppIcon { border-radius: 50%; display: block; object-fit: cover; }
+.commandSectionIcon { color: var(--interactive-text-default); display: block; }
+.commandRowInfo { display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; }
+.commandRowUsage { align-items: center; display: flex; }
+.commandRowTitle { flex-shrink: 0; font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commandRowDescription { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commandRowSource { flex: 0 0 auto; margin-inline-start: 16px; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.commandOptions { align-items: center; display: none; }
+.clickable:hover > .base .commandOptions, .clickable[aria-selected="true"] > .base .commandOptions { display: flex; }
+.commandOption { background: var(--primary-800); border-radius: 4px; margin-inline-start: 8px; padding: 0 4px; }
+.theme-light .commandOption { background: var(--primary-300); }
+.commandOptional { border-inline-start: 1px solid var(--border-subtle); margin-inline-start: 8px; padding-inline-start: 8px; }
+.commandOptionalNames { display: flex; flex-direction: column; }
+.commandPlaceholder { align-items: center; display: flex; height: 40px; justify-content: space-between; padding: 8px; }
+.commandPlaceholder > *, .commandPlaceholder .commandRowInfo > * { border-radius: 16px; }
+.commandPlaceholderUsage { background: var(--background-mod-strong); height: 16px; }
+.commandPlaceholderDescription, .commandPlaceholderSource { background: var(--background-base-low); height: 16px; }
+.commandPlaceholderDescription { margin-top: 8px; }
+.commandPlaceholderSource { flex-shrink: 0; margin-inline-start: 16px; }
+.commandPlaceholder > .commandPlaceholderImage { align-self: flex-start; background: var(--background-base-low); border-radius: 50%; flex: none; height: 32px; margin-inline-end: 16px; margin-top: 4px; width: 32px; }
+.commandBrowser .autocompleteBox { display: flex; height: min(420px, calc(100vh - 176px)); }
+.commandBrowser .autocompleteScroller { display: block; max-height: none; min-width: 0; padding: 8px 0; }
+.commandRail { background: var(--background-base-lowest); flex: none; height: 100%; overflow-y: auto; padding: 16px 8px 8px; width: 48px; }
+.commandRailItem { margin-bottom: 8px; }
+.commandRailItem:last-child { margin-bottom: 0; }
+.commandRailBuiltin:not(:first-child)::before { border-bottom: 1px solid var(--border-subtle); content: ""; display: block; margin: 8px 0; }
+.commandRailButton { align-items: center; background: none; border-radius: 8px; cursor: pointer; display: flex; height: 32px; justify-content: center; padding: 0; transition: background-color .1s ease-in-out; width: 32px; }
+.commandRailButton:hover { background: var(--interactive-background-hover); }
+.commandRailButton:hover .commandSectionIcon { color: var(--interactive-text-hover); }
+.commandRailButton:is(:hover, [aria-pressed="true"]) .commandAppIcon { border-radius: 30%; }
+.commandRailButton[aria-pressed="true"] { background: var(--background-base-low); }
+.commandRailButton[aria-pressed="true"] .commandSectionIcon { color: var(--interactive-text-active); }
+.commandSection { list-style: none; margin: 0 0 16px; padding: 0; }
+.commandSection:last-child { margin-bottom: 0; }
+.commandSectionHeader { align-items: center; background: var(--background-surface-high); box-sizing: border-box; color: var(--text-default); display: flex; gap: 8px; height: 32px; padding: 0 8px; position: sticky; top: -8px; z-index: 1; }
+.phone .commandBrowser .autocompleteBox { height: 40dvh; }

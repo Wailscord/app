@@ -9,7 +9,7 @@ import { switchToOpenChannelTab } from "@/router/channelTabs";
 import { can, getCurrentUserId, getSelectedChannelId, hasUnreadPins, useCan, useSelectedChannelId } from "@/stores";
 import { ackPins, fetchPins } from "@/stores/actions";
 import { canReadHistory, useAccess } from "@/stores/channelAccess";
-import { assetURL, Permissions } from "@/utils";
+import { Permissions } from "@/utils";
 import { asksBeforePin, unpin as removePin, UnpinConfirmation } from "@/views/chat/message/dialogs";
 import { openModal } from "@/views/menus/shared";
 import "./pins.css";
@@ -83,7 +83,7 @@ export function PinsPopout({ channel, onClose }: PinsProps) {
   const account = useAccess(() => canReadHistory(channel) ? getCurrentUserId() : null);
   return (
     <div className="pinsPopout messagesPopoutWrap" aria-label={t("mp1N/2")}>
-      <header className="header"><div className="titleContainer"><PinIcon /><Text variant="body-lg/semibold" color="text-strong">{t("mp1N/2")}</Text></div></header>
+      <header className="header"><div className="titleContainer"><PinIcon color="var(--interactive-text-default)" /><Text variant="body-lg/semibold" color="interactive-text-active">{t("mp1N/2")}</Text></div></header>
       {account == null
         ? <Text className="pinsNoAccess" role="status" color="text-subtle">{t("/YzI63")}</Text>
         : <PinList key={`${account}:${channel.id}`} channel={channel} onClose={onClose} />}
@@ -144,24 +144,29 @@ function PinList({ channel, onClose }: PinsProps) {
   const empty = status === "ready" && pins.length === 0 && before == null;
   return (
     <>
-      <Scroller className="messagesPopout" type="thin">
+      <Scroller className="messagesPopout" type="thin" onScroll={({ currentTarget: node }) => {
+        if (status === "ready" && before != null && node.scrollHeight - node.scrollTop - node.offsetHeight < 250) setStatus("loading");
+      }}>
         {pins.map((message) => (
           <div className="messageGroupWrapper" key={message.id}>
-            <MessagePreview message={message} channel={channel} />
+            <MessagePreview message={message} channel={channel} rich cozy />
             <div className="actionButtons">
               <Button size="small" variant="secondary" onClick={() => jump(message)}>{t("k5WiPf")}</Button>
               {manage && <UnpinButton target={{ channel, message, remove }} onClose={onClose} />}
             </div>
           </div>
         ))}
-        {status === "loading" && <div className="loadingPlaceholder"><Spinner /></div>}
-        {empty && <div className="emptyPlaceholder"><div className="image" style={{ backgroundImage: `url(${assetURL("1772d54cb566d95b.svg")})` }} /><Text className="body" variant="body-md/medium">{t(channel.guild_id == null ? "rhqcbJ" : "fmyaWJ")}</Text></div>}
+        {status === "loading" && <div className={pins.length ? "loadingMore" : "loadingPlaceholder"}><Spinner /></div>}
+        {empty && <div className="emptyPlaceholder"><div className="image" /><Text className="body" variant="body-md/medium" color="text-default">{t(channel.guild_id == null ? "rhqcbJ" : "fmyaWJ")}</Text></div>}
         {status === "failed" && <Text className="pinsError" color="text-feedback-critical" role="alert">{t("MmBKoa")}</Text>}
         {status !== "loading" && (before != null || status === "failed") && (
           <div className="hasMore"><Button fullWidth size="small" variant="secondary" onClick={() => setStatus("loading")}>{t(status === "failed" ? "w3ND8L" : "XBlaiC")}</Button></div>
         )}
       </Scroller>
-      {empty && <footer className="footer"><Text variant="body-xs/normal">{t(channel.guild_id == null ? "3dLGAs" : "KTbRcg")}</Text></footer>}
+      {empty && <footer className="footer">
+        <Text className="pinsProtip" variant="body-sm/semibold" color="text-feedback-positive">{t("8tvIiN")}:</Text>
+        <Text className="pinsProtip" variant="body-sm/normal" color="text-subtle">{t(channel.guild_id == null ? "3dLGAs" : "KTbRcg")}</Text>
+      </footer>}
     </>
   );
 }
