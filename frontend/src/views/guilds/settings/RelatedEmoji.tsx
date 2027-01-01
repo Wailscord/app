@@ -1,4 +1,4 @@
-import { Button, Field, Popout, Text, useFieldIds } from "@/components/common";
+import { Button, Field, Popout, Text, useFieldIds, InputWrapper } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { ReactionIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
@@ -20,17 +20,17 @@ export function RelatedEmoji({ guild, value, change, disabled, required }: Relat
   const custom = guild.emojis.find((e) => e.id === value);
   const name = custom?.name ?? surrogateToName(value);
   return <Field label={t("3BQmiC")} ids={ids} required={required} disabled={disabled}>
-    <div className="relatedEmoji">
+    <InputWrapper disabled={disabled} className="relatedEmoji">
       <Popout position="top" animation="none" spacing={2} renderPopout={({ closePopout }) => (
         <EmojiPicker guildId={guild.id} channelId={null} relatedEmoji onClose={closePopout} onSelect={(e) => change(e.id ?? e.name)} />
       )}>
         <button id={ids.controlId} className="relatedEmojiChoose" disabled={disabled} type="button">
           {name ? <AccessoryEmoji emoji={custom ?? { id: null, name: value }} size={24} /> : <ReactionIcon size="md" />}
-          <Text tag="span" lineClamp={1} variant="body-md/normal" color={value ? "text-strong" : "text-muted"}>{name ? `:${name}:` : value || t("QTK0TJ")}</Text>
+          <Text tag="span" lineClamp={1} variant="body-md/normal" color={name ? "text-default" : "text-muted"}>{name ? `:${name}:` : t("QTK0TJ")}</Text>
         </button>
       </Popout>
-      {!required && value && <Button variant="icon-only" type="button" size="small" icon={XSmallIcon} disabled={disabled}
+      {name && <Button variant="icon-only" type="button" size="small" icon={XSmallIcon} disabled={disabled}
         aria-label={t("IhMxgu")} onClick={() => change("")} />}
-    </div>
+    </InputWrapper>
   </Field>;
 }

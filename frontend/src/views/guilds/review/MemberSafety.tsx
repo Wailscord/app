@@ -1,13 +1,15 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ContextMenu, Heading, Popout, Scroller, TabBar, type TabBarItem } from "@/components/common";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, GroupIcon } from "@/icons";
 import { t } from "@/i18n";
 import { useCurrentUser } from "@/stores";
-import { useCanReviewApplications, usePendingCount, type ReviewStatus } from "@/stores/actions/applicationReview";
+import { useCanReviewApplications, usePendingCount, useReviewRequest, type ReviewStatus } from "@/stores/actions/applicationReview";
 import { useAccess } from "@/stores/channelAccess";
 import { canAccessMemberSafety } from "@/stores/memberSafety";
 import { MemberIncident } from "../IncidentNotice";
+import { NoticeRegion } from "../settings/SaveBar";
 import { Members } from "./Members";
+import { ApplicationDetails } from "./ApplicationDetails";
 import { ApplicationQueue } from "./ApplicationQueue";
 import "./memberSafety.css";
 
@@ -67,18 +69,24 @@ function MemberPage({ guildId, review }: { guildId: string; review: boolean }) {
   const pending = usePendingCount(guildId);
   const [tab, select] = useState<Tab>();
   const [ascending, setAscending] = useState(false);
+  const [requestId, openRequest] = useState("");
+  const request = useReviewRequest(guildId, requestId);
   const selected = tab ?? (pending ? "SUBMITTED" : "ALL_MEMBERS");
   if (tab == null && pending != null) select(selected);
-  return <section className="memberSafety" aria-label={t("oclz3Z")}>
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+  const notices = useMemo(() => ({ element: region, refused: 0 }), [region]);
+  const choose = (next: Tab) => { select(next); openRequest(""); };
+  return <><section className="memberSafety" aria-label={t("oclz3Z")}>
     <header className="memberSafetyHeader">
       <GroupIcon size="md" color="var(--icon-muted)" />
       <Heading level={1} variant="heading-md/semibold">{t("oclz3Z")}</Heading>
-      {review && <ReviewTabs count={pending ?? 0} selected={selected} select={select} />}
+      {review && <ReviewTabs count={pending ?? 0} selected={selected} select={choose} />}
     </header>
-    <MemberIncident guildId={guildId} />
-    {selected === "ALL_MEMBERS" ? <Scroller className="memberDirectory"><Members guildId={guildId} /></Scroller>
-      : <ApplicationQueue key={selected} guildId={guildId} status={selected} ascending={ascending} sort={() => setAscending(!ascending)} />}
-  </section>;
+    {selected === "ALL_MEMBERS" ? <><Scroller className="memberDirectory"><div className="memberDirectoryContent">
+      <MemberIncident guildId={guildId} /><NoticeRegion value={notices}><Members guildId={guildId} /></NoticeRegion>
+    </div></Scroller><div ref={setRegion} className="memberSafetyNotices" /></>
+      : <ApplicationQueue key={selected} guildId={guildId} status={selected} ascending={ascending} selected={requestId} select={openRequest} sort={() => setAscending(!ascending)} />}
+  </section>{request && <ApplicationDetails request={request} onSelect={openRequest} onClose={() => openRequest("")} />}</>;
 }
 
 export function MemberSafety({ guildId }: { guildId: string }) {

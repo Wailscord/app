@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Button, Scroller, Text, Tooltip, useEscapeLayer, useRestoreFocus } from "@/components/common";
+import { Scroller, Spinner, Text, Tooltip, useEscapeLayer, useRestoreFocus } from "@/components/common";
+import { springAnimation } from "@/components/common/layer/motion";
 import { t } from "@/i18n";
-import { ArrowSmallLeftIcon, ModerationIcon, RefreshIcon } from "@/icons";
+import { RefreshIcon } from "@/icons";
 import { requestMembers } from "@/stores/actions/members";
 import type { ActivityCounts, ActivityKind, MemberReview } from "@/stores/actions/modView";
 import type { AuditPage } from "@/stores/actions/moderation";
@@ -13,12 +14,14 @@ import { canSearchMembers } from "@/stores/memberSafety";
 import { useOfficialGuild } from "@/stores/officialMessages";
 import { can } from "@/stores/permission";
 import { getCurrentUserId, getUser } from "@/stores/user";
-import { Permissions, type PermissionName } from "@/utils/permissions";
+import { Permissions } from "@/utils/permissions";
 import { useProfileData } from "@/views/profile/useProfileData";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
-import { ActivityHistory, activityNames, ActivitySummary, MemberLog, type Result } from "./Activity";
+import { ModViewIcon } from "../review/ModViewIcon";
+import { ActivityHistory, ActivitySummary, MemberLog, type Result } from "./Activity";
 import { Account, Identity, Signals, type Source } from "./Identity";
 import { GrantedPermissions, ModGrants, Roles } from "./Permissions";
+import { EscapeKey, PanelHeader } from "./Rows";
 import "./modView.css";
 
 interface Target { review: MemberReview; close: () => void; leave: () => void }
@@ -67,49 +70,74 @@ function useSummary({ review, manager, audit, hidden }: PanelProps, member: bool
       reset((n) => n + 1);
     }
   }), [review]);
-  const busy = !counts || (audit && !logs) || (manager && member && !source);
-  return { counts, logs, source, busy, revision, refresh: () => reset((n) => n + 1) };
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setWaiting(false), 1000);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+  const busy = waiting || !!revision && (!counts || audit && !logs || manager && member && !source);
+  const refresh = () => { setWaiting(true); reset((n) => n + 1); };
+  return { counts, logs: audit ? logs : "error" as const, source, busy, revision, refresh };
 }
 
+function InfoHeader({ busy, refresh, close }: { busy: boolean; refresh(): void; close(): void }) {
+  return <header className="modHeader">
+    <ModViewIcon width={16} height={16} />
+    <Text tag="h2" variant="heading-sm/semibold" color="text-strong">{t("cf5lgh")}</Text>
+    <Tooltip text={t("wzzjk9")}><button type="button" className="modRefresh wc-focus-ring" disabled={busy} aria-label={t("wzzjk9")} onClick={refresh}>
+      {busy ? <Spinner type="pulsingEllipsis" /> : <RefreshIcon size="xs" />}
+    </button></Tooltip>
+    <EscapeKey run={close} />
+  </header>;
+}
+
+function useClock(active: boolean) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => setNow(Date.now()), 10_000);
+    return () => clearInterval(timer);
+  }, [active]);
+  return now;
+}
+
+const slide = { tension: 170, friction: 26 };
 function Panel(props: PanelProps) {
-  const { review, close, leave, manager, audit, hidden } = props;
+  const { review, close, leave, hidden } = props;
   const { guildId, userId } = review;
   const data = useProfileData(userId, guildId);
   const { member, theme } = data;
-  const [page, open] = useState<Page>("info");
-  const [initial, select] = useState<PermissionName>();
+  const [page, setPage] = useState<Page>("info");
+  const [moved, setMoved] = useState(false);
   const { counts, logs, source, busy, revision, refresh } = useSummary(props, !!member);
-  const [now, setNow] = useState(Date.now);
   const until = member?.communication_disabled_until;
+  const now = useClock(!!until || !!member?.unusual_dm_activity_until);
   const timedOut = !!until && Date.parse(until) > now;
-  useEffect(() => {
-    if (!timedOut && !member?.unusual_dm_activity_until) return;
-    const timer = setInterval(() => setNow(Date.now()), 10000);
-    return () => clearInterval(timer);
-  }, [timedOut, member?.unusual_dm_activity_until]);
   useSortedRoles(guildId);
   useOfficialGuild(guildId);
-  const info = page === "info" || (page === "permissions" && !member);
-  useEscapeLayer(() => info ? close() : open("info"));
-  const label = page === "permissions" ? "BBWnpr" : page === "info" ? "cf5lgh" : page === "audit" ? "flCxLo" : activityNames[page];
+  const open = (next: Page) => { setMoved(true); setPage(next); };
+  const back = () => open("info");
+  useEscapeLayer(() => page === "info" ? close() : back());
+  const animation = moved ? springAnimation(page === "info" ? "mod-panel-back" : "mod-panel-forward", slide) : undefined;
   return <aside aria-label={t("cf5lgh")} className={`modView up-outer up-themeContainer ${theme.className ?? ""}`} style={theme.style}>
     <Identity data={data} review={review} close={close} leave={leave} timedOut={timedOut} />
-    <div className="modBar">
-      {info ? <ModerationIcon size="xs" /> : <Button size="small" variant="icon-only" icon={ArrowSmallLeftIcon} aria-label={t("13/7kX")} onClick={() => open("info")} />}
-      <Text variant="heading-sm/semibold">{t(info ? "cf5lgh" : label)}</Text>
-      {info && <Tooltip text={t("wzzjk9")}><Button variant="icon-only" size="small" icon={RefreshIcon} disabled={busy} aria-label={t("wzzjk9")} onClick={refresh} /></Tooltip>}
-      <button type="button" className="modEsc wc-focus-ring" onClick={close} aria-label={t("ti7FrI")}>esc</button>
-    </div>
-    {info ? <Scroller className="modScroll">
-      {member && <Signals member={member} now={now} timedOut={timedOut} />}
-      <ActivitySummary counts={counts} logs={logs} audit={audit} open={open} />
-      {member ? <>
-        <ModGrants guildId={guildId} userId={userId} open={(name) => { select(name); open("permissions"); }} />
-        <Roles data={data} guildId={guildId} />
-      </> : !data.loading && <Text variant="body-sm/normal" color="text-muted">{t("UsD2YP")}</Text>}
-      <Account review={review} member={member} source={source} manager={manager} hidden={hidden} close={close} leave={leave} />
-    </Scroller> : page === "permissions" ? <GrantedPermissions guildId={guildId} userId={userId} initial={initial} /> :
-      page === "audit" ? <MemberLog guildId={guildId} logs={logs} /> :
-        <ActivityHistory key={revision} review={review} kind={page} leave={leave} />}
+    <div className="modPanels"><div key={page} className="modPanel" style={{ animation }}>
+      {page === "info" ? <>
+        <InfoHeader busy={busy} refresh={refresh} close={close} />
+        <Scroller className="modContent">
+          {member && <Signals member={member} now={now} timedOut={timedOut} />}
+          <ActivitySummary counts={counts} logs={logs} open={open} />
+          {member && <ModGrants guildId={guildId} userId={userId} open={() => open("permissions")} />}
+          {member && <Roles member={member} guildId={guildId} />}
+          <Account review={review} member={member} source={props.manager ? source : {}} hidden={hidden} close={close} leave={leave} />
+        </Scroller>
+      </> : <>
+        <PanelHeader back={back} />
+        {page === "permissions" ? <GrantedPermissions guildId={guildId} userId={userId} member={!!member} /> :
+          page === "audit" ? <MemberLog guildId={guildId} logs={logs} /> :
+            <ActivityHistory key={revision} review={review} kind={page} leave={leave} />}
+      </>}
+    </div></div>
   </aside>;
 }

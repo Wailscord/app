@@ -26,8 +26,7 @@ export function DeleteServer({ guild, close }: { guild: Guild; close: () => void
       if (mounted.current) { setSaving(false); setError(t("iLdiqY")); }
     }
   }
-  return <Modal title={t("us7mC1", { name: original.name })} subtitle={tx("Zuo+Vd", { name: original.name })} size="small"
-    onClose={close} onClosing={() => saving ? false : undefined} footer={<>
+  return <Modal title={t("us7mC1", { name: original.name })} subtitle={tx("Zuo+Vd", { name: original.name })} onClose={close} onClosing={() => saving ? false : undefined} footer={<>
       <Button variant="secondary" disabled={saving} onClick={close}>{t("ETE/oC")}</Button>
       <Button form={formId} type="submit" variant="danger" disabled={renamed} submitting={saving}>{t("l3hWP6")}</Button>
     </>}>

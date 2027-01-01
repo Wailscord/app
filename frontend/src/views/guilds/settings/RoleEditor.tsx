@@ -1,25 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Heading, SearchBar, TabBar, Text, TextInput } from "@/components/common";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Button, Field, SearchBar, TabBar, Text, TextInput, useFieldIds } from "@/components/common";
 import { roleStyle, styleDefaults, type RoleStyle } from "@/discord/roleColors";
 import type { LinkRules } from "@/discord/roleConnections";
 import type { Role, RoleColors } from "@/discord/types";
 import { getLocale, t, tx } from "@/i18n";
-import { ArrowLargeRightIcon, CircleInformationIcon } from "@/icons";
-import { useGuild, useUserStore } from "@/stores";
+import { ArrowLargeRightIcon, MoreHorizontalIcon } from "@/icons";
+import { isDeveloperMode, useGuild, useUserSetting, useUserStore } from "@/stores";
 import { fetchGuildIntegrations } from "@/stores/actions/guildIntegrations";
 import { refreshed } from "@/stores/copyRefresh";
 import { useLurkingStore } from "@/stores/lurking";
 import { ROLE_NAME_LIMIT, type RoleAccess } from "@/stores/actions/rolePolicy";
 import { disabledGrants, roleForm, saveRole, type RoleDraft } from "@/stores/actions/roles";
 import { hasPermission } from "@/utils";
-import { ToggleSetting } from "@/views/settings/ui";
+import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
 import { visiblePermissionDraft } from "../permissionLabels";
-import { RoleOptions, roleMenu, type RoleChanges } from "./RoleActions";
+import { roleMenu, type RoleChanges } from "./RoleActions";
 import { RoleColorsEditor } from "./RoleColors";
 import { RolePromptNotice } from "./RoleIcon";
 import { RoleLinks, useRoleLinks } from "./RoleLinks";
 import { RoleMembers } from "./RoleMembers";
 import { RolePermissions } from "./RolePermissions";
+import { SaveBar } from "./SaveBar";
 
 interface RoleEditorProps {
   guildId: string;
@@ -29,6 +30,7 @@ interface RoleEditorProps {
   onPreview?: () => void;
   previewDisabled: boolean;
   members?: boolean;
+  focusName?: boolean;
   integrate: (applicationId: string) => void;
   count?: number;
   pending: boolean;
@@ -36,10 +38,10 @@ interface RoleEditorProps {
 }
 
 function PreviewButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
-  return <div className="guildSettingsMember">
-    <Button variant="secondary" size="small" icon={ArrowLargeRightIcon} iconPosition="end" onClick={onClick} disabled={disabled}>{t(refreshed("arFPfJ", "uPUI8k"))}</Button>
-    <Text variant="body-sm/normal" color="text-subtle">{t("IT/0AI")}</Text>
-  </div>;
+  const ids = useFieldIds();
+  return <Field ids={ids} label={t(refreshed("arFPfJ", "uPUI8k"))} description={t("IT/0AI")}>
+    <Button id={ids.controlId} variant="secondary" size="small" icon={ArrowLargeRightIcon} iconPosition="end" onClick={onClick} disabled={disabled}>{t("arFPfJ")}</Button>
+  </Field>;
 }
 
 interface RoleTabsProps {
@@ -50,14 +52,16 @@ interface RoleTabsProps {
   count?: number;
   query: string;
   setQuery: (query: string) => void;
+  notice: ReactNode;
 }
-function RoleTabs({ tab, setTab, everyone, unavailable, count, query, setQuery }: RoleTabsProps) {
-  const members = count == null || everyone ? t("kg//+7") : t("bHnZWW", { numMembers: count });
+function RoleTabs({ tab, setTab, everyone, unavailable, count, query, setQuery, notice }: RoleTabsProps) {
+  const members = count == null || everyone ? t("kg//+7")
+    : t("bHnZWW", { numMembers: count >= 10_000 ? count.toLocaleString(getLocale(), { notation: "compact", compactDisplay: "short" }) : String(count) });
   return <>
-    <TabBar className="guildSettingsTabs" selected={tab} onSelect={setTab} aria-label={t("wgMrCd")}
+    <TabBar className="guildRoleTabs" selected={tab} onSelect={setTab} aria-label={t("+1H47t")}
       items={[{ id: "display", label: t("hmdomw"), disabled: everyone }, { id: "permissions", label: t("WIDE1L") },
         { id: "links", label: t("5//Muu"), disabled: unavailable }, { id: "members", label: members, disabled: unavailable }]} />
-    {tab === "permissions" && <SearchBar query={query} onChange={setQuery} placeholder={t("OLJAk3")} />}
+    {tab === "permissions" && <>{notice}<SearchBar className="guildRolePermissionSearch" query={query} onChange={setQuery} placeholder={t("OLJAk3")} /></>}
   </>;
 }
 
@@ -111,7 +115,7 @@ function RoleNotice({ guildId, role, integrate }: { guildId: string; role: Role;
   const text = app ? tx("FuXsWm", { name: app.name, integrationNameHook: (children, key) =>
     <button key={key} type="button" className="guildSafetyLink wc-focus-ring" onClick={() => integrate(app.id)}>{children}</button> })
     : t(tags?.premium_subscriber !== undefined ? "oF6FYT" : tags?.guild_connections !== undefined ? "ZQ37tH" : "k5d7DJ");
-  return <div className="guildRoleNotice" role="note"><CircleInformationIcon size="sm" /><Text variant="body-sm/normal">{text}</Text></div>;
+  return <InlineNotice>{text}</InlineNotice>;
 }
 
 function useRoleSession() {
@@ -128,7 +132,8 @@ function useRoleSession() {
 }
 
 export function RoleEditor(props: RoleEditorProps) {
-  const { guildId, role, access, onDirty, onPreview, previewDisabled, members, count, pending, changes, integrate } = props;
+  const { guildId, role, access, onDirty, onPreview, previewDisabled, members, focusName, count, pending, changes, integrate } = props;
+  const developer = useUserSetting(isDeveloperMode);
   const { draft, change, reset, error, setError, enhanced, icons, selectStyle } = useRoleDraft(guildId, access);
   const { active, live } = useRoleSession();
   const everyone = role.id === guildId;
@@ -159,33 +164,38 @@ export function RoleEditor(props: RoleEditorProps) {
     } finally { if (active.current) setSaving(false); }
   };
   const menu = roleMenu({ guildId, role, changes: access.canDelete(role) ? changes : undefined, preview: previewDisabled ? undefined : onPreview });
-  return <div className="guildRoleEditor">
-    <div className="guildRoleTitle"><Heading variant="heading-md/semibold" color="text-strong">{t("BUdGkE", { roleName: role.name })}</Heading>
-      <RoleOptions role={role} disabled={busy || dirty} menu={menu} /></div>
-    <RoleNotice guildId={guildId} role={role} integrate={integrate} />
-    {retiredLinks(links.review?.original).map(({ type, name, date }) => <div key={type} className="guildRoleNotice" role="note"><CircleInformationIcon size="sm" />
-      <Text variant="body-sm/normal">{tx("8ej+nd", { connectionName: name, date: date.toLocaleDateString(getLocale(), { month: "long", day: "numeric", year: "numeric" }) })}</Text></div>)}
-    <RoleTabs tab={tab} everyone={everyone} unavailable={everyone} count={count} query={query} setQuery={setQuery}
-      setTab={(value) => { if (value === "links") links.open(); setTab(value); }} />
+  const divider = <hr className="guildRoleDivider" />;
+  const hasMenu = (!!changes && access.canDelete(role)) || !!onPreview || developer;
+  return <div className="guildRoleEditor" data-tab={tab}>
+    <div className="guildRoleHeader">
+      <div className="guildRoleTitle"><Text tag="h3" variant="body-md/semibold" color="text-strong" lineClamp={1}>{t("BUdGkE", { roleName: role.name })}</Text>
+        {hasMenu && <button type="button" className="wc-focus-ring" aria-haspopup="menu" aria-label={t("PdRCRg")} disabled={busy || dirty} onClick={menu}><MoreHorizontalIcon size="md" /></button>}</div>
+      <RoleNotice guildId={guildId} role={role} integrate={integrate} />
+      {retiredLinks(links.review?.original).map(({ type, name, date }) => <InlineNotice key={type} type="warning">
+        {tx("8ej+nd", { connectionName: name, date: date.toLocaleDateString(getLocale(), { month: "long", day: "numeric", year: "numeric" }) })}</InlineNotice>)}
+      <RoleTabs tab={tab} everyone={everyone} unavailable={everyone} count={count} query={query} setQuery={setQuery} notice={<RolePromptNotice flags={role.flags} permissions={form.permissions} />}
+        setTab={(value) => { if (value === "links") links.open(); setTab(value); }} />
+    </div>
     {tab === "links" ? <RoleLinks links={links} count={count} disabled={locked || !changes} /> :
       tab === "members" ? <RoleMembers guildId={guildId} role={role} count={count} locked={dirty || locked} /> :
-      tab === "display" ? <div className="guildSettingsOverview">
-        <TextInput autoFocus={!locked} label={t("dLbkBk")} required maxLength={ROLE_NAME_LIMIT} disabled={locked} value={form.name}
-          placeholder={t("oNauug")} error={draft.name !== undefined && invalidName ? t("6hCpwO") : undefined} onChange={(name) => change({ name })} />
+      tab === "display" ? <div className="guildRoleDisplay">
+        <TextInput autoFocus={focusName && !locked} label={t("dLbkBk")} required maxLength={ROLE_NAME_LIMIT} disabled={locked} value={form.name}
+          error={draft.name !== undefined && invalidName ? t("6hCpwO") : undefined} onChange={(name) => change({ name })} />
         <RolePromptNotice flags={role.flags} permissions={form.permissions} />
+        {divider}
         <RoleColorsEditor guildId={guildId} role={role} colors={form.colors} enhanced={enhanced} disabled={locked}
           icons={icons} badge={draft.badge} onIcon={(badge) => change({ badge })}
           onChange={(colors) => change({ colors })} onStyle={(style) => selectStyle(form.colors, style)} />
+        {divider}
         <ToggleSetting title={t("vceJPk")} value={form.hoist} onChange={(hoist) => change({ hoist })} disabled={locked} />
+        {divider}
         <ToggleSetting title={tx("DTXoJQ")} subtitle={t("kRg5W5")} value={form.mentionable} onChange={(mentionable) => change({ mentionable })} disabled={locked} />
-        {onPreview && <PreviewButton onClick={onPreview} disabled={previewDisabled || dirty || busy} />}
+        {onPreview && <>{divider}<PreviewButton onClick={onPreview} disabled={previewDisabled || dirty || busy} /></>}
       </div> : <RolePermissions guildId={guildId} permissions={form.permissions} granted={access.permissions} allowed={allowed} visible={access.visible} disabled={locked} query={query}
         onClear={() => change({ permissions: { ...draft.permissions, ...disabledGrants(form.permissions & access.visible) } })}
         onChange={(key, checked) => change({ permissions: { ...draft.permissions, [key]: checked } })} />}
-    {(dirty || error) && <div className="serverEditorNotice">
-      {error || denied ? <Text role="alert" color="text-feedback-critical">{error || t("RW4lJz")}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy} onClick={() => { reset(); links.discard(); }}>{t("Rtib2H")}</Button>
-      <Button submitting={saving} disabled={pending || !dirty || invalidName || denied || links.dirty && links.stale} onClick={() => void submit()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!error} error={error || (denied ? t("RW4lJz") : "")} submitting={saving} locked={busy}
+      disabled={pending || !dirty || invalidName || denied || links.dirty && links.stale}
+      onReset={() => { reset(); links.discard(); }} onSave={() => void submit()} />
   </div>;
 }

@@ -1,3 +1,4 @@
+import { assetURL } from "@/utils/cdn";
 import { useEffect, useState } from "react";
 import { Button, Heading, Spinner, Text } from "@/components/common";
 import type { Guild } from "@/discord/types";
@@ -15,7 +16,7 @@ const help = "https://support.discord.com/hc/articles/4403089981975";
 
 function GetBoosted({ guild }: { guild: Guild }) {
   const left = useBoostsLeft(guild);
-  return <div className="stickerGetBoosted">
+  return <div className="stickerGetBoosted" style={{ backgroundImage: `url(${assetURL("e392b6b2f35db628.svg")}), linear-gradient(90deg, var(--guild-boosting-blue-for-gradients), var(--guild-boosting-purple-for-gradients))` }}>
     <Heading variant="heading-xl/semibold">{t("hzCkyg")}</Heading>
     <Text variant="body-md/normal">{t("jcesAE")}</Text>
     <div>
@@ -60,9 +61,9 @@ export function GuildStickers({ guild }: { guild: Guild }) {
     {(guild.premium_tier ?? 0) === 0 && !access.stickers.length ? <GetBoosted guild={guild} /> : <div>
       <SlotsBanner guild={guild} count={access.stickers.length} slots={access.slots} />
       <div className="guildStickerInstructions">
-        <Heading variant="heading-sm/semibold" level={3}>{t("9N2OWD")}</Heading>
-        <Text variant="body-sm/normal" color="text-subtle">{t("hxLviw", { fileSize: access.fileSize })}</Text>
-        <Text variant="body-sm/normal" color="text-subtle">{tx("UBj0aX", { articleUrl: help, $link: (children, key) => <a key={key} {...contentLink(help)}>{children}</a> })}</Text>
+        <Text variant="body-md/medium">{t("9N2OWD")}</Text>
+        <Text variant="body-sm/normal">{t("hxLviw", { fileSize: access.fileSize })}</Text>
+        <Text variant="body-sm/normal">{tx("UBj0aX", { articleUrl: help, $link: (children, key) => <a key={key} {...contentLink(help)}>{children}</a> })}</Text>
       </div>
     </div>}
     <hr />

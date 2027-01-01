@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Button, Clickable, Heading, Modal, Spinner, TabBar, Text } from "@/components/common";
+import { Button, Clickable, Heading, Modal, Spinner, TabBar, Text, TextButton } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { ChevronSmallRightIcon } from "@/icons";
@@ -44,11 +44,11 @@ function ChooseServer({ channelId, hub, choose, create, onClose }: { channelId: 
     <Heading variant="heading-lg/semibold">{t("pgCZRP")}</Heading>
     <Button variant="secondary" fullWidth onClick={create}>{t("WqJbLi")}</Button>
   </div>}>
-    <TabBar items={[{ id: "available", label: t("FTe8HS") }, { id: "added", label: t("epOumr") }]} selected={tab} onSelect={setTab} />
+    <TabBar className="hubTabs" items={[{ id: "available", label: t("FTe8HS") }, { id: "added", label: t("epOumr") }]} selected={tab} onSelect={setTab} />
     <div className="hubServers">{loading ? <Spinner /> : !rows.length ? <Empty text={t(added ? "WJLuKK" : "liuEhd")} /> : rows.map((guild) => {
       const entry = entries?.get(guild.id);
       return added ? <div key={guild.id} className="hubServer">
-        <HubGuildIcon guild={guild} size={40} /><Text className="hubServerName">{guild.name}</Text>{entry && <EntryMenuButton entry={entry} />}
+        <HubGuildIcon guild={guild} size={40} /><Text className="hubServerName">{guild.name}</Text>{entry && <EntryMenuButton entry={entry} className="hubServerMenu" />}
       </div> : <Clickable key={guild.id} className="hubServer hubServerChoice" onClick={() => choose(guild)}>
         <HubGuildIcon guild={guild} size={40} /><Text className="hubServerName" variant="body-md/semibold">{guild.name}</Text><ChevronSmallRightIcon size="md" />
       </Clickable>;
@@ -64,8 +64,8 @@ function Templates({ hub, choose, back, onClose }: { hub: Guild; choose: (preset
     <ChevronSmallRightIcon size="md" />
   </button>;
   return <Modal title={t("T7aLYT", { guildName: hub.name })} subtitle={t("RA+St6")} size="medium" onClose={onClose}
-    footer={<Button variant="secondary" onClick={back}>{t("13/7kX")}</Button>}>
-    <div className="guilds-serverTemplates">{row(first)}<Text tag="h3" variant="body-sm/medium">{t("JGDkfg")}</Text>{rest.map(row)}</div>
+    footerInput={<TextButton variant="secondary" textVariant="body-sm/medium" onClick={back}>{t("13/7kX")}</TextButton>}>
+    <div className="guilds-serverTemplates hubTemplates">{row(first)}<Text tag="h3" variant="body-sm/medium">{t("JGDkfg")}</Text>{rest.map(row)}</div>
   </Modal>;
 }
 
@@ -87,7 +87,7 @@ function AddServerDialog({ channelId, category: initial, onClose }: { channelId:
   const { active, sameSession: same } = useServerSession(onClose);
   const formId = useId();
   const [step, setStep] = useState<Step>({ page: "choose" });
-  const [name, setName] = useState(""), [icon, setIcon] = useState<string | null>(null), [reading, setReading] = useState(false);
+  const [name, setName] = useState(""), [icon, setIcon] = useState<string | null>(null);
   const [description, setDescription] = useState(""), [category, setCategory] = useState(initial ?? UNCATEGORIZED);
   const [made, setMade] = useState<Guild>();
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -99,12 +99,12 @@ function AddServerDialog({ channelId, category: initial, onClose }: { channelId:
   if (step.page === "templates") return <Templates hub={hub} choose={(preset) => go({ page: "create", preset })} back={() => go({ page: "choose" })} onClose={onClose} />;
   if (step.page === "done") return <AddedServer hub={hub} guild={step.guild} created={step.created} onClose={onClose} />;
   if (step.page === "create") {
-    const { preset } = step, valid = name.trim().length >= 2 && !reading;
-    return <Modal title={t("2H6Nij")} subtitle={t("AAfVqR")} size="small" onClose={onClose} className="guilds-serverModal" footer={<>
-      <Button variant="link" size="small" onClick={() => go({ page: "templates" })}>{t("13/7kX")}</Button>
+    const { preset } = step, valid = name.trim().length >= 2;
+    return <Modal title={t("2H6Nij")} subtitle={t("AAfVqR")} size="small" onClose={onClose} className="guilds-serverModal"
+    footerInput={<TextButton variant="secondary" textVariant="body-sm/medium" onClick={() => go({ page: "templates" })}>{t("13/7kX")}</TextButton>} footer={<>
       <Button type="submit" form={formId} disabled={!valid}>{t("CumH4u")}</Button>
     </>}>
-      <ServerIconInput icon={icon} onChange={setIcon} disabled={reading} setReading={setReading} onError={setError} />
+      <ServerIconInput icon={icon} onChange={setIcon} disabled={false} />
       <form id={formId} className="guilds-serverForm" onSubmit={(event) => { event.preventDefault(); if (valid) go({ page: "describe", preset }); }}>
         <ServerNameInput name={name} setName={setName} disabled={false} />
         {error && <p className="guilds-error" role="alert">{error}</p>}
@@ -127,10 +127,9 @@ function AddServerDialog({ channelId, category: initial, onClose }: { channelId:
   }
   function isCurrent() { return same(useUserStore.getState()); }
   const previous: Step = "preset" in step ? { page: "create", preset: step.preset } : { page: "choose" };
-  return <Modal title={t("5bQcoa")} subtitle={t("Ie60Wc")} size="medium" onClose={onClose} dismissable={!busy} footer={<>
-    {!made && <Button variant="secondary" disabled={busy} onClick={() => go(previous)}>{t("13/7kX")}</Button>}
-    <Button submitting={busy} disabled={busy || !description || category === UNCATEGORIZED} onClick={() => void add()}>{t("H9jxS1")}</Button>
-  </>}>
+  return <Modal title={t("5bQcoa")} subtitle={t("Ie60Wc")} size="medium" onClose={onClose} dismissable={!busy}
+    footerInput={!made && <TextButton variant="secondary" disabled={busy} onClick={() => go(previous)}>{t("13/7kX")}</TextButton>}
+    footer={<Button submitting={busy} disabled={busy || !description || category === UNCATEGORIZED} onClick={() => void add()}>{t("H9jxS1")}</Button>}>
     <EntryFields channelId={channelId} description={description} setDescription={setDescription} category={category} setCategory={setCategory} error={error} disabled={busy} />
   </Modal>;
 }

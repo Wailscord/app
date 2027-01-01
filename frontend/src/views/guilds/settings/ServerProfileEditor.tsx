@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button, Heading, Spinner, Text, TextArea, TextInput } from "@/components/common";
+import { Button, Heading, Spinner, Text, TextArea, TextInput, Field, useFieldIds } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { t, tx } from "@/i18n";
 import { privatePanelSession, type PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { canEditServerProfile } from "@/stores/actions/serverEditor";
@@ -127,6 +128,7 @@ function Editor(props: EditorProps) {
   const { guild, section, navigate, busy, session } = props;
   const { saved, draft, editable, discoverable, working, disabled, dirty, invalid, saving, uploading, error,
     crop, setCrop, filename, setFilename, change, uploadBanner, save, reset } = useProfileDraft(props);
+  const iconField = useFieldIds();
   const file = useRef<HTMLInputElement>(null);
   const visibility = useRef<HTMLDivElement>(null);
   const visible = publicProfile(draft.visibility);
@@ -149,9 +151,7 @@ function Editor(props: EditorProps) {
         </header>
         <TextInput label={t("X56QcF")} value={draft.name} disabled={disabled} maxLength={NAME_LIMIT} onChange={(name) => change({ name })}
           error={invalid ? t("ONSqYd", { min: 2, max: NAME_LIMIT }) : undefined} />
-        <div className="serverProfileField">
-          <Text variant="body-md/medium" color="text-strong">{t("FkQnxJ")}</Text>
-          <Text variant="body-sm/normal" color="text-subtle">{t("KjkA0W")}</Text>
+        <Field ids={iconField} label={t("FkQnxJ")} description={t("KjkA0W")}>
           <div className="serverProfileIconActions">
             <input ref={file} type="file" hidden disabled={disabled} accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => {
               setCrop(event.currentTarget.files?.[0]);
@@ -165,12 +165,12 @@ function Editor(props: EditorProps) {
           </div>
           {crop && <CropImage field="guild-icon" file={crop} canAnimate={guild.features.includes("ANIMATED_ICON")} onClose={() => setCrop(undefined)}
             onApply={(icon) => { change({ icon }); setFilename(crop.name); setCrop(undefined); }} />}
-        </div>
+        </Field>
         <ProfileBannerPicker color={draft.brand_color_primary} iconColor={iconColor} banner={banner} discoverable={discoverable} disabled={disabled}
           chooseColor={(brand_color_primary) => change({ brand_color_primary, custom_banner: null })} upload={uploadBanner} />
         <ProfileTraits guildId={guild.id} traits={draft.traits} disabled={disabled} change={(traits) => change({ traits })} />
         <TextArea label={t("Z27SCb")} description={t("pw0MIk")} value={draft.description} placeholder={t("Nvfowl")} disabled={disabled}
-          rows={4} maxLength={DESCRIPTION_LIMIT} showCharacterCount onChange={(description) => change({ description })} />
+          maxLength={DESCRIPTION_LIMIT} onChange={(description) => change({ description })} />
         <ServerProfileGames session={session} guildId={guild.id} ids={draft.game_application_ids} disabled={disabled}
           change={(game_application_ids) => change({ game_application_ids })} />
         <div className="serverProfileVisibility" ref={visibility}>
@@ -187,11 +187,7 @@ function Editor(props: EditorProps) {
       </div>
       <ServerProfilePreview profile={saved.profile} draft={draft} icon={icon} iconColor={iconColor} banner={banner} editIcon={disabled ? undefined : editIcon} />
     </div>
-    {(dirty || error || uploading) && <div className="serverEditorNotice">
-      {error ? <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{error}</Text> :
-        uploading ? <Spinner /> : <Text role="status" variant="body-sm/medium">{t("GP7JLE")}</Text>}
-      <Button variant="link" disabled={busy || working} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button submitting={saving} disabled={disabled || invalid || !dirty} onClick={save}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!error || uploading} error={error} submitting={saving || uploading} locked={busy || working}
+      disabled={disabled || invalid || !dirty} onReset={reset} onSave={save} />
   </div>;
 }

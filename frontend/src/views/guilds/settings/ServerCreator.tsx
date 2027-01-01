@@ -1,8 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Button, ConfirmModal, Spinner, TabBar, Text, Tooltip } from "@/components/common";
+import { Button, ConfirmModal, Heading, Spinner, TabBar, Text, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
-import { ChevronSmallDownIcon, CircleCheckIcon } from "@/icons";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
 import { previewShop } from "@/stores/actions/rolePreview";
 import type { CreatorData, CreatorPanelProps, CreatorSection } from "@/stores/actions/serverCreator";
@@ -11,6 +10,8 @@ import { creatorSession, loadCreatorData, shopPreview } from "@/stores/actions/s
 import { creatorTeamsUrl } from "@/stores/actions/serverCreatorPayments";
 import { getRole } from "@/stores/guild";
 import { tiersComplete, useTierDrafts } from "@/stores/tierDrafts";
+import { InlineNotice } from "@/views/settings/ui";
+import { SetupProgress, SetupStep, SetupToggle } from "./SetupSteps";
 import ServerCreatorBasic from "./ServerCreatorBasic";
 import ServerCreatorEmoji from "./ServerCreatorEmoji";
 import { CreatorEnrollment, CreatorNotices, creatorPolicyURL } from "./ServerCreatorEnrollment";
@@ -44,22 +45,19 @@ function Checklist({ guild, data, ready }: { guild: Guild; data: CreatorData; re
       ["+amv5Z", tiers.some((tier) => !!getRole(guild.id, tier.role_id)?.color)], ["/P03C6", tiers.some((tier) => !!tier.role_benefits.benefits.length)]]],
   ];
   const items = groups.flatMap(([, rows]) => rows);
-  const completed = items.filter(([, done]) => done).length;
+  const completed = items.filter(([, done]) => done).length, unfinished = completed < items.length;
   return <aside className="creatorChecklist">
-    <button className="wc-focus-ring" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-      {t("2Xbd/G")}<ChevronSmallDownIcon size="sm" />
-    </button>
-    {completed < items.length && <progress aria-label={t("2Xbd/G")} max={items.length} value={completed} />}
+    <SetupToggle title={t("2Xbd/G")} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+    {unfinished && <SetupProgress label={t("2Xbd/G")} max={items.length} value={completed} color="var(--creator-revenue-progress-bar)" />}
     {!collapsed && <>
-      {completed < items.length && groups.map(([title, rows]) => <section key={title}>
-        <h3>{t(title)}</h3>{rows.map(([key, done]) => <div key={key} data-completed={done}>
-          {done ? <CircleCheckIcon size="sm" /> : <span aria-hidden />}{t(key)}
-        </div>)}
+      {unfinished && groups.map(([title, rows]) => <section key={title}>
+        <Text tag="h3" variant="body-md/medium" color="text-strong">{t(title)}</Text>
+        <ul className="setupSteps">{rows.map(([key, done]) => <SetupStep key={key} done={done}>{t(key)}</SetupStep>)}</ul>
       </section>)}
-      <section><h3>{t("FO0AIS")}</h3>
-        {tx("CgyVP+", { mustReadArticlesUrl: "https://discord.com/creators/5-must-read-articles-for-beginners" })}
-        {tx("wfTzye", { creatorToAdmin101Url: "https://discord.com/creators/creator-to-server-admin-101" })}
-        {tx("IpGL+4", { creatorToAdmin201Url: "https://discord.com/creators/creator-to-server-admin-201" })}
+      <section><Text tag="h3" variant="body-md/medium" color="text-strong">{t("FO0AIS")}</Text>
+        <Text>{tx("CgyVP+", { mustReadArticlesUrl: "https://discord.com/creators/5-must-read-articles-for-beginners" })}</Text>
+        <Text>{tx("wfTzye", { creatorToAdmin101Url: "https://discord.com/creators/creator-to-server-admin-101" })}</Text>
+        <Text>{tx("IpGL+4", { creatorToAdmin201Url: "https://discord.com/creators/creator-to-server-admin-201" })}</Text>
       </section>
     </>}
   </aside>;
@@ -122,18 +120,18 @@ function Editor({ view, initial, reload }: { view: View; initial: CreatorData; r
   }
   const team = data.application?.team;
   return <div className="creatorLayout"><div className="creatorMain">
-    <header><h2>{t(root === "promo" ? "N6Tg9A" : root === "products" ? "X6h2gz" : "KzCF/6")}</h2>
+    <header><Heading variant="heading-lg/semibold">{t(root === "promo" ? "N6Tg9A" : root === "products" ? "X6h2gz" : "KzCF/6")}</Heading>
       {root === "subscriptions" && <Text variant="body-sm/normal">{t("KyGv0k")}</Text>}
       {root === "products" && <Text variant="body-sm/normal">{tx("xiYuDt", { monetizationPolicyLink: creatorPolicyURL,
         serverProductsSupportLink: "https://creator-support.discord.com/hc/articles/10423011974551#docs-internal-guid-918e991a-7fff-03d5-8326-5d065e5edeb1" })}</Text>}
     </header>
     <CreatorNotices access={access} guild={guild} session={session} reload={reload} />
     {access.owner && team && [3, 5, 6].includes(team.payout_account_status ?? 0) &&
-      <div className="creatorWarning" role="status">{tx("Yo0ZB2", { url: `${creatorTeamsUrl}/${team.id}/payout-settings` })}</div>}
+      <div className="creatorNotice"><InlineNotice type="warning" role="note">{tx("Yo0ZB2", { url: `${creatorTeamsUrl}/${team.id}/payout-settings` })}</InlineNotice></div>}
     {root !== "promo" && <div className="creatorTabs">
       <TabBar selected={tab} onSelect={change} aria-label={t(root === "products" ? "X6h2gz" : "+1H47t")}
         items={tabs.map(([id, label]) => ({ id, disabled: busy || !ready && id !== "payment",
-          label: <span title={!ready && id !== "payment" ? t("NVDuUX") : undefined}>{t(label)}</span> }))} />
+          label: !ready && id !== "payment" ? <Tooltip text={t("NVDuUX")}><span>{t(label)}</span></Tooltip> : t(label) }))} />
       {ready && <Tooltip text={root === "subscriptions" ? t("1wCH4M") : null}><span>
         <Button variant="secondary" size="small" disabled={!previewable} submitting={previewing} onClick={preview}>{t("vM81yY")}</Button></span></Tooltip>}
     </div>}

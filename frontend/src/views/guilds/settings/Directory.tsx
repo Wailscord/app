@@ -1,8 +1,10 @@
+import { proxied } from "@/platform/native";
 import { useCallback, useEffect, useLayoutEffect, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Anchor, Button, Heading, SearchBar, Text, Tooltip, useEscapeLayer } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import type { Role } from "@/discord/types";
 import {
-  ArrowSmallLeftIcon, ChevronSmallRightIcon, DragIcon, EyeIcon, GroupIcon, LockIcon, PencilIcon, PlusSmallIcon, ShieldUserIcon, SubscriptionIcon, UserIcon,
+  ChevronSmallLeftIcon, ChevronSmallRightIcon, DragIcon, EyeIcon, FlowerStarIcon, GroupIcon, LockIcon, PencilIcon, PlusSmallIcon, ShieldUserIcon, SubscriptionIcon, UserIcon,
 } from "@/icons";
 import { t, tx } from "@/i18n";
 import { usePhone } from "@/platform/phone";
@@ -22,6 +24,8 @@ import { RoleOptions, roleMenu, useRoleActions } from "./RoleActions";
 import { RoleEditor } from "./RoleEditor";
 import type { ServerEditorProps } from "./ServerEditor";
 import "./roles.css";
+
+const introArt = "https://cdn.discordapp.com/assets/content/b79820f6ba221c996b84565cae31b15b94dc23c5449e50f978369d2d82ac6355.svg";
 
 interface RolesProps extends Pick<ServerEditorProps, "onState"> {
   guildId: string;
@@ -85,9 +89,10 @@ function useRoleOrder(roles: Role[]) {
 
 type RoleOrder = ReturnType<typeof useRoleOrder>;
 
-function RoleMark({ guildId, role }: { guildId: string; role: Role }) {
+export function RoleMark({ guildId, role }: { guildId: string; role: Role }) {
   const paint = roleColor(role, useGuild(guildId));
   const icon = roleIconSource(role, 24);
+  if (role.tags?.guild_connections !== undefined) return <FlowerStarIcon width={24} height={24} color={paint?.color ?? "var(--primary-300)"} />;
   if (icon) return <img className="guildRoleIcon" src={icon} width={24} height={24} alt="" />;
   if (paint?.colors) return <span className="guildRoleGradient" style={{ background: roleGradientCSS(paint.colors) }}><ShieldUserIcon size="custom" width={24} height={24} /></span>;
   return <ShieldUserIcon size="custom" width={24} height={24} color={paint?.color ?? "var(--primary-300)"} />;
@@ -133,9 +138,9 @@ function RoleRow({ guildId, role, count, lock, order, sortable, menu, onMenu, ed
       {role.tags?.subscription_listing_id != null && <SubscriptionIcon size="xs" className="guildRoleLock" aria-label={t("a2Ak8b")} />}
     </span>
     <Tooltip text={t("CW75t0")} position="right" labelChild={false}><button type="button" className="guildRoleCount wc-focus-ring"
-      aria-label={t("Fgs8fD", { count: members })} onClick={() => edit(true)}>{count}<UserIcon size="custom" width={20} height={20} /></button></Tooltip>
+      aria-label={t("Fgs8fD", { count: members })} onClick={() => edit(true)}><Text tag="span" variant="body-md/normal" color="none">{count}</Text><UserIcon size="custom" width={20} height={20} /></button></Tooltip>
     <span className="guildRoleTools">
-      <Tooltip text={label}><Button variant="icon-only" icon={lock ? EyeIcon : PencilIcon} aria-label={label} onClick={() => edit()} /></Tooltip>
+      <Tooltip text={label}><Button variant="secondary" icon={lock ? EyeIcon : PencilIcon} aria-label={label} onClick={() => edit()} /></Tooltip>
       {menu}
     </span>
   </div>;
@@ -149,8 +154,8 @@ function RoleSidebar({ guildId, selected, order, lock, busy, back, create, selec
   const everyone = getRole(guildId, guildId);
   return <aside className="guildRoleSidebar">
     <div className="guildRoleSidebarTitle">
-      <button type="button" className="guildSafetyBack wc-focus-ring" onClick={back}><ArrowSmallLeftIcon size="sm" /><Text tag="span" variant="body-md/semibold" color="none">{t("13/7kX")}</Text></button>
-      {create && <Tooltip text={t("AbxKtv")}><Button size="small" variant="icon-only" icon={PlusSmallIcon} aria-label={t("AbxKtv")} disabled={busy} onClick={create} /></Tooltip>}
+      <button type="button" className="guildRoleBack wc-focus-ring" onClick={back}><ChevronSmallLeftIcon size="custom" width={24} height={24} /><Text tag="span" variant="body-md/semibold" color="none">{t("13/7kX")}</Text></button>
+      {create && <Tooltip text={t("AbxKtv")}><button type="button" className="guildRoleCreate wc-focus-ring" aria-label={t("AbxKtv")} disabled={busy} onClick={create}><PlusSmallIcon size="custom" width={20} height={20} /></button></Tooltip>}
     </div>
     <div className="scroller-base scroller-thin" role="tablist" aria-orientation="vertical">
       {[...order.ordered, ...(everyone ? [everyone] : [])].map((role) => {
@@ -158,9 +163,10 @@ function RoleSidebar({ guildId, selected, order, lock, busy, back, create, selec
         const paint = roleColor(role, guild);
         return <button key={role.id} type="button" role="tab" aria-selected={role.id === selected} aria-label={role.name} className="guildRoleTab wc-focus-ring"
           onClick={() => select(role.id)} {...(movable && !busy ? order.drag(role.id) : {})} {...order.drop(role, movable)}>
-          <span className="guildSettingsRoleColor" style={{ background: paint?.colors ? roleGradientCSS(paint.colors) : paint?.color ?? "var(--primary-300)" }} />
+          {role.tags?.guild_connections !== undefined ? <FlowerStarIcon width={12} height={12} color={paint?.color ?? "var(--primary-300)"} className="guildRoleStar" />
+            : <span className="guildSettingsRoleColor" style={{ background: paint?.colors ? roleGradientCSS(paint.colors) : paint?.color ?? "var(--primary-300)" }} />}
           {reason && <Tooltip text={reason}><span className="guildRoleLock"><LockIcon size="custom" width={16} height={16} /></span></Tooltip>}
-          <Text tag="span" variant="body-sm/medium" lineClamp={1}>{role.name}</Text>
+          <Text tag="span" variant="body-sm/medium" color={role.id === guildId ? "text-strong" : "interactive-text-active"} lineClamp={1}>{role.name}</Text>
         </button>;
       })}
     </div>
@@ -171,9 +177,9 @@ function useRolesPage({ guildId, closeSettings, previewDisabled, onState }: Omit
   const all = useSortedRoles(guildId);
   const roles = all.filter((role) => role.id !== guildId);
   const order = useRoleOrder(roles);
-  const [editing, setEditing] = useState<{ id: string; members?: boolean }>();
+  const [editing, setEditing] = useState<{ id: string; members?: boolean; focusName?: boolean }>();
   const [dirty, setDirty] = useState(false);
-  const actions = useRoleActions(guildId, all.length >= ROLE_LIMIT, (id) => setEditing({ id }));
+  const actions = useRoleActions(guildId, all.length >= ROLE_LIMIT, (id, focusName) => setEditing({ id, focusName }));
   const { busy } = actions;
   const changed = dirty || !!order.staged;
   useLayoutEffect(() => { onState({ dirty: changed, busy }); }, [onState, changed, busy]);
@@ -201,22 +207,34 @@ function RoleList({ guildId, page }: { guildId: string; page: RolesPage }) {
   const everyone = getRole(guildId, guildId);
   const term = query.trim().toLocaleLowerCase();
   const visible = order.ordered.filter((role) => !term || role.name.toLocaleLowerCase().includes(term) || role.id === term);
-  return <>
-    <Heading variant="heading-lg/semibold">{t("LPJmL/")}</Heading>
-    <Text variant="body-sm/normal">{t("1ydhVp")}</Text>
-    {everyone && <button type="button" className="guildSettingsRow guildRoleDefaults" onClick={() => setEditing({ id: guildId })} onContextMenu={menuFor(everyone)}>
+  const defaults = everyone && <button type="button" className="guildSettingsRow guildRoleDefaults" onClick={() => setEditing({ id: guildId })} onContextMenu={menuFor(everyone)}>
       <span className="guildRoleGroup"><GroupIcon size="custom" width={20} height={20} /></span>
       <span className="guildSettingsMember">
         <Text tag="span" color="none" variant="body-md/semibold">{t("yiaoNr")}</Text>
         <Text tag="span" color="none" variant="body-xs/normal">{everyone.name} &bull; {t("JwYI3O")}</Text>
       </span>
-      <ChevronSmallRightIcon size="sm" />
-    </button>}
+      <ChevronSmallRightIcon size="custom" width={24} height={24} />
+    </button>;
+  if (!order.ordered.length) return <>
+    <Heading variant="heading-lg/semibold">{t("LPJmL/")}</Heading>
+    <div className="guildRoleIntro">
+      <img src={proxied(introArt)} width={288} height={192} alt="" />
+      <Heading variant="heading-xl/semibold">{t("ALlnbi")}</Heading>
+      <Text variant="body-md/normal">{t("1ydhVp")}</Text>
+      {access && <Button submitting={actions.busy} disabled={!canCreate} onClick={() => void actions.create()}>{t("JZZjQK")}</Button>}
+    </div>
+    <hr className="guildRoleDivider" />
+    {defaults}
+  </>;
+  return <>
+    <Heading variant="heading-lg/semibold">{t("LPJmL/")}</Heading>
+    <Text variant="body-sm/normal" className="guildRoleDescription">{t("1ydhVp")}</Text>
+    {defaults}
     <div className="guildRoleSearch">
       <SearchBar className="guildSettingsName" query={query} onChange={setQuery} placeholder={t("Sojqsr")} />
       {access && <Button size="small" submitting={actions.busy} disabled={!canCreate} onClick={() => void actions.create()}>{t("JZZjQK")}</Button>}
     </div>
-    <Text variant="body-sm/normal">{tx("xkC3Yf", { articleURL: permissionsHelp, $link: (children, key, href) => <Anchor key={key} href={href}>{children}</Anchor> })}</Text>
+    <Text variant="body-sm/normal" className="guildRoleHelp">{tx("xkC3Yf", { articleURL: permissionsHelp, $link: (children, key, href) => <Anchor key={key} href={href}>{children}</Anchor> })}</Text>
     <div className="guildRoleTable">
       <div className="guildRoleHeading"><span /><Text variant="body-sm/semibold">{t("38N3Vz", { numRoles: String(visible.length) })}</Text>
         <Text variant="body-sm/semibold">{t("9Oq93m")}</Text></div>
@@ -241,15 +259,12 @@ export function Roles({ integrate, ...props }: RolesProps) {
     {role ? <div className="guildRolePage">
       <RoleSidebar guildId={guildId} selected={role.id} order={order} lock={lock} busy={actions.busy || dirty} select={select} back={() => select()}
         create={canCreate ? () => void actions.create() : undefined} />
-      <RoleEditor key={`${role.id}:${editing.members}`} guildId={guildId} role={role} access={access} members={editing.members} onDirty={setDirty} integrate={integrate}
+      <RoleEditor key={`${role.id}:${editing.members}`} guildId={guildId} role={role} access={access} members={editing.members} focusName={editing.focusName} onDirty={setDirty} integrate={integrate}
         count={tools.counts?.get(role.id)} pending={actions.busy} changes={previewing ? undefined : actions.changes}
         onPreview={tools.options.has(role.id) ? () => tools.preview(role.id) : undefined} previewDisabled={tools.blocked} />
     </div> : <RoleList guildId={guildId} page={page} />}
-    {order.staged && !dirty && <div className="serverEditorNotice">
-      <Text role="status">{t("GP7JLE")}</Text>
-      <Button variant="secondary" disabled={actions.busy} onClick={order.reset}>{t("Rtib2H")}</Button>
-      <Button submitting={actions.busy} onClick={() => { if (order.staged) void actions.reorder(order.staged, order.reset); }}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={!!order.staged && !dirty} submitting={actions.busy} onReset={order.reset}
+      onSave={() => { if (order.staged) void actions.reorder(order.staged, order.reset); }} />
     {actions.confirm}
   </>;
 }

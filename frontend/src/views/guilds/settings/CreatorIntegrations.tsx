@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { refreshed } from "@/stores/copyRefresh";
-import { Button, ConfirmModal, FormItem, Heading, Modal, Select, Text, Tooltip } from "@/components/common";
+import { Button, Checkbox, Field, Heading, Modal, Select, Text, Tooltip, useFieldIds } from "@/components/common";
 import type { Emoji, Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { ChevronLargeRightIcon, ClockIcon, TwitchNeutralIcon, YoutubeNeutralIcon } from "@/icons";
+import { ChevronSmallDownIcon, ClockIcon, TwitchNeutralIcon, YoutubeNeutralIcon } from "@/icons";
 import { contentLink } from "@/markdown/links";
 import { gracePeriods, type CreatorIntegration } from "@/discord/connections";
 import { connectedCreatorTypes, creatorIntegrationAction, type CreatorChange } from "@/stores/actions/creatorIntegrations";
@@ -13,10 +13,11 @@ import { calendarFormat, dateFromId, emojiURL, Permissions, userTag } from "@/ut
 import { useProviderConnection } from "@/views/connections/useProviderConnection";
 import { publicConnection } from "@/views/profile/publicConnection";
 import { hideInstantInvites, hidePersonalInformation, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
-import { ToggleSetting } from "@/views/settings/ui";
 import { useSettingsPermissions } from "./access";
 import { RoleMembers } from "./RoleMembers";
 import { IntegrationRow } from "./IntegrationRow";
+import { SaveBar } from "./SaveBar";
+import type { ServerEditorProps } from "./ServerEditor";
 import "./creatorIntegrations.css";
 
 type Provider = CreatorIntegration["type"];
@@ -88,35 +89,68 @@ function AccountDetails({ row }: { row: CreatorIntegration }) {
     $link: (children, key) => <a key={key} {...contentLink(account.href)}>{children}</a> });
 }
 
-export function CreatorPanel({ guild, integrations, provider, reload }: Props & { provider: Provider; reload: () => void }) {
-  const [selected, select] = useState<CreatorIntegration>();
+interface PanelProps extends Props {
+  provider: Provider;
+  reload(): void;
+  onState: ServerEditorProps["onState"];
+}
+
+export function CreatorPanel({ guild, integrations, provider, reload, onState }: PanelProps) {
+  const [expanded, expand] = useState<string>();
+  const [enabling, setEnabling] = useState<string>();
+  const [failure, setFailure] = useState("");
+  const [{ dirty, busy }, setEditor] = useState({ dirty: false, busy: false });
+  const live = useRef(false);
+  useLayoutEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  useLayoutEffect(() => { onState({ dirty, busy: busy || !!enabling }); }, [onState, dirty, busy, enabling]);
+  useLayoutEffect(() => () => onState({ dirty: false, busy: false }), [onState]);
   const { connect, pending, error } = useProviderConnection();
   const platform = platforms[provider];
   const hideInvites = useStreamerMode(hideInstantInvites);
   const hidden = useStreamerMode(hidePersonalInformation);
   const label = (row: CreatorIntegration) => hidden ? t(platform.name) : hideInvites ? redactInvites(row.name) : row.name;
+  const locked = dirty || busy || !!enabling;
+  async function enable(row: CreatorIntegration) {
+    if (locked) return;
+    setEnabling(row.id);
+    setFailure("");
+    try {
+      await creatorIntegrationAction(guild.id, row, () => live.current)({ action: "enable" });
+      expand(row.id);
+      reload();
+    } catch (e) { setFailure(actionError(e)); }
+    finally { setEnabling(undefined); }
+  }
   return <section className="creatorPanel">
     <header className="creatorHeader">
       <PlatformIcon provider={provider} />
       <div><Heading variant="heading-md/semibold">{t(platform.name)}</Heading>
         <Text variant="body-sm/normal" color="text-subtle">{t(platform.description)}</Text></div>
     </header>
-    {integrations.map((row) => row.type !== provider ? null : <div className="creatorAccount" key={row.id}>
-      <div className="guildSettingsMember">
-        <Text variant="body-md/semibold" color="text-strong"><bdi>{label(row)}</bdi></Text>
-        <Text variant="body-sm/normal" color="text-subtle" className="creatorDetails"><AccountDetails row={row} /></Text>
-      </div>
-      {row.enabled ? <button type="button" className="creatorOpen wc-focus-ring" aria-label={label(row)} aria-haspopup="dialog" onClick={() => select(row)}>
-        <ChevronLargeRightIcon size="sm" color="var(--icon-muted)" />
-      </button> : <Button size="small" disabled={row.revoked || row.syncing} onClick={() => select(row)}>{t("7sCN8m")}</Button>}
-    </div>)}
+    {(error || failure) && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error || failure}</Text>}
+    {integrations.map((row) => {
+      if (row.type !== provider) return null;
+      const info = <span className="integrationInfo">
+        <Text tag="span" variant="heading-md/semibold" color="text-strong"><bdi>{label(row)}</bdi></Text>
+        <Text tag="span" variant="body-sm/normal" color="text-subtle" className="creatorDetails"><AccountDetails row={row} /></Text>
+      </span>;
+      const open = expanded === row.id && row.enabled;
+      return <div className="integrationHookCard" key={row.id}>
+        {row.enabled ? <button type="button" className="integrationHookHeader wc-focus-ring" aria-expanded={open} disabled={locked} onClick={() => expand(open ? undefined : row.id)}>
+          {info}<ChevronSmallDownIcon size="custom" width={24} height={24} className="integrationHookArrow" />
+        </button> : <div className="integrationHookHeader">{info}
+          <Button size="small" disabled={row.revoked || row.syncing || locked} submitting={enabling === row.id} onClick={() => void enable(row)}>{t("7sCN8m")}</Button></div>}
+        {open && <CreatorEditor guild={guild} row={row} reload={reload} onState={setEditor} />}
+      </div>;
+    })}
     <Text variant="body-sm/normal" color="text-muted">{tx(platform.help, { connectAction: "connect", helpdeskArticle: platform.article,
       $link: (children, key, href) => href === platform.article ? <a key={key} {...contentLink(href)}>{children}</a> :
         <button key={key} className="integrationLink wc-focus-ring" type="button" disabled={!!pending} onClick={() => void connect(provider)}>{children}</button> })}</Text>
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-    {selected && <CreatorEditor guild={guild} row={selected} title={label(selected)} stale={!integrations.includes(selected)}
-      close={() => select(undefined)} reload={reload} />}
   </section>;
+}
+
+function actionError(e: unknown) {
+  return e instanceof DiscordAPIError && e.status === 429 ? t("Whhv4w") : e instanceof DOMException && e.name === "AbortError" ? t("RW4lJz") : t("+gWbn7");
 }
 
 function SyncedEmotes({ guild, row }: { guild: Guild; row: CreatorIntegration }) {
@@ -140,17 +174,19 @@ function SyncStatus({ guild, row, disabled, busy, sync }: {
   const platform = platforms[row.type];
   const synced = row.synced_at && Number.isFinite(Date.parse(row.synced_at)) ? calendarFormat(row.synced_at) : t("ekjlPL");
   return <div className="creatorSplit">
-    <FormItem title={t("eBtNBa")}>
+    <div>
+      <Heading level={3} variant="heading-sm/semibold" className="creatorLabel">{t("eBtNBa")}</Heading>
       {role ? <button type="button" className="creatorRole wc-focus-ring" onClick={() => setMembers(true)}>{role.name}</button>
-        : <Text variant="body-sm/normal">{t("PoWNfe")}</Text>}
-    </FormItem>
+        : <Text variant="body-sm/normal" color="text-strong">{t("PoWNfe")}</Text>}
+    </div>
     <div className="creatorSync">
-      <FormItem title={t(platform.sync)}>
-        <Text variant="body-sm/normal">{tx(platform.subscribers, { subscribers: row.subscriber_count ?? 0 })}</Text>
-        <Text variant="body-xs/normal" color={row.revoked ? "text-feedback-critical" : "text-subtle"}>
+      <div>
+        <Heading level={3} variant="heading-xs/semibold" className="creatorLabel">{t(platform.sync)}</Heading>
+        <Text variant="body-sm/normal" color="text-strong">{tx(platform.subscribers, { subscribers: row.subscriber_count ?? 0 })}</Text>
+        <Text variant="body-xs/normal" color={row.revoked ? "text-feedback-critical" : "text-default"}>
           {row.revoked ? t("G16Wji", { user: hidden || !row.user ? t("FDIKss") : userTag(row.user), platformName: t(platform.name) }) : t("unl3AP", { datetime: synced })}
         </Text>
-      </FormItem>
+      </div>
       <Button size="small" disabled={disabled || row.revoked} submitting={busy || row.syncing} onClick={sync}>{t("BkuOO6")}</Button>
     </div>
     {members && role && <Modal size="dynamic" title={t("QZql7O")} onClose={() => setMembers(false)}>
@@ -162,83 +198,80 @@ function SyncStatus({ guild, row, disabled, busy, sync }: {
 interface EditorProps {
   guild: Guild;
   row: CreatorIntegration;
-  title: string;
-  stale: boolean;
-  close: () => void;
-  reload: () => void;
+  reload(): void;
+  onState: ServerEditorProps["onState"];
 }
 
-function CreatorEditor({ guild, row, title, stale, close, reload }: EditorProps) {
+function CreatorEditor({ guild, row, reload, onState }: EditorProps) {
   const current = useRef(false);
   useLayoutEffect(() => {
-    current.current = !stale;
+    current.current = true;
     return () => { current.current = false; };
-  }, [stale]);
-  const [apply] = useState(() => creatorIntegrationAction(guild.id, row, () => current.current));
+  }, [row]);
   const platform = platforms[row.type];
   const [busy, setBusy] = useState<CreatorChange["action"]>();
   const [error, setError] = useState("");
-  const [dialog, setDialog] = useState<"disable" | "discard">();
-  const [behavior, setBehavior] = useState(row.expire_behavior);
-  const [days, setDays] = useState(row.expire_grace_period);
-  const [emotes, setEmotes] = useState(!!row.enable_emoticons);
+  const [disabling, setDisabling] = useState(false);
+  const [draft, setDraft] = useState<{ behavior?: 0 | 1; days?: number; emotes?: boolean }>({});
+  const behavior = draft.behavior ?? row.expire_behavior, days = draft.days ?? row.expire_grace_period, emotes = draft.emotes ?? !!row.enable_emoticons;
   const canKick = !!(useSettingsPermissions(guild) & Permissions.KICK_MEMBERS);
   const dirty = behavior !== row.expire_behavior || days !== row.expire_grace_period || emotes !== !!row.enable_emoticons;
-  const disabled = !!busy || stale || !!row.syncing;
+  const disabled = !!busy || !!row.syncing;
   const denied = behavior === 1 && !canKick;
-  const failure = (stale || error) && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{stale ? t("RW4lJz") : error}</Text>;
+  useLayoutEffect(() => { onState({ dirty, busy: !!busy }); }, [onState, dirty, busy]);
+  useLayoutEffect(() => () => onState({ dirty: false, busy: false }), [onState]);
   async function submit(change: CreatorChange) {
     if (disabled) return;
     setBusy(change.action);
     setError("");
     try {
-      await apply(change);
-      close();
+      await creatorIntegrationAction(guild.id, row, () => current.current)(change);
+      setDisabling(false);
       reload();
-    } catch (e) {
-      setError(e instanceof DiscordAPIError && e.status === 429 ? t("Whhv4w") : e instanceof DOMException && e.name === "AbortError" ? t("RW4lJz") : t("+gWbn7"));
-      setBusy(undefined);
-    }
+    } catch (e) { setError(actionError(e)); }
+    finally { setBusy(undefined); }
   }
-  if (!row.enabled) return <Modal title={title} size="small" dismissable={!busy} onClose={close} footer={<>
-    <Button variant="secondary" disabled={!!busy} onClick={close}>{t("ETE/oC")}</Button>
-    <Button disabled={disabled || row.revoked} submitting={!!busy} onClick={() => void submit({ action: "enable" })}>{t("7sCN8m")}</Button>
-  </>}><Text><AccountDetails row={row} /></Text>{failure}</Modal>;
   const save = () => {
     if (!dirty || behavior == null || days == null || denied) return;
     void submit({ action: "update", expire_behavior: behavior, expire_grace_period: days, enable_emoticons: emotes });
   };
-  return <Modal title={title} className="creatorEditor" dismissable={!busy} onClose={close} onClosing={() => {
-    if (dirty) { setDialog("discard"); return false; }
-  }} footer={<>
-    <Button variant="secondary" disabled={!!busy} onClick={close}>{t(dirty ? "ETE/oC" : "ti7FrI")}</Button>
-    <Button disabled={disabled || !dirty || denied || behavior == null || days == null} submitting={busy === "update"} onClick={save}>{t("XYBEaV")}</Button>
-  </>}>
+  return <div className="integrationHookForm creatorEditor">
+    <hr />
     <SyncStatus guild={guild} row={row} disabled={disabled || dirty} busy={busy === "sync"} sync={() => void submit({ action: "sync" })} />
-    <div className="creatorSplit">
-      <FormItem title={t(platform.expiration)}>
-        <Select aria-label={t(platform.expiration)} placeholder={t(platform.expiration)} value={behavior?.toString()} disabled={disabled}
-          options={[{ value: "0", label: t(refreshed("6kpw4i", "mqspLf")) }, { value: "1", label: t("fQUQIJ") }]} onChange={(v) => setBehavior(v === "1" ? 1 : 0)} />
-      </FormItem>
-      <FormItem title={t("uiXMow")}>
-        <Select aria-label={t("uiXMow")} placeholder={t("uiXMow")} value={days?.toString()} disabled={disabled} maxVisibleItems={5}
-          options={gracePeriods.map((days) => ({ value: String(days), label: t("eGjmy5", { days }) }))} onChange={(v) => setDays(Number(v))} />
-      </FormItem>
-    </div>
-    {denied && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{t("mrO/ZQ")} {t("mThMlB")}</Text>}
+    <hr />
+    <CreatorFields row={row} behavior={behavior} days={days} disabled={disabled} change={(next) => setDraft({ ...draft, ...next })} />
+    {denied && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{t("mThMlB")}</Text>}
     {row.type === "twitch" && <>
-      <ToggleSetting title={t("7r4OKg")} value={emotes} disabled={disabled} onChange={setEmotes} />
+      <Checkbox className="creatorEmoteToggle" checked={emotes} disabled={disabled} onChange={(next) => setDraft({ ...draft, emotes: next })}>{t("7r4OKg")}</Checkbox>
       {emotes && <SyncedEmotes guild={guild} row={row} />}
     </>}
-    <div className="creatorRemove"><Button variant="critical-secondary" size="small" disabled={disabled || dirty || row.expire_behavior == null}
-      onClick={() => { setError(""); setDialog("disable"); }}>{t("M6q6eX")}</Button></div>
-    {dialog !== "disable" && failure}
-    {dialog === "discard" && <ConfirmModal title={t("pvRCSu")} variant="danger" confirmText={t("6GQDFu")} onConfirm={close} onClose={() => setDialog(undefined)}>{t("DRi46S")}</ConfirmModal>}
-    {dialog === "disable" && <Modal title={t("emx3lN")} size="small" dismissable={!busy} onClose={() => setDialog(undefined)} footer={<>
-      <Button variant="secondary" disabled={!!busy} onClick={() => setDialog(undefined)}>{t(denied ? "ti7FrI" : "ETE/oC")}</Button>
+    <hr className="creatorRemove" />
+    <Button variant="critical-secondary" size="small" disabled={disabled || dirty || row.expire_behavior == null}
+      onClick={() => { setError(""); setDisabling(true); }}>{t("M6q6eX")}</Button>
+    <SaveBar open={dirty || (!!error && !disabling)} error={error} submitting={busy === "update"} disabled={disabled || !dirty || denied || behavior == null || days == null}
+      onReset={() => { setDraft({}); setError(""); }} onSave={save} />
+    {disabling && <Modal title={t("emx3lN")} size="small" dismissable={!busy} onClose={() => setDisabling(false)} footer={<>
+      <Button variant="secondary" disabled={!!busy} onClick={() => setDisabling(false)}>{t(denied ? "ti7FrI" : "ETE/oC")}</Button>
       {!denied && <Button variant="danger" disabled={disabled} submitting={busy === "disable"} onClick={() => void submit({ action: "disable" })}>
         {t(row.expire_behavior === 1 ? "fQUQIJ" : refreshed("6kpw4i", "mqspLf"))}
       </Button>}
-    </>}><Text>{t(denied ? platform.denied : platform.disable)}</Text>{failure}</Modal>}
-  </Modal>;
+    </>}><Text>{t(denied ? platform.denied : platform.disable)}</Text>
+      {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}</Modal>}
+  </div>;
+}
+
+function CreatorFields({ row, behavior, days, disabled, change }: {
+  row: CreatorIntegration; behavior?: 0 | 1 | null; days?: number | null; disabled: boolean; change(next: { behavior?: 0 | 1; days?: number }): void;
+}) {
+  const first = useFieldIds(), second = useFieldIds(), label = t(platforms[row.type].expiration);
+  return <div className="creatorSplit">
+    <Field ids={first} label={label}>
+      <Select aria-label={label} placeholder={label} value={behavior?.toString()} disabled={disabled}
+        options={[{ value: "0", label: t(refreshed("6kpw4i", "mqspLf")) }, { value: "1", label: t("fQUQIJ") }]} onChange={(v) => change({ behavior: v === "1" ? 1 : 0 })} />
+    </Field>
+    <Field ids={second} label={t("uiXMow")}>
+      <Select aria-label={t("uiXMow")} placeholder={t("uiXMow")} value={days?.toString()} disabled={disabled} maxVisibleItems={5}
+        options={gracePeriods.map((days) => ({ value: String(days), label: t("eGjmy5", { days }) }))} onChange={(v) => change({ days: Number(v) })} />
+    </Field>
+  </div>;
 }

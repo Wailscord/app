@@ -2,13 +2,14 @@ import { Browser } from "@wailsio/runtime";
 import { useEffect, useState } from "react";
 import { Button, Heading, Text, Tooltip } from "@/components/common";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
-import { CircleErrorIcon, CircleInformationIcon } from "@/icons";
-import { isMock, proxied } from "@/platform/native";
+import { CircleInformationIcon } from "@/icons";
+import { isMock } from "@/platform/native";
 import { canViewInsights, fullInsights, serverInsights, type WeeklyOverview, type WeeklyStat } from "@/stores/actions/serverInsights";
 import { useLurkingStore } from "@/stores/lurking";
 import { useAccess } from "@/stores/channelAccess";
-import { openSettings } from "@/views/settings/store";
 import { useStreamerMode } from "@/views/settings/streamerMode";
+import { InlineNotice } from "@/views/settings/ui";
+import { StreamerHidden } from "./StreamerHidden";
 import type { ServerEditorProps } from "./ServerEditor";
 import "./serverInsights.css";
 
@@ -21,7 +22,7 @@ function Card({ title, tooltip, stat, percent }: CardProps) {
   const locale = useLocale();
   const change = stat?.change;
   return <section className="serverInsightCard">
-    <Text tag="h3" variant="body-md/medium">{t(title)}{tooltip && <Tooltip text={t(tooltip)}>
+    <Text tag="h3" variant="body-md/medium" color="interactive-text-default">{t(title)}{tooltip && <Tooltip text={t(tooltip)}>
       <span tabIndex={0} role="img" aria-label={t(tooltip)}><CircleInformationIcon size="xs" /></span>
     </Tooltip>}</Text>
     <Text variant="body-lg/semibold" color={stat ? "interactive-text-active" : "text-muted"}>
@@ -59,10 +60,7 @@ function Summary({ id }: { id: string }) {
 }
 
 function Notice({ failure, initial }: { failure: boolean; initial?: boolean }) {
-  return <div className="serverInsightsNotice" role={failure ? "alert" : initial ? "none" : "status"}>
-    {failure ? <CircleErrorIcon size="sm" /> : <CircleInformationIcon size="sm" />}
-    <Text variant="body-sm/medium">{t(failure ? "Iju63e" : "FsgE/B")}</Text>
-  </div>;
+  return <InlineNotice type={failure ? "critical" : "info"} role={failure ? "alert" : initial ? "note" : "status"}>{t(failure ? "Iju63e" : "FsgE/B")}</InlineNotice>;
 }
 
 function Portal({ id }: { id: string }) {
@@ -91,10 +89,7 @@ export default function ServerInsights({ guild }: ServerEditorProps) {
     <Text className="serverInsightsDescription" variant="body-sm/normal">{tx("NIZ60a", {})}</Text>
     {full && !streaming ? <Summary key={guild.id} id={guild.id} /> : <>
       {!full && <Notice initial failure={false} />}<Portal id={guild.id} />
-      {streaming && <div className="serverInsightPrivate">
-        <img alt="" width={288} height={162} src={proxied("https://cdn.discordapp.com/assets/content/5324ca0a8264aa1122411939df44225b50d340cec24eb1bde824e850cb32e379.svg")} />
-        <Button onClick={() => openSettings("streamer-mode")}>{t("Br1ls3")}</Button>
-      </div>}
+      {streaming && <div className="serverInsightPrivate"><StreamerHidden /></div>}
     </>}
   </section>;
 }

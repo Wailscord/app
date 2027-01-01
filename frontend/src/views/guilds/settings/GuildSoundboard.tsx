@@ -2,13 +2,13 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Avatar, Button, ConfirmModal, Heading, openContextMenu, Spinner, Text, Tooltip } from "@/components/common";
 import type { Guild, SoundboardSound } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
-import { BoostGemIcon, ImageIcon, PencilIcon, PlayIcon, SoundboardIcon, StopIcon, TrashIcon } from "@/icons";
+import { BoostGemIcon, ImageIcon, PencilIcon, TrashIcon, WaveformIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { useUser } from "@/stores/user";
 import { deleteGuildSound, getSoundboardAccess, requestGuildSounds } from "@/stores/actions/guildSoundboard";
 import { requestMembers } from "@/stores/actions/members";
 import { useSoundboardStore } from "@/stores/soundboard";
-import { displayName, userAvatarURL } from "@/utils";
+import { userAvatarURL, userTag } from "@/utils";
 import { useSoundPreview } from "@/views/audio/soundPreview";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { SoundMenu } from "@/views/audio/SoundMenu";
@@ -31,7 +31,7 @@ function Uploader({ sound }: { sound: SoundboardSound }) {
   if (!id) return null;
   return <button className="guildSoundUploader" onClick={() => openUserProfileModal(id, sound.guild_id)}>
     {user && <Avatar size={24} aria-hidden src={userAvatarURL(user, false, 32)} />}
-    <Text tag="span" variant="body-sm/normal" lineClamp={1}>{user ? displayName(user) : id}</Text>
+    <Text tag="span" variant="body-sm/normal" lineClamp={1}>{user ? userTag(user) : id}</Text>
   </button>;
 }
 
@@ -54,15 +54,15 @@ function SoundRow({ guild, sound, access, preview, open }: RowProps) {
     <SoundMenu accountId={access.accountId} guildId={guild.id} id={id} edit={edit} close={close} />);
   return <div className="guildSoundRow" onContextMenu={menu} data-active={playing || undefined}>
     <div className="guildSoundEmoji">{emoji ? <AccessoryEmoji emoji={emoji} /> : <ImageIcon size="md" />}</div>
-    <button className="guildSoundName" aria-label={`${t(playing ? "hHBkuG" : "Kd4uxG")} ${name}`} aria-pressed={playing}
+    <Tooltip text={t("Kd4uxG")} labelChild={false}><button className="guildSoundName" aria-label={`${t(playing ? "hHBkuG" : "Kd4uxG")} ${name}`} aria-pressed={playing}
       onClick={() => preview.toggle({ id, volume: sound.volume })}>
       <Text tag="span" variant="body-sm/normal" lineClamp={1}>{name}</Text>
-      {playing ? <StopIcon size="xs" /> : <PlayIcon size="xs" />}
-    </button>
+      <WaveformIcon size="xs" />
+    </button></Tooltip>
     <Uploader sound={sound} />
     {editable && <div className="guildSoundActions">
-      <Tooltip text={t("ponZcG")} labelChild={false}><Button variant="secondary" size="small" icon={PencilIcon}
-        onClick={edit} aria-label={`${t("ponZcG")} ${name}`} /></Tooltip>
+      <Tooltip text={t("bt75uw")} labelChild={false}><Button variant="secondary" size="small" icon={PencilIcon}
+        onClick={edit} aria-label={`${t("bt75uw")} ${name}`} /></Tooltip>
       <Tooltip text={t("oyYWHE")} labelChild={false}><Button variant="critical-secondary" size="small" icon={TrashIcon}
         onClick={() => open({ type: "delete", id })} aria-label={t("PR/VbI", { soundName: name })} /></Tooltip>
     </div>}
@@ -141,9 +141,8 @@ export function GuildSoundboard({ guild }: { guild: Guild }) {
     {supported === false && <Text variant="body-sm/normal" color="text-feedback-warning" role="alert">This device can't encode Opus audio for uploads.</Text>}
     {preview.error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{preview.error}</Text>}
     {sounds.length === 0 ? <div className="guildSoundEmpty">
-      <SoundboardIcon width={56} height={56} />
-      <Heading variant="heading-lg/semibold">{t("I6P1p7")}</Heading>
-      <Text variant="body-sm/normal" color="text-subtle">{t("ZhoSBI")}</Text>
+      <Heading variant="heading-lg/semibold" color="text-muted">{t("I6P1p7")}</Heading>
+      <Text variant="body-md/normal" color="text-muted">{t("ZhoSBI")}</Text>
       {upload}
     </div> : <>
       {upload}

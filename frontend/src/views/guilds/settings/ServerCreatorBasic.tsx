@@ -1,8 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Button, CopyButton, Field, Modal, RadioGroup, Select, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
+import { Button, Field, Modal, RadioGroup, Select, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { t } from "@/i18n";
-import { CheckmarkSmallIcon, CircleCheckIcon, CircleErrorIcon, ImageFileUpIcon, KeyIcon, TextIcon, UserIcon, WarningIcon } from "@/icons";
+import { CheckmarkLargeIcon, CircleCheckIcon, KeyIcon, TextIcon, UserIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
 import {
@@ -14,6 +15,11 @@ import { refreshed } from "@/stores/copyRefresh";
 import { useRole } from "@/stores/guild";
 import { storeAssetURL } from "@/utils/cdn";
 import { readGuildSpaceImage } from "@/views/guildSpace/images";
+import { InlineNotice } from "@/views/settings/ui";
+import { CopyField } from "./CopyField";
+import { CreatorInfo } from "./CreatorInfo";
+import { Fieldset } from "./fields";
+import { ImageUploader, imageTypes } from "./ImageUploader";
 import { EngagementSwitch } from "./ServerEngagementSwitch";
 import "./serverCreatorBasic.css";
 
@@ -54,21 +60,18 @@ function CoverPhoto({ image, filename, disabled, reading, error, upload }: {
 }) {
   const ids = useFieldIds();
   const input = useRef<HTMLInputElement>(null);
-  const choose = () => input.current?.click();
   const label = image ? t("W2YSXc", { filename: filename ?? t("jBSYCD") }) : t("Z37oSo");
   const hint = image ? t("9P8djr") : t("Z37oSo");
   return <Field ids={ids} label={t("0kpTpM")} description={t("i2rCwT")} disabled={disabled} error={error}>
-    <input ref={input} hidden type="file" accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.avif" disabled={disabled} onChange={(event) => {
+    <input ref={input} hidden type="file" accept={imageTypes} disabled={disabled} onChange={(event) => {
       const file = event.currentTarget.files?.[0];
       event.currentTarget.value = "";
       if (file) upload(file);
     }} />
-    <button id={ids.controlId} className="creatorBasicCover wc-focus-ring" type="button" aria-label={label}
-      aria-describedby={ids.descriptionId} disabled={disabled} onClick={choose}>
-      {image && <img src={image} alt="" />}
-      <span><ImageFileUpIcon size="md" />{hint}</span>
-    </button>
-    <Button aria-label={label} variant="secondary" disabled={disabled} submitting={reading} onClick={choose}>{hint}</Button>
+    <div className="creatorBasicCover">
+      <ImageUploader src={image} hint={hint} label={label} showIcon={!disabled} disabled={disabled} onOpen={() => input.current?.click()} />
+      <Button id={ids.controlId} aria-label={label} variant="secondary" disabled={disabled} submitting={reading} onClick={() => input.current?.click()}>{hint}</Button>
+    </div>
   </Field>;
 }
 
@@ -104,7 +107,7 @@ function AccentColor({ values, disabled, change }: Fields) {
         {promoColors.map((color) => <label key={color} title={hex(color)} style={{ backgroundColor: hex(color) }}>
           <input type="radio" name={name} value={color} aria-label={hex(color)} checked={selected === color} disabled={disabled}
             onChange={() => change({ store_page_primary_color: color })} />
-          {selected === color && <CheckmarkSmallIcon size="sm" color="currentColor" />}
+          {selected === color && <CheckmarkLargeIcon size="custom" width={16} height={16} color="currentColor" />}
         </label>)}
       </div>
     </div>
@@ -114,6 +117,7 @@ function AccentColor({ values, disabled, change }: Fields) {
 function PromoPage({ values, disabled, change, url, published, savedTrailer }: Fields & {
   url?: string; published: boolean; savedTrailer?: string | null;
 }) {
+  const ids = useFieldIds();
   const [linkError, setLinkError] = useState(false);
   const blocked = !values.store_page_enabled && !published;
   const trailer = values.store_page_trailer_url;
@@ -122,14 +126,11 @@ function PromoPage({ values, disabled, change, url, published, savedTrailer }: F
     <section>
       <EngagementSwitch label={t("lwvl1g")} description={t("uU/69/")} disabled={disabled || blocked} checked={values.store_page_enabled}
         onChange={(store_page_enabled) => change({ store_page_enabled })} />
-      {blocked && <Text variant="body-sm/normal" role="status" className="creatorBasicWarning">
-        <WarningIcon size="refresh_sm" color="var(--text-feedback-warning)" />{t("mIgfEu")}
-      </Text>}
+      {blocked && <InlineNotice type="warning">{t("mIgfEu")}</InlineNotice>}
     </section>
     <section>
-      <TextInput label={t("N46WOv")} readOnly value={url ?? ""} disabled={disabled || !url} onFocus={(event) => event.currentTarget.select()}
-        trailing={!disabled && url ? <CopyButton text={url} variant="brand" label={t("Mdk9+A")} /> : null} />
-      <Button disabled={disabled || !url} onClick={async () => {
+      <Field ids={ids} label={t("N46WOv")} disabled={disabled}><CopyField label={t("N46WOv")} value={url ?? ""} disabled={disabled || !url} /></Field>
+      <Button className="creatorBasicOpen" disabled={disabled || !url} onClick={async () => {
         if (!url) return;
         setLinkError(false);
         try { await Browser.OpenURL(url); }
@@ -144,13 +145,13 @@ function PromoPage({ values, disabled, change, url, published, savedTrailer }: F
         error={valid ? undefined : t("1kL79Q")} trailing={valid && trailer && trailer === savedTrailer ?
           <CircleCheckIcon size="refresh_sm" color="var(--text-feedback-positive)" /> : null} />
     </section>
-    <Section label={t("AU2HU0")} description={t("iWBt3Q")}>
+    <section><Fieldset title={t("AU2HU0")} description={t("iWBt3Q")}>
       <div className="creatorBasicCount">
         <UserIcon size="md" color="var(--icon-default)" />
         <EngagementSwitch label={t("hJsAPo")} description={t("hn65ET")} disabled={disabled} checked={values.store_page_show_subscriber_count}
           onChange={(store_page_show_subscriber_count) => change({ store_page_show_subscriber_count })} />
       </div>
-    </Section>
+    </Fieldset></section>
   </>;
 }
 
@@ -231,10 +232,8 @@ export default function ServerCreatorBasic(props: CreatorPanelProps) {
   const { fields, error, dirty, busy, saving, missing, invalid, reset, save } = form;
   const { values, disabled, change } = fields;
   return <div className="serverCreatorBasic">
-    {products && <Text variant="body-sm/normal" className="creatorBasicInfo" role="note">
-      <CircleErrorIcon size="refresh_sm" />{t("WMyX2+")}
-    </Text>}
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
+    {products && <CreatorInfo>{t("WMyX2+")}</CreatorInfo>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
     {promo ? <PromoPage {...fields} url={promoPageURL(settings.store_page_slug)} published={form.published} savedTrailer={settings.store_page_trailer_url} /> : <>
       {!products && <Exclusivity {...fields} disabled={disabled || !form.canGate} exclusive={form.exclusive} />}
       <section>
@@ -246,10 +245,7 @@ export default function ServerCreatorBasic(props: CreatorPanelProps) {
       </section>
       <ShopOrder {...fields} products={products} />
     </>}
-    {dirty && <div className="serverEditorNotice">
-      <Text role="status">{missing ? t("6HRvit") : t("GP7JLE")}</Text>
-      <Button variant="secondary" disabled={busy || props.busy} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button disabled={disabled || invalid} submitting={saving} onClick={save}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty} tooltip={missing ? t("6HRvit") : undefined} submitting={saving} locked={busy || props.busy}
+      disabled={disabled || invalid} onReset={reset} onSave={save} />
   </div>;
 }

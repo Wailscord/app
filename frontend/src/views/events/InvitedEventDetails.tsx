@@ -13,7 +13,7 @@ import { eventLink, useEventVersion } from "@/stores/events";
 import { useLurkingStore } from "@/stores/lurking";
 import { openModal } from "@/views/menus/shared";
 import { ScopePicker } from "./EventActions";
-import { EventInfo, GuildEvents } from "./GuildEvents";
+import { EventDetails, GuildEvents } from "./GuildEvents";
 
 function usePreparedEvent(prepared: PreparedEventInvite, close: () => void) {
   useLurkingStore();
@@ -29,7 +29,7 @@ function InvitedEventDetails({ prepared, close }: { prepared: PreparedEventInvit
   return <Modal title={event.name} onClose={close} footer={<CopyButton variant="secondary" text={eventLink(event.guild_id, event.id, date?.id)} label={t("9o+VKx")} />}>
     <div className="events-stack">
       <Text color="muted">{t(date?.canceled || event.status === 4 ? "fyBVRm" : "Pj7Xrv")}</Text>
-      <EventInfo event={event} date={date} details />
+      <EventDetails event={event} date={date} />
     </div>
   </Modal>;
 }

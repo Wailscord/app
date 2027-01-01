@@ -1,106 +1,149 @@
-.memberResults { width: 100%; min-width: 0; color: var(--text-default); container-type: inline-size; }
-.memberSearchHeader, .memberPages, .memberPages nav, .memberPageSize, .memberSearchStatus,
-.memberSignals, .memberResultRoles, .memberResultsTable th button, .memberArrivals {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.memberSearchHeader, .memberPages { padding: 8px 16px; flex-wrap: wrap; }
-.memberSearchHeader > :first-child { flex: 1; min-width: max-content; }
-.memberSearchHeader > .inputContainer { flex: 0 1 250px; min-width: 180px; }
-.memberSearchHeader > button { flex-shrink: 0; }
-.memberPages { border-top: 1px solid var(--border-subtle); }
-.memberPageSize .selectFieldContainer { width: 96px; }
-.memberPages nav { margin-inline-start: auto; gap: 2px; }
-.memberPages button, .memberFilterMenu > button {
-  color: var(--interactive-text-default);
-  font-size: 14px;
-  font-weight: var(--font-weight-medium);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  cursor: pointer;
-  padding: 6px 8px;
-}
-.memberPages nav button { min-width: 28px; min-height: 28px; display: grid; place-items: center; padding: 2px; }
-.memberPages nav button:disabled { opacity: .4; cursor: default; }
-.memberPages nav button:hover:not(:disabled), .memberFilterMenu > button:hover { background: var(--interactive-background-hover); }
-.memberPages nav button[aria-current], .memberFilterMenu > button[aria-pressed=true] {
-  background: var(--interactive-background-selected);
-  color: var(--interactive-text-active);
-}
-.memberArrivals { width: 100%; justify-content: space-between; background: var(--brand-500); color: var(--white); padding: 8px 12px; cursor: pointer; }
-.memberUpdating { display: flex; align-items: center; gap: 8px; margin: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
-.memberResultsScroll[data-updating] { opacity: .5; pointer-events: none; }
-.memberSelection { position: sticky; bottom: 16px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 8px; padding: 10px 12px; background: var(--background-surface-higher); border-radius: var(--radius-sm); box-shadow: var(--shadow-high); }
-.memberSelection > :last-child { margin-inline-start: auto; }
-.memberResultsScroll { overflow-x: auto; padding: 0 8px; }
-.memberResultsTable { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; min-width: 650px; }
-.memberResultsTable:has(th:nth-child(7)) { min-width: 770px; }
-.memberResultsTable th, .memberResultsTable td {
+.memberResults {
+  background: var(--background-base-low);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
   box-sizing: border-box;
-  vertical-align: middle;
-  padding: 8px;
-  text-align: start;
-  font-family: var(--font-primary);
-  font-size: 14px;
-  font-weight: var(--font-weight-medium);
-}
-.memberResultsTable th { padding-block: 12px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted); }
-.memberResultsTable th:first-child, .memberResultsTable .memberSelect + th { width: 24%; }
-.memberResultsTable th.memberSelect { width: 40px; }
-.memberSelect > span { display: inline-flex; }
-.memberResultsTable th:nth-last-child(3) { width: 16%; }
-.memberResultsTable th:nth-last-child(2) { width: 11%; }
-.memberResultsTable th:last-child { width: 80px; }
-.memberRowActions { display: flex; justify-content: flex-end; }
-.memberResultsTable tbody tr[data-selected] td { background: var(--interactive-background-selected); }
-.memberResultsTable th button { background: transparent; padding: 0; color: inherit; gap: 4px; cursor: pointer; font: inherit; text-align: start; overflow-wrap: normal; }
-.memberResultsTable th button:hover { color: var(--interactive-text-active); }
-.memberResultsTable th button[data-active], .memberResultsTable td[data-sorted=true] { color: var(--text-brand); }
-.memberResultsTable th svg, .memberResultRoles > :last-child { flex-shrink: 0; }
-.memberResultsTable tbody tr { cursor: pointer; }
-.memberResultsTable tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
-.memberResultsTable tbody tr:hover td { background: var(--background-mod-subtle); }
-.memberResultsTable td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.memberResultsTable td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.memberResultName {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: center;
-  width: 100%;
-  gap: 0 8px;
-  background: transparent;
-  text-align: start;
-  cursor: pointer;
-  padding: 0;
-}
-.memberResultName > :first-child { grid-row: span 2; }
-.memberResultRoles { gap: 4px; }
-.memberResultRoles > :nth-child(2) { min-width: 0; overflow: hidden; }
-.memberSignals { color: var(--text-muted); flex-wrap: wrap; gap: 4px; }
-.memberFilterMenu {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  background: var(--background-surface-higher);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-high);
-  border-radius: var(--radius-md);
-  padding: 8px;
-  gap: 4px;
-  width: 240px;
-  max-height: min(390px, var(--reference-position-layer-max-height, 60vh));
-  overflow: auto;
+  min-width: 0;
+  width: 100%;
 }
-.memberFilterMenu > * { flex: none; }
-.memberFilterMenu > button { text-align: start; overflow-wrap: anywhere; }
-.memberFilterMenu form { display: flex; flex-direction: column; gap: 8px; }
-.memberFilterMenu .searchBar { margin-block-end: 4px; width: 100%; }
-.memberSearchStatus { justify-content: center; min-height: 160px; color: var(--text-muted); font-size: 14px; }
+.memberResults-compact { background-color: var(--background-base-lower); border: 0; overflow: hidden; }
+.memberSearchHeader { align-items: center; display: flex; gap: 8px; padding: var(--space-xs) var(--space-sm); }
+.memberSearchTitle { flex: 1; min-width: 250px; }
+.memberSearchField { flex: 1 0 250px; max-width: 250px; }
+.memberSearchHeader > button { flex: none; }
+.memberLoader { border-radius: var(--radius-round); height: 0; overflow: hidden; position: relative; transition: height .2s ease-out; width: 100%; }
+.memberLoader[data-loading] { height: 3px; }
+.memberLoader[data-loading] > div { animation: member-loading 2s linear infinite; background: var(--brand-500); border-radius: var(--radius-round); inset-block: 0; position: absolute; }
+@keyframes member-loading {
+  0% { inset-inline: 0 100%; width: 0; }
+  10% { inset-inline: 0 75%; width: 25%; }
+  90% { inset-inline: 75% 0; width: 25%; }
+  to { inset-inline: 100% 0; width: 0; }
+}
+.memberResultsScroll { overflow-x: auto; }
+.memberResultsTable { border-spacing: 0; border-top: 1px solid var(--border-subtle); box-sizing: border-box; min-width: 720px; padding: 0 8px 8px; position: relative; width: 100%; }
+.memberResultsScroll[data-updating] tbody:last-child { opacity: .5; pointer-events: none; }
+.memberResultsTable thead tr { position: relative; }
+.memberResultsTable thead tr::after { bottom: 8px; box-shadow: var(--elevation-low); content: ""; height: 1px; inset-inline: -8px; position: absolute; }
+.memberResultsTable th { padding: 8px 8px 16px; text-align: start; vertical-align: middle; }
+.memberHeaderCell { align-items: center; background: none; border: 0; display: flex; gap: 4px; padding: 0; white-space: nowrap; }
+button.memberHeaderCell { cursor: pointer; }
+.memberFilterIcon { flex: none; padding: 2px; transform: rotate(90deg); }
+.memberSelect { width: 2%; }
+.memberSelect > span { display: inline-flex; }
+.memberSmall { width: 11%; }
+.memberMedium { width: 22%; }
+.memberFill { width: 100%; }
+.memberRow { cursor: pointer; transition: filter .6s ease-in-out; }
+.memberRow:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.memberRow td { box-sizing: border-box; color: var(--text-default); padding: var(--space-xs); position: relative; vertical-align: middle; }
+.memberResults-compact .memberRow td:not(.memberSelect) { padding: 4px; }
+.memberRow td::after { background: var(--border-subtle); content: ""; height: 1px; inset-inline-start: 0; position: absolute; top: 0; width: 100%; }
+.memberRow:first-child td::after { content: none; }
+.memberRow:hover td::after, .memberRow:hover + .memberRow td::after, .memberArrivals + .memberRow td::after { opacity: 0; }
+.memberRow:hover td { background-color: var(--interactive-background-hover); }
+.memberRow[data-viewed] td { background: var(--message-highlight-background-default); }
+.memberRow td:first-child { border-end-start-radius: var(--radius-sm); border-start-start-radius: var(--radius-sm); }
+.memberRow td:last-child { border-end-end-radius: var(--radius-sm); border-start-end-radius: var(--radius-sm); }
+.full-motion [data-loading] > .memberRow { filter: blur(3px); transition: filter 64ms ease-in-out; }
+@keyframes member-row-far { from { opacity: .3; transform: translate3d(15%, 0, 0); } }
+@keyframes member-row-near { from { opacity: .5; transform: translate3d(5%, 0, 0); } }
+.reduce-motion .memberRow { animation: none !important; }
+.memberResultName { align-items: center; display: grid; gap: 0 8px; grid-template-columns: auto 1fr; }
+.memberResultName > :first-child { grid-row: span 2; }
+.memberNameRow { align-items: center; display: flex; gap: 4px; }
+.memberTag { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memberResultRoles { align-items: center; display: flex; gap: 4px; }
+.memberResultRoles .rolePill { height: 24px; max-width: 236px; }
+.memberRoleButton {
+  align-items: center;
+  background-color: var(--background-base-lower);
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  height: 24px;
+  justify-content: center;
+  min-width: 24px;
+  padding: 0;
+}
+.memberAddRole { opacity: 0; }
+.memberRow:is(:hover, :focus-within) .memberAddRole { opacity: 1; }
+.memberSignals { display: flex; gap: 8px; }
+.memberSignals > span { display: flex; }
+.memberTimeout { align-items: center; display: flex; flex-direction: column; gap: 4px; }
+.memberRowActions { align-items: center; color: var(--interactive-text-default); display: flex; gap: 8px; justify-content: flex-end; }
+.memberRow:hover .memberRowActions { color: var(--interactive-text-hover); }
+.memberRowActions:hover, .memberRow[data-viewed] .memberRowActions { color: var(--interactive-text-active); }
+.memberAction {
+  align-items: center;
+  background-color: var(--background-base-lower);
+  border: 0;
+  border-radius: var(--radius-round);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+.memberAction:hover { background-color: var(--interactive-background-hover); }
+.memberAction:active { background-color: var(--interactive-background-active); }
+.memberArrivals { background-color: var(--brand-500); cursor: pointer; position: relative; top: -7px; transition: background-color 60ms ease-in-out; }
+.memberArrivals:hover { background-color: var(--brand-400); }
+.memberArrivals:active { background-color: var(--brand-600); }
+.memberArrivals td { padding: 0 12px; vertical-align: middle; white-space: nowrap; }
+.memberArrivals td:first-child { border-end-start-radius: var(--radius-sm); }
+.memberArrivals td:last-child { border-end-end-radius: var(--radius-sm); }
+.memberArrivals button { align-items: center; background: none; border: 0; color: var(--text-overlay-light); cursor: pointer; display: flex; gap: var(--space-4); padding: var(--space-4) 0; }
+.bulkBanStatus { padding: 0; }
+.bulkBanStatus > div { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.bulkBanProgress { background: var(--background-mod-subtle); border-radius: var(--radius-round); height: 4px; overflow: hidden; }
+.bulkBanProgress > div { animation: bulk-ban-progress 120s cubic-bezier(.25, .8, .25, 1) forwards; background: var(--brand-500); border-radius: var(--radius-round); height: 100%; }
+@keyframes bulk-ban-progress { 0% { width: 0; } 5% { width: 30%; } 30% { width: 60%; } 60% { width: 80%; } to { width: 95%; } }
+.memberSearchStatus { align-items: center; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; justify-content: center; min-height: 300px; padding: 36px; text-align: center; }
+.memberPages { align-items: center; border-top: 1px solid var(--border-subtle); display: flex; padding: 0 16px; }
+.memberPageSize { align-items: center; display: flex; flex: none; gap: 8px; padding: var(--space-sm) 0; }
+.memberPageSelect { flex-shrink: 0; min-width: var(--space-96); }
+.memberPageButtons { flex: 1; margin: -1.5px 0; }
+.memberPageButtons nav { margin: 0; margin-inline-start: auto; }
+.memberJoinOption { align-items: center; display: flex; gap: 4px; }
+.memberJoinOption svg { flex: none; }
+.menuSubmenu:has(.calendarPicker) { max-width: 500px; }
+.memberSelection { gap: 16px; }
+.memberSelection[data-wide] { gap: var(--space-32); margin-inline: auto; width: max-content; max-width: 100%; }
+.memberSelectionCount, .memberSelectionActions { align-items: center; display: flex; gap: 8px; }
+.button.memberMoreActions { min-width: 0; padding-inline: 0; width: 32px; }
+.bulkBanForm, .bulkTimeoutForm, .bulkRoles, .selectByList { display: flex; flex-direction: column; gap: 16px; }
+.bulkBanForm { gap: 8px; }
+.bulkRoleMembers { align-items: center; display: flex; gap: 8px; }
+.bulkRoleFaces { align-items: center; display: flex; flex: none; }
+.bulkRoleFaces > :not(:last-child) { margin-inline-end: -5px; mask: radial-gradient(circle 11px at 25px 50%, transparent 98%, black 100%); }
+.bulkRoleCount { align-items: center; background-color: var(--background-base-lowest); border-radius: 16px; box-sizing: border-box; display: flex; height: 20px; justify-content: center; min-width: 20px; padding: 0 6px; }
+.bulkRoleNames { flex: 1; min-width: 0; }
+.bulkRoleMore { background: none; border: 0; color: var(--text-link); cursor: pointer; font: inherit; padding: 0; }
+.bulkRoleMore:hover { text-decoration: underline; }
+.bulkRoleUsers { background-color: var(--background-surface-high); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-high); box-sizing: border-box; max-height: 40vh; padding: 8px 16px; width: 200px; }
+.bulkRoleUsers li { align-items: center; display: flex; gap: 8px; padding-block: 4px; }
+.tabBar.bulkRoleTabs { border-bottom: 2px solid var(--border-subtle); gap: var(--space-32); margin-bottom: var(--space-16); }
+.tabBar.bulkRoleTabs .tabBarItem { border: 0; margin: 0 0 -2px; padding: 0 0 var(--space-16); }
+.tabBar.bulkRoleTabs .tabBarItem.selected { box-shadow: inset 0 -2px var(--tabs-indicator-default); color: var(--text-strong); }
+.bulkRoleList { max-height: calc(var(--space-32) * 10); }
+.bulkRoleList > [role="group"] { display: flex; flex-direction: column; gap: 12px; }
+.bulkRoleLabel { align-items: center; display: flex; gap: 8px; }
 @container (max-width: 670px) {
-  .memberPages, .memberSearchHeader { padding-inline: 4px; }
-  .memberSearchHeader > .inputContainer { order: 1; flex-basis: 100%; }
-  .memberPages nav { margin-inline: auto; }
+  .memberSearchHeader { flex-wrap: wrap; }
+  .memberSearchTitle { flex-basis: 100%; min-width: 0; }
+  .memberSearchField { flex: 1 1 180px; max-width: none; }
+  .memberPages { flex-wrap: wrap; padding-bottom: 8px; }
+  .memberPageButtons { overflow-x: auto; }
+  .memberPageButtons nav { margin-inline: auto; }
 }
-.memberRoleButton { align-items: center; background: var(--background-mod-subtle); border: 0; border-radius: var(--radius-xs); color: var(--text-strong); cursor: pointer; display: inline-flex; flex: none; font-size: 12px; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; }
-.memberRoleButton:hover { background: var(--background-mod-normal); }
+.phone .memberSelection { flex-wrap: wrap; }
+.phone .memberAddRole { opacity: 1; }

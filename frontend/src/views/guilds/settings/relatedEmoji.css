@@ -1,14 +1,7 @@
-.relatedEmoji, .relatedEmojiChoose { display: flex; align-items: center; min-width: 0; }
-.relatedEmoji { width: 100%; background: var(--background-base-lowest); border-radius: var(--radius-sm); }
-.relatedEmojiChoose {
-  flex: 1;
-  min-height: 40px;
-  padding-inline: var(--space-12);
-  gap: var(--space-8);
-  color: var(--text-subtle);
-  background: none;
-  border-radius: inherit;
-  cursor: pointer;
-}
+.inputWrapper.relatedEmoji { flex-wrap: nowrap; padding-inline-end: var(--space-4); }
+.relatedEmojiChoose { flex: 1; display: flex; align-items: center; gap: var(--space-8); min-width: 0; min-height: calc(var(--control-input-height-md) - 2px); padding-inline: var(--space-12); color: var(--icon-subtle); background: none; border-radius: inherit; cursor: pointer; text-align: start; }
 .relatedEmojiChoose:focus-visible { outline: 2px solid var(--border-focus); }
 .relatedEmojiChoose > :first-child { flex: none; }
+.relatedEmoji > .button { opacity: 0; }
+.relatedEmoji:is(:hover, :focus-within) > .button { opacity: 1; }
+@media (hover: none) { .relatedEmoji > .button { opacity: 1; } }

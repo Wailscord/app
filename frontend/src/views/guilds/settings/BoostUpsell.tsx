@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Text, type ButtonProps } from "@/components/common";
+import { Button, Text, TextButton, type ButtonProps } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { BoostGemIcon } from "@/icons";
@@ -42,7 +42,7 @@ export function BoostBanner({ guild, title, text, button = t("oqweNx"), tier, pl
       <Text variant="body-lg/semibold" color="currentColor">{title}</Text>
       <Text variant="body-sm/normal" color="currentColor">{text}</Text>
     </div>
-    <BoostButton guild={guild} required={levelBoosts[tier] - left} text={button} gem={plain} variant={plain ? undefined : "overlay-primary"} />
+    <BoostButton guild={guild} required={levelBoosts[tier] - left} text={button} gem={plain} variant={plain ? "expressive" : "overlay-primary"} />
   </div>;
 }
 
@@ -50,6 +50,6 @@ export function BoostPreviewBar({ boost }: { boost(): void }) {
   return <div className="boostPreviewBar">
     <BoostGemIcon size="md" color="var(--guild-boosting-pink)" aria-hidden />
     <Text variant="body-sm/semibold" color="text-strong">{t("56M7xe")}</Text>
-    <Button size="small" variant="link" onClick={boost}>{t("WUHdZV")}</Button>
+    <TextButton textVariant="body-sm/semibold" onClick={boost}>{t("WUHdZV")}</TextButton>
   </div>;
 }

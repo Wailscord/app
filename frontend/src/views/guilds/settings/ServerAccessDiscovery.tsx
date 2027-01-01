@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
-import { Button, Checkbox, Heading, Modal, Select, Text, TextArea, TextInput } from "@/components/common";
+import { Button, Checkbox, Heading, Modal, Select, Text, TextArea, MultiSelect, Field, useFieldIds } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
-import { XSmallIcon } from "@/icons";
 import { contentLink } from "@/markdown/links";
 import type { DiscoveryEditor, Listing } from "@/stores/actions/serverAccessDiscovery";
 import { guildDiscoverySplashURL } from "@/utils/cdn";
@@ -11,6 +10,8 @@ import { GuildCounts } from "../Community";
 import { useServerLanguages } from "./serverLanguages";
 import { UnreadableImage } from "@/utils/imageType";
 import { imageError } from "@/views/menus/imageError";
+import { Pills } from "./ServerAccessForm";
+import { TagSearch } from "./TagSearch";
 
 const tags: Record<number, MessageKey[]> = {
   1: ["GIaXW+", "/L7rG6", "pQ3bLk", "cGIWjd", "bhfaCW", "XFmNp1", "i2qs5h", "X/WT14", "GXGNi3", "Kma1jy"],
@@ -44,22 +45,20 @@ function Options({ editor: { draft, categories }, change, required }: Pick<Props
   const category = ({ name, id }: { name: string; id: number }) => ({ label: name, value: String(id) });
   return <section className="serverAccessFields">
     <div><Text tag="h3" variant="body-md/semibold" color="text-strong">{t("5b4VCV")}</Text><Text variant="body-sm/medium" color="text-subtle">{t("MMEJFB")}</Text></div>
-    <div><Text variant="body-xs/semibold" color="text-muted">{t("Rv9Anz")}{required && " *"}</Text>
+    <div><Text variant="body-sm/medium" color="text-muted">{t("Rv9Anz")}{required && " *"}</Text>
       <Text variant="body-sm/medium" color="text-subtle">{t("CE5Gya")}</Text></div>
     <Select fullWidth aria-label={t("Rv9Anz")} options={categories.filter((c) => c.is_primary || c.id === 13).map(category)}
       value={primary_category_id ? String(primary_category_id) : null} onClear={() => change({ primary_category_id: 0 })}
       onChange={(v) => change({ primary_category_id: Number(v) })} placeholder={t("XqMe3N")} />
-    <div><Text variant="body-xs/semibold" color="text-muted">{t("oOPlPA")}</Text>
+    <div><Text variant="body-sm/medium" color="text-muted">{t("oOPlPA")}</Text>
       <Text variant="body-sm/medium" color="text-subtle">{t("4jnzla")}</Text></div>
-    <div className="serverAccessPills">{category_ids.map((id) => <Button variant="secondary" size="tiny" key={id} icon={XSmallIcon} iconPosition="end"
-      onClick={() => change({ category_ids: category_ids.filter((c) => c !== id) })}>{categories.find((c) => c.id === id)?.name ?? id}</Button>)}</div>
-    {category_ids.length < 5 && <Select fullWidth aria-label={t("oOPlPA")} placeholder={t("XqMe3N")} value={null}
-      options={categories.filter((c) => c.id !== 13 && !category_ids.includes(c.id)).map(category)}
-      onChange={(v) => change({ category_ids: [...category_ids, Number(v)] })} />}
+    <MultiSelect aria-label={t("oOPlPA")} placeholder={t("XqMe3N")} value={category_ids.map(String)}
+      options={categories.filter((c) => c.id !== 13 && (category_ids.length < 5 || category_ids.includes(c.id))).map(category)} onChange={(ids) => change({ category_ids: ids.map(Number) })} />
   </section>;
 }
 
 function Keywords({ editor: { draft }, change, required }: Pick<Props, "editor" | "change" | "required">) {
+  const ids = useFieldIds();
   const [text, setText] = useState("");
   const { keywords } = draft;
   const full = keywords.length >= 10;
@@ -71,17 +70,12 @@ function Keywords({ editor: { draft }, change, required }: Pick<Props, "editor" 
     setText("");
   }
   return <section className="serverAccessFields">
-    <TextInput value={text} onChange={setText} maxLength={30} disabled={full} placeholder={!keywords.length ? t("EL4Lhs") : undefined}
-      label={t("0PJZXj")} description={t("ztiTDH")} required={required} onBlur={() => add(text)} onKeyDown={(event) => {
-        if (event.nativeEvent.isComposing || event.key !== "Enter" && event.key !== ",") return;
-        event.preventDefault();
-        add(text);
-      }} />
-    <div className="serverAccessPills">{keywords.map((tag) => <Button key={tag} size="tiny" variant="secondary" icon={XSmallIcon} iconPosition="end"
-      onClick={() => change({ keywords: keywords.filter((k) => k !== tag) })}>{tag}</Button>)}</div>
-    {!!examples?.length && <><Text variant="body-xs/semibold" color="text-muted">{t("sF28Ou")}</Text>
-      <div className="serverAccessPills" title={full ? t("Xx7XeB") : undefined}>{examples.map((tag) =>
-        <Button key={tag} size="tiny" variant="secondary" disabled={full} onClick={() => add(tag)}>{tag}</Button>)}</div></>}
+    <Field ids={ids} label={t("0PJZXj")} description={t("ztiTDH")} required={required}>
+      <TagSearch id={ids.controlId} label={t("0PJZXj")} autoFocus={false} maxLength={30} placeholder={keywords.length ? "" : t("EL4Lhs")} query={text} onQuery={setText} onSubmit={() => add(text)}
+        tags={keywords.map((tag) => ({ id: tag, name: tag }))} onRemove={(tag) => change({ keywords: keywords.filter((item) => item !== tag) })} />
+    </Field>
+    {!!examples?.length && <><Text variant="body-sm/medium" color="text-muted" className="serverAccessExamples">{t("sF28Ou")}</Text>
+      <Pills items={examples} disabled={full} tip={full ? t("Xx7XeB") : undefined} pick={add} /></>}
   </section>;
 }
 
@@ -118,7 +112,7 @@ function ListingProfile({ guild, editor: { draft }, change, required, reading }:
   return <section className="serverAccessColumns">
     <div className="serverAccessFields">
       <div><Text tag="h3" variant="body-md/semibold" color="text-strong">{t("LYju5J")}</Text><Text variant="body-sm/medium" color="text-subtle">{t("53LhI6")}</Text></div>
-      <div><Text variant="body-xs/semibold" color="text-muted">{t("JaecVH")}</Text><Text variant="body-sm/medium" color="text-subtle">{t("VJMq8R")}</Text></div>
+      <div><Text variant="body-sm/medium" color="text-muted">{t("JaecVH")}</Text><Text variant="body-sm/medium" color="text-subtle">{t("VJMq8R")}</Text></div>
       <div className="serverAccessPills"><input type="file" hidden ref={input} accept="image/jpeg,image/png,image/webp" onChange={(event) => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
@@ -128,7 +122,7 @@ function ListingProfile({ guild, editor: { draft }, change, required, reading }:
         {cover && <Button variant="critical-secondary" size="small" onClick={() => change({ discovery_splash: null })}>{t("N86XcP")}</Button>}
       </div>
       {error && <Text color="text-feedback-critical" role="alert">{error}</Text>}
-      <TextArea label={t("1Ts7QP")} description={t("6Y9q8d")} placeholder={t("Nvfowl")} required={required} maxLength={300} showCharacterCount
+      <TextArea label={t("1Ts7QP")} description={t("6Y9q8d")} placeholder={t("Nvfowl")} required={required} maxLength={300}
         value={draft.description} onChange={(description) => change({ description })} />
     </div>
     <div className="serverAccessListing">
@@ -146,8 +140,8 @@ export function AccessDiscovery(props: Props) {
     <ListingProfile {...props} />
     <Options {...props} />
     <Keywords {...props} />
-    <section className="serverAccessFields"><Text tag="h3" variant="body-md/semibold" color="text-strong">{t("DhJ8ur")}</Text>
-      <Text variant="body-sm/medium" color="text-subtle">{t("/RSSlV")}</Text>
+    <section className="serverAccessFields"><div><Text tag="h3" variant="body-md/semibold" color="text-strong">{t("DhJ8ur")}</Text>
+      <Text variant="body-sm/medium" color="text-subtle">{t("/RSSlV")}</Text></div>
       <Button size="small" variant={emoji ? "secondary" : "success"} onClick={() => change({ emoji_discoverability_enabled: !emoji })}>
         {t(emoji ? "XnrNLi" : "bHbZLP")}</Button></section>
     <SelectSetting title={t("pO60fy")} subtitle={t("SF/GRh")} value={draft.preferred_locale} options={options}
@@ -164,7 +158,7 @@ export function DiscoveryConsent({ close, confirm }: { close: () => void; confir
     $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
   })} footer={<><Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     <Button disabled={!accepted.every(Boolean)} onClick={confirm}>{t("qjtt/p")}</Button></>}>
-    <div className="serverAccessFields">{guidelines.map(([key, description], i) => <Checkbox key={key} checked={accepted[i]} description={t(description)}
+    <div className="serverAccessFields">{guidelines.map(([key, description], i) => <Checkbox key={key} className="serverAccessConsent" checked={accepted[i]} description={t(description)}
       onChange={(value) => setAccepted(accepted.with(i, value))}>{t(key)}</Checkbox>)}</div>
   </Modal>;
 }

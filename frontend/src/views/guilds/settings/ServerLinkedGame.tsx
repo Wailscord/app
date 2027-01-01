@@ -17,7 +17,7 @@ import { useUserStore } from "@/stores/user";
 import { Permissions } from "@/utils/permissions";
 import type { ServerEditorProps } from "./ServerEditor";
 import { LinkedChannels, LinkedRoles, LinkedSection, OrganizationIdentity } from "./ServerLinkedGameDetails";
-import { GameChoice, OrganizationNotice } from "./ServerLinkedGameWizard";
+import { GameChoice, LinkedNotice, OrganizationNotice } from "./ServerLinkedGameWizard";
 import "./serverLinkedGame.css";
 
 const benefits = [
@@ -146,8 +146,7 @@ function LinkedPanel(props: ServerEditorProps) {
         </section>
         {guild.linked_game_organization == null && <Benefits />}
       </div>}
-    {success && data && <OrganizationNotice title={t("LicF4i", { gameOrganizationName: data.game_organization.name })}
-      subtitle={t("kD0uzP", { displayNoun, gameName: data.game?.name ?? data.application.name })} close={() => setSuccess(false)} />}
+    {success && data?.game && <LinkedNotice guild={guild} game={data.game} name={data.game_organization.name} displayNoun={displayNoun} close={() => setSuccess(false)} />}
   </div>;
 }
 

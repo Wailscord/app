@@ -57,7 +57,7 @@ export function ChannelLinkEditor({ channel, app, onBusy, onClose: close }: Link
     {tx("6l2osp", { applicationName: app.name })}
   </IntegrationConfirm>;
   const name = channel.name ?? channel.id;
-  return <Modal title={t("OJknhi")} size="small" onClose={close} footer={<>
+  return <Modal title={t("OJknhi")} onClose={close} footer={<>
       <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
       <Button variant="danger" onClick={() => setConfirm(true)}>{t("LLWaxQ")}</Button>
     </>}>

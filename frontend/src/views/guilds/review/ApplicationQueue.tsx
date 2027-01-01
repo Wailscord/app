@@ -1,20 +1,21 @@
-import { useState } from "react";
 import { Avatar, Button, ContextMenu, Heading, Popout, Scroller, Text, Tooltip, type MenuEntry } from "@/components/common";
 import { ArrowSmallDownIcon, ArrowSmallUpIcon, CheckmarkLargeIcon, HammerIcon, IdIcon, MoreVerticalIcon } from "@/icons";
 import { t, useLocale } from "@/i18n";
 import { dateFormatter } from "@/i18n/format";
-import { fetchReviewPage, useReviewPage, useReviewRequest, type ReviewRequest, type ReviewStatus } from "@/stores/actions/applicationReview";
+import { fetchReviewPage, useReviewPage, type ReviewRequest, type ReviewStatus } from "@/stores/actions/applicationReview";
 import { useAccess } from "@/stores/channelAccess";
 import { dateFromId, userAvatarURL, userName, userTag } from "@/utils";
 import { canModerateMember } from "@/views/composer/autocomplete/moderationCommands";
 import { copyText } from "@/views/menus/shared";
 import { openModerationModal } from "@/views/profile/moderation";
-import { ApplicationDetails, ApplicantTag } from "./ApplicationDetails";
+import { ApplicantTag, openApplicant } from "./ApplicationDetails";
 
 interface QueueProps {
   guildId: string;
   status: ReviewStatus;
   ascending: boolean;
+  selected: string;
+  select: (id: string) => void;
   sort: () => void;
 }
 
@@ -31,14 +32,14 @@ function ApplicantMenu({ request, close }: { request: ReviewRequest; close: () =
 function EmptyQueue({ status }: { status: ReviewStatus }) {
   return <div className="reviewEmpty" role="status">
     <CheckmarkLargeIcon size="md" />
-    <Heading level={2} variant="heading-md/semibold">{t(status === "APPROVED" ? "bv82GS" : status === "REJECTED" ? "7YSJ6f" : "/wqiSv")}</Heading>
-    <Text variant="body-sm/normal" color="text-muted">{t(status === "APPROVED" ? "D4OUHT" : status === "REJECTED" ? "i05OUR" : "o47YZs")}</Text>
+    <Heading level={2} variant="heading-sm/medium">{t(status === "APPROVED" ? "bv82GS" : status === "REJECTED" ? "7YSJ6f" : "/wqiSv")}</Heading>
+    <Text variant="body-sm/medium" color="text-muted">{t(status === "APPROVED" ? "D4OUHT" : status === "REJECTED" ? "i05OUR" : "o47YZs")}</Text>
   </div>;
 }
 
 function PendingRows() {
   return Array.from({ length: 5 }, (_, i) => <tr key={i} className="reviewLoading" aria-hidden="true">
-    <td><div className="applicantName"><span /><span /><span /></div></td><td><span /></td><td />
+    <td><div className="applicantName"><span /><span style={{ width: 100 + i * 37 % 50 }} /><span style={{ width: 100 + i * 23 % 50 }} /></div></td><td><span style={{ width: 50 + i * 17 % 25 }} /></td><td />
   </tr>);
 }
 
@@ -53,16 +54,18 @@ function RequestRow({ request, selected, select, dates }: RowProps) {
   const { join_request_id, user, application_status, created_at, actioned_at } = request;
   const pending = application_status === "SUBMITTED";
   const date = !pending && actioned_at ? dateFromId(actioned_at) : new Date(created_at);
-  return <tr className="applicationRow" aria-selected={selected} onClick={() => select(join_request_id)}>
+  const open = () => select(join_request_id);
+  return <tr className="applicationRow" tabIndex={0} aria-selected={selected} onClick={open}
+    onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) open(); }}>
     <td>
-      <button className="applicantName wc-focus-ring" aria-pressed={selected}>
+      <div className="applicantName" onClick={(event) => { if (event.target !== event.currentTarget) { event.stopPropagation(); openApplicant(request); } }}>
         <Avatar size={32} src={userAvatarURL(user, false, 32)} />
         <span className="applicantDisplayName">
           <Text tag="span" variant="body-sm/medium" lineClamp={1}>{userName(user)}</Text>
           <ApplicantTag user={user} />
         </span>
         <Text tag="span" variant="body-xs/normal" lineClamp={1}>{userTag(user)}</Text>
-      </button>
+      </div>
     </td>
     <td><Text variant="body-sm/normal"><time dateTime={date.toISOString()}>{dates.format(date)}</time></Text></td>
     <td onClick={(event) => event.stopPropagation()}>{pending && <Popout align="right" renderPopout={({ closePopout }) => <ApplicantMenu request={request} close={closePopout} />}>
@@ -73,15 +76,12 @@ function RequestRow({ request, selected, select, dates }: RowProps) {
   </tr>;
 }
 
-export function ApplicationQueue({ guildId, status, ascending, sort }: QueueProps) {
-  const [selected, select] = useState("");
-  const request = useReviewRequest(guildId, selected);
+export function ApplicationQueue({ guildId, status, ascending, selected, select, sort }: QueueProps) {
   const { rows, loading, error, more } = useReviewPage(guildId, status, ascending);
   const dates = dateFormatter(useLocale(), "application-row", { dateStyle: "medium", timeStyle: "short" });
   const SortIcon = ascending ? ArrowSmallUpIcon : ArrowSmallDownIcon;
   const loadMore = () => void fetchReviewPage(guildId, status, ascending, true);
-  return <div className="applicationQueue">
-    <Scroller key={String(ascending)} className="reviewScroll" onScroll={({ currentTarget: el }) => {
+  return <Scroller key={String(ascending)} className="reviewScroll" onScroll={({ currentTarget: el }) => {
       if (more && !error && !loading && el.scrollHeight - el.scrollTop - el.clientHeight < 200) loadMore();
     }}>
       <div className="reviewTable">
@@ -105,7 +105,5 @@ export function ApplicationQueue({ guildId, status, ascending, sort }: QueueProp
         {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}
         {(error || (more && (!loading || rows.length > 0))) && <Button variant="link" submitting={loading} onClick={loadMore}>{t(error ? "w3ND8L" : "ZDRyuq")}</Button>}
       </div>
-    </Scroller>
-    {request && <ApplicationDetails request={request} onSelect={select} onClose={() => select("")} />}
-  </div>;
+    </Scroller>;
 }

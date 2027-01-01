@@ -46,7 +46,7 @@ function EntryCard({ entry }: { entry: HubEntry }) {
   }
   const badge = { features: entry.features, premium_tier: 0 };
   return <article className="hubCard" onContextMenu={(event) => openContextMenu(event, (close) => <EntryMenu entry={entry} onClose={close} />)}>
-    <div className="hubCardHeader">{splash && <img className="hubCardSplash" alt="" src={splash} />}<HubGuildIcon guild={{ ...entry, id: entry.guildId }} size={48} /></div>
+    <div className="hubCardHeader">{splash && <img className="hubCardSplash" alt="" src={splash} />}<HubGuildIcon guild={{ ...entry, id: entry.guildId }} size={40} /></div>
     <div className="hubCardInfo">
       <h3><GuildBadge guild={badge} /><Text tag="span" variant="heading-sm/semibold" color="text-strong">{entry.name}</Text></h3>
       <Text className="hubCardDescription" variant="body-sm/normal">{entry.description}</Text>
@@ -68,8 +68,8 @@ function Cards({ entries, onAdd }: { entries: HubEntry[]; onAdd?: () => void }) 
 }
 
 function EmptyHub({ guild, onAdd }: { guild: Guild; onAdd?: () => void }) {
-  const row = (image: string, label: string, onClick: () => void) => <Clickable className="hubServer hubServerChoice" onClick={onClick}>
-    <img alt="" src={assetURL(image)} width={24} height={24} /><Text className="hubServerName" variant="body-sm/semibold" color="text-strong">{label}</Text><ChevronSmallRightIcon size="md" />
+  const row = (image: string, label: string, onClick: () => void) => <Clickable className="hubWelcomeCard" onClick={onClick}>
+    <img alt="" src={assetURL(image)} width={24} height={24} /><Text variant="body-sm/semibold" color="text-strong">{label}</Text><ChevronSmallRightIcon size="md" />
   </Clickable>;
   return <div className="hubWelcome">
     <img alt="" src={assetURL("88509e764c4cdeb4.svg")} width={200} />
@@ -109,7 +109,7 @@ function Listings({ channelId, search, onAdd }: { channelId: string; search: Rea
       <Text>{t("5PoYts")}</Text>
       {search}
     </div></header>
-    <TabBar items={tabs} selected={String(hub.category)} onSelect={(id) => selectHubCategory(channelId, Number(id))} />
+    <div className="hubCategoryScroller"><TabBar className="hubCategories" items={tabs} selected={String(hub.category)} onSelect={(id) => selectHubCategory(channelId, Number(id))} /></div>
     {newest.length > 0 && <><Text className="hubSection" variant="body-md/semibold">{t("CbaapP")}</Text><Cards entries={newest} /></>}
     {(!all || rest.length > 0) && <>{all && <Text className="hubSection" variant="body-md/semibold">{t("wxbhEe")}</Text>}<Cards entries={rest} onAdd={onAdd} /></>}
   </>;

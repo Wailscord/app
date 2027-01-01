@@ -15,6 +15,7 @@ const useBulkBans = defineStore(() => ({ v: 0, selected: new Map<string, Readonl
 const state = useBulkBans.getState;
 
 export const useSelectedMembers = (guildId: string) => useBulkBans((s) => s.selected.get(guildId) ?? NONE);
+export const getSelectedMembers = (guildId: string) => state().selected.get(guildId) ?? NONE;
 export const useBulkBanPending = (guildId: string) => useBulkBans((s) => s.pending.has(guildId));
 
 export function selectMembers(guildId: string, ids: Iterable<string>) {

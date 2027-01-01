@@ -1,19 +1,21 @@
-import { useState, type ReactNode } from "react";
-import { Avatar, Button, Heading, Switch, Text } from "@/components/common";
+import { Fragment, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { Avatar, Button, FormDivider, Heading, Switch, Text } from "@/components/common";
+import { springEasing } from "@/components/common/layer/motion";
 import type { Guild } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
 import {
-  AnnouncementsIcon, ArrowSmallLeftIcon, ArrowSmallRightIcon, CheckmarkLargeIcon, CircleErrorIcon, ForumIcon,
-  FriendsIcon, LinkIcon, SignPostIcon, TextIcon,
+  AnnouncementsIcon, ArrowSmallLeftIcon, ArrowSmallRightIcon, CheckmarkLargeIcon, CircleCheckIcon, CircleErrorIcon, CrownIcon,
+  ForumIcon, FriendsIcon, LinkIcon, SignPostIcon, TextIcon, type IconProps,
 } from "@/icons";
 import { proxied } from "@/platform/native";
-import { useCurrentUser, useGuildChannels } from "@/stores";
+import { useCurrentUser, useGuildChannels, useMember } from "@/stores";
 import type { OnboardingDraft } from "@/stores/actions/serverOnboarding";
 import { guideReady, guideStarted } from "@/stores/actions/serverOnboardingGuide";
 import { onboardingCounts } from "@/stores/actions/serverOnboardingPrompts";
-import { displayName } from "@/utils";
+import { displayAvatarURL, displayName } from "@/utils";
 import { ToggleSetting } from "@/views/settings/ui";
 import { OnboardingExamples, OnboardingMode } from "./ServerOnboardingPrompts";
+import "./serverOnboarding.css";
 
 const testimonials = [
   ["FUUXXk", "RZVpuo", "avatars/302407541994946561/bb3fd59e6c2ea0a86a2bdabf5dff7856"],
@@ -22,17 +24,31 @@ const testimonials = [
   ["ALsMNZ", "uvM+xc", "guilds/936317138904440892/users/125526751064489984/avatars/f35679626acac9943e102533fc170d41"],
 ] as const;
 
-function Testimonials() {
-  const [index, show] = useState(0);
+const slide = springEasing({ tension: 170, friction: 26 });
+const slideTiming = `${slide.duration}ms ${slide.easing} both`;
+
+function Testimonial({ index, direction, leaving, onLeft }: { index: number; direction: number; leaving?: boolean; onLeft?(): void }) {
   const [text, label, avatar] = testimonials[index];
-  const shift = (delta: number) => show((index + delta + testimonials.length) % testimonials.length);
+  return <blockquote aria-hidden={leaving} data-leaving={leaving} onAnimationEnd={onLeft}
+    style={{ "--ob-direction": direction, animation: direction ? `${leaving ? "ob-slide-out" : "ob-slide-in"} ${slideTiming}` : undefined } as CSSProperties}>
+    <Text variant="body-sm/medium">{tx(text, { testimonialHook: (content, key) => <strong key={key}>{content}</strong> })}</Text>
+    <Text variant="body-sm/medium"><Avatar size={16} aria-hidden src={proxied(`https://cdn.discordapp.com/${avatar}.webp?size=80`)} />{t(label)}</Text>
+  </blockquote>;
+}
+
+function Testimonials() {
+  const [{ index, direction, previous }, show] = useState<{ index: number; direction: number; previous?: number }>({ index: 0, direction: 0 });
+  const shift = (delta: number) => show({ index: (index + delta + testimonials.length) % testimonials.length, direction: delta, previous: index });
   return <section className="obTestimonials">
-    <blockquote aria-live="polite" key={index}>
-      <Text variant="body-sm/medium">{tx(text, { testimonialHook: (content, key) => <strong key={key}>{content}</strong> })}</Text>
-      <Text variant="body-sm/medium"><Avatar size={16} aria-hidden src={proxied(`https://cdn.discordapp.com/${avatar}.webp?size=80`)} />{t(label)}</Text>
-    </blockquote>
-    <Button size="small" variant="icon-only" icon={ArrowSmallLeftIcon} aria-label={t("13/7kX")} onClick={() => shift(-1)} />
-    <Button size="small" variant="icon-only" icon={ArrowSmallRightIcon} aria-label={t("PDTjLN")} onClick={() => shift(1)} />
+    <div aria-live="polite">
+      {previous != null && <Testimonial key={`${previous}-${index}`} index={previous} direction={direction} leaving
+        onLeft={() => show({ index, direction })} />}
+      <Testimonial key={index} index={index} direction={direction} />
+    </div>
+    <div className="obTestimonialControls">
+      <Button size="small" variant="secondary" icon={ArrowSmallLeftIcon} aria-label={t("13/7kX")} onClick={() => shift(-1)} />
+      <Button size="small" variant="secondary" icon={ArrowSmallRightIcon} aria-label={t("PDTjLN")} onClick={() => shift(1)} />
+    </div>
   </section>;
 }
 
@@ -41,44 +57,64 @@ const sampleAnswers = [["Jh9uif", "ATF45v", "\u{1F9D9}"], ["nGt+MV", "30uo7D", "
 export function SampleQuestion({ short }: { short?: boolean }) {
   return <>
     {short ? <Text variant="body-sm/semibold" color="text-strong">{t("nTI2mQ")}</Text> : <Heading level={3} variant="heading-sm/semibold">{t("g1OQtu")}</Heading>}
-    {sampleAnswers.slice(0, short ? 2 : 3).map(([label, title, mark], i) =>
-      <Text key={title} className="obSample" data-on={!i} variant="body-sm/medium"><span role="img" aria-label={t(label)}>{mark}</span>{t(title)}{!i && <CheckmarkLargeIcon size="sm" />}</Text>)}
+    <div className="obSamples">{sampleAnswers.slice(0, short ? 2 : 3).map(([label, title, mark], i) => <div key={title} className="obSample" data-on={!i}>
+      <span role="img" aria-label={t(label)}>{mark}</span><Text variant="body-sm/medium" color="text-strong">{t(title)}</Text>
+      {!i && <span className="obSampleCheck"><CheckmarkLargeIcon size="xs" /></span>}
+    </div>)}</div>
     <Text variant={short ? "footnote/normal" : "body-xs/normal"}>{tx(short ? "hGwDPV" : "8XLD3r")}</Text>
   </>;
 }
 
+function SampleGuide({ guild }: { guild: Guild }) {
+  const user = useCurrentUser();
+  const member = useMember(guild.id, user?.id);
+  const name = user ? displayName(user, member) : t("30mdIx");
+  return <>
+    <div className="obWelcome">
+      {user && <Avatar size={48} aria-hidden src={displayAvatarURL(user, member, guild.id)} />}
+      <div><Text variant="body-sm/semibold" color="text-strong">{name}</Text>{guild.owner_id === user?.id && <CrownIcon size="xxs" />}</div>
+      <Text variant="body-md/medium">{t("hIWAft").split("[@username]").map((part, index) => <Fragment key={part}>
+        {index > 0 && <Text tag="span" variant="body-md/semibold">@{name}</Text>}{part}
+      </Fragment>)}</Text>
+    </div>
+    {([["47zu7B", "amoSN/"], ["EZfTKE", "/sYelW"]] as const).map(([title, detail]) => <div key={title} className="obTask">
+      <span className="obTaskIcon"><TextIcon size="sm" /></span>
+      <div><Text variant="body-md/semibold" color="text-strong">{t(title)}</Text><Text variant="body-xs/normal" color="text-muted">{t(detail)}</Text></div>
+      <CircleCheckIcon size="md" secondaryColor="var(--white)" />
+    </div>)}
+  </>;
+}
+
+const sampleChannels = [["MXJozL", AnnouncementsIcon, true], ["Pkj0f6", TextIcon, true], ["imVD+u", TextIcon, false], ["Pj/Wpt", ForumIcon, true]] as const;
+
+function SampleChannels() {
+  return <div className="obSamples">{sampleChannels.map(([key, Icon, selected]) => <div key={key} className="obSample" data-on={selected}>
+    <span className="obSampleChannel"><Icon size="xs" /><Text tag="span" variant="body-md/medium" color="text-strong">{t(key)}</Text></span>
+    <span className="obSampleBox">{selected && <CheckmarkLargeIcon size="xs" />}</span>
+  </div>)}</div>;
+}
+
 function Example({ title, body, children }: { title: MessageKey; body: MessageKey; children: ReactNode }) {
-  return <div className="obLandingExample"><div>{children}</div><div>
+  return <div className="obExample"><div className="obExamplePreview">{children}</div><div className="obExampleText">
     <Heading level={3} variant="heading-sm/semibold">{t(title)}</Heading><Text variant="body-sm/normal">{t(body)}</Text>
   </div></div>;
 }
 
-export function OnboardingLanding({ start }: { start(): void }) {
-  const user = useCurrentUser();
+export function OnboardingLanding({ guild, start }: { guild: Guild; start(): void }) {
   return <div className="obLanding">
     <div className="obIntroduction">
       <img alt="" width={288} height={192} src={proxied("https://cdn.discordapp.com/assets/content/c986e25b68c670ea6533709a908e2a6b35a8eaaa49e3e0a0dce08a8d9bf6ba35.svg")} />
-      <Heading variant="heading-xl/semibold">{t("GnKOAx")}</Heading>
-      <Text variant="body-md/normal">{t("SJRFJj")}</Text>
+      <div><Heading variant="heading-xl/semibold">{t("GnKOAx")}</Heading><Text variant="body-md/normal">{t("SJRFJj")}</Text></div>
       <Button onClick={start}>{t("RzWDqY")}</Button>
     </div>
+    <FormDivider />
     <Testimonials />
-    <Example title="Z7kqKZ" body="di3UC5">
-      <SampleQuestion />
-    </Example>
-    <Example title="O4jYEh" body="l/l/Gw">
-      <Text variant="body-sm/normal">{t("hIWAft").replace("[@username]", () => `@${user ? displayName(user) : "username"}`)}</Text>
-      {([["47zu7B", "amoSN/"], ["EZfTKE", "/sYelW"]] as const).map(([title, detail]) => <div key={title} className="obSample">
-        <div><Text variant="body-md/medium">{t(title)}</Text><Text variant="body-xs/normal">{t(detail)}</Text></div><CheckmarkLargeIcon size="sm" />
-      </div>)}
-    </Example>
-    <Example title="3T9aHG" body="dA7Cag">
-      {(["MXJozL", "Pkj0f6", "imVD+u", "Pj/Wpt"] as const).map((key, index) => {
-        const Icon = index === 0 ? AnnouncementsIcon : index === 3 ? ForumIcon : TextIcon;
-        return <Text key={key} variant="body-md/medium" className="obSample" data-on={index < 2}><Icon size="sm" />{t(key)}
-          {index < 2 && <CheckmarkLargeIcon size="sm" />}</Text>;
-      })}
-    </Example>
+    <FormDivider />
+    <div className="obExamples">
+      <Example title="Z7kqKZ" body="di3UC5"><SampleQuestion /></Example>
+      <Example title="O4jYEh" body="l/l/Gw"><SampleGuide guild={guild} /></Example>
+      <Example title="3T9aHG" body="dA7Cag"><SampleChannels /></Example>
+    </div>
   </div>;
 }
 
@@ -91,7 +127,7 @@ const education = {
 export function StepEducation({ page, dismiss }: { page: keyof typeof education; dismiss(): void }) {
   const [title, body] = education[page];
   return <section className="obEducation">
-    <Text color="text-muted" variant="body-xs/semibold">{t("tCQ3H8", { number: steps.indexOf(page) + 1 })}</Text>
+    <Text variant="body-sm/medium">{t("tCQ3H8", { number: steps.indexOf(page) + 1 })}</Text>
     <Heading variant="heading-lg/semibold">{t(title)}</Heading><Text variant="body-sm/normal">{t(body)}</Text>
     <Button onClick={dismiss}>{t("TbzK3w")}</Button>
   </section>;
@@ -120,21 +156,23 @@ interface OverviewProps {
   preview(): void;
 }
 
-function Entry({ title, description, started, warning, icon, onClick, busy, completed, children }: {
-  title: MessageKey; description: ReactNode; started: boolean; warning?: "required" | "warning"; icon: ReactNode;
-  busy: boolean; completed: boolean; onClick(): void; children?: ReactNode;
+const statuses = {
+  good: ["rPnzRf", "status-positive", CheckmarkLargeIcon], warning: ["yTa+di", "text-feedback-warning", CircleErrorIcon],
+  required: ["EkokLy", "text-feedback-critical", CircleErrorIcon],
+} as const;
+
+function Entry({ title, description, started, status, icon: Icon, onClick, busy, children }: {
+  title: MessageKey; description: ReactNode; started: boolean; status?: keyof typeof statuses | false; icon: ComponentType<IconProps>;
+  busy: boolean; onClick(): void; children?: ReactNode;
 }) {
-  const label = warning === "required" ? "EkokLy" : warning === "warning" ? "yTa+di" : "rPnzRf";
+  const [label, color, StatusIcon] = statuses[status || "good"];
   return <div className="obReviewRow">
-    {icon}
+    <span className="obReviewIcon"><Icon size="md" /></span>
     <div><Heading variant="heading-sm/semibold" level={3}>{t(title)}</Heading>
-      <Text variant="body-xs/normal" color={warning === "required" ? "text-feedback-critical" : "text-default"}>{description}</Text>
+      <Text variant="body-xs/normal" color={status === "required" ? "text-feedback-critical" : "text-default"}>{description}</Text>
     </div>
     <div className="obReviewActions">
-      {started && (!completed || warning) && <Text variant="body-xs/semibold"
-        color={!warning ? "text-feedback-positive" : warning === "warning" ? "text-feedback-warning" : "text-feedback-critical"}>
-        {warning ? <CircleErrorIcon size="xs" /> : <CheckmarkLargeIcon size="xs" />} {t(label)}
-      </Text>}
+      {status && <Text variant="body-sm/medium" color={color} className="obReviewStatus"><StatusIcon size="xs" color="currentColor" />{t(label)}</Text>}
       {children}
       <Button size="small" variant="secondary" disabled={busy} onClick={onClick}
         icon={started ? undefined : ArrowSmallRightIcon} iconPosition="end">{t(started ? "bt75uw" : "0GWElc")}</Button>
@@ -148,7 +186,8 @@ export function OnboardingOverview({ guild, value, busy, completed, edit, connec
   const advanced = value.mode === 1;
   const hasGuide = guideStarted(value.guide), ready = guideReady(value.guide);
   const count = value.connections.length;
-  const missesCoverage = total > 0 && covered / total < 0.85;
+  const coverage = total ? covered / total : 1;
+  const good = !completed && "good";
   return <div className="obOverview">
     {completed && <>
       <Heading variant="heading-lg/semibold">{t("mhxUsE")}</Heading>
@@ -158,7 +197,7 @@ export function OnboardingOverview({ guild, value, busy, completed, edit, connec
         <OnboardingMode busy={busy} mode={value.mode} changeMode={changeMode} />
       </Text>
       <aside><Heading variant="heading-sm/semibold" level={3}>{t("WslWRL")}</Heading>
-        <ul><li>{t("z9k21H")}</li><li>{t("t1Lele")}</li></ul></aside>
+        <Text variant="body-sm/medium">{t("z9k21H")}</Text><Text variant="body-sm/medium">{t("t1Lele")}</Text></aside>
     </>}
     <section className="obReviewPanel">
       {completed ? <ToggleSetting title={t(value.enabled ? "MBdTCZ" : "Wslim+")} subtitle={t(value.enabled ? "LokpLi" : "nBIyJp")}
@@ -167,19 +206,19 @@ export function OnboardingOverview({ guild, value, busy, completed, edit, connec
         <div className="obReviewActions"><Button size="small" variant="secondary" disabled={busy} onClick={preview}>{t("6gsjdM")}</Button>
           <Button size="small" disabled={busy} onClick={toggle}>{t("Yz7hsB")}</Button></div>
       </div>}
-      <Entry title={advanced ? "YZookV" : "4GSygh"} started={!!defaults || advanced} icon={<TextIcon />} completed={completed} busy={busy}
+      <Entry title={advanced ? "YZookV" : "4GSygh"} started={!!defaults || advanced} status={(!!defaults || advanced) && good} icon={TextIcon} busy={busy}
         description={t(advanced ? "nHwnLK" : "HxEwSv", { numDefaultChannels: defaults, numFromQuestions: fromQuestions })} onClick={() => edit("channels")} />
-      {connections && <Entry title="oL60eW" started={!!count} icon={<LinkIcon />} completed={completed} busy={busy}
+      {connections && <Entry title="oL60eW" started={!!count} status={!!count && good} icon={LinkIcon} busy={busy}
         description={count ? t("9swnQZ", { count }) : t("3d3Cd5")} onClick={() => edit("connections")} />}
-      <Entry title={advanced ? "AGjtFv" : "dqCzoT"} started={!!value.prompts.length} icon={<FriendsIcon />} completed={completed} busy={busy}
-        warning={missesCoverage ? "warning" : undefined} onClick={() => edit("questions")}
+      <Entry title={advanced ? "AGjtFv" : "dqCzoT"} started={!!value.prompts.length} status={!!value.prompts.length && (coverage < 0.85 ? "warning" : good)}
+        icon={FriendsIcon} busy={busy} onClick={() => edit("questions")}
         description={tx("iuNisr", { numChannels: covered, numTotalChannels: total, channelsHook: (children, key) =>
-          <strong key={key} style={{ color: missesCoverage ? "var(--status-warning)" : "var(--text-strong)" }}>{children}</strong> })} />
-      <Entry title="mRHqsj" started={hasGuide} icon={<SignPostIcon />} completed={completed} busy={busy} onClick={() => edit("guide")}
-        warning={!ready ? "required" : undefined} description={t(!ready ? "wXFbgZ" : hasGuide ? "GMOwOD" : "wHOoyE")}>
+          <span key={key} style={{ color: coverage > 0.85 ? "var(--text-strong)" : "var(--status-warning)" }}>{children}</span> })} />
+      <Entry title="mRHqsj" started={hasGuide} status={hasGuide && (ready ? good : "required")} icon={SignPostIcon} busy={busy} onClick={() => edit("guide")}
+        description={t(!ready ? "wXFbgZ" : hasGuide ? "GMOwOD" : "wHOoyE")}>
         {hasGuide && value.enabled && <Switch aria-label={t("mRHqsj")} checked={value.guide.enabled} disabled={busy || !ready} onChange={toggleGuide} />}
       </Entry>
     </section>
-    {!completed && (guild.verification_level ?? 0) >= 4 && <Text variant="body-sm/medium" color="text-muted"><CircleErrorIcon size="xs" /> {t("HVoKZ5")}</Text>}
+    {!completed && (guild.verification_level ?? 0) >= 4 && <div className="obRolesWarning"><CircleErrorIcon size="xs" /><Text variant="body-sm/medium" color="text-muted">{t("HVoKZ5")}</Text></div>}
   </div>;
 }

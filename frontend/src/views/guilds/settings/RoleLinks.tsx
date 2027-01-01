@@ -1,5 +1,6 @@
+import { InlineNotice } from "@/views/settings/ui";
 import { Fragment, useEffect, useState } from "react";
-import { Button, Select, Spinner, Text } from "@/components/common";
+import { Button, Spinner, Text, RadioGroup, FormItem, TextButton } from "@/components/common";
 import { groupLinks, MAX_LINK_REQUIREMENTS, sameRules, type LinkRules, type RoleRequirement } from "@/discord/roleConnections";
 import type { Role } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -67,16 +68,16 @@ export function RoleLinks({ links, count, disabled }: Props) {
     setPicker(false);
   }
   return <div className="guildRoleLinks">
-    {count !== undefined && count > 0 && <Text variant="body-sm/normal" className="guildRoleLinkWarning" role="status">{t("2aFeef")}</Text>}
+    {count !== undefined && count > 0 && <InlineNotice type="warning">{t("2aFeef")}</InlineNotice>}
     {count === undefined && <Text variant="body-sm/normal" role="alert">{t("RQxHZ8")}</Text>}
     <div className="guildRoleConditionHeader">
       <Text variant="body-sm/medium">{t("nMir27")}</Text>
-      {!!rules.length && <button className="guildRoleClear wc-focus-ring" disabled={disabled} onClick={() => change([])}>{t("ntW1cc")}</button>}
+      {!!rules.length && <TextButton variant="critical" textVariant="body-sm/semibold" disabled={disabled} onClick={() => change([])}>{t("ntW1cc")}</TextButton>}
     </div>
     <Text variant="body-sm/normal">{tx("q5f7tK", { helpdeskArticleUrl: "https://support.discord.com/hc/articles/10388356626711" })}</Text>
-    {!!rules.length && <Select<"any" | "all"> aria-label={t("Xs7PHX")} value={any ? "any" : "all"} disabled={disabled || groups.length < 2}
+    {!!rules.length && <FormItem title={t("Xs7PHX")}><RadioGroup<"any" | "all"> aria-label={t("Xs7PHX")} value={any ? "any" : "all"} disabled={disabled || groups.length < 2}
       options={[{ value: "any", label: t("W3iY58") }, { value: "all", label: t("gHXS9A") }]}
-      onChange={(mode) => change(groupLinks(rules, mode))} />}
+      onChange={(mode) => change(groupLinks(rules, mode))} /></FormItem>}
     {rules.map((group, i) => <Fragment key={i}>
       {i > 0 && <Text className="guildRoleOr" variant="body-xs/semibold" color="text-subtle">{t("WUsA2D")}</Text>}
       <RoleConditions group={group} apps={review.apps} disabled={disabled}

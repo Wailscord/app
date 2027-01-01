@@ -1,0 +1,7 @@
+.imageUploader { font-size: 12px; position: relative; text-align: center; }
+.imageUploaderInner { background: none; border-radius: var(--radius-md); color: var(--white); cursor: pointer; display: block; height: 100%; overflow: hidden; padding: 0; position: relative; width: 100%; }
+.imageUploaderInner:disabled { cursor: not-allowed; }
+.imageUploaderInner > img { height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
+.imageUploaderHint { align-items: center; box-shadow: inset 0 0 120px var(--opacity-black-76); display: flex; inset: 0; justify-content: center; opacity: 0; position: absolute; }
+.imageUploaderInner:enabled:is(:hover, :focus-visible) > .imageUploaderHint { opacity: 1; }
+.imageUploaderIcon { align-items: center; background: var(--background-surface-high); border-radius: 50%; box-shadow: var(--shadow-border), var(--shadow-low); color: var(--interactive-icon-default); display: flex; height: 28px; inset-inline-end: 0; justify-content: center; pointer-events: none; position: absolute; top: 0; width: 28px; }

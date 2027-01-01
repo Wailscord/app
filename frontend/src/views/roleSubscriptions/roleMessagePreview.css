@@ -1,0 +1,3 @@
+[data-role-preview] { color: var(--text-default); display: flex; gap: 16px; padding: 2px 16px; }
+[data-role-preview] > div:last-child { min-width: 0; text-align: start; }
+[data-role-preview] > div:last-child > div:first-child { align-items: center; display: flex; gap: 4px; }

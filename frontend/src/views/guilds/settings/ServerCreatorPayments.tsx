@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, FormSection, Modal, Select, Spinner, Text } from "@/components/common";
+import { Button, Field, Modal, Select, Spinner, Text, useFieldIds } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { contentLink, openContentLink } from "@/markdown/links";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
@@ -8,6 +8,8 @@ import {
   type PaymentChange, type PaymentOverview, type PaymentTeam,
 } from "@/stores/actions/serverCreatorPayments";
 import { useGuild } from "@/stores/guild";
+import { InlineNotice } from "@/views/settings/ui";
+import { PaymentSection } from "./PaymentSection";
 import ServerCreatorPaymentsMetrics from "./ServerCreatorPaymentsMetrics";
 import "./serverCreatorPayments.css";
 
@@ -124,10 +126,11 @@ function PaymentEditor(props: CreatorPanelProps) {
   const { application, guild, readOnly, reload } = props;
   const team = application?.team;
   const { overview, canRemove } = useOverview(props);
+  const ids = useFieldIds();
   const { disabled, dirty, failed, setFailed, dialog, setDialog, close, selected, setSelected, submit, working, teams, retry, attempt } = usePaymentEditor(props, canRemove);
   if (overview === null) return <Retry retry={reload} />;
   if (!overview) return <Spinner />;
-  const error = failed && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{t("CqoLd0")}</Text>;
+  const error = failed && <InlineNotice type="critical" role="alert">{t("CqoLd0")}</InlineNotice>;
   const teamLabel = application ? team ? t("xZ6ZL6") : t("bfmKdK") : t("QXf93A");
   const picker = <Select value={selected} placeholder={t("QXf93A")} aria-label={teamLabel}
     options={teams?.map((entry) => ({ value: entry.id, label: entry.name })) ?? []}
@@ -137,16 +140,16 @@ function PaymentEditor(props: CreatorPanelProps) {
   return <div className="creatorPayments" data-section={props.section}>
     {application ? <>
       <ServerCreatorPaymentsMetrics panel={props} {...overview} />
-      <FormSection title={t("O8cDAJ")} disabled={readOnly}>
+      <PaymentSection title={t("O8cDAJ")}>
         <Text variant="body-sm/normal" color={readOnly ? "text-muted" : "text-default"}>
           {team ? tx("erxwWA", { teamName: team.name }) : t("FGzLkK")}
         </Text>
         <Button variant={team ? "secondary" : "brand"} disabled={disabled} onClick={() => setDialog("transfer")}>
           {team ? t("/Fjq5P") : t("6ih+b4")}
         </Button>
-      </FormSection>
-    </> : <FormSection title={t("sYLCY/")} disabled={readOnly}>
-      <Text variant="body-sm/normal">{tx("5mfqpW", { onCreateTeamHook: (children, key) =>
+      </PaymentSection>
+    </> : <PaymentSection title={t("sYLCY/")}>
+      <Text variant="body-sm/normal" color="text-subtle">{tx("5mfqpW", { onCreateTeamHook: (children, key) =>
         disabled ? children : <a key={key} {...contentLink(creatorTeamsUrl)}>{children}</a> })}</Text>
       {readOnly || teams?.length === 0 ? <Button disabled={disabled} fullWidth onClick={() => openContentLink(creatorTeamsUrl)}>{t("5k6FfR")}</Button>
         : teams === null ? teamsError : !teams ? <Spinner /> : <div className="creatorPaymentPicker">
@@ -155,31 +158,28 @@ function PaymentEditor(props: CreatorPanelProps) {
             onClick={() => selected && void submit({ action: "enable", teamId: selected })}>{t("9HU3ZV")}</Button>
         </div>}
       {!dialog && error}
-    </FormSection>}
-    <FormSection title={t("0n7R2X")}>
+    </PaymentSection>}
+    <PaymentSection title={t("0n7R2X")}>
       <Text variant="body-sm/normal">{tx("fvOn6J", { guildName: guild.name })}</Text>
       {canRemove === null && <Retry retry={reload} />}
       <Button variant="danger" disabled={disabled || !canRemove || dirty} onClick={() => setDialog("remove")}>{t("FrOFSo")}</Button>
-    </FormSection>
+    </PaymentSection>
     {dialog === "transfer" && <Modal title={team ? t("4TveVv") : t("feBUAV")} subtitle={team ? t("c7HS0n") : t("atZ50I")}
       className="creatorPaymentModal" dismissable={!working} onClose={close} footer={<>
         <Button variant="secondary" disabled={working} onClick={close}>{t("ETE/oC")}</Button>
         <Button variant="danger" disabled={disabled || !dirty || !teams?.length} submitting={working}
           onClick={() => selected && void submit({ action: "transfer", teamId: selected })}>{t("R3BPH+")}</Button>
       </>}>
-      {team && <div className="creatorPaymentWarning">
-        <Text variant="body-sm/semibold">{t("Caz8nL")}</Text><Text variant="body-sm/normal">{t("u4ddHZ")}</Text>
-      </div>}
+      {team && <InlineNotice type="warning" role="note" title={t("Caz8nL")}>{t("u4ddHZ")}</InlineNotice>}
       {error}
       {teams === null ? teamsError : !teams ? <Spinner /> : <>
-        <Text variant="body-sm/medium">{teamLabel}</Text>{picker}
+        <Field ids={ids} label={teamLabel} required>{picker}</Field>
         {!teams.length && <Button variant="secondary" disabled={disabled} onClick={() => openContentLink(creatorTeamsUrl)}>{t("5k6FfR")}</Button>}
       </>}
     </Modal>}
     {dialog === "remove" && <Modal title={t("rRpcE1")} dismissable={!working} onClose={close}
       subtitle={tx("Oa5P6w", { guildName: guild.name, url: creatorTeamsUrl, $link: (children, key) =>
         <a key={key} {...contentLink(creatorTeamsUrl)}>{children}</a> })} footer={<>
-        <Button variant="secondary" disabled={working} onClick={close}>{t("ETE/oC")}</Button>
         <Button variant="danger" disabled={disabled || !canRemove} submitting={working} onClick={() => void submit({ action: "remove" })}>{t("R3BPH+")}</Button>
       </>}>{error}</Modal>}
     {dialog === "enabled" && <Modal size="small" title={t("AP/2qe")} onClose={reload} footer={<Button onClick={reload}>{t("TyCVIq")}</Button>}>
@@ -192,7 +192,7 @@ export default function ServerCreatorPayments(props: CreatorPanelProps) {
   const { application, guild, session, section } = props;
   const live = useGuild(guild.id);
   if (session.account !== guild.owner_id || session.account !== live?.owner_id) {
-    return <Text className="creatorPaymentWarning" role="alert">{t("t56qWO")}</Text>;
+    return <InlineNotice type="warning" role="note">{t("t56qWO")}</InlineNotice>;
   }
   return <PaymentEditor key={`${guild.id}:${session.account}:${section}:${application?.id}:${application?.team?.id}`} {...props} />;
 }

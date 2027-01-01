@@ -1,27 +1,36 @@
-.webPage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
-.webPageMain { display: flex; flex: 1 1 420px; flex-direction: column; gap: 24px; min-width: 0; }
-.webPageMain hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border-subtle); }
+.webPage { display: flex; align-items: flex-start; }
+.webPageMain { display: flex; flex: .45 1 var(--custom-guild-settings-discovery-landing-page-settings-max-width); flex-direction: column; gap: 24px; min-width: 0; }
+.webPageMain > header { display: flex; flex-direction: column; gap: 8px; }
+.webPageBeta { display: inline-flex; margin-inline-start: 8px; vertical-align: middle; }
+.webPageSections { display: flex; flex-direction: column; gap: 40px; }
+.webPage hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border-subtle); }
+.webPageEligibility { display: flex; flex-direction: column; gap: 8px; }
 .webPageFields { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-.webPageFields > .button { align-self: flex-start; }
-.webPageCover { display: flex; flex-direction: column; gap: 16px; max-width: 320px; }
-.webPageCover > button:first-of-type { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--background-mod-normal); color: var(--white); cursor: pointer; }
-.webPageCover img { width: 100%; height: 100%; object-fit: cover; }
-.webPageCover > button > span { position: absolute; inset: 0; display: grid; place-items: center; background: var(--opacity-black-60); opacity: 0; }
-.webPageCover > button:is(:hover, :focus-visible) > span { opacity: 1; }
+.webPageFields > .button, .webPageSocials > .button { align-self: flex-start; }
+.fieldContainer.webPageCoverField[data-layout=horizontal] { grid-template-columns: minmax(0, 1fr) auto; }
+.webPageCover { display: flex; flex-direction: column; gap: 16px; max-width: 100%; width: 279px; }
+.webPageCover .imageUploaderInner { aspect-ratio: 16 / 9; border-radius: var(--radius-xs); height: auto; }
 .webPageEmoji { display: flex; padding: 0; background: none; color: var(--interactive-text-default); cursor: pointer; }
-.webPageSocial { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 8px; }
-.webPageSteps { position: sticky; top: 60px; display: flex; flex: 0 1 240px; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--card-background-default, var(--background-base-lower)); }
-.webPageSteps > button:first-child { display: flex; align-items: center; justify-content: space-between; padding: 0; background: none; color: var(--interactive-text-default); cursor: pointer; }
-.webPageSteps progress { width: 100%; height: 8px; border-radius: 4px; overflow: hidden; appearance: none; background: var(--background-mod-normal); }
-.webPageSteps progress::-webkit-progress-bar { background: var(--background-mod-normal); }
-.webPageSteps progress::-webkit-progress-value { background: var(--green-360); }
-.webPageSteps ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.webPageSteps li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.webPageOpenStep { flex: none; width: 20px; height: 20px; border: 2px solid var(--border-strong); border-radius: 50%; }
-.webPage .serverEditorNotice { flex: 1 0 100%; margin-top: 0; }
-.guildSettingsPane[data-page="discovery"] { max-width: 1000px; }
-.phone .webPage { flex-direction: column; }
-.phone .webPageMain { flex: none; width: 100%; }
-.phone .webPageSteps { align-self: stretch; flex: none; position: static; }
+.webPageSocials { display: flex; flex-direction: column; gap: 16px; }
+.webPageSocial { display: grid; grid-template-columns: 175px 1fr; gap: 8px; }
+.webPageSteps { background: var(--background-base-low); box-sizing: border-box; flex: 0 0 248px; margin-inline-start: 40px; position: sticky; top: 16px; }
+.webPageSteps[data-card] { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; }
+.webPageSteps[data-card] > [data-text-variant] { margin: 16px 0 8px; }
+.webPageSteps li { margin-top: 16px; }
+.webPage .webPageSteps > hr { margin-top: 16px; }
+.webPageSteps > .button { display: flex; margin: 15px auto 0; }
+.webPageHint { background: none; color: var(--text-brand); font: inherit; padding: 0; text-align: start; }
+.webPageHint:hover { text-decoration: underline; }
+.guildSettingsPane[data-page="discovery"] { container-type: inline-size; max-width: 930px; }
+@container (max-width: 745px) {
+  .webPage { flex-direction: column; gap: 40px; }
+  .webPageMain, .webPageSteps { flex-basis: auto; width: 100%; }
+  .webPageSteps { margin-inline-start: 0; position: static; }
+}
+@container (max-width: 480px) {
+  .fieldContainer.webPageCoverField[data-layout=horizontal] { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .webPageCoverField > *, .webPageCover { width: 100%; }
+  .webPageSocial { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+}
 .phone .webPageMain .anchor { white-space: nowrap; }
 .phone .webPageMain [data-text-variant] .anchor { white-space: normal; }

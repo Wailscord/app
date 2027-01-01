@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import type { ServerEditorProps } from "./ServerEditor";
+import { intToHex } from "@/utils/colors";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Avatar, Button, Tag, Text, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -20,6 +22,7 @@ import { AppPermissionList } from "../AppPermissionList";
 import { ConjureRemoval } from "../ConjureRemoval";
 import { IntegrationCommands } from "./IntegrationCommands";
 import { IntegrationConfirm } from "./IntegrationConfirm";
+import { Guarded } from "./SaveBar";
 import { ApplicationWebhooks, type WebhooksState } from "./IntegrationWebhooks";
 
 function GuildBot({ guild, row }: { guild: Guild; row: AppIntegration }) {
@@ -36,17 +39,18 @@ function GuildBot({ guild, row }: { guild: Guild; row: AppIntegration }) {
   const everyone = roles.find((role) => role.id === guild.id);
   const granted = assigned.reduce((bits, role) => bits | parsePermissions(role.permissions), parsePermissions(everyone?.permissions));
   return <section>
-    <Text variant="heading-sm/semibold" className="integrationSubheading"><RobotIcon size="sm" />{t("AOdOYr")}</Text>
-    {!installed ? <Text className="integrationEmpty" color="text-subtle">{t("pfLnza")}</Text> : <div className="integrationBot">
+    <Text variant="heading-sm/semibold" className="integrationSubheading"><RobotIcon size="md" />{t("AOdOYr")}</Text>
+    {!installed ? <Text variant="body-sm/normal" color="text-muted" className="integrationNone">{t("pfLnza")}</Text> : <div className="integrationBot">
       <div className="integrationIdentity">
         <Avatar src={displayAvatarURL(bot, member, guild.id, false, 32)} size={32} />
-        <Text variant="body-sm/normal">{userTag(bot)}</Text>
+        <Text variant="body-sm/normal" color="text-strong">{t("GyhzGw", { user: userTag(bot) })}</Text>
         <Tag type="BOT" verified={!!((bot.public_flags ?? 0) & 65536)} />
       </div>
+      <hr />
       {member && everyone && assigned.length === member.roles.length && <>
         {assigned.length > 0 && <>
-          <Text variant="body-sm/medium">{t("PCs0oo", { numRoles: assigned.length })}</Text>
-          <div className="integrationRoles">{assigned.map((role) => <span key={role.id}>{role.name}</span>)}</div>
+          <Text variant="body-md/medium" color="text-strong">{t("PCs0oo", { numRoles: assigned.length })}</Text>
+          <div className="integrationRoles">{assigned.map((role) => <span key={role.id}><span style={{ backgroundColor: intToHex(role.colors?.primary_color ?? role.color) ?? "var(--primary-300)" }} />{role.name}</span>)}</div>
         </>}
         <AppPermissionList mask={granted} kind="bot" />
       </>}
@@ -54,10 +58,17 @@ function GuildBot({ guild, row }: { guild: Guild; row: AppIntegration }) {
   </section>;
 }
 
-interface AppProps { guild: Guild; row: AppIntegration; apps: GuildIntegrations["apps"]; hooks: WebhooksState; removed(): void }
+const clean = { dirty: false, busy: false };
 
-export function IntegrationApp({ guild, row, apps, hooks, removed }: AppProps) {
+interface AppProps { guild: Guild; row: AppIntegration; apps: GuildIntegrations["apps"]; hooks: WebhooksState; onState: ServerEditorProps["onState"]; removed(): void; closeSettings(): void }
+
+export function IntegrationApp({ guild, row, apps, hooks, onState, removed, closeSettings }: AppProps) {
   const [confirm, setConfirm] = useState(false);
+  const [commands, setCommands] = useState(clean);
+  const [webhooks, setWebhooks] = useState(clean);
+  const dirty = commands.dirty || webhooks.dirty, busy = commands.busy || webhooks.busy;
+  useLayoutEffect(() => { onState({ dirty, busy }); }, [dirty, busy, onState]);
+  useLayoutEffect(() => () => onState(clean), [onState]);
   const { application: app, user } = row;
   const canRemove = useAccess(() => canManageApp(guild.id, app));
   const cancel = () => setConfirm(false);
@@ -77,14 +88,15 @@ export function IntegrationApp({ guild, row, apps, hooks, removed }: AppProps) {
       </div>
     </div>
     {description && <div className="markup integrationDescription"><Markdown nodes={description} /></div>}
-    {canEdit && <IntegrationCommands guild={guild} applicationId={app.id} applicationName={app.name} hasCommandsScope={!!row.scopes?.includes("applications.commands")} />}
+    {canEdit && <Guarded when={webhooks.dirty}><IntegrationCommands guild={guild} application={app} onState={setCommands} closeSettings={closeSettings}
+      hasCommandsScope={!!row.scopes?.includes("applications.commands")} /></Guarded>}
     <hr />
     <GuildBot guild={guild} row={row} />
-    <ApplicationWebhooks state={hooks} applicationId={app.id} />
+    <Guarded when={commands.dirty}><ApplicationWebhooks state={hooks} applicationId={app.id} onState={setWebhooks} /></Guarded>
     <hr />
     <div className="integrationRemove">
       <Text variant="body-sm/normal">{t(canRemove ? "hdneL4" : "xRCMqx")}</Text>
-      <Button variant="danger" disabled={!canRemove} onClick={() => setConfirm(true)}>{t("ebGf4m")}</Button>
+      <Button variant="danger" size="small" disabled={!canRemove} onClick={() => setConfirm(true)}>{t("ebGf4m")}</Button>
     </div>
     {confirm && canRemove && <ConjureRemoval guildId={guild.id} source={{ kind: "integration", row, apps }} close={cancel} removed={removed}>
       <IntegrationConfirm title={t("rL9d/1", { applicationName: app.name })} action={t("ebGf4m")} error={`${t("wYqMmI")}: ${t("A4Mnst")}`} danger

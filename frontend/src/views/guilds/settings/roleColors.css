@@ -71,7 +71,7 @@
   .full-motion .guildStyleMagic { animation: guildRoleGradient 1.5s linear infinite; }
 }
 .guildStyleNotice { padding: 8px 16px; background: var(--background-mod-subtle); }
-.guildStyleUnlock, .guildStyleInfo {
+.guildStyleUnlock {
   display: flex;
   align-items: center;
   flex-wrap: wrap;

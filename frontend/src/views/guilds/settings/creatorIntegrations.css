@@ -6,60 +6,25 @@
   height: 48px;
   border-radius: 50%;
 }
-.creatorHeader, .creatorAccount {
-  display: flex;
-  align-items: center;
-  gap: var(--space-16);
-  overflow-wrap: anywhere;
-}
-.creatorHeader {
+.creatorHeader, .creatorHeader {
   margin-bottom: var(--space-32);
   padding-bottom: var(--space-32);
   border-bottom: 1px solid var(--border-subtle);
 }
-.creatorAccount {
-  position: relative;
-  padding: var(--space-20) var(--space-16);
-  margin-bottom: var(--space-16);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--background-surface-high);
-}
-.creatorAccount:has(.creatorOpen:hover) { background: var(--background-mod-muted); }
 .creatorDetails svg { margin-inline-end: var(--space-4); vertical-align: middle; }
 .creatorDetails a { position: relative; z-index: 1; }
-.creatorOpen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-inline: var(--space-16);
-  border-radius: inherit;
-  cursor: pointer;
-  background: none;
-}
-.creatorAccount:has(.creatorOpen) { padding-inline-end: var(--space-48); }
-.creatorSplit {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
-  gap: var(--space-16);
-}
-.creatorSplit + .creatorSplit, .creatorRemove {
-  border-top: 1px solid var(--border-subtle);
-  margin-top: var(--space-24);
-  padding-top: var(--space-24);
-}
-.creatorRemove { padding-top: var(--space-16); }
+.creatorSplit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr)); gap: var(--space-16); }
+.integrationHookForm > .creatorRemove { margin-bottom: 16px; }
+.creatorLabel { margin-bottom: 8px; }
+.creatorEmoteToggle { margin: 20px 0 8px; }
+.creatorPanel > [role="alert"] { margin-bottom: 16px; }
 .creatorSync, .creatorEmotes {
   display: flex;
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap;
 }
-.creatorSync > .formItem { flex: 1 1 100px; }
-.creatorEditor .formTitle.h5 { font-size: 14px; font-weight: var(--font-weight-semibold); }
-.creatorEditor .baseSettingWrapper { margin-top: var(--space-16); }
+.creatorSync > div { flex: 1 1 100px; }
 .creatorEditor [role="alert"] { margin-top: var(--space-4); }
 .creatorRole {
   color: var(--text-strong);

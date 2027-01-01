@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { Button, ConfirmModal, Heading, Modal, Select, Text, TextInput } from "@/components/common";
+import { Button, Field, Heading, Modal, Select, Text, TextButton, TextInput, Tooltip, useFieldIds } from "@/components/common";
+import { announce } from "@/components/common/announce";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { AnnouncementsIcon, ChannelsFollowedIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, ClockIcon, WebhookIcon } from "@/icons";
+import { AnnouncementsIcon, ChannelsFollowedIcon, ChevronSmallDownIcon, ClockIcon, WebhookIcon } from "@/icons";
 import { contentLink, openContentLink } from "@/markdown/links";
 import {
   canManageChannelWebhooks, canManageGuildWebhooks, groupWebhooks, openGuildWebhooks, webhookChannels,
@@ -11,6 +12,7 @@ import {
 } from "@/stores/actions/guildWebhooks";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { refreshed } from "@/stores/copyRefresh";
+import { isVoiceChannel } from "@/stores/channel";
 import { useAccess } from "@/stores/channelAccess";
 import { onDispatch } from "@/stores/dispatcher";
 import { useLurkingStore } from "@/stores/lurking";
@@ -21,9 +23,9 @@ import { userTag } from "@/utils/names";
 import { timestampFromId } from "@/utils/snowflake";
 import { ProfileImagePicker } from "@/views/settings/ProfileImagePicker";
 import "@/views/settings/account.css";
-import { ChannelIcon } from "../ChannelIcon";
 import type { ChannelSettingsPanelProps } from "../ChannelSettingsPanel";
 import { IntegrationRow } from "./IntegrationRow";
+import { SaveBar } from "./SaveBar";
 import "./integrationWebhooks.css";
 
 const followHelp = "https://support.discord.com/hc/articles/360028384531";
@@ -135,7 +137,7 @@ export function WebhookCards({ state, open, channel }: { state: WebhooksState; o
   const custom = state.custom.length, followed = state.followed.length;
   return <>
     <IntegrationRow name={t("xOg4SP")} icon={<WebhookIcon size="md" />} details={t("6HqDfT", { count: custom })}
-      action={custom ? undefined : t("lOQqJK")} disabled={!state.channels.length} onClick={() => open("webhooks")} />
+      action={custom ? undefined : t("lOQqJK")} disabled={!state.channels.length && !custom} onClick={() => open("webhooks")} />
     {(!channel || channel.type === ChannelType.GUILD_TEXT || followed > 0) &&
       <IntegrationRow name={t(refreshed("OrV60r", "vxD0gq"))} icon={<ChannelsFollowedIcon size="md" />} details={t("JUNGIZ", { count: followed })}
         action={followed ? undefined : t("ZwSt+T")} onClick={() => followed ? open("followed") : openContentLink(followHelp)} />}
@@ -163,10 +165,9 @@ function Details({ row }: { row: GuildWebhook }) {
 interface EditorProps {
   channels: Channel[];
   actions: WebhookActions;
-  row?: GuildWebhook;
+  row: GuildWebhook;
   close(): void;
-  created?(row: GuildWebhook): void;
-  onState?: ChannelSettingsPanelProps["onState"];
+  onState: ChannelSettingsPanelProps["onState"];
   stale?: boolean;
 }
 
@@ -179,12 +180,12 @@ function CopyURL({ actions, row, busy, onError }: { actions: WebhookActions; row
   }, [copied]);
   async function copy() {
     onError("");
-    try { await actions.copy(row); setCopied(true); }
+    try { await actions.copy(row); setCopied(true); announce(t("wwdb3g")); }
     catch { onError(t("fEptJP")); }
   }
-  return <Button size="small" variant="secondary" disabled={busy || !actions.canCopy(row)} onClick={() => void copy()}>
-    <span aria-live="polite">{t(copied ? "wwdb3g" : "Ae9rUW")}</span>
-  </Button>;
+  return <Tooltip text={t("wwdb3g")} shouldShow={copied} forceOpen={copied} hideOnClick={false}>
+    <Button size="small" variant="secondary" disabled={busy || !actions.canCopy(row)} onClick={() => void copy()}>{t("Ae9rUW")}</Button>
+  </Tooltip>;
 }
 
 function defaultWebhookName() {
@@ -192,7 +193,7 @@ function defaultWebhookName() {
 }
 
 function useWebhookDraft({ channels, row, onState, stale }: EditorProps) {
-  const [initial, setInitial] = useState(() => row ?? { name: defaultWebhookName(), channel_id: channels[0]?.id, avatar: undefined });
+  const [initial, setInitial] = useState(row);
   const [name, setName] = useState(initial.name);
   const [channelId, setChannelId] = useState(initial.channel_id);
   const [avatar, setAvatar] = useState<string | null>();
@@ -200,13 +201,13 @@ function useWebhookDraft({ channels, row, onState, stale }: EditorProps) {
   const [error, setError] = useState("");
   const currentAvatar = avatar === undefined ? initial.avatar : avatar;
   const dirty = name !== initial.name || channelId !== initial.channel_id || currentAvatar !== initial.avatar;
-  const changed = row && (row.name !== initial.name || row.channel_id !== initial.channel_id || row.avatar !== initial.avatar);
-  const options = row?.type === 2 ? channels.filter((channel) => channel.type === ChannelType.GUILD_TEXT || channel.id === row.channel_id) : channels;
+  const changed = row.name !== initial.name || row.channel_id !== initial.channel_id || row.avatar !== initial.avatar;
+  const options = row.type === 2 ? channels.filter((channel) => channel.type === ChannelType.GUILD_TEXT || channel.id === row.channel_id) : channels;
   const validChannel = options.some((channel) => channel.id === channelId);
   const unavailable = !validChannel ? t("RW4lJz") : changed ? t("4sILBU") : "";
-  const disabled = busy || stale || !!unavailable || !name.trim() || (!!row && !dirty);
-  useLayoutEffect(() => { onState?.({ dirty, busy }); }, [dirty, busy, onState]);
-  useLayoutEffect(() => () => onState?.({ dirty: false, busy: false }), [onState]);
+  const disabled = busy || stale || !!unavailable || !name.trim() || !dirty;
+  useLayoutEffect(() => { onState({ dirty, busy }); }, [dirty, busy, onState]);
+  useLayoutEffect(() => () => onState({ dirty: false, busy: false }), [onState]);
 
   function reset(source: GuildWebhook) {
     setInitial(source);
@@ -215,24 +216,28 @@ function useWebhookDraft({ channels, row, onState, stale }: EditorProps) {
     setAvatar(undefined);
     setError("");
   }
-  if (onState && row && changed && !dirty && !busy) reset(row);
+  if (changed && !dirty && !busy) reset(row);
   return { name, setName, channelId, setChannelId, currentAvatar, setAvatar, changed, options, busy, setBusy,
     dirty, disabled, unavailable, error, setError, reset, avatarChange: currentAvatar !== initial.avatar ? avatar : undefined };
 }
 
 function WebhookEditor(props: EditorProps) {
-  const { actions, row, close, created, onState, stale } = props;
+  const { actions, row, close, stale } = props;
   const { name, setName, channelId, setChannelId, currentAvatar, setAvatar, changed, options, busy, setBusy,
     dirty, disabled, unavailable, error, setError, reset, avatarChange } = useWebhookDraft(props);
-  const id = useId();
+  const id = useId(), channelField = useFieldIds();
   const live = useRef(false);
   useLayoutEffect(() => {
     live.current = true;
     return () => { live.current = false; };
   }, []);
-  const [confirm, setConfirm] = useState<"delete" | "discard">();
-  const follower = row?.type === 2;
-  const title = t(follower ? "I1o5gV" : "ukdxuo"), channelLabel = t(follower ? "4TuWfc" : "GK18KJ");
+  const [confirm, setConfirm] = useState(false);
+  const follower = row.type === 2;
+  const nameField = <TextInput label={t(follower ? "I1o5gV" : "ukdxuo")} value={name} onChange={setName} maxLength={80} disabled={busy} error={!name.trim() ? t("eJEUvD") : undefined} />;
+  const channelSelect = <Field ids={channelField} label={t(follower ? "4TuWfc" : "GK18KJ")}>
+    <Select aria-label={t(follower ? "4TuWfc" : "GK18KJ")} value={channelId} disabled={busy} placeholder={t("r2ptsz")} onChange={setChannelId}
+      options={options.map((channel) => ({ value: channel.id, label: `${isVoiceChannel(channel) ? "" : "#"}${channel.name ?? channel.id}` }))} />
+  </Field>;
 
   async function save() {
     if (disabled) return;
@@ -242,181 +247,157 @@ function WebhookEditor(props: EditorProps) {
     if (avatarChange !== undefined) fields.avatar = avatarChange;
     try {
       const saved = await actions.save(fields, row, () => live.current);
-      if (!row && saved) created?.(saved);
-      else if (onState && saved && saved.channel_id === row?.channel_id) reset(saved);
+      if (saved && saved.channel_id === row.channel_id) reset(saved);
       else close();
-    } catch (e) { setError(errorMessage(e, row ? undefined : "create")); }
+    } catch (e) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
   async function remove() {
-    if (busy || !row || changed || stale) return;
+    if (busy || changed || stale) return;
     setError("");
     setBusy(true);
     try { await actions.remove(row, () => live.current); close(); }
     catch (e) { setError(errorMessage(e, follower ? "unfollow" : "remove")); }
-    finally { setBusy(false); setConfirm(undefined); }
+    finally { setBusy(false); setConfirm(false); }
   }
-  const form = <form className="integrationHookForm" id={id} onSubmit={(event) => { event.preventDefault(); void save(); }}>
-        {row && !(onState && follower) && <div className="integrationHookIdentity">
-          <img className="integrationHookAvatar" src={avatarSource(row, currentAvatar)} alt="" />
-          {follower ? <Details row={row} /> : <ProfileImagePicker field="avatar" hasImage={!!currentAvatar} localOnly disabled={busy} canAnimate={false} onChange={setAvatar} />}
-        </div>}
-        <TextInput label={title} value={name} onChange={setName} maxLength={80} required disabled={busy} error={!name.trim() ? t("eJEUvD") : undefined} />
-        <div className="integrationHookField">
-          <Text variant="body-sm/medium" color="text-strong">{channelLabel}</Text>
-          <Select aria-label={channelLabel} value={channelId} disabled={busy} placeholder={t("r2ptsz")} onChange={setChannelId}
-            options={options.map((channel) => ({ value: channel.id, label: <span className="integrationHookLine"><ChannelIcon channel={channel} />{channel.name}</span> }))} />
+  return <form className="integrationHookForm" id={id} onSubmit={(event) => { event.preventDefault(); void save(); }}>
+    <hr />
+    {follower ? <>
+      <div className="integrationHookFields">{nameField}{channelSelect}</div>
+      <hr />
+      <TextButton variant="critical" textVariant="body-sm/medium" disabled={busy || stale || !!changed} onClick={() => setConfirm(true)}>{t("CMy0Cj")}</TextButton>
+    </> : <div className="integrationHookBody">
+      <div className="integrationHookIdentity">
+        <img className="integrationHookAvatar" src={avatarSource(row, currentAvatar)} alt="" />
+        <ProfileImagePicker field="avatar" hasImage={!!currentAvatar} localOnly disabled={busy} canAnimate={false} onChange={setAvatar} />
+      </div>
+      <div>
+        <div className="integrationHookFields">{nameField}{channelSelect}</div>
+        <hr />
+        <div className="integrationHookActions">
+          <CopyURL actions={actions} row={row} busy={busy || !!stale} onError={setError} />
+          <Button size="small" variant="critical-secondary" disabled={busy || stale || !!changed} onClick={() => setConfirm(true)}>{t("jVrUnC")}</Button>
         </div>
-        {row && <div className="integrationHookActions">
-          {!follower && <CopyURL actions={actions} row={row} busy={busy || !!stale} onError={setError} />}
-          <Button size="small" variant="critical-secondary" disabled={busy || stale || !!changed} onClick={() => setConfirm("delete")}>{t(follower ? "CMy0Cj" : "jVrUnC")}</Button>
-        </div>}
-        {(unavailable || error) && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{unavailable || error}</Text>}
-      </form>;
-  const submit = <Button form={id} type="submit" submitting={busy && !confirm} disabled={disabled}>{t(row ? "XYBEaV" : "lOQqJK")}</Button>;
-  return <>
-    {onState && row ? <>
-      {form}
-      {dirty && <div className="serverEditorNotice">
-        <Text role="status">{t("GP7JLE")}</Text>
-        <Button variant="secondary" disabled={busy} onClick={() => reset(row)}>{t("Rtib2H")}</Button>
-        {submit}
-      </div>}
-    </> : <Modal title={row ? (follower ? row.name : t("6SE3L3")) : t("lOQqJK")} onClose={close} onClosing={() => {
-      if (busy) return false;
-      if (dirty) { setConfirm("discard"); return false; }
-    }} footer={<>
-      <Button variant="secondary" disabled={busy} onClick={close}>{t("4gTnU0")}</Button>
-      {submit}
-    </>}>{form}</Modal>}
-    {row && confirm === "delete" && <Modal size="small" title={t(follower ? "gBKqZ0" : "QVFjHh", { name: row.name })}
-      onClose={() => setConfirm(undefined)} onClosing={() => busy ? false : undefined} footer={<>
-        <Button variant="secondary" disabled={busy} onClick={() => setConfirm(undefined)}>{t(follower ? "4gTnU0" : "xNhj0O")}</Button>
+      </div>
+    </div>}
+    {(unavailable || error) && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{unavailable || error}</Text>}
+    <SaveBar open={dirty} form={id} submitting={busy && !confirm} disabled={disabled} locked={busy} onReset={() => reset(row)} />
+    {confirm && <Modal size="small" title={t(follower ? "gBKqZ0" : "QVFjHh", { name: row.name })}
+      onClose={() => setConfirm(false)} onClosing={() => busy ? false : undefined} footer={<>
+        <Button variant="secondary" disabled={busy} onClick={() => setConfirm(false)}>{t(follower ? "4gTnU0" : "xNhj0O")}</Button>
         <Button variant="danger" submitting={busy} disabled={!!changed || stale} onClick={() => void remove()}>{t(follower ? "CMy0Cj" : "W+K1Fs")}</Button>
       </>}><Text>{follower ? t("zO9jrD") : tx("rIWe+5", { name: row.name })}</Text>
     </Modal>}
-    {confirm === "discard" && <ConfirmModal title={t("pvRCSu")} variant="danger" confirmText={t("6GQDFu")} onConfirm={close} onClose={() => setConfirm(undefined)}>{t("DRi46S")}</ConfirmModal>}
-  </>;
+  </form>;
 }
 
-function WebhookList({ state, rows, create = false }: { state: WebhooksState; rows: GuildWebhook[]; create?: boolean }) {
-  const [editing, setEditing] = useState<string | undefined>(() => create && !rows.length && state.channels.length ? "new" : undefined);
+interface WebhookRowsProps {
+  state: WebhooksState;
+  rows: GuildWebhook[];
+  channel?: Channel;
+  create?: boolean;
+  onState: ChannelSettingsPanelProps["onState"];
+}
+
+function groupByChannel(rows: GuildWebhook[], channels: Channel[]) {
   const groups = new Map<string, GuildWebhook[]>();
   for (const row of rows) {
     const group = groups.get(row.channel_id);
     if (group) group.push(row);
     else groups.set(row.channel_id, [row]);
   }
-  const channels = state.channels.filter((channel) => groups.has(channel.id)).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-  const editor = rows.find((row) => row.id === editing);
-  const close = () => setEditing(undefined);
-  return <>
-    {create && <div className={rows.length ? "integrationHookNew" : "integrationHookEmpty"}>
-      {!rows.length && <Heading variant="heading-sm/semibold">{t("LzmsWl")}</Heading>}
-      <Button size={rows.length ? "small" : "medium"} disabled={!state.channels.length} onClick={() => setEditing("new")}>{t(rows.length ? "nrO/HH" : "lOQqJK")}</Button>
-    </div>}
-    {channels.map((channel) => <section key={channel.id} className="integrationHookGroup">
-      <Heading level={3} className="integrationHookLine" variant="heading-sm/semibold"><ChannelIcon channel={channel} />{channel.name}</Heading>
-      {groups.get(channel.id)?.map((row) => <IntegrationRow key={row.id} name={row.name} onClick={() => setEditing(row.id)}
-        icon={<img width={48} height={48} alt="" src={avatarSource(row)} />} details={<Details row={row} />} />)}
-    </section>)}
-    {editing && state.actions && (editing === "new" || editor
-      ? <WebhookEditor key={editing} channels={state.channels} actions={state.actions} row={editor} close={close} created={(row) => setEditing(row.id)} />
-      : <Modal title={t("t9ZX/I")} onClose={close}><Text role="alert">{t("RW4lJz")}</Text></Modal>)}
-  </>;
+  return channels.filter((channel) => groups.has(channel.id)).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""))
+    .map((channel) => ({ channel, rows: groups.get(channel.id) ?? [] }));
 }
 
-export function WebhookPanel({ state, section, children }: { state: WebhooksState; section: Section; children?: ReactNode }) {
-  const light = useUserSetting(getTheme) === "light";
-  if (!state.allowed) return <Text role="alert">{t("RW4lJz")}</Text>;
-  const followed = section === "followed";
-  return <div className="integrationHookPanel">
-    <Text variant="body-sm/normal" className="integrationHookIntro">{tx(followed ? "5u+aV1" : "WL0d0e", {
-      helpdeskArticle: followed ? followHelp : "https://support.discord.com/hc/articles/228383668",
-      developersArticle: "https://discord.com/developers/docs/resources/webhook",
-      $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
-    })}</Text>
-    {followed && !state.followed.length ? <div className="integrationHookEmpty">
-      <img alt="" width={249} height={140} src={assetURL(light ? "c733a28e6fcba3ef.svg" : "a29cabf3e1357986.svg")} />
-      <Heading variant="heading-sm/semibold">{t("gzuVH0")}</Heading>
-      <Button onClick={() => openContentLink(followHelp)}>{t("ZwSt+T")}</Button>
-    </div> : children ?? <WebhookList key={section} state={state} rows={followed ? state.followed : state.custom} create={!followed} />}
-  </div>;
-}
-
-interface ChannelHooksProps extends Pick<ChannelSettingsPanelProps, "channel" | "onState"> {
-  state: WebhooksState;
-  section?: Section;
-  open(section: Section): void;
-}
-
-export function ChannelWebhookControls({ state, channel, section, open, onState }: ChannelHooksProps) {
+function WebhookRows({ state, rows, channel, create, onState }: WebhookRowsProps) {
   const [editing, setEditing] = useState<string>();
+  const [created, setCreated] = useState<string>();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [{ dirty, busy }, setEditor] = useState({ dirty: false, busy: false });
-  const live = useRef(false);
-  const scrollTo = useRef<HTMLButtonElement>(null);
+  const live = useRef(false), started = useRef(false);
+  const newest = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     live.current = true;
     return () => { live.current = false; onState({ dirty: false, busy: false }); };
   }, [onState]);
   useLayoutEffect(() => { onState({ dirty, busy: busy || creating }); }, [dirty, busy, creating, onState]);
-  useLayoutEffect(() => { scrollTo.current?.scrollIntoView({ block: "nearest" }); }, [editing]);
+  useEffect(() => { if (created) newest.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [created]);
   const locked = dirty || busy || creating;
-  const rows = section === "followed" ? state.followed : state.custom;
-  if (editing && (!section || !rows.some((row) => row.id === editing))) setEditing(undefined);
+  const destination = channel ?? state.channels[0];
+  if (editing && !rows.some((row) => row.id === editing)) setEditing(undefined);
 
-  async function create() {
-    if (locked || state.error || !state.actions) return;
+  async function add() {
+    if (locked || state.error || !state.actions || !destination) return;
     setCreating(true);
     setError("");
     try {
-      const row = await state.actions.save({ name: defaultWebhookName(), channel_id: channel.id }, undefined, () => live.current);
-      if (row && live.current) setEditing(row.id);
+      const row = await state.actions.save({ name: defaultWebhookName(), channel_id: destination.id }, undefined, () => live.current);
+      if (row && live.current) { setCreated(row.id); setEditing(row.id); }
     } catch (e) { if (live.current) setError(errorMessage(e, "create")); }
     finally { if (live.current) setCreating(false); }
   }
+  useEffect(() => {
+    if (!create || rows.length || started.current) return;
+    started.current = true;
+    void add();
+  }, []);
 
-  if (!section) return state.error ? null : <WebhookCards state={state} channel={channel} open={(next) => {
-    setError("");
-    open(next);
-    if (next === "webhooks" && !state.custom.length) void create();
-  }} />;
-  return <WebhookPanel state={state} section={section}>
-    {section === "webhooks" && <div className={rows.length ? "integrationHookNew" : "integrationHookEmpty"}>
+  return <>
+    {create && <div className={rows.length ? "integrationHookNew" : "integrationHookEmpty"}>
       {!rows.length && !creating && <Heading variant="heading-sm/semibold">{t("LzmsWl")}</Heading>}
-      <Button size={rows.length ? "small" : "medium"} disabled={locked || state.error} submitting={creating}
-        onClick={() => void create()}>{t(rows.length ? "nrO/HH" : "lOQqJK")}</Button>
+      <Button size={rows.length ? "small" : "medium"} disabled={!destination || locked || state.error} submitting={creating}
+        onClick={() => void add()}>{t(rows.length ? "nrO/HH" : "lOQqJK")}</Button>
     </div>}
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-    {rows.length > 0 && <Text variant="body-md/medium">{tx("TKDIZg", { channelHook: (_, key) =>
-      <span className="integrationHookTarget" key={key}><ChannelIcon channel={channel} />{channel.name}</span> })}</Text>}
-    {rows.map((row) => {
-      const expanded = editing === row.id;
-      const Arrow = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-      return <Fragment key={row.id}>
-        <button type="button" className="integrationRow wc-focus-ring" aria-expanded={expanded} disabled={locked}
-          ref={expanded ? scrollTo : undefined} onClick={() => { setError(""); setEditing(expanded ? undefined : row.id); }}>
-          <span className="integrationIcon"><img width={48} height={48} alt="" src={avatarSource(row)} /></span>
-          <span className="integrationInfo">
-            <Text tag="span" variant="heading-md/semibold" color="text-strong" lineClamp={1}>{row.name}</Text>
-            <Details row={row} />
-          </span>
-          <Arrow size="sm" />
-        </button>
-        {expanded && state.actions && <WebhookEditor channels={state.channels} actions={state.actions} row={row} stale={state.error}
-          close={() => setEditing(undefined)} onState={setEditor} />}
-      </Fragment>;
-    })}
-  </WebhookPanel>;
+    {groupByChannel(rows, state.channels).map((group) => <section key={group.channel.id}>
+      <Text variant="body-md/medium" className="integrationHookTarget">{tx("TKDIZg", { channelHook: (_, key) =>
+        <strong key={key}>{isVoiceChannel(group.channel) ? "" : "#"}{group.channel.name}</strong> })}</Text>
+      {group.rows.map((row) => {
+        const expanded = editing === row.id;
+        return <div key={row.id} ref={created === row.id ? newest : undefined} className="integrationHookCard" data-new={created === row.id || undefined}>
+          <button type="button" className="integrationHookHeader wc-focus-ring" aria-expanded={expanded} disabled={locked}
+            onClick={() => { setError(""); setEditing(expanded ? undefined : row.id); }}>
+            <span className="integrationIcon"><img width={48} height={48} alt="" src={avatarSource(row)} /></span>
+            <span className="integrationInfo">
+              <Text tag="span" variant="heading-md/semibold" color="text-strong" lineClamp={1}>{row.name}</Text>
+              <Details row={row} />
+            </span>
+            <ChevronSmallDownIcon size="custom" width={24} height={24} className="integrationHookArrow" />
+          </button>
+          {expanded && state.actions && <WebhookEditor channels={state.channels} actions={state.actions} row={row} stale={state.error}
+            close={() => setEditing(undefined)} onState={setEditor} />}
+        </div>;
+      })}
+    </section>)}
+  </>;
 }
 
-export function ApplicationWebhooks({ state, applicationId }: { state: WebhooksState; applicationId: string }) {
+export function WebhookPanel({ state, section, channel, onState }: { state: WebhooksState; section: Section; channel?: Channel; onState: ChannelSettingsPanelProps["onState"] }) {
+  const light = useUserSetting(getTheme) === "light";
+  if (!state.allowed) return <Text role="alert">{t("RW4lJz")}</Text>;
+  const followed = section === "followed";
+  return <div className="integrationHookPanel">
+    <Text variant="body-sm/normal">{tx(followed ? "5u+aV1" : "WL0d0e", {
+      helpdeskArticle: followed ? followHelp : "https://support.discord.com/hc/articles/228383668",
+      developersArticle: "https://discord.com/developers/docs/resources/webhook",
+      $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
+    })}</Text>
+    <hr />
+    {followed && !state.followed.length ? <div className="integrationHookEmpty">
+      <img alt="" width={272} height={145} src={assetURL(light ? "c733a28e6fcba3ef.svg" : "a29cabf3e1357986.svg")} />
+      <Heading variant="heading-sm/semibold">{t("gzuVH0")}</Heading>
+      <Button onClick={() => openContentLink(followHelp)}>{t("ZwSt+T")}</Button>
+    </div> : <WebhookRows key={section} state={state} channel={channel} rows={followed ? state.followed : state.custom} create={!followed} onState={onState} />}
+  </div>;
+}
+
+export function ApplicationWebhooks({ state, applicationId, onState }: { state: WebhooksState; applicationId: string; onState: ChannelSettingsPanelProps["onState"] }) {
   const rows = state.applications.get(applicationId);
-  return <section className="integrationHookPanel">
-    <Heading className="integrationHookLine" variant="heading-md/semibold"><WebhookIcon size="refresh_sm" />{t("t9ZX/I")}</Heading>
-    {rows?.length ? <WebhookList key={applicationId} state={state} rows={rows} /> :
-      <Text variant="body-sm/normal" color="text-muted" className="integrationHookNotice">{t(state.allowed ? "ahPd2Y" : "axqYMl")}</Text>}
+  return <section>
+    <Text variant="heading-sm/semibold" className="integrationSubheading"><WebhookIcon size="md" />{t("t9ZX/I")}</Text>
+    {rows?.length ? <WebhookRows key={applicationId} state={state} rows={rows} onState={onState} /> :
+      <Text variant="body-sm/normal" color="text-muted" className="integrationNone">{t(state.allowed ? "ahPd2Y" : "axqYMl")}</Text>}
   </section>;
 }

@@ -1,0 +1,7 @@
+.settingsCollapsible { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .2s ease-out, visibility 0s .2s; }
+.settingsCollapsible[data-open="true"] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.settingsCollapsible > div { min-width: 0; overflow: hidden; }
+.settingsCollapsible[data-settled="true"] > div { overflow: visible; }
+@starting-style { .settingsCollapsible[data-appear="true"] { grid-template-rows: 0fr; } }
+.reduce-motion .settingsCollapsible { transition: none; }
+.reduce-motion .settingsCollapsible[data-open="true"] > div { overflow: visible; }

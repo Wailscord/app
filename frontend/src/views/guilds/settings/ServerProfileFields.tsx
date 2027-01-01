@@ -1,5 +1,5 @@
-import { useId, useRef, type KeyboardEvent } from "react";
-import { Button, Popout, Text, TextInput, Tooltip } from "@/components/common";
+import { useRef, type KeyboardEvent } from "react";
+import { Button, Popout, Text, TextInput, Tooltip, Field, useFieldIds } from "@/components/common";
 import { t } from "@/i18n";
 import { ImageFileUpIcon, PencilIcon, ReactionIcon, XSmallIcon } from "@/icons";
 import { nameToSurrogate, surrogateToName } from "@/markdown/emoji";
@@ -28,7 +28,7 @@ export function ProfileBannerPicker({ color, iconColor, banner, discoverable, di
   color: string | null; iconColor: string; banner?: string; discoverable: boolean; disabled: boolean;
   chooseColor(color: string | null): void; upload(file: File): void;
 }) {
-  const labelId = useId();
+  const ids = useFieldIds();
   const file = useRef<HTMLInputElement>(null);
   const selected = banner ? colors.length + 1 : colors.findIndex(([, value]) => value.toLowerCase() === color?.toLowerCase()) + 1;
   function focus(event: KeyboardEvent<HTMLDivElement>) {
@@ -46,9 +46,8 @@ export function ProfileBannerPicker({ color, iconColor, banner, discoverable, di
     buttons[next].focus();
     if (next <= colors.length) buttons[next].click();
   }
-  return <div className="serverProfileField">
-    <Text id={labelId} variant="body-md/medium" color="text-strong">{t("BSVog8")}</Text>
-    <div role="radiogroup" aria-labelledby={labelId} className="serverProfileSwatches" onKeyDown={focus}>
+  return <Field ids={ids} label={t("BSVog8")}>
+    <div role="radiogroup" aria-labelledby={ids.labelId} className="serverProfileSwatches" onKeyDown={focus}>
       <Tooltip text={t("W4Nd7Q")}><button type="button" className="wc-focus-ring serverProfileGradient" style={{ color: iconColor }}
         role="radio" tabIndex={selected === 0 ? 0 : -1} disabled={disabled} aria-checked={!banner && color == null}
         aria-label={t("W4Nd7Q")} onClick={() => chooseColor(null)} /></Tooltip>
@@ -60,7 +59,7 @@ export function ProfileBannerPicker({ color, iconColor, banner, discoverable, di
       {discoverable && <button type="button" className="wc-focus-ring serverProfileUpload" role="radio" aria-checked={!!banner}
         aria-label={t("3UB9ad")} tabIndex={banner ? 0 : -1} disabled={disabled} onClick={() => file.current?.click()}>
         {banner ? <img alt="" src={banner} /> : <ImageFileUpIcon size="md" />}
-        <PencilIcon size="sm" />
+        <PencilIcon size="custom" width={20} height={20} />
       </button>}
     </div>
     {discoverable && <input type="file" ref={file} hidden disabled={disabled} accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.avif" onChange={(event) => {
@@ -68,7 +67,7 @@ export function ProfileBannerPicker({ color, iconColor, banner, discoverable, di
       event.currentTarget.value = "";
       if (image) upload(image);
     }} />}
-  </div>;
+  </Field>;
 }
 
 function emojiText({ emoji_id, emoji_name }: ProfileTrait) {
@@ -78,14 +77,13 @@ function emojiText({ emoji_id, emoji_name }: ProfileTrait) {
 export function ProfileTraits({ guildId, traits, disabled, change }: {
   guildId: string; traits: ProfileTrait[]; disabled: boolean; change(traits: ProfileTrait[]): void;
 }) {
+  const ids = useFieldIds();
   function update(position: number, fields: Partial<ProfileTrait>) {
     const next = traits.slice();
     next[position] = { ...traits[position], ...fields };
     change(next);
   }
-  return <div className="serverProfileField">
-    <Text variant="body-md/medium" color="text-strong">{t("S6JNrh")}</Text>
-    <Text variant="body-sm/normal" color="text-subtle">{t("l7Ig5Z")}</Text>
+  return <Field ids={ids} label={t("S6JNrh")} description={t("l7Ig5Z")}>
     <div className="serverProfileTraits">{traits.map((trait, position) => {
       const { label, emoji_id, emoji_animated } = trait;
       const name = emojiText(trait);
@@ -104,7 +102,7 @@ export function ProfileTraits({ guildId, traits, disabled, change }: {
         trailing={(label || name || emoji_id) ? <Button variant="icon-only" size="tiny" icon={XSmallIcon} disabled={disabled}
           aria-label={t("xVq7HE", { label: title })} onClick={() => update(position, { label: "", emoji_id: null, emoji_name: null, emoji_animated: false })} /> : undefined} />;
     })}</div>
-  </div>;
+  </Field>;
 }
 
 export function ServerProfilePreview({ profile, draft, icon, iconColor, banner, editIcon }: {

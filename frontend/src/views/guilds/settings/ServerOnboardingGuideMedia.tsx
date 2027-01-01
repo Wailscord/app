@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, ContextMenu, Heading, MenuItem, Popout, Text, type MenuPosition } from "@/components/common";
+import { Button, ContextMenu, Heading, MenuItem, Popout, Text, type MenuPosition, TextButton } from "@/components/common";
 import { t } from "@/i18n";
 import { BoostGemIcon, ImagePlusIcon, PencilIcon, ReactionIcon, TrashIcon, UploadIcon } from "@/icons";
 import type { Guild } from "@/discord/types";
@@ -75,7 +75,7 @@ export function GuideThumbnailInput({ guildId, row, task, change, reading, setRe
           {image && <PencilIcon size="xs" />}
         </button>
       </Popout>
-      {!task && image && <Button variant="link" size="small" onClick={clear} disabled={reading}>{t("N86XcP")}</Button>}
+      {!task && image && <TextButton textVariant="body-sm/medium" onClick={clear} disabled={reading}>{t("N86XcP")}</TextButton>}
       {menu && <ContextMenu position={menu} aria-label={t("DEoVWZ")} onClose={() => setMenu(undefined)}>
         <MenuItem id="emoji" label={t("amsyN+")} icon={ReactionIcon} action={() => setPicking(true)} />
         <MenuItem id="upload" label={t("2YKkdd")} icon={UploadIcon} action={choose} />
@@ -121,8 +121,8 @@ export function GuideBanner({ guild, value, busy, change }: BannerProps) {
       finally { setReading(false); }
     }} />
     <div className="onboardGuideBannerButtons">
-      <Button icon={enabled ? undefined : BoostGemIcon} submitting={reading} disabled={disabled} onClick={choose}>{t(enabled ? "yG2pUi" : "+7XY31")}</Button>
-      {enabled && image && <Button variant="link" disabled={disabled} onClick={() => change(null)}>{t("N86XcP")}</Button>}
+      <Button variant={enabled ? "brand" : "expressive"} icon={enabled ? undefined : BoostGemIcon} submitting={reading} disabled={disabled} onClick={choose}>{t(enabled ? "yG2pUi" : "+7XY31")}</Button>
+      {enabled && image && <TextButton disabled={disabled} onClick={() => change(null)}>{t("N86XcP")}</TextButton>}
     </div>
     <button type="button" className="onboardGuideBanner wc-focus-ring" disabled={disabled} onClick={choose} aria-label={t(enabled ? "NyXznh" : "+7XY31")}>
       {image ? <><img src={image} alt="" /><PencilIcon size="md" /></> : <ImagePlusIcon size="md" />}

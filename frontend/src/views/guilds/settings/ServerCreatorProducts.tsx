@@ -1,13 +1,16 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Button, ContextMenu, Heading, MenuItem, MenuSeparator, Modal, Text, type MenuPosition } from "@/components/common";
+import { Button, ContextMenu, MenuItem, MenuSeparator, Modal, Text, type MenuPosition } from "@/components/common";
 import { t, tx } from "@/i18n";
-import { DownloadIcon, ImageFileIcon, LinkIcon, MoreVerticalIcon, PencilIcon, PlusSmallIcon, SparklesIcon } from "@/icons";
+import { CircleErrorIcon, DownloadIcon, ImageFileIcon, LinkIcon, MoreVerticalIcon, PencilIcon, PlusSmallIcon, SparklesIcon } from "@/icons";
+import { showToast } from "@/extensions/registry";
 import { proxied } from "@/platform/native";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
 import { productOrder, type CreatorProduct } from "@/stores/actions/serverCreatorProducts";
 import { productActions } from "@/stores/actions/serverCreatorProductsActions";
 import { useRole } from "@/stores/guild";
 import { billingMoney } from "@/views/billing/data";
+import { InlineNotice } from "@/views/settings/ui";
+import { ControlField } from "./fields";
 import { ProductEditor } from "./ServerCreatorProductsEditor";
 import { productImage, productType } from "./ServerCreatorProductsFields";
 import "./serverCreatorProducts.css";
@@ -15,13 +18,13 @@ import "./serverCreatorProducts.css";
 type Action = "edit" | "delete" | "download" | "unpublish" | "copy";
 interface Dialog { kind: "edit" | "delete" | "download"; product?: CreatorProduct }
 
+const examples = [["73h51J", "gbjs/6"], ["mCoH0V", "l/BuSI"], ["psQktv", "nMhIZQ"], ["0ItLmF", "yQHqsC"]] as const;
+
 function EmptyProducts() {
   return <div className="creatorProductsEmpty">
-    <div>{(["73h51J", "gbjs/6", "mCoH0V", "l/BuSI", "psQktv", "nMhIZQ", "0ItLmF", "yQHqsC"] as const)
-      .map((key) => <span key={key}>{t(key)}</span>)}
-      <Text variant="body-lg/medium" color="text-strong">{t("67arYL")}</Text>
-    </div>
-    <img alt="" src={proxied("https://cdn.discordapp.com/assets/server_products/storefront/preview-mural.png")} />
+    <div><div>{examples.map((row) => <div key={row[0]}>{row.map((key) => <Text key={key} variant="body-sm/normal">{t(key)}</Text>)}</div>)}</div>
+      <Text variant="body-lg/medium" color="text-strong">{t("67arYL")}</Text></div>
+    <div><img alt="" src={proxied("https://cdn.discordapp.com/assets/server_products/storefront/preview-mural.png")} /></div>
   </div>;
 }
 
@@ -34,20 +37,18 @@ function ProductRow({ row, disabled, act }: { row: CreatorProduct; disabled: boo
     event.preventDefault();
     if (!disabled) setMenu({ x: event.clientX, y: event.clientY });
   }}>
-    <button className="creatorProductsEdit wc-focus-ring" disabled={disabled} aria-label={t("X/yAKs", { productName: name })}
-      onClick={() => act("edit")}>
-      <img alt="" src={productImage(row)} />
-      <span>
-        <Text tag="span" variant="body-md/semibold" color="text-strong" lineClamp={2}>{name}</Text>
-        <span className="creatorProductsMeta">{row.price_tier != null && <span>{billingMoney(row.price_tier, "usd")}</span>}{type && <span>{type}</span>}</span>
-        <span className="creatorProductsBadge" data-published={row.published}>{t(row.published ? "I+02Gs" : "TgsPaP")}<BadgeIcon size="xs" /></span>
-      </span>
-    </button>
-    {!disabled && <Button variant="icon-only" icon={MoreVerticalIcon} aria-haspopup="menu" aria-expanded={!!menu}
-      aria-label={t("RtqjeB", { productName: name })} onClick={(event) => {
-        const { right, top } = event.currentTarget.getBoundingClientRect();
-        setMenu({ x: right, y: top });
-      }} />}
+    <button className="creatorProductsEdit wc-focus-ring" disabled={disabled} aria-label={t("X/yAKs", { productName: name })} onClick={() => act("edit")} />
+    <img alt="" src={productImage(row)} />
+    <div>
+      <div><Text variant="body-md/semibold" color="text-strong" lineClamp={1}>{name}</Text>
+        <div className="creatorProductsMeta">{row.price_tier != null && <Text variant="body-md/normal">{billingMoney(row.price_tier, "usd")}</Text>}{type && <><i /><Text variant="body-md/normal">{type}</Text></>}</div>
+        <div className="creatorProductsBadge" data-published={row.published}><Text variant="body-sm/normal" color="text-overlay-light">{t(row.published ? "I+02Gs" : "TgsPaP")}</Text><BadgeIcon size="xs" /></div></div>
+      {!disabled && <button type="button" className="creatorProductsMenu wc-focus-ring" aria-haspopup="menu" aria-expanded={!!menu}
+        aria-label={t("RtqjeB", { productName: name })} onClick={(event) => {
+          const { right, top } = event.currentTarget.getBoundingClientRect();
+          setMenu({ x: right, y: top });
+        }}><MoreVerticalIcon size="md" /></button>}
+    </div>
     {menu && !disabled && <ContextMenu position={menu} aria-label={t("Z146dM")} onClose={() => setMenu(undefined)}>
       <MenuItem id="guild-product-edit" label={t("EEfce4")} icon={PencilIcon} action={() => act("edit")} />
       {row.published && <MenuItem id="guild-product-copy-link" label={t("XR26uj")} icon={LinkIcon} action={() => act("copy")} />}
@@ -70,14 +71,14 @@ function ProductDialog({ product, deleting, busy, disabled, error, close, execut
       <Button variant="secondary" disabled={busy} onClick={close}>{t("4gTnU0")}</Button>
       <Button variant="danger" submitting={busy} disabled={disabled} onClick={() => execute()}>{t("E4nVWA")}</Button>
     </>}>
-    {deleting ? <div className="creatorProductsNotice">
-      <Text>{tx("CPQsjo", { productName })}</Text>
-      {role && <><Heading variant="heading-md/medium">{t("bi7buI")}</Heading><Text>{tx("4kglOW", { roleName: role.name })}</Text></>}
-    </div> : <ul className="creatorProductsFiles">{product.attachments?.map((row) => <li key={row.id}>
-      <ImageFileIcon size="xs" /><span>{row.filename}</span>{row.size != null && <small>{Math.round(row.size / 10485.76) / 100}MB</small>}
-      <Button icon={DownloadIcon} size="small" aria-label={`${t("t9bE9b")}: ${row.filename}`} disabled={disabled} onClick={() => execute(row.id)} />
+    {deleting ? <>
+      <Text variant="body-md/normal">{tx("CPQsjo", { productName })}</Text>
+      {role && <><Text tag="h2" variant="body-md/medium" color="text-default" className="creatorProductsWarning"><CircleErrorIcon size="sm" />{t("bi7buI")}</Text><Text variant="body-md/normal">{tx("4kglOW", { roleName: role.name })}</Text></>}
+    </> : <ul className="creatorProductsDownloads">{product.attachments?.map((row) => <li key={row.id}>
+      <span><ImageFileIcon size="xs" color="var(--icon-muted)" /><Text variant="body-sm/normal">{row.filename}</Text>{row.size != null && <Text variant="body-xs/normal" color="text-muted">{Math.round(row.size / 10485.76) / 100}MB</Text>}</span>
+      <Button icon={DownloadIcon} aria-label={`${t("t9bE9b")}: ${row.filename}`} disabled={disabled} onClick={() => execute(row.id)} />
     </li>)}</ul>}
-    {error && <Text color="text-feedback-critical" role="alert">{error}</Text>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
   </Modal>;
 }
 
@@ -87,7 +88,6 @@ export default function ServerCreatorProducts(props: CreatorPanelProps) {
   const [dialog, setDialog] = useState<Dialog>();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
   const [dirty, setDirty] = useState(false);
   const pending = useRef(false);
   const rows = useMemo(() => products.toSorted(productOrder), [products]);
@@ -102,14 +102,14 @@ export default function ServerCreatorProducts(props: CreatorPanelProps) {
   }
   async function act(kind: Action, product: CreatorProduct, confirm = false, fileId?: string) {
     if (pending.current || disabled || !current.current.products.includes(product)) return;
-    setError(""); setCopied(false);
+    setError("");
     pending.current = true;
     setWorking(true);
     const actions = productActions(() => current.current, product);
     try {
       if (kind === "copy" && product.published) {
         await navigator.clipboard.writeText(`https://discord.com/channels/${product.guild_id}/shop/${product.id}`);
-        setCopied(true);
+        showToast(t("XVvPjU"), { kind: "success" });
       } else if (kind === "unpublish") replace(product, await actions.unpublish());
       else if (kind === "delete" && confirm) {
         await actions.remove();
@@ -130,11 +130,11 @@ export default function ServerCreatorProducts(props: CreatorPanelProps) {
   }
   const target = dialog?.product;
   return <div className="creatorProducts">
-    <Button disabled={disabled} icon={PlusSmallIcon} onClick={() => { setCopied(false); setError(""); setDialog({ kind: "edit" }); }}>{t("riG6Da")}</Button>
-    {!dialog && error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-    {copied && <Text role="status" color="text-feedback-positive">{t("XVvPjU")}</Text>}
-    <Heading level={3} variant="heading-sm/semibold">{t(rows.length ? "RwuStQ" : "WKMcMW")}</Heading>
-    {rows.length ? <ul className="creatorProductsList">{rows.map((row) => <ProductRow key={row.id} row={row} disabled={disabled} act={(action) => void act(action, row)} />)}</ul> : <EmptyProducts />}
+    <Button disabled={disabled} icon={PlusSmallIcon} onClick={() => { setError(""); setDialog({ kind: "edit" }); }}>{t("riG6Da")}</Button>
+    {!dialog && error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
+    <ControlField label={t(rows.length ? "RwuStQ" : "WKMcMW")}>
+      {rows.length ? <ul className="creatorProductsList">{rows.map((row) => <ProductRow key={row.id} row={row} disabled={disabled} act={(action) => void act(action, row)} />)}</ul> : <EmptyProducts />}
+    </ControlField>
     {dialog?.kind === "edit" && <ProductEditor current={current} panel={props} product={target} disabled={disabled} setDirty={setDirty} setWorking={setWorking}
       close={close} accept={(next) => { replace(target, next); setDialog({ kind: "edit", product: next }); }} />}
     {dialog && dialog.kind !== "edit" && target && <ProductDialog product={target} deleting={dialog.kind === "delete"} busy={working || busy} disabled={disabled}

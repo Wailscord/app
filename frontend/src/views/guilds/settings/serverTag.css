@@ -1,16 +1,8 @@
 .serverTagEditor { container-type: inline-size; }
 .serverTagColumns { display: flex; align-items: flex-start; gap: 40px; margin-block: 24px; }
 .serverTagControls { width: 352px; max-width: 100%; min-width: 0; }
-.serverTagNotice, .serverTagUnlock {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-subtle);
-  font-size: 12px;
-  line-height: 16px;
-}
-.serverTagNotice { background: var(--background-mod-subtle); }
+.serverTagNotice { margin-top: 16px; }
+.serverTagUnlock { margin-top: 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
 .serverTagSwitch, .serverTagInputRow, .serverTagUnlock, .serverTagInput { display: flex; align-items: center; gap: 12px; }
 .serverTagSwitch, .serverTagInput {
   background: var(--background-base-lower);
@@ -18,12 +10,8 @@
   border-radius: var(--radius-xs);
 }
 .serverTagSwitch, .serverTagControls > button { margin-block: 16px 40px; }
-.serverTagSwitch, .serverTagFields label {
-  color: var(--text-strong);
-  font-size: 16px;
-  font-weight: var(--font-weight-semibold);
-  line-height: 20px;
-}
+.serverTagSwitch, .serverTagFields label { color: var(--text-strong); font-size: 16px; font-weight: var(--font-weight-semibold); line-height: 20px; }
+.serverTagFields label { font-weight: var(--font-weight-medium); }
 .serverTagSwitch { justify-content: space-between; }
 .serverTagFields { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 40px; }
 .serverTagFields[inert] { opacity: .3; }

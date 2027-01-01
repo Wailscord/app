@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
-import { Avatar, Button, Spinner, Text, Tooltip } from "@/components/common";
+import { Avatar, Text, Tooltip } from "@/components/common";
 import { DM_WINDOW } from "@/discord/memberSearch";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
-import { ChatIcon, ChatWarningIcon, CircleCheckIcon, CircleXIcon, ClockWarningIcon, HammerIcon, IdIcon, UserMinusIcon, XSmallIcon } from "@/icons";
+import {
+  BookCheckIcon, ChatIcon, ChatWarningIcon, CheckmarkLargeBoldIcon, ClockWarningIcon, ClydeIcon, GroupPlusIcon, HammerIcon, IdIcon, ShieldUserIcon, UserMinusIcon,
+  XLargeBoldIcon, XSmallIcon,
+} from "@/icons";
 import { openPrivateChannel } from "@/stores/actions/misc";
 import type { MemberReview } from "@/stores/actions/modView";
 import { channelPath, navigate } from "@/router";
@@ -11,15 +14,20 @@ import { useAccess } from "@/stores/channelAccess";
 import { useGuild } from "@/stores/guild";
 import type { StoredMember } from "@/stores/member";
 import { canAccessMemberSafety, useJoinFilter } from "@/stores/memberSafety";
-import { dateFromId, formatDate, relativeTime, userTag } from "@/utils";
+import { dateFromId, formatDate, guildIconURL, userTag } from "@/utils";
 import { canModerateMember } from "@/views/composer/autocomplete/moderationCommands";
 import { copyText } from "@/views/menus/shared";
-import { openModerationModal, openRemoveTimeout } from "@/views/profile/moderation";
+import { Countdown, openModerationModal, openRemoveTimeout } from "@/views/profile/moderation";
 import { presenceToAvatarStatus, type ProfileData } from "@/views/profile/useProfileData";
 import { UserServerTag } from "../ServerTag";
-import { JoinMethod } from "../review/JoinMethod";
+import { guildAcronym } from "../ordering";
+import { JoinMethod, type JoinInfo } from "../review/JoinMethod";
+import { since } from "../review/memberDates";
 import type { Result } from "./Activity";
-import { useModView } from "./state";
+import { Row, RowSpinner, Section } from "./Rows";
+import { openModView, useModView } from "./state";
+
+const small = { size: "custom", width: 16, height: 16 } as const;
 
 function Action({ label, children, disabled, run }: { label: string; children: ReactNode; disabled?: boolean; run: () => void }) {
   return <Tooltip text={label}><button type="button" className="wc-focus-ring" aria-label={label} disabled={disabled} onClick={run}>{children}</button></Tooltip>;
@@ -41,7 +49,7 @@ export function Identity({ data, review, close, leave, timedOut }: HeaderProps) 
         <div><Text variant="body-lg/medium" color="text-strong" lineClamp={1}>{name}</Text><UserServerTag user={user} member={member} /></div>
         <Text variant="body-md/medium" lineClamp={1}>{userTag(user)}</Text>
       </div>
-      <Button variant="icon-only" icon={XSmallIcon} aria-label={t("ti7FrI")} onClick={close} />
+      <button type="button" className="modClose wc-focus-ring" aria-label={t("ti7FrI")} onClick={close}><XSmallIcon size="md" /></button>
     </div>
     <div className="modActions">
       <Action label={t("g33r/P")} disabled={data.isSelf} run={() => { leave(); void openPrivateChannel(userId).catch(failed); }}><ChatIcon /></Action>
@@ -57,23 +65,28 @@ export function Identity({ data, review, close, leave, timedOut }: HeaderProps) 
 }
 
 export function Signals({ member, now, timedOut }: { member: StoredMember; now: number; timedOut: boolean }) {
-  const unusual = member.unusual_dm_activity_until;
+  const { unusual_dm_activity_until: unusual, communication_disabled_until: until } = member;
   const recent = typeof unusual === "string" && Date.parse(unusual) >= now - DM_WINDOW;
   if (!timedOut && !recent) return null;
-  return <section className="modGroup"><h3>{t("7V3759")}</h3><div className="modCard">
-    {recent && <div className="modLine"><ChatWarningIcon size="xs" /><span>{t("ZRnON3")}</span>{formatDate(unusual, "LLL")}</div>}
-    {timedOut && member.communication_disabled_until && <div className="modLine"><ClockWarningIcon size="xs" /><span>{t("TJ8/tE")}</span>
-      <time title={formatDate(member.communication_disabled_until, "LLL")}>{relativeTime(member.communication_disabled_until, now)}</time></div>}
-  </div></section>;
+  return <Section title={t("7V3759")}>
+    {recent && <Row strong icon={<ChatWarningIcon {...small} />} name={t("ZRnON3")}>{since(Math.max(0, now - Date.parse(unusual)) / 1000)}</Row>}
+    {timedOut && until && <Row strong icon={<ClockWarningIcon {...small} />} name={t("TJ8/tE")}><Countdown deadline={Date.parse(until)} /></Row>}
+  </Section>;
 }
 
 function Check({ ok }: { ok: boolean }) {
-  return ok ? <CircleCheckIcon size="xs" color="var(--status-positive)" /> : <CircleXIcon size="xs" color="var(--status-danger)" />;
+  return ok ? <CheckmarkLargeBoldIcon {...small} color="var(--status-positive)" /> : <XLargeBoldIcon {...small} color="var(--icon-feedback-critical)" />;
 }
 
-export type Source = Awaited<ReturnType<MemberReview["source"]>>;
-export function Account({ review, member, source, manager, hidden, close, leave }: {
-  close(): void; leave(): void; review: MemberReview; member?: StoredMember; source: Result<Source>; manager: boolean; hidden: boolean;
+function ServerIcon({ guildId }: { guildId: string }) {
+  const guild = useGuild(guildId);
+  if (!guild) return null;
+  return guild.icon ? <img className="modServerIcon" src={guildIconURL(guild, 32)} width={16} height={16} alt="" /> : <span className="modServerIcon" aria-hidden>{guildAcronym(guild.name).slice(0, 2)}</span>;
+}
+
+export type Source = Awaited<ReturnType<MemberReview["source"]>> | JoinInfo;
+export function Account({ review, member, source, hidden, close, leave }: {
+  close(): void; leave(): void; review: MemberReview; member?: StoredMember; source: Result<Source>; hidden: boolean;
 }) {
   const guild = useGuild(review.guildId);
   const listed = useModView((state) => !!state.target?.host);
@@ -85,14 +98,14 @@ export function Account({ review, member, source, manager, hidden, close, leave 
   } : undefined;
   const bypass = !!((member?.flags ?? 0) & 4);
   const ready = bypass || !!((member?.flags ?? 0) & 2) || member?.pending === false;
-  return <section className="modGroup"><h3>{t("ldCE/p")}</h3><div className="modCard">
-    {member && <div className="modLine"><span>{t("nzGai4")}</span><Check ok={bypass || member.joined_at != null} /></div>}
-    {member && guild?.features.includes("MEMBER_VERIFICATION_GATE_ENABLED") && <div className="modLine"><span>{t("93hqln")}</span><Check ok={ready} /></div>}
-    <div className="modLine"><span>{t("SaDIpL")}</span>{formatDate(dateFromId(review.userId), "LL")}</div>
-    {member?.joined_at && <div className="modLine"><span>{t("NQJ+WG")}</span>{formatDate(member.joined_at, "LL")}</div>}
-    {manager && member && <div className="modLine"><span>{t("eJOq+Z")}</span>
-      {!source ? <Spinner type="spinningCircle" /> : source === "error" ? t("Ww5Tjy") :
-        <JoinMethod guildId={review.guildId} info={source} hidden={hidden} footer onFilter={showMembers} />}
-    </div>}
-  </div></section>;
+  return <Section title={t("ldCE/p")}>
+    {member && <Row icon={<ShieldUserIcon {...small} />} name={t("nzGai4")}><Check ok={bypass || member.joined_at != null} /></Row>}
+    {member && guild?.features.includes("MEMBER_VERIFICATION_GATE_ENABLED") && <Row icon={<BookCheckIcon {...small} />} name={t("93hqln")}><Check ok={ready} /></Row>}
+    <Row icon={<ClydeIcon {...small} />} name={t("SaDIpL")}>{formatDate(dateFromId(review.userId), "MMM D, YYYY")}</Row>
+    {member && <Row icon={<ServerIcon guildId={review.guildId} />} name={t("NQJ+WG")}>{member.joined_at && formatDate(member.joined_at, "MMM D, YYYY")}</Row>}
+    {member && <Row icon={<GroupPlusIcon {...small} />} name={t("eJOq+Z")}>
+      {!source ? <RowSpinner /> : source === "error" ? t("Ww5Tjy") :
+        <JoinMethod guildId={review.guildId} info={source} hidden={hidden} footer onFilter={showMembers} onInviter={(id) => openModView(review.guildId, id)} />}
+    </Row>}
+  </Section>;
 }

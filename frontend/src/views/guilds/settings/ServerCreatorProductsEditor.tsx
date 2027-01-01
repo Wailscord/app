@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { Button, ConfirmModal, Modal, Switch, Text, TextArea, TextInput } from "@/components/common";
+import { Button, ConfirmModal, FormDivider, Modal, Switch, Text, TextInput } from "@/components/common";
 import { t, tx, type MessageKey } from "@/i18n";
-import { CircleCheckIcon, EyeSlashIcon, SparklesIcon, XSmallIcon } from "@/icons";
+import { CircleCheckIcon, CircleErrorIcon, EyeSlashIcon, SparklesIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
 import {
@@ -12,9 +12,11 @@ import { productActions, productPrices } from "@/stores/actions/serverCreatorPro
 import { contentLink } from "@/markdown/links";
 import { snowflake } from "@/utils/snowflake";
 import { openAlert } from "@/views/menus/alert";
+import { RichTextField } from "../RichTextField";
 import { ProductFiles, ProductImages, ProductPreview, ProductPrice, ProductRoleField } from "./ServerCreatorProductsFields";
 import { productThumbnails } from "./serverCreatorProductsPresets";
 import { openMonetizationTerms } from "./ServerCreatorTerms";
+import "./saveBar.css";
 
 interface EditorProps {
   panel: CreatorPanelProps;
@@ -107,7 +109,7 @@ function useProductEditor({ product, current, disabled, accept, setDirty, setWor
         if (controller.signal.aborted) return;
         accept(result.row);
         setDraft(productDraft(result.row));
-        if (result.pendingRole) { setPendingRole(result.pendingRole); setError("4P+Xgt"); return; }
+        if (result.pendingRole) { setPendingRole(result.pendingRole); openAlert({ title: t("bvWf8T"), body: t("4P+Xgt") }); return; }
         if (toggle && result.row.published) { close(); return; }
       }
       setSuccess(toggle ? "3LUFnI" : product?.published ? "8fPiB3" : "3Rv4MB");
@@ -124,7 +126,8 @@ function useProductEditor({ product, current, disabled, accept, setDirty, setWor
       if (code) openAlert({ title: t(code[0]), body: tx(payout ? "j2VMk6" : code[1], {
         $link: (children, key) => <a key={key} {...contentLink(`${creatorTeamsUrl}/${payout}/payout-settings`)}>{children}</a>,
         $p: (children, key) => <p key={key}>{children}</p>, highlightHook: (children, key) => <strong key={key}>{children}</strong> }) });
-      else setError(productError(reason, toggle));
+      else openAlert({ title: t("bvWf8T"), body: tx(productError(reason, toggle), { $p: (children, key) => <p key={key}>{children}</p>,
+        highlightHook: (children, key) => <strong key={key}>{children}</strong> }) });
     }
     finally {
       request.current = null;
@@ -141,36 +144,42 @@ function Publish({ panel, product, disabled, editor, downloads }: EditorProps & 
   const blocked = !product || editor.unsaved || limit;
   return <aside className="creatorProductsSide">
     <div className="creatorProductsPublish" data-ready={!blocked && !published}>
-      <div><Text variant="body-sm/semibold" color="text-strong">{t(published ? "Vaaagc" : "oI8aQf")}</Text>
+      <div><div><Text variant="body-sm/semibold" color="text-strong">{t(published ? "Vaaagc" : "oI8aQf")}</Text>
         <Text variant="body-sm/normal">{t(published ? "0r6pbG" : "8MMHYG")}</Text></div>
-      <Button variant={published ? "danger" : "brand"} icon={published ? EyeSlashIcon : SparklesIcon} iconPosition="end"
-        onClick={() => void editor.save(true)} disabled={disabled || blocked} submitting={editor.saving === "toggle"}>{t(published ? "DlJOvl" : "X7YGXE")}</Button>
+      <Button variant={published ? "danger" : "expressive"} icon={published ? EyeSlashIcon : SparklesIcon} iconPosition="end"
+        onClick={() => void editor.save(true)} disabled={disabled || blocked} submitting={editor.saving === "toggle"}>{t(published ? "DlJOvl" : "X7YGXE")}</Button></div>
       {blocked && <Text variant="body-sm/normal" color="text-muted">{limit ? t("IqWPVt", { maxProducts: MAX_PUBLISHED_PRODUCTS }) : t(published ? "0NQ00t" : "Ax89/c")}</Text>}
     </div>
-    <Text variant="body-xs/semibold">{t("6I7nQT")}</Text>
+    <FormDivider />
+    <Text tag="h2" variant="body-sm/medium" color="text-default">{t("6I7nQT")}</Text>
     <Text variant="body-xs/normal" color="text-muted">{t("Oq4dfU")}</Text>
     <ProductPreview product={product} draft={editor.draft} downloads={downloads} />
   </aside>;
 }
 
+function Benefit({ label, checked, disabled, warning, onChange }: { label: string; checked: boolean; disabled: boolean; warning?: boolean; onChange(value: boolean): void }) {
+  return <div className="creatorProductsBenefit"><Text variant="body-sm/medium" color={disabled ? "text-muted" : "text-default"}>{label}</Text>
+    {warning && <CircleErrorIcon size="xs" color="var(--text-feedback-warning)" />}
+    <Switch aria-label={label} checked={checked} disabled={disabled} onChange={onChange} /></div>;
+}
+
 function Footer({ editor, product, disabled, downloads, toggleFiles }: {
   editor: Editor; product?: CreatorProduct; disabled: boolean; downloads: boolean; toggleFiles(value: boolean): void;
 }) {
-  const { draft, dirty, change, pendingRole, progress, success, error } = editor;
+  const { draft, dirty, change, pendingRole, progress, success } = editor;
+  const locked = disabled || !!pendingRole;
   return <div className="creatorProductsFooter">
-    {error && <div role="alert">{tx(error, { highlightHook: (children, key) => <strong key={key}>{children}</strong> })}</div>}
     {progress != null && <progress max={1} value={progress} aria-label={t("23LeCD")} />}
-    {success && <div role="status"><CircleCheckIcon size="sm" />{t(success)}
-      <Button icon={XSmallIcon} aria-label={t("T6QuWe")} variant="icon-only" size="tiny" onClick={editor.dismiss} /></div>}
     <div className="creatorProductsControls">
-      <div><Text variant="body-sm/medium">{t("YzGIVF")}</Text>
-        <Switch aria-label={t("YzGIVF")} checked={!!draft.role || !!product?.role_id} disabled={disabled || !!pendingRole || !!product?.role_id}
-          onChange={(value) => change({ role: value ? { name: "", color: 0x99aab5 } : undefined })} /></div>
-      <div><Text variant="body-sm/medium">{t("C6wP2Q")}</Text>
-        <Switch aria-label={t("C6wP2Q")} checked={downloads} disabled={disabled || !!pendingRole || !!product?.attachments_count} onChange={toggleFiles} /></div>
+      <div><Benefit label={t("YzGIVF")} checked={!!draft.role || !!product?.role_id} disabled={locked || !!product?.role_id} warning={draft.role === null}
+          onChange={(value) => change({ role: value ? { name: "", color: 0x99aab5 } : undefined })} />
+        <Benefit label={t("C6wP2Q")} checked={downloads} disabled={locked || !!product?.attachments_count} onChange={toggleFiles} /></div>
       <Button variant="secondary" disabled={disabled || !dirty && !pendingRole} submitting={editor.saving === "save"}
         onClick={() => void editor.save(false)}>{t(pendingRole ? "w3ND8L" : product?.published ? "XYBEaV" : "ZCjwob")}</Button>
     </div>
+    {success && <div role="status" className="saveBar creatorProductsSaved"><div className="creatorProductsSavedText"><CircleCheckIcon size="md" color="var(--control-connected-background-default)" secondaryColor="white" />
+      <Text variant="body-md/medium">{t(success)}</Text></div>
+      <Button size="small" variant="link" className="saveBarReset" onClick={editor.dismiss}>{t("T6QuWe")}</Button></div>}
   </div>;
 }
 
@@ -200,13 +209,12 @@ export function ProductEditor(props: EditorProps) {
       <div className="creatorProductsForm">
         <TextInput label={t("Hsk7xT")} value={draft.name} required maxLength={100} disabled={fields.disabled} placeholder={t("/BiYSO")}
           error={error === "eJEUvD" && !draft.name.trim() ? t(error) : undefined} onChange={(name) => change({ name })} />
-        <TextArea label={t("QdKLyW")} value={draft.description} required maxLength={1500} disabled={fields.disabled} placeholder={t("BFwyum")}
-          error={error === "eJEUvD" && !draft.description.trim() ? t(error) : undefined} rows={4}
-          helperText={draft.description ? `${draft.description.length} / 1500` : undefined} onChange={(description) => change({ description })} />
-        <ProductPrice {...fields} prices={prices} retry={retry} />
+        <RichTextField className="creatorProductsText" label={t("QdKLyW")} value={draft.description} required max={1500} count="length" disabled={fields.disabled} placeholder={t("BFwyum")}
+          error={error === "eJEUvD" && !draft.description.trim() ? t(error) : undefined} onChange={(description) => change({ description })} />
+        <ProductPrice {...fields} prices={prices} retry={retry} error={error === "eJEUvD" && !draft.price ? t(error) : undefined} />
         <ProductImages key={product?.image_asset?.id ?? "new"} {...fields} reading={setWorking} />
         {downloads && <ProductFiles {...fields} archives={panel.guild.features.includes("GUILD_PRODUCTS_ALLOW_ARCHIVED_FILE")} />}
-        <ProductRoleField {...fields} />
+        <ProductRoleField {...fields} error={error === "V0B/k6" ? t(error) : undefined} />
       </div>
       <Publish {...props} editor={editor} downloads={downloads} />
     </div>

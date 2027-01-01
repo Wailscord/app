@@ -1,4 +1,5 @@
 .memberSafety {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -54,17 +55,13 @@ button.reviewMore:is(:hover, [aria-pressed=true], [aria-expanded=true]) {
   color: var(--interactive-text-active);
   background-color: var(--interactive-background-hover);
 }
+.memberDirectoryContent { display: flex; flex-direction: column; gap: 24px; }
+.memberSafetyNotices { bottom: 20px; inset-inline-start: 50%; max-width: calc(100% - 16px); pointer-events: none; position: absolute; transform: translate(-50%); width: 660px; z-index: 100; }
 .memberDirectory, .reviewScroll {
   flex: 1;
   min-width: 0;
   padding-block: 16px;
   padding-inline: 16px 8px;
-}
-.applicationQueue {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
 }
 .reviewTable {
   background: var(--background-base-low);
@@ -100,10 +97,11 @@ button.reviewMore:is(:hover, [aria-pressed=true], [aria-expanded=true]) {
   background: transparent;
 }
 .reviewSort:hover { color: var(--interactive-text-active); }
-.reviewTable td { padding: var(--space-xs); vertical-align: middle; }
+.reviewTable td { padding: var(--space-xs); position: relative; vertical-align: middle; }
 .applicationRow { cursor: pointer; }
-.applicationRow + .applicationRow td { box-shadow: inset 0 1px var(--border-subtle); }
-.applicationRow:hover td, .applicationRow:hover + .applicationRow td { box-shadow: none; }
+.applicationRow:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.applicationRow + .applicationRow td::after { background: var(--border-subtle); content: ""; height: 1px; inset-inline-start: 0; position: absolute; top: 0; width: 100%; }
+.applicationRow:hover td::after, .applicationRow:hover + .applicationRow td::after { opacity: 0; }
 .applicationRow td:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
 .applicationRow td:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
 .applicationRow:hover td { background: var(--interactive-background-hover); }
@@ -116,10 +114,9 @@ button.reviewMore:is(:hover, [aria-pressed=true], [aria-expanded=true]) {
   max-width: 400px;
   align-items: center;
   padding: 0;
-  text-align: start;
-  background: transparent;
 }
 .applicantName > :first-child { grid-row: span 2; }
+.applicantName > *, .applicantDisplayName > :first-child { cursor: pointer; }
 .applicantDisplayName { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .reviewOptions, .reviewOptions span {
   display: flex;
@@ -158,7 +155,8 @@ button.reviewMore:is(:hover, [aria-pressed=true], [aria-expanded=true]) {
 .reviewLoading .applicantName > :last-child { height: 8px; margin-top: 4px; }
 .full-motion .reviewLoading span { animation: reviewPulse 3s ease-in-out infinite; }
 @keyframes reviewPulse { 50% { opacity: .16; } }
-@container (max-width: 840px) {
-  .applicationQueue:has(.applicationDetails) .reviewScroll { display: none; }
-  .applicationQueue .applicationDetails { flex: 1; margin-inline: 8px; }
+.phone .memberSafety:has(+ .applicationDetails) { display: none; }
+.phone .applicationDetails { flex: 1; margin-inline: 8px; width: auto; }
+@media (max-width: 1160px) {
+  html:not(.phone) .memberSafety + .applicationDetails { box-shadow: var(--shadow-high); inset-block: 0; inset-inline-end: 0; position: absolute; z-index: 5; }
 }

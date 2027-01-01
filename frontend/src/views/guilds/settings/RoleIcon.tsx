@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, FormItem, Modal, Spinner, TabBar, Text, Tooltip } from "@/components/common";
 import type { RoleIconChange } from "@/discord/roleIcons";
-import { t, type MessageKey } from "@/i18n";
+import { t } from "@/i18n";
 import { BoostGemIcon, CircleErrorIcon, ImagePlusIcon } from "@/icons";
 import { getGuild } from "@/stores/guild";
 import { assetURL } from "@/utils/cdn";
@@ -42,7 +42,7 @@ function ImageUpload({ onFile }: { onFile(file: File): void }) {
   </div>;
 }
 
-function IconPicker({ guildId, onChange, onClose }: Selection & { onClose(): void }) {
+export function IconPicker({ guildId, onChange, onClose }: Selection & { onClose(): void }) {
   const [tab, setTab] = useState("upload");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,11 +82,9 @@ interface IconProps extends Selection {
   src?: string;
   enabled: boolean;
   disabled: boolean;
-  label?: MessageKey;
-  description?: MessageKey;
 }
 
-export function RoleIconEditor({ guildId, src, enabled, disabled, onChange, label = "B9grJw", description = "I3YQeV" }: IconProps) {
+export function RoleIconEditor({ guildId, src, enabled, disabled, onChange }: IconProps) {
   const [open, setOpen] = useState(false);
   if (open && (!enabled || disabled)) setOpen(false);
   function choose() {
@@ -94,12 +92,12 @@ export function RoleIconEditor({ guildId, src, enabled, disabled, onChange, labe
     const guild = getGuild(guildId);
     if (guild) openPerkUpsell(guild, "role");
   }
-  const title = <>{t(label)}{!enabled && <Tooltip text={t("WDnwGl")}>
+  const title = <>{t("B9grJw")}{!enabled && <Tooltip text={t("WDnwGl")}>
     <button className="guildRoleIconLevel wc-focus-ring" type="button" aria-label={t("34GpBc")} disabled={disabled} onClick={choose}>
       <BoostGemIcon size="xs" />2
     </button>
   </Tooltip>}</>;
-  return <FormItem title={title} description={t(description)}>
+  return <FormItem title={title} description={t("I3YQeV")}>
     <div className="guildRoleIconActions">
       <div className="guildRoleIconPreview">{src ? <img src={src} width={32} height={32} alt={t("B9grJw")} /> : <ImagePlusIcon size="md" />}</div>
       <Button disabled={disabled} onClick={choose}>{t("mD1oGB")}</Button>

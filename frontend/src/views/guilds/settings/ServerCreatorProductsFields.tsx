@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { Button, ConfirmModal, Field, Popout, Text, TextInput, useFieldIds } from "@/components/common";
+import { Button, ConfirmModal, Field, Popout, Text, TextInput, Tooltip, useFieldIds, TextButton } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import { SearchableSelect } from "@/components/common/Select";
 import { t, tx } from "@/i18n";
-import { ArrowSmallRightIcon, EyeDropperIcon, ImageFileIcon, ImageFileUpIcon, ImagePlusIcon, PencilIcon, TrashIcon, XSmallIcon } from "@/icons";
+import { ArrowSmallRightIcon, EyeDropperIcon, ImageFileIcon, ImageFileUpIcon, ImagePlusIcon, PencilIcon, TrashIcon, UndoIcon, UserMinusIcon, XSmallIcon } from "@/icons";
 import { MAX_PRODUCT_FILES, productFileError, type CreatorProduct, type ProductDraft, type ProductRole } from "@/stores/actions/serverCreatorProducts";
 import { useRole } from "@/stores/guild";
 import { rgbHex } from "@/utils/profileColors";
@@ -31,15 +31,15 @@ export function productType(role: boolean, downloads: boolean) {
   return downloads ? t("DWYJua") : undefined;
 }
 
-export function ProductPrice({ draft: { price }, change, disabled, prices, retry }: FieldProps & { prices?: number[] | null; retry(): void }) {
+export function ProductPrice({ draft: { price }, change, disabled, prices, error, retry }: FieldProps & { prices?: number[] | null; error?: string; retry(): void }) {
   const ids = useFieldIds();
   const tiers = prices ?? (price != null ? [price] : []);
-  return <Field ids={ids} required label={t("CAY/vh")} error={prices === null ? t("R0RpRX") : undefined}>
+  return <Field ids={ids} required label={t("CAY/vh")} error={prices === null ? t("R0RpRX") : error}>
     <SearchableSelect label={t("CAY/vh")} value={price?.toString() ?? ""} text={price == null ? t("aI4J5H") : billingMoney(price, "usd")}
       maxVisibleItems={5} disabled={disabled || !tiers.length} onChange={(value) => change({ price: Number(value) })}
       options={(query) => tiers.map((tier) => ({ value: String(tier), label: billingMoney(tier, "usd") }))
         .filter((entry) => entry.value.includes(query) || entry.label.includes(query))} />
-    {prices === null && <Button variant="link" disabled={disabled} onClick={retry}>{t("w3ND8L")}</Button>}
+    {prices === null && <TextButton disabled={disabled} onClick={retry}>{t("w3ND8L")}</TextButton>}
   </Field>;
 }
 
@@ -78,13 +78,13 @@ export function ProductImages({ product, draft, change, disabled, reading }: Fie
         if (file) void pick(file);
       }} />
       {custom ? <div className="creatorProductsImageTools">
-        <Button size="small" variant="icon-only" icon={PencilIcon} title={t("AQYXMO")} aria-label={t("Qc9Lg6", { filename: custom.filename ?? t("SNPvSv") })} disabled={disabled} onClick={() => input.current?.click()} />
-        <Button size="small" variant="icon-only" icon={TrashIcon} title={t("WxqWU0")} aria-label={t("Z43V9S", { filename: custom.filename ?? t("SNPvSv") })} disabled={disabled} onClick={() => {
+        <Tooltip text={t("AQYXMO")}><button type="button" className="wc-focus-ring" aria-label={t("Qc9Lg6", { filename: custom.filename ?? t("SNPvSv") })} disabled={disabled} onClick={() => input.current?.click()}><PencilIcon size="xs" color="var(--interactive-text-default)" /></button></Tooltip>
+        <Tooltip text={t("WxqWU0")}><button type="button" className="wc-focus-ring" aria-label={t("Z43V9S", { filename: custom.filename ?? t("SNPvSv") })} disabled={disabled} onClick={() => {
           if (selected === "custom-image") choose(productThumbnails[0]);
           setCustom(undefined);
-        }} />
-      </div> : <button className="creatorProductsUpload wc-focus-ring" id={ids.controlId} disabled={disabled} onClick={() => input.current?.click()}>
-        <ImagePlusIcon size="xs" />{t("MsUY/S")}</button>}
+        }}><TrashIcon size="xs" color="var(--icon-feedback-critical)" /></button></Tooltip>
+      </div> : <button type="button" className="creatorProductsUpload wc-focus-ring" id={ids.controlId} disabled={disabled} onClick={() => input.current?.click()}>
+        <ImagePlusIcon size="xs" /><Text tag="span" variant="body-xs/normal" color="text-muted">{t("MsUY/S")}</Text></button>}
       <div role="radiogroup" aria-label={t("fKzQj0")} onKeyDown={navigateSwatches}>
         {custom && swatch({ name: "custom-image", data: custom.data }, custom.filename ? t("Kw+5YX", { filename: custom.filename }) : t("SNPvSv"))}
         {productThumbnails.map((image) => swatch(image, image.alt))}
@@ -122,14 +122,14 @@ export function ProductFiles({ draft: { kept, files }, change, disabled, archive
         event.currentTarget.value = "";
       }} />
       {over ? <><Text variant="body-md/semibold">{t("5eTk2g")}</Text><Text>{t("Ecxoxl")}</Text></> : <>
-        <Button icon={ImageFileUpIcon} id={ids.controlId} disabled={disabled || count >= MAX_PRODUCT_FILES} onClick={() => input.current?.click()}>{t("23LeCD")}</Button>
+        <Button size="small" variant="secondary" icon={ImageFileUpIcon} id={ids.controlId} disabled={disabled || count >= MAX_PRODUCT_FILES} onClick={() => input.current?.click()}>{t("23LeCD")}</Button>
         <Text variant="body-xs/normal" color="text-muted">{t(archives ? "lvU6sr" : "DOXzIU", { fileUploadLimit: "1 GB" })}</Text>
       </>}
       {count > 0 && <ul aria-label={t("YZ6cTW")} className="creatorProductsFiles">
         {[...kept, ...files].map((row, i) => {
           const filename = "filename" in row ? row.filename : row.name;
-          return <li key={"id" in row ? row.id : `${i}:${filename}`}><ImageFileIcon size="xs" /><span>{filename}</span>
-            <Button icon={XSmallIcon} variant="icon-only" size="tiny" disabled={disabled} aria-label={t("1o5hyW", { attachment: filename })} onClick={() => remove(i)} /></li>;
+          return <li key={"id" in row ? row.id : `${i}:${filename}`}><ImageFileIcon size="xs" color="var(--icon-muted)" /><Text tag="span" variant="body-sm/normal">{filename}</Text>
+            <button type="button" className="wc-focus-ring" disabled={disabled} aria-label={t("1o5hyW", { attachment: filename })} onClick={() => remove(i)}><XSmallIcon size="xxs" /></button></li>;
         })}
       </ul>}
     </div>
@@ -137,37 +137,38 @@ export function ProductFiles({ draft: { kept, files }, change, disabled, archive
 }
 
 function RoleChip({ role }: { role: ProductRole }) {
-  return <span className="creatorProductsRole"><span style={{ backgroundColor: rgbHex(role.color) }} />{role.name}</span>;
+  return <span className="creatorProductsRole"><span style={{ backgroundColor: rgbHex(role.color) }} /><Text tag="span" variant="body-xs/medium">{role.name}</Text></span>;
 }
 
-export function ProductRoleField({ product, draft: { role }, change, disabled }: FieldProps) {
+export function ProductRoleField({ product, draft: { role }, change, disabled, error }: FieldProps & { error?: string }) {
   const ids = useFieldIds();
   const existing = useRole(product?.guild_id, product?.role_id ?? "");
   const [confirm, setConfirm] = useState(false);
   if (existing && product?.role_id) return <Field ids={ids} label={t(role === null ? "ovXIrP" : "zIg9tw")} description={t(role === null ? "H7coX+" : "OfuEkP")}>
     <div className="creatorProductsBinding"><RoleChip role={existing} />
-      {role === null ? <Button id={ids.controlId} variant="secondary" disabled={disabled} onClick={() => change({ role: undefined })}>{t("KkRpFi")}</Button> :
+      {role === null ? <Button id={ids.controlId} variant="secondary" icon={UndoIcon} iconPosition="end" disabled={disabled} onClick={() => change({ role: undefined })}>{t("KkRpFi")}</Button> :
         <Button id={ids.controlId} variant="icon-only" icon={XSmallIcon} disabled={disabled} aria-label={t("N86XcP")} onClick={() => setConfirm(true)} />}
     </div>
     {confirm && <ConfirmModal title={t("Y3Hi3R")} confirmText={t("VawZVx")} cancelText={t("6y+3Bw")} onClose={() => setConfirm(false)}
       onConfirm={() => change({ role: null })}>
-      <div className="creatorProductsNotice">
-        {tx("i2x5aY", { roleName: existing.name, emphasisHook: (children, key) => <strong key={key}>{children}</strong> })}
-        <strong>{t("KWx4HY")}</strong>{t("hNHNph")}<strong>{t("WIPKAb")}</strong>{t("40shJX")}
-      </div>
+      <Text variant="body-md/normal" color="text-muted">{tx("i2x5aY", { roleName: existing.name, emphasisHook: (children, key) => <Text key={key} tag="span" variant="body-md/semibold" color="text-default">{children}</Text> })}</Text>
+      <Text tag="h2" variant="body-md/medium" color="text-default" className="creatorProductsWarning"><UserMinusIcon size="sm" />{t("KWx4HY")}</Text>
+      <Text variant="body-md/normal" color="text-muted">{t("hNHNph")}</Text>
+      <Text tag="h2" variant="body-md/medium" color="text-default" className="creatorProductsWarning"><TrashIcon size="sm" />{t("WIPKAb")}</Text>
+      <Text variant="body-md/normal" color="text-muted">{t("40shJX")}</Text>
     </ConfirmModal>}
   </Field>;
   if (!role) return null;
-  return <div className="creatorProductsRoleForm">
-    <TextInput autoFocus required label={t("xZvFpA")} maxLength={100} disabled={disabled} value={role.name} placeholder={t("oNauug")}
+  return <Field ids={ids} required label={t("xZvFpA")} error={error}><div className="creatorProductsRoleForm">
+    <TextInput autoFocus aria-label={t("xZvFpA")} maxLength={100} disabled={disabled} value={role.name} placeholder={t("oNauug")}
       onChange={(name) => change({ role: { ...role, name } })} />
     <Popout position="bottom" renderPopout={({ closePopout }) => <CustomColor color={role.color} close={closePopout}
       onChange={(color) => change({ role: { ...role, color } })} />}>
-      <button className="creatorProductsColor wc-focus-ring" aria-haspopup="dialog" disabled={disabled} aria-label={t("QLgdlS")}
-        aria-description={t("Vlq/pH", { color: rgbHex(role.color) })}><EyeDropperIcon size="sm" /></button>
+      <Button variant="icon-only" icon={EyeDropperIcon} aria-haspopup="dialog" disabled={disabled} aria-label={t("QLgdlS")}
+        aria-description={t("Vlq/pH", { color: rgbHex(role.color) })} />
     </Popout>
     {role.name && <RoleChip role={role} />}
-  </div>;
+  </div></Field>;
 }
 
 export function ProductPreview({ product, draft, downloads }: Pick<FieldProps, "product" | "draft"> & { downloads: boolean }) {
@@ -176,14 +177,14 @@ export function ProductPreview({ product, draft, downloads }: Pick<FieldProps, "
   return <article className="creatorProductsPreview">
     <img alt="" src={draft.image?.data ?? productImage(product)} />
     <div>
-      <Text variant="body-md/medium" color="text-strong" lineClamp={1}>{draft.name || t("EmqIwl")}</Text>
+      <Text tag="h2" variant="body-md/medium" color="text-strong">{draft.name || t("EmqIwl")}</Text>
       <Text variant="body-sm/normal" color="text-muted" lineClamp={1}>{draft.description || t("11NA2L")}</Text>
-      <Text variant="body-sm/normal" className="creatorProductsPreviewMore">{t("5fmYjW")}<ArrowSmallRightIcon size="xs" /></Text>
+      <div className="creatorProductsPreviewMore"><Text tag="span" variant="body-sm/normal" color="interactive-text-hover">{t("5fmYjW")}</Text><ArrowSmallRightIcon size="xs" /></div>
       {role?.name && <RoleChip role={role} />}
     </div>
-    <footer><div><Text variant="body-md/medium">{draft.price == null ? t("4uLhAp") : billingMoney(draft.price, "usd")}</Text>
-      <Text variant="footnote/normal">{productType(!!role, downloads)}</Text></div>
-      <span>{t("xUi3BL")}</span>
+    <footer><div><Text variant="body-md/medium" color="interactive-text-active">{draft.price == null ? t("4uLhAp") : billingMoney(draft.price, "usd")}</Text>
+      <Text variant="body-xs/normal">{productType(!!role, downloads)}</Text></div>
+      <Button tabIndex={-1} aria-hidden>{t("xUi3BL")}</Button>
     </footer>
   </article>;
 }

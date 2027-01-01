@@ -1,28 +1,22 @@
 .serverEngagement {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: 40px;
   width: 100%;
   max-width: 660px;
   min-width: 0;
   overflow-wrap: anywhere;
   container-type: inline-size;
 }
-.serverEngagement .engagementSection,
-.serverEngagement .engagementLabel,
-.engagementHubMessages:not([hidden]),
-.engagementPrivacy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
-}
-.serverEngagement .engagementSection + .engagementSection,
-.engagementEmbed {
-  border-top: 1px solid var(--border-subtle);
-  padding-top: var(--space-24);
-}
+.serverEngagement > :is(section, div) + :is(section, div) { border-top: 1px solid var(--border-strong); padding-top: 40px; }
+.engagementIntro { margin-top: 8px; }
+.engagementIdle { margin-top: 16px; }
+.serverEngagement .engagementLabel, .engagementHubMessages, .engagementPrivacy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.engagementEmbed { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
 .serverEngagement .engagementLabel { gap: var(--space-4); }
+.engagementChevron { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.engagementChevron svg { transition: transform .2s ease-out; }
+.engagementExpand[aria-expanded="false"] svg { transform: rotateX(180deg); }
 .engagementLabel > .selectFieldContainer,
 .engagementCopy p + p { margin-top: var(--space-4); }
 .engagementLabel a { color: var(--text-link); }
@@ -40,7 +34,6 @@
   cursor: pointer;
   gap: var(--space-12);
 }
-.engagementExpand > svg { flex: none; }
 .engagementExpand .engagementLabel > span:first-child,
 .engagementChannel {
   display: flex;
@@ -51,7 +44,7 @@
 .engagementColumns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: 20px;
 }
 .engagementSystemChannel { align-items: center; }
 .engagementChannel > svg { flex: none; color: var(--icon-subtle); }

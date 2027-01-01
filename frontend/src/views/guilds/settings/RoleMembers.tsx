@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Checkbox, ConfirmModal, Modal, Popout, SearchBar, Text, openContextMenu } from "@/components/common";
+import { Button, Checkbox, ConfirmModal, Modal, Popout, SearchBar, Text, openContextMenu, Avatar, Tooltip } from "@/components/common";
 import type { Role } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { CircleXIcon, GroupIcon, XSmallIcon } from "@/icons";
+import { CircleXIcon, GroupIcon } from "@/icons";
 import { MAX_ROLE_ADDITIONS, addRoleMembers, changeRoleMember, loadRoleMembers } from "@/stores/actions/roleMembers";
 import { getMember } from "@/stores/member";
 import { useRolePreview } from "@/stores/rolePreview";
 import { getUser } from "@/stores/user";
+import { displayAvatarURL } from "@/utils/cdn";
 import { displayName } from "@/utils/names";
+import { InlineNotice } from "@/views/settings/ui";
 import { UserContextMenu, UserPopout } from "@/views/profile";
 import { PersonLabel, RoleMemberList, useRolePeople, type RolePerson } from "./RoleMemberList";
+import { TagSearch } from "./TagSearch";
 
 interface Props {
   guildId: string;
@@ -58,17 +61,19 @@ function AddMembers({ guildId, role, close }: Pick<Props, "guildId" | "role"> & 
       <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
       <Button submitting={busy} disabled={stale || !selected.length} onClick={() => void submit()}>{t("OYkgVk")}</Button>
     </>}>
-    {!!selected.length && <div className="guildRoleChips">{selected.map((id) => {
-      const name = displayName(getUser(id), getMember(guildId, id)) || id;
-      return <button key={id} type="button" className="wc-focus-ring" disabled={busy} onClick={() => toggle(id)}
-        aria-label={`${t("7sFNfW")} ${name}`}><span>{name}</span><XSmallIcon size="xs" /></button>;
-    })}</div>}
-    <SearchBar query={query} onChange={setQuery} placeholder={t("vMiCaQ")} autoFocus />
+    <TagSearch tags={selected.map((id) => {
+      const user = getUser(id), member = getMember(guildId, id);
+      return { id, name: displayName(user, member) || id, icon: user && <Avatar size={16} src={displayAvatarURL(user, member, guildId, false, 16)} aria-hidden /> };
+    })} query={query} onQuery={setQuery} placeholder={t("vMiCaQ")} disabled={busy} onRemove={toggle} />
     {(error || stale) && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{t(stale ? "RW4lJz" : "iLdiqY")}</Text>}
+    <Text variant="body-sm/medium" className="guildRoleAddTitle">{t("9Oq93m")}</Text>
     <RoleMemberList key={query} rows={rows} empty={<Text variant="body-sm/normal" color="text-muted">{t("FVJt+8")}</Text>}>
       {(person) => {
         const id = person.user.id, checked = selected.includes(id);
-        return <Checkbox checked={checked} disabled={busy || (!checked && full)} onChange={() => toggle(id)}><PersonLabel person={person} /></Checkbox>;
+        const disabled = busy || (!checked && full);
+        return <button type="button" role="checkbox" className="guildRoleChoice wc-focus-ring" aria-checked={checked} disabled={disabled} onClick={() => { toggle(id); setQuery(""); }}>
+          <PersonLabel person={person} /><Checkbox checked={checked} disabled={disabled} displayOnly />
+        </button>;
       }}
     </RoleMemberList>
   </Modal>;
@@ -108,17 +113,17 @@ export function RoleMembers({ guildId, role, locked, count }: Props) {
       <SearchBar query={query} onChange={setQuery} placeholder={t("pYHobK")} />
       <Button size="small" onClick={add} disabled={disabled || busy} title={disabled ? t("wkrQaK") : undefined}>{t("cHszXg")}</Button>
     </div>
-    {(incomplete || (count != null && count > people.length)) && <Text className="guildRoleIncomplete" variant="body-sm/normal" role="status">{t("RQxHZ8")}</Text>}
+    {(incomplete || (count != null && count > people.length)) && <InlineNotice>{t("RQxHZ8")}</InlineNotice>}
     {error && <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{t("iLdiqY")}</Text>}
     <RoleMemberList key={query} rows={rows} empty={empty}>{(person) => <>
       <Popout position="left" renderPopout={({ closePopout }) => <UserPopout userId={person.user.id} guildId={guildId} onClose={closePopout} />}>
         <button type="button" className="guildRoleProfile wc-focus-ring" onContextMenu={(e) => openContextMenu(e, (close) =>
           <UserContextMenu user={person.user} guildId={guildId} onClose={close} />)}><PersonLabel person={person} /></button>
       </Popout>
-      <button type="button" className="guildRoleRemove wc-focus-ring" aria-label={`${t("7sFNfW")} ${person.name}`} title={t(disabled ? "wkrQaK" : "7sFNfW")}
+      <Tooltip text={t(disabled ? "wkrQaK" : "7sFNfW")} labelChild={false}><button type="button" className="guildRoleRemove wc-focus-ring" aria-label={`${t("7sFNfW")} ${person.name}`}
         disabled={disabled || busy} onClick={(event) => event.shiftKey ? void remove(person, role) : setRemoving({ person, role })}>
         <CircleXIcon size="xs" />
-      </button>
+      </button></Tooltip>
     </>}</RoleMemberList>
     {adding && !disabled && <AddMembers guildId={guildId} role={adding} close={() => setAdding(undefined)} />}
     {removing && !disabled && <ConfirmModal title={t("7sFNfW")} cancelText={t("ETE/oC")} confirmText={t("N86XcP")} variant="danger"

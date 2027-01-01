@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Modal, Select, Spinner, Text, TextInput, type SelectOption } from "@/components/common";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Button, Modal, Select, Spinner, Text, TextButton, TextInput, type SelectOption } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
+import { StepIndicator } from "./SetupSteps";
 import type { ApplicationRecord, GameRecord } from "@/discord/games";
-import type { Channel } from "@/discord/types";
+import type { Channel, Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { ExperimentalGameControllerLinkIcon, TextIcon } from "@/icons";
 import { linkableChannel, loadOrganizationChoices, type OrganizationChoices } from "@/stores/actions/serverLinkedGame";
@@ -14,7 +16,10 @@ import { applicationGrantId, loadApplicationAuthorization, useApplicationAuthori
 import { connectionApplication, getApplication, useApplications } from "@/stores/applications";
 import { useGameApplicationCommands } from "@/stores/gameApplications";
 import { useChannelTree, useGuildChannels } from "@/stores/channel";
+import { useCurrentUser } from "@/stores/user";
+import { userAvatarURL } from "@/utils/cdn";
 import { snowflake } from "@/utils/snowflake";
+import { ServerIcon } from "@/views/settings/ServerIcon";
 import type { ServerEditorProps } from "./ServerEditor";
 import { GameIcon, LinkedChannels, LinkedRoles, LinkedSection, OrganizationIdentity } from "./ServerLinkedGameDetails";
 
@@ -73,6 +78,15 @@ function Review({ org, links, channels, displayNoun, game, app }: SelectionProps
   </div>;
 }
 
+function LinkArt({ game, children }: { game: GameRecord; children: ReactNode }) {
+  return <div className="linkedGameArt"><GameIcon game={game} size={96} /><span className="linkedGameDots"><i /><i /><i /></span>{children}</div>;
+}
+
+export function LinkedNotice({ guild, game, name, displayNoun, close }: { guild: Guild; game: GameRecord; name: string; displayNoun: string; close(): void }) {
+  return <IllustratedModal graphic={<LinkArt game={game}><ServerIcon id={guild.id} size={90} /></LinkArt>} title={t("LicF4i", { gameOrganizationName: name })}
+    subtitle={t("kD0uzP", { displayNoun, gameName: game.name })} onClose={close} footer={<Button onClick={close}>{t("NX+WJN")}</Button>} />;
+}
+
 interface GameProps extends Pick<ServerEditorProps, "guild" | "busy"> {
   setSaving(saving: boolean): void;
   onLinked(data: LinkedGame): void;
@@ -118,15 +132,12 @@ function Wizard({ guild, game, app, busy, setSaving, onLinked, close }: GameProp
     } catch { if (current.current) setFailed(true); }
     finally { if (current.current) setSaving(false); }
   }
-  return <Modal title={title} subtitle={subtitle} dismissable={!busy} onClose={close} size="small" footer={<>
-    {first ? <Button variant="secondary" onClick={close}>{t("4gTnU0")}</Button> :
-      <Button variant="secondary" disabled={busy} onClick={() => setStep(last && hasChannels ? "channels" : "organization")}>{t("13/7kX")}</Button>}
-    <Button disabled={!ready} submitting={busy} onClick={() => void next()}>{last ? t("PzMRNg", values) : t("PDTjLN")}</Button>
-  </>}>
-    <div className="linkedGameStepLabel">
-      <Text variant="body-xs/medium" color="text-subtle">{t("fHz6eR", { number, total })}</Text>
-      <progress value={number} max={total + 1} aria-label={t("fHz6eR", { number, total })} />
-    </div>
+  const back = <TextButton variant="secondary" disabled={busy} onClick={() => setStep(last && hasChannels ? "channels" : "organization")}>{t("13/7kX")}</TextButton>;
+  return <Modal aria-label={title} title={<><StepIndicator number={number} total={total} />{title}</>} subtitle={subtitle} dismissable={!busy} onClose={close}
+    footerInput={first ? undefined : back} footer={<>
+      {first && <Button variant="secondary" onClick={close}>{t("4gTnU0")}</Button>}
+      <Button disabled={!ready} submitting={busy} onClick={() => void next()}>{last ? t("PzMRNg", values) : t("PDTjLN")}</Button>
+    </>}>
     {first && <div className="linkedGameChoices">{!choices ? <Spinner /> : choices.organizations.map((item) => {
       const restriction = linkRestriction(item);
       const selected = org === item;
@@ -148,6 +159,7 @@ function LinkUnavailable({ gameName, close }: { gameName: string; close(): void 
 
 function LinkAccount({ applicationId, game, close, onStarted }: { applicationId: string; game: GameRecord; close(): void; onStarted(): void }) {
   const { canStartAuthorization, authorizationResolved, startAuthorization } = useGameApplicationCommands(applicationId);
+  const user = useCurrentUser();
   const request = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "busy" | "error">("idle");
   useLayoutEffect(() => () => request.current?.abort(), []);
@@ -164,7 +176,8 @@ function LinkAccount({ applicationId, game, close, onStarted }: { applicationId:
       if (!signal.aborted) setStatus(error instanceof DOMException && error.name === "AbortError" ? "idle" : "error");
     } finally { request.current = null; }
   }
-  return <Modal title={t("a1DdcF", { displayNoun: "GUILD", gameName: game.name })} subtitle={t("fWZFoB", { displayNoun: "GUILD" })} size="small" onClose={close}
+  const graphic = <LinkArt game={game}>{user && <img src={userAvatarURL(user, false, 96)} width={96} height={96} alt={user.username} />}</LinkArt>;
+  return <IllustratedModal graphic={graphic} title={t("a1DdcF", { displayNoun: "GUILD", gameName: game.name })} subtitle={t("fWZFoB", { displayNoun: "GUILD" })} onClose={close}
     footer={<Button icon={ExperimentalGameControllerLinkIcon} submitting={status === "busy" || !authorizationResolved} onClick={() => void link()}>{t("qD9GKX")}</Button>} />;
 }
 

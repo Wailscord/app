@@ -1,7 +1,33 @@
-.assignmentTags, .assignmentTags button, .assignmentTarget { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.assignmentTags { flex-wrap: wrap; margin-bottom: 4px; }
-.assignmentTags button { background: var(--background-mod-normal); color: var(--text-default); border-radius: var(--radius-sm); padding: 4px 8px; max-width: 100%; overflow-wrap: anywhere; }
-.assignmentTags svg, .assignmentTarget svg { flex: none; }
-.selectDropdown .assignmentTarget[data-child=true] { padding-inline-start: 16px; }
+.assignmentInput {
+  box-sizing: border-box; display: flex; flex-wrap: wrap; max-height: 98px; padding: 1px; overflow: hidden auto;
+  background: var(--input-background-default); border: 1px solid var(--input-border-default); border-radius: var(--radius-sm); cursor: text;
+}
+.assignmentInput:focus-within { border-color: var(--input-border-active); }
+.assignmentInput[data-disabled] { opacity: .3; cursor: not-allowed; }
+.assignmentInput input {
+  box-sizing: border-box; flex: 1; min-width: 48px; height: 30px; margin: 1px; padding: 0 8px; border: 0; outline: 0;
+  background: transparent; color: var(--text-default); font-size: 16px; line-height: 32px;
+}
+.assignmentInput input::placeholder { color: var(--input-placeholder-text-default); }
+.assignmentInput button + input { height: 26px; margin: 3px 0 3px 3px; line-height: 24px; }
+.assignmentInput button {
+  box-sizing: border-box; display: flex; align-items: center; max-width: calc(100% - 6px); height: 26px; margin-block: 3px; margin-inline-start: 3px; padding: 0 8px;
+  background: var(--background-mod-normal); border: 1px solid var(--border-subtle); border-radius: 5px; color: var(--text-default); cursor: pointer;
+}
+.assignmentInput button:hover { background: var(--background-mod-strong); }
+.assignmentInput button > svg { flex: none; margin-inline-start: 4px; }
+.assignmentTarget { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; font-size: 14px; font-weight: var(--font-weight-medium); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.assignmentTarget svg { flex: none; color: var(--text-muted); }
 .assignmentDot { flex: 0 0 12px; height: 12px; border-radius: 50%; }
-.assignmentPicker .searchableSelect { margin-bottom: 4px; }
+.assignmentResults {
+  box-sizing: border-box; max-height: min(260px, 50vh); padding: 8px 12px 16px; overflow: hidden auto; background: var(--background-surface-high);
+  border: 1px solid var(--background-base-lowest); border-radius: 0 0 5px 5px; box-shadow: var(--shadow-border), var(--shadow-high); pointer-events: auto;
+}
+.assignmentResults > * + * { margin-top: 8px; }
+.assignmentResults hr { height: 1px; margin-block: 12px; border: 0; background: var(--border-subtle); }
+.assignmentResult { display: flex; height: 26px; cursor: pointer; }
+.assignmentResult .assignmentTarget { padding: 4px; background: var(--interactive-background-hover); border-radius: 4px; }
+.assignmentResult .assignmentTarget[data-child="true"] { margin-inline-start: 12px; }
+.assignmentResult:is(:hover, [data-active]) .assignmentTarget { background: var(--interactive-background-selected); }
+.assignmentHint { padding: 4px 0; }
+.phone .assignmentResult { height: 40px; }

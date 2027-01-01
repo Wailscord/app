@@ -15,7 +15,10 @@ import { useAccess } from "@/stores/channelAccess";
 import { onDispatch } from "@/stores/dispatcher";
 import { emojiURL } from "@/utils/cdn";
 import type { RoleListing } from "@/views/roleSubscriptions/data";
+import { InlineNotice } from "@/views/settings/ui";
 import { EmojiTable } from "./EmojiTable";
+import { Fieldset } from "./fields";
+import { TierBadge } from "./TierRows";
 import "./serverCreatorEmoji.css";
 
 type Dialog = { emoji: Emoji & { id: string } } | { image: string; name: string };
@@ -40,7 +43,7 @@ function EmojiAccess({ dialog, choices, disabled, saving, error, close, save }: 
     </div>
     <div className="creatorEmojiChoices">
       <Checkbox checked={all} disabled={disabled || !choices.length} onChange={(checked) => setSelected(new Set(checked ? choices.map((tier) => tier.role_id) : []))}>
-        <Text tag="span" variant="body-md/semibold" color="text-strong">{t("Ve/y5z")}</Text>
+        <Text tag="span" variant="body-md/semibold" color="interactive-text-active">{t("Ve/y5z")}</Text>
       </Checkbox>
       {!choices.length && <Text variant="body-sm/normal" color="text-subtle">{t("SpxYoT")}</Text>}
       {choices.map((tier) => <Checkbox key={tier.role_id} disabled={disabled} checked={selected.has(tier.role_id)} onChange={(checked) => {
@@ -49,10 +52,10 @@ function EmojiAccess({ dialog, choices, disabled, saving, error, close, save }: 
         else next.delete(tier.role_id);
         setSelected(next);
       }}>
-        {tier.name}{tier.archived && <Text tag="span" className="creatorEmojiArchive" variant="body-xs/semibold">{t("nhbtEl")}</Text>}
+        <span className="creatorEmojiTier"><Text tag="span" variant="body-md/normal" color="interactive-text-active">{tier.name}</Text>{tier.archived && <TierBadge text={t("nhbtEl")} />}</span>
       </Checkbox>)}
     </div>
-    {error && <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{error}</Text>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
   </Modal>;
 }
 
@@ -161,18 +164,13 @@ export default function ServerCreatorEmoji({ guild, groups, session, readOnly, b
       <Button id={ids.controlId} aria-describedby={ids.descriptionId} disabled={uploadDisabled} submitting={pending === "file" || (pending === "save" && !!dialog && "image" in dialog)}
         onClick={() => picker.current?.click()}>{t("AuPtov")}</Button>
     </Field>
-    {!dialog && error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}
-    <fieldset className="creatorEmojiList">
-      <Text tag="legend" variant="body-lg/medium" color="text-strong">{t("lu1ZQ2")}</Text>
-      <Text variant="body-sm/normal">{t("sgL8sI", { count: slots })}</Text>
-      {load === "failed" && <div className="creatorEmojiError">
-        <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("4sILBU")}</Text>
-        <Button size="small" variant="link" onClick={retry}>{t("w3ND8L")}</Button>
-      </div>}
+    {!dialog && error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
+    <div className="creatorEmojiList"><Fieldset title={t("lu1ZQ2")} description={t("sgL8sI", { count: slots })}>
+      {load === "failed" && <InlineNotice type="critical" role="alert" action={{ text: t("w3ND8L"), onClick: retry }}>{t("4sILBU")}</InlineNotice>}
       {!emojis.length ? (load === "loading" ? <Spinner type="spinningCircle" /> : load === "ready" && <EmptyState title={t("SpxYoT")} />) :
         <EmojiTable guildId={guild.id} emojis={emojis} canEdit={readOnly ? undefined : access.canEdit} disabled={disabled}
           edit={(emoji) => { setError(""); setDialog({ emoji }); }} rename={(emoji, name) => save({ emoji, name })} remove={(emoji) => save({ emoji, remove: true })} onEditing={setRenaming} />}
-    </fieldset>
+    </Fieldset></div>
     {dialog && <EmojiAccess dialog={dialog} choices={choices} saving={pending === "save"} error={error}
       disabled={"image" in dialog ? uploadDisabled : disabled || !target || !access.canEdit(target)}
       close={() => { setDialog(undefined); setError(""); }} save={save} />}

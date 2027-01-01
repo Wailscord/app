@@ -1,5 +1,6 @@
-import { useId, useRef, useState } from "react";
-import { Button, Modal, Text, TextArea, TextInput } from "@/components/common";
+import { FileField } from "./fields";
+import { useId, useState } from "react";
+import { Button, Modal, Text, TextArea, TextInput, Field, useFieldIds } from "@/components/common";
 import type { Guild, Sticker, StickerItem } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { ImagePlusIcon } from "@/icons";
@@ -55,25 +56,16 @@ function StickerPreviews({ sticker, artwork, failed }: { sticker?: Sticker; artw
   const preview = artwork?.preview ?? sticker;
   return <div className="stickerPreviewRow">
     {(["qOsjZh", "YC5NAI"] as const).map((label) => <div key={label} role="img" aria-label={t(label)} className="stickerPreviewPane">
-      {preview ? <StickerImage sticker={preview} size={160} play src={artwork?.src} onError={artwork ? failed : undefined} /> : <ImagePlusIcon width={40} height={40} />}
+      {preview ? <StickerImage sticker={preview} size={160} play src={artwork?.src} onError={artwork ? failed : undefined} /> : <ImagePlusIcon size="lg" />}
     </div>)}
   </div>;
 }
 
 function StickerFileField({ sticker, artwork, busy, choose }: { sticker?: Sticker; artwork?: Artwork; busy: boolean; choose(file: File): void }) {
-  const picker = useRef<HTMLInputElement>(null);
-  const extension = sticker ? ["", "webp", "png", "json", "gif"][sticker.format_type ?? 1] : "";
-  return <>
-    <TextInput label={t(sticker ? "wp36sx" : "AM3mzX")} placeholder={t("rUYLJ4")} required={!sticker}
-      readOnly disabled={!!sticker || busy} value={sticker ? `${sticker.name}.${extension}` : artwork?.file.name ?? ""}
-      onClick={() => picker.current?.click()} trailing={!sticker && <Button size="small" variant="secondary" disabled={busy}
-        onClick={() => picker.current?.click()}>{t("xEnDUa")}</Button>} />
-    {!sticker && <input hidden ref={picker} type="file" accept=".json,.png,.apng,.gif,.jpg,.jpeg" onChange={(event) => {
-      const file = event.currentTarget.files?.[0];
-      event.currentTarget.value = "";
-      if (file) choose(file);
-    }} />}
-  </>;
+  if (!sticker) return <FileField label={t("AM3mzX")} name={artwork?.file.name} placeholder={t("rUYLJ4")} button={t("xEnDUa")}
+    accept=".json,.png,.apng,.gif,.jpg,.jpeg" disabled={busy} choose={choose} />;
+  const extension = ["", "webp", "png", "json", "gif"][sticker.format_type ?? 1];
+  return <TextInput label={t("wp36sx")} required disabled value={`${sticker.name}.${extension}`} />;
 }
 
 interface FormProps {
@@ -84,7 +76,7 @@ interface FormProps {
 }
 
 function StickerForm({ guild, access, sticker, close }: FormProps) {
-  const id = useId();
+  const id = useId(), preview = useFieldIds();
   const [name, setName] = useState(sticker?.name ?? "");
   const [tags, setTags] = useState(() => nameToSurrogate(sticker?.tags ?? "") || sticker?.tags || "");
   const [description, setDescription] = useState(sticker?.description ?? "");
@@ -125,18 +117,17 @@ function StickerForm({ guild, access, sticker, close }: FormProps) {
     <Button variant="secondary" disabled={saving} onClick={close}>{t("oEAioF")}</Button>
     <Button form={id} type="submit" submitting={saving} disabled={!valid || reading}>{t(sticker ? "Arwnev" : "3UB9ad")}</Button>
   </>;
-  return <Modal className="stickerDialog" size="large" paddingSize="lg" title={t(sticker ? "bt75uw" : "yxVsBJ")}
-    subtitle={!sticker && t(access.allowLottie ? "alYXBF" : "kpcMft", { fileSize: access.fileSize })}
+  return <Modal title={t("yxVsBJ")}
+    subtitle={t(access.allowLottie ? "alYXBF" : "kpcMft", { fileSize: access.fileSize })}
     footer={footer} dismissable={!saving} onClose={close}>
     <form className="stickerForm" id={id} onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      <Text variant="body-md/medium" color="text-strong">{t("gjdiKE")}</Text>
-      <StickerPreviews sticker={sticker} artwork={artwork} failed={() => { setArtwork(undefined); setError(t("/WIYNX")); }} />
+      <Field ids={preview} label={t("gjdiKE")}>
+        <StickerPreviews sticker={sticker} artwork={artwork} failed={() => { setArtwork(undefined); setError(t("/WIYNX")); }} />
+      </Field>
       <StickerFileField sticker={sticker} artwork={artwork} busy={busy} choose={choose} />
-      <div className="stickerMetadata">
-        <RelatedEmoji guild={guild} value={tags} change={setTags} disabled={saving} required />
-        <TextInput label={t("0VRh6n")} required maxLength={30} minLength={2} placeholder={t("3fGttT")} disabled={saving} value={name} onChange={setName} />
-      </div>
-      <TextArea label={t("uGccej")} rows={2} helperText={t("S6jlDj")} placeholder={t("zwR0fa")} maxLength={100} minLength={2} disabled={saving} value={description} onChange={setDescription} />
+      <RelatedEmoji guild={guild} value={tags} change={setTags} disabled={saving} required />
+      <TextInput label={t("0VRh6n")} required maxLength={30} minLength={2} placeholder={t("3fGttT")} disabled={saving} value={name} onChange={setName} />
+      <TextArea label={t("uGccej")} helperText={t("S6jlDj")} placeholder={t("zwR0fa")} maxLength={100} minLength={2} disabled={saving} value={description} onChange={setDescription} />
       {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}
     </form>
   </Modal>;

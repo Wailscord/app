@@ -98,9 +98,11 @@
 .obPromptAnswer[data-drop=before]::after { inset-inline: -5px auto; }
 .obPromptAnswer[data-drop=after]::after { inset-inline: auto -5px; }
 
-.obPromptAnswerModal .modalActionBarTrailing { width: 100%; justify-content: flex-end; }
-.obPromptAnswerModal .obPromptRemove { color: var(--text-feedback-critical); margin-inline-end: auto; }
-.obPromptEmoji button:not(.button) { padding: 6px; border-radius: var(--radius-sm); color: var(--interactive-text-default); background: var(--background-base-lowest); }
+.obPromptEmoji { position: relative; width: 40px; }
+.obPromptEmoji > button:first-child { box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--background-base-lowest); border-radius: var(--radius-xs); color: var(--interactive-text-default); background: var(--background-mod-normal); }
+.obPromptEmojiRemove { position: absolute; top: -4px; inset-inline-end: -4px; display: flex; padding: 0; background: none; color: var(--icon-subtle); opacity: 0; }
+.obPromptEmojiRemove:hover { color: var(--icon-strong); }
+.obPromptEmoji:is(:hover, :focus-within) .obPromptEmojiRemove, .phone .obPromptEmojiRemove { opacity: 1; }
 .obPromptNotice { padding: 8px; background: hsl(var(--yellow-300-hsl) / .1); border-radius: var(--radius-xs); border: 1px solid var(--status-warning-background); }
 .obPromptExplainer { gap: 24px; }
 .obPromptExplainer > div { display: flex; gap: 16px; }

@@ -111,8 +111,7 @@
 .onboardGuideForm > div { display: flex; flex-direction: column; gap: 8px; }
 .onboardGuideForm > div + div { border-top: 1px solid var(--border-subtle); margin-top: 24px; padding-top: 24px; }
 .onboardGuideSplit { display: flex; justify-content: space-between; gap: 12px; }
-.onboardGuideRequired { color: var(--text-feedback-critical); }
-.onboardGuideRemove { margin-inline-end: auto; }
+.onboardGuideRequired { color: var(--text-feedback-critical); font-size: 16px; }
 @media (max-width: 980px) {
   .onboardGuide { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .onboardGuide > div:first-child { padding-inline-end: 0; }

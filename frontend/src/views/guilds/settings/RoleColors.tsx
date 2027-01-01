@@ -1,3 +1,4 @@
+import { InfoBox } from "./fields";
 import { useState } from "react";
 import { Button, cx, FormItem, Popout, Text } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
@@ -91,7 +92,7 @@ function UnlockStyles({ guildId, disabled }: { guildId: string; disabled: boolea
       <Text variant="body-xs/medium">{t("FJZeZF")}</Text>
       {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("ZF3EfP")}</Text>}
     </div>
-    <Button size="small" icon={BoostGemIcon} disabled={disabled} onClick={unlock}>{t("+7XY31")}</Button>
+    <Button variant="expressive" icon={BoostGemIcon} disabled={disabled} onClick={unlock}>{t("+7XY31")}</Button>
   </div>;
 }
 
@@ -122,7 +123,7 @@ export function RoleColorsEditor({ guildId, role, enhanced, colors, disabled, on
       </div>
       {!enhanced && <UnlockStyles guildId={guildId} disabled={disabled} />}
     </FormItem>
-    {style === "holographic" ? <Text className="guildStyleInfo" variant="body-xs/medium">{t("tBhCyr")}</Text> :
+    {style === "holographic" ? <div className="guildStyleInfo"><InfoBox>{t("tBhCyr")}</InfoBox></div> :
       <FormItem title={t("1F6FzL")} required description={t("9UCxlf")}>
         {style === "gradient" ? <GradientPicker {...{ colors, disabled, onChange }} /> :
           <GuildColorPicker label={t("1F6FzL")} defaultColor={defaultRoleColor} color={colors.primary_color || defaultRoleColor}

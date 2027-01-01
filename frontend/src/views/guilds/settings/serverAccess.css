@@ -10,56 +10,60 @@
 }
 .serverAccessSections > :not(:first-child, :nth-child(2)) {
   border-top: 1px solid var(--border-subtle);
-  padding-top: var(--space-24);
+  padding-top: var(--space-32);
 }
 .serverAccessSections a { color: var(--text-link); }
 .serverAccessSections a:hover { text-decoration: underline; }
 .serverAccessSections .baseSettingWrapper { min-height: 0; }
-.serverAccessModes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: var(--space-12);
-  margin-top: var(--space-16);
-}
-.serverAccessOption {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  align-items: flex-start;
-  padding: var(--space-16);
-  border-radius: var(--radius-md);
-  background: var(--background-mod-subtle);
-  color: var(--interactive-text-default);
-  cursor: pointer;
-}
+.serverAccessHint { margin-top: 8px; }
+.serverAccessIntro { margin: 8px 0; }
+.serverAccessModes { display: flex; gap: var(--space-8); margin-top: var(--space-16); padding: var(--space-8); border: 1px solid var(--border-muted); border-radius: var(--radius-md); background: var(--background-base-lower); }
+.serverAccessOption { position: relative; display: flex; flex: 1 1 100%; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; padding: 12px 16px; border: 1px solid transparent; border-radius: 8px; color: var(--interactive-text-default); text-align: center; cursor: pointer; transition: background-color .1s ease; }
 .serverAccessOption[data-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.serverAccessOption[data-disabled="false"]:hover { background: var(--background-mod-normal); }
-.serverAccessOption[data-active="true"] {
-  color: var(--interactive-text-active);
-  background: var(--background-mod-normal);
-  box-shadow: inset 0 0 0 2px var(--brand-500);
-}
+.serverAccessOption:hover { background: var(--background-mod-subtle); }
+.serverAccessOption[data-disabled="true"]:hover { background: var(--background-mod-muted); }
+.serverAccessOption[data-active="true"] { color: var(--interactive-text-active); background: var(--background-mod-normal); border-color: var(--border-normal); }
 .serverAccessOption:has(:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+.phone .serverAccessModes { flex-direction: column; }
 .serverAccessFields { display: flex; flex-direction: column; min-width: 0; gap: var(--space-12); }
 .serverAccessFields > .button { align-self: flex-start; }
-.serverAccessRules, .serverAccessQuestions { margin-top: var(--space-16); }
-.serverAccessRules > [data-text-variant] { margin-bottom: var(--space-8); }
+.serverAccessRules { margin-top: 24px; padding: 16px; border-radius: 8px; background: var(--background-base-lower); }
 .serverAccessRules[inert] { opacity: .5; }
-.serverAccessRow, .serverAccessType, .serverAccessPills {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.serverAccessPills { flex-wrap: wrap; }
-.serverAccessPills .button { border-radius: 100px; height: auto; min-height: 28px; white-space: normal; }
-.serverAccessQuestions .serverAccessRow {
-  background: var(--background-mod-subtle);
-  padding: var(--space-12) var(--space-8);
-  border-radius: var(--radius-sm);
-}
+.serverAccessRules .serverAccessFields { margin-top: 12px; }
+.serverAccessQuestions { gap: 8px; margin-top: 24px; }
+.serverAccessExamples { margin-top: 12px; margin-bottom: -4px; }
+.serverAccessQuestions .serverAccessExamples { margin: 16px 0 0; }
+.serverAccessRow { position: relative; display: flex; align-items: center; gap: 8px; }
+.serverAccessPills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.serverAccessPill { padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-round); background: var(--background-base-lower); cursor: pointer; text-align: start; }
+.serverAccessRules .serverAccessPill { background: var(--background-base-lowest); }
+.serverAccessPill:hover { background: var(--interactive-background-hover); }
+.serverAccessPill[aria-disabled="true"] { opacity: .8; cursor: not-allowed; }
+.serverAccessPreview { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; color: var(--text-brand); cursor: pointer; }
+.serverAccessPreview:hover { text-decoration: underline; }
+.serverAccessAdd { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 12px 24px; border: 2px dashed var(--border-subtle); border-radius: 8px; background: none; color: var(--interactive-text-active); cursor: pointer; }
+.serverAccessAdd:hover { border-color: var(--border-strong); }
+.serverAccessAddChoice { display: flex; align-items: center; gap: 8px; }
+.serverAccessRadio { flex: none; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--interactive-text-default); border-radius: 50%; }
 .serverAccessGrow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.serverAccessType { gap: var(--space-4); margin-top: var(--space-4); }
+.serverAccessEntry { position: relative; }
+.serverAccessEntry .button { position: absolute; z-index: 1; top: 50%; inset-inline-end: 8px; translate: 0 -50%; opacity: 0; transition: opacity .2s ease-in-out; }
+.serverAccessEntry:hover .button, .serverAccessEntry .button:focus-visible { opacity: 1; }
+.serverAccessEntry :is(.textInput, .textArea) { padding-inline-end: 44px; }
+.serverAccessQuestion { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 8px; background: var(--background-mod-subtle); overflow-wrap: anywhere; }
+.serverAccessType { flex: none; display: flex; align-items: center; gap: 4px; color: var(--interactive-text-default); }
+.serverAccessQuestions .serverAccessDrag { position: absolute; inset-inline-start: -25px; }
+.serverAccessQuestions .serverAccessDrag > svg { opacity: 0; }
+.serverAccessQuestions .serverAccessRow:hover .serverAccessDrag > svg { opacity: 1; }
+.serverAccessActions { position: absolute; inset-inline-start: 100%; display: flex; gap: 8px; padding: 8px; opacity: 0; }
+.serverAccessRow:is(:hover, :focus-within) .serverAccessActions { opacity: 1; }
+.serverAccessActions button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 16px; background: var(--background-base-lowest); color: var(--interactive-text-default); cursor: pointer; }
+.serverAccessActions button:hover { color: var(--interactive-text-hover); }
+.serverAccessConsent { background: var(--background-base-lower); border-radius: var(--radius-sm); }
+.serverAccessConsent.labeled { padding: 12px 16px 12px calc(16px + var(--custom-checkbox-text-start)); }
+.serverAccessConsent.labeled .checkboxIndicator { inset-block-start: 12px; inset-inline-start: 16px; }
+:is(.phone .serverAccessActions, .phone .serverAccessQuestions .serverAccessDrag) { position: static; opacity: 1; }
+@media (hover: none) { .serverAccessEntry .button, .serverAccessActions { opacity: 1; } }
 .serverAccessDrag {
   cursor: grab;
   position: relative;
@@ -78,8 +82,13 @@
 .serverAccessDrag:focus-within .button { opacity: 1; pointer-events: auto; }
 .serverAccessDrag:focus-within > svg { visibility: hidden; }
 .serverAccessRow[data-target] { box-shadow: 0 -2px var(--border-focus); }
-.serverAccessColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: var(--space-20); }
+.serverAccessColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: 32px; }
+.serverAccessColumns .serverAccessFields { gap: 16px; }
+.serverAccessRecruit { position: relative; height: 100px; overflow: hidden; }
+.serverAccessRecruit::before { content: ""; position: absolute; z-index: 2; inset: 0; background: linear-gradient(180deg, var(--background-base-low) 0, transparent 70%); pointer-events: none; }
+.serverAccessColumns .discovery-profile { position: absolute; bottom: 0; }
 .serverAccessColumns .discovery-profile, .serverAccessListing { width: 100%; max-height: none; align-self: start; }
+.serverAccessListing { width: 100%; max-height: none; align-self: start; }
 .serverAccessListing { border-radius: var(--radius-md); background: var(--background-surface-highest); overflow: hidden; padding-bottom: var(--space-16); }
 .serverAccessListing > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .serverAccessListing > :not(img) { margin: var(--space-12) var(--space-16) 0; }

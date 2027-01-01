@@ -1,3 +1,4 @@
+import type { ServerEditorProps } from "./ServerEditor";
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button, SearchBar, Spinner, Text, useEscapeLayer } from "@/components/common";
@@ -30,9 +31,10 @@ import { DiscoveryCoachmark } from "@/components/common/DiscoveryCoachmark";
 import { dismissCommandMigration, migrateCommandScope, useCommandMigration } from "@/stores/actions/commandMigration";
 import { can } from "@/stores/permission";
 import { Permissions } from "@/utils/permissions";
+import { useRefuse } from "./SaveBar";
 import "./integrations.css";
 
-interface Props { guild: Guild; directory(): void; busy: boolean; initialAppId?: string; initialPage?: "links"; resetScroll(): void }
+interface Props extends Pick<ServerEditorProps, "onState"> { guild: Guild; directory(): void; closeSettings(): void; busy: boolean; initialAppId?: string; initialPage?: "links"; resetScroll(): void }
 type Page = "overview" | "webhooks" | "followed" | "links" | "twitch" | "youtube" | { appId: string };
 const titles = { overview: "s69NLF", webhooks: "xOg4SP", followed: "OrV60r", links: "tqtDXC", twitch: "q4pBG3", youtube: "aS6cK4" } as const;
 const VERIFIED_BOT = 1 << 16;
@@ -95,7 +97,7 @@ function Apps({ guild, apps, hooks, open, busy, directory }: Pick<Props, "guild"
     const section = separate && application.conjure_project_id != null ? projects : normal;
     section.push(<IntegrationRow key={id} name={application.name} icon={<AppIcon app={application} size={48} />}
       details={<><ClockIcon size="xs" />{info}<AppFeatures row={row} webhooks={hooks.applications.get(application.id)?.length ?? 0} /></>} onClick={() => open({ appId: application.id })}
-      trailing={<><span ref={row === unmigrated ? first : undefined}><Text tag="span" variant="body-sm/normal">{t("Z/qRnM")}</Text></span><ChevronSmallRightIcon size="xs" /></>} />);
+      trailing={<><span ref={row === unmigrated ? first : undefined}><Text tag="span" variant="body-sm/normal">{t("Z/qRnM")}</Text></span><ChevronSmallRightIcon size="custom" width={10} height={10} /></>} />);
   }
   const search = apps.size > 4 && <SearchBar className="integrationSearch" query={query} onChange={setQuery} placeholder={t("5prvKe")} />;
   const ordinary = normal.length > 0 || !projects.length;
@@ -126,9 +128,12 @@ function Apps({ guild, apps, hooks, open, busy, directory }: Pick<Props, "guild"
   </>;
 }
 
-function Panels({ guild, busy, directory, manage, initialAppId, initialPage, resetScroll }: Props & { manage: boolean }) {
+function Panels({ guild, busy, directory, closeSettings, manage, initialAppId, initialPage, resetScroll, onState }: Props & { manage: boolean }) {
   const [page, open] = useState<Page>(() => manage && initialAppId ? { appId: initialAppId } : initialPage ?? "overview");
   useLayoutEffect(resetScroll, [resetScroll, page]);
+  const [editor, setEditor] = useState({ dirty: false, busy: false });
+  useLayoutEffect(() => { onState(editor); }, [onState, editor]);
+  useLayoutEffect(() => () => onState({ dirty: false, busy: false }), [onState]);
   const { data, loading, error, reload } = useIntegrations(guild.id, manage);
   const ids = useMemo(() => new Set(data.apps.keys()), [data.apps]);
   const hooks = useIntegrationWebhooks(guild, ids);
@@ -139,11 +144,15 @@ function Panels({ guild, busy, directory, manage, initialAppId, initialPage, res
   const missing = typeof page === "object" ? !app : page === "links" ? links.length === 0 :
     (page === "youtube" || page === "twitch") && !data.creators.some((row) => row.type === page);
   useEffect(() => { if (missing && !loading && !error) open("overview"); }, [missing, loading, error]);
-  const back = () => open("overview");
+  const refuse = useRefuse(editor.dirty);
+  const back = () => {
+    if (editor.dirty) refuse();
+    else if (!editor.busy) open("overview");
+  };
   useEscapeLayer(back, usePhone() && page !== "overview");
   const heading = typeof page === "object" ? app?.application.name : t(titles[page]);
   const header = <div className="integrationBreadcrumb">
-    {page !== "overview" && <><button type="button" onClick={back} className="wc-focus-ring">{t("s69NLF")}</button><ChevronSmallRightIcon size="sm" /></>}
+    {page !== "overview" && <><button type="button" disabled={editor.busy} onClick={back} className="wc-focus-ring">{t("s69NLF")}</button><ChevronSmallRightIcon size="sm" /></>}
     <Text variant="heading-lg/semibold" color="text-strong" lineClamp={1}>{heading}</Text>
   </div>;
   if (error) return <>{header}<Text role="alert">{t("mqn873")}</Text>
@@ -161,10 +170,10 @@ function Panels({ guild, busy, directory, manage, initialAppId, initialPage, res
       </div>
       {manage && <Apps guild={guild} apps={data.apps} hooks={hooks} busy={busy} directory={directory} open={open} />}
     </>}
-    {app && <IntegrationApp key={app.id} guild={guild} row={app} apps={data.apps} hooks={hooks} removed={() => { back(); reload(); }} />}
+    {app && <IntegrationApp key={app.id} guild={guild} row={app} apps={data.apps} hooks={hooks} onState={setEditor} closeSettings={closeSettings} removed={() => { open("overview"); reload(); }} />}
     {page === "links" && <IntegrationLinks channels={links} />}
-    {(page === "webhooks" || page === "followed") && <WebhookPanel state={hooks} section={page} />}
-    {(page === "twitch" || page === "youtube") && <CreatorPanel guild={guild} integrations={data.creators} provider={page} reload={reload} />}
+    {(page === "webhooks" || page === "followed") && <WebhookPanel state={hooks} section={page} onState={setEditor} />}
+    {(page === "twitch" || page === "youtube") && <CreatorPanel guild={guild} integrations={data.creators} provider={page} reload={reload} onState={setEditor} />}
   </>;
 }
 

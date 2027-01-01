@@ -1,15 +1,17 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Checkbox, Modal, Select, Spinner, Text, Tooltip } from "@/components/common";
+import { Button, Checkbox, Heading, Modal, Select, Spinner, Text, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { CircleCheckIcon, CircleErrorIcon } from "@/icons";
+import { CircleCheckIcon, CircleErrorIcon, CircleXIcon } from "@/icons";
 import { openContentLink } from "@/markdown/links";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import type { CreatorAccess } from "@/stores/actions/serverCreatorAccess";
 import { creatorTeamsUrl, paymentTeams, type PaymentTeam } from "@/stores/actions/serverCreatorPayments";
 import { useCurrentUser } from "@/stores/user";
+import { assetURL } from "@/utils/cdn";
 import { openSettings } from "@/views/settings";
+import { InlineNotice } from "@/views/settings/ui";
 import type { CreatorProps } from "./ServerCreator";
 import { CreatorMarketing, type Marketing } from "./ServerCreatorMarketing";
 
@@ -71,23 +73,28 @@ function cooldown(iso?: string) {
   if (minutes > 0) return t("iXLF9W", { minutes });
 }
 
-function Application({ guild, access, session, eligibility }: Omit<NoticeProps, "reload"> & { eligibility: Eligibility }) {
+function useAppeal({ guild, access, session }: Omit<NoticeProps, "reload">) {
   const [state, set] = useState<"busy" | "done" | "failed">();
-  const duration = cooldown(eligibility.rejection?.can_reapply_at);
-  if (state === "done" || eligibility.latest_request?.state === "OPEN") return <div className="creatorWarning" role="status">{t("OrkTBn")}</div>;
-  if (access.reapplicationDisabled) return <div className="creatorWarning">{tx(access.enabled ? "0o1Q+t" : "b6h59n", { communityGuidelineUrl: "https://discord.com/guidelines" })}</div>;
-  if (duration) return <div className="creatorWarning">{tx("TvX207", { requestCooldownDuration: duration, creatorRevenuePolicyUrl: creatorPolicyURL })}</div>;
-  if (!eligibility.can_apply) return <div className="creatorWarning">{t("rxI9sl")}</div>;
   async function reapply() {
     if (state === "busy" || access.readOnly || !access.owner) return;
     set("busy");
     try { await session.request("POST", `${base(guild.id)}/enable-requests`); set("done"); }
     catch { set("failed"); }
   }
-  return <div className="creatorWarning">{tx("wbVIUB")}
-    {state === "failed" && <Text role="alert">{t("iLdiqY")}</Text>}
-    <Button size="small" disabled={access.readOnly} submitting={state === "busy"} onClick={reapply}>{t("YKw/NQ")}</Button>
-  </div>;
+  return { state, reapply };
+}
+
+function Application({ eligibility, enrolling, ...props }: Omit<NoticeProps, "reload"> & { eligibility: Eligibility; enrolling?: boolean }) {
+  const { access } = props;
+  const { state, reapply } = useAppeal(props);
+  const duration = cooldown(eligibility.rejection?.can_reapply_at);
+  if (state === "failed") return <InlineNotice type="critical" role="alert">{t("iLdiqY")}</InlineNotice>;
+  if (enrolling && (state === "done" || eligibility.latest_request?.state === "OPEN")) return <InlineNotice type="warning">{t("OrkTBn")}</InlineNotice>;
+  if (access.reapplicationDisabled) return <InlineNotice type="warning">{tx(access.enabled ? "0o1Q+t" : "b6h59n", { communityGuidelineUrl: "https://discord.com/guidelines" })}</InlineNotice>;
+  if (duration) return <InlineNotice type="warning">{tx("TvX207", { requestCooldownDuration: duration, creatorRevenuePolicyUrl: creatorPolicyURL })}</InlineNotice>;
+  if (state === "done") return <InlineNotice type="warning">{t("MyJpJT")}</InlineNotice>;
+  if (!eligibility.can_apply) return <InlineNotice type="warning">{t("rxI9sl")}</InlineNotice>;
+  return <InlineNotice type="warning" action={{ text: t("YKw/NQ"), disabled: access.readOnly || state === "busy", onClick: () => void reapply() }}>{tx("wbVIUB")}</InlineNotice>;
 }
 
 export function CreatorNotices(props: NoticeProps) {
@@ -96,11 +103,10 @@ export function CreatorNotices(props: NoticeProps) {
   const provisional = access.owner && !guild.features.includes("CREATOR_MONETIZABLE");
   const load = useCallback(() => session.request<Eligibility>("GET", `${base(guild.id)}/requirements`), [session, guild.id]);
   const { data } = useShopRequest(provisional ? load : null);
-  if (data?.latest_request?.state === "REJECTED") return <Application {...props} eligibility={data} />;
-  if (!access.pending && !access.restricted) return null;
-  return <div className="creatorWarning" role="status">
-    {t(access.pending ? "e2g9sW" : "rxI9sl")}
-    {access.pending && access.owner && <Button size="small" onClick={() => setShow(true)}>{t("ZXeJbS")}</Button>}
+  const rejected = data?.latest_request?.state === "REJECTED";
+  if (!rejected && !access.pending && !access.restricted) return null;
+  return <div className="creatorNotice">
+    {rejected ? <Application {...props} eligibility={data} /> : <InlineNotice type="warning" role="note">{t(access.pending ? "e2g9sW" : "rxI9sl")}</InlineNotice>}
     {show && <RequireOwner {...props} close={() => setShow(false)} />}
   </div>;
 }
@@ -127,8 +133,8 @@ function Requirements({ info, navigate, close }: { info: Eligibility; navigate(d
   return <Modal title={t("3s47iN")} onClose={close}>
     {rows.filter(([ok]) => ok != null).sort(([a], [b]) => Number(a) - Number(b)).map(([ok, title, description, action]) =>
       <div key={title} className="creatorRequirement" data-completed={ok}>
-        {ok ? <CircleCheckIcon size="md" /> : <CircleErrorIcon size="md" />}
-        <div><Text variant="body-md/semibold">{title}</Text><Text variant="body-sm/normal">{description}</Text></div>{action}
+        {ok ? <CircleCheckIcon size="custom" width={20} height={20} color="var(--brand-500)" secondaryColor="white" /> : <CircleXIcon size="custom" width={20} height={20} color="var(--icon-feedback-critical)" />}
+        <div><Heading level={3} variant="heading-sm/medium">{title}</Heading><Text variant="body-sm/normal" color="interactive-text-default">{description}</Text></div>{action}
       </div>)}
   </Modal>;
 }
@@ -137,11 +143,16 @@ function NewTerms({ busy, failed, accept, close }: { busy: boolean; failed: bool
   return <Modal title={t("TP4GSt")} subtitle={tx("c0IsON", { termsURL })} dismissable={!busy} onClose={close} footer={<>
     <Button disabled={busy} variant="secondary" onClick={close}>{t("Jj8nUC")}</Button>
     <Button submitting={busy} onClick={accept}>{t("pC/ozD")}</Button>
-  </>}><div className="creatorConsent">
-    <strong>{t("UzDaWD")}</strong>{t("IDk8Fz")}<strong>{t("36/RiT")}</strong>{t("CBzNtr")}
-    {failed && <Text role="alert">{t("iLdiqY")}</Text>}
-    <Text variant="body-xs/normal">{tx("+oNl6x", { termsURL })}</Text>
-  </div></Modal>;
+  </>}>
+    <ul className="creatorTerms">
+      {([["UzDaWD", "IDk8Fz"], ["36/RiT", "CBzNtr"]] as const).map(([title, body]) => <li key={title}><img alt="" src={assetURL("6c311db40838eb17.svg")} />
+        <div><Text variant="body-sm/semibold">{t(title)}</Text><Text variant="body-sm/normal" color="text-muted">{t(body)}</Text></div></li>)}
+    </ul>
+    <div className="creatorTermsNote">
+      {failed && <Text role="alert" variant="body-xs/normal" color="text-feedback-critical">{t("iLdiqY")}</Text>}
+      <Text variant="body-xs/normal" color="text-muted">{tx("+oNl6x", { termsURL })}</Text>
+    </div>
+  </Modal>;
 }
 
 export function CreatorEnrollment({ guild, session, access, navigate, onState }: CreatorProps & { access: CreatorAccess; session: PrivatePanelSession }) {
@@ -172,16 +183,16 @@ export function CreatorEnrollment({ guild, session, access, navigate, onState }:
   if (failed) return <div className="guildSettingsRow"><Text role="alert">{t("+gWbn7")}</Text><Button onClick={retry}>{t("w3ND8L")}</Button></div>;
   if (!info) return <Spinner aria-label={t("pfChQr")} />;
   if (submitted) return <Text role="status">{t("MyJpJT")}</Text>;
-  if (updated) return <div className="creatorConsent"><h2>{t("Ms33Ds")}</h2><p>{t("xK7oic")}</p>
+  if (updated) return <div className="creatorSuspended"><Heading variant="heading-lg/semibold">{t("Ms33Ds")}</Heading><Text>{t("xK7oic")}</Text>
     <Tooltip text={access.owner ? null : t("VAIHXQ")}><span><Button disabled={access.readOnly || !access.owner} onClick={() => setShow(true)}>{t("ZXeJbS")}</Button></span></Tooltip>
     {show && <NewTerms busy={saving} failed={error} accept={submit} close={() => setShow(false)} />}
   </div>;
   return <CreatorMarketing sections={sections} session={session}>
-    {reviewed ? <Application guild={guild} session={session} access={access} eligibility={info} /> : <>
+    {reviewed ? <Application enrolling guild={guild} session={session} access={access} eligibility={info} /> : <>
       {info.can_apply && <Checkbox disabled={saving || access.readOnly} checked={accepted} onChange={accept}>{consent()}</Checkbox>}
-      <Button disabled={saving || access.readOnly || info.can_apply && !accepted} submitting={saving}
+      <Button icon={info.can_apply ? undefined : CircleErrorIcon} disabled={saving || access.readOnly || info.can_apply && !accepted} submitting={saving}
         onClick={() => info.can_apply ? void submit() : setShow(true)}>{t("NL5ZNS")}</Button>
-      {error && <Text role="alert" color="text-feedback-critical">{t("iLdiqY")}</Text>}
+      {error && <InlineNotice type="critical" role="alert">{t("iLdiqY")}</InlineNotice>}
     </>}
     {show && <Requirements info={info} navigate={navigate} close={() => setShow(false)} />}
   </CreatorMarketing>;

@@ -1,0 +1,51 @@
+.settingsNoticeRegion {
+  bottom: 0;
+  inset-inline: 0 71px;
+  max-width: 740px;
+  padding: 0 var(--custom-standard-sidebar-view-standard-padding) var(--custom-standard-sidebar-view-standard-padding);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+.saveBarSlide { pointer-events: auto; }
+.saveBarSlide[data-closing="true"] { animation: save-bar-out 550ms ease-in both; }
+.reduce-motion .saveBarSlide { animation-name: save-bar-fade !important; }
+.reduce-motion .saveBarSlide[data-closing="true"] { animation: save-bar-fade 200ms reverse both !important; }
+@keyframes save-bar-in { from { opacity: 0; transform: translateY(150%); } }
+@keyframes save-bar-out {
+  40% { opacity: 1; transform: translateY(-45%); }
+  to { opacity: 0; transform: translateY(150%); }
+}
+@keyframes save-bar-fade { from { opacity: 0; } }
+.saveBar {
+  align-items: center;
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--legacy-elevation-high);
+  color: var(--text-default);
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  padding-block: 10px;
+  padding-inline: 16px 10px;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.saveBar[data-emphasized="true"] {
+  background-color: var(--notice-background-critical);
+  border-color: var(--border-feedback-critical);
+  color: var(--notice-text-critical);
+}
+.saveBarMessage { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-dark .saveBarMessage { color: var(--white); }
+.saveBarActions { display: flex; flex: none; gap: 0 10px; justify-content: end; }
+.button.lookLink.saveBarReset { color: var(--text-default); min-width: 60px; }
+.theme-dark .button.lookLink.saveBarReset { color: var(--brand-360); }
+.guildSettingsRegion:has(.saveBar) .guildSettingsPane { padding-bottom: 120px; }
+@container server-settings (max-width: 710px) {
+  .settingsNoticeRegion { inset-inline-end: 0; max-width: none; padding: 0 16px 16px; }
+}
+.phone .settingsNoticeRegion { padding: 0 8px 8px; }
+.phone .saveBar { flex-wrap: wrap; gap: 8px; padding-inline-end: 16px; }
+.phone .saveBarMessage { flex: 1 1 160px; white-space: normal; }
+.saveBarGuard { display: contents; }

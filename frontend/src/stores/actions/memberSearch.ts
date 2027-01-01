@@ -1,4 +1,5 @@
 import { memberQuery, type MemberCursor, type MemberFilters, type MemberHit, type PageSize } from "@/discord/memberSearch";
+import type { Member } from "@/discord/types";
 import { Permissions } from "@/utils/permissions";
 import { snowflake } from "@/utils/snowflake";
 import { getGuild, getRole } from "../guild";
@@ -18,6 +19,11 @@ interface SearchResponse {
 export interface MemberPage {
   rows: MemberHit[];
   total: number;
+}
+
+export interface MemberSearch {
+  (page: number, signal: AbortSignal, indexing: () => void): Promise<MemberPage>;
+  update(userId: string, member?: Partial<Member>): boolean;
 }
 
 function waitForIndex(seconds: number, signal: AbortSignal) {
@@ -47,7 +53,28 @@ function checkPage(data: SearchResponse, guild: string, limit: number, after?: M
   }
 }
 
-export function openMemberSearch(guildId: string, filters: MemberFilters, size: PageSize, showCodes: boolean) {
+function readableRows(members: MemberHit[], text: string, manager: boolean, showCodes: boolean) {
+  const rows = text.length === 1 ? members.filter(({ member }) =>
+    [member.nick, member.user.username, member.user.global_name].some((name) => name?.toLowerCase().includes(text))) : members;
+  for (const row of rows) {
+    if (!row.join_source_type && row.source_invite_code) row.join_source_type = 5;
+    if (!manager || !showCodes) delete row.source_invite_code;
+    if (!manager) {
+      delete row.join_source_type;
+      delete row.inviter_id;
+      delete row.join_source_channel_id;
+      delete row.join_source_application_id;
+    }
+  }
+  return rows;
+}
+
+function indexDelay(delay: unknown, attempt: number) {
+  if (attempt >= 3 || typeof delay !== "number" || !Number.isFinite(delay) || delay < 0 || delay > 2147483) throw new Error("Member index unavailable");
+  return delay;
+}
+
+export function openMemberSearch(guildId: string, filters: MemberFilters, size: PageSize, showCodes: boolean): MemberSearch {
   const query = memberQuery(filters, size, Date.now());
   const text = filters.query.trim().toLowerCase();
   const manager = can(Permissions.MANAGE_GUILD, getGuild(guildId));
@@ -72,28 +99,14 @@ export function openMemberSearch(guildId: string, filters: MemberFilters, size: 
       session.assertCurrent();
       const data = response.body;
       if (response.status === 202) {
-        const delay = data?.retry_after;
-        if (attempt >= 3 || typeof delay !== "number" || !Number.isFinite(delay) || delay < 0 || delay > 2147483) {
-          throw new Error("Member index unavailable");
-        }
+        const delay = indexDelay(data?.retry_after, attempt);
         indexing();
         await waitForIndex(delay, signal);
         continue;
       }
       if (response.status !== 200 || !data) throw new Error("Unexpected member search response");
       checkPage(data, guildId, query.limit, after);
-      const rows = text.length === 1 ? data.members.filter(({ member }) =>
-        [member.nick, member.user.username, member.user.global_name].some((name) => name?.toLowerCase().includes(text))) : data.members;
-      for (const row of rows) {
-        if (!row.join_source_type && row.source_invite_code) row.join_source_type = 5;
-        if (!manager || !showCodes) delete row.source_invite_code;
-        if (!manager) {
-          delete row.join_source_type;
-          delete row.inviter_id;
-          delete row.join_source_channel_id;
-          delete row.join_source_application_id;
-        }
-      }
+      const rows = readableRows(data.members, text, manager, showCodes);
       const last = rows.at(-1)?.member;
       total = rows.length < query.limit || text.length === 1 ? index * query.limit + rows.length : data.total_result_count;
       if (total > (index + 1) * query.limit) {
@@ -108,7 +121,7 @@ export function openMemberSearch(guildId: string, filters: MemberFilters, size: 
     }
   }
 
-  return async (page: number, signal: AbortSignal, indexing: () => void): Promise<MemberPage> => {
+  async function read(page: number, signal: AbortSignal, indexing: () => void): Promise<MemberPage> {
     session.assertCurrent();
     signal.throwIfAborted();
     const start = page * size, i = Math.floor(start / query.limit), offset = start % query.limit;
@@ -121,5 +134,21 @@ export function openMemberSearch(guildId: string, filters: MemberFilters, size: 
     signal.throwIfAborted();
     session.assertCurrent();
     return { rows, total };
-  };
+  }
+
+  function update(userId: string, member?: Partial<Member>) {
+    for (const [index, rows] of chunks) {
+      const at = rows.findIndex((row) => row.member.user.id === userId);
+      if (at < 0) continue;
+      const row = rows[at], old = row.member;
+      if (member) chunks.set(index, rows.with(at, { ...row, member: { ...old, ...member, user: { ...old.user, ...member.user } } }));
+      else {
+        chunks.set(index, rows.toSpliced(at, 1));
+        total--;
+      }
+      return true;
+    }
+    return false;
+  }
+  return Object.assign(read, { update });
 }

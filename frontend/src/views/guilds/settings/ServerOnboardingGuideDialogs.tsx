@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Avatar, Button, Heading, Modal, RadioGroup, Text, TextArea, TextInput, type SelectOption } from "@/components/common";
+import { Avatar, Button, Heading, Modal, RadioGroup, Text, TextArea, TextInput, type SelectOption, TextButton } from "@/components/common";
 import { SearchableSelect } from "@/components/common/Select";
 import { ChannelType, type Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -23,8 +23,7 @@ interface DialogProps {
 function GuideDialog({ title, children, close, remove, save, busy = false }: {
   title: string; children: ReactNode; close(): void; remove?: () => void; save?: () => void; busy?: boolean;
 }) {
-  return <Modal title={title} onClose={close} dismissable={!busy} onClosing={() => { if (busy) return false; }} footer={<>
-    {remove && <Button className="onboardGuideRemove" variant="critical-secondary" disabled={busy} onClick={remove}>{t("N86XcP")}</Button>}
+  return <Modal title={title} onClose={close} dismissable={!busy} onClosing={() => { if (busy) return false; }} footerInput={remove && <TextButton variant="critical" disabled={busy} onClick={remove}>{t("N86XcP")}</TextButton>} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
     <Button disabled={!save || busy} onClick={save}>{t("R3BPH+")}</Button>
   </>}><div className="onboardGuideForm">{children}</div></Modal>;
@@ -64,7 +63,7 @@ export function GuideSignDialog({ guild, value, change, close }: DialogProps) {
     </div>
     <div><Heading variant="heading-sm/semibold">{t("SHQcv7")}</Heading>
       <Text variant="body-sm/normal">{tx("6biC4R", {})}</Text>
-      <TextArea aria-label={t("SHQcv7")} value={message} onChange={setMessage} placeholder={t("kX/Sbx")} maxLength={300} showCharacterCount error={error} />
+      <TextArea aria-label={t("SHQcv7")} value={message} onChange={setMessage} placeholder={t("kX/Sbx")} maxLength={300} error={error} />
     </div>
   </GuideDialog>;
 }
@@ -159,7 +158,7 @@ export function GuideChannelDialog({ guild, value, task, index, change, close }:
     {task ? select : title}
     {!task && <div><Heading variant="heading-sm/semibold">{t("CnkilH")}</Heading>
       <TextArea aria-label={t("CnkilH")} value={row.description} onChange={(description) => setRow({ ...row, description })}
-        maxLength={200} placeholder={t("na0V4E")} showCharacterCount />
+        maxLength={200} placeholder={t("na0V4E")} />
     </div>}
     <div>
       <GuideThumbnailInput guildId={guild.id} row={preview} task={task} reading={reading} setReading={setReading} change={(image, emoji) => {

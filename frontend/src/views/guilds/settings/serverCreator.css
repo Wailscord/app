@@ -1,70 +1,51 @@
-.guildSettingsPane[data-page="subscriptions"] { max-width: 1040px; }
-.serverCreator { min-width: 0; container-type: inline-size; }
-.creatorLayout { display: flex; align-items: flex-start; gap: 32px; }
-.creatorMain { min-width: 0; flex: 1 1 auto; }
-.creatorMain > header, .creatorConsent, .creatorChecklist, .creatorChecklist section, .creatorQuote {
-  display: flex; flex-direction: column; min-width: 0; gap: 12px;
-}
-.creatorMain > header { margin-bottom: 20px; gap: 8px; }
-.serverCreator h2 { font: var(--font-heading-lg-semibold); font-size: 20px; line-height: 24px; font-weight: 600; color: var(--text-strong); margin: 0; }
+.guildSettingsPane:is([data-page="subscriptions"], [data-page="products"], [data-page="promo"]) { container-type: inline-size; }
+.guildSettingsPane[data-page="subscriptions"] { max-width: 930px; }
+.serverCreator { min-width: 0; }
 .serverCreator p { margin: 0; }
-.creatorMain > header p + p { margin-top: 8px; }
-.serverCreator a, .creatorConsent a, .creatorRequirement a { color: var(--text-link); }
-.serverCreator a:hover, .creatorConsent a:hover, .creatorRequirement a:hover { text-decoration: underline; }
-.creatorTabs { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
-.creatorTabs > [role="tablist"] { min-width: 0; flex: 1 1 auto; flex-wrap: wrap; border-bottom: 0; }
-.creatorTabs > button { margin: 4px 0 8px auto; flex-shrink: 0; }
-.creatorChecklist {
-  position: sticky; top: 24px; flex: 0 0 236px; box-sizing: border-box; padding: 16px;
-  background: var(--background-base-lower); border: 1px solid var(--border-subtle); border-radius: 12px;
-  color: var(--text-default); font-size: 14px; line-height: 18px; gap: 16px;
-}
-.creatorChecklist button { display: flex; align-items: center; justify-content: space-between; padding: 0; background: none; color: var(--text-strong); font-weight: 600; font-size: 16px; }
-.creatorChecklist button[aria-expanded=true] svg { transform: rotate(180deg); }
-.creatorChecklist progress { width: 100%; height: 6px; accent-color: var(--brand-500); }
-.creatorChecklist section { gap: 8px; }
-.creatorChecklist section + section { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-.creatorChecklist h3 { margin: 0 0 4px; font-weight: 600; color: var(--text-strong); }
-.creatorChecklist section > div { display: flex; align-items: center; gap: 8px; }
-.creatorChecklist section > div > span { width: 14px; height: 14px; border: 1px solid var(--text-muted); border-radius: 50%; }
-.creatorChecklist section > div > * { flex: none; }
-.creatorChecklist [data-completed=true] > svg, .creatorRequirement[data-completed=true] > svg { color: var(--text-feedback-positive); }
-.creatorWarning { display: flex; flex-direction: column; align-items: start; gap: 8px; padding: 12px; margin: 12px 0; font-size: 14px; line-height: 20px; color: var(--text-default); background: var(--background-feedback-warning); border-radius: 8px; }
-.creatorRequirement { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
-.creatorRequirement > svg { flex: none; color: var(--text-feedback-critical); }
-.creatorRequirement > div { flex: 1; min-width: 0; }
+.serverCreator p + p { margin-top: 8px; }
+.creatorLayout { align-items: flex-start; display: flex; padding-bottom: 60px; }
+.creatorMain { flex: 1 1 auto; min-width: 0; }
+.serverCreator[data-section="subscriptions"] .creatorMain { flex: 0 1 var(--custom-guild-settings-role-subscriptions-overview-settings-max-width); }
+.creatorMain > header { display: flex; flex-direction: column; gap: 8px; }
+.serverCreator[data-section="products"] .creatorMain > header { gap: 0; }
+.serverCreator[data-section="promo"] .creatorMain > header { margin-bottom: 24px; }
+.creatorNotice { margin: 16px auto; }
+.creatorTabs { align-items: flex-start; display: flex; isolation: isolate; }
+.creatorTabs > .tabBar { border-bottom: 2px solid var(--border-subtle); flex: 1; gap: 32px; margin: 24px 0 32px; min-width: 0; }
+.creatorTabs > span { flex: none; margin-top: 16px; padding-inline-start: 32px; }
+.serverCreator[data-section="products"] .creatorTabs { border-bottom: 2px solid var(--border-subtle); margin: 30px 0 24px; }
+.serverCreator[data-section="products"] .creatorTabs > .tabBar { border-bottom: none; margin: 0 0 -2px; }
+.serverCreator[data-section="products"] .creatorTabs > span { margin-top: -8px; }
+.creatorChecklist { border: 1px solid var(--border-subtle); border-radius: 8px; box-sizing: border-box; display: flex; flex: 0 0 248px; flex-direction: column; gap: 16px; margin-inline-start: 40px; padding: 16px; position: sticky; top: 16px; }
+.creatorChecklist .setupProgress { margin-top: 0; }
+.creatorChecklist section { display: flex; flex-direction: column; gap: 8px; }
+.creatorChecklist section + section { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
+.creatorChecklist section:not(:last-child) { padding-bottom: 8px; }
+.creatorChecklist .setupSteps { display: flex; flex-direction: column; gap: 8px; }
+.creatorSuspended { display: flex; flex-direction: column; gap: 24px; max-width: 620px; }
+.creatorConsent { display: flex; flex-direction: column; gap: 24px; }
+.creatorTerms { display: flex; flex-direction: column; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.creatorTerms > li { align-items: flex-start; display: flex; }
+.creatorTerms img { margin: 3px 8px 0 0; }
+.creatorTerms [data-text-variant] + [data-text-variant] { margin-top: 4px; }
+.creatorTermsNote { margin-top: 24px; }
+.creatorRequirement { display: flex; padding: 16px 0; }
 .creatorRequirement + .creatorRequirement { border-top: 1px solid var(--border-subtle); }
-.creatorConsent, .creatorMarketing { color: var(--text-default); line-height: 1.4; }
-.creatorConsent { align-items: stretch; gap: 16px; }
-.creatorConsent > button { align-self: flex-start; }
-.creatorMarketing > section { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--border-subtle); }
-.creatorMarketing > section h2 { margin-bottom: 24px; }
-.creatorLanding { display: flex; align-items: center; gap: 20px; }
-.creatorLanding > img { width: 40%; flex-shrink: 0; aspect-ratio: 1.5; object-fit: contain; }
-.creatorLanding h2 { font-size: 24px; line-height: 30px; }
-.creatorSteps, .creatorBenefits { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; }
-.creatorSteps > div { text-align: center; }
-.creatorSteps img { width: 100%; aspect-ratio: 1.5; object-fit: contain; margin-bottom: 12px; }
-.creatorBenefits { grid-template-columns: 1fr 1fr; }
-.creatorBenefits > div, .creatorQuote { background: var(--background-base-lower); border-radius: 12px; padding: 20px; }
-.creatorBenefits > div { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
-.creatorBenefits > div:first-child { flex-direction: column; align-items: stretch; grid-row: span 2; justify-content: center; }
-.creatorBenefits strong { display: block; font-size: 50px; line-height: 52px; color: var(--text-feedback-positive); }
-.creatorIncome { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--background-base-low); padding: 16px; border-radius: 8px; }
-.creatorIncome strong { font-size: 16px; line-height: 24px; }
-.creatorQuote { align-items: center; text-align: center; }
-.creatorQuote blockquote { margin: 0; font-size: 18px; }
-.creatorQuote > img { border-radius: 50%; }
-.creatorPages { display: flex; gap: 8px; justify-content: center; margin: 12px; }
-.creatorPages button { display: flex; padding: 4px; border-radius: 8px; background: none; color: var(--interactive-icon-default); cursor: pointer; }
-@container (max-width: 760px) {
-  .creatorLayout { flex-direction: column; align-items: stretch; }
-  .creatorChecklist { position: static; flex-basis: auto; }
+.creatorRequirement > svg { flex: none; margin-inline: 2px 18px; }
+.creatorRequirement > div { flex: 1; min-width: 0; }
+.creatorRequirement[data-completed=true] > div { opacity: .75; }
+.creatorRequirement h3 { margin-bottom: 4px; }
+.creatorRequirement > .button { align-self: center; flex: none; margin-inline-start: 16px; }
+@container (max-width: 745px) {
+  .guildSettingsPane[data-page="subscriptions"] .creatorLayout { align-items: stretch; flex-direction: column; gap: 40px; }
+  .serverCreator[data-section="subscriptions"] .creatorMain { flex: none; width: 100%; }
+  .creatorChecklist { flex-basis: auto; margin-inline-start: 0; position: static; }
 }
 @container (max-width: 540px) {
-  .creatorSteps, .creatorBenefits { grid-template-columns: minmax(0, 1fr); }
-  .creatorLanding { flex-direction: column; }
-  .creatorLanding > img { width: 72%; }
-  .creatorTabs > button { margin-left: 0; }
+  .creatorTabs { flex-direction: column; }
+  .creatorTabs > .tabBar { align-self: stretch; gap: 20px; margin-bottom: 16px; overflow-x: auto; }
+  .creatorTabs > span { margin: 0 0 16px; padding: 0; }
+  .serverCreator[data-section="products"] .creatorTabs { border-bottom: none; margin: 24px 0 8px; }
+  .serverCreator[data-section="products"] .creatorTabs > .tabBar { border-bottom: 2px solid var(--border-subtle); margin: 0 0 16px; }
+  .serverCreator[data-section="products"] .creatorTabs > span { margin-top: 0; }
 }
-.creatorAvatars { display: flex; justify-content: space-between; }

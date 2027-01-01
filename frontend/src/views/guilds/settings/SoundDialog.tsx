@@ -1,12 +1,16 @@
+import { FileField } from "./fields";
+import { InlineNotice } from "@/views/settings/ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Field, Modal, Select, Slider, Spinner, Text, TextInput, useFieldIds } from "@/components/common";
 import type { Guild, SoundboardSound } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { getCurrentUserId } from "@/stores";
+import { guildIconURL } from "@/utils/cdn";
 import { VoiceNormalIcon } from "@/icons";
 import { getGuildSounds, useSoundboardStore } from "@/stores/soundboard";
 import { createGuildSound, editGuildSound, getSoundboardAccess, requestGuildSounds, validSoundFields } from "@/stores/actions/guildSoundboard";
+import { guildAcronym } from "../ordering";
 import { RelatedEmoji } from "./RelatedEmoji";
 import { encodeSound } from "./soundFile";
 import { loadClip, soundFileAccept, type SoundClip } from "./soundClip";
@@ -17,20 +21,6 @@ type SoundDialogProps = { accountId: string; close(): void } & (
   | { guild: Guild; sound?: SoundboardSound; guilds?: undefined; source?: undefined }
   | { guild?: undefined; sound?: undefined; guilds: Guild[]; source: { file: File; name: string } }
 );
-
-function SoundFile({ file, disabled, choose }: { file?: File; disabled: boolean; choose(file: File): void }) {
-  const picker = useRef<HTMLInputElement>(null);
-  return <>
-    <TextInput readOnly required disabled={disabled} label={t("sSHaG7")} placeholder={t("x+YUL9")} value={file?.name ?? ""}
-      onClick={() => picker.current?.click()} trailing={<Button type="button" size="small" variant="secondary" disabled={disabled}
-        onClick={() => picker.current?.click()}>{t("zpi3XG")}</Button>} />
-    <input hidden ref={picker} type="file" accept={soundFileAccept} onChange={(event) => {
-      const selected = event.currentTarget.files?.[0];
-      event.currentTarget.value = "";
-      if (selected) choose(selected);
-    }} />
-  </>;
-}
 
 function useClip(source?: File | string) {
   const [clip, setClip] = useState<SoundClip>();
@@ -59,11 +49,12 @@ function SoundServer({ guilds, value, disabled, onChange }: { guilds: Guild[]; v
   useEffect(() => {
     for (const { id } of guilds) if (!getGuildSounds(id)) void requestGuildSounds(id).catch(() => undefined);
   }, [guilds]);
-  const options = guilds.map(({ id, name }) => {
+  const options = guilds.map((guild) => {
+    const { id, name } = guild, icon = guildIconURL(guild, 48);
     const access = getSoundboardAccess(id);
     const slots = access ? Math.max(0, access.capacity - (access.sounds?.length ?? 0)) : 0;
-    return { value: id, disabled: slots === 0, label: <span className="soundServer"><span>{name}</span>
-      <span className="soundServerSlots"><VoiceNormalIcon size="md" />{t("8Dyg1C", { slots })}</span></span> };
+    return { value: id, disabled: slots === 0, label: <span className="soundServer">{icon ? <img src={icon} width={24} height={24} alt="" /> : <span className="soundServerIcon" aria-hidden>{guildAcronym(name).slice(0, 2)}</span>}<span className="soundServerName">{name}</span>
+      <span className="soundServerSlots"><VoiceNormalIcon size="xs" /><Text tag="span" variant="body-sm/medium" color="text-strong">{t("8Dyg1C", { slots })}</Text></span></span> };
   });
   const full = options.find((option) => option.value === value)?.disabled;
   return <Field ids={ids} label={t("UYt7iQ")}><Select aria-label={t("UYt7iQ")} placeholder={t(guilds.length ? "CunCMN" : "O3i2gV")} options={options}
@@ -71,7 +62,7 @@ function SoundServer({ guilds, value, disabled, onChange }: { guilds: Guild[]; v
 }
 
 export function SoundDialog({ guild: fixed, accountId, sound, guilds, source, close }: SoundDialogProps) {
-  const formId = useId();
+  const formId = useId(), ids = useFieldIds();
   const [guildId, setGuildId] = useState(guilds?.[0]?.id ?? "");
   const guild = fixed ?? guilds.find((item) => item.id === guildId) ?? guilds[0];
   const [file, choose] = useState(source?.file);
@@ -115,23 +106,18 @@ export function SoundDialog({ guild: fixed, accountId, sound, guilds, source, cl
   </>;
   return <Modal title={t(sound ? "HmsZGS" : "ioD/9I")} footer={footer} dismissable={!busy} onClose={close}>
     <form className="soundForm" id={formId} onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      {(error || loadError) && <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{error || loadError}</Text>}
+      {(error || loadError) && <InlineNotice type="critical" role="alert">{error || loadError}</InlineNotice>}
       {loading && <Spinner />}
       {clip && <SoundTrimmer clip={clip} volume={volume} disabled={busy} selection={selection} change={sound ? undefined : select} />}
       {guilds && <SoundServer guilds={guilds} value={guildId} disabled={busy} onChange={(id) => { setGuildId(id); setEmoji(""); }} />}
-      {!sound && <SoundFile file={file} disabled={busy} choose={(next) => { setError(""); choose(next); }} />}
+      {!sound && !source && <FileField label={t("sSHaG7")} name={file?.name} placeholder={t("x+YUL9")} button={t("zpi3XG")} accept={soundFileAccept} disabled={busy} choose={(next) => { setError(""); choose(next); }} />}
       <div className="soundDetails">
         <TextInput label={t("NpJGaM")} placeholder={t("NpJGaM")} required maxLength={32} minLength={2} value={name} onChange={setName} disabled={busy} />
         <RelatedEmoji guild={guild} disabled={busy} value={emoji} change={setEmoji} />
       </div>
-      <div className="audioVolume">
-        <div className="audioVolumeLabel">
-          <Text variant="body-md/medium" color="text-strong">{t("3CJlb1")}</Text>
-          <Text variant="body-sm/medium" tabularNumbers>{Math.round(100 * volume / maximum)}%</Text>
-        </div>
-        <Slider value={volume} min={0} max={maximum} step={0.01} disabled={busy} aria-label={t("3CJlb1")} onChange={setLevel} />
-        {(stage === "encoding" || stage === "uploading") && <Text role="status" variant="body-sm/normal">{t(stage === "encoding" ? "4IMMdB" : "ndr58Q")}</Text>}
-      </div>
+      <Field ids={ids} label={t("3CJlb1")} helperText={stage === "encoding" ? t("4IMMdB") : stage === "uploading" ? t("ndr58Q") : undefined}>
+        <Slider value={volume} min={0} max={maximum} step={0.01} disabled={busy} aria-labelledby={ids.labelId} formatValue={(value) => `${(100 * value / maximum).toFixed(0)}%`} onChange={setLevel} />
+      </Field>
     </form>
   </Modal>;
 }

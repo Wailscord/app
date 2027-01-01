@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, Button, Text, Tooltip } from "@/components/common";
+import { Avatar, Text, Spinner } from "@/components/common";
 import type { Sticker } from "@/discord/types";
 import { PencilIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
@@ -36,18 +36,17 @@ export function StickerTile({ guildId, sticker, editable, edit }: TileProps) {
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onContextMenu={(event) => openStickerMenu(event, sticker)}>
     <StickerImage sticker={sticker} size={72} play={hovered} />
     <div className="guildStickerInfo">
-      <Text variant="body-xs/semibold" lineClamp={1} title={sticker.name}>{sticker.name}</Text>
+      <Text variant="body-xs/semibold" color="text-strong" lineClamp={1} title={sticker.name}>{sticker.name}</Text>
       {user && <div className="guildStickerUser">
         <Avatar src={userAvatarURL(user, false, 32)} size={16} aria-hidden />
-        <Text variant="body-xs/normal" color="text-muted" lineClamp={1}>{displayName(user)}</Text>
+        <Text variant="body-xs/normal" lineClamp={1}>{displayName(user)}</Text>
       </div>}
     </div>
     {editable && <div className="guildStickerActions">
-      <Tooltip text={t("bt75uw")} labelChild={false}><Button variant="icon-only" icon={PencilIcon} size="tiny" disabled={removing}
-        onClick={edit} aria-label={`${t("bt75uw")} ${sticker.name}`} /></Tooltip>
-      <Tooltip text={error || t("N86XcP")} labelChild={false}><Button variant="icon-only" icon={XSmallIcon} size="tiny" submitting={removing}
-        onClick={() => void remove()} aria-label={`${t("N86XcP")} ${sticker.name}`} /></Tooltip>
+      <button type="button" className="wc-focus-ring" disabled={removing} onClick={edit} aria-label={`${t("bt75uw")} ${sticker.name}`}><PencilIcon size="xs" /></button>
+      <button type="button" className="wc-focus-ring" disabled={removing} onClick={() => void remove()} aria-label={`${t("N86XcP")} ${sticker.name}`}><XSmallIcon size="xs" /></button>
     </div>}
+    {removing && <Spinner className="guildStickerRemoving" />}
     {error && <Text variant="body-xs/normal" color="text-feedback-critical" role="alert">{error}</Text>}
   </article>;
 }

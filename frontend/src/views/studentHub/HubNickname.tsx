@@ -26,7 +26,7 @@ function HubNickname({ guildId, name, onClose }: { guildId: string; name: string
     <Button type="submit" form={formId} submitting={busy} disabled={busy}>{t("Np4yXU")}</Button>
   </>}>
     <form id={formId} onSubmit={(event) => void submit(event)}>
-      <TextInput autoFocus label={t("pt6jhx")} placeholder={t("RfWvWI")} helperText={t("VAaqfF")} value={nick} onChange={setNick} error={error} disabled={busy} />
+      <TextInput autoFocus label={t("pt6jhx")} placeholder={t("RfWvWI")} description={t("VAaqfF")} value={nick} onChange={setNick} error={error} disabled={busy} />
     </form>
   </Modal>;
 }

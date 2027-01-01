@@ -14,6 +14,7 @@ import { useAccess } from "@/stores/channelAccess";
 import { useLurkingStore } from "@/stores/lurking";
 import { openAlert } from "@/views/menus/alert";
 import type { SafetyPage } from "./SafetySetup";
+import { NoticeSlide, SaveBar } from "./SaveBar";
 import type { ServerEditorProps } from "./ServerEditor";
 import ServerOnboardingConnections from "./ServerOnboardingConnections";
 import ServerOnboardingGuide from "./ServerOnboardingGuide";
@@ -161,7 +162,7 @@ function useWizard({ guild, initial, session, section }: Props & Loaded, state: 
 function Editor(props: Props & Loaded) {
   const { guild, session, close, onRule, onStep } = props;
   const state = useDraft(props);
-  const { saved, draft, working, error, setError, busy, dirty, invalid, change, reset, run, save, changeMode, toggleGuide } = state;
+  const { saved, draft, working, error, busy, dirty, invalid, change, reset, run, save, changeMode, toggleGuide } = state;
   const { page, safety, setSafety, preview, showPreview, top, completed, wizard, education, index, step, configured,
     move, openPreview, toggle, dismissEducation } = useWizard(props, state);
   useEffect(() => { onStep(index); }, [onStep, index]);
@@ -177,7 +178,7 @@ function Editor(props: Props & Loaded) {
     <div className="obPage" tabIndex={-1} inert={!!education}>
       {wizard && <Progress page={page} disabled={busy || !!invalid} advanced={draft.mode === 1} select={move} />}
       {completed && page !== "landing" && back}
-      {page === "landing" && !completed && <OnboardingLanding start={() => move("safety")} />}
+      {page === "landing" && !completed && <OnboardingLanding guild={guild} start={() => move("safety")} />}
       {(page === "landing" && completed || page === "review") && <OnboardingOverview guild={guild} value={saved} completed={completed}
         connections={connections} busy={busy} edit={move} toggle={() => void run(toggle)} toggleGuide={() => void run(toggleGuide)}
         changeMode={changeMode} preview={openPreview} />}
@@ -191,19 +192,17 @@ function Editor(props: Props & Loaded) {
       {page === "guide" && <ServerOnboardingGuide guild={guild} value={draft.guide} busy={busy} preview={openPreview} wizard={wizard}
         change={(guide: GuideDraft) => change({ guide })} />}
     </div>
-    {(notice || dirty || error) && <div className="serverEditorNotice obEditorNotice">
+    <NoticeSlide open={notice}><div className="obFooter" data-education={!!education}>
       {education && <StepEducation page={education} dismiss={dismissEducation} />}
-      <div className="obFooter">
-        {notice && back}
-        {error || invalid ? <Text color="text-feedback-critical" role="alert">{error || invalid}</Text>
-          : !notice && dirty && <Text role="status">{t("GP7JLE")}</Text>}
-        {dirty && (!wizard || invalid || error) && <Button size="small" variant="secondary" disabled={busy} onClick={reset}>{t("Rtib2H")}</Button>}
-        {notice && index < steps.length - 1 && <Button size="small" disabled={!!education || busy || !!invalid} variant={configured ? "brand" : "secondary"}
+      {back}
+      <div>
+        {(error || invalid) && <Text variant="body-sm/normal" color="text-feedback-warning" role="alert">{error || invalid}</Text>}
+        {index < steps.length - 1 && <Button size="small" disabled={!!education || busy || !!invalid} variant={configured ? "brand" : "secondary"}
           icon={ArrowSmallRightIcon} iconPosition="end" onClick={() => move(steps[index + 1])}>{t(configured ? "PDTjLN" : "5Wxrcd")}</Button>}
-        {!wizard && dirty && <Button size="small" disabled={busy || !!invalid} submitting={working} onClick={() => void run(save)}>{t("R3BPH+")}</Button>}
-        {!dirty && error && <Button variant="secondary" size="small" onClick={() => setError("")}>{t("cpT0Cq")}</Button>}
       </div>
-    </div>}
+    </div></NoticeSlide>
+    <SaveBar open={!notice && (dirty || !!error)} error={error || invalid} submitting={working} disabled={busy || !!invalid} saveText={t("R3BPH+")}
+      onReset={reset} onSave={dirty ? () => void run(save) : undefined} />
     {preview === "confirm" && <ConfirmModal title={t("6gsjdM")} confirmText={t("R3BPH+")} cancelText={t("ETE/oC")}
       onClose={() => showPreview(undefined)} onConfirm={() => void run(async () => { await save(); showPreview("active"); })}>
       {t("GP7JLE")}

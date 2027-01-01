@@ -48,7 +48,7 @@ function Booster({ guildId, id, named }: { guildId: string; id: string; named?: 
   if (!user) return null;
   const name = displayName(user, member);
   const avatar = <Avatar size={32} src={displayAvatarURL(user, member, guildId, false, 32)} aria-label={user.username} />;
-  return named ? <li>{avatar}<Text variant="body-sm/medium">{name}</Text></li> : <Tooltip text={name}><span>{avatar}</span></Tooltip>;
+  return named ? <li>{avatar}<Text variant="body-sm/normal" color="text-muted" lineClamp={1}>{name}</Text></li> : <Tooltip text={name}><span>{avatar}</span></Tooltip>;
 }
 
 function Boosters({ guild, ids }: { guild: Guild; ids: string[] }) {
@@ -56,15 +56,16 @@ function Boosters({ guild, ids }: { guild: Guild; ids: string[] }) {
     <Text variant="body-md/medium" color="text-strong">{t("76OoX8")}</Text>
     <Text variant="body-sm/normal">{t("DaYNQQ")}</Text>
   </div>;
-  const more = ids.length - shownBoosters;
-  return <div className="stickerBoosters" data-row>
+  const shown = ids.length === shownBoosters ? shownBoosters : shownBoosters - 1;
+  const more = ids.length - shown;
+  return <div className="stickerBoosters" data-boosted>
     <div className="stickerBoosterFaces">
-      {ids.slice(0, shownBoosters).map((id) => <Booster key={id} guildId={guild.id} id={id} />)}
+      {ids.slice(0, shown).map((id) => <Booster key={id} guildId={guild.id} id={id} />)}
       {more > 0 && <Popout position="bottom" renderPopout={() => <ul className="stickerBoosterList scroller-base scroller-thin">
         {ids.map((id) => <Booster key={id} guildId={guild.id} id={id} named />)}
-      </ul>}><button type="button" className="stickerBoosterMore wc-focus-ring">+{more}</button></Popout>}
+      </ul>}><button type="button" className="stickerBoosterMore wc-focus-ring">+{Math.min(more, 99)}</button></Popout>}
     </div>
-    <Text variant="body-sm/normal">{tx("0r7snZ", { count: ids.length })}</Text>
+    <Text variant="body-md/normal" color="text-muted">{tx("0r7snZ", { count: ids.length, $b: (children, key) => <strong key={key}>{children}</strong> })}</Text>
   </div>;
 }
 
@@ -84,11 +85,14 @@ function Marker({ guild, level, count }: { guild: Guild; level: number; count: n
 }
 
 function NextLevel({ count, needed }: { count: number; needed: number }) {
-  const [hidden, hide] = useState(false);
-  if (hidden || count >= needed || count / needed < 0.8) return null;
-  return <div className="stickerNextLevel">
-    <Text variant="body-sm/normal">{tx("qV3Erl", { numLeft: needed - count })}</Text>
-    <button type="button" aria-label={t("SlM9wZ")} className="wc-focus-ring" onClick={() => hide(true)}><CircleXIcon size="sm" /></button>
+  const [state, setState] = useState<"shown" | "leaving" | "gone">("shown");
+  if (state === "gone" || count >= needed || count / needed < 0.8) return null;
+  return <div className="stickerNextLevel" data-leaving={state === "leaving" || undefined}>
+    <span className="stickerNextLevelMech" onAnimationEnd={() => setState("gone")}>
+      <img src={assetURL("b5dad275a07851b7.svg")} alt="" /><img src={assetURL("b5dad275a07851b7.svg")} alt="" /><img src={assetURL("29bbcd72b3a00308.svg")} alt="" />
+    </span>
+    <Text variant="body-xs/normal" color="currentColor">{tx("qV3Erl", { numLeft: needed - count })}</Text>
+    <button type="button" aria-label={t("SlM9wZ")} className="wc-focus-ring" onClick={() => setState("leaving")}><CircleXIcon size="xs" /></button>
   </div>;
 }
 
@@ -106,11 +110,11 @@ function LockedLevel({ guild, level, extra, total, count }: { guild: Guild; leve
     finally { setBusy(false); }
   }
   return <div className="stickerLevelNote">
-    <img src={assetURL(placeholder)} alt={t("BAhswr")} width={58} height={58} />
+    <img src={assetURL(placeholder)} alt={t("BAhswr")} width={88} height={60} />
     <Text variant="body-md/normal">{t(level === 1 ? "psMYux" : "bLykEe", { numAdditional: extra, numTotal: total })}</Text>
     <Tooltip text={blocker} shouldShow={!!blocker}><span>
-      {bought ? <Button submitting={busy} disabled={!!blocker} onClick={() => void enable()}>{t(admin ? "g7lkrU" : "dtFw5c")}</Button>
-        : <BoostButton guild={guild} required={levelBoosts[level] - count} text={t("dtFw5c")} />}
+      {bought ? <Button variant="success" submitting={busy} disabled={!!blocker} onClick={() => void enable()}>{t(admin ? "g7lkrU" : "dtFw5c")}</Button>
+        : <BoostButton guild={guild} variant="success" required={levelBoosts[level] - count} text={t("dtFw5c")} />}
     </span></Tooltip>
   </div>;
 }
@@ -136,23 +140,23 @@ function StickerLevel({ guild, level, count, access, open }: LevelProps) {
   const Gem = gems[level];
   return <div className="stickerLevelRow">
     <Marker guild={guild} level={level} count={count} />
-    <section className="guildStickerLevel">
+    <section className="guildStickerLevel" data-locked={locked || undefined}>
       <div className="guildStickerHeader">
-        {Gem && <Gem size="md" color={locked ? "currentColor" : "var(--guild-boosting-pink)"} />}
+        {Gem && <Gem size="lg" color={locked ? "var(--primary-500)" : "var(--guild-boosting-pink)"} />}
         <div>
           <Heading variant="heading-sm/semibold" color="text-strong" level={3}>{t(names[level])}</Heading>
           {!locked && <Text variant="body-xs/normal">{t("ZLoNtm", { numAvailable: total - items.length, numTotal: total })}</Text>}
         </div>
-        {unlock ? <BoostButton guild={guild} size="small" required={levelBoosts[tier + 1] - count} text={t("Vbkh2l")} />
+        {unlock ? <BoostButton guild={guild} variant="success" size="small" required={levelBoosts[tier + 1] - count} text={t("Vbkh2l")} />
           : upload ? <Button size="small" onClick={() => open()}>{t("O1REe1")}</Button>
-            : locked && <><Text variant="body-md/normal">{t("t2Wbo1", { required: levelBoosts[level], decorator: "" })}</Text><LockIcon size="md" /></>}
+            : locked && <><Text variant="body-md/normal">{t("t2Wbo1", { required: levelBoosts[level], decorator: "" })}</Text><LockIcon size="custom" width={30} height={30} color="var(--icon-muted)" /></>}
         <NextLevel count={count} needed={levelBoosts[level]} />
       </div>
       {(items.length > 0 || empty > 0) && <div className="guildStickerGrid" data-locked={locked || undefined}>
         {items.map((sticker) => <StickerTile key={sticker.id} guildId={guild.id} sticker={sticker} editable={access.canEdit(sticker)} edit={() => open(sticker)} />)}
-        {Array.from({ length: empty }, (_, i) => <div key={i} className="guildStickerEmpty"><img src={assetURL(placeholder)} alt={t("wl4ntJ")} width={58} height={58} /></div>)}
+        {Array.from({ length: empty }, (_, i) => <div key={i} className="guildStickerEmpty"><img src={assetURL(placeholder)} alt={t("wl4ntJ")} width={70} /></div>)}
       </div>}
-      {!locked && !upload && !items.length && <div className="stickerLevelNote"><Text variant="body-md/normal">{t("lqwv0J")}</Text></div>}
+      {!locked && !upload && !items.length && <div className="stickerLevelNote" data-unused><Text variant="body-md/normal">{t("lqwv0J")}</Text></div>}
       {locked && !items.length && <LockedLevel guild={guild} level={level} extra={total} total={end} count={count} />}
     </section>
   </div>;

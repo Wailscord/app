@@ -37,17 +37,17 @@ export function RoleConnectionPicker({ apps, rules, choose, close }: PickerProps
         if (used.has(linkKey(rule))) return null;
         const name = providerName(type);
         return <Tooltip key={type} text={name} labelChild={false}><button type="button" className="wc-focus-ring" aria-label={name}
-          onClick={() => choose(rule)}><Mark type={type} /><span>{name}</span></button></Tooltip>;
+          onClick={() => choose(rule)}><Mark type={type} /></button></Tooltip>;
       })}
     </div>
     {(["application", "application_identity"] as const).map((type) => {
       const entries = available.filter((item) => item.rule.connection_type === type);
       if (!entries.length) return null;
       return <div key={type} className="guildRoleAppOptions">
-        <Text variant="body-sm/medium">{t(type === "application" ? "PHjkRE" : "y3ZnnU")}</Text>
+        <Text variant="body-sm/medium" color="interactive-text-default">{t(type === "application" ? "PHjkRE" : "y3ZnnU")}</Text>
         {entries.map((app) => <button key={app.rule.application_id} type="button" className="wc-focus-ring" onClick={() => choose(app.rule)}>
-          <Mark type={type} app={app} /><span><Text variant="body-sm/semibold">{app.name}</Text>
-            {app.description && <Text variant="body-xs/normal" color="text-subtle" lineClamp={2}>{app.description}</Text>}</span>
+          <Mark type={type} app={app} /><span><Text variant="heading-xs/semibold" lineClamp={1}>{app.name}</Text>
+            {app.description && <Text variant="body-xs/normal" lineClamp={1}>{app.description}</Text>}</span>
         </button>)}
       </div>;
     })}
@@ -71,7 +71,7 @@ function Condition({ provider, field, current, disabled, update }: CheckProps) {
   const text = "type" in labels ? labels.description : tx(labels.description, { count, metadataHook: () => count });
   return <div className="guildRoleCondition">
     <div><Text tag="span" variant="body-md/semibold" id={id}>{name}</Text>
-      {text && <Text variant="body-sm/normal" color="text-subtle">{text}</Text>}</div>
+      {text && <Text variant="body-md/normal">{text}</Text>}</div>
     {!toggle && <input type="number" min={min} step={1} value={input ?? count} disabled={!current || disabled}
       aria-label={`${name} ${t("FTmi9y")}`} onBlur={() => setInput(undefined)} onChange={(event) => {
         const { value, valueAsNumber: n } = event.currentTarget;
@@ -105,11 +105,8 @@ export function RoleConditions({ group, apps, disabled, change }: ConditionsProp
       <div className="guildRoleConditionHeader">
         <Mark type={first.connection_type} app={app} />
         <Text variant="body-md/medium">{t("Nj0a3j", { platformName: name })}</Text>
-        <Button size="small" variant="icon-only" icon={XSmallIcon} aria-label={`${t("N86XcP")} ${name}`} disabled={disabled} onClick={remove} />
+        <Tooltip text={t("N86XcP")} labelChild={false}><Button size="small" variant="icon-only" icon={XSmallIcon} aria-label={`${t("N86XcP")} ${name}`} disabled={disabled} onClick={remove} /></Tooltip>
       </div>
-      {fields.length > 0 && <div className="guildRoleCondition guildRoleConditionLabels">
-        {(["TwDLVr", "qDWJwX", "5IF76e"] as const).map((key) => <Text key={key} tag="span" variant="body-xs/semibold" color="text-muted">{t(key)}</Text>)}
-      </div>}
       {fields.map((field) => {
         const current = rules.find((r) => r.connection_metadata_field === field.key);
         if (current && !matches(current, field)) return null;

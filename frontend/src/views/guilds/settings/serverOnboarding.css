@@ -12,57 +12,101 @@
 .obProgress [aria-current="step"]::before { background: var(--text-brand); }
 .obProgress button:disabled { opacity: 1; cursor: default; }
 .obProgress button > div { max-width: 100%; }
-.obLanding, .obIntroduction, .obLandingExample > div, .obEducation { display: flex; flex-direction: column; gap: 12px; }
+.obLanding, .obIntroduction, .obExamplePreview, .obExampleText, .obSamples { display: flex; flex-direction: column; }
 .obLanding { gap: 32px; }
-.obIntroduction { align-items: center; gap: 8px; text-align: center; }
-.obIntroduction img { max-width: 100%; object-fit: contain; margin-bottom: 8px; }
-.obIntroduction button { margin-top: 8px; }
-.obTestimonials, .obTestimonials blockquote > :last-child, .obReviewRow, .obActivation, .obReviewActions, .obReviewActions > [data-text-variant], .obFooter, .obSample {
-  display: flex; align-items: center; gap: 8px;
+.obLanding > .formDivider { margin: 0; }
+.obIntroduction { align-items: center; gap: 16px; }
+.obIntroduction img { max-width: 100%; object-fit: contain; }
+.obIntroduction > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.obTestimonials {
+  position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 150px; padding: 32px 40px;
+  overflow: hidden; text-align: center; background: var(--background-mod-subtle); border-radius: var(--radius-md);
 }
-.obTestimonials { position: relative; border-block: 1px solid var(--border-subtle); padding-block: 24px; }
-.obTestimonials::before { content: "\201c"; align-self: flex-start; font-size: 32px; line-height: 1; color: var(--text-muted); }
-.obTestimonials blockquote { flex: 1; }
-.obTestimonials blockquote > :last-child { margin-top: 12px; }
-.obTestimonials strong { color: var(--interactive-text-default); }
-.obLandingExample { display: grid; align-items: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.obLandingExample > div:first-child, .obOverview aside { background: var(--background-base-lower); padding: 16px; border-radius: var(--radius-sm); }
-.obLandingExample:nth-child(even) > div:first-child { order: 1; }
-.obSample { background: var(--background-mod-normal); padding: 8px 12px; border-radius: var(--radius-sm); gap: 12px; }
+.obTestimonials::before {
+  content: "\201c"; position: absolute; inset-inline-start: 24px; top: 24px; color: var(--background-base-lowest);
+  font-size: 64px; font-weight: var(--font-weight-semibold); line-height: 24px;
+}
+.obTestimonials > div:first-child { display: grid; min-height: 120px; }
+.obTestimonials blockquote { grid-area: 1 / 1; padding: 32px; margin: 0; }
+.obTestimonials blockquote > :last-child { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }
+.obTestimonials strong { color: var(--interactive-text-default); font-weight: var(--font-weight-semibold); }
+.obTestimonialControls { display: flex; justify-content: center; gap: 16px; margin: 8px 0; }
+.reduce-motion .obTestimonials blockquote { animation: none !important; }
+.reduce-motion .obTestimonials blockquote[data-leaving] { display: none; }
+@keyframes ob-slide-in { from { transform: translateX(calc(150% * var(--ob-direction))); } }
+@keyframes ob-slide-out { to { transform: translateX(calc(-150% * var(--ob-direction))); } }
+.obExamples { display: flex; flex-direction: column; gap: 32px; }
+.obExample { display: flex; align-items: center; justify-content: center; gap: 32px; }
+.obExample:nth-child(even) > .obExamplePreview { order: 1; }
+.obExamplePreview { background: var(--background-base-lower); border-radius: var(--radius-sm); }
+.obExamplePreview { flex: 0 1 50%; box-sizing: border-box; min-width: 0; gap: 12px; padding: 16px; }
+.obExampleText { flex: 0 1 50%; gap: 12px; min-width: 0; }
+.obSamples { gap: 8px; }
+.obExamplePreview > .obSamples:only-child { gap: 12px; }
+.obSample {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+  background: var(--background-mod-normal); border-radius: var(--radius-sm); color: var(--text-strong);
+}
 .obSample[data-on="true"] { background: var(--background-base-lowest); }
-.obSample > svg:last-child { background: var(--brand-500); color: white; margin-inline-start: auto; border-radius: var(--radius-round); padding: 2px; }
-.obOverview > h2, .obOverview > h2 + div, .obOverview aside h3 { margin-bottom: 8px; }
-.obOverview aside { margin-top: 16px; }
-.obOverview aside ul { font-size: 14px; line-height: 20px; font-weight: var(--font-weight-medium); list-style: disc; padding-inline-start: 18px; }
-.obReviewPanel { margin-block: 24px 16px; background: var(--background-base-lower); border-radius: var(--radius-sm); overflow: hidden; }
-.obReviewPanel > .baseSettingWrapper, .obActivation { margin: 0; padding: 12px 16px; background: var(--background-base-lowest); }
-.obActivation, .obReviewRow { flex-wrap: wrap; gap: 12px; }
-.obReviewRow { margin: 0 16px; padding-block: 16px; }
-.obReviewRow + .obReviewRow { border-top: 1px solid var(--border-subtle); }
-.obReviewRow > svg { color: var(--interactive-text-default); flex-shrink: 0; }
-.obReviewRow > div:first-of-type, .obActivation > div:first-child { flex: 1 1 180px; }
-.obReviewActions { flex-wrap: wrap; margin-inline-start: auto; }
-.obReviewActions > [data-text-variant] { gap: 4px; }
-.obReviewActions > button { min-width: 80px; }
-.obFooter { width: 100%; flex-wrap: wrap; justify-content: end; }
-.obFooter > button:first-child { margin-inline-end: auto; }
-.obFooter > [role] { flex: 1 1 144px; }
-.obEducation {
-  background: var(--background-surface-high); position: absolute; bottom: calc(100% + 8px); inset-inline-start: 0;
-  width: min(400px, 100%); padding: 16px; border-radius: var(--radius-sm); box-shadow: var(--shadow-border), var(--shadow-high);
-  max-height: calc(100dvh - 180px); overflow: auto; align-items: flex-start;
+.obSampleCheck {
+  position: absolute; inset-inline-end: -8px; top: -8px; display: grid; place-items: center; width: 20px; height: 20px;
+  background: var(--brand-500); border-radius: 50%; color: var(--white);
 }
-.obEducation + .obFooter > button:first-child { visibility: hidden; }
-.obEditorNotice:has(.obEducation) { margin-top: 220px; }
-.obEditorNotice:has(.obEducation)::before { content: ""; position: absolute; bottom: calc(100% - 8px); inset-inline-start: 54px; border: 8px solid transparent; border-top-color: var(--background-surface-high); }
+.obSampleChannel { display: flex; flex: 1; align-items: center; gap: 4px; }
+.obSampleBox { box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--interactive-text-default); border-radius: var(--radius-xs); color: var(--white); }
+[data-on="true"] > .obSampleBox { background: var(--brand-500); border-color: var(--brand-500); }
+.obWelcome, .obTask { background: var(--card-background-default, var(--background-base-low)); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.obWelcome { position: relative; margin-top: 20px; min-height: 56px; padding: 4px 16px 16px; overflow-wrap: anywhere; }
+.obWelcome > .avatarWrapper { position: absolute; top: -20px; inset-inline-start: 20px; }
+.obWelcome > div:nth-of-type(2) { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; padding-inline-start: 58px; }
+.obWelcome > div:nth-of-type(2) > svg { color: var(--text-feedback-warning); }
+.obTask { display: flex; align-items: center; padding: 12px 20px; }
+.obTask > :nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 2px; margin-inline-start: 8px; }
+.obTask > svg { color: var(--status-positive); flex: none; }
+.obTaskIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; background: var(--background-base-lowest); border-radius: 50%; color: var(--channel-icon); }
+.obOverview > h2, .obOverview > h2 + div, .obOverview aside h3 { margin-bottom: 8px; }
+.obOverview aside { margin-top: 16px; padding: 16px; background: var(--background-base-lower); border-radius: var(--radius-sm); }
+.obOverview aside [data-text-variant]::before { content: "\2022\20"; }
+.obOverview aside + .obReviewPanel { margin-top: 24px; }
+.obReviewPanel { background: var(--background-base-lower); border-radius: var(--radius-sm); overflow: hidden; }
+.obReviewPanel > .baseSettingWrapper, .obActivation { margin: 0; padding: 12px 16px; background: var(--background-base-lowest); }
+.obActivation { display: flex; align-items: center; justify-content: space-between; }
+.obActivation > div:first-child, .obReviewRow > div:first-of-type { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.obActivation > .obReviewActions { gap: 8px; }
+.obReviewRow { display: flex; align-items: center; margin: 0 16px; padding-block: 16px; }
+.obReviewRow + .obReviewRow { border-top: 1px solid var(--border-subtle); }
+.obReviewIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin-inline-end: 16px; background: var(--background-base-lowest); border-radius: 50%; color: var(--interactive-text-default); }
+.obReviewActions { display: flex; flex: none; align-items: center; gap: 16px; margin-inline-start: 8px; }
+.obReviewStatus { display: flex; align-items: center; gap: 4px; }
+.obRolesWarning { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-muted); }
+.obRolesWarning > svg { flex: none; }
+.obFooter {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px;
+  background: var(--background-surface-high); border-radius: var(--radius-sm); box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.obFooter > div:last-child { display: flex; align-items: center; gap: 8px; }
+.obFooter[data-education="true"] > button { opacity: 0; pointer-events: none; }
+.obEducation {
+  position: absolute; bottom: calc(100% + var(--space-8)); inset-inline-start: 0; box-sizing: border-box; width: min(400px, 100%);
+  max-height: calc(100dvh - 180px); padding: 16px; background: var(--background-surface-high); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.obEducation > :first-child { margin-bottom: 8px; }
+.obEducation > h2 { margin-bottom: 16px; }
+.obEducation > button { margin-top: 16px; }
+.obEducation::after { content: ""; position: absolute; top: 100%; inset-inline-start: 54px; border: 8px solid transparent; border-top-color: var(--background-surface-high); }
+.guildSettingsRegion:has(.obFooter) .guildSettingsPane { padding-bottom: 120px; }
+.guildSettingsRegion:has(.obEducation) .guildSettingsPane { padding-bottom: 340px; }
 .obNewMemberPreview .guildWelcome { height: min(70dvh, 720px); }
 .obNewMemberPreview .guildWelcomeScroll { padding: clamp(16px, 5vh, 40px); }
 @container (max-width: 510px) {
-  .obLandingExample { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .obLandingExample > div:first-child { order: 1; }
+  .obExample { flex-direction: column; align-items: stretch; gap: 12px; }
+  .obExample:nth-child(n) > .obExamplePreview { order: 1; }
+  .obTestimonials { padding: 16px 8px; }
   .obProgress { gap: 4px; }
   .obProgress button { overflow-wrap: anywhere; }
-  .obTestimonials { flex-wrap: wrap; justify-content: end; }
-  .obTestimonials blockquote { flex-basis: calc(100% - 26px); }
+  .obReviewRow { flex-wrap: wrap; gap: 12px 0; }
+  .obActivation { flex-wrap: wrap; gap: 12px; }
+  .obReviewActions { margin-inline-start: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .obPage { transition: none; } }

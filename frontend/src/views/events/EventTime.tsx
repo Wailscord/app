@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Text, Tooltip } from "@/components/common";
-import { CalendarIcon, CalendarRetryIcon, ClockIcon } from "@/icons";
+import { Text, Tooltip, NewBadge } from "@/components/common";
+import { CalendarIcon, ClockIcon } from "@/icons";
 import { getLocale, t, tx } from "@/i18n";
 import { currentOccurrenceId, repeatFor, type Occurrence } from "@/stores/eventRecurrence";
-import { Active, Completed, External, type ScheduledEvent } from "@/stores/events";
+import { Active, Completed, External, Scheduled, type ScheduledEvent } from "@/stores/events";
 import { calendarFormat, formatDate, fullTimestamp, isSameDay } from "@/utils/dates";
 import { repeatDescription } from "./EventSchedule";
 
@@ -44,7 +44,7 @@ export function eventRange(start: string, end?: string | null) {
   return end ? t("tXbu7I", { start: from, end: endLabel(start, end) }) : from;
 }
 
-type Props = { event: ScheduledEvent; date?: Occurrence; repeats?: boolean };
+type Props = { event: ScheduledEvent; date?: Occurrence; repeats?: boolean; isNew?: boolean };
 
 export function useEventTime({ event, date }: Props) {
   const start = date?.start ?? event.scheduled_start_time, end = date?.end ?? event.scheduled_end_time;
@@ -58,7 +58,7 @@ export function useEventTime({ event, date }: Props) {
   return { start, end, canceled, ended, live, soon, minutes };
 }
 
-export function EventTime({ event, date, repeats = false }: Props) {
+export function EventTime({ event, date, repeats = false, isNew = false }: Props) {
   const { start, end, canceled, ended, live, soon, minutes } = useEventTime({ event, date });
   const repeat = repeats && repeatDescription(repeatFor(event.recurrence_rule), event.scheduled_start_time);
   const liveText = t(event.entity_type === External ? "IyZxjH" : "X2K3/4");
@@ -67,12 +67,12 @@ export function EventTime({ event, date, repeats = false }: Props) {
   }) : liveText : soon ? minutes > 0 ? t("PQlCWk", { minutes }) : t("WINqKV") : eventRange(start, end);
   const Icon = ended ? ClockIcon : CalendarIcon;
   const color = canceled ? "var(--text-feedback-critical)" : live ? "var(--text-feedback-positive)" : "var(--text-brand)";
-  const line = <time className="events-time" dateTime={start} title={soon ? undefined : fullTimestamp(start)}>
-    <Icon size="custom" width={20} height={20} color={color} />
-    <Text tag="span" variant="body-sm/semibold" color={live && !end ? "text-feedback-positive" : soon ? "text-brand" : "text-default"}>{label}</Text>
+  const line = <time className={repeat ? "events-time repeats" : "events-time"} dateTime={start} title={soon ? undefined : fullTimestamp(start)}>
+    {isNew && event.status === Scheduled ? <NewBadge /> : <Icon size="custom" width={20} height={20} color={color} />}
+    <span className="events-timeText">
+      <Text tag="span" variant="body-sm/semibold" color={live && !end ? "text-feedback-positive" : soon ? "text-brand" : "text-default"}>{label}</Text>
+      {repeat && <Text tag="span" color="text-default" variant="body-xs/normal">{repeat}</Text>}
+    </span>
   </time>;
-  return <>
-    {soon ? <Tooltip position="right" text={eventDateLabel(start)}>{line}</Tooltip> : line}
-    {repeat && <Text className="events-line" color="text-default" variant="body-xs/normal"><CalendarRetryIcon size="xs" />{repeat}</Text>}
-  </>;
+  return soon ? <Tooltip position="right" text={eventDateLabel(start)}>{line}</Tooltip> : line;
 }

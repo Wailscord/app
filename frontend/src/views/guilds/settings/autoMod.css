@@ -5,8 +5,8 @@
 .autoModGroup > [data-text-variant] { padding-bottom: 12px; }
 .autoModCard { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 8px; }
 .autoModHeader { position: relative; display: flex; align-items: center; gap: var(--space-8); padding: 12px 16px; }
-.autoModCard[data-editing] .autoModHeader { align-items: flex-end; }
-.autoModCard[data-editing] .autoModHeader > :not(.autoModHeaderText) { margin-bottom: 8px; }
+.autoModMenu { position: relative; display: flex; flex: none; padding: 0; background: none; color: var(--interactive-text-default); cursor: pointer; }
+.autoModFilter { margin: 16px 0 24px; }
 .autoModExpand { position: absolute; inset: 0; background: none; border-radius: inherit; cursor: pointer; }
 .autoModHeader > :is(.switchContainer, .button) { position: relative; flex: none; }
 .autoModIcon { display: flex; flex: none; padding: 8px; border-radius: 50%; margin-inline-end: 8px; background: var(--background-mod-subtle); color: var(--text-default); }
@@ -22,17 +22,17 @@
 .autoModStep { display: flex; gap: 8px; }
 .autoModStepNumber { display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; margin-top: 6px; border-radius: 50%; background: var(--background-mod-normal); color: var(--text-strong); font-size: 16px; }
 .autoModStepBody { flex: 1; min-width: 0; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; }
-.autoModStepTitle { color: var(--text-strong); font-size: 16px; line-height: 20px; }
+.autoModStepTitle { color: var(--text-strong); font-size: 16px; font-weight: 400; line-height: 20px; }
 .autoModStepContent { padding-top: 8px; }
 .autoModDivider { display: block; margin: 0 auto; color: var(--border-subtle); }
 .autoModOption { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; background: var(--background-mod-subtle); }
 .autoModOption:not(:last-child) { margin-bottom: 4px; }
 .autoModOption > svg { flex: none; }
 .autoModOptionText { flex: 1; min-width: 0; }
-.autoModEdit { background: none; padding: 0; color: var(--text-link); font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.autoModEdit { background: none; padding: 0 0 0 4px; color: var(--text-link); font: inherit; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .autoModEdit:hover { text-decoration: underline; }
-.autoModStepper { display: flex; align-items: center; gap: 4px; flex: none; }
-.autoModStepper .fieldContainer { width: 56px; }
+.autoModStepper { display: flex; align-items: center; gap: 4px; flex: none; padding: 4px; }
+.autoModStepper .fieldContainer { width: 48px; }
 .autoModStepper input { text-align: center; }
 .autoModWords { position: relative; }
 .autoModWords .textArea { padding-bottom: 24px; resize: vertical; }

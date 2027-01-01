@@ -1,5 +1,6 @@
+import { showToast } from "@/extensions/registry";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Heading, Switch, Text, useEscapeLayer } from "@/components/common";
+import { Button, Heading, Switch, Text, useEscapeLayer, Tooltip, TextBadge } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { ArrowSmallLeftIcon } from "@/icons";
@@ -8,7 +9,7 @@ import { usePhone } from "@/platform/phone";
 import { saveSafetySetting, type SafetyChange } from "@/stores/actions/guildSafety";
 import { memberListFeature, reportingPilot } from "@/stores/actions/guildSafetyPolicy";
 import { assetURL } from "@/utils/cdn";
-import { ToggleSetting } from "@/views/settings/ui";
+import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
 import { AutoMod } from "./AutoMod";
 import { ActivityAlerts, LevelPicker, VerificationLevel } from "./SafetyControls";
 import { useChecklist } from "./safetyChecklist";
@@ -45,14 +46,18 @@ function Checklist({ guild, navigate }: Pick<Props, "guild" | "navigate">) {
   </div>;
 }
 
-function Automatic({ title, detail }: { title: string; detail?: string }) {
+export function SafetyCard({ title, detail, children }: { title: string; detail?: ReactNode; children: ReactNode }) {
   return <div className="guildSafetyCard guildSafetyRow">
     <div className="guildSettingsMember">
-      <Text variant="body-md/semibold" color="text-strong">{title}</Text>
+      <Text tag="h3" variant="body-md/semibold" color="text-strong">{title}</Text>
       {detail && <Text variant="body-sm/medium">{detail}</Text>}
     </div>
-    <div title={t("NQ4nCp")}><Switch aria-label={title} checked disabled /></div>
+    {children}
   </div>;
+}
+
+function Automatic({ title, detail }: { title: string; detail?: string }) {
+  return <SafetyCard title={title} detail={detail}><Tooltip text={t("NQ4nCp")}><div><Switch aria-label={title} checked disabled /></div></Tooltip></SafetyCard>;
 }
 
 function SafetyContent({ controls, page, navigate, onRule, permissions }: Pick<Props, "page" | "navigate" | "onRule" | "permissions"> & { controls: SafetyControls }) {
@@ -75,21 +80,29 @@ function SafetyContent({ controls, page, navigate, onRule, permissions }: Pick<P
       <Automatic title={t("7cAQmj")} />
     </>;
   }
-  return <>
-    <Heading variant="heading-lg/semibold">{t("suhY+Y")}</Heading>
-    {guild.features.includes(reportingPilot) && <ToggleSetting title={t("/xIz7G")} subtitle={t("uUMXyu")} disabled={busy}
-      value={guild.moderator_reporting?.moderator_reporting_enabled ?? false}
-      onChange={(value) => void change({ field: "moderator_reporting_enabled", value })} />}
-    {page === "safety" ? <Checklist guild={guild} navigate={navigate} /> : <>
-      <ToggleSetting title={t("jDarmy")} subtitle={t("/ee7yK")} disabled={busy} value={guild.features.includes(memberListFeature)}
-        onChange={(value) => void change({ field: "memberList", value })} />
-      <Text variant="body-sm/normal" color="text-subtle">{t("JxO63z")}</Text>
-      <LevelPicker {...controls} field="verification_level" />
-      {permissions(controls)}
-      <LevelPicker {...controls} field="explicit_content_filter" />
-    </>}
+  const reporting = guild.features.includes(reportingPilot) && <ToggleSetting title={t("/xIz7G")} subtitle={t("uUMXyu")} disabled={busy}
+    value={guild.moderator_reporting?.moderator_reporting_enabled ?? false}
+    onChange={(value) => void change({ field: "moderator_reporting_enabled", value })} />;
+  if (page === "safety") return <>
+    <Heading variant="heading-lg/semibold">{t("0A+VSA")}</Heading>
+    {reporting}
+    <Checklist guild={guild} navigate={navigate} />
     <VerificationRole guild={guild} disabled={busy} />
-    {page === "moderation" && <ActivityAlerts {...controls} />}
+  </>;
+  return <>
+    <Heading variant="heading-lg/semibold" className="guildSafetyTitle">{t("suhY+Y")}</Heading>
+    {reporting}
+    <ToggleSetting title={t("jDarmy")} subtitle={t("/ee7yK")} badge={<TextBadge>{t("oW0eUd")}</TextBadge>} disabled={busy} value={guild.features.includes(memberListFeature)}
+      onChange={(value) => void change({ field: "memberList", value })} notice={<InlineNotice>{t("JxO63z")}</InlineNotice>} />
+    <hr />
+    <LevelPicker {...controls} field="verification_level" />
+    <hr />
+    {permissions(controls)}
+    <hr />
+    <LevelPicker {...controls} field="explicit_content_filter" />
+    <VerificationRole guild={guild} disabled={busy} />
+    <hr />
+    <ActivityAlerts {...controls} />
   </>;
 }
 
@@ -97,24 +110,22 @@ export function useSafetyControls(guild: Guild, busy: boolean) {
   const active = useRef(false);
   useLayoutEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
   async function change(next: SafetyChange) {
     if (busy || saving) return false;
     setSaving(true);
-    setError("");
     try {
       await saveSafetySetting(guild, next, () => active.current);
       return active.current;
     } catch {
-      if (active.current) setError(t(next.field === "raidAlerts" || next.field === "safety_alerts_channel_id" ? "46Rs3v" : "iLdiqY"));
+      if (active.current) showToast(t("46Rs3v"), { kind: "error" });
       return false;
     } finally { if (active.current) setSaving(false); }
   }
-  return { controls: { guild, busy: busy || saving, change }, error };
+  return { guild, busy: busy || saving, change };
 }
 
 export function SafetySetup({ guild, page, busy, navigate, onRule, permissions }: Props) {
-  const { controls, error } = useSafetyControls(guild, busy);
+  const controls = useSafetyControls(guild, busy);
   const nested = page !== "safety" && page !== "moderation";
   useEscapeLayer(() => navigate("safety"), usePhone() && nested);
   return <div className="guildSafetySetup">
@@ -122,6 +133,5 @@ export function SafetySetup({ guild, page, busy, navigate, onRule, permissions }
       <ArrowSmallLeftIcon size="sm" /><Text tag="span" variant="body-sm/semibold">{t("13/7kX")}</Text>
     </button>}
     <SafetyContent controls={controls} page={page} navigate={navigate} onRule={onRule} permissions={permissions} />
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
   </div>;
 }

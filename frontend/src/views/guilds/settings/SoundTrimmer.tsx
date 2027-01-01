@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { Button, Text } from "@/components/common";
+import { Text, Field, useFieldIds } from "@/components/common";
 import { PlayIcon, StopIcon } from "@/icons";
 import { t } from "@/i18n";
 import { useSoundPreview } from "@/views/audio/soundPreview";
@@ -25,6 +25,7 @@ interface TrimmerProps {
 }
 
 export function SoundTrimmer({ clip, selection, volume, disabled, change }: TrimmerProps) {
+  const ids = useFieldIds();
   const { start, end } = selection;
   const { duration, bars, buffer } = clip;
   const { toggle, playing, stop, error } = useSoundPreview();
@@ -43,12 +44,12 @@ export function SoundTrimmer({ clip, selection, volume, disabled, change }: Trim
   const percent = (ms: number) => `${100 * ms / duration}%`;
   const seconds = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
   const play = () => toggle({ id: "preview", volume, buffer, start: cursor >= end ? start : cursor, end, progress: setCursor });
-  return <div className="soundPreview">
-    <Text variant="body-md/medium" color="text-strong">{t("CCRKNz")}</Text>
+  return <Field ids={ids} label={t("CCRKNz")}>
     <div className="soundPreviewPlayer">
       <div className="soundTransport">
-        <Button type="button" variant="icon-only" icon={playing ? StopIcon : PlayIcon} disabled={disabled} onClick={play}
-          aria-label={t(playing ? "hHBkuG" : "RscU7I")} />
+        <button type="button" className="wc-focus-ring" disabled={disabled} onClick={play} aria-label={t(playing ? "hHBkuG" : "RscU7I")}>
+          {playing ? <StopIcon size="xs" /> : <PlayIcon size="xs" />}
+        </button>
         <Text tag="span" tabularNumbers variant="body-xs/normal" color={end - start > 5000 ? "text-feedback-warning" : "text-feedback-positive"}>{seconds(end - start)}</Text>
       </div>
       <div className="soundWave" dir="ltr">
@@ -64,5 +65,5 @@ export function SoundTrimmer({ clip, selection, volume, disabled, change }: Trim
     </div>
     {end - start > 5000 && <Text variant="body-sm/normal" color="text-feedback-warning" role="status">Select up to 5 seconds.</Text>}
     {error && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error}</Text>}
-  </div>;
+  </Field>;
 }

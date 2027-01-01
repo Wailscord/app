@@ -6,16 +6,17 @@
 .guildStickerInstructions { display: grid; gap: var(--space-8); }
 .guildStickerInstructions a { color: var(--text-link); }
 .guildStickerInstructions a:hover { text-decoration: underline; }
-.guildStickerLevel { border-radius: var(--radius-md); background-color: var(--background-base-lower); }
-.guildStickerHeader, .guildStickerUser, .guildStickerActions {
-  display: flex;
-  align-items: center;
-}
-.guildStickerHeader { gap: var(--space-12); padding: 14px 16px; color: var(--text-subtle); }
-.guildStickerHeader > :nth-child(2) { flex: 1; }
+.guildStickerLevel { background: var(--background-mod-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-low); }
+.guildStickerHeader, .guildStickerUser { display: flex; align-items: center; }
+.guildStickerHeader { position: relative; gap: 16px; padding: 16px; background: var(--background-surface-high); border-bottom: 1px solid var(--border-subtle); border-radius: 8px; }
+.guildStickerLevel .guildStickerHeader:has(+ .guildStickerGrid) { margin-bottom: 16px; }
+.guildStickerLevel[data-locked] .guildStickerHeader { background: var(--background-mod-subtle); }
+.guildStickerHeader > svg { flex: none; }
+.guildStickerHeader > div:not(.stickerNextLevel) { flex: 1; }
 .guildStickerGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 140px;
   gap: 10px;
   padding: 0 16px 16px;
 }
@@ -25,73 +26,81 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  box-sizing: border-box;
   min-width: 0;
-  min-height: 140px;
   padding: 12px;
   border-radius: 8px;
 }
-.guildStickerTile { background: var(--background-base-low); }
+.guildStickerTile { background: var(--background-base-lower); transition: background-color .125s; }
 .guildStickerTile:is(:hover, :focus-within) { background: var(--background-mod-normal); }
-.guildStickerGrid[data-locked] .guildStickerTile > :first-child, .guildStickerTile[data-unavailable] > :first-child { filter: grayscale(1); opacity: .5; }
-.guildStickerEmpty { background: var(--background-mod-muted); color: var(--text-muted); }
-.guildStickerEmpty svg { opacity: .32; }
+.guildStickerGrid[data-locked] .guildStickerTile > :first-child, .guildStickerTile[data-unavailable] > :first-child { filter: grayscale(1); }
+.guildStickerTile[aria-busy="true"] > :not(.guildStickerRemoving) { opacity: .25; }
+.guildStickerRemoving { position: absolute; inset: 0; }
+.guildStickerEmpty { background: var(--background-mod-muted); border: 1px dashed var(--border-subtle); }
 .guildStickerInfo { width: 100%; text-align: center; }
 .guildStickerUser { min-width: 0; justify-content: center; gap: 4px; margin-top: 4px; }
 .guildStickerUser > :first-child { flex: none; }
-.guildStickerActions {
-  position: absolute;
-  inset-block-start: -8px;
-  inset-inline-end: -4px;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--background-surface-high);
-  box-shadow: var(--shadow-low);
-  opacity: 0;
-  transition: opacity .125s;
-}
-.guildStickerTile:is(:hover, :focus-within) .guildStickerActions, .guildStickerTile[aria-busy="true"] .guildStickerActions { opacity: 1; }
-.guildStickerActions > :last-child { color: var(--text-feedback-critical); }
-.modalContainer.stickerDialog { max-width: 600px; }
-.stickerPreviewRow, .stickerMetadata { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.stickerPreviewRow { margin-top: -8px; }
-.stickerPreviewPane {
-  display: grid;
-  place-items: center;
-  height: clamp(160px, 28vh, 214px);
-  overflow: hidden;
-  border-radius: 8px;
-  color: #80848e;
-  background-color: #313338;
-}
-.stickerPreviewPane + .stickerPreviewPane { background-color: #fff; }
-.stickerForm input[readonly]:not(:disabled) { cursor: pointer; }
+.guildStickerActions { position: absolute; z-index: 1; inset-block-start: -11px; inset-inline-end: -10px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: opacity .25s; }
+.guildStickerTile:is(:hover, :focus-within) .guildStickerActions { opacity: 1; }
+.guildStickerActions button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 24px; background: var(--background-base-low); box-shadow: var(--legacy-elevation-low), var(--legacy-elevation-border); color: var(--interactive-text-default); cursor: pointer; transition: color .125s; }
+.guildStickerActions button:is(:hover, :focus) { color: var(--interactive-text-active); }
+.guildStickerActions button:last-child { color: var(--text-feedback-critical); }
+.stickerPreviewRow { display: flex; height: 214px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.stickerPreviewPane { flex: 1; display: grid; place-items: center; color: var(--primary-400); background: var(--primary-600); }
+.stickerPreviewPane + .stickerPreviewPane { background: var(--white); }
 @media (hover: none) { .guildStickerActions { opacity: 1; } }
-.guildStickers > hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border-subtle); }
-.stickerGetBoosted { display: flex; flex-direction: column; gap: 8px; padding: 24px; border-radius: 8px; color: var(--white); background: linear-gradient(90deg, var(--guild-boosting-blue-for-gradients), var(--guild-boosting-purple-for-gradients)); }
+.guildStickers > hr { width: 100%; height: 1px; margin: 24px 0; border: 0; background: var(--border-subtle); }
+.stickerGetBoosted { display: flex; flex-direction: column; align-items: center; padding: 40px 0; border-radius: var(--radius-sm); color: var(--white); text-align: center; background: linear-gradient(90deg, var(--guild-boosting-blue-for-gradients), var(--guild-boosting-purple-for-gradients)); }
 .stickerGetBoosted > [data-text-variant] { color: inherit; }
-.stickerGetBoosted > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.stickerGetBoosted > h2 { margin-bottom: 4px; }
+.stickerGetBoosted > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.stickerGetBoosted > h2 + [data-text-variant] { max-width: 400px; margin-bottom: 24px; }
 .stickerTiers { display: flex; flex-direction: column; }
-.stickerBoosters { padding: 0 0 24px 40px; }
-.stickerBoosters[data-row], .stickerBoosterFaces { display: flex; align-items: center; gap: 12px; }
-.stickerBoosterFaces { gap: 4px; }
-.stickerBoosterMore { height: 32px; min-width: 32px; padding: 0 8px; border-radius: 16px; background: var(--background-mod-normal); color: var(--text-default); cursor: pointer; }
-.stickerBoosterList { max-height: 300px; margin: 0; padding: 8px; overflow-y: auto; list-style: none; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-high); }
-.stickerBoosterList li { display: flex; align-items: center; gap: 8px; padding: 4px; }
-.stickerLevelRow { display: flex; gap: 16px; padding-bottom: 16px; }
+.stickerBoosters { position: relative; padding: 0 0 16px 38px; }
+.stickerBoosters[data-boosted] { padding-bottom: 24px; }
+.stickerBoosters > [data-text-variant] + [data-text-variant] { margin-top: 4px; }
+.stickerBoosters[data-boosted] > [data-text-variant] { margin-top: 8px; }
+.stickerBoosters strong { color: var(--text-default); font-weight: var(--font-weight-medium); }
+.stickerBoosters::before { content: ""; position: absolute; top: 0; inset-inline-start: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--guild-boosting-pink); }
+.stickerBoosters::after { content: ""; position: absolute; inset: 12px auto -20px 10px; width: 4px; border-radius: 4px; background: var(--guild-boosting-pink); }
+.stickerBoosters[data-boosted]::before { top: 7px; }
+.stickerBoosters[data-boosted]::after { top: 19px; }
+.stickerBoosters .avatar, .stickerBoosterList .avatar { width: 30px; height: 30px; }
+.stickerBoosterFaces { display: flex; align-items: center; }
+.stickerBoosterFaces > :not(:last-child) { margin-inline-end: -8px; }
+.stickerBoosterFaces > :last-child:not(:first-child) { margin-inline-start: 8px; }
+.stickerBoosterMore { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: var(--primary-700); color: var(--white); font-size: 12px; cursor: pointer; }
+.stickerBoosterList { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; box-sizing: border-box; max-height: 216px; margin: 0; padding: 16px; list-style: none; border-radius: 4px; background: var(--background-surface-high); box-shadow: var(--legacy-elevation-high); }
+.stickerBoosterList li { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; }
+.stickerLevelRow { display: flex; gap: 14px; }
+.stickerLevelRow:not(:last-child) { padding-bottom: 24px; }
 .stickerLevelRow .guildStickerLevel { flex: 1; min-width: 0; }
 .stickerTrack { position: relative; flex: 0 0 24px; }
-.stickerTrackLine { position: absolute; inset: 27px 9px -43px; background: var(--background-mod-normal); }
-.stickerTrackLine > span { display: block; background: var(--guild-boosting-pink); }
-.stickerTrackMarker { position: absolute; top: 20px; inset-inline-start: 5px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--background-mod-strong); }
+.stickerTrackLine { position: absolute; inset: 44px 10px -44px; border-radius: 4px; background: var(--background-mod-strong); }
+.stickerTrackLine > span { display: block; border-radius: 4px; background: var(--guild-boosting-pink); }
+.stickerTrackMarker { position: absolute; top: 24px; inset-inline-start: 4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--background-mod-strong); }
 .stickerTrackMarker[data-reached] { background: var(--guild-boosting-pink); }
-.stickerTrackMarker[data-current] { top: 15px; inset-inline-start: 0; width: 24px; height: 24px; color: var(--white); background: var(--guild-boosting-pink); }
-.guildStickerHeader { position: relative; }
-.stickerNextLevel { position: absolute; z-index: 1; inset: -20px 16px auto auto; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 16px; background: var(--background-surface-higher); box-shadow: var(--shadow-medium); }
-.stickerNextLevel button { display: flex; padding: 0; background: none; color: var(--interactive-text-default); cursor: pointer; }
-.stickerLevelNote { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; text-align: center; }
+.stickerTrackMarker[data-current] { top: 19px; inset-inline-start: -1px; width: 26px; height: 26px; color: var(--white); background: var(--guild-boosting-pink); box-shadow: 0 4px 8px var(--opacity-black-24); }
+.guildStickerHeader .stickerNextLevel { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.stickerNextLevel > [data-text-variant] { position: relative; max-width: 135px; margin-inline-start: 16px; padding: 8px 16px; border-radius: 4px; color: var(--white); background: var(--brand-500); transition: opacity .2s; }
+.stickerNextLevel > [data-text-variant]::before { content: ""; position: absolute; inset-inline-start: -16px; top: calc(50% - 8px); border: 8px solid transparent; border-inline-end-color: var(--brand-500); }
+.stickerNextLevel button { align-self: flex-start; display: flex; margin: 4px 0 0 4px; padding: 0; background: none; color: var(--text-default); cursor: pointer; pointer-events: auto; }
+.stickerNextLevelMech { position: relative; width: 90px; height: 70px; }
+.stickerNextLevelMech img { position: absolute; top: 70%; left: 0; width: 30%; height: 20%; transform: rotate(348deg); }
+.stickerNextLevelMech img + img { top: 92%; left: 8%; transform: rotate(330deg); }
+.stickerNextLevelMech img:last-child { inset: 0; width: 100%; height: 100%; transform: none; }
+.stickerNextLevel[data-leaving] > :not(.stickerNextLevelMech) { opacity: 0; pointer-events: none; }
+.stickerNextLevel[data-leaving] .stickerNextLevelMech { animation: sticker-mech-leave 1s cubic-bezier(.46, .01, 1, -.3) forwards; }
+@keyframes sticker-mech-hover { to { transform: translateY(-5px); } }
+@keyframes sticker-mech-leave { 50% { transform: translateY(22px); opacity: 1; } to { transform: translate(200px, -300px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .stickerNextLevel:not([data-leaving]) .stickerNextLevelMech { animation: sticker-mech-hover 1.5s ease-in-out infinite alternate; } }
+.stickerLevelNote { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; text-align: center; }
+.stickerLevelNote[data-unused] { padding-block: 20px; }
 .phone .guildStickerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .phone .guildStickerHeader { flex-wrap: wrap; }
-.phone .guildStickerActions { opacity: 1; position: static; }
+.phone .guildStickerActions { opacity: 1; position: static; flex-direction: row; }
+.phone .guildStickerGrid { grid-auto-rows: auto; }
 .phone .stickerTrack { display: none; }
 .phone .stickerBoosters { padding-inline-start: 0; }
+.phone .stickerBoosters::before, .phone .stickerBoosters::after { display: none; }

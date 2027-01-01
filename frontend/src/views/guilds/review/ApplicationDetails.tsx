@@ -4,7 +4,8 @@ import { showActionError } from "@/views/menus/alert";
 import { t } from "@/i18n";
 import { BookCheckIcon, ChatIcon, CircleCheckIcon, CircleXIcon, HourglassIcon, XSmallIcon, type IconProps } from "@/icons";
 import { channelPath, navigate } from "@/router";
-import { isInterviewChannel, useChannel } from "@/stores";
+import { getUser, isInterviewChannel, upsertUser, useChannel } from "@/stores";
+import { openUserProfileModal } from "@/views/profile/UserProfileModal";
 import {
   canReviewApplications, decideApplication, openInterview, useApplicationHistory, useCanReviewApplications,
   useGuildFull, useReviewBusy, useReviewRequest, type ReviewRequest, type ReviewStatus,
@@ -27,16 +28,23 @@ export function ApplicantTag({ user }: Pick<ReviewRequest, "user">) {
   </Text>;
 }
 
+export function openApplicant({ user, guild_id }: ReviewRequest) {
+  if (!getUser(user.id)) upsertUser(user);
+  openUserProfileModal(user.id, guild_id);
+}
+
 function ApplicantHeader({ request, onClose }: Pick<DetailsProps, "request" | "onClose">) {
   const { user } = request;
   return <header className="applicationDetails-header">
-    <Avatar size={48} src={userAvatarURL(user, false, 48)} aria-label={user.username} />
+    <button type="button" className="applicationDetails-person wc-focus-ring" aria-label={t("uTre2y")} onClick={() => openApplicant(request)}>
+      <Avatar size={48} src={userAvatarURL(user, false, 48)} aria-label={user.username} />
+    </button>
     <div className="applicationDetails-names">
       <div className="applicationDetails-displayName">
-        {user.global_name && <Text variant="body-lg/medium" lineClamp={1} selectable>{user.global_name}</Text>}
+        {user.global_name && <Text variant="body-lg/medium" lineClamp={1} className="applicationDetails-person" onClick={() => openApplicant(request)}>{user.global_name}</Text>}
         <ApplicantTag user={user} />
       </div>
-      <Text variant="body-md/medium" lineClamp={1} selectable>{userTag(user)}</Text>
+      <Text variant="body-md/medium" lineClamp={1} className="applicationDetails-person" onClick={() => openApplicant(request)}>{userTag(user)}</Text>
     </div>
     <button type="button" className="applicationDetails-close wc-focus-ring" aria-label={t("ti7FrI")} autoFocus onClick={onClose}>
       <XSmallIcon size="md" />

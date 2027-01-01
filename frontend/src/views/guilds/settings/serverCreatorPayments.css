@@ -6,30 +6,20 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.creatorPayments > .formSection { margin: 0; }
-.creatorPayments > .formSection > :not(:first-child):not(:nth-child(2)) { margin-top: 16px; }
+.creatorPayments > .creatorInfo { margin-bottom: 0; }
+.creatorPaymentSection { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.creatorPaymentSection > :is(.creatorPaymentCards, .creatorPaymentTable, .creatorPaymentPicker) { align-self: stretch; }
 .creatorPayments p + p { margin-top: 8px; }
 .creatorPayments a { color: var(--text-link); }
 .creatorPayments a:hover { text-decoration: underline; }
-.creatorPaymentNotice,
-.creatorPaymentWarning {
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--background-mod-subtle);
-}
-.creatorPaymentWarning {
-  background: var(--background-feedback-warning-subtle, var(--background-mod-subtle));
-  border-inline-start: 3px solid var(--text-feedback-warning);
-}
 .creatorPaymentPicker {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
+  gap: 8px;
 }
-.creatorPaymentModal .modalBodyInner { display: grid; gap: 12px; }
+.creatorPaymentModal .modalBodyInner { display: flex; flex-direction: column; gap: 16px; }
 .creatorPaymentCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.creatorPayments[data-section="subscriptions"] .creatorPaymentCards { padding-top: 8px; }
 .creatorPaymentMetric,
 .creatorPaymentTable {
   background-color: var(--background-base-lower);
@@ -89,7 +79,8 @@
 .creatorPaymentHistory td:first-child button { font-weight: var(--font-weight-medium); color: var(--text-strong); }
 .creatorPaymentListing img { object-fit: cover; border-radius: 50%; flex: none; }
 .creatorPaymentListing span span { display: inline-block; margin-inline-start: 8px; padding: 0 4px; background: var(--background-mod-muted); border-radius: 4px; }
-.creatorPaymentTable td:not(:first-child) svg { height: 20px; width: 20px; vertical-align: sub; margin-inline-start: 4px; }
+.creatorPaymentTable td:not(:first-child) svg { height: 20px; width: 20px; vertical-align: sub; margin-inline-start: 8px; }
+.creatorPaymentHistory [data-payment]:not([data-payment="paid"]) svg { height: 16.67px; vertical-align: bottom; width: 16.67px; }
 .creatorPaymentHistory :is(th, td):first-child { width: 34%; }
 .creatorPaymentHistory :is(th, td):last-child { width: 42%; }
 .creatorPaymentHistory th:first-child,
@@ -98,7 +89,7 @@
 .creatorPaymentHistory [aria-expanded="true"] svg { transform: rotate(90deg); }
 .creatorPayments[data-section="subscriptions"] .creatorPaymentHistory tr:not(.creatorPaymentDetail) td { padding-block: 16px; border-top: 1px solid var(--border-subtle); }
 .creatorPaymentHistory [data-payment="scheduled"] svg { color: var(--text-feedback-warning); }
-.creatorPaymentHistory [data-payment="deferred"] svg { color: var(--text-brand); }
+.creatorPaymentHistory [data-payment="deferred"] svg { color: var(--hypesquad-house-3); }
 .creatorPaymentHistory [data-payment="paid"] svg { color: var(--text-feedback-positive); }
 .creatorPaymentHistory [data-payment="error"] svg { color: var(--text-feedback-critical); }
 @container creator-payments (width < 490px) {

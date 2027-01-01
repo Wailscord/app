@@ -1,83 +1,104 @@
-import { useState } from "react";
-import { Scroller, SearchBar, Text } from "@/components/common";
+import { useState, type ReactNode } from "react";
+import { openContextMenu, Scroller, SearchBar, Text, Tooltip } from "@/components/common";
 import type { Role } from "@/discord/types";
-import { t } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallRightIcon } from "@/icons";
+import { t, tx } from "@/i18n";
+import { ChevronSmallRightIcon, CirclePlusIcon, ShieldLockIcon } from "@/icons";
 import { memberGrants, type Grant } from "@/stores/actions/modView";
-import { useSortedRoles } from "@/stores/guild";
-import { intToHex, type PermissionName } from "@/utils";
-import { ProfileRoles } from "@/views/profile/ProfileBody";
-import type { ProfileData } from "@/views/profile/useProfileData";
+import { useAccess } from "@/stores/channelAccess";
+import { getGuild, useSortedRoles } from "@/stores/guild";
+import type { StoredMember } from "@/stores/member";
+import { can } from "@/stores/permission";
+import { useRolePreview } from "@/stores/rolePreview";
+import { Permissions } from "@/utils/permissions";
+import { MemberRolesMenu } from "@/views/profile/UserContextMenu";
 import { usePermissionHelp } from "../permissionDescriptions";
 import { permissionLabel } from "../permissionLabels";
+import { RolePill } from "../review/MemberName";
+import { openGuildSettings } from "../settings";
 import { groups } from "../settings/RolePermissions";
+import { Section } from "./Rows";
 
-function Badge({ role }: { role: Role }) {
-  return <span className="up-role"><span className="up-roleDot" style={{ backgroundColor: intToHex(role.colors?.primary_color ?? role.color) ?? "var(--primary-300)" }} />
-    <span className="up-roleName">{role.name}</span></span>;
+export function Roles({ member, guildId }: { member: StoredMember; guildId: string }) {
+  const preview = useRolePreview(guildId);
+  const roles = useSortedRoles(guildId).filter((role) => role.id !== guildId && member.roles.includes(role.id));
+  const editable = useAccess(() => can(Permissions.MANAGE_ROLES, getGuild(guildId))) && !preview;
+  return <Section title={t("LPJmL/")}><div className="modRow"><div className="modRoles">
+    {roles.map((role, index) => index ? <RolePill key={role.id} role={role} guildId={guildId} />
+      : <Tooltip key={role.id} text={t("93S+lG")}><span><RolePill className="modHighestRole" role={role} guildId={guildId} /></span></Tooltip>)}
+    {editable && <Tooltip text={t("ljnBlo")}><button type="button" className="modAddRole wc-focus-ring" aria-label={t("ljnBlo")} aria-haspopup="menu"
+      onClick={(event) => openContextMenu(event, (close) => <MemberRolesMenu guildId={guildId} userId={member.user_id} edit onClose={close} />)}>
+      <CirclePlusIcon size="custom" width={20} height={20} />
+    </button></Tooltip>}
+    {!roles.length && !editable && <Text variant="body-sm/normal" className="modNoRoles">{t("nZfHsf")}</Text>}
+  </div></div></Section>;
 }
 
-export function Roles({ data, guildId }: { data: ProfileData; guildId: string }) {
-  const roles = useSortedRoles(guildId);
-  const highest = roles.find((r) => r.id !== guildId && data.member?.roles.includes(r.id));
-  return <section className="modGroup"><h3>{t("LPJmL/")}</h3><div className="modCard modRoles">
-    {highest && <div className="modLine"><span>{t("93S+lG")}</span><Badge role={highest} /></div>}
-    <ProfileRoles data={data} guildId={guildId} addLabel="ljnBlo" />
-  </div></section>;
-}
-
-type Grants = Map<PermissionName, Grant>;
-export function ModGrants({ guildId, userId, open }: { guildId: string; userId: string; open: (name?: PermissionName) => void }) {
-  const grants = memberGrants(guildId, userId);
-  const items = [];
-  for (const [name, grant] of grants) if (grant.moderator) {
-    items.push(<button type="button" className="modChip wc-focus-ring" key={name} onClick={() => open(name)}>{permissionLabel(name)}</button>);
+function listedGrants(guildId: string, userId: string) {
+  const grants = memberGrants(guildId, userId), listed: { category: string; grant: Grant }[] = [];
+  for (const [key, names] of groups) for (const name of names) {
+    const grant = grants.get(name);
+    if (grant && !(name === "USE_EXTERNAL_SOUNDS" && key === "cKobO5")) listed.push({ category: t(key), grant });
   }
-  return <section className="modGroup"><h3>{t("ZCq2nC")}</h3><div className="modCard">
-    <div className="modChips">{items.length ? items : <Text variant="body-sm/normal" color="text-muted">{t("sXhykX")}</Text>}</div>
-    <button type="button" className="modLine wc-focus-ring" onClick={() => open()}>
-      <span>{t("0x6aTm", { count: grants.size })}</span><ChevronSmallRightIcon size="xs" />
-    </button>
-  </div></section>;
+  return listed;
 }
 
-function GrantRow({ grant, children, expanded }: { grant: Grant; children: React.ReactNode; expanded: boolean }) {
-  const { name, roles, owner, moderator, elevated } = grant;
-  return <details className="modGrant" open={expanded}>
-    <summary className="modLine wc-focus-ring"><span>{permissionLabel(name)}</span>
-      {elevated && <small title={t("GZvXuP")}>{t("k7Kqj7")}</small>}
-      {moderator && <small>{t("IfqUEM")}</small>}
-      <small>{t("KmJI4A", { roleCount: roles.length })}</small><ChevronSmallDownIcon size="xs" />
-    </summary>
-    <div>
-      <Text variant="body-sm/normal" color="text-subtle">{children}</Text>
-      <Text variant="body-sm/semibold">{t("0g8Xd/")}</Text>
-      <div className="up-rolesRoot">
-        {owner && <span className="up-role">{t("pclUFJ")}</span>}
-        {roles.map((role) => <Badge key={role.id} role={role} />)}
-      </div>
+export function ModGrants({ guildId, userId, open }: { guildId: string; userId: string; open: () => void }) {
+  const grants = listedGrants(guildId, userId);
+  const shown = grants.filter(({ grant }) => grant.moderator);
+  const all = <button type="button" className="modAllGrants wc-focus-ring" onClick={open}>
+    <Text tag="span" variant="body-sm/medium" color="interactive-text-default">{tx("0x6aTm", { count: grants.length })}</Text><ChevronSmallRightIcon size="custom" width={16} height={16} />
+  </button>;
+  return <Section title={t("ZCq2nC")} trailing={all}><div className="modRow"><div className="modChips">
+    {shown.length ? shown.map(({ grant: { name, elevated } }) => <span key={name} className="modChip" data-elevated={elevated || undefined}>
+      {elevated && <ShieldLockIcon size="custom" width={16} height={16} color="var(--text-brand)" />}
+      <Text tag="span" variant="body-xs/medium" color="interactive-text-default">{permissionLabel(name)}</Text>
+    </span>) : <span className="modChip"><Text tag="span" variant="body-sm/normal" color="text-feedback-positive">{t("sXhykX")}</Text></span>}
+  </div></div></Section>;
+}
+
+function Level({ grant: { elevated, moderator } }: { grant: Grant }) {
+  if (!elevated && !moderator) return null;
+  return <><span className="modDot" aria-hidden />{elevated ? <Tooltip text={t("GZvXuP")}><span className="modElevated">
+    <ShieldLockIcon size="custom" width={12} height={12} color="var(--text-brand)" /><Text tag="span" variant="body-xs/normal" color="text-brand">{t("k7Kqj7")}</Text>
+  </span></Tooltip> : <Text tag="span" variant="body-xs/normal" color="text-muted">{t("IfqUEM")}</Text>}</>;
+}
+
+function GrantRole({ role, guildId, editable }: { role: Role; guildId: string; editable: boolean }) {
+  const pill = <RolePill role={role} guildId={guildId} />;
+  return editable && role.id !== guildId ? <button type="button" className="modGrantRole wc-focus-ring" onClick={() => openGuildSettings(guildId, "roles")}>{pill}</button> : pill;
+}
+
+function GrantCard({ guildId, category, grant, editable, children }: { guildId: string; category: string; grant: Grant; editable: boolean; children: ReactNode }) {
+  const { name, roles, owner, elevated } = grant;
+  return <article className="modGrant" data-elevated={elevated || undefined}>
+    <header>
+      <div><Text variant="body-md/medium" color="text-strong">{permissionLabel(name)}</Text>
+        <div className="modGrantLevel"><Text tag="span" variant="body-xs/normal" color="text-muted">{category}</Text><Level grant={grant} /></div></div>
+      <Text variant="body-sm/medium">{t("KmJI4A", { roleCount: roles.length + Number(owner) })}</Text>
+    </header>
+    <Text variant="body-sm/normal" color="text-subtle">{children}</Text>
+    <div className="modGrantRoles">
+      {roles.map((role) => <GrantRole key={role.id} role={role} guildId={guildId} editable={editable} />)}
+      {owner && <span className="modOwner"><Text tag="span" variant="body-xs/medium">{t("pclUFJ")}</Text></span>}
     </div>
-  </details>;
+  </article>;
 }
 
-export function GrantedPermissions({ guildId, userId, initial }: { guildId: string; userId: string; initial?: PermissionName }) {
-  const [query, setQuery] = useState(initial ? permissionLabel(initial) : "");
+export function GrantedPermissions({ guildId, userId, member }: { guildId: string; userId: string; member: boolean }) {
+  const [query, setQuery] = useState("");
   const help = usePermissionHelp(guildId, query);
-  const grants: Grants = memberGrants(guildId, userId);
-  const sections = [];
-  for (const [category, names] of groups) {
-    const title = t(category);
-    const rows = [];
-    for (const name of names) {
-      const grant = grants.get(name);
-      if (!grant || (name === "USE_EXTERNAL_SOUNDS" && category === "cKobO5")) continue;
-      const description = help(name, `${title} ${permissionLabel(name)}`);
-      if (description != null) rows.push(<GrantRow key={name} grant={grant} expanded={initial === name}>{description}</GrantRow>);
-    }
-    if (rows.length) sections.push(<section className="modGroup" key={category}><h3>{title}</h3><div className="modCard">{rows}</div></section>);
+  const editable = useAccess(() => can(Permissions.MANAGE_ROLES, getGuild(guildId)));
+  const grants = listedGrants(guildId, userId), rows: ReactNode[] = [];
+  for (const { category, grant } of grants) {
+    const level = grant.elevated ? t("k7Kqj7") : grant.moderator ? t("IfqUEM") : "";
+    const description = help(grant.name, `${category} ${permissionLabel(grant.name)} ${level}`);
+    if (description != null) rows.push(<GrantCard key={grant.name} guildId={guildId} category={category} grant={grant} editable={editable}>{description}</GrantCard>);
   }
-  return <>
-    <SearchBar query={query} onChange={setQuery} placeholder={t("yD9+dN")} />
-    <Scroller className="modScroll">{sections.length ? sections : <Text role="status">{t("DEBGqA")}</Text>}</Scroller>
-  </>;
+  return <Scroller className="modContent modGrants">
+    <Text tag="h3" variant="body-lg/medium" color="text-strong">{t("BBWnpr")}</Text>
+    {!member ? <Text variant="body-sm/normal" color="text-muted">{t("UsD2YP")}</Text> : <>
+      <SearchBar query={query} onChange={setQuery} placeholder={t("yD9+dN")} />
+      {grants.length ? rows : <Text variant="body-sm/normal">{t("DEBGqA")}</Text>}
+    </>}
+  </Scroller>;
 }

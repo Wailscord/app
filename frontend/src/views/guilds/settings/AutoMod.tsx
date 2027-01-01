@@ -1,9 +1,11 @@
+import { Collapsible } from "./Collapsible";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Anchor, Button, ConfirmModal, ContextMenu, Heading, Spinner, Switch, Text, TextInput, openContextMenu, type MenuEntry } from "@/components/common";
+import { Anchor, Button, ConfirmModal, ContextMenu, Heading, Spinner, Switch, Text, TextInput, openContextMenu, type MenuEntry, Tooltip } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import type { Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx, type MessageKey } from "@/i18n";
-import { AtIcon, ChannelListPlusIcon, ChatShieldIcon, CirclePlusIcon, MenuIcon, MoreVerticalIcon, RobotIcon, ShieldUserIcon } from "@/icons";
+import { AtIcon, ChannelListPlusIcon, CirclePlusIcon, MenuIcon, MoreVerticalIcon, RobotIcon, } from "@/icons";
 import { isDeveloperMode, useCan, useCurrentUser, useGuildStore, useUserSetting } from "@/stores";
 import { appRulesEnabled, autoModFailure, deleteAutoModRule, fetchAutoModRules, saveAutoModRule } from "@/stores/actions/autoMod";
 import { Trigger, newRule, ruleFilters, type AutoModRule, type Filter, type RuleInput } from "@/stores/actions/autoModRules";
@@ -29,8 +31,16 @@ interface Editing {
   changed: boolean;
 }
 
+function SpamIcon() {
+  return <svg aria-hidden width={24} height={24} viewBox="0 0 20 20" fill="currentColor">
+    <path fillRule="evenodd" clipRule="evenodd" d="M0 10C0 4.47716 4.47716 0 10 0C15.5229 0 20 4.47716 20 10C20 15.5229 15.5229 20 10 20C4.47716 20 0 15.5229 0 10ZM10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2Z" />
+    <path fillRule="evenodd" clipRule="evenodd" d="M7 11.25C7.30378 11.25 7.5911 11.3881 7.78087 11.6253L8.5 12.5242L9.21913 11.6253C9.4089 11.3881 9.69622 11.25 10 11.25C10.3038 11.25 10.5911 11.3881 10.7809 11.6253L11.5 12.5242L12.2191 11.6253C12.4089 11.3881 12.6962 11.25 13 11.25C13.3038 11.25 13.5911 11.3881 13.7809 11.6253L15.2809 13.5003C15.6259 13.9316 15.556 14.5609 15.1247 14.9059C14.6934 15.2509 14.0641 15.181 13.7191 14.7497L13 13.8508L12.2809 14.7497C12.0911 14.9869 11.8038 15.125 11.5 15.125C11.1962 15.125 10.9089 14.9869 10.7191 14.7497L10 13.8508L9.28087 14.7497C9.0911 14.9869 8.80378 15.125 8.5 15.125C8.19622 15.125 7.9089 14.9869 7.71913 14.7497L7 13.8508L6.28087 14.7497C5.93586 15.181 5.30657 15.2509 4.87531 14.9059C4.44404 14.5609 4.37412 13.9316 4.71913 13.5003L6.21913 11.6253C6.4089 11.3881 6.69622 11.25 7 11.25Z" />
+    <circle cx="6.625" cy="8.125" r="1.125" /><circle cx="13.375" cy="8.125" r="1.125" />
+  </svg>;
+}
+
 const icons = {
-  [Trigger.Keyword]: ChannelListPlusIcon, [Trigger.Spam]: ChatShieldIcon, [Trigger.Profile]: ShieldUserIcon,
+  [Trigger.Keyword]: ChannelListPlusIcon, [Trigger.Spam]: SpamIcon, [Trigger.Profile]: SpamIcon,
   [Trigger.Preset]: MenuIcon, [Trigger.Mention]: AtIcon, [Trigger.App]: RobotIcon,
 };
 
@@ -150,7 +160,8 @@ function RuleIcon({ filter, rule, apps }: Pick<CardProps, "filter" | "rule" | "a
 
 function CardMenu({ guild, target, editor }: Pick<CardProps, "guild" | "target" | "editor">) {
   const open = useRuleMenu({ guild, target, editor });
-  return <Button variant="icon-only" size="small" icon={MoreVerticalIcon} title={t("UKOtz+")} aria-label={t("PdRCRg")} aria-haspopup="menu" onClick={open} />;
+  return <Tooltip text={t("UKOtz+")} labelChild={false}><button type="button" className="autoModMenu wc-focus-ring" aria-label={t("PdRCRg")} aria-haspopup="menu" onClick={open}>
+    <MoreVerticalIcon size="md" /></button></Tooltip>;
 }
 
 function useRuleMenu({ guild, target, editor }: Pick<CardProps, "guild" | "target" | "editor">) {
@@ -172,7 +183,7 @@ function EditingHeader({ guild, filter, target, editor }: CardProps) {
   const { draft } = editing;
   return <div className="autoModHeader" onClick={(event) => { if (event.target === event.currentTarget) editor.select(target); }}>
     <div className="autoModHeaderText">
-      {filter.type === Trigger.App ? <Heading level={3} variant="heading-md/semibold" color="text-strong">{draft.name}</Heading>
+      {filter.type === Trigger.App ? <Text tag="h3" variant="body-md/semibold" color="text-strong">{draft.name}</Text>
         : <TextInput label={t("WVAHxF")} placeholder={t("5AO43K")} maxLength={100} value={draft.name} disabled={busy} onChange={(name) => change({ name })} />}
     </div>
     <Switch aria-label={t("WrleYK")} checked={draft.enabled} disabled={busy} onChange={(enabled) => change({ enabled })} />
@@ -189,7 +200,7 @@ function RuleHeader(props: CardProps) {
     <RuleIcon filter={filter} rule={rule} apps={apps} />
     <div className="autoModHeaderText">
       <div className="autoModTitle">
-        <Heading level={3} variant="heading-md/semibold" color="text-strong" lineClamp={1}>{name}</Heading>
+        <Text tag="h3" variant="body-md/semibold" color="text-strong" lineClamp={1}>{name}</Text>
         {count && <Text variant="body-sm/normal" color="interactive-text-default">{count}</Text>}
       </div>
       {!rule && <Text variant="body-sm/normal">{t(filter.hint)}</Text>}
@@ -209,7 +220,8 @@ function RuleCard(props: CardProps) {
   const { editing, busy, change } = editor;
   const active = editing?.key === target.key;
   return <div className="autoModCard" data-editing={active || undefined}>
-    {active ? <><EditingHeader {...props} /><RuleFields guild={guild} filter={filter} draft={editing.draft} busy={busy} change={change} apps={apps} /></>
+    {active ? <><EditingHeader {...props} /><Collapsible open appear>
+      <RuleFields guild={guild} filter={filter} draft={editing.draft} busy={busy} change={change} apps={apps} /></Collapsible></>
       : <RuleHeader {...props} />}
   </div>;
 }
@@ -233,12 +245,8 @@ function FilterRules({ guild, filter, rules, editor, apps }: Omit<CardProps, "ru
 function SaveNotice({ editor }: { editor: Editor }) {
   const { editing, name, error, busy, open, save } = editor;
   if (!editing) return null;
-  const message = error || (editing.original && !editing.changed ? t("nula34", { ruleName: name }) : t("GP7JLE"));
-  return <div className="serverEditorNotice">
-    <Text role={error ? "alert" : "status"} color={error ? "text-feedback-critical" : undefined}>{message}</Text>
-    <Button variant="secondary" disabled={busy} onClick={() => open()}>{t("ETE/oC")}</Button>
-    <Button submitting={busy} onClick={() => void save()}>{t("XYBEaV")}</Button>
-  </div>;
+  return <SaveBar open error={error} message={editing.original && !editing.changed ? t("nula34", { ruleName: name }) : undefined}
+    submitting={busy} resetText={t("ETE/oC")} onReset={() => open()} onSave={() => void save()} />;
 }
 
 interface PageProps extends SafetyControls {
@@ -278,7 +286,7 @@ function RulesPage({ onRule, ...controls }: PageProps) {
           {filters.map((filter) => <FilterRules key={filter.type} guild={guild} filter={filter} editor={editor} apps={apps}
             rules={rules.filter((rule) => rule.trigger_type === filter.type)} />)}
         </section>)}
-    <LevelPicker {...controls} field="explicit_content_filter" />
+    <div className="autoModFilter"><LevelPicker {...controls} field="explicit_content_filter" /></div>
     <SaveNotice editor={editor} />
     {leaving && name && <UnsavedRule name={name} close={() => editor.setLeaving(undefined)} leave={() => editor.open(leaving)} />}
   </div>;

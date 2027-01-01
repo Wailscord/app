@@ -1,9 +1,11 @@
-import { Button, FormItem, Select, TextInput, type SelectOption } from "@/components/common";
+import { Select, type SelectOption } from "@/components/common";
 import { getLocale, t } from "@/i18n";
 import type { EventDraft } from "@/stores/actions/events";
 import type { Repeat } from "@/stores/eventRecurrence";
 import { useCurrentUser } from "@/stores/user";
 import { formatDate, localTime } from "@/utils/dates";
+import { ControlField } from "@/views/guilds/settings/fields";
+import { DateField, TimeField } from "./DateTimeFields";
 
 const hour = 3600000;
 
@@ -58,19 +60,22 @@ export function EventSchedule({ draft, busy, endRequired, singleDate, startLocke
     }
     update(patch);
   }
-  return <>
+  const [startDay, startTime] = draft.start.split("T"), [endDay = startDay, endTime = startTime] = draft.end ? draft.end.split("T") : [];
+  const limit = (days: number) => localTime(Date.now() + (days + (repeat === "none" ? 0 : 4 * 365)) * 24 * hour).slice(0, 10);
+  const startLockedOrBusy = busy || startLocked;
+  return <div>
     <div className="events-times">
-      <TextInput type="datetime-local" required label={t("6dGmCD")} disabled={busy || startLocked} value={draft.start} onChange={changeStart} />
-      {(endRequired || draft.end) && <TextInput type="datetime-local" required={endRequired} label={t("j2RuXF")} disabled={busy}
-        value={draft.end} onChange={(end) => update({ end })} />}
+      <DateField required label={t("kKOIwJ")} disabled={startLockedOrBusy} value={startDay} min={localTime(Date.now()).slice(0, 10)} max={limit(365)}
+        onChange={(day) => changeStart(`${day}T${startTime}`)} />
+      <TimeField required label={t("6dGmCD")} disabled={startLockedOrBusy} value={startTime} onChange={(time) => changeStart(`${startDay}T${time}`)} />
     </div>
-    {!singleDate && !endRequired && <Button variant="link" size="small" disabled={busy || !valid}
-      onClick={() => update({ end: draft.end ? "" : localTime(+date + hour) })}>
-      {t(draft.end ? "petdfk" : "ncdPcn")}
-    </Button>}
-    {!singleDate && valid && <FormItem title={t("59TVxL")} required>
+    {endRequired && <div className="events-times">
+      <DateField required label={t("CTLgZJ")} disabled={busy} value={endDay} min={startDay} max={limit(366)} onChange={(day) => update({ end: `${day}T${endTime}` })} />
+      <TimeField required label={t("j2RuXF")} disabled={busy} value={endTime} onChange={(time) => update({ end: `${endDay}T${time}` })} />
+    </div>}
+    {!singleDate && valid && <ControlField label={t("59TVxL")} required disabled={busy}>
       <Select aria-label={t("59TVxL")} disabled={busy} value={repeat} options={frequencyOptions(date, staff, repeat)}
         onChange={(value) => update({ repeat: value })} />
-    </FormItem>}
-  </>;
+    </ControlField>}
+  </div>;
 }

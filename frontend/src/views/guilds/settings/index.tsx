@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Button, ConfirmModal, Modal, Text } from "@/components/common";
+import { ConfirmModal, Modal, Text } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { channelPath, navigate, navigateToGuild, openAppDirectory } from "@/router";
@@ -28,6 +28,7 @@ import { Bans } from "./Bans";
 import { guildSettingsTabs, onboardingStatus, safetyPage, settingsMask, settingsRoot, useCanUnlinkChannels, useGuildTabOptions, useSettingsPermissions, useWebPageListed } from "./access";
 import { OfficialMessageSettings } from "./OfficialMessageSettings";
 import { MembersPage } from "./MembersPage";
+import { SaveBar } from "./SaveBar";
 import { SettingsShell } from "./SettingsShell";
 import { DeleteServer } from "./DeleteServer";
 import { ServerTemplate } from "./ServerTemplate";
@@ -147,11 +148,8 @@ function useOfficialColor(guild: Guild): OfficialColor {
 function OfficialMessagesPage({ color, busy }: { color: OfficialColor; busy: boolean }) {
   return <>
     <OfficialMessageSettings color={color.value} disabled={busy} onChange={color.change} />
-    {(color.changed || color.error) && <div className="serverEditorNotice">
-      {color.error ? <Text role="alert" color="text-feedback-critical">{color.error}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy} onClick={() => color.change()}>{t("Rtib2H")}</Button>
-      <Button submitting={color.saving} disabled={!color.changed} onClick={() => void color.save()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={color.changed || !!color.error} error={color.error} submitting={color.saving} locked={busy} disabled={!color.changed}
+      onReset={() => color.change()} onSave={() => void color.save()} />
   </>;
 }
 
@@ -216,10 +214,10 @@ function SettingsDialog({ guild, pages, firstTab, initialTab, close }: DialogPro
     {tab === "official-messages" && <OfficialMessagesPage color={color} busy={busy} />}
     {tab === "members" && <MembersPage guild={guild} busy={busy} navigate={requestClose} editable={pages.some(({ id }) => id === "moderation")} />}
     {tab === "invites" && <Invites guild={guild} />}
-    {tab === "integrations" && <Suspense fallback={null}><Integrations guild={guild} busy={busy} resetScroll={resetScroll} directory={() => requestClose("APP_DIRECTORY")}
+    {tab === "integrations" && <Suspense fallback={null}><Integrations guild={guild} busy={busy} onState={setEditor} resetScroll={resetScroll} closeSettings={close} directory={() => requestClose("APP_DIRECTORY")}
       initialPage={requested === "integrations-links" ? "links" : undefined}
       initialAppId={typeof desiredTab === "object" ? desiredTab.applicationId : undefined} /></Suspense>}
-    {tab === "template" && <ServerTemplate guildId={guild.id} closeSettings={() => requestClose("close")} />}
+    {tab === "template" && <ServerTemplate guildId={guild.id} onState={setEditor} closeSettings={() => requestClose("close")} />}
     {tab === "bans" && <Bans guildId={guild.id} leaveSettings={() => requestClose("close")} onSafety={pages.some(({ id }) => id === "safety" || id === "moderation")
       ? () => setTab(guild.features.includes("COMMUNITY") ? "safety-spam" : "moderation") : undefined} />}
     {tab === "audit" && <AuditLog guildId={guild.id} leave={close} />}

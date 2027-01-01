@@ -72,7 +72,7 @@ function GuideRow({ guild, row, action, edit, busy }: {
         {action ? channel && <Text variant="body-xs/medium">{t("Ngk8Nr", { channelName: channel.name ?? "" })}</Text> :
           row.description && <Text variant="body-xs/medium" color="text-muted" lineClamp={1}>{row.description}</Text>}
       </div>
-      <Tooltip text={t("bt75uw")}><Button variant="icon-only" size="small" icon={PencilIcon} aria-label={t("bt75uw")}
+      <Tooltip text={t("bt75uw")}><Button size="small" icon={PencilIcon} aria-label={t("bt75uw")}
         aria-describedby={error ? errorId : undefined} onClick={edit} disabled={busy} /></Tooltip>
     </div>
     {error && <Text id={errorId} variant="body-xs/medium" color="text-feedback-critical">{error}</Text>}

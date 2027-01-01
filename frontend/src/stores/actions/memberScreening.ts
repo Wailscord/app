@@ -279,9 +279,11 @@ export function validResponse({ field_type, required, response, choices }: Scree
   }
 }
 
+export const needsManualReview = (form: ScreeningForm) => form.form_fields.some((field) => field.field_type !== "TERMS");
+
 export async function submitScreening(guildId: string, userId: string, form: ScreeningForm, session?: PrivatePanelSession) {
   const requirement = requireApplicant(guildId, userId);
-  if (requirement) throw new Error(t(requirement === "claim" ? "7psymi" : requirement === "phone" ? "dZDEQV" : "OUk6dH"));
+  if (requirement === "claim" || requirement && !needsManualReview(form)) throw new Error(t(requirement === "claim" ? "7psymi" : requirement === "phone" ? "dZDEQV" : "OUk6dH"));
   const { requests, busy, prompt } = state();
   if (busy.has(guildId) || !form.form_fields.every(validResponse)) throw new Error(t("PD09Sl"));
   const previous = requests.get(guildId);

@@ -1,5 +1,7 @@
+import { InfoBox } from "./fields";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Anchor, Avatar, Button, Heading, Spinner, Switch, Text } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { standardBadges, validServerTag, type ServerTagFields } from "@/discord/serverTag";
 import { getLocale, t, tx } from "@/i18n";
 import { TagBadge } from "@/icons/TagBadge";
@@ -50,16 +52,16 @@ function TagFields({ value, original, guild, enabled, blocked, invalid, change, 
       <div className="serverTagInputRow">
         <div className="serverTagInput">
           <TagBadge badge={badge} size={40} primary={value.badge_color_primary} secondary={value.badge_color_secondary} />
-          <input id={field} placeholder="WUMP" maxLength={4} disabled={!enabled || blocked}
+          <input id={field} autoFocus placeholder="WUMP" maxLength={4} disabled={!enabled || blocked}
             spellCheck={false} autoComplete="off" value={value.tag ?? ""} onChange={(event) => change({ tag: event.target.value })}
             aria-describedby={field + "-hint"} aria-invalid={invalid} />
         </div>
         <Text id={field + "-hint"} variant="body-xs/medium" color="text-muted">{t("CrHXHt")}</Text>
       </div>
-      {original.tag !== value.tag && <div className="serverTagNotice">{tx("4ZKDXq", {
+      {original.tag !== value.tag && <div className="serverTagNotice"><InfoBox>{tx("4ZKDXq", {
         articleUrl: `https://support.discord.com/hc/${getLocale().toLowerCase()}/articles/31444248479639`,
         $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor>,
-      })}</div>}
+      })}</InfoBox></div>}
     </section>
     <BadgePicker guildId={guild.id} features={guild.features} value={value} change={change} unlock={() => navigate("badge-packs")} />
     <TagColors value={value} change={change} />
@@ -99,9 +101,9 @@ function TagDescription({ navigate, busy, visible }: Pick<ServerEditorProps, "na
       onClickServerProfile: "profile", onClickApplyToJoin: "access",
       $link: (children, key, tab) => link(tab === "profile" ? "profile" : "access", key, children),
     })}</Text>
-    {!visible && <div className="serverTagNotice">{tx("CRbkIz", {
+    {!visible && <div className="serverTagNotice"><InfoBox>{tx("CRbkIz", {
       $link: (children, key) => link("profile-visibility", key, children),
-    })}</div>}
+    })}</InfoBox></div>}
   </>;
 }
 
@@ -172,14 +174,10 @@ function TagForm({ guild, busy, onState, navigate }: ServerEditorProps) {
       <TagSidebar guild={guild} value={value} enabled={enabled} blocked={blocked || conflict} adopting={pending === "adopt"}
         adopt={() => void submit("adopt")} />
     </div>
-    {(dirty || error || conflict) && <div className="serverEditorNotice">
-      {error || conflict ? <Text role="alert" color="text-feedback-critical">{error || t("4sILBU")}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={blocked} onClick={() => {
-        setError(""); setDraft(undefined);
-        if (conflict) { setLoaded(undefined); retry(attempt + 1); }
-      }}>{t("Rtib2H")}</Button>
-      <Button disabled={!dirty || !valid || blocked} submitting={pending === "save"} onClick={() => void submit("save")}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!error || conflict} error={error || (conflict ? t("4sILBU") : "")} locked={blocked} onReset={() => {
+      setError(""); setDraft(undefined);
+      if (conflict) { setLoaded(undefined); retry(attempt + 1); }
+    }} disabled={!dirty || !valid || blocked} submitting={pending === "save"} onSave={() => void submit("save")} />
   </section>;
 }
 

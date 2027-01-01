@@ -25,9 +25,10 @@ export function OrganizationIdentity({ org, app, game, restriction, choice }: {
     {icon ? <img src={proxied(icon)} width={48} height={48} alt={org.name} /> : <GameIcon app={app} size={48} />}
     <span className="linkedGameDetails">
       <Text tag="span" variant="body-md/semibold" color="text-strong">{org.name}</Text>
-      <Text tag="span" className="linkedGameMeta" variant="body-sm/medium" color="text-subtle">
+      <Text tag="span" className="linkedGameMeta" data-choice={choice} variant="body-sm/medium" color="text-subtle">
         {!choice && <span><GameIcon app={app} game={game} size={16} />{game?.name ?? app.name}</span>}
         {org.member_count != null && <span><GroupIcon size="sm" />{org.member_count}{org.max_members != null && `/${org.max_members}`}</span>}
+        {org.member_count != null && restriction && <span>•</span>}
         {restriction && <span>{restriction}</span>}
       </Text>
     </span>
@@ -59,7 +60,7 @@ export function LinkedRoles({ roles }: { roles: { id: string; name: string; colo
 }
 
 function channelHook(children: ReactNode) {
-  return <Text tag="span" className="linkedGameChannel" variant="body-md/medium"><TextControllerIcon size="sm" />{children}</Text>;
+  return <Text tag="span" className="linkedGameChannel" variant="body-md/medium"><TextControllerIcon size="sm" /><span>{children}</span></Text>;
 }
 
 export function LinkedChannels({ links }: { links: { id: string; channelName: string; chatName?: string | null }[] }) {

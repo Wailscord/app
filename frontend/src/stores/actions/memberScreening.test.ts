@@ -42,16 +42,17 @@ test.each([
   { level: 0, email: null, verified: false },
   { level: 1, email: "waiting@example.invalid", verified: false },
   { level: 4, email: "confirmed@example.invalid", verified: true },
-])("level $level never submits completed answers in place of an account check", async ({ level, email, verified }) => {
+])("level $level never submits accepted rules in place of an account check", async ({ level, email, verified }) => {
   emit("READY", { user: { ...ME, email, phone: null, verified }, guilds: [{ ...guilds[0], verification_level: level }] });
-  service.request.mockResolvedValueOnce({ status: 200, body: form });
+  const rules = { ...form, form_fields: form.form_fields.slice(0, 1) };
+  service.request.mockResolvedValueOnce({ status: 200, body: rules });
   const loaded = await fetchScreening(guild_id, ME.id);
   expect(loaded.form_fields[0].response).toBeUndefined();
-  await expect(submitScreening(guild_id, ME.id, form)).rejects.toThrow();
+  await expect(submitScreening(guild_id, ME.id, rules)).rejects.toThrow();
   expect(service.request.mock.calls.map(([method]) => method)).toEqual(["GET"]);
   emit("USER_UPDATE", { id: ME.id, phone: "+12025550141" });
   service.request.mockResolvedValueOnce({ status: 200, body: request });
-  await submitScreening(guild_id, ME.id, form);
+  await submitScreening(guild_id, ME.id, rules);
   expect(useScreeningStore.getState().requests.get(guild_id)?.state).toBe("SUBMITTED");
   expect(getMember(guild_id, ME.id)?.pending).toBe(true);
 });
@@ -235,4 +236,11 @@ test("permission errors, another applicant and an empty response never clear pen
   emit("GUILD_MEMBER_UPDATE", { ...member, guild_id, pending: false });
   await expect(submitScreening(guild_id, ME.id, form)).rejects.toThrow();
   expect(service.request).toHaveBeenCalledTimes(3);
+});
+
+test("an application with questions doesn't wait for a verified email", async () => {
+  emit("READY", { user: { ...ME, email: "waiting@example.invalid", phone: null, verified: false }, guilds });
+  service.request.mockResolvedValueOnce({ status: 200, body: request });
+  await submitScreening(guild_id, ME.id, form);
+  expect(useScreeningStore.getState().requests.get(guild_id)?.state).toBe("SUBMITTED");
 });

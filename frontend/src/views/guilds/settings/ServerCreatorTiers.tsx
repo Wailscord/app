@@ -1,170 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, ConfirmModal, FormItem, Popout, Select, Spinner, Switch, Text, TextArea, TextInput } from "@/components/common";
-import { defaultRoleColor } from "@/discord/roleColors";
+import { Button, Heading, Spinner, Text, TextButton, Tooltip } from "@/components/common";
 import { t } from "@/i18n";
-import { CheckmarkLargeIcon, ChevronSmallDownIcon as Chevron, CirclePlusIcon, EyeDropperIcon, ImagePlusIcon, PencilIcon } from "@/icons";
-import { emojiImageURL } from "@/markdown/emojiImage";
+import { CirclePlusIcon, PencilIcon } from "@/icons";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
 import { submitTier, tierError, tierTarget, type TierCommand } from "@/stores/actions/serverCreatorTiers";
-import { activeTier, MAX_TIERS, tierDraft, TRIAL_LIMITS, type TierDraft } from "@/stores/actions/serverCreatorTiersPolicy";
+import { activeTier, MAX_TIERS, tierDraft, type TierDraft } from "@/stores/actions/serverCreatorTiersPolicy";
 import { useGuildChannels } from "@/stores/channel";
 import { keepTiers, openTiers, releaseTiers, type TierEditor as Editor } from "@/stores/tierDrafts";
 import { getRole, useSortedRoles } from "@/stores/guild";
 import { useCan } from "@/stores/permission";
-import { storeAssetURL } from "@/utils/cdn";
 import { Permissions } from "@/utils/permissions";
-import { perceivedBrightness, rgbHex } from "@/utils/profileColors";
-import { roleIconSource } from "@/utils/roleIcon";
 import { billingMoney } from "@/views/billing/data";
 import { rolePeriod, type RoleListing } from "@/views/roleSubscriptions/data";
-import { CustomColor, GuildColorPicker } from "./GuildAppearance";
-import { RoleIconEditor } from "./RoleIcon";
-import { readRoleImage } from "./roleIconFile";
+import { InlineNotice } from "@/views/settings/ui";
+import { ControlField } from "./fields";
+import { SaveBar } from "./SaveBar";
+import { TierAdvanced, TierBasic, TierFlair, tierImage, TierSection, TierTrial, type TierFields } from "./ServerCreatorTiersFields";
 import ServerCreatorTiersBenefits from "./ServerCreatorTiersBenefits";
 import ServerCreatorTiersTemplates from "./ServerCreatorTiersTemplates";
+import { TierBadge } from "./TierRows";
 import "./serverCreatorTiers.css";
-
-export interface TierFields {
-  panel: CreatorPanelProps;
-  draft: TierDraft;
-  disabled: boolean;
-  change(patch: Partial<TierDraft>): void;
-  run(work: () => Promise<void>): Promise<void>;
-}
-
-function Section({ title, description, children, expanded = false }: { title: string; description?: string; children: ReactNode; expanded?: boolean }) {
-  const [open, setOpen] = useState(expanded);
-  return <section className="creatorTierSection">
-    <button className="creatorTierHeading wc-focus-ring" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-      <Text variant="heading-sm/semibold" color="text-strong">{title}</Text><Chevron size="sm" />
-    </button>
-    {open && <>{description && <Text variant="body-sm/normal" color="text-subtle">{description}</Text>}
-      <div className="creatorTierSectionContent">{children}</div></>}
-  </section>;
-}
-
-function tierImage(listing?: RoleListing) {
-  return listing?.image_asset ? storeAssetURL(listing.application_id, listing.image_asset.id, 1024) : undefined;
-}
-
-function Basic({ draft, prices, change, disabled, run }: TierFields & { prices: number[] }) {
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState("");
-  const image = draft.image ?? tierImage(draft.listing);
-  const selectImage = () => fileInput.current?.click();
-  return <Section title={t("iHU43+")} expanded>
-    <div className="creatorTierColumns">
-      <TextInput label={t("grbGJ+")} placeholder={t("So2/xP")} required maxLength={100} disabled={disabled}
-        value={draft.name} onChange={(name) => change({ name })} />
-      <FormItem title={t("Ibl4BR")} required><Select aria-label={t("Ibl4BR")} fullWidth disabled={disabled || !prices.length}
-        value={draft.price?.toString()} placeholder={t("88XZDs")} maxVisibleItems={5} onChange={(price) => change({ price: Number(price) })}
-        options={prices.map((price) => ({ value: String(price), label: billingMoney(price, "usd") }))} /></FormItem>
-    </div>
-    <TextArea label={t("1w2WcX")} placeholder={t("p7Jr4K")} rows={3} required value={draft.description}
-      onChange={(description) => change({ description })} disabled={disabled} />
-    <div className="creatorTierRow"><FormItem title={t("RUBM2q")} description={t("0iUofN")} required error={error}>
-      <input hidden ref={fileInput} type="file" accept="image/png,image/jpeg" disabled={disabled} onChange={(event) => {
-        const file = event.currentTarget.files?.[0];
-        event.currentTarget.value = "";
-        if (file) void run(async () => {
-          setError("");
-          try { change({ image: await readRoleImage(file) }); }
-          catch (cause) { setError(cause instanceof Error && !(cause instanceof DOMException) ? cause.message : t("+ITMYX")); }
-        });
-      }} />
-      <Button variant="secondary" disabled={disabled} onClick={selectImage}>{t("MsUY/S")}</Button>
-    </FormItem>
-      <button className="creatorTierPicture wc-focus-ring" type="button" disabled={disabled} onClick={selectImage} aria-label={t("RUBM2q")}>
-        {image ? <img src={image} alt="" /> : <ImagePlusIcon size="md" />}
-      </button></div>
-  </Section>;
-}
-
-function Trial({ draft, change, disabled }: TierFields) {
-  const enabled = draft.trialDays != null;
-  return <Section title={t("6anton")} description={t("urVijS")}>
-    <div className="creatorTierRow"><Text variant="body-md/medium">{t("+hTmdb")}</Text>
-      <Switch aria-label={t("+hTmdb")} disabled={disabled} checked={enabled} onChange={(on) => change({ trialDays: on ? 7 : null })} /></div>
-    <FormItem title={t("m1KuWd")} description={t("NB9NLF")}>
-      <Select fullWidth aria-label={t("m1KuWd")} placeholder={t("WZG1BU")} disabled={disabled || !enabled} value={draft.trialDays?.toString()}
-        onChange={(value) => change({ trialDays: Number(value) })} options={[{ value: "1", label: t("jzH70Z", { days: 1 }) },
-          { value: "7", label: t("XfSsr1", { defaultLimit: t("iVZYyl", { weeks: 1 }) }) }]} />
-    </FormItem>
-    <FormItem title={t("/JD9oe")} description={t("Cg5eBm")}>
-      <Select fullWidth aria-label={t("/JD9oe")} disabled={disabled || !enabled} value={String(draft.trialLimit)}
-        onChange={(value) => change({ trialLimit: value === "null" ? null : Number(value) })} options={[{ value: "null", label: t("zHfL6o") },
-          ...TRIAL_LIMITS.map((limit) => ({ value: String(limit), label: String(limit) }))]} />
-    </FormItem>
-  </Section>;
-}
-
-interface TierColorProps { color: number; disabled: boolean; onChange(color: number): void }
-
-function TierColor({ color, disabled, onChange }: TierColorProps) {
-  const [last, setLast] = useState(color);
-  const standard = color === defaultRoleColor, custom = standard ? last : color;
-  const check = <CheckmarkLargeIcon size="custom" width={32} height={24} color={perceivedBrightness(color) < 204 ? "white" : "black"} />;
-  const pick = (value: number) => { setLast(value); onChange(value); };
-  return <div className="creatorTierColor">
-    <div className="creatorTierColorFull"><GuildColorPicker label={t("6OUqDa")} defaultColor={defaultRoleColor} color={color} disabled={disabled} onChange={pick} /></div>
-    <div className="creatorTierColorCompact" role="group" aria-label={t("FJjrI/")}>
-      <div><button type="button" className="wc-focus-ring" disabled={disabled} aria-pressed={standard} aria-label={t("ZC69mL", { colorHex: rgbHex(defaultRoleColor) })}
-        style={{ backgroundColor: rgbHex(defaultRoleColor) }} onClick={() => onChange(defaultRoleColor)}>{standard && check}</button>
-        <Text variant="body-xs/normal" aria-hidden>{t("Mcfzar")}</Text></div>
-      <div><button type="button" className="wc-focus-ring" disabled={disabled} aria-pressed={!standard} aria-label={t("3kiLZZ", { colorHex: rgbHex(color) })}
-        style={{ backgroundColor: rgbHex(custom) }} onClick={() => onChange(custom)}>{!standard && check}</button>
-        <Text variant="body-xs/normal" aria-hidden>{t("2ArXy1")}</Text>
-        {!disabled && <Popout renderPopout={({ closePopout }) => <CustomColor color={color} close={closePopout} onChange={pick} />}>
-          <button type="button" className="creatorTierDropper wc-focus-ring" aria-label={t("Qp04hK")}>
-            <EyeDropperIcon size="custom" width={14} height={14} color={perceivedBrightness(custom) < 204 ? "white" : "black"} /></button>
-        </Popout>}</div>
-    </div>
-  </div>;
-}
-
-function Flair({ panel: { guild }, draft, change, disabled }: TierFields) {
-  const role = draft.listing && getRole(guild.id, draft.listing.role_id);
-  const color = draft.color ?? role?.color ?? 0;
-  const src = draft.icon ? draft.icon.icon ?? (draft.icon.unicode_emoji ? emojiImageURL(draft.icon.unicode_emoji) : undefined) : role && roleIconSource(role, 32);
-  return <Section title={t("Ah+sQ9")} description={t("ixbWiB")}>
-    <FormItem title={t("6OUqDa")}><TierColor color={color || defaultRoleColor}
-      disabled={disabled} onChange={(value) => change({ color: value === defaultRoleColor ? 0 : Math.max(1, value) })} /></FormItem>
-    <RoleIconEditor label="zn8/AX" description="AqHUrU" guildId={guild.id} src={src} enabled disabled={disabled} onChange={(icon) => change({ icon })} />
-    <div className="creatorTierColumns">{["light", "dark"].map((theme) => <div key={theme} className={`creatorTierSample theme-${theme}`}>
-      <Text variant="body-md/semibold" style={color ? { color: `#${color.toString(16).padStart(6, "0")}` } : undefined}>{t("cqpybK")}</Text>
-      {src && <img src={src} width={18} height={18} alt="" />}
-    </div>)}</div>
-  </Section>;
-}
-
-function Advanced({ panel, listing, disabled, submit }: { panel: CreatorPanelProps; listing: RoleListing; disabled: boolean; submit(command: TierCommand): Promise<void> }) {
-  const [confirm, setConfirm] = useState(false);
-  const [count, setCount] = useState<number | null>();
-  const [attempt, retry] = useState(0);
-  const { session, guild } = panel;
-  useEffect(() => {
-    if (!listing.archived) return;
-    let mounted = true;
-    setCount(undefined);
-    void session.request<Record<string, number>>("GET", `/guilds/${guild.id}/roles/member-counts`).then((counts) => {
-      if (mounted) setCount(counts[listing.role_id] ?? 0);
-    }, () => { if (mounted) setCount(null); });
-    return () => { mounted = false; };
-  }, [guild.id, listing.archived, listing.role_id, session, attempt]);
-  const label = listing.archived ? t("2D14T0") : t("MS/4U1");
-  const description = listing.archived ? t("Y4KjUN") : t("5/Jeg2");
-  const action = t(listing.archived ? "GMtG6p" : "RL0wjm");
-  const blocked = disabled || !!listing.archived && count !== 0;
-  return <Section title={t("7Si8Ul")}>
-    <FormItem title={label} description={description}>
-      {listing.archived && count != null && count > 0 && <Text variant="body-sm/normal" color="text-feedback-critical">{t("ABeonY", { listingMemberCount: count })}</Text>}
-      {listing.archived && count === null && <Button variant="link" onClick={() => retry(attempt + 1)}>{t("w3ND8L")}</Button>}
-      <Button variant="danger" disabled={blocked} onClick={() => setConfirm(true)}>{action}</Button>
-    </FormItem>
-    {confirm && !blocked && <ConfirmModal title={t("8ZRTsv")} onClose={() => setConfirm(false)} variant="danger" confirmText={action} cancelText={t("ETE/oC")}
-      onConfirm={() => { setConfirm(false); return submit(listing.archived ? "delete" : "archive"); }}>{description}</ConfirmModal>}
-  </Section>;
-}
 
 interface CardProps extends TierFields {
   dirty: boolean;
@@ -174,16 +29,21 @@ interface CardProps extends TierFields {
   submit(command: TierCommand): Promise<void>;
 }
 
-function Header({ name, image, listing, children }: { name: string; image?: string; listing?: RoleListing; children: ReactNode }) {
+const starPath = "M7.33366 17.3333C6.95866 17.3333 6.62533 17.0833 6.53366 16.7166L5.78366 13.975C5.55033 13.125 4.88366 12.45 4.02533 12.225L1.28366 11.475C0.916992 11.375 0.666992 11.0416 0.666992 10.6666C0.666992 10.2916 0.916992 9.95829 1.28366 9.86663L4.02533 9.11663C4.87533 8.88329 5.55033 8.21663 5.77533 7.35829L6.52533 4.61663C6.62533 4.24996 6.95866 3.99996 7.33366 3.99996C7.70866 3.99996 8.04199 4.24996 8.13366 4.61663L8.88366 7.35829C9.11699 8.20829 9.78366 8.88329 10.642 9.10829L13.3837 9.85829C13.7503 9.95829 14.0003 10.2916 14.0003 10.6666C14.0003 11.0416 13.7503 11.375 13.3837 11.4666L10.642 12.2166C9.79199 12.45 9.11699 13.1166 8.89199 13.975L8.14199 16.7166C8.04199 17.0833 7.70866 17.3333 7.33366 17.3333ZM14.0003 7.33329C13.8087 7.33329 13.6503 7.20829 13.6003 7.02496L13.2253 5.64996C13.1087 5.22496 12.7753 4.89163 12.3503 4.77496L10.9753 4.39996C10.792 4.34996 10.667 4.19163 10.667 3.99996C10.667 3.80829 10.792 3.64996 10.9753 3.59996L12.3503 3.22496C12.7753 3.10829 13.1087 2.77496 13.2253 2.34996L13.6003 0.974959C13.6503 0.791626 13.8087 0.666626 14.0003 0.666626C14.192 0.666626 14.3503 0.791626 14.4003 0.974959L14.7753 2.34996C14.892 2.77496 15.2253 3.10829 15.6503 3.22496L17.0253 3.59996C17.2087 3.64996 17.3337 3.80829 17.3337 3.99996C17.3337 4.19163 17.2087 4.34996 17.0253 4.39996L15.6503 4.77496C15.2253 4.89163 14.892 5.22496 14.7753 5.64996L14.4003 7.02496C14.3503 7.20829 14.192 7.33329 14.0003 7.33329Z";
+
+function Header({ name, image, listing, unsaved, children }: { name: string; image?: string; listing?: RoleListing; unsaved?: boolean; children: ReactNode }) {
   const plan = listing?.subscription_plans[0];
-  const status = !listing ? t("aiwXeq") : !activeTier(listing) ? t("nhbtEl") : !listing.published ? t("vosPk5") : null;
   return <div className="creatorTierHeader">
-    <div className="creatorTierPicture">{image ? <img src={image} alt="" /> : <ImagePlusIcon size="md" />}</div>
+    <div className="creatorTierImage">{image ? <img src={image} alt={name} /> :
+      <svg viewBox="0 0 18 18" width="24" height="24" aria-hidden><path d={starPath} fill="var(--primary-330)" /></svg>}</div>
     <div className="creatorTierLabel"><Text variant="body-md/medium" color="interactive-text-active">{name || t("QWhe9G")}</Text>
-      <div className="creatorTierInline">{status && <span className="creatorTierStatus" data-draft={listing && activeTier(listing)}>{status}</span>}
+      <div className="creatorTierStatus">
+        {listing && activeTier(listing) && !listing.published && <TierBadge draft text={t("vosPk5")} />}
+        {listing && !activeTier(listing) && <TierBadge text={t("nhbtEl")} />}
+        {unsaved && <TierBadge text={t("aiwXeq")} />}
         {plan && <Text variant="body-sm/normal" color="interactive-text-default">{billingMoney(plan.price, plan.currency)}/{rolePeriod(plan)}</Text>}
       </div></div>
-    <div className="creatorTierInline">{children}</div>
+    {children}
   </div>;
 }
 
@@ -195,23 +55,23 @@ function EditorCard(props: CardProps) {
   const validation = !archived && !panel.readOnly ? tierError(panel, draft, prices) : undefined;
   const lock = disabled || unsafe || panel.readOnly;
   const fields = { ...props, disabled: lock || !!archived };
+  const publish = <Button variant="secondary" disabled={lock || !listing || dirty || !!validation} submitting={disabled} onClick={() => void submit("publish")}>{t("Lj6R5m")}</Button>;
   return <div className="creatorTierCard">
-    <Header name={draft.name} image={draft.image ?? tierImage(listing)} listing={listing}>
-      <Button size="small" variant="secondary" onClick={cancel} disabled={disabled}>{t("ETE/oC")}</Button>
-      <Button size="small" onClick={() => void submit("save")} disabled={fields.disabled || !dirty || !!validation}>{t("R3BPH+")}</Button>
+    <Header name={draft.name} image={draft.image ?? tierImage(listing)} listing={listing} unsaved={!listing}>
+      <div className="creatorTierActions"><TextButton variant="secondary" onClick={cancel} disabled={disabled}>{t("ETE/oC")}</TextButton>
+        <Button title={dirty ? validation : undefined} onClick={() => void submit("save")} submitting={disabled} disabled={fields.disabled || !dirty || !!validation}>{t("R3BPH+")}</Button></div>
     </Header>
     <div className="creatorTierBody">
-      {(error || validation || unsafe) && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{error || validation || t("RW4lJz")}</Text>}
-      {!listing?.published && !archived && !panel.readOnly && <div className="creatorTierNotice creatorTierRow">
-        <div><Text variant="heading-sm/semibold">{t("WOlcS8")}</Text><Text variant="body-sm/normal">{t("rMulDT")}</Text></div>
-        <Button size="small" variant="secondary" disabled={lock || !listing || dirty || !!validation}
-          title={!listing || dirty ? t("v7lRIh") : undefined} onClick={() => void submit("publish")}>{t("Lj6R5m")}</Button>
+      {(error || unsafe) && <InlineNotice type="critical" role="alert">{error || t("RW4lJz")}</InlineNotice>}
+      {!listing?.published && !archived && !panel.readOnly && <div className="creatorTierPublish">
+        <div><Heading variant="heading-sm/semibold">{t("WOlcS8")}</Heading><Text variant="body-sm/normal">{t("rMulDT")}</Text></div>
+        {!listing || dirty ? <Tooltip text={t("v7lRIh")}><div>{publish}</div></Tooltip> : publish}
       </div>}
-      <Basic {...fields} />
-      <Section title={t("YNw2Sm")} description={t("zMW5r0")}><ServerCreatorTiersBenefits {...fields} /></Section>
-      <Trial {...fields} />
-      <Flair {...fields} />
-      {listing && <Advanced panel={panel} listing={listing} disabled={lock || dirty} submit={submit} />}
+      <TierBasic {...fields} />
+      <TierSection title={t("YNw2Sm")} description={t("zMW5r0")}><ServerCreatorTiersBenefits {...fields} /></TierSection>
+      <TierTrial {...fields} />
+      <TierFlair {...fields} />
+      {listing && <TierAdvanced panel={panel} listing={listing} disabled={lock || dirty} submit={submit} />}
     </div>
   </div>;
 }
@@ -303,27 +163,26 @@ export default function ServerCreatorTiers(panel: CreatorPanelProps & { openTemp
   const disabled = panel.readOnly || busy || full || !canManage || !prices;
   const start = (draft: TierDraft) => { if (!disabled) open(draft); setSelecting(false); };
   return <div className="creatorTiers">
-    <Text variant="body-md/medium" color="text-strong">{t("72+Sos")}</Text>
-    <Text variant="body-sm/normal" color="text-subtle">{t("nHRSvM", { maxTiers: MAX_TIERS })}</Text>
-    <div className="creatorTierList">
+    <ControlField label={t("72+Sos")} description={t("nHRSvM", { maxTiers: MAX_TIERS })}><div className="creatorTierList">
       {prices === undefined && <Spinner />}
-      {prices === null && <div className="creatorTierRow"><Text role="alert">{t("+gWbn7")}</Text><Button variant="secondary" onClick={retry}>{t("w3ND8L")}</Button></div>}
+      {prices === null && <InlineNotice type="critical" role="alert" action={{ text: t("w3ND8L"), onClick: retry }}>{t("+gWbn7")}</InlineNotice>}
       {listings.map((listing) => {
         const entry = editors.find((row) => row.draft.listing?.id === listing.id);
         if (entry) return render(entry);
         return <div className="creatorTierCard" key={listing.id}>
           <Header name={listing.name} image={tierImage(listing)} listing={listing}>
-            <Button icon={PencilIcon} variant="icon-only" size="small" aria-label={t("2qPbmO")} disabled={busy}
-              onClick={() => open(tierDraft(listing, getRole(guild.id, listing.role_id), trials.find((item) => item.id === listing.id)))} />
+            <button type="button" className="creatorTierEdit wc-focus-ring" aria-label={t("2qPbmO")} disabled={busy}
+              onClick={() => open(tierDraft(listing, getRole(guild.id, listing.role_id), trials.find((item) => item.id === listing.id)))}>
+              <PencilIcon size="custom" width={24} height={24} /></button>
           </Header></div>;
       })}
       {additions.map(render)}
-      <button className="creatorTierAdd wc-focus-ring" type="button" disabled={disabled} onClick={() => {
+      <button className="creatorTierCreate wc-focus-ring" type="button" disabled={disabled} onClick={() => {
         if (guild.features.includes("ROLE_SUBSCRIPTIONS_ENABLED")) setSelecting(true);
         else start(tierDraft());
-      }}><CirclePlusIcon size="xs" />{t("PiFnny")}</button>
-      {dirty && <Button variant="link" disabled={busy} onClick={reset}>{t("ka3Yhm")}</Button>}
-    </div>
+      }}><CirclePlusIcon size="custom" width={20} height={20} /><Text tag="span" variant="body-md/normal" color="interactive-text-active">{t("PiFnny")}</Text></button>
+    </div></ControlField>
+    <SaveBar open={dirty} locked={busy} onReset={reset} />
     {selecting && !full && prices && <ServerCreatorTiersTemplates panel={panel} prices={prices} occupied={occupied()} disabled={disabled} start={start} close={() => setSelecting(false)} />}
   </div>;
 }

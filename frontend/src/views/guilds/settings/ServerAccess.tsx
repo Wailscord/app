@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, ConfirmModal, Heading, Modal, Spinner, Text, Tooltip } from "@/components/common";
+import { Button, ConfirmModal, Heading, Modal, Spinner, Text, Tooltip, TextButton } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { EnvelopeIcon, GlobeEarthIcon, LockIcon } from "@/icons";
@@ -23,6 +24,7 @@ import { Permissions } from "@/utils/permissions";
 import { ToggleSetting } from "@/views/settings/ui";
 import { ProfileDetails } from "../ProfileDetails";
 import { DiscoveryPanel } from "./DiscoveryPanel";
+import { EnforcedAgeNotice, useEnforcedAge } from "./EnforcedAgeNotice";
 import { AccessDiscovery, DiscoveryConsent } from "./ServerAccessDiscovery";
 import { AccessEntries, AccessPreview, AccessQuestions } from "./ServerAccessForm";
 import type { ServerEditorProps } from "./ServerEditor";
@@ -39,7 +41,7 @@ function JoinOptions({ guild, mode, pick }: { guild: Guild; mode: JoinMode; pick
   const community = guild.features.includes("COMMUNITY");
   return <section>
     <Text tag="h3" variant="body-md/semibold" color="text-strong">{t("N+GnP2")}</Text>
-    <Text variant="body-sm/medium" color="text-subtle">{tx("Y/jYwu", {
+    <Text variant="body-sm/medium" color="text-subtle" className="serverAccessHint">{tx("Y/jYwu", {
       helpdeskArticle: "https://support.discord.com/hc/articles/29729107418519",
       $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
     })}</Text>
@@ -65,7 +67,7 @@ function ServerRules({ guild, draft, change }: { guild: Guild; draft: AccessDraf
     <ToggleSetting title={t("d21uOr")} subtitle={t("SzpUBF")} value={draft.requireTerms} onChange={(requireTerms) => change({ ...draft, requireTerms })} />
     {draft.requireTerms && <AccessPreview guild={guild} applying={false} fields={values.length ? [{ field_type: "TERMS", label: t("9suSIA"), required: true, values }] : []} />}
     <div className="serverAccessRules" inert={!draft.requireTerms}>
-      <Text variant="body-xs/semibold" color="text-muted">{t("XcAzbo")}</Text>
+      <Text variant="body-sm/medium" color="text-muted">{t("XcAzbo")}</Text>
       <AccessEntries values={draft.rules} change={(rules) => change({ ...draft, rules })} disabled={!draft.requireTerms} />
     </div>
   </section>;
@@ -81,11 +83,11 @@ function Recruitment({ profile, checked, change, navigate }: {
       {!visible && <Text variant="body-xs/normal" color="text-muted">{tx("Bk0VOi", { profileLink: (children, key) =>
         <button key={key} className="guildSafetyLink wc-focus-ring" onClick={() => navigate("profile")}>{children}</button> })}</Text>}
     </div>
-    <div className="discovery-profile" inert>
+    <div className="serverAccessRecruit"><div className="discovery-profile" inert>
       <ProfileDetails guild={{ ...profile, icon: profile.icon_hash ?? null, discovery_splash: profile.custom_banner_hash,
         approximate_presence_count: profile.online_count }} collapsed />
       <div className="discovery-profileAction"><Button fullWidth size="small" variant="success">{t("7XdMW2")}</Button></div>
-    </div>
+    </div></div>
   </section>;
 }
 
@@ -100,7 +102,7 @@ function Transition({ changes: { base, draft }, decision, review, close, confirm
     const next = { ...decision, confirmed: true, action };
     if (enabling) setApproval(next); else confirm(next);
   }
-  return <Modal title={count ? t("chV4Jb", { count }) : t("P3yCXJ")} size="small" onClose={close} footer={<>
+  return <Modal title={count ? t("chV4Jb", { count }) : t("P3yCXJ")} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     {count > 0 ? <><Button variant="danger" onClick={() => approve("REJECTED")}>{t("Gfg0rT")}</Button>
       {count <= 200 && <Button onClick={() => approve("APPROVED")}>{t("VWqCvL")}</Button>}</>
@@ -116,7 +118,7 @@ function Transition({ changes: { base, draft }, decision, review, close, confirm
         helpArticleLink: "https://support.discord.com/hc/articles/1500005292701", $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
       }) : t("pe/6Ma")}</Text>}
       {count > 0 && <><Text>{t(count > 200 ? "EPoNRs" : "8+nq/G")}</Text>
-        {review && <Button variant="link" onClick={() => { close(); review(); }}>{t("szESVF")}</Button>}</>}
+        {review && <TextButton onClick={() => { close(); review(); }}>{t("szESVF")}</TextButton>}</>}
     </div>
   </Modal>;
 }
@@ -203,6 +205,7 @@ function AccessPanel({ guild, session, initial, section, busy, onState, navigate
   const dirty = discovery !== null && (changed || draft.mode !== base.mode || draft.restricted !== base.restricted);
   const working = submit.saving || reading;
   useLayoutEffect(() => { onState({ dirty, busy: working }); }, [onState, dirty, working]);
+  const enforced = useEnforcedAge(guild);
   const review = canReview ? () => navigate("applications") : undefined;
   const blocked = working || busy;
   const invalid = applying ? !draft.questions.some((field) => field.field_type !== "TERMS") && t("HGVrI3")
@@ -225,15 +228,16 @@ function AccessPanel({ guild, session, initial, section, busy, onState, navigate
     <fieldset disabled={blocked} inert={blocked} className="serverAccessSections">
       <Heading variant="heading-lg/semibold">{t("YJlvBM")}</Heading>
       <JoinOptions guild={guild} mode={draft.mode} pick={pick} />
-      {user?.nsfw_allowed && <ToggleSetting title={t("N9xEJF")} value={draft.restricted} disabled={listing || enforcedAgeRestriction(guild)}
+      {(user?.nsfw_allowed !== false || enforced) && <ToggleSetting title={t("N9xEJF")} value={draft.restricted} disabled={listing || enforcedAgeRestriction(guild)}
         onChange={(restricted) => setDraft({ ...draft, restricted })} subtitle={tx("iyQQ62", {
           helpArticleLink: "https://support.discord.com/hc/articles/1500005292701", $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
         })} />}
+      {enforced && <EnforcedAgeNotice />}
       {extra.failed && <LoadError retry={extra.retry} />}
       {!extra.failed && loading && <Spinner />}
       {listing && discovery === null && <DiscoveryPanel guild={guild} onSafety={() => navigate("safety")} />}
       {applying && <>
-          <section><Heading variant="heading-sm/semibold">{t("AHJddL")}</Heading><Text color="text-subtle" variant="body-sm/medium">{t("Z7TCtd")}</Text>
+          <section><Heading variant="heading-sm/semibold">{t("AHJddL")}</Heading><Text color="text-subtle" variant="body-sm/medium" className="serverAccessIntro">{t("Z7TCtd")}</Text>
             <AccessPreview guild={guild} fields={draft.questions} applying />
             <AccessQuestions fields={draft.questions} disabled={blocked} pending={extra.pending} review={review} change={(questions) => setDraft({ ...draft, questions })} />
           </section>
@@ -243,13 +247,10 @@ function AccessPanel({ guild, session, initial, section, busy, onState, navigate
         change={(patch) => extra.setDiscovery({ ...discovery, draft: { ...discovery.draft, ...patch } })} />}
       {!applying && (!listing || discovery) && <ServerRules guild={guild} draft={draft} change={setDraft} />}
     </fieldset>
-    {(dirty || submit.error || discovery === null) && <div className="serverEditorNotice">
-      {submit.error || validation && !loading ? <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{submit.error || validation}</Text>
-        : <Text role="status" variant="body-sm/normal">{t(publishing ? "V2G2Yr" : "GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={blocked} onClick={reset}>{t("Rtib2H")}</Button>
-      {discovery !== null && <Button submitting={submit.saving} disabled={blocked || loading || extra.failed && (!applying || !!recruitment) || !dirty || !!validation ||
-        !!discovery && !validListing(discovery, publishing)} onClick={() => void submit.save()}>{t(publishing ? "qjtt/p" : "XYBEaV")}</Button>}
-    </div>}
+    <SaveBar open={dirty || !!submit.error || discovery === null} error={submit.error || !loading && validation} message={publishing ? t("V2G2Yr") : undefined}
+      saveText={publishing ? t("qjtt/p") : undefined} submitting={submit.saving} locked={blocked} onReset={reset}
+      disabled={blocked || loading || extra.failed && (!applying || !!recruitment) || !dirty || !!validation || !!discovery && !validListing(discovery, publishing)}
+      onSave={discovery === null ? undefined : () => void submit.save()} />
     {switchTo && <ConfirmModal title={t("pvRCSu")} variant="danger" confirmText={t("6GQDFu")} onConfirm={() => switchMode(switchTo)} onClose={() => setSwitchTo(undefined)}>{t("DRi46S")}</ConfirmModal>}
     {submit.decision && <Transition changes={changes} decision={submit.decision} review={review} close={submit.cancel} confirm={(decision) => void submit.save(decision)} />}
   </div>;

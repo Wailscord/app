@@ -1,8 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
-import { Button, Heading, NewBadge, RadioGroup, Select, Text, type SelectOption } from "@/components/common";
+import { Collapsible } from "./Collapsible";
+import { Fieldset } from "./fields";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { Heading, NewBadge, RadioGroup, Select, Text, type SelectOption, Field, useFieldIds } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { ChannelType, type Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { ChevronLargeDownIcon, ChevronLargeUpIcon } from "@/icons";
+import { ChevronLargeUpIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { canEditServerProfile } from "@/stores/actions/serverEditor";
 import { sameHub, serverEngagementEditor, validGuildChanges } from "@/stores/actions/serverEngagement";
@@ -26,13 +29,6 @@ import type { ServerEditorProps } from "./ServerEditor";
 import { EngagementSwitch } from "./ServerEngagementSwitch";
 import { ServerEngagementWidget, useEngagementWidget } from "./ServerEngagementWidget";
 import "./serverEngagement.css";
-
-function SectionLabel({ label, description }: { label: string; description: ReactNode }) {
-  return <div className="engagementLabel">
-    <Heading level={3} variant="heading-md/semibold">{label}</Heading>
-    <Text variant="body-sm/normal" color="text-subtle">{description}</Text>
-  </div>;
-}
 
 function ChannelPicker({ guild, voice, value, disabled, onChange }: {
   guild: Guild; voice?: boolean; value: string | null; disabled: boolean; onChange(id: string | null): void;
@@ -83,8 +79,7 @@ function SystemMessages({ guild, values, disabled, change, hub }: FieldsProps & 
   const message = (flag: number, label: string, description?: string) => <EngagementSwitch key={flag} label={label} description={description}
     checked={(flags & flag) === 0} disabled={disabled || values.system_channel_id == null}
     onChange={(enabled) => change({ system_channel_flags: (enabled ? flags & ~flag : flags | flag) >>> 0 })} />;
-  return <section className="engagementSection">
-    <SectionLabel label={t("Cv6AN/")} description={t("qxIcrT")} />
+  return <section><Fieldset title={t("Cv6AN/")} description={t("qxIcrT")}>
     {messageSwitches.map(([flag, key]) => (mask & flag) !== 0 && message(flag, t(key)))}
     {hub && <div>
       <button type="button" className="engagementExpand wc-focus-ring" aria-expanded={expanded} aria-controls={group} onClick={() => setExpanded(!expanded)}>
@@ -92,31 +87,30 @@ function SystemMessages({ guild, values, disabled, change, hub }: FieldsProps & 
           <Text tag="span" variant="body-md/medium">{t("0JLdD3")} <NewBadge /></Text>
           <Text tag="span" variant="body-sm/normal" color="text-subtle">{t("Xa1KEN")}</Text>
         </span>
-        {expanded ? <ChevronLargeUpIcon /> : <ChevronLargeDownIcon />}
+        <span className="engagementChevron"><ChevronLargeUpIcon color="var(--icon-strong)" /></span>
       </button>
-      <div id={group} hidden={!expanded} className="engagementHubMessages">
+      <Collapsible open={expanded}><div id={group} className="engagementHubMessages">
         {hubSwitches.map(([flag, key, description]) => message(flag, t(key === "5xxUI2" ? refreshed(key, "pEByvU") : key), description && t(description)))}
-      </div>
+      </div></Collapsible>
     </div>}
     <ChannelPicker guild={guild} disabled={disabled} value={values.system_channel_id} onChange={(system_channel_id) => change({ system_channel_id })} />
-  </section>;
+  </Fieldset></section>;
 }
 
 function DefaultNotifications({ guild, disabled, values, change, ref }: FieldsProps & { ref: Ref<HTMLElement> }) {
-  return <section className="engagementSection" ref={ref}>
-    <SectionLabel label={t("23TVhl")} description={t("U4LwWC")} />
+  const ids = useFieldIds();
+  return <section ref={ref}><Field ids={ids} label={t("23TVhl")} description={t("U4LwWC")} helperText={t("xdY0pC")}>
     <RadioGroup aria-label={t("23TVhl")} disabled={disabled} value={String(values.default_message_notifications)}
       options={[{ value: "0", label: t(refreshed("n/bTaY", "79PRzg")), description: (guild.member_count ?? 0) >= 2500 ? t("L+P4t2") : undefined },
         { value: "1", label: t("6fQPhu") }]}
       onChange={(value) => change({ default_message_notifications: Number(value) })} />
-    <Text variant="body-xs/normal" color="text-subtle">{t("xdY0pC")}</Text>
-  </section>;
+  </Field></section>;
 }
 
 function Inactivity({ guild, disabled, values, change }: FieldsProps) {
   const timeouts = inactivityTimeouts.map((seconds) => ({ value: String(seconds),
     label: seconds === 3600 ? t("xCjYxK", { hours: 1 }) : t("iXLF9W", { minutes: seconds / 60 }) }));
-  return <section className="engagementSection">
+  return <section>
     <div className="engagementColumns">
       <ChannelPicker voice guild={guild} disabled={disabled} value={values.afk_channel_id} onChange={(afk_channel_id) => change({ afk_channel_id })} />
       <div className="engagementLabel">
@@ -125,7 +119,7 @@ function Inactivity({ guild, disabled, values, change }: FieldsProps) {
           onChange={(value) => change({ afk_timeout: Number(value) })} />
       </div>
     </div>
-    <Text variant="body-sm/medium" color="text-subtle">{t("ffEOKP")}</Text>
+    <Text variant="body-sm/medium" color="text-subtle" className="engagementIdle">{t("ffEOKP")}</Text>
   </section>;
 }
 
@@ -186,35 +180,30 @@ function EngagementForm({ guild, busy, onState, section, editable }: ServerEdito
   const fields = { guild, disabled, values, change };
   const warning = error || (!saving && invalid ? t(widget.invalid ? "XpUuoU" : "4sILBU") : "");
   return <div className="serverEngagement">
-    <div className="engagementLabel">
+    <div>
       <Heading level={2} variant="heading-lg/semibold">{t("6TAHbx")}</Heading>
-      <Text tag="p" variant="body-sm/medium">{t("XCGZFk")}</Text>
+      <Text tag="p" variant="body-sm/medium" className="engagementIntro">{t("XCGZFk")}</Text>
     </div>
-    {canSetSummaries(guild) && <section className="engagementSection">
-      <SectionLabel label={t("FOYxgr")} description={tx("c6Cy/h", { helpdeskArticle: "https://support.discord.com/hc/articles/12926016807575" })} />
+    {canSetSummaries(guild) && <section><Fieldset title={t("FOYxgr")} description={tx("c6Cy/h", { helpdeskArticle: "https://support.discord.com/hc/articles/12926016807575" })}>
       <EngagementSwitch label={t("vmEDQs")} disabled={disabled} checked={values.summaries} onChange={(summaries) => change({ summaries })} />
-    </section>}
+    </Fieldset></section>}
     <SystemMessages {...fields} hub={hub} />
-    <section className="engagementSection">
-      <SectionLabel label={t("oQ/7Bc")} description={t("fZ0qZU")} />
+    <section><Fieldset title={t("oQ/7Bc")} description={t("fZ0qZU")}>
       <EngagementSwitch label={t("WompT5")} checked={values.activity} disabled={disabled} onChange={(activity) => change({ activity })} />
-    </section>
+    </Fieldset></section>
     <DefaultNotifications {...fields} ref={notifications} />
     <Inactivity {...fields} />
     {editable && <ServerEngagementWidget {...widget} id={guild.id} disabled={disabled} change={(value) => {
       if (!disabled) { setError(""); widget.change(value); }
     }} />}
-    {hub && <div ref={hubTarget} className="engagementSection">
+    {hub && <div ref={hubTarget}>
       <GuildSpaceSettingsControl enabled={hubDraft?.enabled ?? guild.guild_space_settings?.enabled ?? false} busy={disabled} onChange={(enabled) => {
         setError("");
         setHubDraft(enabled === (guild.guild_space_settings?.enabled ?? false) ? undefined : { before: guild.guild_space_settings, enabled });
       }} />
     </div>}
-    {(dirty || warning) && <div className="serverEditorNotice">
-      {warning ? <Text role="alert" color="text-feedback-critical">{warning}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={disabled} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button disabled={!dirty || invalid || disabled} submitting={saving} onClick={() => void save()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!warning} error={warning} submitting={saving} locked={disabled} disabled={!dirty || invalid || disabled}
+      onReset={reset} onSave={() => void save()} />
   </div>;
 }
 

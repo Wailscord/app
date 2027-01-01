@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Button, Popout, Text, Tooltip } from "@/components/common";
 import { standardBadges, tagPacks, type ServerTagFields } from "@/discord/serverTag";
 import { t } from "@/i18n";
-import { BoostTier2Icon, ChevronSmallDownIcon, ChevronSmallUpIcon, EyeDropperIcon, LockIcon, RefreshIcon } from "@/icons";
+import { BoostGemIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, EyeDropperIcon, LockIcon, RefreshIcon } from "@/icons";
 import { TagBadge } from "@/icons/TagBadge";
 import { guildSpaceEntry, loadGuildSpacePowerups, useGuildSpaceStore } from "@/stores/guildSpace";
 import { hexToInt } from "@/utils/colors";
@@ -36,7 +36,7 @@ const palettes = [
 const twoColors = new Set([0, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 27, 33, 35, 36, 37, 38, 39]);
 
 export function TagUnlock({ onClick, small }: { onClick(): void; small?: boolean }) {
-  return <Button icon={BoostTier2Icon} size={small ? "small" : "medium"} onClick={onClick}>{t("+7XY31")}</Button>;
+  return <Button variant="expressive" icon={BoostGemIcon} size={small ? "small" : "medium"} onClick={onClick}>{t("+7XY31")}</Button>;
 }
 
 interface Selection {
@@ -57,8 +57,8 @@ export function BadgePicker({ guildId, features, value, change, unlock }: Select
       onClick={() => change({ badge })}><TagBadge badge={badge} size={32} /></button>;
   }
   return <section>
-    <Text id={id} variant="body-md/semibold" color="text-strong">{t("pb7lpK")}</Text>
-    <Text variant="body-sm/medium" color="text-subtle">{t("X4LEbC")}</Text>
+    <Text id={id} variant="body-md/medium" color="text-strong">{t("pb7lpK")}</Text>
+    <Text variant="body-sm/normal" color="text-subtle">{t("X4LEbC")}</Text>
     <div className="serverTagGrid" role="group" aria-labelledby={id} aria-description={t("5AQGuZ")} onKeyDown={navigateSwatches}>
       {standardBadges.map(pick)}
       {tagPacks.map((pack) => features.includes(pack.feature) && pack.badges.map(pick))}
@@ -97,7 +97,7 @@ export function TagColors({ value, change }: Selection) {
   const second = secondary ?? palettes[0][1];
   const id = useId();
   return <section>
-    <Text id={id} variant="body-md/semibold" color="text-strong">{t("zSbMdX")}</Text>
+    <Text id={id} variant="body-md/medium" color="text-strong">{t("zSbMdX")}</Text>
     <div className="serverTagGrid" role="group" aria-labelledby={id} aria-description={t("ovbW0Z")} onKeyDown={navigateSwatches}>
       {palettes.map(([a, b, label, accent], index) => <button type="button" className="wc-focus-ring" key={a} aria-pressed={index === preset}
         aria-label={t("g79C8T", { primaryColor: t(label), secondaryColor: t(accent) })}

@@ -1,27 +1,44 @@
 .communitySettings, .communityStart, .communitySteps, .communitySettingsTip { display: flex; flex-direction: column; gap: 24px; }
-.communitySettings > :not(:first-child, .communitySettingsTip, .serverEditorNotice) { padding-top: 24px; border-top: 1px solid var(--border-subtle); }
-.communitySettingsTip { position: relative; align-items: flex-start; background: var(--background-surface-high); padding: 16px 40px 16px 16px; border-radius: var(--radius-md); gap: 8px; }
-.communitySettingsTip > button:first-child { position: absolute; inset: 12px 12px auto auto; }
-.communityRecommendations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.communitySettings > :not(h2, .communitySettingsTip) ~ * { padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.communitySettingsTip { position: relative; gap: 8px; margin-bottom: -4px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--card-background-default); box-shadow: var(--shadow-medium); }
+.communitySettingsTip > :is(h2, [data-text-variant]) { padding-inline: 16px 40px; }
+.communitySettingsTip > h2 { padding-top: 16px; }
+.communitySettingsTip > .button { position: absolute; top: 12px; inset-inline-end: 12px; }
+.communityRecommendations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 12px 16px; }
 .communitySettingsRow, .communityRequirement { display: flex; align-items: center; gap: 16px; }
 .communitySettingsRow > span, .communityRequirement > svg { flex: none; }
 .communitySettingsRow > div { flex: 1; }
-.communityStart { align-items: center; text-align: center; gap: 16px; }
-.communityStart hr { width: 100%; border: 0; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
-.communityGraphic { width: 100%; display: grid; place-items: center; }
-.communityGraphic > img { max-width: 100%; }
-.communityBenefits { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
-.communityBenefits > section { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; background: var(--background-surface-high); border-radius: var(--radius-md); }
+.communityStart { align-items: center; gap: 0; text-align: center; }
+.communityStart hr { width: 100%; height: 1px; margin: 32px 0; border: 0; background: var(--text-strong); opacity: .06; }
+.communityStart > [data-text-variant="body-md/normal"] { margin-top: 8px; }
+.communityStart > span { margin-top: 16px; }
+.communityStart > div > * + [data-text-variant] { margin-top: 8px; }
+.communityGraphic { position: relative; width: 100%; height: 236px; margin-bottom: 20px; }
+.communityGraphic > img { filter: saturate(var(--saturation-factor, 1)); }
+.communityHouse { position: relative; z-index: 1; max-width: 100%; }
+.full-motion .communityHouse { animation: community-house 3s ease-in-out infinite; }
+.communitySparkles { position: absolute; top: 0; inset-inline-start: 0; z-index: 1; width: 100%; pointer-events: none; }
+@keyframes community-house { 50% { transform: translateY(-12px); } }
+.communityBenefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; text-align: start; }
+.communityBenefits > section { padding: 16px; border-radius: var(--radius-sm); background: var(--background-base-lower); }
+.communityBenefits h2 { margin: 16px 0 8px; }
+.communityBenefits strong { color: var(--text-strong); }
+.communityBenefitIcon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--background-base-lowest); }
 .communityBenefits [role="img"] { vertical-align: middle; display: inline-flex; cursor: help; }
 .communitySteps { gap: 16px; }
-.communitySteps progress { width: 100%; height: 6px; accent-color: var(--brand-500); }
-.communitySteps > img { width: 100%; height: 156px; object-fit: contain; }
+.communitySteps:is([data-step="safety"], [data-step="defaults"]) { gap: 12px; }
+.communityIntro .illustratedModalHeader::before { background: linear-gradient(270deg in oklab, var(--expressive-gradient-green-end) 0, var(--expressive-gradient-green-start) 100%); }
 .communityRequirement { align-items: flex-start; gap: 8px; }
-.communityRequirement > svg { margin-top: 2px; }
-.communityDefaults { border-radius: var(--radius-sm); background: var(--background-base-lowest); padding: 12px; }
-.communityDefaults ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 8px; gap: 6px; font-size: 13px; }
-.communityDefaults ul:first-of-type { color: var(--text-feedback-critical); }
-.communityGraphic { position: relative; }
-.communityExample { position: absolute; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: var(--background-surface-high); box-shadow: var(--shadow-low); }
-.communityExample[data-faded="true"] { opacity: .5; }
-.communityExample > img { border-radius: 4px; }
+.communityRequirement > svg { margin-top: 1px; }
+.communityRequirement > div { display: grid; gap: 4px; }
+.communityDefaults { display: grid; gap: 8px; margin-top: 12px; }
+.communityDefaults > div { padding: 16px 20px; border-radius: 4px; background: var(--background-base-lower); }
+.communityDefaults ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; margin: 8px 0 0; padding: 0; list-style: none; }
+.communityDefaults li { display: flex; align-items: center; gap: 8px; }
+.communityDefaults li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--background-mod-muted); }
+.communityDefaults [data-risky] li::before { background: var(--status-warning); box-shadow: 0 0 4px rgb(250 166 26 / 40%); }
+.communityExample { position: absolute; display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 4px 8px; border-radius: var(--radius-xs); background: var(--background-base-lowest); }
+.communityExample[data-faded="true"] { opacity: .4; }
+.communityExample > img { border-radius: var(--radius-xs); filter: saturate(var(--saturation-factor, 1)); }
+.phone .communityBenefits { grid-template-columns: 1fr; }
+.phone .communityGraphic { overflow: hidden; }

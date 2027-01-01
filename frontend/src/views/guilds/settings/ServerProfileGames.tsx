@@ -1,3 +1,4 @@
+import { Fieldset } from "./fields";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnchoredLayer, Button, Spinner, Text, TextInput, useEscapeLayer } from "@/components/common";
 import { t } from "@/i18n";
@@ -102,9 +103,7 @@ export function ServerProfileGames({ session, guildId, ids, change, disabled }: 
   }, [session, guildId]);
   const full = ids.length >= MAX_PROFILE_GAMES;
   const others = top?.filter((id) => !ids.includes(id));
-  return <div className="serverProfileField">
-    <Text variant="body-md/medium" color="text-strong">{t("BR68vK")}</Text>
-    <Text variant="body-sm/normal" color="text-subtle">{t("MobxiB")}</Text>
+  return <Fieldset title={t("BR68vK")} description={t("MobxiB")}>
     <GameSearch ids={ids} disabled={disabled || full} change={change} />
     {ids.length > 0 && <div className="serverProfileGameGrid">{ids.map((id) =>
       <ProfileGame key={id} id={id} selected disabled={disabled} onClick={() => change(ids.filter((game) => game !== id))} />)}</div>}
@@ -113,5 +112,5 @@ export function ServerProfileGames({ session, guildId, ids, change, disabled }: 
       <div className="serverProfileGameGrid">{others.map((id) =>
         <ProfileGame key={id} id={id} selected={false} disabled={disabled || full} onClick={() => change([...ids, id])} />)}</div>
     </div>}
-  </div>;
+  </Fieldset>;
 }

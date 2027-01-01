@@ -1,3 +1,4 @@
+import { SearchableSelect } from "@/components/common/Select";
 import { useState, type ReactNode } from "react";
 import { Button, Checkbox, Heading, Modal, Select, Text, TextArea, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
@@ -70,10 +71,12 @@ function ActionDialog({ guild, action, editing, save, close }: DialogProps) {
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     <Button onClick={submit}>{t(block || editing ? "bt75uw" : "R3BPH+")}</Button>
   </>}>
-    {block && <TextArea autoFocus aria-label={t("Df4aUN")} placeholder={t("gDZw7A")} value={message} onChange={setMessage} maxLength={300} showCharacterCount />}
+    {block && <TextArea autoFocus aria-label={t("Df4aUN")} placeholder={t("gDZw7A")} value={message} onChange={setMessage} maxLength={300} />}
     {type === Action.Alert && <div className="autoModStack">
-      <Select aria-label={t("N+T69y")} placeholder={t("N+T69y")} value={channelId} onChange={setChannel}
-        options={channels.filter((channel) => canAlert(guild.id, channel)).map((channel) => ({ value: channel.id, label: `#${channel.name}` }))} />
+      <SearchableSelect label={t("N+T69y")} placeholder={t("N+T69y")} value={channelId ?? ""} onChange={setChannel}
+        text={channels.find((channel) => channel.id === channelId)?.name ?? ""}
+        options={(query) => channels.filter((channel) => canAlert(guild.id, channel) && channel.name?.toLowerCase().includes(query.trim().toLowerCase()))
+          .map((channel) => ({ value: channel.id, label: `#${channel.name}` }))} />
       {missing && !channelId ? <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("lM1NLh")}</Text>
         : <Text variant="body-sm/normal" color="text-muted">{t("ric+5q")}</Text>}
     </div>}

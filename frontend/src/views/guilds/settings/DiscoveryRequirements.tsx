@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Heading, Text } from "@/components/common";
+import { Checkbox, Heading, Text } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx, useLocale } from "@/i18n";
 import { dateFormatter } from "@/i18n/format";
-import { CircleCheckIcon, CircleErrorIcon, CircleXIcon } from "@/icons";
+import { CircleErrorIcon, CircleXIcon } from "@/icons";
 import { contentLink } from "@/markdown/links";
 import type { DiscoveryChecklist } from "@/stores/actions/guildDiscovery";
 import { getChannel } from "@/stores/channel";
@@ -15,12 +15,11 @@ import "./discoveryRequirements.css";
 interface Props { guild: Guild; data: DiscoveryChecklist; onSafety: () => void; header?: ReactNode }
 
 function Requirement({ title, checked, children }: { title: string; checked: boolean | null; children?: ReactNode }) {
-  const Icon = checked == null ? CircleErrorIcon : checked ? CircleCheckIcon : CircleXIcon;
-  const color = checked == null ? "warning" : checked ? "positive" : "critical";
   return <li className="guildDiscoveryCheck">
-    <Icon size="custom" width={20} height={20} color={`var(--text-feedback-${color})`} />
+    {checked ? <Checkbox checked displayOnly /> : checked == null ? <CircleErrorIcon size="custom" width={20} height={20} color="var(--yellow-300)" />
+      : <CircleXIcon size="custom" width={20} height={20} color="var(--red-400)" />}
     <div><Heading variant="heading-sm/semibold" level={3}>{title}</Heading>
-      {children && <div className="guildDiscoveryExplanation">{children}</div>}
+      {children && <Text variant="body-sm/normal" color="text-muted" className="guildDiscoveryExplanation">{children}</Text>}
     </div>
   </li>;
 }
@@ -30,13 +29,13 @@ function ChannelFinding({ id, guildId, terms }: { id: string; guildId: string; t
     const channel = getChannel(id);
     return channel && channel.guild_id === guildId && !channelBarrier(channel, guildId) ? channel.name : null;
   });
-  return name && Array.isArray(terms) ? <div>#{name}: {terms.join(", ")}</div> : null;
+  return name && Array.isArray(terms) ? <div className="guildDiscoveryFinding">#{name}: {terms.join(", ")}</div> : null;
 }
 
 function ContentChecks({ data }: Pick<Props, "data">) {
   const flags = data.nsfw_properties;
   if (!flags || !Object.keys(flags).length) return <Requirement title={t("AUUV/x")} checked>{t("wikb1q")}</Requirement>;
-  const emphasize = (text: ReactNode, key: string) => <strong key={key}>{text}</strong>;
+  const emphasize = (text: ReactNode, key: string) => <span className="guildDiscoveryCritical" key={key}>{text}</span>;
   return <Requirement title={t("jURyO+")} checked={false}>
     {(flags.channels != null || flags.channels_banned_keywords) && <div>{tx("T+DQYY", { channelHook: emphasize })}</div>}
     {Object.entries(flags.channels_banned_keywords ?? {}).map(([id, terms]) => <ChannelFinding key={id} id={id} guildId={data.guild_id} terms={terms} />)}
@@ -52,8 +51,8 @@ function DiscoveryStatus({ data, guild, header }: Pick<Props, "guild" | "data" |
   const eligible = guild.features.includes("VERIFIED") || data.sufficient || grace;
   const highlight = (text: ReactNode, key: string) => <span className="guildDiscoveryCritical" key={key}>{text}</span>;
   return <div className="guildDiscoveryStatus">
-    <img alt="" width={40} src={assetURL(eligible ? "eaee201e4840b582.svg" : "47fa1a531cbfd55c.svg")} />
-    {header ?? <div><Heading variant="heading-sm/semibold">{eligible ? t("XAgDUx") : listed ? tx("n1LDQM", { removedHook: highlight })
+    <img alt="" width={40} height={40} src={assetURL(eligible ? "eaee201e4840b582.svg" : "47fa1a531cbfd55c.svg")} />
+    {header ?? <div><Heading variant={listed && !eligible ? "heading-md/semibold" : "heading-sm/semibold"}>{eligible ? t("XAgDUx") : listed ? tx("n1LDQM", { removedHook: highlight })
       : tx("+6Hylv", { doesNotHook: highlight })}</Heading>
       {listed && !eligible && <Text color="text-subtle" variant="body-sm/medium">{t("Qgaw3d")}</Text>}
     </div>}

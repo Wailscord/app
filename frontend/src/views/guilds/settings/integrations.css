@@ -1,15 +1,18 @@
-.guildIntegrations { color: var(--text-default); padding: 4px 0 16px; }
+.guildIntegrations { color: var(--text-default); padding-bottom: 16px; }
 .guildIntegrations > hr { margin: 32px 0; border: 0; border-top: 1px solid var(--border-subtle); }
-.guildIntegrations > section { margin-bottom: 32px; }
+.guildIntegrations > section, .saveBarGuard > section { margin-bottom: 32px; }
 .integrationBreadcrumb, .integrationIdentity, .integrationAdded, .integrationSubheading, .integrationRemove {
   display: flex; align-items: center; gap: 8px;
 }
-.integrationBreadcrumb { color: var(--text-subtle); margin-bottom: 16px; }
+.integrationBreadcrumb { color: var(--text-default); margin-bottom: 20px; }
 .integrationBreadcrumb > button, .integrationLink { background: none; padding: 0; border: 0; cursor: pointer; }
 .integrationBreadcrumb > button { color: inherit; font: inherit; font-size: 20px; font-weight: 600; }
-.integrationBreadcrumb > button:hover, .integrationLink:hover { text-decoration: underline; }
+.integrationBreadcrumb > button:hover { color: var(--text-strong); }
+.integrationBreadcrumb > button:disabled { cursor: default; }
+.integrationLink:hover { text-decoration: underline; }
 .integrationLink { color: var(--text-link); font: inherit; }
 .integrationSubheading, .integrationSearch, .integrationIdentity { margin-bottom: 16px; }
+.integrationRow > span > svg, .integrationRow > svg { flex: none; color: var(--interactive-text-default); }
 .integrationCards:not(:empty) { padding-bottom: 16px; margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); }
 .integrationRow, .integrationBot, .integrationEmpty {
   background: var(--card-background-default, var(--background-surface-high)); color: var(--text-default);
@@ -19,7 +22,7 @@
 button.integrationRow { cursor: pointer; }
 button.integrationRow:enabled:hover { background-color: var(--interactive-background-hover); }
 .integrationRow:disabled { opacity: .5; cursor: not-allowed; }
-.integrationIcon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 50%; background: var(--background-mod-subtle); }
+.integrationIcon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 50%; background: var(--background-surface-high); }
 .integrationIcon > img { object-fit: cover; }
 .integrationInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .integrationInfo > span:last-child, .integrationAdded { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -27,11 +30,14 @@ button.integrationRow:enabled:hover { background-color: var(--interactive-backgr
 .integrationAdded svg:not(:first-child) { margin-inline-start: 12px; }
 .integrationIdentity { gap: 12px; overflow-wrap: anywhere; }
 .integrationDescription { font-size: 14px; margin: 16px 0; }
-.integrationBot { padding: 16px; }
+.integrationBot { padding: 20px 16px; }
+.integrationBot > hr { margin: 16px 0; border: 0; border-top: 1px solid var(--border-subtle); }
+.integrationBot > .integrationIdentity { gap: 8px; margin: 0; }
 .integrationEmpty { border-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 128px; gap: 8px; padding: 32px 16px; text-align: center; }
 .integrationEmpty img { margin-bottom: 8px; max-width: 100%; object-fit: contain; }
 .integrationRoles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.integrationRoles span { border: 1px solid var(--border-subtle); border-radius: 6px; padding: 2px 6px; font-size: 13px; }
+.integrationRoles > span { display: inline-flex; align-items: center; gap: 4px; height: 22px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--background-mod-subtle); font-size: 12px; font-weight: 500; line-height: 16px; }
+.integrationRoles > span > span { width: 12px; height: 12px; border-radius: 50%; }
 .integrationRemove { justify-content: space-between; gap: 16px; }
 .integrationRemove > button, .integrationRow > button { flex: none; }
 .integrationFeatures { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }

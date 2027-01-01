@@ -1,5 +1,6 @@
+import { Fieldset } from "./fields";
 import { useLayoutEffect, useState, type ReactNode } from "react";
-import { Button, CopyButton, Heading, Select, Spinner, Text, TextInput, type SelectOption } from "@/components/common";
+import { Button, CopyButton, Select, Spinner, Text, TextInput, type SelectOption, Field, useFieldIds, TextButton } from "@/components/common";
 import type { Channel } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -67,7 +68,7 @@ function widgetOptions(id: string, channels: Channel[], original: string | null)
 function WidgetFields({ id, draft, disabled, change }: {
   id: string; draft: WidgetDraft; disabled: boolean; change(value: WidgetSettings): void;
 }) {
-  const channels = useGuildChannels(id);
+  const ids = useFieldIds(), channels = useGuildChannels(id);
   const { value, original, visible } = draft;
   const json = `https://discord.com/api/guilds/${id}/widget.json`;
   const iframe = `<iframe src="https://discord.com/widget?id=${id}&theme=dark" width="350" height="500" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>`;
@@ -76,12 +77,10 @@ function WidgetFields({ id, draft, disabled, change }: {
       onChange={(enabled) => change({ enabled, channel_id: enabled ? value.channel_id : original.channel_id })} />
     {!value.enabled && !visible && <Text variant="body-sm/normal" color="text-subtle">{t("zCGuJ+")}</Text>}
     {value.enabled && <>
-      <div className="engagementLabel">
-        <Text variant="body-md/medium" color="text-strong">{t("LUo0Q8")}</Text>
-        <Text variant="body-sm/normal" color="text-subtle">{t("LxVR9A")}</Text>
+      <Field ids={ids} label={t("LUo0Q8")} description={t("LxVR9A")}>
         <Select aria-label={t("LUo0Q8")} disabled={disabled} value={value.channel_id ?? ""} placeholder={t("XpUuoU")}
           options={widgetOptions(id, channels, original.channel_id)} onChange={(channel) => change({ ...value, channel_id: channel || null })} />
-      </div>
+      </Field>
       <div className="engagementColumns">
         <CopyField label={t("TRyLUh")} value={id} />
         <CopyField label={t("VECJcK")} value={json} />
@@ -97,16 +96,12 @@ function WidgetFields({ id, draft, disabled, change }: {
 export function ServerEngagementWidget({ id, widget, hidden, failed, reset, change, disabled }: {
   id: string; widget?: WidgetDraft; hidden: boolean; failed: boolean; reset(): void; change(value: WidgetSettings): void; disabled: boolean;
 }) {
-  return <section className="engagementSection">
-    <div className="engagementLabel">
-      <Heading level={3} variant="heading-md/semibold">{t("qlhNb+")}</Heading>
-      <Text variant="body-sm/normal" color="text-subtle">{t("dNn/1i")}</Text>
-    </div>
+  return <section><Fieldset title={t("qlhNb+")} description={t("dNn/1i")}>
     {hidden ? <div className="engagementPrivacy">
       <img alt="" width={288} height={162} src={proxied("https://cdn.discordapp.com/assets/content/5324ca0a8264aa1122411939df44225b50d340cec24eb1bde824e850cb32e379.svg")} />
-      <Button variant="link" onClick={() => openSettings("streamer-mode")}>{t("Br1ls3")}</Button>
+      <TextButton onClick={() => openSettings("streamer-mode")}>{t("Br1ls3")}</TextButton>
     </div> : failed ? <div role="alert" className="guildSettingsRow">{t("4sILBU")}
       <Button variant="secondary" disabled={disabled} onClick={reset}>{t("w3ND8L")}</Button>
     </div> : widget ? <WidgetFields id={id} draft={widget} change={change} disabled={disabled} /> : <Spinner aria-label={t("pfChQr")} />}
-  </section>;
+  </Fieldset></section>;
 }

@@ -30,6 +30,7 @@
   gap: 8px;
   padding: 12px 8px;
 }
+.applicationDetails-person { background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; display: block; padding: 0; }
 .applicationDetails-names { flex: 1; min-width: 0; }
 .applicationDetails-displayName { display: flex; align-items: center; gap: 8px; }
 .applicationDetails-tag {

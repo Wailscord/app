@@ -82,7 +82,6 @@ button.linkedGameIdentity[aria-pressed=true] {
 .linkedGameCards img { max-width: 100%; height: auto; }
 .linkedGameRoles { gap: var(--space-8); }
 .linkedGameRoles .up-role { min-width: 0; }
-.linkedGameRoles .up-roleDot { flex: none; margin-inline: var(--space-4); }
 .linkedGameChannels {
   gap: var(--space-12);
   padding: var(--space-16);
@@ -90,5 +89,10 @@ button.linkedGameIdentity[aria-pressed=true] {
   border-radius: var(--radius-sm);
 }
 .linkedGameChannels > li + li { border-top: 1px solid var(--border-subtle); padding-top: var(--space-12); }
-.linkedGameStepLabel { margin-bottom: var(--space-16); }
-.linkedGameStepLabel progress { width: 100%; accent-color: var(--brand-500); height: var(--space-8); }
+.linkedGameMeta[data-choice=true] { gap: var(--space-4); }
+.linkedGameArt { align-items: center; display: flex; }
+.linkedGameArt > :is(img, svg, .settingsServerIcon) { border-radius: var(--radius-xl); flex: none; height: 96px; object-fit: cover; width: 96px; }
+.linkedGameDots { display: flex; gap: var(--space-10); margin-inline: var(--space-12); }
+.linkedGameDots > i { background: var(--icon-muted); border-radius: 50%; height: var(--space-8); width: var(--space-8); }
+.phone .linkedGameCards > li { flex-basis: 100%; min-height: 0; }
+.phone .linkedGameCards img { align-self: center; }

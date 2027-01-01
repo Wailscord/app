@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button, ConfirmModal, Heading, Text, TextArea, Tooltip } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { XSmallIcon } from "@/icons";
@@ -124,19 +125,15 @@ function CommunityOverview({ guild, onState, busy, navigate, joined }: Community
       disabled={disabled} onChange={(safety_alerts_channel_id) => change({ safety_alerts_channel_id })} />
     <SelectSetting title={t("pO60fy")} subtitle={t("aIR73T")} options={languages} value={value.preferred_locale ?? "en-US"}
       disabled={disabled} onChange={(preferred_locale) => change({ preferred_locale })} />
-    <div><TextArea label={t("RSfm+i")} placeholder={t("Nvfowl")} rows={4} maxLength={DESCRIPTION_LIMIT} showCharacterCount disabled={disabled}
+    <TextArea label={t("RSfm+i")} description={t("/B6PRw")} placeholder={t("Nvfowl")} maxLength={DESCRIPTION_LIMIT} disabled={disabled}
       value={value.description ?? ""} onChange={(description) => change({ description: description || null })} />
-      <Text color="text-muted" variant="body-sm/normal">{t("/B6PRw")}</Text></div>
     <div className="communitySettingsRow"><div><Text variant="body-md/medium">{t("c1BmbC")}</Text><Text color="text-subtle" variant="body-sm/normal">{t("aQzVF8")}</Text></div>
       <Tooltip text={admin ? null : t("pjG+T3")}><span><Button variant="danger" size="small" disabled={disabled || !admin || draft.disable}
         onClick={() => guild.features.includes("DISCOVERABLE") ? setConfirm(true) : disable()}>{t("c1BmbC")}</Button></span></Tooltip>
     </div>
     {confirm && <ConfirmModal title={t("iBnVHc")} cancelText={t("oEAioF")} onConfirm={disable} onClose={() => setConfirm(false)}>{t("eMx/uZ")}</ConfirmModal>}
-    {(dirty || error) && <div className="serverEditorNotice">
-      {error ? <Text role="alert" color="text-feedback-critical">{error}</Text> : <Text role="status">{t(draft.disable ? "c1BmbC" : "GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy || saving} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button submitting={saving} disabled={disabled || !dirty} onClick={() => void save()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!error} error={error} submitting={saving} locked={busy || saving} disabled={disabled || !dirty}
+      onReset={reset} onSave={() => void save()} />
   </section>;
 }
 

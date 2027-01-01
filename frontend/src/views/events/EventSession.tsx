@@ -109,9 +109,9 @@ export function EventConfirmation({ event, action, onClose, onSuccess, children 
   const subtitle = starting ? tx("UMajol", {
     privacyLevel: t(event.privacy_level === 1 ? "HhlaLP" : "GI3xXd"), privacyLevelHook: (label) => label,
   }) : t("bnDQ7E");
-  return <Modal title={starting ? original.name : t("qaYzPA")} subtitle={subtitle} size="small" dismissable={!busy}
-    onClosing={() => { present.current = false; }} onClose={onClose} footer={<>
-      <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
+  return <Modal title={starting ? original.name : t("qaYzPA")} subtitle={subtitle} dismissable={!busy} onClosing={() => { present.current = false; }} onClose={onClose}
+    footerInput={starting && canNotify && <Checkbox checked={notify} onChange={setNotify} disabled={busy}>{t("Pe+Pwp")}</Checkbox>} footer={<>
+      {!starting && <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>}
       <Button variant={starting ? "success" : "danger"} disabled={!available || busy} submitting={busy} onClick={() => void submit()}>
         {t(starting ? "cK1GGY" : "mjB9pd")}
       </Button>
@@ -120,7 +120,6 @@ export function EventConfirmation({ event, action, onClose, onSuccess, children 
       {children}
       {starting && event.entity_type === Stage && restricted && <Text role="status">{t("ZRQFAu")}</Text>}
       {starting && channel && canJoin && <Checkbox checked={join} onChange={setJoin} disabled={busy}>{t("T+DNAA", { channel: channel.name })}</Checkbox>}
-      {starting && canNotify && <Checkbox checked={notify} onChange={setNotify} disabled={busy}>{t("Pe+Pwp")}</Checkbox>}
       {!busy && (!available || error) && <Text role="alert" color="text-feedback-critical">{available ? error : t("RW4lJz")}</Text>}
     </div>
   </Modal>;

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Checkbox, Heading, Modal, Text, Tooltip } from "@/components/common";
+import { Button, Checkbox, Heading, Modal, Text, TextButton, Tooltip, Select } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { AnalyticsIcon, CircleCheckIcon, CircleInformationIcon } from "@/icons";
@@ -12,11 +13,13 @@ import { canEditServerProfile } from "@/stores/actions/serverEditor";
 import { useAccess } from "@/stores/channelAccess";
 import { assetURL } from "@/utils/cdn";
 import { Permissions as P } from "@/utils/permissions";
-import { SelectSetting } from "@/views/settings/ui";
+import { InlineNotice } from "@/views/settings/ui";
 import { permissionLabel } from "../permissionLabels";
 import { useSettingsPermissions } from "./access";
 import { useCommunityChannels } from "./communityChannels";
+import { ControlField } from "./fields";
 import type { ServerEditorProps } from "./ServerEditor";
+import { StepIndicator } from "./SetupSteps";
 
 const typesOfGuilds = "https://support.discord.com/hc/articles/14078261239831";
 const $link = (children: ReactNode, key: string, href?: string) => <a key={key} {...contentLink(href)}>{children}</a>;
@@ -28,13 +31,15 @@ function Requirement({ title, children }: { title: ReactNode; children: ReactNod
 }
 
 function DefaultPermissions({ enabled, visible }: { enabled: bigint; visible: bigint }) {
-  const list = (mask: bigint) => <ul>{riskyPermissions.map((key) => mask & P[key] ? <li key={key}>
-    {key === "MENTION_EVERYONE" ? t("yCpsQw") : key === "CREATE_GUILD_EXPRESSIONS" ? t("vo2LdY") :
-      key === "MANAGE_GUILD_EXPRESSIONS" ? t("cmp2W6") : permissionLabel(key)}
-  </li> : null)}</ul>;
+  const table = (title: string, mask: bigint, risky: boolean) => <div data-risky={risky || undefined}>
+    <Text variant="body-sm/medium" color="text-muted">{title}</Text>
+    <ul>{riskyPermissions.map((key) => mask & P[key] ? <li key={key}><Text tag="span" variant="body-sm/normal" color={risky ? "text-default" : "text-muted"}>
+      {key === "MENTION_EVERYONE" ? t("yCpsQw") : key === "CREATE_GUILD_EXPRESSIONS" ? t("vo2LdY") :
+        key === "MANAGE_GUILD_EXPRESSIONS" ? t("cmp2W6") : permissionLabel(key)}</Text></li> : null)}</ul>
+  </div>;
   return <div className="communityDefaults">
-    <Text variant="body-sm/semibold">{t("xU8RDk")}</Text>{list(enabled)}
-    <Text variant="body-sm/semibold">{t("Yo5qlq")}</Text>{list(visible & ~enabled)}
+    {enabled !== 0n && table(t("xU8RDk"), enabled, true)}
+    {table(t(enabled === 0n ? "FgMS6i" : "Yo5qlq"), visible & ~enabled, false)}
   </div>;
 }
 
@@ -79,31 +84,35 @@ function Wizard({ guild, close }: { guild: Guild; close: () => void }) {
       if (mounted.current) { setSaving(false); setError(t("iLdiqY")); }
     }
   }
-  return <Modal title={t(title)} subtitle={step === "intro" ? t("CwC/ll") : step === "safety" ? t("i1STwu") : step === "basics" ? t("J/fYR8") : undefined}
-    bodyRef={bodyRef} className="communityWizard" onClose={close} onClosing={() => saving ? false : undefined} footer={<>
-      <Button variant="secondary" disabled={saving} onClick={() => { if (index) { setIndex(index - 1); setError(""); } else close(); }}>{t(index ? "13/7kX" : "ETE/oC")}</Button>
-      <Button submitting={saving} disabled={!risks || step === "rules" && !accepted} onClick={() => void advance()}>{t(next)}</Button>
-    </>}>
-    <div className="communitySteps">
-      {index > 0 && <progress aria-label={t(title)} value={index} max={sequence.length} />}
-      {step === "intro" && <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/3956ff6cb15230c8f21653fee2a8cea719aebeb9dceda42ac326d0e4bccff159.svg")} />}
+  const submit = <Button submitting={saving} disabled={!risks || step === "rules" && !accepted} onClick={() => void advance()}>{t(next)}</Button>;
+  const alert = (error || !risks) && <InlineNotice type="critical" role="alert">{error || t("RW4lJz")}</InlineNotice>;
+  if (step === "intro") return <IllustratedModal className="communityIntro" title={t(title)} subtitle={t("CwC/ll")} onClose={close}
+    graphic={proxied("https://cdn.discordapp.com/assets/content/3956ff6cb15230c8f21653fee2a8cea719aebeb9dceda42ac326d0e4bccff159.svg")}
+    footer={<><Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>{submit}</>}>{alert}</IllustratedModal>;
+  return <Modal aria-label={t(title)} title={<><StepIndicator number={index} total={sequence.length - 1} />{t(title)}</>}
+    subtitle={step === "safety" ? t("i1STwu") : step === "basics" ? t("J/fYR8") : undefined}
+    bodyRef={bodyRef} onClose={close} onClosing={() => saving ? false : undefined} footer={submit}
+    footerInput={<TextButton variant="secondary" disabled={saving} onClick={() => { setIndex(index - 1); setError(""); }}>{t("13/7kX")}</TextButton>}>
+    <div className="communitySteps" data-step={step}>
       {step === "safety" && <>
         {verify && <Requirement title={t("rkA56+")}>{t("fHiGA0")}</Requirement>}
         {filter && <Requirement title={t("COu4bk")}>{t("b0MaDV")}</Requirement>}
       </>}
       {step === "basics" && <>
-        <SelectSetting title={t("dYrhCO")} subtitle={t("+Af+Vw")} value={rules ?? ""} options={options} onChange={(id) => setRules(id || null)} />
-        <SelectSetting title={t("vAyDGU")} subtitle={`${t("ZFeonu")} ${t("zdWNET")}${!updates && !guild.safety_alerts_channel_id ? " " + t("0H6Cdy") : ""}`}
-          value={updates ?? ""} options={options} onChange={(id) => setUpdates(id || null)} />
+        <ControlField label={t("dYrhCO")} description={t("+Af+Vw")}>
+          <Select aria-label={t("dYrhCO")} value={rules ?? ""} options={options} onChange={(id) => setRules(id || null)} />
+        </ControlField>
+        <ControlField label={t("vAyDGU")} description={t("ZFeonu")} helperText={`${t("zdWNET")}${!updates && !guild.safety_alerts_channel_id ? ` ${t("0H6Cdy")}` : ""}`}>
+          <Select aria-label={t("vAyDGU")} value={updates ?? ""} options={options} onChange={(id) => setUpdates(id || null)} />
+        </ControlField>
       </>}
       {step === "defaults" && <>
         {mentions && <Requirement title={t("uPYswy")}>{t("pf6ptp")}</Requirement>}
         {!!risks?.enabled && <><Requirement title={tx("IYQeOA", {})}>{t("+Iyaif")}</Requirement><DefaultPermissions {...risks} /></>}
       </>}
-      {step === "rules" && <><div><Text variant="body-md/semibold">{t("k+b2Cf")}</Text>
-        <Text variant="body-sm/normal" color="text-subtle">{tx("BwbW/Q", { typesOfGuilds, communityGuidelines: "https://support.discord.com/hc/articles/360035969312", $link })}</Text></div>
-        <Checkbox disabled={saving} checked={accepted} onChange={setAccepted}>{t("9AG3wI")}</Checkbox></>}
-      {(error || !risks) && <Text role="alert" color="text-feedback-critical">{error || t("RW4lJz")}</Text>}
+      {step === "rules" && <ControlField label={t("k+b2Cf")} description={tx("BwbW/Q", { typesOfGuilds, communityGuidelines: "https://support.discord.com/hc/articles/360035969312", $link })}>
+        <Checkbox disabled={saving} checked={accepted} onChange={setAccepted}>{t("9AG3wI")}</Checkbox></ControlField>}
+      {alert}
     </div>
   </Modal>;
 }
@@ -126,7 +135,8 @@ export function CommunitySetupPage({ guild, busy }: ServerEditorProps) {
       <div role="group" aria-label={t("JsBPb8")}>{examples.map(({ icon, name, x, y, faded, right }) => <div key={name} className="communityExample" data-faded={faded}
         style={{ top: `calc(50% + ${y}px)`, [right ? "right" : "left"]: `calc(50% + ${x}px)` }}><img alt="" width={24} height={24} src={assetURL(icon)} />
         <Text tag="span" variant="body-xs/semibold" color="text-strong">{name}</Text></div>)}</div>
-      <img alt="" width={256} src={assetURL("fc0ec9c0404d2552.svg")} /></div>
+      <img className="communityHouse" alt="" width={256} src={assetURL("fc0ec9c0404d2552.svg")} />
+      <img className="communitySparkles" alt="" src={assetURL("2990c2614b7e7388.svg")} /></div>
     <Heading variant="heading-xl/semibold">{t("M/gBcA")}</Heading>
     <Text>{tx("52EgsM", { helpdeskArticle: typesOfGuilds, $link })}</Text>
     <Tooltip text={admin ? null : t("pjG+T3")}><span><Button disabled={!admin || !allowed || busy} onClick={() => setOpen(true)}>{t("ElKTeb")}</Button></span></Tooltip>
@@ -134,12 +144,12 @@ export function CommunitySetupPage({ guild, busy }: ServerEditorProps) {
     <div><Text variant="body-sm/normal">{t("OzLWLE")}</Text>
       <Text variant="body-sm/normal">{tx("rjhrqC", { helpdeskArticle: "https://support.discord.com/hc/articles/360047132851", $link })}</Text></div>
     <div className="communityBenefits">
-      <section><AnalyticsIcon color="var(--icon-feedback-positive)" /><Heading variant="heading-md/semibold">{t("oVQF2y")}</Heading>
+      <section><span className="communityBenefitIcon"><AnalyticsIcon color="var(--green-360)" /></span><Heading variant="heading-sm/semibold">{t("oVQF2y")}</Heading>
         <Text variant="body-sm/normal">{tx("A6G7ak", { featureHook })}</Text></section>
-      <section><AnalyticsIcon color="var(--brand-400)" /><Heading variant="heading-md/semibold">{t("0rJl9y")}</Heading>
+      <section><span className="communityBenefitIcon"><AnalyticsIcon color="var(--platform-partner)" /></span><Heading variant="heading-sm/semibold">{t("0rJl9y")}</Heading>
         <Text variant="body-sm/normal">{tx("XsCNky", { featureHook, infoHook: (_, key) => <Tooltip key={key} text={t("kPJlTh")}>
           <span tabIndex={0} role="img" aria-label={t("kPJlTh")}><CircleInformationIcon size="xs" /></span></Tooltip> })}</Text></section>
-      <section><CircleInformationIcon /><Heading variant="heading-md/semibold">{t("W2kLJC")}</Heading><Text variant="body-sm/normal">{t("hyNkHz")}</Text></section>
+      <section><span className="communityBenefitIcon"><CircleInformationIcon color="var(--red-360)" /></span><Heading variant="heading-sm/semibold">{t("W2kLJC")}</Heading><Text variant="body-sm/normal">{t("hyNkHz")}</Text></section>
     </div>
     {open && allowed && admin && <Wizard guild={guild} close={() => setOpen(false)} />}
   </section>;

@@ -8,10 +8,9 @@ import { proxied } from "@/platform/native";
 import { getUserExperimentBucket } from "@/stores/experiments";
 import { murmurhash3 } from "@/utils/murmurhash";
 import { boostTierLimits } from "@/views/guildSpace/boosts/BoostTierTable";
-import { levelBoosts } from "@/views/guildSpace/boosts/model";
 import { openModal } from "@/views/menus/shared";
 import { GuildBadge } from "../GuildBadge";
-import { BoostButton, useBoostsLeft } from "./BoostUpsell";
+import { BoostButton } from "./BoostUpsell";
 import "./perkUpsell.css";
 
 type Perk = [ComponentType<IconProps>, string];
@@ -39,10 +38,9 @@ const levels: Record<1 | 2 | 3, MessageKey> = { 1: "nzXtaS", 2: "h33/uW", 3: "Bf
 interface Props { guild: Guild; kind: PerkKind; preview?: string; onClose: () => void }
 
 function PerkUpsell({ guild, kind, preview, onClose }: Props) {
-  const left = useBoostsLeft(guild), tier = tiers[kind];
-  const subtitle = preview && t(kind === "animatedBanner" ? "TR/Uyt" : "B253V6", { targetLevelOrPlan: t(levels[tier]) });
-  return <IllustratedModal title={t(preview ? "rv2H+1" : "6Qbqxw")} subtitle={subtitle} graphic={proxied(graphic)} onClose={onClose}
-    footer={<BoostButton guild={guild} required={levelBoosts[tier] - left} text={t("gKmQ1G")} gem />}>
+  const subtitle = preview && t(kind === "animatedBanner" ? "TR/Uyt" : "B253V6", { targetLevelOrPlan: t(levels[tiers[kind]]) });
+  return <IllustratedModal className="perkUpsellModal" title={t(preview ? "rv2H+1" : "6Qbqxw")} subtitle={subtitle} graphic={proxied(graphic)} onClose={onClose}
+    footer={<BoostButton guild={guild} required={1} variant="expressive" text={t("gKmQ1G")} gem />}>
     <div className="perkUpsell">
       {preview && <div className="perkUpsellBanner" style={{ backgroundImage: `url("${preview}")` }}><header><GuildBadge guild={guild} />
         <Text variant="heading-sm/semibold" lineClamp={1}>{guild.name}</Text></header></div>}

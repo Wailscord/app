@@ -38,19 +38,20 @@ export function EmojiTable({ guildId, emojis, canEdit, disabled, edit, rename, r
   useEffect(() => { onEditing?.(editing); }, [onEditing, editing]);
   const animate = useUserSetting(animateEmoji);
   return <div className="emojiTable" role="table" aria-label={t("sMOuuS")}>
-    <div className="emojiTableRow" role="row">
+    <div className="emojiTableHeader" role="row">
       <Text variant="body-sm/semibold" role="columnheader">{t("Z0i3Gp")}</Text>
       <Text variant="body-sm/semibold" role="columnheader">{t("giajw6")}</Text>
       <Text variant="body-sm/semibold" role="columnheader">{t("edavpq")}</Text>
+      <span className="emojiTableTools" />
     </div>
-    {emojis.map((emoji) => {
+    <div className="emojiTableRows" role="rowgroup">{emojis.map((emoji) => {
       const editable = canEdit?.(emoji);
       const draft = alias?.emoji.id === emoji.id ? alias : undefined;
       const image = <img width={32} height={32} src={emojiURL(emoji.id, animate && !!emoji.animated, 32)} alt={`:${emoji.name}:`} />;
       return <div key={emoji.id} role="row" className="emojiTableRow">
         <div role="cell">{emoji.available === false ? <Tooltip text={t("KUzI73")}><span className="emojiTableUnavailable">{image}</span></Tooltip> : image}</div>
-        <div role="cell">
-          <TextInput size="sm" disabled={!editable || disabled} aria-label={t("qUpzYO")} autoComplete="off" minLength={1} maxLength={32}
+        <div role="cell"><div className="emojiTableAlias">
+          <TextInput size="sm" fullWidth={false} disabled={!editable || disabled} aria-label={t("qUpzYO")} autoComplete="off" minLength={1} maxLength={32}
             value={draft?.value ?? emoji.name ?? ""} onChange={(value) => setAlias(value === emoji.name ? undefined : { emoji: draft?.emoji ?? emoji, value })}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing) return;
@@ -62,7 +63,7 @@ export function EmojiTable({ guildId, emojis, canEdit, disabled, edit, rename, r
               const name = emojiAlias(draft.value);
               if (name !== draft.emoji.name) rename(draft.emoji, name);
             }} />
-        </div>
+        </div></div>
         <div role="cell"><Uploader guildId={guildId} emoji={emoji} /></div>
         {editable && <div role="cell" className="emojiTableTools">
           <Tooltip text={t("FOYn8U")} labelChild={false}><Button size="small" variant="secondary" disabled={disabled} icon={PencilIcon}
@@ -71,6 +72,6 @@ export function EmojiTable({ guildId, emojis, canEdit, disabled, edit, rename, r
             aria-label={t("+euLPe")} onClick={() => remove(emoji)} /></Tooltip>
         </div>}
       </div>;
-    })}
+    })}</div>
   </div>;
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Button, ConfirmModal, ContextMenu, Text, openContextMenu, type MenuEntry } from "@/components/common";
+import { Button, ConfirmModal, ContextMenu, Text, openContextMenu, type MenuEntry, Tooltip } from "@/components/common";
 import type { Role } from "@/discord/types";
 import { useExtensionMenuItems } from "@/extensions/Slot";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { CopyIcon, EyeIcon, IdIcon, MoreHorizontalIcon, TrashIcon } from "@/icons";
+import { ArrowSmallRightIcon, CopyIcon, IdIcon, MoreHorizontalIcon, TrashIcon } from "@/icons";
 import { getRole, isDeveloperMode, useGuild, useUserSetting } from "@/stores";
 import { duplicateRole } from "@/stores/actions/duplicateRole";
 import { deleteRole, saveRole, saveRoleOrder } from "@/stores/actions/roles";
@@ -29,12 +29,14 @@ function RoleActions({ guildId, role, changes, preview, close }: Actions & { clo
   const items: MenuEntry[] = [];
   if (changes) items.push({ type: "item", id: "duplicate-role", label: t("7gEVxQ"), icon: CopyIcon,
     action: () => changes.duplicate(role), disabled: changes.full });
-  if (preview) items.push({ type: "item", id: "preview-role", label: t("arFPfJ"), icon: EyeIcon, action: preview });
+  if (preview) items.push({ type: "item", id: "preview-role", label: t("arFPfJ"), icon: ArrowSmallRightIcon, action: preview });
   items.push(...extensions);
   if (developer) items.push({ type: "item", id: "copy-role-id", label: t("sMsaLg"), icon: IdIcon, action: () => copyText(role.id) });
   if (changes) items.push({ type: "separator" }, { type: "item", id: "delete-role", label: t("oyYWHE"), icon: TrashIcon,
     color: "danger", action: () => changes.remove(role) });
-  return <ContextMenu aria-label={t("337Ja9")} onClose={close} items={items} />;
+  const empty = !items.length;
+  useEffect(() => { if (empty) close(); }, [empty, close]);
+  return empty ? null : <ContextMenu aria-label={t("337Ja9")} onClose={close} items={items} />;
 }
 
 export function roleMenu(actions: Actions) {
@@ -42,11 +44,11 @@ export function roleMenu(actions: Actions) {
 }
 
 export function RoleOptions({ menu, role, disabled }: { menu: (event: MouseEvent) => void; role: Role; disabled: boolean }) {
-  return <Button size="small" variant="icon-only" icon={MoreHorizontalIcon} title={t("PdRCRg")} aria-haspopup="menu"
-    aria-label={`${t("PdRCRg")} ${role.name}`} disabled={disabled} onClick={menu} />;
+  return <Tooltip text={t("UKOtz+")} shouldShow={!disabled} labelChild={false}><Button variant="secondary" icon={MoreHorizontalIcon} aria-haspopup="menu"
+    aria-label={`${t("UKOtz+")} ${role.name}`} disabled={disabled} onClick={menu} /></Tooltip>;
 }
 
-export function useRoleActions(guildId: string, full: boolean, copied: (id: string) => void) {
+export function useRoleActions(guildId: string, full: boolean, copied: (id: string, focusName?: boolean) => void) {
   const [removing, remove] = useState<Role>();
   const [busy, setBusy] = useState(false);
   const guild = useGuild(guildId);
@@ -68,7 +70,7 @@ export function useRoleActions(guildId: string, full: boolean, copied: (id: stri
   }
   const duplicate = (role: Role) => run(async () => {
     const result = await duplicateRole(guildId, role, mounted);
-    copied(result.id);
+    copied(result.id, true);
     if (!result.positioned || !result.linked) {
       showToast(`${t("kubT4R")}. ${t("iLdiqY")}${result.linked ? "" : ` (${t("5//Muu")})`}`, { kind: "error" });
     }

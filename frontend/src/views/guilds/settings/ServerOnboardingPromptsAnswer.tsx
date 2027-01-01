@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button, Field, Modal, Popout, Text, TextInput, useFieldIds } from "@/components/common";
+import { Button, Field, Modal, Popout, Text, TextInput, useFieldIds, TextButton } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { CircleErrorIcon, ReactionIcon, XSmallIcon } from "@/icons";
+import { CircleErrorIcon, CircleXIcon, ReactionIcon } from "@/icons";
 import { emojiImageURL } from "@/markdown/emojiImage";
 import { ANSWER_LENGTH, DESCRIPTION_LENGTH, answerError, assignableAnswerRole, elevatedAnswerPermissions,
   type ServerAnswer, type ServerPrompt } from "@/stores/actions/serverOnboardingPrompts";
@@ -60,8 +60,7 @@ export default function ServerOnboardingPromptsAnswer({ guild, channels, prompts
     close();
   }
   return <Modal title={t("yjS3zs", { index: index + 1 })} subtitle={prompt.title || t("vY91C9")} onClose={close} dismissable={!busy}
-    className="obPromptAnswerModal" footer={<>
-      {answer && <Button variant="link" className="obPromptRemove" disabled={busy} onClick={() => { remove(); close(); }}>{t("N86XcP")}</Button>}
+    footerInput={<TextButton variant="critical" disabled={busy} onClick={() => { if (answer) remove(); close(); }}>{t("N86XcP")}</TextButton>} footer={<>
       <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
       <Button disabled={busy} onClick={submit}>{t("R3BPH+")}</Button>
     </>}>
@@ -91,8 +90,8 @@ export default function ServerOnboardingPromptsAnswer({ guild, channels, prompts
               {selectedEmoji ? <AccessoryEmoji emoji={selectedEmoji} size={24} /> : <ReactionIcon size="md" />}
             </button>
           </Popout>
-          {(emoji?.id || emoji?.name) && <Button variant="icon-only" size="small" icon={XSmallIcon} disabled={busy}
-            aria-label={t("IhMxgu")} onClick={() => setEmoji(undefined)} />}
+          {(emoji?.id || emoji?.name) && <button type="button" className="obPromptEmojiRemove" disabled={busy}
+            aria-label={t("IhMxgu")} onClick={() => setEmoji(undefined)}><CircleXIcon size="xs" /></button>}
         </div>
       </Field>
     </div>

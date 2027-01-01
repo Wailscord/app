@@ -1,0 +1,17 @@
+.dateField { width: 100%; padding: 0; border: 0; background: none; color: var(--text-default); text-align: start; cursor: pointer; }
+.dateField:disabled { cursor: not-allowed; }
+.dateField .inputWrapper { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; box-sizing: border-box; min-height: 40px; padding: 8px 12px; }
+.calendarPicker { box-sizing: border-box; width: 322px; padding: 20px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--background-surface-higher); box-shadow: var(--shadow-high); color: var(--text-strong); }
+.calendarPicker button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.calendarPicker button:disabled { cursor: not-allowed; }
+.calendarMonth { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; font-weight: var(--font-weight-semibold); line-height: 20px; text-transform: uppercase; }
+.calendarPicker .calendarMonth button { border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--interactive-text-default); display: grid; height: 26px; place-items: center; width: 26px; }
+.calendarMonth button:enabled:hover { color: var(--interactive-text-hover); }
+.calendarMonth button:disabled { opacity: .3; }
+.calendarWeekdays { display: grid; grid-template-columns: repeat(7, 40px); margin-bottom: 10px; color: var(--text-subtle); font-size: 13px; font-weight: var(--font-weight-medium); line-height: 1; text-align: center; text-transform: uppercase; }
+.calendarDays { display: grid; grid-template-columns: repeat(7, 40px); overflow: hidden; border: 1px solid var(--border-subtle); border-width: 0 1px 1px 0; border-radius: 3px; }
+.calendarPicker .calendarDays button { position: relative; box-sizing: border-box; height: 40px; border: 1px solid var(--border-subtle); border-width: 1px 0 0 1px; font-size: 13px; font-weight: var(--font-weight-semibold); }
+.calendarPicker .calendarDays button:is([data-outside], :disabled) { background: var(--background-base-lower); color: var(--text-muted); font-weight: var(--font-weight-medium); }
+.calendarPicker .calendarDays button:enabled:hover { background: var(--brand-500); color: var(--white); }
+.calendarPicker .calendarDays button[aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--brand-500); }
+.calendarPicker .calendarDays button:focus-visible { outline: 1px solid var(--border-focus); outline-offset: -1px; }

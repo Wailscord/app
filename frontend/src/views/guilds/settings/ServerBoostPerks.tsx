@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Anchor, Button, Heading, Modal, Spinner, Text, TextInput, Tooltip } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { getLocale, t, tx } from "@/i18n";
 import { BoostGemIcon, BoostTier2Icon, ImagePlusIcon, PencilIcon } from "@/icons";
@@ -21,12 +22,13 @@ import { readGuildSpaceImage } from "@/views/guildSpace/images";
 import { boostLevelName } from "@/views/guildSpace/boosts/model";
 import { downloadProfileImage } from "@/views/settings/profileAsset";
 import { GifBrowser, ImageSources } from "@/views/settings/ProfileImagePicker";
-import { openSettings } from "@/views/settings/store";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
 import { ToggleSetting } from "@/views/settings/ui";
 import { ImageCrop } from "@/views/imageCrop/ImageCrop";
 import { BoostPreviewBar } from "./BoostUpsell";
+import { ImageUploader, imageTypes } from "./ImageUploader";
 import { openPerkUpsell } from "./PerkUpsell";
+import { StreamerHidden } from "./StreamerHidden";
 import type { ServerEditorProps } from "./ServerEditor";
 import "./serverBoostPerks.css";
 
@@ -54,17 +56,17 @@ interface Perk {
 }
 
 function PerkBadge({ unlocked, disabled, boost, tier }: Perk & { tier: 1 | 2 | 3 }) {
-  const gem = <BoostGemIcon size="xs" aria-hidden />;
+  const label = t(unlocked ? "0O+87i" : tier === 1 ? "xRjU1V" : tier === 2 ? "C7e2Bo" : "avGxmk");
+  const content = <><BoostGemIcon size="custom" width={14} height={14} color={unlocked ? "var(--guild-boosting-pink)" : "currentColor"} aria-hidden />
+    <Text tag="span" variant="body-sm/medium" color="inherit">{label}</Text></>;
   return <Tooltip text={t(unlocked ? "hUgjyP" : "L2wYYj")} position="left">
-    {unlocked ? <span className="serverPerkBadge">{gem}{t("0O+87i")}</span> :
-      <button type="button" className="serverPerkBadge wc-focus-ring" disabled={disabled} onClick={boost}>
-        {gem}{t(tier === 1 ? "xRjU1V" : tier === 2 ? "C7e2Bo" : "avGxmk")}
-      </button>}
+    {unlocked ? <span className="serverPerkBadge">{content}</span> :
+      <button type="button" className="serverPerkBadge wc-focus-ring" disabled={disabled} onClick={boost}>{content}</button>}
   </Tooltip>;
 }
 
 function Unlock({ disabled, boost }: Pick<Perk, "disabled" | "boost">) {
-  return <Button className="serverPerkUnlock" icon={BoostTier2Icon} disabled={disabled} onClick={boost}>{t("+7XY31")}</Button>;
+  return <Button className="serverPerkAction" variant="expressive" icon={BoostTier2Icon} disabled={disabled} onClick={boost}>{t("+7XY31")}</Button>;
 }
 
 function BannerSources({ animated, upload, choose, close }: { animated: boolean; upload(): void; choose(file: File): void; close(): void }) {
@@ -101,28 +103,27 @@ function Background({ field, preview, choose, remove, animated = false, ...perk 
   const title = t(banner ? "0r0AzF" : "tzGY0q");
   const open = () => { if (!perk.unlocked) perk.boost(); else if (banner) setSelecting(true); else input.current?.click(); };
   const Icon = preview ? PencilIcon : ImagePlusIcon;
+  const light = useUserSetting(getTheme) === "light";
+  const icon = <Icon size="custom" width={18} height={18} color={`var(--primary-${light ? 500 : 400})`} />;
   return <section className="serverPerkColumns" aria-label={title}>
     <div>
-      <Heading level={3} variant="heading-sm/medium">{title}<PerkBadge tier={banner ? 2 : 1} {...perk} /></Heading>
-      <Text variant="body-sm/medium" color="text-subtle">{t(banner ? "UfqmIb" : "F7bbrh")}</Text>
-      <Text variant="body-sm/medium" color="text-subtle">{tx(banner ? "vBcWUv" : "ZYA9PV", {
+      <Heading level={3} variant="heading-sm/medium" className="serverPerkTitle">{title}<PerkBadge tier={banner ? 2 : 1} {...perk} /></Heading>
+      <Text variant="body-sm/medium" color="text-subtle" className="serverPerkText">{t(banner ? "UfqmIb" : "F7bbrh")}</Text>
+      <Text variant="body-sm/medium" color="text-subtle" className="serverPerkText">{tx(banner ? "vBcWUv" : "ZYA9PV", {
         articleURL: article(banner ? "360028716472" : "4415841146391"), $link: anchor,
       })}</Text>
       {perk.unlocked ? <>
-        <input hidden ref={input} type="file" accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.avif" disabled={perk.disabled} onChange={(event) => {
+        <input hidden ref={input} type="file" accept={imageTypes} disabled={perk.disabled} onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
           if (file) choose(file);
         }} />
-        <Button onClick={open} disabled={perk.disabled}>{t("yG2pUi")}</Button>
+        <Button className="serverPerkAction" onClick={open} disabled={perk.disabled}>{t("yG2pUi")}</Button>
       </> : <Unlock {...perk} />}
     </div>
-    <div className="serverPerkImage">
-      <button type="button" aria-label={t(perk.unlocked ? "uPvxqJ" : "+7XY31")} className="wc-focus-ring" disabled={perk.disabled} onClick={open}>
-        {preview && <img alt={title} src={preview} />}
-        <Icon size="custom" width={18} height={18} aria-hidden />
-      </button>
-      {preview && perk.unlocked && <Button size="small" variant="link" disabled={perk.disabled} onClick={remove}>{t("N86XcP")}</Button>}
+    <div className="serverPerkUploader" data-locked={!perk.unlocked || perk.disabled}>
+      <ImageUploader className="serverPerkImage" src={preview} hint={t("uPvxqJ")} showIcon icon={icon} concealed={!perk.unlocked} disabled={perk.disabled} onOpen={open} />
+      {preview && perk.unlocked && !perk.disabled && <button type="button" className="serverPerkRemove wc-focus-ring" onClick={remove}>{t("N86XcP")}</button>}
     </div>
     {selecting && <BannerSources animated={animated} upload={() => input.current?.click()} choose={choose} close={() => setSelecting(false)} />}
   </section>;
@@ -140,9 +141,9 @@ function InviteCard({ value, original, disabled, error, uses, change }: {
       </div>
       <TextInput value={value} prefix={inviteLink("")} aria-label={t("6oJyq5")} autoComplete="off" spellCheck={false}
         error={error} disabled={disabled} maxLength={vanityLimit} onChange={(code) => change(code.replaceAll(" ", "-"))} />
-      {original && <Button variant="critical-secondary" disabled={disabled || !value} onClick={() => change("")}>{t("3ggb6K")}</Button>}
+      {original && <Button className="serverPerkRemoveLink" variant="critical-secondary" disabled={disabled || !value} onClick={() => change("")}>{t("3ggb6K")}</Button>}
     </div>
-    {original && <Text variant="body-sm/medium" color="text-subtle">{tx("1qTOvn", { urlText: url, urlValue: url, $link: anchor })}</Text>}
+    {original && <Text variant="body-sm/medium" color="text-subtle" className="serverPerkVanityInfo">{tx("1qTOvn", { urlText: url, urlValue: url, $link: anchor })}</Text>}
   </>;
 }
 
@@ -301,9 +302,9 @@ function BoostForm(props: FormProps) {
   return <section className="serverBoostPerks">
     <Heading level={2} variant="heading-lg/semibold">{t("UKgg5N")}</Heading>
     <div className="serverPerkColumns">
-      <ToggleSetting title={t("Dl4mJS")} subtitle={t("O87mwg")} value={fields.premium_progress_bar_enabled}
-        disabled={disabled} onChange={(value) => change("premium_progress_bar_enabled", value)} />
-      <img className="serverPerkProgress" alt={t("UOJp5a")} src={proxied(`https://cdn.discordapp.com/assets/content/${light ? progressLight : progressDark}.png`)} />
+      <div><ToggleSetting title={t("Dl4mJS")} subtitle={t("O87mwg")} value={fields.premium_progress_bar_enabled}
+        disabled={disabled} onChange={(value) => change("premium_progress_bar_enabled", value)} /></div>
+      <div><img className="serverPerkProgress" alt={t("UOJp5a")} src={proxied(`https://cdn.discordapp.com/assets/content/${light ? progressLight : progressDark}.png`)} /></div>
     </div>
     {boostImages.map((field) => {
       const value = fields[field];
@@ -312,20 +313,14 @@ function BoostForm(props: FormProps) {
         animated={guild.features.includes("ANIMATED_BANNER")} choose={(file) => void upload(field, file)} remove={() => change(field, null)} />;
     })}
     {admin && <div ref={vanity.target} className="serverPerkVanity">
-      {vanity.hidden ? <div className="serverPerkPrivate">
-        <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/5324ca0a8264aa1122411939df44225b50d340cec24eb1bde824e850cb32e379.svg")} />
-        <Button disabled={disabled} aria-description={t("OrCp9h")} onClick={() => openSettings("streamer-mode")}>{t("Br1ls3")}</Button>
-      </div> : <>
-        <Heading level={3} variant="heading-sm/medium">{t("5XZKy/")}<PerkBadge tier={3} unlocked={vanity.allowed} disabled={disabled} boost={() => openPerkUpsell(guild, "vanity")} /></Heading>
-        <Text variant="body-sm/medium" color="text-subtle">{tx("koklFG", { helpCenterArticle: article("115001542132"), $link: anchor })}</Text>
+      {vanity.hidden ? <StreamerHidden /> : <>
+        <Heading level={3} variant="heading-sm/medium" className="serverPerkTitle">{t("5XZKy/")}<PerkBadge tier={3} unlocked={vanity.allowed} disabled={disabled} boost={() => openPerkUpsell(guild, "vanity")} /></Heading>
+        <Text variant="body-sm/medium" color="text-subtle" className="serverPerkVanityText">{tx("koklFG", { helpCenterArticle: article("115001542132"), $link: anchor })}</Text>
         {vanity.content(disabled, () => openPerkUpsell(guild, "vanity"))}
       </>}
     </div>}
-    {(dirty || message) && <div className="serverEditorNotice">
-      {message ? <Text role="alert" color="text-feedback-critical">{message}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy || working} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button disabled={!dirty || vanity.invalid || conflict || disabled} submitting={saving} onClick={() => void save()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={dirty || !!message} error={message} submitting={saving} locked={busy || working}
+      disabled={!dirty || vanity.invalid || conflict || disabled} onReset={reset} onSave={() => void save()} />
     {modal}
   </section>;
 }

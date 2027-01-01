@@ -1,16 +1,16 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Button, Scroller, Spinner, Text, Tooltip } from "@/components/common";
 import type { Message, User } from "@/discord/types";
 import { t, useLocale } from "@/i18n";
-import { ChatIcon, ChevronSmallRightIcon, ImagesIcon, LinkIcon, ShieldUserIcon } from "@/icons";
+import { ChatIcon, ImagesIcon, LinkIcon, ShieldUserIcon } from "@/icons";
 import { channelPath, navigate } from "@/router";
 import { searchHitChannel } from "@/stores/actions/channels";
 import type { ActivityCounts, ActivityKind, MemberReview } from "@/stores/actions/modView";
 import type { AuditPage } from "@/stores/actions/moderation";
 import { isThread } from "@/stores/channel";
-import { useMember, useMemberColor } from "@/stores/member";
+import { refreshed } from "@/stores/copyRefresh";
+import { useMember } from "@/stores/member";
 import { watchPageEdits } from "@/stores/pageEdits";
-import { displayName } from "@/utils";
 import { openUserProfileModal } from "@/views/profile";
 import { SearchResultList } from "@/views/search/SearchResultList";
 import { lastSearchPage, PAGE_SIZE, PageLimitWarning, SearchPagination } from "@/views/search/SearchPagination";
@@ -20,6 +20,8 @@ import { ChangeDetails } from "../settings/auditLog/ChangeDetails";
 import { memberContext, memberTitle, roleSummary } from "../settings/auditLog/memberTitle";
 import { groupEntries, hasDetails, type AuditLog } from "../settings/auditLog/records";
 import { resolveLog, type AuditContext, type ResolvedLog } from "../settings/auditLog/resolve";
+import { MemberName } from "../review/MemberName";
+import { Row, RowSpinner, Section } from "./Rows";
 import "../settings/auditLog/auditLog.css";
 import "@/views/search/search.css";
 
@@ -27,31 +29,24 @@ export const activityNames = { messages: "OIgYlQ", links: "DFSvTt", media: "Aw9+
 const categories = [["messages", ChatIcon], ["links", LinkIcon], ["media", ImagesIcon], ["audit", ShieldUserIcon]] as const;
 export type Result<T> = T | "error" | undefined;
 
-export function ActivitySummary({ counts, logs, audit, open }: {
-  counts: Result<ActivityCounts>; logs: Result<AuditPage>; audit: boolean; open: (kind: keyof typeof activityNames) => void;
-}) {
+export function ActivitySummary({ counts, logs, open }: { counts: Result<ActivityCounts>; logs: Result<AuditPage>; open: (kind: keyof typeof activityNames) => void }) {
   const locale = useLocale();
-  return <section className="modGroup"><h3>{t("vCn2Tn")}</h3><div className="modCard">
+  return <Section title={t("vCn2Tn")}>
     {categories.map(([kind, Icon]) => {
-      if (kind === "audit" && !audit) return null;
-      const count = kind === "audit" ? logs === "error" ? logs : logs?.entries.length : counts === "error" ? counts : counts?.[kind];
-      const enabled = typeof count === "number" && count > 0;
-      return <button type="button" className="modLine wc-focus-ring" key={kind} disabled={!enabled} onClick={() => open(kind)}>
-        <Icon size="xs" /><span>{t(activityNames[kind])}</span>
-        {count === undefined ? <Spinner type="spinningCircle" aria-label={t("ZTNur7")} /> : count === "error" ?
-          <Text variant="body-sm/medium" color="text-feedback-critical">{t("Ww5Tjy")}</Text> : count.toLocaleString(locale)}
-        {enabled && <ChevronSmallRightIcon size="xs" />}
-      </button>;
+      const count = kind === "audit" ? logs === "error" ? logs : logs?.entries.length : counts === "error" ? 0 : counts?.[kind];
+      const name = kind === "audit" ? t(refreshed("SPWLyT", "HghdBY")) : t(activityNames[kind]);
+      return <Row key={kind} strong icon={<Icon size="custom" width={16} height={16} />} name={name} open={typeof count === "number" && count > 0 ? () => open(kind) : undefined}>
+        {count === undefined ? <RowSpinner /> : count === "error" ? <span className="modError">{t("Ww5Tjy")}</span> : count.toLocaleString(locale)}
+      </Row>;
     })}
-  </div></section>;
+  </Section>;
 }
 
 function LogActor({ guildId, user }: { guildId: string; user: User }) {
   const member = useMember(guildId, user.id);
-  const color = useMemberColor(guildId, user.id);
   return <Tooltip text={t("mvsi9n")}>
     <button type="button" className="modLogActor wc-focus-ring" onClick={() => openUserProfileModal(user.id, guildId)}>
-      @<span style={{ color: color?.color }}>{displayName(user, member)}</span>
+      @<MemberName user={user} member={member} guildId={guildId} />
     </button>
   </Tooltip>;
 }
@@ -61,14 +56,14 @@ function LogEntry({ log, context, hidden }: { log: ResolvedLog; context: AuditCo
   const reason = log.changes.find(({ key }) => key === "reason")?.new_value;
   const text = typeof reason === "string" ? reason : roleSummary(log);
   const summary = memberContext(log);
-  return <article className="modCard modLog">
+  return <article className="modRow modLog">
     <header>
       <Text variant="body-sm/semibold" color="text-strong">{memberTitle(log)}</Text>
       {summary && <Text variant="body-sm/normal">({summary})</Text>}
       <Text tag="time" variant="body-sm/medium" color="text-strong">{new Date(log.start).toLocaleDateString(locale, { month: "numeric", day: "numeric", year: "numeric" })}</Text>
     </header>
     {(text != null || hasDetails(log)) && <div>
-      {log.user && <LogActor guildId={context.guildId} user={log.user} />}
+      {text != null && log.user && <LogActor guildId={context.guildId} user={log.user} />}
       {text != null ? <Text tag="span" variant="body-sm/normal" color="text-muted">{hidden ? redactInvites(text) : text}</Text> :
         <ChangeDetails log={log} context={context} />}
     </div>}
@@ -82,11 +77,14 @@ function redact({ changes, ...log }: AuditLog): AuditLog {
 
 export function MemberLog({ guildId, logs }: { guildId: string; logs: Result<AuditPage> }) {
   const hidden = useStreamerMode(hideInstantInvites);
-  if (!logs) return <Spinner />;
-  if (logs === "error") return <Text role="alert">{t("tzkaD7")}</Text>;
+  const list = (children: ReactNode) => <Scroller className="modContent">
+    <Text variant="body-sm/medium" className="modLogTitle">{t("flCxLo")}</Text><div className="modRows">{children}</div>
+  </Scroller>;
+  if (!logs) return list(<div className="modRow"><Spinner type="spinningCircle" /></div>);
+  if (logs === "error") return list(<div className="modRow" role="alert"><Text variant="body-sm/semibold">{t("Ww5Tjy")}</Text><Text variant="body-sm/normal" color="text-muted">{t("tzkaD7")}</Text></div>);
   const context: AuditContext = { guildId, users: logs.users, names: logs.names, deleted: new Map() };
   const rows = groupEntries(logs.entries, context.deleted).map((log) => resolveLog(hidden ? redact(log) : log, context)).filter((log) => log != null);
-  return <Scroller className="modScroll">{rows.map((log) => <LogEntry key={log.id} log={log} context={context} hidden={hidden} />)}</Scroller>;
+  return list(rows.map((log) => <LogEntry key={log.id} log={log} context={context} hidden={hidden} />));
 }
 
 interface Page { hits: Message[]; total: number }
@@ -127,7 +125,7 @@ export function ActivityHistory({ review, kind, leave }: { review: MemberReview;
     <Button size="small" variant="secondary" onClick={() => retry(attempt + 1)}>{t("w3ND8L")}</Button></div>;
   if (!result || result === "indexing") return <div className="searchStatus"><Spinner />{result && t("AXPbZr")}</div>;
   return <>
-    <Scroller key={page} className="modScroll searchResultsScroller">
+    <Scroller key={page} className="modContent modHistory searchResultsScroller">
       <SearchResultList hits={result.hits} search={review.origin} offset={offset} total={result.total} jump={(hit, destination) => {
         review.assertCurrent();
         const channel = searchHitChannel(hit, review.origin);

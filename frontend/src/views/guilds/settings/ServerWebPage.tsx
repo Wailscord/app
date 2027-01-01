@@ -1,21 +1,27 @@
+import { Browser } from "@wailsio/runtime";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Anchor, Button, ConfirmModal, CopyButton, Field, Heading, Popout, Select, Spinner, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
+import { Anchor, Button, ConfirmModal, Field, Heading, Popout, Select, Spinner, Text, TextArea, TextBadge, TextInput, useFieldIds, MultiSelect } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { Guild } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallUpIcon, CircleCheckIcon, ReactionIcon, TrashIcon, XSmallIcon } from "@/icons";
+import { ReactionIcon, TrashIcon, XSmallIcon } from "@/icons";
 import {
   aboutLimits, loadWebPage, maxSocialLinks, reasonLimits, saveWebPage, webPageChanged, webPageErrors, webPageSteps,
   type JoinReason, type WebPage, type WebPageDraft, type WebPageErrors, type WebPageMetadata,
 } from "@/stores/actions/serverWebPage";
 import { listed } from "@/stores/actions/serverAccessPolicy";
 import { refreshed } from "@/stores/copyRefresh";
-import { guildDiscoverySplashURL } from "@/utils/cdn";
+import { getTheme, useUserSetting } from "@/stores/userSettings";
+import { assetURL, guildDiscoverySplashURL } from "@/utils/cdn";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
 import { helpLink } from "@/views/settings/DataUsage";
+import { CopyField } from "./CopyField";
 import { DiscoveryRequirements } from "./DiscoveryRequirements";
 import { discoveryCover } from "./ServerAccessDiscovery";
+import { ImageUploader } from "./ImageUploader";
+import { SetupProgress, SetupStep, SetupToggle } from "./SetupSteps";
 import type { ServerEditorProps } from "./ServerEditor";
 import { platformAt, platforms, socialLinkValue } from "./socialLinks";
 import { imageError } from "@/views/menus/imageError";
@@ -40,23 +46,22 @@ function Category({ page, draft, errors, busy, update }: FormProps) {
   const primary = useFieldIds(), secondary = useFieldIds();
   const { primary_category_id, category_ids } = draft.metadata;
   const option = ({ id, name }: { id: number; name: string }) => ({ value: String(id), label: name });
-  return <section className="webPageFields">
+  return <>
     <Field ids={primary} label={t("GjPpSu")} description={t("MVXonM")} error={errors.primary_category_id}>
       <Select aria-label={t("GjPpSu")} placeholder={t("XqMe3N")} disabled={busy} value={primary_category_id ? String(primary_category_id) : null}
         options={page.categories.filter(({ is_primary }) => is_primary).map(option)} onClear={() => update({ primary_category_id: 0 })}
         onChange={(id) => update({ primary_category_id: Number(id) })} />
     </Field>
     <Field ids={secondary} label={t("oOPlPA")}>
-      <div className="serverAccessPills">{category_ids.map((id) => <Button key={id} size="tiny" variant="secondary" icon={XSmallIcon} iconPosition="end" disabled={busy}
-        onClick={() => update({ category_ids: category_ids.filter((item) => item !== id) })}>{page.categories.find((item) => item.id === id)?.name ?? id}</Button>)}</div>
-      {category_ids.length < 5 && <Select aria-label={t("oOPlPA")} placeholder={t("XqMe3N")} disabled={busy} value={null}
-        options={page.categories.filter(({ id }) => !category_ids.includes(id)).map(option)} onChange={(id) => update({ category_ids: [...category_ids, Number(id)] })} />}
+      <MultiSelect aria-label={t("oOPlPA")} placeholder={t("XqMe3N")} disabled={busy} value={category_ids.map(String)}
+        options={page.categories.filter(({ id }) => category_ids.length < 5 || category_ids.includes(id)).map(option)} onChange={(ids) => update({ category_ids: ids.map(Number) })} />
     </Field>
-  </section>;
+  </>;
 }
 
 function Cover({ guild, draft, errors, busy, change }: FormProps) {
   const ids = useFieldIds(), input = useRef<HTMLInputElement>(null);
+  const light = useUserSetting(getTheme) === "light";
   const [error, setError] = useState("");
   const splash = draft.discovery_splash;
   const src = splash?.startsWith("data:") ? splash : guildDiscoverySplashURL({ id: guild.id, discovery_splash: splash }, 512);
@@ -66,14 +71,14 @@ function Cover({ guild, draft, errors, busy, change }: FormProps) {
     catch (reason) { setError(imageError(reason)); }
   }
   const pick = () => input.current?.click();
-  return <Field ids={ids} label={t("8bT/Cu")} description={t("WCWT7A")} error={error || errors.discovery_splash}>
+  return <Field ids={ids} layout="horizontal" className="webPageCoverField" label={t("8bT/Cu")} description={t("WCWT7A")} error={error || errors.discovery_splash}>
     <div className="webPageCover">
       <input ref={input} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={(event) => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
         if (file) void choose(file);
       }} />
-      <button type="button" className="wc-focus-ring" disabled={busy} aria-label={t("uPvxqJ")} onClick={pick}>{src && <img src={src} alt="" />}<span>{t("uPvxqJ")}</span></button>
+      <ImageUploader src={src ?? assetURL(light ? "90bd7fcad4aab8ed.svg" : "b00e3f0a7090b61f.svg")} hint={t("uPvxqJ")} disabled={busy} onOpen={pick} />
       <Button id={ids.controlId} size="small" variant="secondary" fullWidth disabled={busy} onClick={pick}>{t("yG2pUi")}</Button>
     </div>
   </Field>;
@@ -108,7 +113,7 @@ function SocialLinks({ draft, errors, busy, update }: FormProps) {
   const used = links.map(platformAt);
   const set = (index: number, link: string) => update({ social_links: links.with(index, link) });
   return <Field ids={ids} label={t("V5mNyb")} description={t("d3kA9a")} error={errors.social_links}>
-    <div className="webPageFields">
+    <div className="webPageSocials">
       {links.map((link, index) => {
         const platform = used[index];
         return <div key={index} className="webPageSocial">
@@ -125,22 +130,16 @@ function SocialLinks({ draft, errors, busy, update }: FormProps) {
   </Field>;
 }
 
-function StepRow({ done, children }: { done: boolean; children: ReactNode }) {
-  return <li><Text tag="span" variant="body-md/normal" color="interactive-text-active">{children}</Text>
-    {done ? <CircleCheckIcon size="md" color="var(--icon-feedback-positive)" /> : <span className="webPageOpenStep" />}</li>;
-}
-
 function PublishSteps({ draft, busy, publish }: { draft: WebPageDraft; busy: boolean; publish: () => void }) {
   const [collapsed, collapse] = useState(false);
   const done = webPageSteps(draft), count = steps.filter(([step]) => done[step]).length;
-  const Arrow = collapsed ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-  return <aside className="webPageSteps">
-    <button type="button" className="wc-focus-ring" aria-expanded={!collapsed} onClick={() => collapse(!collapsed)}>
-      <Heading variant="heading-sm/semibold">{t("2kCyn/")}</Heading><Arrow size="sm" /></button>
-    <progress max={steps.length} value={count} aria-label={t("2kCyn/")} />
+  return <aside className="webPageSteps" data-card>
+    <SetupToggle title={t("2kCyn/")} collapsed={collapsed} onToggle={() => collapse(!collapsed)} />
+    <SetupProgress label={t("2kCyn/")} value={count} max={steps.length} />
     {!collapsed && <><Text variant="body-md/medium" color="text-strong">{t("/SWsH3")}</Text>
-      <ul>{steps.map(([step, label]) => <StepRow key={step} done={done[step]}>{t(label)}</StepRow>)}</ul></>}
-    <Button size="small" fullWidth disabled={busy || count < steps.length} onClick={publish}>{t("tVK6S9")}</Button>
+      <ul className="setupSteps">{steps.map(([step, label]) => <SetupStep key={step} done={done[step]}>{t(label)}</SetupStep>)}</ul></>}
+    <hr />
+    <Button size="small" disabled={busy || count < steps.length} onClick={publish}>{t("tVK6S9")}</Button>
   </aside>;
 }
 
@@ -149,36 +148,54 @@ function Improvements({ draft, sections }: { draft: WebPageDraft; sections: Reco
   if (steps.every(([step]) => done[step])) return null;
   return <aside className="webPageSteps">
     <Heading variant="heading-md/semibold">{t("4R5duO")}</Heading>
-    <ul>{steps.map(([step, label]) => <StepRow key={step} done={done[step]}>
-      <button type="button" className="guildSafetyLink wc-focus-ring" onClick={() => sections[step].current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" })}>{t(label)}</button>
-    </StepRow>)}</ul>
+    <ul className="setupSteps">{steps.map(([step, label]) => <SetupStep key={step} done={done[step]}>
+      <button type="button" className="webPageHint wc-focus-ring" onClick={() => sections[step].current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" })}>{t(label)}</button>
+    </SetupStep>)}</ul>
   </aside>;
 }
 
 function Published({ slug }: { slug: string }) {
   const ids = useFieldIds(), url = `https://discord.com/servers/${slug}`;
   return <div className="webPageFields">
-    <Field ids={ids} label={t("safBZ9")}><TextInput id={ids.controlId} readOnly value={url} trailing={<CopyButton text={url} />} /></Field>
-    <Anchor className="button brand sm" href={url}>{t("NI8iGI")}</Anchor>
+    <Field ids={ids} label={t("safBZ9")}><CopyField label={t("safBZ9")} value={url} /></Field>
+    <Button size="small" onClick={() => void Browser.OpenURL(url)}>{t("NI8iGI")}</Button>
   </div>;
+}
+
+function accessLink(open: () => void) {
+  return (children: ReactNode, key: string, target?: string) => target === "access" ? <button key={key} type="button" className="guildSafetyLink wc-focus-ring"
+    onClick={open}>{children}</button> : <Anchor key={key} href={target}>{children}</Anchor>;
 }
 
 function Intro({ guild, page, navigate }: { guild: Guild; page: WebPage; navigate: ServerEditorProps["navigate"] }) {
   const automatic = page.base.metadata.automatic_pages, discoverable = guild.features.includes(listed);
-  const link = (children: ReactNode, key: string, target?: string) => target === "access" ? <button key={key} type="button" className="guildSafetyLink wc-focus-ring"
-    onClick={() => navigate("access-discoverable")}>{children}</button> : <Anchor key={key} href={target}>{children}</Anchor>;
+  const link = accessLink(() => navigate("access-discoverable"));
   const discordURL = "https://discord.com";
-  return <>
-    <Heading variant="heading-lg/semibold">{t("kGlQGF")}</Heading>
+  return <header>
+    <Heading variant="heading-lg/semibold">{t("kGlQGF")}{!automatic && <span className="webPageBeta"><TextBadge>{t("oW0eUd")}</TextBadge></span>}</Heading>
     <Text variant="body-sm/normal">
       {automatic ? tx(discoverable ? "s9ClDJ" : "ZGu232", { discordURL, onClickAccess: "access", $link: link }) : tx("+ScrMf", { discordURL, $link: link })}{" "}
       {tx("T6WtKw", { learnMoreURL: "4673515000983", $link: helpLink })}
     </Text>
-    {automatic && !discoverable && page.checklist && <DiscoveryRequirements guild={guild} data={page.checklist} onSafety={() => navigate("safety")} header={<div>
-      <Heading variant="heading-md/semibold">{t("Xz29we")}</Heading>
-      <Text variant="body-sm/normal" color="text-subtle">{tx(page.checklist.sufficient ? "9K1YSh" : "5fvKvC", { onClickAccess: "access", $link: link })}</Text>
-    </div>} />}
-  </>;
+  </header>;
+}
+
+function Eligibility({ guild, page, navigate }: { guild: Guild; page: WebPage; navigate: ServerEditorProps["navigate"] }) {
+  if (!page.base.metadata.automatic_pages || guild.features.includes(listed) || !page.checklist) return null;
+  return <DiscoveryRequirements guild={guild} data={page.checklist} onSafety={() => navigate("safety")} header={<div className="webPageEligibility">
+    <Heading variant="heading-md/semibold">{t("Xz29we")}</Heading>
+    <Text variant="body-sm/normal" color="text-subtle">{tx(page.checklist.sufficient ? "9K1YSh" : "5fvKvC",
+      { onClickAccess: "access", $link: accessLink(() => navigate("access-discoverable")) })}</Text>
+  </div>} />;
+}
+
+function TakeDown({ automatic, busy, navigate, disable }: { automatic?: boolean; busy: boolean; navigate: ServerEditorProps["navigate"]; disable: () => void }) {
+  const ids = useFieldIds();
+  return <><hr />{automatic
+    ? <Text variant="body-sm/normal">{tx("vm3i+i", { onClickAccess: "access", $link: accessLink(() => navigate("access")) })}</Text>
+    : <Field ids={ids} label={t(refreshed("5yF7e1", "7Rrqdc"))} description={t("eOFvqT")}>
+      <Button id={ids.controlId} size="small" variant="danger" disabled={busy} onClick={disable}>{t("DCHd/G")}</Button>
+    </Field>}</>;
 }
 
 function useWebPageEditor({ guild, page: loaded, busy: locked, onState }: ServerEditorProps & { page: WebPage }) {
@@ -221,29 +238,25 @@ function WebPageForm(props: ServerEditorProps & { page: WebPage }) {
   return <div className="webPage">
     <div className="webPageMain">
       <Intro guild={guild} page={page} navigate={navigate} />
-      {published && page.slug && <Published slug={page.slug} />}
-      <hr /><Category {...form} />
-      <hr /><div ref={cover}><Cover {...form} /></div>
-      <hr /><div ref={description}><TextArea label={t("RSfm+i")} description={t("IBi6hz")} placeholder={t("rFa9Ui")} value={draft.description} maxLength={300} disabled={busy}
-        onChange={(value) => change({ description: value.replaceAll("\n", "") })} /></div>
-      <hr /><div ref={reasons}><Reasons {...form} /></div>
-      <hr /><div ref={about}><TextArea label={t("lu+BmJ")} description={aboutHint} placeholder={t("TduTbs")} rows={10} showCharacterCount value={draft.metadata.about ?? ""}
-        maxLength={aboutLimits.max} error={errors.about} disabled={busy} onChange={(value) => update({ about: value })} /></div>
-      <hr /><SocialLinks {...form} />
-      {published && <><hr />{automatic ? <Text variant="body-sm/normal">{tx("vm3i+i", { onClickAccess: "access",
-        $link: (children, key) => <button key={key} type="button" className="guildSafetyLink wc-focus-ring" onClick={() => navigate("access")}>{children}</button> })}</Text>
-        : <div className="webPageFields"><Text variant="body-md/medium" color="text-strong">{t(refreshed("5yF7e1", "7Rrqdc"))}</Text>
-          <Text variant="body-sm/normal" color="text-subtle">{t("eOFvqT")}</Text>
-          <Button size="small" variant="danger" disabled={busy} onClick={() => guild.vanity_url_code ? setDisabling(true) : void save(false)}>{t("DCHd/G")}</Button></div>}</>}
-      {errors.is_published && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{errors.is_published}</Text>}
+      <div className="webPageSections">
+        <Eligibility guild={guild} page={page} navigate={navigate} />
+        {published && page.slug && <Published slug={page.slug} />}
+        <hr /><Category {...form} />
+        <hr /><div ref={cover}><Cover {...form} /></div>
+        <hr /><div ref={description}><TextArea label={t("RSfm+i")} description={t("IBi6hz")} placeholder={t("rFa9Ui")} value={draft.description} maxLength={300} disabled={busy}
+          onChange={(value) => change({ description: value.replaceAll("\n", "") })} /></div>
+        <hr /><div ref={reasons}><Reasons {...form} /></div>
+        <hr /><div ref={about}><TextArea label={t("lu+BmJ")} description={aboutHint} placeholder={t("TduTbs")} rows={10} showCharacterCount value={draft.metadata.about ?? ""}
+          maxLength={aboutLimits.max} error={errors.about} disabled={busy} onChange={(value) => update({ about: value })} /></div>
+        <hr /><SocialLinks {...form} />
+        {published && <TakeDown automatic={automatic} busy={busy} navigate={navigate} disable={() => guild.vanity_url_code ? setDisabling(true) : void save(false)} />}
+        {errors.is_published && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{errors.is_published}</Text>}
+      </div>
     </div>
     {automatic ? <Improvements draft={draft} sections={{ cover, description, about, reasons }} />
       : !published && <PublishSteps draft={draft} busy={busy || draft.metadata.social_links.some((link) => link && !platformAt(link))} publish={() => void save(true)} />}
-    {(editor.dirty || editor.failed) && <div className="serverEditorNotice">
-      {editor.failed ? <Text role="alert" color="text-feedback-critical">{t("iLdiqY")}</Text> : <Text role="status">{t("GP7JLE")}</Text>}
-      <Button variant="secondary" disabled={busy} onClick={editor.reset}>{t("Rtib2H")}</Button>
-      <Button submitting={editor.saving} disabled={busy || !editor.dirty} onClick={() => void save()}>{t("XYBEaV")}</Button>
-    </div>}
+    <SaveBar open={editor.dirty || editor.failed} error={editor.failed && t("iLdiqY")} submitting={editor.saving} locked={busy}
+      disabled={busy || !editor.dirty} onReset={editor.reset} onSave={() => void save()} />
     {disabling && <ConfirmModal title={t("5yF7e1")} variant="danger" cancelText={t("ETE/oC")} confirmText={t("R9GHya")} onClose={() => setDisabling(false)}
       onConfirm={() => save(false)}>{t("nmBUv7")}</ConfirmModal>}
   </div>;

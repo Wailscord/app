@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Heading, Layer, TabBar, Text, useEscapeLayer, useFocusLock, type TabBarItem } from "@/components/common";
 import { closeTopLayer } from "@/components/common/layer/Layer";
 import { useModalPresence } from "@/components/common/Modal";
-import { useReducedMotion } from "@/components/common/useReducedMotion";
+import { shakeApp } from "@/components/common/shake";
 import { t } from "@/i18n";
 import { usePhone } from "@/platform/phone";
 import {
@@ -12,6 +12,7 @@ import {
   SoundboardIcon, StickerIcon, TagIcon, TrashIcon, UserIcon, UserPlusIcon, WindowLaunchIcon, XSmallIcon,
 } from "@/icons";
 import type { guildSettingsTabs } from "./access";
+import { NoticeRegion } from "./SaveBar";
 
 type Pages = ReturnType<typeof guildSettingsTabs>;
 type Decorations = Partial<Record<Pages[number]["id"], string>>;
@@ -76,7 +77,8 @@ export function SettingsLayer({ title, tab, items, dialogLabel, bodyRef, busy, d
   dialogLabel: string;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+  const [refused, setRefused] = useState(0);
   const menu = useRef<HTMLButtonElement>(null);
   const restore = useRef<HTMLElement | null>(null);
   const phone = usePhone();
@@ -94,15 +96,19 @@ export function SettingsLayer({ title, tab, items, dialogLabel, bodyRef, busy, d
       restore.current = null;
     }
   }, [tab, sidebarOpen]);
+  const refuse = useCallback((intensity = 1.4) => {
+    shakeApp(300, intensity);
+    setRefused((count) => count + 1);
+  }, []);
+  const notices = useMemo(() => ({ element: region, refused, refuse }), [region, refused, refuse]);
   function select(id: string) {
     if (busy) return;
     showSidebar(false);
     if (id === tab && !items.find(item => item.id === id)?.action) return;
     if (dirty) {
-      const notice = bodyRef.current?.querySelector<HTMLElement>(".serverEditorNotice");
-      if (!notice) return;
-      if (!reduced) notice.animate([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, {}], { duration: 100, iterations: 3 });
-      const button = notice.querySelector<HTMLElement>("button:enabled");
+      if (!region?.firstElementChild) return;
+      refuse();
+      const button = region.querySelector<HTMLElement>("button:enabled");
       if (sidebarOpen) restore.current = button;
       else button?.focus({ preventScroll: true });
       return;
@@ -123,9 +129,9 @@ export function SettingsLayer({ title, tab, items, dialogLabel, bodyRef, busy, d
           <TabBar type="side" items={items} selected={tab} onSelect={select} aria-label={title} />
         </nav>
       </div>
-      <div className="guildSettingsContent scroller-base scroller-auto" ref={bodyRef}>
+      <div className="guildSettingsRegion"><div className="guildSettingsContent scroller-base scroller-auto" ref={bodyRef}>
         <section className="guildSettingsPane" role="tabpanel" aria-label={label} data-page={tab}>
-          {children}
+          <NoticeRegion value={notices}>{children}</NoticeRegion>
         </section>
         {phone ? <header className="guildSettingsHeader">
           {!sidebarOpen && <button ref={menu} type="button" className="wc-focus-ring" aria-label={t("13/7kX")} onClick={closeTopLayer}><ArrowSmallLeftIcon size="md" /></button>}
@@ -137,7 +143,7 @@ export function SettingsLayer({ title, tab, items, dialogLabel, bodyRef, busy, d
           <button type="button" className="guildSettingsClose wc-focus-ring" aria-label={t("cpT0Cq")} onClick={close} disabled={busy}><XSmallIcon size="sm" /></button>
           <Text tag="span" variant="body-xs/semibold" aria-hidden>ESC</Text>
         </div>}
-      </div>
+      </div><div ref={setRegion} className="settingsNoticeRegion" /></div>
     </div>
   </div></Layer>;
 }

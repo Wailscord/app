@@ -1,59 +1,21 @@
+import { Fieldset } from "./fields";
+import { InlineNotice } from "@/views/settings/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, FormSection, Heading, Modal, Spinner, Text, TextInput, Tooltip } from "@/components/common";
+import { Button, Heading, Modal, Spinner, Text, Tooltip, TextButton } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { CircleErrorIcon, FileDenyIcon, FileWarningIcon, SpeedometerIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import {
-  createGuildEmoji, deleteGuildEmoji, emojiAlias, emojiNameError, emojiSlots, EMOJI_MAX_KB, EMOJI_MIME_TYPES,
+  createGuildEmoji, deleteGuildEmoji, emojiAlias, emojiSlots, EMOJI_MAX_KB, EMOJI_MIME_TYPES,
   emojiUploadFailure, fetchGuildEmojis, getGuildEmojiAccess, readEmoji, renameGuildEmoji, type EmojiUploadFailure,
 } from "@/stores/actions/guildEmoji";
 import { subscriberEmojis } from "@/stores/actions/serverCreatorEmojiPolicy";
 import { UploadArea, useDragUpload } from "@/views/composer/Uploads";
-import { openEmojiEditor } from "@/views/expression/EmojiStudio";
+import { openEmojiEditor, openEmojiStudio } from "@/views/expression/EmojiStudio";
 import { BoostBanner } from "./BoostUpsell";
 import { EmojiTable, type SavedEmoji } from "./EmojiTable";
 import "./guildEmoji.css";
-
-function EmojiDialog({ guildId, file, close }: { guildId: string; file: File; close: () => void }) {
-  const [name, setName] = useState(() => emojiAlias(file.name.split(".")[0]));
-  const [image, setImage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let current = true;
-    readEmoji(file).then((value) => { if (current) setImage(value); }, (e: unknown) => {
-      if (current) setError(e instanceof Error ? e.message : t("+ITMYX"));
-    });
-    return () => { current = false; };
-  }, [file]);
-  const invalid = emojiNameError(name);
-  const disabled = busy || !!invalid || !image;
-  const submit = async () => {
-    if (disabled) return;
-    setBusy(true);
-    setError("");
-    try {
-      await createGuildEmoji(guildId, name, image);
-      showToast(t("r0w9m/"), { kind: "success" });
-      close();
-    } catch (e) { setError(failureText(e)); }
-    finally { setBusy(false); }
-  };
-  return <Modal title={t("DU0dy/")} size="small" onClose={close} dismissable={!busy} footer={<>
-    <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
-    <Button disabled={disabled} submitting={busy} onClick={() => void submit()}>{t("RGJbYB")}</Button>
-  </>}>
-    <div className="guildEmojiDialog">
-      {image && <img src={image} alt={t("RC22qg")} width={128} height={128} />}
-      <TextInput label={t("m0YV7M")} autoFocus required value={name} onChange={(value) => { setName(value); setError(""); }}
-        maxLength={32} error={invalid} disabled={busy} onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) void submit();
-        }} />
-      {error && <Text color="text-feedback-critical" role="alert" variant="body-sm/normal">{error}</Text>}
-    </div>
-  </Modal>;
-}
 
 const failures = {
   size: { icon: FileWarningIcon, label: "YbdEFK", text: () => t("kIO9jy", { maxSize: EMOJI_MAX_KB }) },
@@ -117,12 +79,11 @@ function EmojiGroup({ guild, title, emojis, slots, edit }: {
 }) {
   const access = getGuildEmojiAccess(guild.id);
   const attempt = (work: Promise<void>) => { work.catch((error: unknown) => showToast(failureText(error), { kind: "error" })); };
-  return <FormSection title={title}>
-    <Text variant="body-sm/normal">{t("sgL8sI", { count: Math.max(slots - emojis.length, 0) })}</Text>
+  return <Fieldset title={title} description={t("sgL8sI", { count: Math.max(slots - emojis.length, 0) })}>
     {emojis.length ? <EmojiTable guildId={guild.id} emojis={emojis} canEdit={access?.canEdit} disabled={false} edit={edit}
       rename={(emoji, name) => attempt(renameGuildEmoji(guild.id, emoji.id, name))} remove={(emoji) => attempt(deleteGuildEmoji(guild.id, emoji.id))} />
-      : <Text variant="body-md/normal" color="text-muted">{t("SpxYoT")}</Text>}
-  </FormSection>;
+      : <Heading className="guildEmojiNone" variant="heading-lg/semibold" color="text-muted">{t("SpxYoT")}</Heading>}
+  </Fieldset>;
 }
 
 function useEmojiList(guildId: string) {
@@ -152,7 +113,6 @@ function sellsSubscriptions({ features }: Guild) {
 export function GuildEmoji({ guild, navigate }: { guild: Guild; navigate: (page: string) => void }) {
   const root = useRef<HTMLDivElement>(null), picker = useRef<HTMLInputElement>(null);
   const { state, retry } = useEmojiList(guild.id);
-  const [queue, setQueue] = useState<File[]>([]);
   const [dropped, setDropped] = useState<File[]>();
   const finishDrop = useCallback(() => setDropped(undefined), []);
   const access = getGuildEmojiAccess(guild.id);
@@ -168,19 +128,20 @@ export function GuildEmoji({ guild, navigate }: { guild: Guild; navigate: (page:
     <Text variant="body-md/normal">{t("TA1BR0", { count: slots })}</Text>
     <SlotsBanner guild={guild} left={Math.min(slots - still.length, slots - animated.length)} />
     <div className="guildEmojiUpload">
-      {sellsSubscriptions(guild) && <Text variant="body-sm/normal">{tx("uMkfTo", {
+      {sellsSubscriptions(guild) && <InlineNotice>{tx("uMkfTo", {
         $link: (children, key) => <button key={key} type="button" className="guildSafetyLink wc-focus-ring" onClick={() => navigate("subscriptions-emoji")}>{children}</button>,
-      })}</Text>}
-      <input ref={picker} type="file" accept={EMOJI_MIME_TYPES.join(",")} multiple hidden onChange={(event) => {
-        setQueue(Array.from(event.currentTarget.files ?? []));
+      })}</InlineNotice>}
+      <input ref={picker} type="file" accept={EMOJI_MIME_TYPES.join(",")} hidden onChange={(event) => {
+        const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
+        if (file) void openEmojiStudio(file, guild.id).catch(() => showToast(t("+ITMYX"), { kind: "error" }));
       }} />
       <Button disabled={!access.canUpload} onClick={() => picker.current?.click()}>{t("DU0dy/")}</Button>
       <Text variant="body-xs/normal">{t("EgNCTi")}</Text>
     </div>
     {state === "failed" && <div className="guildSettingsFilter">
       <Text role="alert" color="text-feedback-critical" variant="body-sm/normal">{t("4sILBU")}</Text>
-      <Button variant="link" size="small" onClick={retry}>{t("w3ND8L")}</Button>
+      <TextButton textVariant="body-sm/medium" onClick={retry}>{t("w3ND8L")}</TextButton>
     </div>}
     {!still.length && !animated.length ? state === "loading" ? <Spinner type="spinningCircle" /> : <div className="guildEmojiEmpty">
       <Heading variant="heading-lg/semibold" color="text-muted">{t("lxsmBd")}</Heading>
@@ -189,7 +150,6 @@ export function GuildEmoji({ guild, navigate }: { guild: Guild; navigate: (page:
       <EmojiGroup guild={guild} title={t("sMOuuS")} emojis={still} slots={slots} edit={edit} />
       <EmojiGroup guild={guild} title={t("wWjQye")} emojis={animated} slots={slots} edit={edit} />
     </>}
-    {queue[0] && access.canUpload && <EmojiDialog key={queue.length} guildId={guild.id} file={queue[0]} close={() => setQueue(queue.slice(1))} />}
     {dropped && access.canUpload && <BulkUpload guildId={guild.id} files={dropped} close={finishDrop} />}
   </div>;
 }

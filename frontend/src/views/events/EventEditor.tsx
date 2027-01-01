@@ -7,6 +7,7 @@ import type { Occurrence } from "@/stores/eventRecurrence";
 import type { ScheduledEvent } from "@/stores/events";
 import { localTime } from "@/utils/dates";
 import { openModal } from "@/views/menus/shared";
+import { InlineNotice } from "@/views/settings/ui";
 import { EventSchedule } from "./EventSchedule";
 import { EventWizard } from "./EventWizard";
 
@@ -40,8 +41,8 @@ function DateEditor({ guildId, event, date, onClose, onSave }: EditorProps & { e
       setBusy(false);
     }
   }
-  return <Modal title={t("wmVmXN")} onClose={onClose} dismissable={!busy} className="events-editor" footer={<>
-    <Button variant="link" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
+  return <Modal title={t("wmVmXN")} onClose={onClose} dismissable={!busy} footer={<>
+    <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
     <Button form={formId} type="submit" disabled={disabled} submitting={busy}>{t("e5VEcE")}</Button>
   </>}>
     <form id={formId} className="events-stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
@@ -49,7 +50,7 @@ function DateEditor({ guildId, event, date, onClose, onSave }: EditorProps & { e
         setError("");
         setDraft((current) => ({ start: start ?? current.start, end: end ?? current.end }));
       }} />
-      {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
+      {error && <Text role="alert" variant="body-xs/normal" color="text-feedback-critical">{error}</Text>}
     </form>
   </Modal>;
 }
@@ -62,6 +63,7 @@ export function CancelEvent({ event, date, onClose, onCanceled }: {
   const [error, setError] = useState("");
   async function cancel() {
     setBusy(true);
+    setError("");
     try {
       if (date) await changeOccurrence(event.guild_id, event.id, date.id, "cancel");
       else await cancelEvent(event.guild_id, event.id);
@@ -71,12 +73,11 @@ export function CancelEvent({ event, date, onClose, onCanceled }: {
       setError(e instanceof Error ? e.message : t("+gWbn7"));
     }
   }
-  return <Modal size="small" title={t("R5bpin")} subtitle={event.name} onClose={onClose} dismissable={!busy} footer={<>
+  return <Modal size="small" title={t("R5bpin")} subtitle={t("v2GWNQ")} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("oEAioF")}</Button>
     <Button variant="danger" submitting={busy} onClick={() => void cancel()}>{t(series ? "8ZsNv5" : "B9sJLX")}</Button>
   </>}>
-    <Text>{t("v2GWNQ")}</Text>
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
     {series && <Text>{tx("ZcpcyO")}</Text>}
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
   </Modal>;
 }

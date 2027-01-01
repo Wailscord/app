@@ -1,17 +1,23 @@
-.guildDiscoveryRequirements { padding: var(--space-16); border-radius: var(--radius-md); background: var(--background-surface-high); }
-.guildDiscoveryStatus, .guildDiscoveryCheck { display: flex; align-items: flex-start; gap: var(--space-12); overflow-wrap: anywhere; }
-.guildDiscoveryStatus { align-items: center; padding-bottom: var(--space-8); }
-.guildDiscoveryStatus img, .guildDiscoveryCheck > svg { flex: none; }
-.guildDiscoveryCheck { padding-block: var(--space-12); }
-.guildDiscoveryCheck + .guildDiscoveryCheck { border-top: 1px solid var(--border-subtle); }
-.guildDiscoveryCheck:last-child { padding-bottom: 0; }
-.guildDiscoveryExplanation, .guildDiscoveryMetric { color: var(--text-muted); font-size: 14px; line-height: 18px; }
-.guildDiscoveryExplanation { margin-top: var(--space-4); }
+.guildDiscoveryRequirements { background: var(--card-background-default); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); box-shadow: var(--shadow-medium); overflow: hidden; overflow-wrap: anywhere; }
+.guildDiscoveryRequirements ul { list-style: none; margin: 0; padding: 0; }
+.guildDiscoveryLoading { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-block: 64px; text-align: center; }
+.guildDiscoveryStatus { align-items: center; background: var(--background-base-lowest); display: flex; gap: 16px; padding: 16px; }
+.guildDiscoveryStatus > img { flex: none; }
+.guildDiscoveryStatus h2 + [data-text-variant] { margin-top: 4px; }
+.guildDiscoveryCheck { display: flex; gap: 16px; padding: 16px; position: relative; }
+.guildDiscoveryCheck > :first-child { flex: 0 0 20px; }
+.guildDiscoveryCheck > :last-child { flex: 1; min-width: 0; }
+.guildDiscoveryCheck + .guildDiscoveryCheck::before { background: var(--border-muted); content: ""; height: 1px; inset: -1px 16px auto; position: absolute; }
 .guildDiscoveryCritical { color: var(--text-feedback-critical); }
-.guildDiscoveryMetric { display: flex; flex-direction: column; gap: var(--space-8); padding-block: var(--space-16); border-top: 1px solid var(--border-subtle); }
-.guildDiscoveryMetric progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; }
-.guildDiscoveryMetric progress::-webkit-progress-bar { background-color: var(--background-mod-strong); }
-.guildDiscoveryMetric progress::-webkit-progress-value { background: var(--text-feedback-warning); }
-.guildDiscoveryMetric progress.critical::-webkit-progress-value { background: var(--text-feedback-critical); }
-.guildDiscoveryNumbers { display: flex; justify-content: space-between; gap: var(--space-8); color: var(--text-default); font-size: 12px; line-height: 16px; }
+.guildDiscoveryPending { color: var(--text-feedback-warning); }
+.guildDiscoveryFailing { margin-bottom: 8px; }
+.guildHealthDetails hr { background: var(--border-subtle); border: 0; height: 1px; margin: 24px 0; }
+.guildDiscoveryMetric { margin-bottom: 24px; }
+.guildDiscoveryMetric > h3 { margin-bottom: 8px; }
+.guildDiscoveryMetric progress { appearance: none; border: 0; border-radius: 4px; display: block; height: 8px; margin: 16px 0 8px; overflow: hidden; width: 100%; }
+.guildDiscoveryMetric progress::-webkit-progress-bar { background: var(--background-base-lower); }
+.guildDiscoveryMetric progress::-webkit-progress-value { background: var(--yellow-300); border-radius: 4px; }
+.guildDiscoveryMetric progress.critical::-webkit-progress-value { background: var(--red-400); }
+.guildDiscoveryNumbers { display: flex; justify-content: space-between; }
 .guildDiscoveryNumbers > :last-child { text-align: end; }
+.guildDiscoveryFinding { margin-inline-start: 16px; }

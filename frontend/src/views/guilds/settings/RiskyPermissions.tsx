@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Modal, Text } from "@/components/common";
+import { Button, Modal, Text, Tooltip } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
 import { CircleCheckIcon, CircleErrorIcon } from "@/icons";
@@ -61,16 +61,15 @@ export function RiskyPermissions({ guild, disabled }: { guild: Guild; disabled: 
   if (!risks) return null;
   const count = riskyPermissions.filter((key) => risks.enabled & Permissions[key]).length;
   return <>
-    <button className="guildSettingsRow guildRoleRisk" type="button" disabled={disabled || !risks.permitted || !count}
+    <Tooltip text={count && !risks.permitted ? t("E5v/a/") : null}><div><button className="guildSettingsRow guildRoleRisk" type="button" disabled={disabled || !risks.permitted || !count}
       onClick={() => setReview(risks)}>
       <span className="guildSettingsMember">
         <Text tag="span" variant="body-md/semibold" color="text-strong">{t("+vaUlM")}</Text>
         <Text tag="span" variant="body-sm/medium">{t("RXAtdO", { numPerms: count })}</Text>
-        {!!count && !risks.permitted && <Text tag="span" variant="body-xs/medium" color="text-muted">{t("E5v/a/")}</Text>}
       </span>
       {count ? <CircleErrorIcon size="md" color="var(--status-warning)" aria-label={t("bG7Gu+")} />
         : <CircleCheckIcon size="md" color="var(--status-positive)" aria-label={t("YQix8y")} />}
-    </button>
+    </button></div></Tooltip>
     {review && <Review guild={guild} risks={review} close={() => setReview(undefined)} />}
   </>;
 }

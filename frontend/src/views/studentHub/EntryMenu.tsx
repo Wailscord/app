@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, ConfirmModal, ContextMenu, Heading, Modal, Popout, Text, Tooltip } from "@/components/common";
+import { Button, ConfirmModal, ContextMenu, cx, Heading, Modal, Popout, Text, Tooltip } from "@/components/common";
 import type { MenuEntry } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
@@ -28,7 +28,7 @@ function EditEntry({ entry, onClose }: { entry: HubEntry; onClose: () => void })
       onClose();
     } catch (reason) { setError(errorText(reason)); setBusy(false); }
   }
-  return <Modal title={t("w9tsNk", { guildName: entry.name })} subtitle={t("vEkX/8")} size="small" onClose={onClose}
+  return <Modal title={t("w9tsNk", { guildName: entry.name })} subtitle={t("vEkX/8")} onClose={onClose}
     footer={<Button submitting={busy} disabled={busy} onClick={() => void save()}>{t("R3BPH+")}</Button>}>
     <EntryFields channelId={entry.channelId} description={description} setDescription={setDescription} category={category} setCategory={setCategory} error={error} disabled={busy} />
   </Modal>;
@@ -76,10 +76,11 @@ export function EntryMenu({ entry, hideEdit = false, inline, onClose }: { entry:
   return <ContextMenu inline={inline} aria-label={t("HpQykc")} onClose={onClose} items={entryActions(entry, hideEdit)} />;
 }
 
-export function EntryMenuButton({ entry, hideEdit }: { entry: HubEntry; hideEdit?: boolean }) {
-  return <Popout position="bottom" align="right" renderPopout={({ closePopout }) => <EntryMenu inline entry={entry} hideEdit={hideEdit} onClose={closePopout} />}>
-    <button type="button" className="hubEntryButton wc-focus-ring" aria-haspopup="menu" aria-label={t("UKOtz+")}><MoreHorizontalIcon size="md" /></button>
+export function EntryMenuButton({ entry, hideEdit, className }: { entry: HubEntry; hideEdit?: boolean; className?: string }) {
+  const menu = <Popout position="bottom" align="right" renderPopout={({ closePopout }) => <EntryMenu inline entry={entry} hideEdit={hideEdit} onClose={closePopout} />}>
+    <button type="button" className={cx("wc-focus-ring", className ?? "hubEntryButton")} aria-haspopup="menu" aria-label={t("UKOtz+")}><MoreHorizontalIcon size="md" /></button>
   </Popout>;
+  return className ? menu : <Tooltip text={t("UKOtz+")} labelChild={false}><span>{menu}</span></Tooltip>;
 }
 
 export function EditEntryButton({ entry }: { entry: HubEntry }) {

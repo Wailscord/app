@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Field, FormDivider, Heading, Modal, Spinner, Text, TextArea, useFieldIds } from "@/components/common";
+import { SaveBar } from "./SaveBar";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { CheckmarkLargeIcon, PencilIcon } from "@/icons";
@@ -112,11 +113,8 @@ function WelcomePanel({ guild, screen, onState, navigate, busy }: PanelProps) {
       </Field>
     </div>
     {preview && <WelcomePreview guild={guild} screen={screen} navigate={navigate} close={() => setPreview(false)} />}
-    {failed && change && <div className="serverEditorNotice">
-      <Text role="alert" color="text-feedback-critical">{t("Z0/Wme")}</Text>
-      <Button variant="secondary" disabled={disabled} onClick={reset}>{t("Rtib2H")}</Button>
-      <Button submitting={saving} disabled={disabled} onClick={() => void save(change, true)}>{t("7NqTJn")}</Button>
-    </div>}
+    <SaveBar open={failed && !!change} error={t("Z0/Wme")} submitting={saving} disabled={disabled} locked={disabled} saveText={t("7NqTJn")}
+      onReset={reset} onSave={() => { if (change) void save(change, true); }} />
   </section>;
 }
 

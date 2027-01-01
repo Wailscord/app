@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { Button, ContextMenu, Modal, openContextMenu, Popout, RadioGroup, Tooltip, type MenuEntry } from "@/components/common";
+import { Button, ContextMenu, Modal, openContextMenu, Popout, RadioGroup, type MenuEntry } from "@/components/common";
 import { menuItems, showToast, useContributions } from "@/extensions/registry";
-import { BellIcon, CheckmarkLargeIcon, FlagIcon, GroupIcon, IdIcon, LinkIcon, MoreHorizontalIcon } from "@/icons";
+import { BellIcon, CheckmarkLargeIcon, FlagIcon, IdIcon, LinkIcon, MoreHorizontalIcon } from "@/icons";
 import { t } from "@/i18n";
 import { isDeveloperMode, useUserSetting } from "@/stores";
 import { canEndEvent, canStartEvent } from "@/stores/actions/eventLifecycle";
@@ -35,7 +35,7 @@ function editItem({ event, date, open }: EventControls, single: boolean): MenuEn
 }
 
 function cancelItem({ event, date, open }: EventControls): MenuEntry[] {
-  if (event.status === Active && (!date || Date.parse(date.start) <= Date.now())) return [];
+  if (event.status === Active && (date ? Date.parse(date.start) <= Date.now() : !event.recurrence_rule)) return [];
   if (!date) return [{ type: "item", id: "cancel", label: t("B9sJLX"), color: "danger", action: () => open(undefined, "cancel") }];
   return [{ type: "item", id: "cancel", label: t("B9sJLX"), color: "danger", children: [
     { type: "item", id: "cancel-date", label: t("tqClly"), disabled: date.canceled, color: "danger", action: () => open(date.id, "cancel") },
@@ -123,7 +123,7 @@ export function MoreOptions({ label, ...controls }: EventControls & { label?: st
   return <Popout align="right" spacing={4} renderPopout={({ closePopout }) => (
     <EventMenu {...controls} onClose={closePopout} inline />
   )}>
-    <Button size="small" variant="icon-only" icon={MoreHorizontalIcon} aria-haspopup="menu" aria-label={label ?? t("x8Nn4M")} title={t("x8Nn4M")} />
+    <Button size="small" variant={controls.series ? "icon-only" : "secondary"} icon={MoreHorizontalIcon} aria-haspopup="menu" aria-label={label ?? t("x8Nn4M")} title={t("x8Nn4M")} />
   </Popout>;
 }
 
@@ -136,16 +136,16 @@ export function ScopePicker({ interested, busy, onClose, choose }: {
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
     <Button submitting={busy} onClick={() => choose(scope === "single")}>{t("TyCVIq")}</Button>
   </>}>
-    <RadioGroup aria-label={title} value={scope} onChange={setScope} disabled={busy} options={[
+    <div className="events-scope"><RadioGroup aria-label={title} value={scope} onChange={setScope} disabled={busy} options={[
       { value: "series", label: t("uoorxi") }, { value: "single", label: t("lwZCFT") },
-    ]} />
+    ]} /></div>
   </Modal>;
 }
 
 export function Interest({ event, date, open, close }: EventControls & { close(): void }) {
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
-  const { interested, override, count } = eventAttendance(event, date?.id);
+  const { interested, override } = eventAttendance(event, date?.id);
   const available = event.status !== Active && !date?.canceled && (!date || Date.parse(date.start) > Date.now());
   async function toggle(single: boolean) {
     setBusy(true);
@@ -156,18 +156,11 @@ export function Interest({ event, date, open, close }: EventControls & { close()
       report(error);
     } finally { setBusy(false); }
   }
-  return <div className="events-actions">
-    {count != null && !date?.canceled && <Button variant="link" size="small" icon={GroupIcon} aria-haspopup="dialog" aria-live="polite"
-      onClick={() => open(date?.id, "members")}>{t("NywdIj", { count })}</Button>}
-    <div className="events-line events-controls">
-      <EventShare event={event} occurrenceId={date?.id} />
-      {available && <Tooltip text={t(interested ? "7M5gaN" : "osvXlf")}>
-        <Button size="small" variant={interested ? "success" : "secondary"} icon={interested ? CheckmarkLargeIcon : BellIcon}
-          aria-pressed={interested} submitting={busy} onClick={() => date && override == null ? setPicking(true) : void toggle(!!date)}>{t("DlcqlU")}</Button>
-      </Tooltip>}
-      <EventButtons event={event} date={date} open={open} close={close} />
-      <MoreOptions event={event} date={date} open={open} />
-    </div>
+  return <>
+    <EventShare event={event} occurrenceId={date?.id} />
+    {available && <Button size="small" variant={interested ? "success" : "secondary"} icon={interested ? CheckmarkLargeIcon : BellIcon}
+      aria-pressed={interested} submitting={busy} onClick={() => date && override == null ? setPicking(true) : void toggle(!!date)}>{t("DlcqlU")}</Button>}
+    <EventButtons event={event} date={date} open={open} close={close} />
     {picking && available && date && override == null && <ScopePicker interested={interested} busy={busy} onClose={() => setPicking(false)} choose={toggle} />}
-  </div>;
+  </>;
 }

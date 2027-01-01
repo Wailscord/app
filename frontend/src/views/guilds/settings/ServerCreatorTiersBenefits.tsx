@@ -1,35 +1,43 @@
-import { useState } from "react";
-import { Button, Checkbox, ConfirmModal, FormItem, Modal, Popout, RadioGroup, Select, Text, TextArea, TextInput } from "@/components/common";
-import { ChannelType as C, type Channel, type Emoji, type Role } from "@/discord/types";
-import { t, tx } from "@/i18n";
-import { ChevronSmallDownIcon, ChevronSmallUpIcon, CirclePlusIcon, PencilIcon, ReactionIcon, ShieldUserIcon, TrashIcon } from "@/icons";
-import { subscriberEmojis } from "@/stores/actions/serverCreatorEmoji";
-import { allChannelsRole, createTierChannel, importChannels, tierChannels, tierTarget } from "@/stores/actions/serverCreatorTiers";
-import { SUBSCRIBER_EMOJI_LIMIT } from "@/stores/actions/serverCreatorEmojiPolicy";
-import { activeTier, creationTypes, sameBenefit, type Benefit } from "@/stores/actions/serverCreatorTiersPolicy";
-import { getChannel, getGuildChannels } from "@/stores/channel";
+import { useState, type ComponentType, type DragEvent, type KeyboardEvent } from "react";
+import { Button, Modal, Popout, RadioGroup, Select, Text, TextArea, TextButton, TextInput } from "@/components/common";
+import { ChannelType as C, type Channel, type Emoji } from "@/discord/types";
+import { t } from "@/i18n";
+import { DragIcon, ForumIcon, ImageIcon, PencilIcon, PlusSmallIcon, ReactionIcon, StageIcon, TextIcon, TrashIcon, VoiceNormalIcon } from "@/icons";
+import { icon, type IconProps } from "@/icons/icon";
+import { channelNameInput } from "@/stores/actions/channelName";
+import { allChannelsRole, createTierChannel, tierChannels } from "@/stores/actions/serverCreatorTiers";
+import { creationTypes } from "@/stores/actions/serverCreatorTiersPolicy";
+import { getGuildChannels } from "@/stores/channel";
 import { refreshed } from "@/stores/copyRefresh";
-import { getSortedRoles } from "@/stores/guild";
 import { can } from "@/stores/permission";
-import { storeAssetURL } from "@/utils/cdn";
 import { Permissions as P } from "@/utils/permissions";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
-import type { RoleListing } from "@/views/roleSubscriptions/data";
+import { InlineNotice } from "@/views/settings/ui";
 import { ChannelIcon } from "../ChannelIcon";
-import type { TierFields } from "./ServerCreatorTiers";
+import { ControlField } from "./fields";
+import type { TierFields } from "./ServerCreatorTiersFields";
+import { TierEmoji } from "./ServerCreatorTiersEmoji";
+import { TierImports } from "./ServerCreatorTiersImport";
+import { AddRow, BenefitMark, benefitName, emojiCode } from "./TierRows";
 
 function channelOption(channel: Channel) {
   return { value: channel.id, label: <span className="creatorTierInline"><ChannelIcon channel={channel} />{channel.name}</span> };
 }
 
+const channelTypes = [C.GUILD_TEXT, C.GUILD_VOICE, C.GUILD_STAGE_VOICE, C.GUILD_FORUM, C.GUILD_MEDIA];
+const channelIcons: Record<number, ComponentType<IconProps>> = {
+  [C.GUILD_TEXT]: TextIcon, [C.GUILD_VOICE]: VoiceNormalIcon, [C.GUILD_STAGE_VOICE]: StageIcon, [C.GUILD_FORUM]: ForumIcon, [C.GUILD_MEDIA]: ImageIcon,
+};
+
 function NewChannel({ panel, draft, disabled, run, choose, close }: TierFields & { choose(id: string): void; close(): void }) {
   const { guild } = panel;
-  const [type, setType] = useState<number>(C.GUILD_TEXT);
+  const [type, setType] = useState<C>(C.GUILD_TEXT);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>();
   const [error, setError] = useState(false);
-  const options = creationTypes(guild).map((value) => ({ value: String(value),
+  const Icon = channelIcons[type];
+  const options = creationTypes(guild).map((value) => ({ value: String(value), icon: channelIcons[value],
     label: value === C.GUILD_TEXT ? t("pnuRXC") : value === C.GUILD_VOICE ? t("Sx55Oh") : value === C.GUILD_STAGE_VOICE ? t("pNWst0") :
       value === C.GUILD_FORUM ? t("eAVID5") : t("6x6fVg"),
     description: value === C.GUILD_TEXT ? t("Hf5Lb+") : value === C.GUILD_VOICE ? t("pqfkoF") : value === C.GUILD_STAGE_VOICE ? t("VPAwgo") :
@@ -43,19 +51,21 @@ function NewChannel({ panel, draft, disabled, run, choose, close }: TierFields &
       catch { setError(true); }
     });
   }
-  return <Modal title={t("fUYU+j")} onClose={close} dismissable={!disabled} footer={<>
-    <Button variant="secondary" disabled={disabled} onClick={close}>{t("13/7kX")}</Button>
-    <Button disabled={disabled || !name.trim()} onClick={save}>{t("R3BPH+")}</Button></>}>
+  return <Modal title={t("fUYU+j")} onClose={close} dismissable={!disabled} footerInput={<TextButton disabled={disabled} onClick={close}>{t("13/7kX")}</TextButton>}
+    footer={<Button disabled={!name.trim()} submitting={disabled} onClick={save}>{t("R3BPH+")}</Button>}>
     <div className="creatorTierStack">
-      {!!parents.length && <FormItem title={t("vHCZwr")}><Select value={category} fullWidth options={parents.map((c) => ({ value: c.id, label: c.name }))}
-        onChange={setCategory} onClear={() => setCategory(undefined)} disabled={disabled} aria-label={t("vHCZwr")} placeholder={t("g/Rr2S")} /></FormItem>}
-      <FormItem title={t("7ZcXG2")}><RadioGroup aria-label={t("7ZcXG2")} value={String(type)} options={options} disabled={disabled}
-        onChange={(value) => setType(Number(value))} /></FormItem>
-      <TextInput value={name} onChange={setName} maxLength={100} disabled={disabled} required label={t("PVbHDl")} placeholder={t("bw/b8E")} />
-      {error && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{t("+gWbn7")}</Text>}
+      {!!parents.length && <ControlField label={t("vHCZwr")}><Select value={category} fullWidth options={parents.map((c) => ({ value: c.id, label: c.name }))}
+        onChange={setCategory} onClear={() => setCategory(undefined)} disabled={disabled} aria-label={t("vHCZwr")} placeholder={t("g/Rr2S")} /></ControlField>}
+      <ControlField label={t("7ZcXG2")}><RadioGroup aria-label={t("7ZcXG2")} value={String(type)} options={options} disabled={disabled}
+        onChange={(value) => setType(channelTypes.find((entry) => String(entry) === value) ?? type)} /></ControlField>
+      <TextInput autoFocus prefix={<Icon size="sm" />} value={name} onChange={(value) => setName(channelNameInput(value, type))} maxLength={100} disabled={disabled}
+        label={t("PVbHDl")} placeholder={t("bw/b8E")} error={error ? t("+gWbn7") : undefined} />
     </div>
   </Modal>;
 }
+
+const SelectChannelsIcon = icon(({ color, colorClass }) => <path fill={color} className={colorClass} d="M12 4.5C12 3.67 11.33 3 10.5 3C9.67 3 9 3.67 9 4.5V11V14L5.4 11.3C5.15 11.11 4.84 11 4.5 11C3.67 11 3 11.67 3 12.5C3 12.88 3.14 13.23 3.37 13.49L8.8 19.64C9.57 20.51 10.66 21 11.8 21H15.5C18.54 21 21 18.54 21 15.5C21 12.84 19.11 10.62 16.61 10.11L12 9V4.5Z" />);
+const AllChannelsIcon = icon(({ color, colorClass }) => <path fill={color} className={colorClass} d="M22 9H10V7H22V9ZM22 12H2V14H22V12ZM22 17H2V19H22V17ZM9 5.41L7.59 4L4 7.59L2.41 6L1 7.41L4 10.41L9 5.41Z" />);
 
 type Kind = "channels" | "perks";
 interface BenefitProps extends TierFields { kind: Kind; channels: Channel[] }
@@ -67,11 +77,13 @@ function EditBenefit(props: BenefitProps & { index: number; close(): void }) {
   const [name, setName] = useState(item?.name ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
   const [id, setId] = useState(item?.ref_id);
-  const [create, setCreate] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [emoji, setEmoji] = useState<Emoji>({ id: item?.emoji_id ?? null, name: item?.emoji_name ?? null });
   const selected = emoji.id ? guild.emojis.find((e) => e.id === emoji.id) : emoji.name ? emoji : undefined;
   const options = channels.filter((c) => !items.some((entry, i) => entry.ref_id === c.id && index !== i)).map(channelOption);
   if (item?.template) options.push(channelOption(item.template));
+  const create = { value: "create", disabled: !can(P.MANAGE_CHANNELS, guild),
+    label: <span className="creatorTierInline creatorTierNew"><PlusSmallIcon size="custom" width={20} height={20} />{t("d7YJMK")}</span> };
   const valid = description.trim() && selected && (isChannel ? options.some((option) => option.value === id) : name.trim());
   function apply(remove = false) {
     if (disabled || !remove && !valid) return;
@@ -82,7 +94,7 @@ function EditBenefit(props: BenefitProps & { index: number; close(): void }) {
     change({ [kind]: next });
     close();
   }
-  if (create) return <NewChannel {...props} close={() => setCreate(false)} choose={(id) => { setId(id); setCreate(false); }} />;
+  if (creating) return <NewChannel {...props} close={() => setCreating(false)} choose={(id) => { setId(id); setCreating(false); }} />;
   return <Modal title={t("2qf9EI")} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     {item && <Button variant="critical-secondary" icon={TrashIcon} disabled={disabled} onClick={() => apply(true)}>{t("oyYWHE")}</Button>}
@@ -90,32 +102,21 @@ function EditBenefit(props: BenefitProps & { index: number; close(): void }) {
   </>}>
     <div className="creatorTierStack">
       {isChannel ? <>
-        <Text className="creatorTierNotice" variant="body-sm/normal">{t("xunxCo")}</Text>
-        <FormItem title={t("GK18KJ")} required><Select value={id} disabled={disabled} fullWidth maxVisibleItems={6}
-          aria-label={t("GK18KJ")} placeholder={t("r2ptsz")} onChange={(value) => value === "create" ? setCreate(true) : setId(value)}
-          options={[{ value: "create", label: t("d7YJMK"), disabled: !can(P.MANAGE_CHANNELS, guild) }, ...options]} /></FormItem>
-      </> : <TextInput autoFocus required label={t("NPOJrU")} value={name} placeholder={t("NPOJrU")} disabled={disabled} onChange={setName} />}
-      <TextArea rows={2} label={t("1Ts7QP")} value={description} disabled={disabled} required placeholder={isChannel ? t("J8O1Lp") : t("ucP4Tt")} onChange={setDescription} />
-      <FormItem title={t("sMOuuS")} required error={emoji.id && !selected ? t("61wfmh") : undefined}>
-        <Popout position="bottom" renderPopout={({ closePopout }) => <EmojiPicker guildId={guild.id} channelId={null} relatedEmoji
+        <InlineNotice type="warning">{t("xunxCo")}</InlineNotice>
+        <ControlField label={t("GK18KJ")}><Select value={id} disabled={disabled} fullWidth maxVisibleItems={6} aria-label={t("GK18KJ")}
+          placeholder={t("r2ptsz")} onChange={(value) => value === "create" ? setCreating(true) : setId(value)} options={[create, ...options]} /></ControlField>
+      </> : <TextArea autoFocus rows={1} label={t("NPOJrU")} value={name} placeholder={t("NPOJrU")} disabled={disabled} onChange={setName} />}
+      <TextArea rows={1} autosize label={t("1Ts7QP")} value={description} disabled={disabled} placeholder={isChannel ? t("J8O1Lp") : t("ucP4Tt")} onChange={setDescription} />
+      <ControlField label={t("sMOuuS")} error={emoji.id && !selected ? t("61wfmh") : undefined}>
+        <Popout position="top" animation="none" renderPopout={({ closePopout }) => <EmojiPicker guildId={guild.id} channelId={null} relatedEmoji
           onClose={closePopout} onSelect={(picked) => { if (!disabled) setEmoji({ id: picked.id ?? null, name: picked.name }); }} />}>
           <button type="button" className="creatorTierEmoji wc-focus-ring" aria-label={t("sMOuuS")} disabled={disabled}>
-            {selected ? <AccessoryEmoji emoji={selected} size={24} /> : <ReactionIcon size="md" />}
+            {selected ? <><AccessoryEmoji emoji={selected} size={22} /><Text tag="span" variant="body-md/normal">{emojiCode(selected)}</Text></> : <ReactionIcon size="custom" width={22} height={22} />}
           </button>
         </Popout>
-      </FormItem>
+      </ControlField>
     </div>
   </Modal>;
-}
-
-function benefitName(benefit: Benefit) {
-  if (benefit.ref_type === 2) return benefit.name;
-  const channel = benefit.template ?? getChannel(benefit.ref_id);
-  if (!channel) return `[${t("bz1PZX")}]`;
-  const channelName = channel.name ?? "";
-  if (channel.type === C.GUILD_VOICE) return t("bkpadO", { channelName });
-  if (channel.type === C.GUILD_STAGE_VOICE) return t("TPPk2T", { channelName });
-  return `#${channelName}`;
 }
 
 function List(props: BenefitProps) {
@@ -129,152 +130,50 @@ function List(props: BenefitProps) {
     next.splice(to, 0, ...next.splice(from, 1));
     change({ [kind]: next });
   }
-  return <div className="creatorTierBenefits">
-    {items.map((benefit, index) => <div key={index} className="creatorTierBenefit" draggable={!disabled}
-      onDragStart={(event) => { setDrag(index); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); }}
-      onDragOver={(event) => { if (drag != null) event.preventDefault(); }} onDragEnd={() => setDrag(undefined)}
-      onDrop={(event) => { if (drag != null) { event.preventDefault(); move(drag, index); setDrag(undefined); } }}>
-      {(benefit.emoji_id || benefit.emoji_name) && <AccessoryEmoji emoji={{ id: benefit.emoji_id ?? null, name: benefit.emoji_name ?? null }} size={24} />}
-      <div className="creatorTierLabel"><Text variant="body-sm/medium">{benefitName(benefit)}</Text>
-        <Text variant="body-xs/normal" color="text-subtle">{benefit.description}</Text></div>
-      <div className="creatorTierInline">
-        <Button size="tiny" variant="icon-only" icon={ChevronSmallUpIcon} aria-label={t("yiH+Tx")} disabled={disabled || index === 0} onClick={() => move(index, index - 1)} />
-        <Button size="tiny" variant="icon-only" icon={ChevronSmallDownIcon} aria-label={t("+V6oLI")} disabled={disabled || index === items.length - 1} onClick={() => move(index, index + 1)} />
-        <Button size="tiny" variant="icon-only" icon={PencilIcon} aria-label={t("Eoo8h6")} disabled={disabled} onClick={() => setEditing(index)} />
-      </div>
-    </div>)}
-    <button className="creatorTierAdd wc-focus-ring" type="button" disabled={disabled} onClick={() => setEditing(items.length)}>
-      <CirclePlusIcon size="xs" />{kind === "channels" ? t("PLSCUg") : t("6dwqo0")}</button>
+  function over(event: DragEvent<HTMLDivElement>, index: number) {
+    if (drag == null) return;
+    event.preventDefault();
+    const box = event.currentTarget.getBoundingClientRect(), below = event.clientY - box.top > box.height / 2;
+    if (drag === index || (drag < index ? !below : below)) return;
+    move(drag, index);
+    setDrag(index);
+  }
+  function key(event: KeyboardEvent, index: number) {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    move(index, index + (event.key === "ArrowUp" ? -1 : 1));
+  }
+  return <>
+    {items.length > 0 && <div className="creatorTierRows" data-dragging={drag != null}>
+      {items.map((benefit, index) => <div key={index} className="creatorTierBenefit" data-dragged={drag === index} data-disabled={disabled} onDragOver={(event) => over(event, index)}>
+        <div className="creatorTierMark"><BenefitMark benefit={benefit} size={24} />
+          {!disabled && <div className="creatorTierHandle wc-focus-ring" role="button" tabIndex={0} aria-label={`${benefitName(benefit)}, ${t("wk5iO4")}`} draggable
+            onKeyDown={(event) => key(event, index)} onDragEnd={() => setDrag(undefined)}
+            onDragStart={(event) => { setDrag(index); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); }}><DragIcon size="custom" width={24} height={24} /></div>}</div>
+        <div className="creatorTierText"><Text variant="body-md/semibold" color="text-strong">{benefitName(benefit)}</Text>
+          <Text variant="body-sm/normal" color="interactive-text-default">{benefit.description}</Text></div>
+        {!disabled && <button type="button" className="creatorTierEdit wc-focus-ring" aria-label={t("Eoo8h6")} onClick={() => setEditing(index)}>
+          <PencilIcon size="custom" width={24} height={24} /></button>}
+      </div>)}
+    </div>}
+    <AddRow disabled={disabled} onClick={() => setEditing(items.length)}>{t(kind === "channels" ? "PLSCUg" : "6dwqo0")}</AddRow>
     {editing != null && <EditBenefit {...props} index={editing} close={() => setEditing(undefined)} />}
-  </div>;
-}
-
-type ImportSource = { role: Role; items: Benefit[] } | { listing: RoleListing; items: Benefit[] };
-function ImportBenefits({ draft, change, disabled, source, close }: TierFields & { source: ImportSource; close(): void }) {
-  const groups = [{ label: t("S2kKzP"), toggle: t("5Q/fLO"), items: source.items.filter((b) => b.ref_type === 1) },
-    { label: t("RdwKw7"), toggle: t("aJPLVE"), items: source.items.filter((b) => b.ref_type === 2) }];
-  const [selected, setSelected] = useState(() => new Set(source.items));
-  const duplicate = (b: Benefit) => b.ref_type === 1 ? draft.channels.some((c) => c.ref_id === b.ref_id) : draft.perks.some((p) => sameBenefit(b, p));
-  const additions = source.items.filter((b) => selected.has(b) && !duplicate(b));
-  function toggle(items: Benefit[], include: boolean) {
-    const next = new Set(selected);
-    for (const item of items) if (!duplicate(item)) { if (include) next.add(item); else next.delete(item); }
-    setSelected(next);
-  }
-  function submit() {
-    if (!disabled && additions.length) {
-      change({ channels: draft.channels.concat(additions.filter((b) => b.ref_type === 1)), perks: draft.perks.concat(additions.filter((b) => b.ref_type === 2)) });
-      close();
-    }
-  }
-  return <Modal onClose={close} title={"role" in source ? tx("iuPodG", { roleName: source.role.name }) : t("7zpiYL", { tierName: source.listing.name })}
-    footer={<><Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button><Button disabled={disabled || !additions.length} onClick={submit}>
-      {"role" in source ? t("1j8Sow") : t("27a21y")}</Button></>}>
-    <div className="creatorTierStack">
-      {!source.items.length && <Text>{t("I+16xv")}</Text>}
-      {groups.map(({ label, toggle: selectAll, items }) => items.length ? <div className="creatorTierBenefits" key={label}>
-        <Text variant="body-sm/semibold">{label}</Text>
-        {items.length > 1 && <Checkbox checked={items.every((b) => selected.has(b))} disabled={disabled || items.every(duplicate)}
-          onChange={(on) => toggle(items, on)}>{selectAll}</Checkbox>}
-        {items.map((item, index) => <Checkbox key={index} description={item.description} checked={selected.has(item)}
-          disabled={disabled || duplicate(item)} onChange={(on) => toggle([item], on)}>{benefitName(item)}</Checkbox>)}
-      </div> : null)}
-    </div>
-  </Modal>;
-}
-
-function Imports(props: TierFields & { channels: Channel[] }) {
-  const { panel: { guild, groups }, draft, disabled, channels } = props;
-  const [modal, setModal] = useState<ImportSource | "role">();
-  const listings = groups[0]?.subscription_listings.filter((item) => item.id !== draft.listing?.id && activeTier(item)) ?? [];
-  const roles = modal === "role" ? getSortedRoles(guild.id).flatMap((role) => {
-    const items = importChannels(guild, role, channels).map((c): Benefit => ({ ref_type: 1, ref_id: c.id, name: "", description: "", sourceRole: role.id }));
-    return items.length ? [{ role, items }] : [];
-  }) : [];
-  return <FormItem title={t("DFlDaE")} description={t("kHalVA")}>
-    <div className="creatorTierBenefits">
-      {listings.map((listing) => {
-        const benefits = listing.role_benefits.benefits;
-        return <div className="creatorTierBenefit" key={listing.id}>
-          {listing.image_asset && <img className="creatorTierPicture" src={storeAssetURL(listing.application_id, listing.image_asset.id, 128)} alt="" />}
-          <div className="creatorTierLabel"><Text variant="body-md/normal">{listing.name}</Text>
-            <Text variant="body-sm/normal" color="text-subtle">{t("QMj+In", { channels: benefits.filter((b) => b.ref_type === 1).length,
-              benefits: benefits.filter((b) => b.ref_type === 2).length })}</Text></div>
-          <Button variant="secondary" size="small" disabled={disabled || !tierTarget(guild, listing)}
-            onClick={() => setModal({ listing, items: benefits.map((item) => ({ ...item, sourceListing: listing.id })) })}>{t("90bIv9")}</Button>
-        </div>;
-      })}
-      <button type="button" className="creatorTierChoice wc-focus-ring" disabled={disabled} onClick={() => setModal("role")}>
-        <ShieldUserIcon size="md" />{t("xK9pBC")}</button>
-    </div>
-    {modal === "role" ? <Modal title={t("3JrZ/P")} onClose={() => setModal(undefined)}>
-      <div className="creatorTierBenefits">
-        {!roles.length && <Text variant="body-md/normal">{t("u09gKk")}</Text>}
-        {roles.map((entry) => <button key={entry.role.id} className="creatorTierChoice wc-focus-ring" type="button" disabled={disabled} onClick={() => setModal(entry)}>
-          <ShieldUserIcon size="md" />{entry.role.name}<Text variant="body-sm/normal">{t("2KzH89", { num: entry.items.length })}</Text>
-        </button>)}
-      </div>
-    </Modal> : modal && <ImportBenefits {...props} source={modal} close={() => setModal(undefined)} />}
-  </FormItem>;
-}
-
-function PremiumEmoji({ panel: { guild, manageEmoji }, draft, disabled, change }: TierFields) {
-  const roleId = draft.listing?.role_id;
-  const emojis = subscriberEmojis(guild);
-  const [selected, setSelected] = useState<Set<string>>();
-  const [deleting, setDeleting] = useState<Emoji & { id: string }>();
-  const inTier = (emoji: Emoji & { id: string }) => draft.emojiChanges.get(emoji.id)?.add ?? (!!roleId && emoji.roles?.includes(roleId));
-  const active = emojis.filter(inTier);
-  function toggle(items: (Emoji & { id: string })[], add: boolean) {
-    if (disabled) return;
-    const changes = new Map(draft.emojiChanges);
-    for (const emoji of items) {
-      if (changes.has(emoji.id)) changes.delete(emoji.id);
-      else changes.set(emoji.id, { emoji, add });
-    }
-    change({ emojiChanges: changes });
-    setSelected(undefined);
-  }
-  const manage = () => { setSelected(undefined); manageEmoji?.(); };
-  return <FormItem title={t("D0qeO+")} description={t("zuwely", { premiumEmojiMaximum: SUBSCRIBER_EMOJI_LIMIT })}>
-    <div className="creatorTierBenefits">
-      {active.map((item) => <div key={item.id} className="creatorTierBenefit"><AccessoryEmoji emoji={item} size={24} />
-        <Text className="creatorTierLabel" variant="body-md/medium">{item.name}</Text>
-        <Button variant="icon-only" icon={TrashIcon} size="small" aria-label={t("dVS92c")} disabled={disabled} onClick={() => {
-          if (item.roles?.length === 1 && item.roles[0] === roleId) setDeleting(item);
-          else toggle([item], false);
-        }} /></div>)}
-      <button className="creatorTierAdd wc-focus-ring" type="button" disabled={disabled || active.length >= SUBSCRIBER_EMOJI_LIMIT}
-        onClick={() => setSelected(new Set())}><CirclePlusIcon size="xs" />{t("ouOOVy")}</button>
-      {manageEmoji && <button className="creatorTierLink wc-focus-ring" type="button" disabled={disabled} onClick={manage}>{t("sEkgBk")}</button>}
-    </div>
-    {deleting && !disabled && <ConfirmModal title={t("u/2TkU")} confirmText={t("dO8DLI")} variant="danger" onClose={() => setDeleting(undefined)}
-      onConfirm={() => toggle([deleting], false)}>{t("9sgGbL")}</ConfirmModal>}
-    {selected && <Modal title={t("xC6tUv")} onClose={() => setSelected(undefined)} footer={<>
-      <Button variant="secondary" onClick={() => setSelected(undefined)}>{t("ETE/oC")}</Button>
-      <Button disabled={disabled || !selected.size || selected.size + active.length > SUBSCRIBER_EMOJI_LIMIT}
-        onClick={() => toggle(emojis.filter((e) => selected.has(e.id)), true)}>{t("pX74jh", { totalEmoji: selected.size })}</Button>
-    </>}><div className="creatorTierStack">
-      <Text variant="body-sm/normal">{tx("OnK+C1", { $link: (children, key) => <button key={key} type="button" className="creatorTierLink"
-        onClick={manage} disabled={disabled || !manageEmoji}>{children}</button> })}</Text>
-      {emojis.filter((emoji) => !inTier(emoji)).map((emoji) => <Checkbox key={emoji.id} checked={selected.has(emoji.id)} disabled={disabled}
-        onChange={(on) => { const next = new Set(selected); if (on) next.add(emoji.id); else next.delete(emoji.id); setSelected(next); }}>
-        <span className="creatorTierInline"><AccessoryEmoji emoji={emoji} size={24} />{emoji.name}</span></Checkbox>)}
-    </div></Modal>}
-  </FormItem>;
+  </>;
 }
 
 export default function ServerCreatorTiersBenefits(props: TierFields) {
   const { panel: { guild }, draft, change, disabled } = props;
   const channels = tierChannels(guild.id);
   return <>
-    <Imports {...props} channels={channels} />
-    <FormItem title={t(refreshed("S2kKzP", "r4yL64"))} description={t("5a4AxV")}>
+    <TierImports {...props} channels={channels} />
+    <ControlField label={t(refreshed("S2kKzP", "r4yL64"))} description={t("5a4AxV")} disabled={disabled}><div className="creatorTierGroup">
       {!allChannelsRole(guild.id, guild.id) && <RadioGroup disabled={disabled} aria-label={t("S2kKzP")} value={draft.allChannels ? "all" : "some"}
-        options={[{ value: "some", label: t("vs2T+B") }, { value: "all", label: t("l4Tr7X") }]} onChange={(value) => change({ allChannels: value === "all" })} />}
+        options={[{ value: "some", label: t("vs2T+B"), icon: SelectChannelsIcon }, { value: "all", label: t("l4Tr7X"), icon: AllChannelsIcon }]}
+        onChange={(value) => change({ allChannels: value === "all" })} />}
       <List {...props} channels={channels} kind="channels" />
-    </FormItem>
-    <FormItem title={t(refreshed("RdwKw7", "PX5Eft"))} description={t("zAww7V")}><List {...props} channels={channels} kind="perks" /></FormItem>
-    <PremiumEmoji {...props} />
+    </div></ControlField>
+    <ControlField label={t(refreshed("RdwKw7", "PX5Eft"))} description={t("zAww7V")} disabled={disabled}><div className="creatorTierGroup">
+      <List {...props} channels={channels} kind="perks" /></div></ControlField>
+    <TierEmoji {...props} />
   </>;
 }

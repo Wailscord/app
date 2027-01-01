@@ -1,19 +1,13 @@
 .creatorEmoji { container-type: inline-size; min-width: 0; }
-.creatorEmoji > .fieldContainer .fieldControl { margin-top: 8px; }
+.creatorEmoji > .fieldContainer .fieldControl { margin-top: 16px; }
 .creatorEmoji > [role="alert"] { margin-top: 8px; }
-.creatorEmojiList { margin: 24px 0 0; padding: 0; min-width: 0; border: 0; }
-.creatorEmojiList > legend { margin-bottom: 4px; padding: 0; }
-.creatorEmojiList .emojiTable, .creatorEmojiError { margin-top: 16px; }
-.creatorEmojiError, .creatorEmojiPreview { display: flex; align-items: center; gap: 8px; }
+.creatorEmojiList { margin-top: 24px; }
+.creatorEmojiPreview { display: flex; align-items: center; gap: 8px; }
 .creatorEmojiPreview img { display: block; object-fit: contain; }
 .creatorEmojiPreview { gap: 12px; margin-bottom: 24px; overflow-wrap: anywhere; }
-.creatorEmojiChoices { display: grid; gap: 12px; overflow-wrap: anywhere; }
-.creatorEmojiChoices .checkboxOption { --custom-checkbox-size: 24px; }
-.creatorEmojiChoices .checkboxOption:first-child { margin-bottom: 8px; }
-.creatorEmojiChoices .checkboxOption:nth-child(n + 3)::before {
-  content: "";
-  position: absolute;
-  inset: -6px 0 auto;
-  border-top: 1px solid var(--border-subtle);
-}
-.creatorEmojiArchive { margin-inline-start: 8px; padding: 2px 6px; border-radius: var(--radius-sm); background: var(--background-mod-strong); }
+.creatorEmojiChoices { overflow-wrap: anywhere; }
+.creatorEmojiChoices .checkboxOption { --custom-checkbox-size: 24px; padding: 16px 16px 16px calc(16px + var(--custom-checkbox-text-start)); border-radius: 0; }
+.creatorEmojiChoices .checkboxIndicator { inset-block-start: 16px; inset-inline-start: 16px; }
+.creatorEmojiChoices .checkboxOption:is(:first-child, :hover) { background: var(--background-mod-normal); }
+.creatorEmojiChoices .checkboxOption:nth-child(n + 3)::before { content: ""; position: absolute; inset: 0 16px auto; border-top: 1px solid var(--border-subtle); }
+.creatorEmojiTier { align-items: center; display: flex; justify-content: space-between; margin-inline-start: 8px; }

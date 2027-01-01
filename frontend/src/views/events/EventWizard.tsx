@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Clickable, ConfirmModal, CopyButton, cx, Heading, Modal, RadioGroup, Select, Text, TextArea, TextInput } from "@/components/common";
+import { Button, Clickable, ConfirmModal, cx, Heading, Modal, RadioGroup, Select, Text, TextArea, TextInput, TextButton } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
-import { CalendarIcon, CircleInformationIcon, LocationIcon, StageIcon, StageLockIcon, VoiceLockIcon, VoiceNormalIcon, WarningIcon } from "@/icons";
+import { CalendarIcon, LocationIcon, StageIcon, StageLockIcon, VoiceLockIcon, VoiceNormalIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { getGuildChannels, getEveryoneRole, useCan, useGuild } from "@/stores";
@@ -20,9 +20,12 @@ import { readGuildSpaceImage } from "@/views/guildSpace/images";
 import { ImageCrop } from "@/views/imageCrop/ImageCrop";
 import { openCreateChannelModal } from "@/views/menus/modals";
 import { openModal } from "@/views/menus/shared";
+import { CopyField } from "@/views/guilds/settings/CopyField";
+import { ControlField } from "@/views/guilds/settings/fields";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
+import { InlineNotice } from "@/views/settings/ui";
 import { StageWarningNotice } from "@/views/stage/StageWarning";
-import { EventInfo } from "./GuildEvents";
+import { EventPreview } from "./GuildEvents";
 import { EventSchedule } from "./EventSchedule";
 import { Sparkles } from "./Sparkles";
 import "./eventWizard.css";
@@ -59,11 +62,10 @@ function scheduleError({ kind, start, end }: Draft, revising: boolean) {
 function SpeakingNotice() {
   const { restricted, teen } = useStageAge();
   if (!restricted) return null;
-  const Icon = teen ? CircleInformationIcon : WarningIcon;
-  return <div className="eventWizardNotice" role="status" data-tone={teen ? "info" : "warning"}><Icon size="refresh_sm" /><Text variant="body-sm/medium">
+  return <InlineNotice type={teen ? "info" : "warning"} role="status">
     {tx(teen ? "iWGjcg" : "edpbxy", { hook: (children, key) => teen ? <a key={key} {...contentLink(ageHelp)}>{children}</a> :
       <button key={key} type="button" className="eventWizardLink" onClick={() => openModal((close) => <AgeVerification speaking onClose={close} />)}>{children}</button> })}
-  </Text></div>;
+  </InlineNotice>;
 }
 
 function StageOffer({ guildId }: { guildId: string }) {
@@ -71,14 +73,16 @@ function StageOffer({ guildId }: { guildId: string }) {
   const [hidden, setHidden] = useState(() => readJSON<unknown>(stageOffer, false) === true);
   if (hidden || !guild) return null;
   return <div className="eventStageOffer">
-    <Heading level={3} variant="heading-sm/semibold">{t("Sx8Ezi")}</Heading>
-    <Text variant="body-xs/normal">{t("JUzPhm")}</Text>
-    <Text variant="body-xs/normal">{tx("Vh7rP7", { suggestionsHook: (_, key) => <span key={key} className="eventStageIdeas">
-      {(["GcZzp2", "/NEGrO", "eUbuHL", "sCAZeI"] as const).map((idea) => <span key={idea}>{t(idea)}</span>)}
-    </span> })}</Text>
+    <div>
+      <Heading level={3} variant="heading-sm/semibold">{t("Sx8Ezi")}</Heading>
+      <Text variant="body-xs/normal">{t("JUzPhm")}</Text>
+      <Text variant="body-xs/normal">{tx("Vh7rP7", { suggestionsHook: (_, key) => <span key={key} className="eventStageIdeas">
+        {(["GcZzp2", "/NEGrO", "eUbuHL", "sCAZeI"] as const).map((idea) => <span key={idea}>{t(idea)}</span>)}
+      </span> })}</Text>
+    </div>
     <div className="eventStageOfferActions">
       <Button size="small" variant="secondary" onClick={() => openCreateChannelModal(guild)}>{t("X/3SyA")}</Button>
-      <Button size="small" variant="link" onClick={() => { writeJSON(stageOffer, true); setHidden(true); }}>{t("5E9SB9")}</Button>
+      <TextButton variant="secondary" textVariant="body-sm/medium" onClick={() => { writeJSON(stageOffer, true); setHidden(true); }}>{t("5E9SB9")}</TextButton>
     </div>
   </div>;
 }
@@ -95,15 +99,13 @@ function ChannelChoice({ kind, channels, value, disabled, select }: {
 }) {
   const label = t(kind === Stage ? "S7GjDz" : "7RYWCP");
   const chosen = channels.find((channel) => channel.id === value);
-  return <div className="eventWizardField">
-    <Text variant="body-md/medium">{label}</Text>
+  return <ControlField label={label} required disabled={disabled} helperText={chosen && !everyoneSees(chosen) ? t("F3bDaX") : undefined}>
     <Select aria-label={label} disabled={disabled} value={value} onChange={select} options={channels.map((channel) => {
       const open = everyoneSees(channel);
       const Icon = kind === Stage ? open ? StageIcon : StageLockIcon : open ? VoiceNormalIcon : VoiceLockIcon;
-      return { value: channel.id, label: <span className="events-line"><Icon size="xs" />{channel.name}</span> };
+      return { value: channel.id, label: <span className="events-line"><Icon size="md" />{channel.name}</span> };
     })} />
-    {chosen && !everyoneSees(chosen) && <Text variant="body-sm/normal" color="text-subtle">{t("F3bDaX")}</Text>}
-  </div>;
+  </ControlField>;
 }
 
 function LocationStep({ guildId, draft, locations, active, update }: {
@@ -126,12 +128,14 @@ function LocationStep({ guildId, draft, locations, active, update }: {
     ({ value: String(value), label, description: available ? description : value === External ? t("HeF1kV") : empty, icon: Icon, disabled: !available });
   return <>
     <StepTitle title={t("DC+Qm8")} subtitle={t("IwmXLP")} />
+    <div>
     <RadioGroup aria-label={t("DC+Qm8")} value={String(kind ?? "")} disabled={active} onChange={choose} options={[
       ...(community ? [option(Stage, t("EErMzA"), stages.length > 0, t("LgALpp"), StageIcon)] : []),
       option(Voice, t("BVZqJl"), voices.length > 0, t("EV//4f"), VoiceNormalIcon),
       option(External, t("w7ipbz"), external, t("DYxrHm"), LocationIcon),
     ]} />
-    {active && <Text variant="body-sm/normal" color="text-subtle">{t("yutP5U")}</Text>}
+    {active && <Text className="eventWizardHint" variant="body-xs/normal" color="text-subtle">{t("yutP5U")}</Text>}
+    </div>
     {kind === External && <TextInput autoFocus required label={t("yx785A")} placeholder={t("mkCMia")} maxLength={100} value={draft.location}
       onChange={(location) => update({ location })} />}
     {(kind === Stage || kind === Voice) && <ChannelChoice kind={kind} channels={kind === Stage ? stages : voices} value={draft.channelId}
@@ -141,10 +145,10 @@ function LocationStep({ guildId, draft, locations, active, update }: {
   </>;
 }
 
-function StepTitle({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
+function StepTitle({ title, subtitle }: { title: string; subtitle: ReactNode }) {
   return <div className="eventWizardTitle">
     <Heading variant="heading-xl/semibold">{title}</Heading>
-    {subtitle && <Text variant="body-sm/normal" color="text-subtle">{subtitle}</Text>}
+    <Text variant="body-sm/normal" color="text-subtle">{subtitle}</Text>
   </div>;
 }
 
@@ -205,13 +209,13 @@ function PreviewStep({ guildId, draft, event, error }: { guildId: string; draft:
   };
   const Icon = draft.kind === External ? LocationIcon : draft.kind === Stage ? StageIcon : VoiceNormalIcon;
   return <>
-    <div className="events-card eventWizardPreview">
-      {draft.image && <img alt="" className="events-cover" src={draft.image} />}
-      <EventInfo event={preview} details={false} />
+    <div className="eventWizardPreview"><EventPreview event={preview} image={draft.image} /></div>
+    <div className="eventWizardReview">
+      <Heading variant="heading-xl/semibold">{t("yBsFE3")}</Heading>
+      <Text variant="body-md/normal" color="text-subtle">{draft.kind === External ? t("KDPFi9") : tx("f55NX0", {
+        channelName: channel?.name ?? "", channelHook: (children, key) => <span key={key} className="eventWizardPlace"><Icon size="custom" width={20} height={20} />{children}</span>,
+      })}</Text>
     </div>
-    <StepTitle title={t("yBsFE3")} subtitle={draft.kind === External ? t("KDPFi9") : tx("f55NX0", {
-      channelName: channel?.name ?? "", channelHook: (children, key) => <span key={key} className="eventWizardPlace"><Icon size="xs" />{children}</span>,
-    })} />
     {error && <Text role="alert" variant="body-xs/normal" color="text-feedback-critical">{error}</Text>}
   </>;
 }
@@ -231,10 +235,7 @@ function ShareStep({ event, vanity, close }: { event: ScheduledEvent; vanity?: s
       <Sparkles><span className="eventWizardBadge"><CalendarIcon size="custom" width={30} height={30} role="img" aria-label={t("uxFcqu")} /></span></Sparkles>
       <Heading variant="heading-xl/semibold">{t("UzNv7u")}</Heading>
       <Text variant="body-md/normal">{t("UetJjH")}</Text>
-      <div className="inviteRow">
-        <TextInput readOnly aria-label={t("Sx/qvk")} value={hidden ? t("6HzNgZ") : link ?? ""} />
-        <CopyButton text={link ?? ""} label={t("OpuAlK")} variant="brand" size="small" />
-      </div>
+      <CopyField value={link ?? ""} hiddenText={hidden ? t("6HzNgZ") : undefined} label={t("Sx/qvk")} />
       {!vanity && <Text variant="body-xs/normal">{t("T96qss", { numDays: 7 })}</Text>}
     </div>
   </Modal>;
@@ -280,12 +281,12 @@ export function EventWizard({ guildId, event, locations, onClose, onSave }: {
   function next() {
     if (!ready) return;
     if (step < 2) return setStep(step + 1);
-    if (event?.recurrence_rule) setConfirming(true);
+    if (event && draft.repeat !== "none" && (draft.start !== initial.start || draft.end !== initial.end || draft.repeat !== initial.repeat)) setConfirming(true);
     else void save();
   }
   if (created) return <ShareStep event={created} vanity={guild?.vanity_url_code} close={() => onSave(created.id)} />;
-  return <Modal aria-label={t(event ? "Rgy2dU" : "60lJ0C")} className="eventWizard" onClose={onClose} dismissable={!busy} footer={<>
-    {step > 0 && <Button variant="link" className="eventWizardBack" disabled={busy} onClick={() => setStep(step - 1)}>{t("13/7kX")}</Button>}
+  return <Modal aria-label={t(event ? "Rgy2dU" : "60lJ0C")} className="eventWizard" onClose={onClose} dismissable={!busy}
+    footerInput={step > 0 && <TextButton variant="secondary" textVariant="body-sm/medium" disabled={busy} onClick={() => setStep(step - 1)}>{t("13/7kX")}</TextButton>} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
     <Button disabled={!ready} submitting={busy} onClick={next}>{t(step < 2 ? "PDTjLN" : event ? "e5VEcE" : "60lJ0C")}</Button>
   </>}>
