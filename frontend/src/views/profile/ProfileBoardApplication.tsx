@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ContextMenu, MenuItem, Text, type MenuPosition } from "@/components/common";
 import { canonicalGameId, canOpenGameProfile, gameIsRestricted, type ApplicationRecord, type GameRecord } from "@/discord/games";
 import { t, useLocale } from "@/i18n";
-import { FlagIcon, GameControllerIcon, MoreHorizontalIcon } from "@/icons";
+import { FlagIcon, GameControllerIcon, MoreHorizontalIcon, RetryIcon } from "@/icons";
 import { parserFor, RULES } from "@/markdown/parser";
 import { MarkdownNodes } from "@/markdown/render";
 import { proxied } from "@/platform/native";
@@ -246,6 +246,8 @@ function AppBottom({ surface, fields }: { surface: Surface; fields: WidgetFields
   </div></div>;
 }
 
+export interface WidgetRefresh { pending: boolean; run(): void }
+
 interface AppProps {
   widget: ProfileWidget;
   footer?: (application: ApplicationRecord) => ReactNode;
@@ -253,6 +255,7 @@ interface AppProps {
   title: (name: ReactNode) => ReactNode;
   profile?: Profile;
   passive?: boolean;
+  refresh?: WidgetRefresh;
   report?: (application: ApplicationRecord) => void;
 }
 
@@ -270,18 +273,18 @@ export function useWidgetConfig(id: string | undefined) {
   return result?.id === id ? result?.config : undefined;
 }
 
-function AppSurface({ widget, title, profile, passive, report, application, game, footer }: AppProps & { application: ApplicationRecord; game?: GameRecord }) {
+function AppSurface({ widget, title, profile, passive, report, refresh, application, game, footer }: AppProps & { application: ApplicationRecord; game?: GameRecord }) {
   const viewer = useCurrentUser();
   const id = application.id;
   const config = useWidgetConfig(id);
   if (!profile || !config || !viewer) return null;
   const open = !passive && game && canOpenGameProfile(game, viewer.nsfw_allowed) ? () => openGameProfile(game.id, { game }) : undefined;
-  return <ApplicationWidget application={application} name={widgetName(widget)} config={config} profile={profile} title={title} open={open}
+  return <ApplicationWidget application={application} name={widgetName(widget)} config={config} profile={profile} title={title} open={open} refresh={refresh}
     report={report && (() => report(application))} footer={footer?.(application)} />;
 }
 
-export function ApplicationWidget({ application, name: label, config, profile = {}, title, open, report, footer }: {
-  footer?: ReactNode;
+export function ApplicationWidget({ application, name: label, config, profile = {}, title, open, report, refresh, footer }: {
+  footer?: ReactNode; refresh?: WidgetRefresh;
   application: ApplicationRecord; name?: ReactNode; config: WidgetConfig; profile?: Profile; title?: AppProps["title"]; open?: () => void; report?: () => void;
 }) {
   const [menu, setMenu] = useState<MenuPosition>();
@@ -300,12 +303,13 @@ export function ApplicationWidget({ application, name: label, config, profile = 
     <div className="up-boardAppTop">
       {title && <div className="up-boardAppHeader">
         {title(open ? <button className="up-boardLink wc-focus-ring" type="button" onClick={open}>{name}</button> : name)}
-        {(open || report) && <button className="up-boardMenu wc-focus-ring" type="button" aria-label={t("xpSHSk")} aria-haspopup="menu" aria-expanded={!!menu} onClick={(event) => {
+        {(open || report || refresh) && <button className="up-boardMenu wc-focus-ring" type="button" aria-label={t("xpSHSk")} aria-haspopup="menu" aria-expanded={!!menu} onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
           setMenu({ x: rect.right, y: rect.top });
         }}><MoreHorizontalIcon size="sm" color="currentColor" /></button>}
         {menu && <ContextMenu position={menu} className="up-boardAppMenu" onClose={() => setMenu(undefined)} aria-label={t("xpSHSk")}>
           {open && <MenuItem id="view-game-profile" icon={GameControllerIcon} label={t("ajHoOr")} action={open} />}
+          {refresh && <MenuItem id="application-widget-refresh" icon={RetryIcon} label={t("wzzjk9")} disabled={refresh.pending} action={refresh.run} />}
           {report && <MenuItem id="flag-widget" icon={FlagIcon} color="danger" label={t("D4GvHE")} action={report} />}
         </ContextMenu>}
       </div>}

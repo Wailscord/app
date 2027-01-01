@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Text, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { navigate } from "@/router";
 import { GiftStep } from "@/screens/AppShell/shopCheckout/GiftCustomization";
@@ -7,7 +8,6 @@ import { storeAssetURL } from "@/utils/cdn";
 import { billingMoney } from "@/views/billing/data";
 import { GiftEffects } from "@/views/billing/gifting/GiftOptions";
 import "@/views/billing/gifting/nitroGift.css";
-import { InlineNotice } from "@/views/settings/ui";
 import { GameCommerceCheckout } from "./Checkout";
 import { pendingGamePurchase, storefrontPrice, type CommerceSKU, type Effects, type GiftDelivery, type StorefrontPricing } from "./data";
 

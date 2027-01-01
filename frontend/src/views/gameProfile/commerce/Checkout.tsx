@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Anchor, Avatar, Button, Checkbox, CopyButton, Heading, Modal, Select, Spinner, Text, TextBadge, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, type MessageKey } from "@/i18n";
 import { storeAssetURL, userAvatarURL } from "@/utils/cdn";
 import { displayName } from "@/utils/names";
@@ -7,7 +8,6 @@ import { canApplyShopProduct, Kind, type ShopProduct } from "@/stores/actions/sh
 import { PromotionTag } from "@/screens/AppShell/PromotionTag";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
 import { openSettings } from "@/views/settings";
-import { InlineNotice } from "@/views/settings/ui";
 import { useStreamerMode } from "@/views/settings/streamerMode";
 import { DiscordAPIError, sendMessage } from "@/stores/actions/messages";
 import { billingError, billingMoney, billingSessionId } from "@/views/billing/data";

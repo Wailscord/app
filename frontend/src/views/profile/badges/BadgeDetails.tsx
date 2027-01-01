@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Anchor, Button, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { t, tx } from "@/i18n";
 import { ExperimentalEpicIcon, ExperimentalMythicIcon, ExperimentalRareIcon, LockIcon } from "@/icons";
@@ -12,7 +13,7 @@ import { useExperimentBucket } from "@/stores/experiments";
 import { useCurrentUser } from "@/stores/user";
 import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import { openSettings } from "@/views/settings/store";
-import { InlineNotice } from "@/views/settings/ui";
+import { openVoid } from "../void/open";
 import { BadgeComparison, comparable } from "./BadgeComparison";
 import { badgeArt, badgeId, badgeTier, obtainedAt, progressMeter, type BadgeMeter, type DirectoryBadge } from "./directory";
 
@@ -65,13 +66,14 @@ function Progress({ meter }: { meter: BadgeMeter }) {
   </div>;
 }
 
-function actionFor(badge: DirectoryBadge, upgrade: boolean, onGift: () => void) {
+function actionFor(badge: DirectoryBadge, upgrade: boolean, voidEnabled: boolean, onGift: () => void) {
   switch (badge.badge_id) {
     case badgeId.staff: return { label: t("q7A8hP"), run: () => openContentLink("https://discord.com/careers") };
     case badgeId.nitro: return { label: upgrade ? t("uKFeS1") : badge.owned ? t("xGjjkd") : t("BTxm69"), run: () => navigate("/store") };
     case badgeId.booster: return { label: badge.owned ? t("VMvz3m") : t("xFVZeU"), run: () => openSettings("server-boost") };
     case badgeId.quests: return { label: t("swICIT"), run: () => navigate("/quest-home") };
     case badgeId.orbs: return { label: t("fG3RIg"), run: () => navigate("/shop?tab=orbs") };
+    case badgeId.void: return voidEnabled ? { label: t("IKc5D7"), run: openVoid } : undefined;
     case badgeId.gifting: return { label: t("nUA/JW"), run: onGift };
   }
 }
@@ -101,7 +103,7 @@ export function BadgeDetails({ badge, session, panelId, close, unread, retry, on
   const hasTiers = tiers != null && tiers.length > 0;
   const description = id === badgeId.void && !voidEnabled ? undefined : upgrade ? t("qkwSSp")
     : viewer?.owned && viewer.tiers?.length && viewer.next_tier == null ? t("jY5xAL") : viewer?.description ?? badge.description;
-  const action = id === badgeId.gifting && blocked ? undefined : actionFor(viewer ?? { ...badge, owned: false }, upgrade, onGift);
+  const action = id === badgeId.gifting && blocked ? undefined : actionFor(viewer ?? { ...badge, owned: false }, upgrade, voidEnabled, onGift);
   function leave(run: () => void) {
     try { session.assertCurrent(); } catch { close(); return; }
     if (run !== onGift) close();

@@ -27,7 +27,7 @@ export interface CommerceSKU {
 }
 export interface StorefrontAsset { id: string; mime_type: string }
 export interface StoreListing { id: string; sku: CommerceSKU; published?: boolean; summary?: string; description?: string; assets?: StorefrontAsset[] }
-export interface StorefrontPromotion { id: string; flavor?: string; ends_at?: string | null; storefront?: { header_text?: string }; pdp?: { label?: string; tooltip?: string }; checkout?: { label?: string; tooltip?: string } }
+export interface StorefrontPromotion { id: string; flavor?: string; ends_at?: string | null; storefront?: { header_text?: string }; pdp?: { label?: string; tooltip?: string }; checkout?: { label?: string; tooltip?: string }; vc_stream?: { label?: string | null; tooltip?: string | null; icon?: string | null } | null }
 export interface StorefrontPage { title?: string; sku_ids: string[]; sections?: { title?: string; sku_ids: string[] }[]; leaderboard?: { title?: string; description?: string; background_image_asset_id?: string } }
 export interface StorefrontPricing {
   sku_price_map: Record<string, { pricing_result_id: string; storefront_promotion_ids?: string[]; offer_result_ids?: string[] }>;
@@ -147,6 +147,8 @@ function assertStorefront(value: unknown, applicationId: string): asserts value 
       if (!record(promotion) || typeof promotion.id !== "string" || !optionalText(promotion.flavor) || !optionalText(promotion.ends_at)) return invalid();
       if (promotion.storefront != null && (!record(promotion.storefront) || !optionalText(promotion.storefront.header_text))) return invalid();
       if (promotion.pdp != null && (!record(promotion.pdp) || !optionalText(promotion.pdp.label) || !optionalText(promotion.pdp.tooltip))) return invalid();
+      if (promotion.vc_stream != null && (!record(promotion.vc_stream) || !optionalText(promotion.vc_stream.label) || !optionalText(promotion.vc_stream.tooltip) ||
+        !optionalText(promotion.vc_stream.icon))) return invalid();
     }
   }
   if (value.storefront_pricing != null) assertStorefrontPricing(value.storefront_pricing);

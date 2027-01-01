@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, ContextMenu, Heading, MenuCheckboxItem, MenuGroup, MenuRadioItem, Popout, Spinner, Text, TextInput, Tooltip, cx, useEscapeLayer, useRestoreFocus } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { canOpenGameProfile, gameIsRestricted, type GameRecord } from "@/discord/games";
 import { t, useLocale } from "@/i18n";
 import { DragIcon, MagnifyingGlassIcon, PlusLargeIcon, PlusMediumIcon, QuoteIcon, TrashIcon, UnknownGameIcon, XSmallIcon } from "@/icons";
@@ -10,7 +11,6 @@ import { getCurrentUserId, useCurrentUser } from "@/stores/user";
 import { GamePlatforms } from "@/views/gameProfile/GamePlatforms";
 import { openGameProfile } from "@/views/gameProfile/open";
 import { hideInstantInvites, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
-import { InlineNotice } from "@/views/settings/ui";
 import { canAddBoardGame, gameLimits, type BoardGames } from "./boardDraft";
 import { getBoardPickerGame, useGamePickerSearch, type PickerGame } from "./boardGameSearch";
 import { boardGameAsset } from "./boardMedia";

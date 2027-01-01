@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Modal, Spinner } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t } from "@/i18n";
 import { OrbsIcon } from "@/icons";
 import { BillingOrderNotice, useBillingError } from "@/views/billing/BillingNotice";
@@ -7,7 +8,6 @@ import { refreshOrbBalance } from "@/stores/orbs";
 import type { ShopProduct } from "@/stores/actions/shop";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
 import { CheckoutItem, CheckoutTotal } from "@/views/billing/OrderSummary";
-import { InlineNotice } from "@/views/settings/ui";
 import { GameCommerceReceipt, itemKind } from "./Checkout";
 import { guardCheckout } from "./data";
 import { OrbPurchase, pendingOrbPurchase } from "./orbs";

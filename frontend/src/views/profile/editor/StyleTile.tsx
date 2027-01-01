@@ -34,14 +34,15 @@ function Frame({ label, shape, disabled, invalid, clear, children }: { label: st
 
 interface TileProps {
   label: string; action: string; value: string; hint?: string; shape?: Shape; disabled?: boolean; clear?: Clear; empty?: boolean; overlay?: boolean; invalid?: boolean;
-  open?(): void; popup?: ComponentProps<typeof Popout>["renderPopout"]; children?: ReactNode;
+  open?(): void; interact?(active: boolean): void; popup?: ComponentProps<typeof Popout>["renderPopout"]; children?: ReactNode;
 }
 
-export function StyleTile({ label, action, value, hint, shape = "square", disabled, clear, empty, overlay, invalid, open, popup, children }: TileProps) {
+export function StyleTile({ label, action, value, hint, shape = "square", disabled, clear, empty, overlay, invalid, open, interact, popup, children }: TileProps) {
   const id = useId();
   const button = <button type="button" className="pe-tileButton wc-focus-ring" aria-label={action} aria-describedby={id} aria-haspopup="dialog" onClick={open} />;
   return <Frame label={label} shape={shape} disabled={disabled} invalid={invalid} clear={clear}>
-    <div className="pe-tileInner">
+    <div className="pe-tileInner" onMouseEnter={interact && (() => interact(true))} onMouseLeave={interact && (() => interact(false))}
+      onFocus={interact && (() => interact(true))} onBlur={interact && (() => interact(false))}>
       <span id={id} className="hiddenVisually">{t("kzUdSh", { value })} {hint}</span>
       <div className="pe-tilePreview">{children}</div>
       {popup ? <Popout renderPopout={popup}>{button}</Popout> : button}

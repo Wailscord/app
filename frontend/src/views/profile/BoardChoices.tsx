@@ -3,7 +3,7 @@ import { Button, Heading, Modal, NewBadge, SearchBar, Spinner, TabBar, Text, Too
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { showToast } from "@/extensions/registry";
 import { t, tx, useLocale } from "@/i18n";
-import { CheckmarkSmallIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, CirclePlusIcon, ExperimentalGameControllerLinkIcon, LinkIcon, MagicWandIcon, PlusSmallIcon, XSmallIcon } from "@/icons";
+import { CheckmarkSmallIcon, ClipsIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, CirclePlusIcon, ExperimentalGameControllerLinkIcon, LinkIcon, MagicWandIcon, PlusSmallIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useGameRecord } from "@/stores/actions/statusGames";
 import { loadApplication } from "@/stores/applications";
@@ -16,10 +16,12 @@ import { useCurrentUser } from "@/stores/user";
 import { setting, useUserSetting } from "@/stores/userSettings";
 import { applicationIconURL, cdnSize } from "@/utils";
 import { snowflake } from "@/utils/snowflake";
+import { useClipCapture } from "@/views/clips/capture";
 import { ClipStill } from "@/views/clips/ClipStill";
 import { clipSession, useClipLibrary, type LocalClip } from "@/views/clips/library";
 import { MakeYourOwn } from "@/views/conjure/ContextComposer";
 import { useProjectAccess, useProjectSessionKey } from "@/views/conjure/projects";
+import { openSettings } from "@/views/settings/store";
 import { hideInstantInvites, hidePersonalInformation, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
 import { boardChoices, choiceKey, useApplicationChoices, type AppChoice, type BoardOptions, type Choice } from "./boardChoicesData";
 import { boardKey, canAddBoardGame } from "./boardDraft";
@@ -45,6 +47,7 @@ type Size = "default" | "small" | "compact";
 const clipArt = "https://cdn.discordapp.com/assets/content/6cc055e03471551fd9f2adb7929f6dbfb04ef4acd6923662ab7797742136dd2d.webp";
 const suggestionsId = DiscoveryContent.USER_PROFILE_WIDGET_SUGGESTIONS;
 const offerId = DiscoveryContent.APP_WIDGET_V2_PROFILE_UPSELL_SUGGESTED;
+const clipsBadge = DiscoveryContent.CLIPS_PROFILE_WIDGET_NUX_BADGE;
 const limit = 10;
 
 const tiles = {
@@ -78,8 +81,8 @@ function AppArt({ choice }: { choice: Pick<AppChoice, "app" | "config"> }) {
   </span>;
 }
 
-function Tile({ name, label, size, disabled, busy, onClick, icon, link, children, footer, highlighted }: {
-  highlighted?: boolean;
+function Tile({ name, label, size, disabled, busy, onClick, icon, link, children, footer, footerIcon: FooterIcon = ExperimentalGameControllerLinkIcon, highlighted, fresh }: {
+  highlighted?: boolean; fresh?: boolean; footerIcon?: typeof LinkIcon;
   name: string; label: string; size: Size; disabled: boolean; busy?: boolean; onClick: () => void;
   icon?: string; link?: boolean; children: ReactNode; footer?: ReactNode;
 }) {
@@ -90,11 +93,11 @@ function Tile({ name, label, size, disabled, busy, onClick, icon, link, children
     <button type="button" className="up-choiceButton wc-focus-ring" disabled={disabled || busy} aria-label={label} aria-busy={!!busy} onClick={onClick}>
       {children}
       <span className="up-choiceOverlay">
-        {busy ? <Spinner /> : <Icon size="md" color="currentColor" />}
+        {busy ? <Spinner /> : fresh ? <NewBadge /> : <Icon size="md" color="currentColor" />}
         <span>{!compact && image}<Text tag="span" variant={compact && icon ? "body-sm/semibold" : "body-md/medium"} lineClamp={2} color={compact ? "text-default" : "text-strong"}>{name}</Text>{compact && image}{highlighted && <NewBadge />}</span>
       </span>
     </button>
-    {size === "default" && footer && <div className="up-choiceFooter"><ExperimentalGameControllerLinkIcon size="xs" color="currentColor" />
+    {size === "default" && footer && <div className="up-choiceFooter"><FooterIcon size="xs" color="currentColor" />
       <Text variant="body-sm/medium" color="text-subtle">{footer}</Text></div>}
   </div>;
 }
@@ -110,9 +113,20 @@ function ClipArt() {
   </span>;
 }
 
+function ClipsTile({ size, disabled, add }: { size: Size; disabled: boolean; add(): void }) {
+  const fresh = useDiscoveryContent(clipsBadge);
+  const { available } = useClipLibrary();
+  const off = useClipCapture((state) => state.phase === "off");
+  const footer = available && off && tx("iw6BvM", {
+    $link: (children, key) => <button key={key} type="button" className="wc-focus-ring" onClick={() => openSettings("clips")}>{children}</button>,
+  });
+  return <Tile name={t("zY8Ghg")} label={t("7AVpta")} size={size} disabled={disabled} fresh={fresh} footer={footer} footerIcon={ClipsIcon}
+    onClick={() => { if (fresh) void dismissDiscoveryContent(clipsBadge).catch(() => undefined); add(); }}><ClipArt /></Tile>;
+}
+
 type OptionProps<T> = Actions & { choice: T; size: Size };
 function InterestTile({ choice, size, add, disabled }: OptionProps<BoardOptions["interests"][number]>) {
-  if (choice === "clips_gallery") return <Tile name={t("zY8Ghg")} label={t("7AVpta")} size={size} disabled={disabled} onClick={() => add(choice)}><ClipArt /></Tile>;
+  if (choice === "clips_gallery") return <ClipsTile size={size} disabled={disabled} add={() => add(choice)} />;
   const tile = tiles[choice];
   return <Tile name={t(tile.name)} label={t(tile.label)} size={size} disabled={disabled} onClick={() => add(choice)}>
     <span className="up-choiceArt" aria-hidden>

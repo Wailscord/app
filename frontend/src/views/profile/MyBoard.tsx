@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button, ContextMenu, MenuItem, Modal, Popout, Text, Tooltip, cx } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { User } from "@/discord/types";
@@ -23,6 +23,7 @@ import { BoardApplication, useBoardIdentities } from "./ProfileBoardApplication"
 import { BoardClips } from "./ProfileBoardClips";
 import { widgetName } from "./profileContent";
 import { useBoardOrder } from "./useBoardOrder";
+import { useWidgetRefresh } from "./widgetRefresh";
 import "./myBoard.css";
 
 interface Props {
@@ -46,6 +47,11 @@ function hint(data: ProfileWidget["data"]) {
   if (data.games.length) return data.type === "favorite_games" ? t("wiXdEa") : t("zR1+0/", { numGames: gameLimits[data.type] });
 }
 
+function OwnApplication(props: ComponentProps<typeof BoardApplication>) {
+  const refresh = useWidgetRefresh(props.applicationId);
+  return <BoardApplication {...props} refresh={refresh} />;
+}
+
 function Card({ user, editor, widget, identities, library, hidden, preview = false }: CardProps & { preview?: boolean }) {
   const [actions, setActions] = useState<HTMLSpanElement | null>(null);
   const headingId = useId();
@@ -59,7 +65,7 @@ function Card({ user, editor, widget, identities, library, hidden, preview = fal
   </div>{!preview && <span ref={setActions} />}</div>;
   const edit = (next: ProfileWidget["data"]) => editor.edit(widget, next);
   if (application) return <section className="up-boardWidget up-boardApp" aria-label={t("EKR8Ps")}>
-    {!hidden && <BoardApplication widget={widget} applicationId={data.application_id} profile={identities?.get(data.application_id)} title={heading} />}
+    {!hidden && <OwnApplication widget={widget} applicationId={data.application_id} profile={identities?.get(data.application_id)} title={heading} />}
     <div className="up-boardAppFallback"><Text variant="body-sm/medium">{t("EKR8Ps")}</Text><Text variant="body-sm/normal" color="text-subtle">{t("Yrz9rv")}</Text></div>
     {!hidden && !preview && identities && <BoardAppStatus applicationId={data.application_id} hasData={identities.has(data.application_id)} />}
   </section>;

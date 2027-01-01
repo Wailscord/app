@@ -18,6 +18,7 @@ import { CallStats, useCallStats } from "./CallStats";
 import { billingMoney } from "@/views/billing/data";
 import type { CommerceSKU, Storefront } from "./data";
 import { fetchGiftRecommendations, useGameStorefront, useStorefrontConfig } from "./store";
+import { DealBadge, GiftPromotion } from "./GiftPromotion";
 import { ProductDialog } from "./index";
 import { CardPrice, cardPrices, type ProductSelection } from "./ProductCard";
 import "@/views/profile/profileWishlist.css";
@@ -94,16 +95,41 @@ function SmallItem({ sku, user, own, wished, select }: ItemProps) {
   </div>;
 }
 
-function useGiftItems(applicationId: string, userId: string) {
+function useGiftItems(applicationId: string, userId: string, count = 8) {
   const [items, setItems] = useState<Awaited<ReturnType<typeof fetchGiftRecommendations>>>();
   useEffect(() => {
     let mounted = true;
     setItems(undefined);
     void loadApplication(applicationId).catch(() => {});
-    fetchGiftRecommendations(applicationId, userId, 8).then((value) => { if (mounted) setItems(value); }, () => { if (mounted) setItems([]); });
+    fetchGiftRecommendations(applicationId, userId, count).then((value) => { if (mounted) setItems(value); }, () => { if (mounted) setItems([]); });
     return () => { mounted = false; };
-  }, [applicationId, userId]);
+  }, [applicationId, userId, count]);
   return items;
+}
+
+type GiftItem = Awaited<ReturnType<typeof fetchGiftRecommendations>>[number];
+const mixedSources = (items?: GiftItem[]) => !!items?.some(({ wished }) => wished) && items.some(({ wished }) => !wished);
+
+export function ActivityGifts({ userId, gameId }: { userId: string; gameId: string }) {
+  const shops = useStorefrontConfig()?.value?.storefronts;
+  const shop = shops?.findLast((entry) => entry.application_id === gameId || entry.game_id === gameId)?.application_id;
+  return shop ? <GiftRow userId={userId} applicationId={shop} /> : null;
+}
+
+function GiftRow({ userId, applicationId }: { userId: string; applicationId: string }) {
+  const user = useUser(userId), own = useCurrentUser()?.id === userId;
+  const { resource } = useGameStorefront(applicationId), storefront = resource?.value;
+  const items = useGiftItems(applicationId, userId, 2);
+  const [selection, select] = useState<ProductSelection>();
+  const mixed = mixedSources(items), ready = items && storefront;
+  if (!user || items && (!items.length || !storefront && resource?.error)) return null;
+  return <div className="callGiftRow">
+    <div><Text variant="body-xs/medium" color="text-muted">{t(items?.length && items.every(({ wished }) => wished) ? "7lZ31J" : "BCi1gT")}</Text>
+      <DealBadge storefront={storefront} /></div>
+    {ready ? <div className="callGiftRowItems">{items.map(({ sku, wished }) => <SmallItem key={sku.id} storefront={storefront} sku={sku} user={user} own={own}
+      wished={mixed && wished} select={select} />)}</div> : <div className="callGiftRowLoading"><Spinner /></div>}
+    {selection && storefront && <ProductDialog storefront={storefront} selection={selection} select={select} giftRecipientId={own ? undefined : userId} />}
+  </div>;
 }
 
 function GiftItems({ userId, applicationId, featured, close }: { userId: string; applicationId: string; featured?: boolean; close(): void }) {
@@ -112,7 +138,7 @@ function GiftItems({ userId, applicationId, featured, close }: { userId: string;
   const application = useApplications(() => getApplication(applicationId)), icon = useIcon(applicationId);
   const items = useGiftItems(applicationId, userId);
   const [selection, select] = useState<ProductSelection>();
-  const mixed = !own && !!items?.some(({ wished }) => wished) && items.some(({ wished }) => !wished);
+  const mixed = !own && mixedSources(items);
   const row = (entry: { sku: CommerceSKU; wished: boolean }) => storefront && user && { storefront, user, own, select, sku: entry.sku, wished: mixed && entry.wished };
   const lead = featured ? items?.[0] : undefined, first = lead && row(lead);
   const rest = featured ? items?.slice(1, 7) : items;
@@ -122,6 +148,7 @@ function GiftItems({ userId, applicationId, featured, close }: { userId: string;
       <div><Text tag="h2" variant="body-md/normal">{own ? t("kv4lSp") : t("YwV901", { username: user ? displayName(user) : userId })}</Text>
         <Text variant="body-sm/medium" color="text-subtle">{t(own ? "vzZoSF" : "SSgrne")}</Text></div>
     </div>
+    <GiftPromotion storefront={storefront} />
     {!items || !storefront ? <div className="callGiftState"><Spinner /></div> : !items.length ? <div className="callGiftState" role="status">
       <img src={proxied(failedArt)} alt="" /><Text variant="body-lg/normal" color="text-subtle">{t("rTU7/z")}</Text></div> : <>
       {first && <FeaturedItem {...first} />}

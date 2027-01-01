@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Anchor, Avatar, Button, NewBadge, Select, Text, TextBadge, Tooltip } from "@/components/common";
+import { Anchor, Avatar, Button, NewBadge, Select, Text, TextBadge, Tooltip, cx } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { ArrowSmallLeftIcon, DiceIcon, DoubleChevronSmallRightIcon, EyeIcon, LockIcon, NitroWheelIcon, PaintbrushThinIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
@@ -7,6 +7,8 @@ import { navigate } from "@/router";
 import { refreshed } from "@/stores/copyRefresh";
 import { readJSON, writeJSON } from "@/stores/core";
 import { DiscoveryContent, useDiscoveryContentDismissed } from "@/stores/discovery";
+import { itemImage } from "@/stores/actions/shop";
+import { useCollectiblePreview } from "@/stores/collectiblePreviews";
 import { useGuilds } from "@/stores/guild";
 import { getMember, useMemberStore } from "@/stores/member";
 import { useSelectedGuildId } from "@/stores/selected";
@@ -85,15 +87,18 @@ function WearTile({ own, kind, disabled }: { own: MyProfile; kind: 0 | 1 | 2 | 3
   const sku = form.wear.selected[kind], main = guild && form.main[kind];
   const equipped = useCollectible(kind, sku), fallback = useCollectible(kind, sku ? null : main);
   const copy = wear[kind];
-  const image = (equipped ?? fallback)?.image;
+  const [active, setActive] = useState(false);
+  const sample = useCollectiblePreview(kind, !sku && !main && !disabled, active);
+  const image = sample ? itemImage(sample, kind === 0) : (equipped ?? fallback)?.image;
+  const sampled = sample && "pe-sample";
   const light = useSyncExternalStore(subscribeAppearance, getEffectiveTheme, () => "dark") === "light";
-  return <StyleTile label={t(copy.label)} action={t(copy.action)} shape={kind === 2 ? "bar" : "square"} disabled={disabled} empty={!sku && !main} open={() => own.pick(kind)}
+  return <StyleTile label={t(copy.label)} action={t(copy.action)} shape={kind === 2 ? "bar" : "square"} disabled={disabled} empty={!sku && !main} open={() => own.pick(kind)} interact={setActive}
     value={sku ? wearValue(kind, draft?.wear?.[kind]?.name ?? equipped?.name, !!draft?.wear?.[kind]) : t("3Xph0/")}
     hint={!sku && main ? inherited(wearValue(kind, fallback?.name, false)) : undefined}
     clear={sku ? { type: main ? "reset" : "remove", label: t(main ? copy.reset : copy.remove), run: () => own.edit({ wear: { ...draft?.wear, [kind]: null } }) } : undefined}>
-    {kind === 2 ? image && <img alt="" src={image} className="pe-fill" /> :
-      kind === 0 ? <div className="pe-decoration" data-empty={!image || undefined}><Avatar size={72} src={own.look.avatar} decoration={image} aria-hidden /></div> :
-      <div className={kind === 1 ? "pe-effect" : "pe-frame"} data-empty={!image || undefined}><img alt="" src={proxied(light ? skeletons.light : skeletons.dark)} />{image && <img alt="" src={image} />}</div>}
+    {kind === 2 ? image && <img alt="" src={image} className={cx("pe-fill", sampled)} /> :
+      kind === 0 ? <div className={cx("pe-decoration", sampled)} data-empty={!image || undefined}><Avatar size={72} src={own.look.avatar} decoration={image} aria-hidden /></div> :
+      <div className={cx(kind === 1 ? "pe-effect" : "pe-frame", sampled)} data-empty={!image || undefined}><img alt="" src={proxied(light ? skeletons.light : skeletons.dark)} />{image && <img alt="" src={image} />}</div>}
   </StyleTile>;
 }
 
