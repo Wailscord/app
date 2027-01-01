@@ -1,4 +1,5 @@
 import { afterEach, assert, beforeEach, expect, test, vi } from "vitest";
+import type { Message } from "@/discord/types";
 import { request } from "@/platform/mock";
 import { G } from "@/platform/mock/fixtures/guilds";
 import { ME } from "@/platform/mock/fixtures/users";
@@ -7,7 +8,8 @@ import { mockState } from "@/platform/mock/state";
 import { emit, getChannel } from "@/stores";
 import { canViewCommunity, isGuideNewcomer } from "@/stores/guildPages";
 import { Permissions } from "@/utils/permissions";
-import { fetchGuide, guideChannel, guideGuild, guideSections } from "./guide";
+import { fetchGuide, guideChannel, guideGuild, guideItems } from "./guide";
+import { firstMedia, messagePreview } from "./guideMedia";
 
 const service = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@/platform/native", () => ({ DiscordService: service, AppService: {}, proxied: (url: string) => url }));
@@ -37,22 +39,38 @@ test("the welcome checklist ends at seven days or early completion, but publishe
 test("a resource link selects its channel only while the member can see it", async () => {
   const guide = await fetchGuide(id, ME.id);
   assert.isNotNull(guide);
-  const selected = guideSections(guide, ch.rules).sections.flatMap((s) => s.rows.filter((row) => row.selected));
+  const selected = guideItems(guide, ch.rules).resources.filter((row) => row.selected);
   expect(selected.map((row) => row.channel.id)).toEqual([ch.rules]);
+  expect(guideItems(guide, undefined, false).tasks).toEqual([]);
   const deny = [{ id, type: 0, allow: "0", deny: String(Permissions.VIEW_CHANNEL) }];
   emit("CHANNEL_UPDATE", { ...getChannel(ch.rules), permission_overwrites: deny });
   expect(guideChannel(id, ch.rules)).toBeUndefined();
-  const updated = guideSections(guide, ch.rules);
+  const updated = guideItems(guide, ch.rules);
   expect(updated.found).toBe(false);
-  expect(updated.sections.flatMap((s) => s.rows.map((row) => row.channel.id))).not.toContain(ch.rules);
+  expect(updated.resources.map((row) => row.channel.id)).not.toContain(ch.rules);
 });
 
 test("a guide cannot expose private, deleted, category or other server targets", () => {
-  const result = guideSections({
+  const result = guideItems({
     guild_id: id, enabled: true,
     new_member_actions: [ch.staff, "0", ch.cat_info, G.cafe.ch.general].map((channel_id) => ({ channel_id, title: "Hidden" })),
   }, ch.staff);
-  expect(result).toEqual({ found: false, sections: [] });
+  expect(result).toEqual({ found: false, tasks: [], resources: [] });
+});
+
+test("a resource preview uses the first visible media and hides spoilers and sensitive embeds", () => {
+  const url = "https://media.discordapp.net/attachments/1/2/map.png";
+  const settings = { attachments: true, embeds: true, spoilers: false };
+  const attachment = { id: "3", filename: "map.png", size: 1, url, proxy_url: url, width: 300, height: 100 };
+  const embed = { type: "rich", description: "Opening hours", image: { url, proxy_url: url, width: 50, height: 80 } };
+  const message = (extra: Partial<Message>) => ({ id: "4", content: "", attachments: [], embeds: [], ...extra }) as unknown as Message;
+  expect(firstMedia(message({ attachments: [attachment], embeds: [embed] }), settings)).toMatchObject({ width: 300, height: 100, warning: null });
+  expect(firstMedia(message({ attachments: [{ ...attachment, flags: 8 }] }), settings)?.warning).toBe("spoiler");
+  expect(firstMedia(message({ attachments: [attachment], embeds: [embed] }), { ...settings, attachments: false })).toMatchObject({ width: 50, height: 80 });
+  expect(firstMedia(message({ embeds: [embed] }), { ...settings, embeds: false })).toBeUndefined();
+  expect(firstMedia(message({ components: [{ type: 17, components: [{ type: 12, items: [{ media: { ...attachment } }] }] }] }), settings)).toMatchObject({ width: 300 });
+  expect(messagePreview(message({ embeds: [embed] }))).toBe("Opening hours");
+  expect(messagePreview(message({ content: "Be kind", embeds: [embed] }))).toBe("Be kind");
 });
 
 test("stale accounts and non-community servers cannot request or open the guide", async () => {

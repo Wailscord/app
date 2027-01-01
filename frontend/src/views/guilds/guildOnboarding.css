@@ -1,98 +1,122 @@
 .guildWelcome {
-  display: flex;
   align-items: center;
-  justify-content: center;
+  container-type: inline-size;
+  display: flex;
   flex: 1;
-  position: relative;
+  flex-direction: column;
   isolation: isolate;
+  justify-content: center;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at 10% 12%, var(--brand-500), transparent 70%),
-    radial-gradient(ellipse at 92% 84%, var(--brand-600), transparent 70%), #151534;
-  container-type: inline-size;
-}
-.guildWelcomeSplash, .guildWelcome::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  padding: 80px 0;
+  position: relative;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
-.guildWelcome::after { content: ""; background: linear-gradient(transparent, rgb(0 0 0 / 60%)); }
+.guildWelcome[data-splash=false] { background-color: var(--bg-animated-gradient-background-not-black); border-radius: var(--radius-lg); }
+.guildWelcomeSplash, .guildWelcomeShade, .guildWelcomeGradient, .guildWelcomeGradient > * {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+.guildWelcomeSplash { object-fit: cover; }
+.guildWelcomeVeil { background: linear-gradient(180deg, hsl(var(--primary-800-hsl) / .5) 0, hsl(var(--primary-800-hsl) / 1) 100%); }
+.guildWelcomeGradient { contain: strict; z-index: -1; }
+.guildWelcomeGradient:has([data-rive-state=ready]) > .guildWelcomeSpheres { display: none; }
+.guildWelcomeSpheres { filter: blur(100px); }
+.guildWelcomeSpheres > i { border-radius: 50%; box-sizing: border-box; inset-inline-start: 50%; position: absolute; transform: translate3d(-50%, 0, 0); }
+.guildWelcomeSpheres > :nth-child(1) { background: var(--bg-animated-gradient-background-indigo-1); bottom: -920px; filter: blur(200px); height: 1570px; opacity: .75; width: 1260px; }
+.guildWelcomeSpheres > :nth-child(2) { background: var(--bg-animated-gradient-background-pink-1); bottom: -600px; height: 1050px; opacity: .66; transform: translate3d(-50%, 0, 0) scaleX(.5) scaleY(.65); width: 1120px; }
+.guildWelcomeSpheres > :nth-child(3) { border: 15px solid var(--brand-500); bottom: -675px; height: 1333px; opacity: .75; width: 1333px; }
+.guildWelcomeSpheres > :nth-child(4) { background: var(--brand-500); bottom: -637.5px; height: 1125px; opacity: .75; transform: translate3d(-50%, 0, 0) scaleX(.64) scaleY(.56); width: 1125px; }
 .guildWelcomeCover {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  justify-content: center;
   max-width: 500px;
-  max-height: calc(100% - 104px);
-  overflow: auto;
-  text-align: center;
-  color: white;
   overflow-wrap: anywhere;
+  text-align: center;
+  z-index: 1;
 }
-.guildWelcomeCover img, .guildWelcomeInitials {
+.guildWelcomeCover > div:not(.guildWelcomeInitials) { padding: 24px; }
+.guildWelcomeCover > img, .guildWelcomeInitials {
+  background: var(--brand-500);
+  border-radius: 42px;
+  color: var(--white);
   display: grid;
   flex: none;
+  font-size: 32px;
+  height: 135px;
   place-items: center;
   width: 135px;
-  height: 135px;
-  border-radius: 42px;
-  background: var(--brand-500);
-  font-size: 32px;
 }
-.guildWelcomeCover p { font-size: 18px; }
-.guildWelcomeCover h1 { font-size: 24px; font-weight: 500; }
-.guildWelcomePrivacy { position: absolute; bottom: 16px; padding: 0 16px; text-align: center; font-size: 12px; color: white; }
-.guildWelcomePrivacy a { color: inherit; text-decoration: underline; }
+.guildWelcomeCover .guildWelcomeTitle { margin-bottom: var(--space-16); }
+.guildWelcomePrivacy { bottom: 16px; padding-inline: 16px; position: absolute; text-align: center; z-index: 1; }
+.guildWelcomePrivacy a { color: var(--text-default); text-decoration: underline; }
 .guildWelcomePrompt {
+  background-color: var(--modal-background);
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  width: min(800px, 90%);
-  height: min(640px, 90%);
-  border-radius: 12px;
-  background: var(--modal-background, var(--background-base-low));
+  height: min(640px, 90vh);
+  left: 50%;
+  max-width: 800px;
   overflow-wrap: anywhere;
-  overflow: hidden;
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(800px, 90vw, 90cqw);
+  z-index: 1;
 }
-.guildWelcomeScroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: clamp(24px, 8vh, 80px) clamp(24px, 10cqw, 100px) clamp(16px, 5vh, 40px);
-}
-.guildWelcomeRequired::before { content: ""; display: inline-block; vertical-align: middle; margin: 0 8px; border: 2px solid var(--border-subtle); border-radius: 50%; }
-.guildWelcomeScroll h1 { font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--text-strong); margin: 8px 0 24px; }
-.guildWelcomeScroll fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
-.guildWelcomeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; grid-auto-rows: 1fr; }
-.guildWelcomeGrid .channelsAndRoles-choice { margin: 0; border-radius: 12px; border: 2px solid transparent; }
-.guildWelcomeGrid .channelsAndRoles-choice:has(:checked) { border-color: var(--brand-500); }
-.guildWelcomeGrid .channelsAndRoles-choice > div { min-width: 0; }
-.guildWelcomeRules { margin-top: 32px; border-radius: 12px; background: var(--background-base-lower); padding: 0 16px 0 40px; list-style: decimal; }
-.guildWelcomeRules li { padding: 16px 8px; white-space: pre-wrap; line-height: 1.4; font-size: 14px; color: var(--text-default); }
-.guildWelcomeRules li + li { border-top: 1px solid var(--border-subtle); }
-.guildWelcomeEnd { display: block; height: 1px; }
-.guildWelcomePrompt footer, .guildWelcomePrompt footer > div, .guildWelcomeError, .welcomeConnection, .welcomeConnected {
-  display: flex;
+@keyframes onboarding-in { from { opacity: 0; scale: .8; } }
+.full-motion .guildWelcomeEnter { animation: onboarding-in .45s linear(0, .05, .17, .32, .47, .6, .71, .8, .87, .92, .95, .975, .99, 1); }
+.guildWelcomeScroll { flex: 1; min-height: 0; overflow-y: auto; padding: clamp(24px, 8vh, 80px) clamp(24px, 10vw, 100px) clamp(16px, 5vh, 40px); }
+.guildWelcomeCount { align-items: center; display: flex; }
+.guildWelcomeCount > i { background-color: var(--border-subtle); border-radius: 4px; flex-shrink: 0; height: 4px; margin: 0 8px; width: 4px; }
+.guildWelcomeScroll .guildWelcomeQuestion { margin: 8px 0 24px; }
+.guildWelcomeGrid { display: grid; gap: 12px; grid-auto-rows: 1fr; grid-template-columns: 1fr 1fr; margin-bottom: 24px; }
+.guildWelcomeRules { background-color: var(--background-base-lower); border-radius: 12px; margin-top: 32px; padding: 0 16px; }
+.guildWelcomeRules > div { align-items: flex-start; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 8px; padding: 16px 0; }
+.guildWelcomeRules > :last-child { border-bottom: 0; }
+.guildWelcomeRules > div > :last-child { min-width: 0; padding-inline-start: 8px; white-space: pre-wrap; }
+.guildWelcomeFade { background: linear-gradient(to top, var(--modal-background), transparent); bottom: 78px; height: 80px; pointer-events: none; position: absolute; width: 100%; }
+.guildWelcomeError { color: var(--text-feedback-critical); font-size: 14px; line-height: 18px; padding: 8px 20px; text-align: end; }
+.guildWelcomePrompt > footer {
   align-items: center;
+  background-color: var(--background-base-lower);
+  border-end-end-radius: 12px;
+  border-end-start-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+  justify-content: space-between;
+  padding: 20px;
 }
-.guildWelcomePrompt footer { justify-content: space-between; padding: 20px; flex-wrap: wrap; }
-.guildWelcomePrompt footer > div { margin-inline-start: auto; gap: 16px; }
-.guildWelcomePrompt footer > div > :first-child:not(button) { max-width: 300px; text-align: end; }
-.guildWelcomePrompt footer button { flex: none; }
-.guildWelcomeError { padding: 0 20px; justify-content: flex-end; }
-.welcomeConnection { padding: 16px; margin-top: 16px; border-radius: 12px; background: var(--background-base-lower); }
-.welcomeConnection > :first-child { flex: none; }
-.welcomeConnection > div:nth-child(2) { flex: 1; min-width: 0; }
-.welcomeConnected { gap: 4px; }
-@container (width < 660px) {
-  .guildWelcomeGrid { grid-template-columns: 1fr; grid-auto-rows: auto; }
-  .guildWelcomeScroll { padding: 24px; }
-  .guildWelcomePrompt footer { padding: 12px; }
-  .guildWelcomePrompt footer > div { flex-wrap: wrap; justify-content: end; gap: 8px; }
+.guildWelcomePrompt > footer > div { align-items: center; display: flex; gap: 16px; }
+.guildWelcomePrompt > footer button { flex: none; }
+.guildWelcomeHelp { margin-inline-start: 12px; max-width: 300px; text-align: end; }
+.guildWelcomeHelp strong { color: var(--interactive-text-active); font-weight: inherit; }
+.guildWelcomeConnect { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.welcomeConnections { display: flex; flex-direction: column; gap: 8px; }
+.welcomeConnection {
+  align-items: center;
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  padding: 16px;
+}
+.welcomeConnectionIcon { align-items: center; border-radius: var(--radius-sm); display: flex; flex: none; height: 40px; justify-content: center; overflow: hidden; width: 40px; }
+.welcomeConnectionText { display: flex; flex: 1; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; }
+.welcomeConnected { align-items: center; display: flex; flex: none; gap: 8px; }
+@container (width < 560px) {
+  .guildWelcomeGrid { grid-auto-rows: auto; grid-template-columns: 1fr; }
+  .guildWelcomeScroll { padding: 32px 24px 16px; }
+  .guildWelcomePrompt > footer { padding: 12px; }
+  .guildWelcomePrompt > footer > :last-child { flex: 1; flex-wrap: wrap; gap: 8px; justify-content: end; }
   .welcomeConnection { flex-wrap: wrap; }
 }

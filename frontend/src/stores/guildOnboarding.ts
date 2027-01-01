@@ -8,8 +8,13 @@ import { getRolePreview } from "./rolePreview";
 import { getCurrentUserId } from "./user";
 
 const COMPLETED = 1 << 1, STARTED = 1 << 3;
+
+export type OnboardingStep = "cover" | "connections" | "rules" | number;
+export interface OnboardingProgress { step: OnboardingStep; answers: readonly string[] }
+const START: OnboardingProgress = { step: "cover", answers: [] };
+
 export const useOnboardingStore = defineStore(() => ({
-  v: 0, fresh: new Set<string>(), skipped: new Set<string>(), sending: new Set<string>(),
+  v: 0, fresh: new Set<string>(), skipped: new Set<string>(), sending: new Set<string>(), progress: new Map<string, OnboardingProgress>(),
 }));
 const state = useOnboardingStore.getState;
 
@@ -30,12 +35,17 @@ export function completedOnboarding(guildId: string) {
 }
 
 export function skipEmptyOnboarding(guildId: string) {
-  const member = getMember(guildId, getCurrentUserId());
-  if (!member || ((member.flags ?? 0) & STARTED) && member.joined_at && Date.parse(member.joined_at) >= 1682488800000) return false;
-  if ((member.flags ?? 0) & STARTED) state().skipped.add(guildId);
-  else state().fresh.delete(guildId);
+  state().skipped.add(guildId);
+  state().fresh.delete(guildId);
   touch(useOnboardingStore);
-  return true;
+}
+
+export const onboardingProgress = (guildId: string) => state().progress.get(guildId) ?? START;
+export const useOnboardingProgress = (guildId: string) => useOnboardingStore((s) => s.progress.get(guildId) ?? START);
+
+export function saveOnboardingProgress(guildId: string, patch: Partial<OnboardingProgress>) {
+  state().progress.set(guildId, { ...onboardingProgress(guildId), ...patch });
+  touch(useOnboardingStore);
 }
 
 export function beginOnboardingSubmission(guildId: string) {
@@ -47,9 +57,10 @@ export function beginOnboardingSubmission(guildId: string) {
 }
 
 function clear(guildId: string) {
-  const { fresh, skipped, sending } = state();
+  const { fresh, skipped, sending, progress } = state();
   fresh.delete(guildId);
   skipped.delete(guildId);
+  progress.delete(guildId);
   if (sending.delete(guildId)) touch(useOnboardingStore);
 }
 
@@ -68,4 +79,5 @@ on<{ guild_id: string; user: { id: string } }>("GUILD_MEMBER_REMOVE", ({ guild_i
   if (user.id === getCurrentUserId()) clear(guild_id);
 });
 on<{ id: string }>("GUILD_DELETE", ({ id }) => clear(id));
-on(["READY", "AUTH_SESSION_CHANGE"], () => useOnboardingStore.setState({ fresh: new Set(), skipped: new Set(), sending: new Set() }));
+on("READY", () => useOnboardingStore.setState({ fresh: new Set(), skipped: new Set(), sending: new Set() }));
+on("AUTH_SESSION_CHANGE", () => useOnboardingStore.setState({ fresh: new Set(), skipped: new Set(), sending: new Set(), progress: new Map() }));

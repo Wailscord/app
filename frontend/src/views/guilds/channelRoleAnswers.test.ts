@@ -24,6 +24,7 @@ it("cannot replace missing member state or submit an invalid selection", () => {
   expect(responseBody({ ...data, responses: null }, new Set(["21"]))).toBeNull();
   expect(responseBody({ ...data, enabled: false }, new Set(["21"]))).toBeNull();
   expect(responseBody(data, new Set(["11"]))).toBeNull();
+  expect(responseBody(data, new Set(["11"]), true)?.onboarding_responses.sort()).toEqual(["11", "31", "41"]);
   expect(responseBody(data, new Set(["21", "22"]))).toBeNull();
 });
 

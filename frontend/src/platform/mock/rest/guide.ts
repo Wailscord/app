@@ -25,7 +25,7 @@ export const guideRoutes: Route[] = [{
       ],
       resource_channels: [
         { channel_id: ch.rules, title: "Community rules", description: "Read these before posting." },
-        { channel_id: ch.announcements, title: "Release notes", description: "What's new in Wailscord" },
+        { channel_id: ch.announcements, title: "Release notes", description: "" },
       ],
     });
   },

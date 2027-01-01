@@ -1,0 +1,50 @@
+.onboardingOption {
+  align-items: center;
+  background-color: var(--background-mod-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+.onboardingOption:hover { background-color: var(--background-mod-subtle); border-color: var(--border-muted); }
+.onboardingOption:has(:active) { background-color: var(--background-mod-normal); }
+.onboardingOption[data-selected=true] { background-color: var(--opacity-blurple-8); border-color: var(--background-brand); }
+.onboardingOption[data-selected=true]:has(:active) { background-color: var(--opacity-blurple-12); }
+.onboardingOption > button {
+  align-items: center;
+  background: none;
+  border-radius: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-grow: 1;
+  min-height: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  text-align: start;
+}
+.onboardingOption > button:disabled { cursor: default; }
+.onboardingOption .emoji { align-self: center; flex: none; margin-inline-end: 12px; }
+.onboardingOptionText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.onboardingOptionCheck, .onboardingOptionPeople {
+  align-items: center;
+  background-color: var(--brand-500);
+  box-sizing: border-box;
+  display: flex;
+  height: 20px;
+  justify-content: center;
+  position: absolute;
+  top: -10px;
+}
+.onboardingOptionCheck { border-radius: 50%; inset-inline-end: -10px; opacity: 0; width: 20px; }
+.onboardingOption[data-selected=true] .onboardingOptionCheck { opacity: 1; }
+.onboardingOptionPeople { border-radius: 10px; inset-inline-end: 20px; padding: 0 8px; white-space: nowrap; }
+.onboardingOptionNew { display: flex; inset-inline-end: -10px; position: absolute; top: -10px; }
+.full-motion .onboardingOptionCheck { transform: scale(.7); transition: transform .15s ease-out, opacity .15s ease-out; }
+.full-motion .onboardingOption[data-selected=true] .onboardingOptionCheck { transform: none; }
+@keyframes onboarding-people-in { from { opacity: 0; transform: translateX(8px); } }
+@keyframes onboarding-new-option { from { border-color: var(--brand-500); } }
+.full-motion .onboardingOptionPeople { animation: onboarding-people-in .15s ease-out; }
+.full-motion .onboardingOption[data-new=true] { animation: onboarding-new-option .3s .5s backwards; }

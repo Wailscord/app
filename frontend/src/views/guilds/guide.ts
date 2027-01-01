@@ -40,20 +40,26 @@ export function guideChannel(guildId: string, channelId: string) {
   return channel?.type === ChannelType.GUILD_CATEGORY ? undefined : channel;
 }
 
-export function guideSections(guide: ServerGuide, itemId?: string, newcomer = true) {
-  const sections: { title: "roY/wu" | "60fL83"; rows: { item: GuideItem; channel: Channel; selected: boolean }[] }[] = [];
+export interface GuideRow {
+  item: GuideItem;
+  channel: Channel;
+  selected: boolean;
+}
+
+export function guideItems({ guild_id, new_member_actions, resource_channels }: ServerGuide, itemId?: string, newcomer = true) {
   let found = false;
-  for (const [title, items] of [["roY/wu", guide.new_member_actions], ["60fL83", guide.resource_channels]] as const) {
-    if (!items?.length || title === "roY/wu" && !newcomer) continue;
-    const rows = [];
-    for (const item of items) {
-      const channel = guideChannel(guide.guild_id, item.channel_id);
+  function visible(items: GuideItem[] | null | undefined) {
+    const rows: GuideRow[] = [];
+    for (const item of items ?? []) {
+      const channel = guideChannel(guild_id, item.channel_id);
       if (!channel) continue;
       const selected = !found && itemId === channel.id;
-      if (selected) found = true;
+      found ||= selected;
       rows.push({ item, channel, selected });
     }
-    if (rows.length) sections.push({ title, rows });
+    return rows;
   }
-  return { sections, found };
+  const tasks = newcomer ? visible(new_member_actions) : [];
+  const resources = visible(resource_channels);
+  return { tasks, resources, found };
 }

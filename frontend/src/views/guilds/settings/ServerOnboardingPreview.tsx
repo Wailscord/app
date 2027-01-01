@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Button, Modal, Spinner, Text } from "@/components/common";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Modal } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import type { ScreeningForm } from "@/stores/actions/memberScreening";
@@ -7,10 +7,10 @@ import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { previewNewcomer } from "@/stores/actions/rolePreview";
 import type { OnboardingDraft } from "@/stores/actions/serverOnboarding";
 import { guideReady, guideStarted } from "@/stores/actions/serverOnboardingGuide";
-import { guildIconURL, guildSplashURL } from "@/utils/cdn";
-import { Steps } from "../GuildOnboarding";
+import type { OnboardingProgress } from "@/stores/guildOnboarding";
 import { newcomerPrompts } from "../onboarding";
-import { guildAcronym } from "../ordering";
+import { OnboardingCover, OnboardingFailure, OnboardingFrame } from "../OnboardingFrame";
+import { firstStep, OnboardingSteps } from "../OnboardingSteps";
 
 interface Props {
   guild: Guild;
@@ -23,7 +23,8 @@ interface Props {
 export default function ServerOnboardingPreview({ guild, value, session, close, done }: Props) {
   const id = guild.id;
   const welcome = useMemo(() => newcomerPrompts(id, { ...value, enabled: true }), [id, value]);
-  const [intro, showIntro] = useState(true);
+  const [progress, setProgress] = useState<OnboardingProgress>({ step: "cover", answers: [] });
+  const [entering, setEntering] = useState(true);
   const [rules, setRules] = useState<ScreeningForm | null>();
   const [failed, fail] = useState(false);
   const [attempt, retry] = useState(0);
@@ -39,8 +40,8 @@ export default function ServerOnboardingPreview({ guild, value, session, close, 
     }, () => { if (mounted) fail(true); });
     return () => { mounted = false; };
   }, [screening, id, session, attempt]);
-  const splash = guildSplashURL(guild);
-  function finish(answers: Set<string>) {
+  function finish() {
+    const answers = new Set(progress.answers);
     try { session.assertCurrent(); } catch { fail(true); return; }
     const channelIds = new Set(value.default_channel_ids), roles = new Set<string>();
     for (const prompt of welcome.prompts) for (const option of prompt.options) {
@@ -52,25 +53,24 @@ export default function ServerOnboardingPreview({ guild, value, session, close, 
     if (previewNewcomer(id, roles, { channelIds, guide })) done();
     else fail(true);
   }
-  function advance() {
-    if (welcome.prompts.length || welcome.connections.length || rules) showIntro(false);
-    else finish(new Set());
-  }
+  const first = firstStep(welcome, rules ?? null);
+  const start = useCallback(() => {
+    if (first == null) finish();
+    else setProgress({ step: first, answers: [] });
+  }, [first]);
   function reload() {
-    showIntro(true);
+    setProgress({ step: "cover", answers: [] });
+    setEntering(true);
     fail(false);
     setRules(undefined);
     retry(attempt + 1);
   }
   return <Modal size="xxl" className="obNewMemberPreview" title={t("PxbiAf")} onClose={close}>
-    <div className="guildWelcome">
-      {splash && <img className="guildWelcomeSplash" src={splash} alt="" />}
-      {failed ? <div className="guildWelcomeCover"><Text role="alert">{t("4sILBU")}</Text><Button onClick={reload}>{t("w3ND8L")}</Button></div>
-        : intro || rules === undefined ? <div className="guildWelcomeCover">
-          {guild.icon ? <img alt="" src={guildIconURL(guild, 256)} /> : <div className="guildWelcomeInitials">{guildAcronym(guild.name)}</div>}
-          <p>{t("j59F/c", { guildName: guild.name })}</p><h1>{t("Alcl/e")}</h1>
-          {rules === undefined ? <Spinner /> : <Button onClick={advance}>{t("VVFjAC")}</Button>}
-        </div> : <Steps welcome={welcome} account={session.account} sending={false} reload={reload} preview={{ rules: rules ?? undefined, finish }} />}
-    </div>
+    <OnboardingFrame guild={guild}>
+      {failed ? <OnboardingFailure title={t("CCmhpF")} message={t("4sILBU")} action={t("w3ND8L")} onAction={reload} />
+        : progress.step === "cover" ? <OnboardingCover guild={guild} ready={rules !== undefined} onStart={start} />
+          : <OnboardingSteps preview welcome={welcome} rules={rules ?? null} progress={progress} entering={entering} busy={false} finish={finish}
+            update={(patch) => { setEntering(false); setProgress((current) => ({ ...current, ...patch })); }} />}
+    </OnboardingFrame>
   </Modal>;
 }

@@ -4,6 +4,7 @@ export interface Choice {
   description?: string | null;
   role_ids?: string[];
   channel_ids?: string[];
+  emoji?: { id?: string | null; name?: string | null; animated?: boolean } | null;
 }
 
 export interface Question {
@@ -43,7 +44,7 @@ export function groupQuestions(data: Onboarding) {
   return { fresh, extended, seen: [...other, ...joined], count: fresh.length + newAnswers };
 }
 
-export function toggleAnswer(answers: Set<string>, prompt: Question, id: string) {
+export function toggleAnswer(answers: ReadonlySet<string>, prompt: Question, id: string) {
   const next = new Set(answers);
   if (next.has(id)) next.delete(id);
   else {
@@ -53,11 +54,11 @@ export function toggleAnswer(answers: Set<string>, prompt: Question, id: string)
   return next;
 }
 
-export function sameAnswers(saved: string[], answers: Set<string>) {
+export function sameAnswers(saved: readonly string[], answers: ReadonlySet<string>) {
   return saved.length === answers.size && saved.every((id) => answers.has(id));
 }
 
-export function responseBody(data: Onboarding, answers: Set<string>) {
+export function responseBody(data: Onboarding, answers: ReadonlySet<string>, allowMissing = false) {
   if (!data.enabled || !Array.isArray(data.responses) || !data.responses.every((id) => typeof id === "string")) return null;
   const prompts = questions(data);
   const known = new Set<string>();
@@ -73,7 +74,7 @@ export function responseBody(data: Onboarding, answers: Set<string>) {
       onboarding_responses_seen[option.id] = now;
       if (answers.has(option.id)) selected++;
     }
-    if ((prompt.required && !selected) || (prompt.single_select && selected > 1)) return null;
+    if ((prompt.required && !selected && !allowMissing) || (prompt.single_select && selected > 1)) return null;
   }
   const onboarding_responses = data.responses.filter((id) => !known.has(id));
   for (const id of known) if (answers.has(id)) onboarding_responses.push(id);

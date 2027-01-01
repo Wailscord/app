@@ -1,11 +1,13 @@
 import { Fragment, useState } from "react";
-import { Button, Checkbox, Heading, SearchBar, Text, Tooltip, openContextMenu } from "@/components/common";
+import { Button, Checkbox, NewBadge, SearchBar, Switch, Text, Tooltip, openContextMenu } from "@/components/common";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
 import { PlusSmallIcon } from "@/icons";
 import { getActiveThreads, isChannelOrParentOptedIn, isForumLike, useCan, useChannelTree, useCurrentUser, useGuildSettings, useGuildStore, useMember } from "@/stores";
 import { channelBarrier } from "@/stores/channelAccess";
+import { Markdown, parseTopic } from "@/markdown";
+import { isNewChannel } from "@/stores/optInSections";
 import { relativeTime } from "@/utils/dates";
 import { Permissions } from "@/utils/permissions";
 import { timestampFromId } from "@/utils/snowflake";
@@ -13,7 +15,7 @@ import { useGuildVoiceJoin } from "@/views/audio/GuildVoiceJoin";
 import { ChannelContextMenu, openCreateChannelModal } from "@/views/menus";
 import { ChannelBrowserIntro } from "./ChannelBrowserIntro";
 import { ChannelIcon } from "./ChannelIcon";
-import { browsableChannel, browseGroups, needsInitialList, setChannelListed } from "./browseChannels";
+import { browseGroups, needsInitialList, setChannelListed } from "./browseChannels";
 import "./channelBrowser.css";
 
 interface BrowserProps {
@@ -31,15 +33,12 @@ function menu(channel: Channel) {
 
 function ChannelDetails({ channel, guildId }: { channel: Channel; guildId: string }) {
   const posts = isForumLike(channel) ? getActiveThreads(guildId, channel.id).length : 0;
-  const topic = channel.topic?.replaceAll(/<#(\d+)>/g, (raw, id: string) => {
-    const target = browsableChannel(guildId, id);
-    return target ? `#${target.name}` : raw;
-  });
+  const topic = channel.topic && <Markdown nodes={parseTopic(channel.topic)} />;
   const voice = channel.type === ChannelType.GUILD_VOICE || channel.type === ChannelType.GUILD_STAGE_VOICE;
   const active = voice ? undefined : t("8N0BHR", { timeAgo: relativeTime(timestampFromId(channel.last_message_id ?? channel.id)) });
   const parts = [posts > 0 && tx("z0qML2", { count: posts }), active, topic].filter(Boolean);
-  return parts.length > 0 && <Text tag="span" variant="body-xs/normal" color="text-subtle" lineClamp={2}>
-    {parts.map((part, index) => <Fragment key={index}>{index > 0 && " \u00b7 "}{part}</Fragment>)}</Text>;
+  return parts.length > 0 && <span className="channelBrowser-details">
+    {parts.map((part, index) => <Fragment key={index}>{index > 0 && <i />}<Text tag="span" variant="body-xs/normal">{part}</Text></Fragment>)}</span>;
 }
 
 export function ChannelBrowser({ guild, visit }: BrowserProps) {
@@ -66,8 +65,8 @@ export function ChannelBrowser({ guild, visit }: BrowserProps) {
     }
   }
   function preference(channel: Channel, inherited = false) {
-    const label = t(checked(channel) ? "3zySTA" : "9mysCh");
-    return <Tooltip text={label}><span>
+    const label = t(inherited ? "Lz94y1" : checked(channel) ? "3zySTA" : "9mysCh");
+    return <Tooltip text={label} delay={inherited ? 500 : undefined}><span>
       <Checkbox checked={checked(channel)} disabled={saving || inherited} aria-label={`${label}: ${channel.name}`} onChange={() => void toggle(channel)} />
     </span></Tooltip>;
   }
@@ -92,22 +91,24 @@ export function ChannelBrowser({ guild, visit }: BrowserProps) {
       const inherited = category != null && isChannelOrParentOptedIn(category);
       return <section key={category?.id ?? "loose"}>
         <div className="channelBrowser-heading" onContextMenu={category ? menu(category) : undefined}>
-          <Heading variant="heading-sm/semibold">{category?.name ?? t("GSfOoo")}</Heading>
-          {category && <Checkbox checked={inherited} disabled={saving} onChange={() => void toggle(category)}>{t("mSQwnW")}</Checkbox>}
+          <Text variant="body-lg/medium" color="text-strong" lineClamp={1}>{category?.name ?? t("GSfOoo")}</Text>
+          {category && <label><Text tag="span" variant="body-md/medium" color="text-strong">{t("mSQwnW")}</Text>
+            <Switch checked={inherited} disabled={saving} onChange={() => void toggle(category)} aria-label={`${t("mSQwnW")}: ${category.name}`} /></label>}
         </div>
         <div className="channelBrowser-list">
-          {channels.map((channel) => <div key={channel.id} className="channelBrowser-row" onContextMenu={menu(channel)}>
+          {channels.map((channel) => <div key={channel.id} className="channelBrowser-row" data-disabled={inherited} onContextMenu={menu(channel)}>
             <button type="button" className="channelBrowser-toggle" disabled={saving || inherited}
               aria-pressed={checked(channel)} onClick={() => void toggle(channel)}>
-              <ChannelIcon channel={channel} guild={guild} />
               <span className="channelBrowser-info">
-                <Text tag="span" variant="body-md/semibold" color="text-strong">{channel.name}</Text>
+                <span className="channelBrowser-name"><ChannelIcon channel={channel} guild={guild} />
+                  <Text tag="span" variant="body-md/medium" color={inherited ? "text-muted" : "text-default"} lineClamp={1}>{channel.name}</Text>
+                  {isNewChannel(channel) && <NewBadge />}</span>
                 <ChannelDetails channel={channel} guildId={guildId} />
               </span>
             </button>
             <span className="channelBrowser-view">
               {channel.type === ChannelType.GUILD_VOICE && !channelBarrier(channel, guildId) ? <VoiceAction channel={channel} /> :
-                <Button size="small" variant="secondary" onClick={(event) => visit(channel.id, event.shiftKey)}>
+                <Button size="small" variant="overlay-primary" onClick={(event) => visit(channel.id, event.shiftKey)}>
                   {t(isForumLike(channel) || channel.type === ChannelType.GUILD_STAGE_VOICE ? "3xjX0U" : "vetGQs")}
                 </Button>}
             </span>

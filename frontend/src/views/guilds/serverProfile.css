@@ -1,23 +1,90 @@
 .discovery-profile {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: min(340px, calc(100vw - 32px));
+  width: min(300px, calc(100vw - 32px));
   max-height: min(80vh, var(--reference-position-layer-max-height, 80vh));
-  overflow: auto;
+  overflow: hidden auto;
   border-radius: 16px;
   border: 1px solid var(--border-subtle);
   background: var(--background-surface-highest);
-  box-shadow: var(--shadow-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
   overflow-wrap: anywhere;
 }
-.discovery-profileDetails h3, .discovery-profileError h3 { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--text-strong); }
-.discovery-profile .community-art { height: 120px; flex: none; margin-bottom: 44px; background: var(--guild-profile-banner-background-default); }
-.discovery-profile .community-icon { width: 70px; height: 70px; border: 3px solid var(--background-surface-highest); bottom: -36px; }
-.discovery-profile .community-counts { font-size: 14px; }
-.discovery-profileDetails, .discovery-profileError { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
-.discovery-profileError, .discovery-profile > .spinner { padding: 16px; }
+:is(.discovery-profile, .guildInviteCard) .community-art {
+  height: 120px;
+  flex: none;
+  margin-bottom: 44px;
+  color: var(--guild-profile-banner-background-default);
+  background-color: currentColor;
+  background-image: radial-gradient(105.43% 127.05% at 50.1% 127.05%, lab(from currentColor calc(l + 31.5) a b) 20.65%, currentColor 85.16%);
+}
+.guildInviteCard .community-art { height: 72px; }
+:is(.discovery-profile, .guildInviteCard) .community-icon {
+  box-sizing: border-box;
+  width: 70px;
+  height: 70px;
+  bottom: -36px;
+  border: 3px solid var(--background-surface-highest);
+  border-radius: 30%;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 500;
+}
+:is(.discovery-profile, .guildInviteCard) .community-icon:not(:has(img)) { background: var(--background-base-lowest); }
+.discovery-profileDetails { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 16px 16px; }
+.discovery-profileHeader { display: flex; flex-direction: column; min-width: 0; }
+.discovery-profileTitle { display: flex; align-items: center; gap: 4px; }
+.discovery-profileName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discovery-profileHeader .community-counts { color: var(--text-subtle); font-size: 14px; gap: 0 8px; line-height: 18px; }
+.discovery-profileHeader .community-counts > div { gap: 4px; }
+.discovery-profileHeader .community-counts > div::before { background: var(--text-status-offline); }
+.discovery-profileHeader .community-counts > .community-online::before { background: var(--text-status-online); }
+.discovery-profileBody { display: flex; flex-direction: column; gap: 16px; }
+.discovery-profileDetails > .discovery-profileHeader ~ :not(.discovery-profileBody) { margin-top: 8px; }
+.discovery-profilePrivate .community-icon { font-size: 22px; }
+.discovery-profileError { align-items: center; align-self: flex-start; background: none; color: var(--text-feedback-warning); cursor: pointer; display: flex; gap: 4px; margin-top: -8px; padding: 0; text-align: start; }
+.discovery-profile > .spinner { padding: 16px; }
 .discovery-profileAction { padding: 0 16px 16px; }
-.discovery-profileGames, .discovery-traits, .discovery-traits > span { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.discovery-profileGames button { display: flex; cursor: pointer; }
-.discovery-profileGames img { border-radius: 6px; }
-.discovery-traits > span { background: var(--background-mod-subtle); border-radius: 6px; padding: 4px 8px; font-size: 14px; }
+.discovery-profileGames { display: flex; gap: 4px; }
+.discovery-profileGames.single { align-items: center; gap: 8px; }
+.discovery-profileGame { background: none; border-radius: 4px; display: block; flex-shrink: 0; height: 26px; padding: 0; position: relative; width: 26px; }
+button.discovery-profileGame { cursor: pointer; }
+.discovery-profileGame > img, .discovery-profileMoreGames img { border: 1px solid var(--border-muted); border-radius: 4px; box-sizing: border-box; display: block; height: 26px; object-fit: contain; width: 26px; }
+button.discovery-profileGame:hover > img { border-color: var(--border-normal); }
+button.discovery-profileGame:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.discovery-profileGameBusy {
+  align-items: center;
+  background: var(--background-surface-highest);
+  border-radius: 50%;
+  display: flex;
+  height: 14px;
+  inset-inline-end: -4px;
+  justify-content: center;
+  position: absolute;
+  top: -4px;
+  width: 14px;
+}
+.discovery-profileGameMore { display: grid; place-items: center; }
+.discovery-profileGameMore > img { position: absolute; }
+.discovery-profileGameMore::after { background: var(--background-scrim); border-radius: 4px; content: ""; inset: 0; position: absolute; }
+.discovery-profileGameMore > [data-text-variant] { position: relative; z-index: 1; }
+.discovery-profileMoreGames { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+.discovery-profileMoreGames > span { align-items: center; display: flex; gap: 8px; }
+.discovery-traits { display: flex; flex-wrap: wrap; gap: 4px; }
+.discovery-traits > span {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: var(--text-default);
+  display: flex;
+  font-size: 14px;
+  gap: 4px;
+  line-height: 18px;
+  max-width: min(268px, 100%);
+  padding: 4px 8px;
+  transition: border-color .2s ease;
+}
+.discovery-traits > span:hover { border-color: var(--border-strong); }
+.discovery-traits > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

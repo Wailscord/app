@@ -1,10 +1,9 @@
 import { t } from "@/i18n";
-import { fetchScreening, submitScreening, useScreeningStore, verificationRequirement, type ScreeningForm } from "@/stores/actions/memberScreening";
+import { fetchScreening, submitScreening, useScreeningStore, type ScreeningForm } from "@/stores/actions/memberScreening";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { getGuild } from "@/stores/guild";
-import { beginOnboardingSubmission, onboardingRequired } from "@/stores/guildOnboarding";
-import { getMember, useMemberStore } from "@/stores/member";
-import { getCurrentUser } from "@/stores/user";
+import { beginOnboardingSubmission, onboardingRequired, type OnboardingProgress } from "@/stores/guildOnboarding";
+import { getMember } from "@/stores/member";
 import { snowflake } from "@/utils/snowflake";
 import { questions, responseBody, type Onboarding } from "./channelRoleAnswers";
 
@@ -15,6 +14,11 @@ interface Configuration extends Onboarding {
   connections?: Connection[];
   additional_connections?: Connection[];
   default_channel_ids?: string[];
+}
+
+export function listedConnections(connections: readonly Connection[] = []) {
+  return connections.filter((item) =>
+    item.connection_type === 0 ? snowflake(item.application_id) : item.connection_type === 1 && !!item.provider_id);
 }
 
 export function newcomerPrompts(guildId: string, data: Configuration) {
@@ -34,88 +38,57 @@ export function newcomerPrompts(guildId: string, data: Configuration) {
       if (!option.title) throw new Error(t("PD09Sl"));
     }
   }
-  const connections = [...data.connections ?? [], ...data.additional_connections ?? []].filter((item) =>
-    item.connection_type === 0 ? snowflake(item.application_id) : item.connection_type === 1 && !!item.provider_id);
+  const connections = data.enabled ? listedConnections([...data.connections ?? [], ...data.additional_connections ?? []]) : [];
   return { guild_id: guildId, enabled: data.enabled, prompts, connections, responses: [], default_channel_ids: data.default_channel_ids };
 }
 
 export type Welcome = ReturnType<typeof newcomerPrompts>;
 
-export function screeningStep(guildId: string, account: string) {
-  if (!getMember(guildId, account)?.pending) return;
-  const guild = getGuild(guildId), user = getCurrentUser();
+export function needsRules(guildId: string, account: string) {
+  const features = getGuild(guildId)?.features;
   const status = useScreeningStore.getState().requests.get(guildId)?.state;
-  if (status === "waiting" || status === "APPROVED") return "waiting";
-  if (!user || !guild || status && status !== "STARTED" || verificationRequirement(user, guild.verification_level) ||
-    !guild.features.includes("MEMBER_VERIFICATION_GATE_ENABLED") || guild.features.includes("MEMBER_VERIFICATION_MANUAL_APPROVAL")) return "verification";
-  return "rules";
+  return !!getMember(guildId, account)?.pending && (!status || status === "STARTED") &&
+    !!features?.includes("MEMBER_VERIFICATION_GATE_ENABLED") && !features.includes("MEMBER_VERIFICATION_MANUAL_APPROVAL");
+}
+
+export async function loadRules(guildId: string, account: string): Promise<ScreeningForm | null> {
+  if (!needsRules(guildId, account)) return null;
+  const form = await fetchScreening(guildId, account);
+  const terms = form.form_fields.find((field) => field.field_type === "TERMS");
+  return terms ? { ...form, form_fields: [terms] } : null;
 }
 
 export async function loadWelcome(guildId: string, session: PrivatePanelSession) {
+  const [data, rules] = await Promise.all([session.request<Configuration>("GET", `/guilds/${guildId}/onboarding`), loadRules(guildId, session.account)]);
   session.assertCurrent();
-  const data = await session.request<Configuration>("GET", `/guilds/${guildId}/onboarding`);
-  session.assertCurrent();
-  return newcomerPrompts(guildId, data);
+  return { welcome: newcomerPrompts(guildId, data), rules };
 }
 
-function waitForApproval(guildId: string, account: string, signal: AbortSignal) {
-  if (!getMember(guildId, account)?.pending) return;
-  signal.throwIfAborted();
-  return new Promise<void>((resolve, reject) => {
-    const stop = useMemberStore.subscribe(() => {
-      if (!getMember(guildId, account)?.pending) done(true);
-    });
-    const failed = () => done(false);
-    const timeout = setTimeout(failed, 10_000);
-    signal.addEventListener("abort", failed, { once: true });
-    function done(approved: boolean) {
-      stop();
-      clearTimeout(timeout);
-      signal.removeEventListener("abort", failed);
-      if (approved) resolve();
-      else reject(new Error(t("FdsK4h")));
-    }
-  });
+export function restoreProgress({ step, answers }: OnboardingProgress, { prompts, connections }: Pick<Welcome, "prompts" | "connections">, rules: boolean): OnboardingProgress {
+  const known = new Set(prompts.flatMap((prompt) => prompt.options.map((option) => option.id)));
+  const kept = answers.filter((id) => known.has(id));
+  if (step === "cover" || step === "connections" && connections.length) return { step, answers: kept };
+  const unanswered = prompts.findIndex((prompt) => prompt.required && !prompt.options.some((option) => kept.includes(option.id)));
+  const last = prompts.length - 1;
+  const reached = step === "rules" ? rules ? prompts.length : last : typeof step === "number" ? Math.min(step, last) : 0;
+  const allowed = unanswered < 0 ? reached : Math.min(reached, unanswered);
+  return { step: allowed < 0 ? "cover" : allowed > last ? "rules" : allowed, answers: kept };
 }
 
-export async function finishWelcome(session: PrivatePanelSession, welcome: Welcome, answers: Set<string>, rules: ScreeningForm | undefined, signal: AbortSignal) {
+export async function finishWelcome(session: PrivatePanelSession, welcome: Welcome, answers: ReadonlySet<string>, rules: ScreeningForm | null) {
   const { guild_id: id } = welcome;
   const { account } = session;
-  function check() {
-    signal.throwIfAborted();
-    session.assertCurrent();
-    if (!onboardingRequired(id) || !welcome.prompts.length) throw new Error(t("RW4lJz"));
-  }
-  function approved() {
-    check();
-    if (screeningStep(id, account)) throw new Error(t("PD09Sl"));
-  }
-  async function review() {
-    const latest = await loadWelcome(id, session);
-    check();
-    if (JSON.stringify(latest) !== JSON.stringify(welcome)) throw new Error(t("PD09Sl"));
-    const body = responseBody(latest, answers);
-    if (!body || body.onboarding_responses.length !== answers.size) throw new Error(t("PD09Sl"));
-    return body;
-  }
-  check();
+  session.assertCurrent();
+  if (!onboardingRequired(id)) throw new Error(t("RW4lJz"));
+  const body = responseBody(welcome, answers);
+  if (!body || body.onboarding_responses.length !== answers.size) throw new Error(t("PD09Sl"));
   const release = beginOnboardingSubmission(id);
   if (!release) return;
   try {
-    let body = await review();
-    if (rules) {
-      if (screeningStep(id, account) !== "rules" || rules.form_fields.length !== 1 || rules.form_fields[0].field_type !== "TERMS") throw new Error(t("PD09Sl"));
-      const current = await fetchScreening(id, account);
-      check();
-      if (JSON.stringify(current) !== JSON.stringify(rules) || screeningStep(id, account) !== "rules") throw new Error(t("PD09Sl"));
-      await submitScreening(id, account, { ...rules, form_fields: [{ ...rules.form_fields[0], response: true }] }, session);
-      check();
-      await waitForApproval(id, account, signal);
-      approved();
-      body = await review();
+    if (rules && needsRules(id, account)) {
+      await submitScreening(id, account, { ...rules, form_fields: rules.form_fields.map((field) => ({ ...field, response: true })) }, session);
     }
-    approved();
-    await session.request("POST", `/guilds/${id}/onboarding-responses`, body, undefined, approved);
+    await session.request("POST", `/guilds/${id}/onboarding-responses`, body);
   } catch (error) {
     release();
     throw error;

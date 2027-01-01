@@ -20,12 +20,12 @@ export function CommunityBadge({ guild }: { guild: DiscoverableGuild }) {
   </span></Tooltip>;
 }
 
-export function GuildArt({ guild, fallback, discovery, header }: { guild: DiscoverableGuild; fallback?: boolean; discovery?: boolean | "support"; header?: string }) {
+export function GuildArt({ guild, fallback, discovery }: { guild: DiscoverableGuild; fallback?: boolean; discovery?: boolean | "support" }) {
   const support = discovery === "support";
   const splash = guildDiscoverySplashURL(guild, support ? 192 * (globalThis.devicePixelRatio || 1) : 640);
   const cover = discovery
     ? splash ?? assetURL(!support && guild.features?.includes("HUB") ? "c47298d5d6eac3b2.svg" : getEffectiveTheme() === "light" ? "90bd7fcad4aab8ed.svg" : "b00e3f0a7090b61f.svg")
-    : header ?? splash ?? guildBannerURL(guild) ?? guildSplashURL(guild, 640)
+    : splash ?? guildBannerURL(guild) ?? guildSplashURL(guild, 640)
       ?? (fallback ? assetURL(getEffectiveTheme() === "light" ? "b00e3f0a7090b61f.svg" : "90bd7fcad4aab8ed.svg") : undefined);
   return <div className="community-art">
     {cover && <img className="community-cover" src={cover} alt="" loading="lazy" />}

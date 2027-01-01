@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, Spinner, Text } from "@/components/common";
+import { Button, Heading, Spinner, Text } from "@/components/common";
 import { t } from "@/i18n";
+import { CircleErrorIcon } from "@/icons";
 import { InvitePreview } from "@/markdown/InvitePreview";
 import { navigate } from "@/router";
 import { fetchGuildProfile, type GuildProfile } from "@/stores/actions/guilds";
@@ -15,6 +16,7 @@ import { getResolvedInvite, profileAction, useResolvedInvite } from "@/stores/re
 import { useCurrentUser } from "@/stores/user";
 import { openModal } from "@/views/menus/shared";
 import { openSettings } from "@/views/settings/store";
+import { guildAcronym } from "./ordering";
 import { ProfileDetails } from "./ProfileDetails";
 import { visitDiscoveredServer } from "./visitDiscoveredServer";
 
@@ -43,13 +45,31 @@ function ProfileAction({ profile, close }: { profile: GuildProfile; close: () =>
     }
     if (invite) openModal((dismiss) => <InvitePreview account={viewer.id} expectedGuildId={id} code={invite.code} close={dismiss} />);
   }
-  return <div className="discovery-profileAction"><Button fullWidth size="small" onClick={activate}>{t(labels[action])}</Button></div>;
+  return <div className="discovery-profileAction"><Button fullWidth size="small" variant="success" onClick={activate}>{t(labels[action])}</Button></div>;
+}
+
+function MissingProfile({ name, retry }: { name?: string; retry?: () => void }) {
+  return <div className={retry ? "discovery-profile" : "discovery-profile discovery-profilePrivate"}>
+    <div className="community-art"><div className="community-icon" aria-hidden>{guildAcronym(name ?? (retry ? t("DmIUGK") : "?"))}</div></div>
+    <div className="discovery-profileDetails">
+      <Heading level={3} variant="heading-lg/medium">{name ?? t(retry ? "DmIUGK" : "wZmueu")}</Heading>
+      {retry ? <button type="button" className="discovery-profileError wc-focus-ring" onClick={retry}>
+        <CircleErrorIcon size="sm" /><Text tag="span" role="alert" variant="body-sm/normal" color="text-feedback-warning">{t("tmGHjc")}</Text>
+      </button> : <Text variant="body-sm/normal" color="text-subtle">{t("8mfCqY")}</Text>}
+    </div>
+  </div>;
 }
 
 export default function ServerProfile({ id, name, close }: { id: string; name?: string; close: () => void }) {
   const [detail, setDetail] = useState<GuildProfile | "error" | "private">();
   const [attempt, setAttempt] = useState(0);
   const generation = useLurkingStore((state) => state.generation);
+  const viewer = useCurrentUser();
+  const joined = !!useMember(id, viewer?.id)?.joined_at && isJoinedGuild(id);
+  function visit() {
+    close();
+    visitDiscoveredServer(id);
+  }
   useEffect(() => {
     let stale = false;
     setDetail(undefined);
@@ -61,14 +81,9 @@ export default function ServerProfile({ id, name, close }: { id: string; name?: 
     return () => { stale = true; };
   }, [id, attempt, generation]);
   if (!detail) return <div className="discovery-profile"><Spinner /></div>;
-  if (typeof detail === "string") return <div className="discovery-profile discovery-profileError">
-    {(name || detail === "error") && <h3>{name || t("DmIUGK")}</h3>}
-    {detail === "private" ? <><Text>{t("wZmueu")}</Text><Text>{t("8mfCqY")}</Text></> : <>
-      <Text role="alert">{t("tmGHjc")}</Text><Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>{t("hxmQ/e")}</Button>
-    </>}
-  </div>;
+  if (typeof detail === "string") return <MissingProfile name={name} retry={detail === "error" ? () => setAttempt(attempt + 1) : undefined} />;
   return <div className="discovery-profile">
-    <ProfileDetails guild={detail} close={close} />
+    <ProfileDetails guild={detail} close={close} visit={joined ? visit : undefined} />
     <ProfileAction profile={detail} close={close} />
   </div>;
 }

@@ -85,7 +85,7 @@ export function routeGuildId(route: Route) {
   return "guildId" in route && route.name !== "member-verification" ? route.guildId : null;
 }
 
-const mockQueryKeys = new Set(["mock", "extensions", "stage", "register", "requiredAction", "tutorial", "emptyHub", "idle", "release", "appRelease", "notifications", "streaming", "sms", "qr", "update", "recheck", "ring", "screening", "application", "orbs-marketing", "console-link", "gameCommands", "quest-hero", "familyCenter", "restrictedHours", "ageGate", "billingRestriction", "accountCredentials", "accountSecurity", "devices", "steamFriends", "standing", "gifts", "messageReport", "profileContent", "typingStyle", "emojiPacks", "gameDiscovery", "integrations", "conjure", "appChannel", "appDirectory", "appStore", "testMode", "gameShopEmbeds", "hosting", "library", "gallery", "clips", "officialMessages", "tabs", "busyChannel", "soundWheel", "notificationCenter", "friendsList", "friendsSidebar", "accountCleanup", "badges", "hideBadgesMenu", "localClips", "checkpoint"]);
+const mockQueryKeys = new Set(["mock", "nitro", "credits", "offer", "customize", "serverOnboarding", "bulkActions", "extensions", "stage", "register", "requiredAction", "tutorial", "emptyHub", "idle", "release", "appRelease", "notifications", "streaming", "sms", "qr", "update", "recheck", "ring", "screening", "application", "orbs-marketing", "console-link", "gameCommands", "quest-hero", "familyCenter", "restrictedHours", "ageGate", "billingRestriction", "accountCredentials", "accountSecurity", "devices", "steamFriends", "standing", "gifts", "messageReport", "profileContent", "typingStyle", "emojiPacks", "gameDiscovery", "integrations", "conjure", "appChannel", "appDirectory", "appStore", "testMode", "gameShopEmbeds", "hosting", "library", "gallery", "clips", "officialMessages", "tabs", "busyChannel", "soundWheel", "notificationCenter", "friendsList", "friendsSidebar", "accountCleanup", "badges", "hideBadgesMenu", "localClips", "checkpoint"]);
 function filterMockSearch(search: string, keepMock: boolean): string {
   if (!search) return "";
   const query = search.slice(1).split("&").filter((part) => mockQueryKeys.has(new URLSearchParams(part).keys().next().value ?? "") === keepMock).join("&");
@@ -798,7 +798,7 @@ export function navigateToGuild(guildId: string | null, fallbackChannelId?: stri
     const last = getChannel(getLastChannel(null));
     navigate(channelPath(null, last && isListedConversation(last) ? last.id : fallbackChannelId), { exact: true });
   }
-  showPane("list");
+  showPane(current.name === "onboarding" || current.name === "member-verification" ? "page" : "list");
 }
 
 export function getRoute(): Route {

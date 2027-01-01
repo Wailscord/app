@@ -17,9 +17,9 @@ export function CommunityProfile({ guildId, userId }: { guildId: string; userId:
   return <aside className="communityProfile">
     <Heading variant="heading-sm/semibold" color="text-strong">{t("diTbF8")}</Heading>
     <Text variant="body-xs/normal" color="text-muted">{t("+8um3M")}</Text>
-    <div>
+    <div className="communityProfileCard">
       <Avatar size={80} src={displayAvatarURL(user, member, guildId, false, 80)} aria-label={user.username} />
-      <Text variant="body-lg/medium" color="text-strong">{member?.nick ?? displayName(user)}</Text>
+      <Text variant="body-lg/medium" color="text-strong" className="communityProfileName">{member?.nick ?? displayName(user)}</Text>
       {bio && <div className="communityProfileBio"><Markdown nodes={parseBio(bio)} /></div>}
       {roles.length > 0 && <><hr /><Text variant="body-xs/semibold" color="text-muted">{t("LPJmL/")}</Text>
         <div className="communityProfileRoles">{roles.map((role) => <span key={role.id}><i style={{ backgroundColor: role.color ? intToHex(role.color) ?? undefined : undefined }} />

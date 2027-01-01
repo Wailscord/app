@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { answerHelp } from "./AnswerHelp";
 import type { Question } from "./channelRoleAnswers";
-import { joinLabel } from "./review/JoinMethod";
+import { joinLabel } from "./review/joinMethods";
 
 const prompt = (single_select: boolean) => ({ id: "1", title: "Why?", single_select, required: false, options: [] }) satisfies Question;
 const text = (channels: string[], roles: string[], received = false, single = false) =>

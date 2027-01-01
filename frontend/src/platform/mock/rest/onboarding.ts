@@ -10,8 +10,8 @@ const prompts = [
   {
     id: "1300000000000000900", title: "What do you like working on?", single_select: false, required: false, type: 0, in_onboarding: true,
     options: [
-      { id: "1300000000000000901", title: "Development", description: "Help other members build and debug their clients.", role_ids: [lounge.role.Contributors], channel_ids: [lounge.ch.help] },
-      { id: "1300000000000000902", title: "Art and design", description: "Share illustrations, themes and mockups.", role_ids: [lounge.role.Artists], channel_ids: [lounge.ch.showcase] },
+      { id: "1300000000000000901", title: "Development", emoji: { id: null, name: "\u{1F6E0}\uFE0F", animated: false }, description: "Help other members build and debug their clients.", role_ids: [lounge.role.Contributors], channel_ids: [lounge.ch.help] },
+      { id: "1300000000000000902", title: "Art and design", emoji: { id: null, name: "\u{1F3A8}", animated: false }, description: "Share illustrations, themes and mockups.", role_ids: [lounge.role.Artists], channel_ids: [lounge.ch.showcase] },
     ],
   },
   {
@@ -20,6 +20,10 @@ const prompts = [
       { id: "1300000000000000911", title: "Release notes", role_ids: [], channel_ids: [lounge.ch.announcements] },
       { id: "1300000000000000912", title: "Release notes and community calls", role_ids: [], channel_ids: [lounge.ch.announcements, lounge.ch.events, lounge.ch.stage] },
     ],
+  },
+  {
+    id: "1300000000000000920", title: "Where do you use Discord?", single_select: false, required: false, type: 1, in_onboarding: true,
+    options: ["Windows", "macOS", "Linux", "Android", "iOS", "Web browser"].map((title, index) => ({ id: `130000000000000092${index + 1}`, title, role_ids: [], channel_ids: [lounge.ch.help] })),
   },
 ];
 const existingAnswers = prompts.map((prompt) => prompt.options[0].id);

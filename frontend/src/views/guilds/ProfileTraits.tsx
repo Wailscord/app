@@ -8,7 +8,7 @@ import { snowflake } from "@/utils/snowflake";
 type Trait = NonNullable<GuildProfile["traits"]>[number];
 
 function TraitPill({ trait }: { trait: Trait }) {
-  return <span>{snowflake(trait.emoji_id) ? <img alt="" src={emojiURL(trait.emoji_id, false, 32)} width={16} height={16} /> : trait.emoji_name}{trait.label}</span>;
+  return <span>{snowflake(trait.emoji_id) ? <img alt="" src={emojiURL(trait.emoji_id, false, 32)} width={16} height={16} /> : trait.emoji_name}<span>{trait.label}</span></span>;
 }
 
 export function ProfileTraits({ traits }: { traits: readonly Trait[] }) {
@@ -25,7 +25,7 @@ export function ProfileTraits({ traits }: { traits: readonly Trait[] }) {
   return <div className="discovery-traits" ref={list}>
     {traits.slice(0, shown).map((trait) => <TraitPill key={trait.position} trait={trait} />)}
     {rest.length > 0 && <Tooltip text={<div className="discovery-traits">{rest.map((trait) => <TraitPill key={trait.position} trait={trait} />)}</div>}>
-      <span tabIndex={0}>{t("vGclWm", { count: rest.length })}</span>
+      <span tabIndex={0}><span>{t("vGclWm", { count: rest.length })}</span></span>
     </Tooltip>}
   </div>;
 }
