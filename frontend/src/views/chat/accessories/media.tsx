@@ -1,7 +1,7 @@
-import { useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MediaHTMLAttributes, type ReactNode, type Ref, type TouchEvent } from "react";
+import { useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type MediaHTMLAttributes, type Ref, type RefObject } from "react";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { Modal, Popout, Tooltip } from "@/components/common";
-import { ArrowAngleRightUpIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, FullscreenEnterIcon, MaximizeIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, RetryIcon, VoiceNormalIcon, WindowLaunchIcon } from "@/icons";
+import { ArrowAngleRightUpIcon, ArrowLargeLeftIcon, ArrowLargeRightIcon, FullscreenEnterIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, MaximizeIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, RetryIcon, VoiceNormalIcon, WindowLaunchIcon } from "@/icons";
 import { Slot } from "@/extensions/Slot";
 import { analyserOf } from "./audioAnalysis";
 import { AttachmentMessage, Download, openViewerMenu, useAttachment } from "./AttachmentActions";
@@ -15,6 +15,7 @@ import { VoiceSeek } from "./VoiceSeek";
 import { cycleVoiceRate, useVoiceRate, voiceHistory } from "./voicePlayback";
 import { AttachmentFlags, hasFlag } from "../constants";
 import { ClipHeader } from "./ClipHeader";
+import { useViewerGestures } from "./useViewerGestures";
 import { ViewerImage } from "./ViewerImage";
 import { t } from "@/i18n";
 import { contentLink } from "@/markdown/links";
@@ -94,25 +95,17 @@ function advance(gallery: ViewerGallery, step: number) {
   gallery.onSelect((gallery.index + step + count) % count);
 }
 
-const SWIPE = 48;
+const touchscreen = globalThis.matchMedia?.("(any-pointer: coarse)").matches ?? false;
 
-function useSwipe(gallery?: ViewerGallery) {
-  const start = useRef<{ x: number; y: number }>(undefined);
-  if (!gallery) return;
-  return {
-    onTouchStart({ target, touches }: TouchEvent) {
-      const free = touches.length === 1 && target instanceof Element && !target.closest(".zoomed, input");
-      start.current = free ? { x: touches[0].clientX, y: touches[0].clientY } : undefined;
-    },
-    onTouchEnd({ changedTouches }: TouchEvent) {
-      if (!start.current) return;
-      const touch = changedTouches[0];
-      const x = touch.clientX - start.current.x;
-      const y = touch.clientY - start.current.y;
-      start.current = undefined;
-      if (Math.abs(x) > SWIPE && Math.abs(x) > 2 * Math.abs(y)) advance(gallery, x < 0 ? 1 : -1);
-    },
-  };
+interface ViewerSlot { index: number; side: "current" | "previous" | "next" | "either" }
+
+function viewerSlots(gallery?: ViewerGallery): ViewerSlot[] {
+  const current: ViewerSlot = { index: gallery?.index ?? 0, side: "current" };
+  const count = gallery?.previews.length ?? 1;
+  if (!touchscreen || count < 2) return [current];
+  const next = (current.index + 1) % count;
+  if (count === 2) return [current, { index: next, side: "either" }];
+  return [{ index: (current.index - 1 + count) % count, side: "previous" }, current, { index: next, side: "next" }];
 }
 
 function ForwardMedia({ item, onClose }: ViewerProps) {
@@ -130,17 +123,7 @@ function ForwardMedia({ item, onClose }: ViewerProps) {
   </Tooltip>;
 }
 
-export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: ViewerProps) {
-  const content = useRef<HTMLDivElement>(null);
-  const toggle = useRef<() => Promise<void>>(null);
-  const filename = mediaFilename(item);
-  const attachment = useAttachment(hideMediaOptions ? undefined : item);
-  const swipe = useSwipe(gallery);
-  const { target } = attachment;
-  const hidden = hideMediaOptions || attachment.hidden;
-  const video = galleryVideo(item, filename);
-  const label = filename || t(video ? "UPvOia" : "Z0i3Gp");
-  const description = item.description?.trim();
+function useViewerKeys(content: RefObject<HTMLElement | null>, toggle: RefObject<(() => Promise<void>) | null>, gallery?: ViewerGallery) {
   useEffect(() => {
     const dialog = content.current?.closest<HTMLElement>(".chatMediaViewer");
     if (!dialog) return;
@@ -165,15 +148,38 @@ export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: Viewer
     };
     dialog.addEventListener("keydown", keydown);
     return () => dialog.removeEventListener("keydown", keydown);
-  }, [gallery]);
-  function toolbar(zoom?: ReactNode) {
+  }, [content, toggle, gallery]);
+}
+
+export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: ViewerProps) {
+  const content = useRef<HTMLDivElement>(null);
+  const toggle = useRef<() => Promise<void>>(null);
+  useViewerKeys(content, toggle, gallery);
+  const filename = mediaFilename(item);
+  const attachment = useAttachment(hideMediaOptions ? undefined : item);
+  const { target } = attachment;
+  const hidden = hideMediaOptions || attachment.hidden;
+  const video = galleryVideo(item, filename);
+  const source = proxied(item.proxy_url ?? item.url);
+  const [failed, setFailed] = useState<string>();
+  const zoomable = !video && failed !== source;
+  const { zoomed, toggleZoom } = useViewerGestures(content, `${gallery?.index ?? 0}:${video ?? source}`, {
+    close: onClose, step: gallery && ((direction) => advance(gallery, direction)),
+  });
+  const label = filename || t(video ? "UPvOia" : "Z0i3Gp");
+  const description = item.description?.trim();
+  function toolbar() {
+    const title = t(zoomed ? "vOFof8" : "Kt4gZ6");
+    const Icon = zoomed ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon;
     return <div className="mediaViewerBar">
       <div className="mediaViewerCaption" aria-live="polite" aria-atomic="true">
         <span>{gallery && `${gallery.index + 1} / ${gallery.previews.length}  `}{label}</span>
         {description && <div className="mediaViewerDescription">{description}</div>}
       </div>
-      {(zoom || !hidden) && <div className="mediaViewerActions">
-        {zoom}
+      {(zoomable || !hidden) && <div className="mediaViewerActions">
+        {zoomable && <Tooltip text={title} position="bottom">
+          <button aria-label={title} onClick={() => toggleZoom()}><Icon size="sm" /></button>
+        </Tooltip>}
         {!hidden && <>
           <ForwardMedia item={item} onClose={onClose} />
           <Download item={item} target={target} viewer={video ? "video" : "image"} />
@@ -183,17 +189,25 @@ export function MediaViewer({ item, onClose, gallery, hideMediaOptions }: Viewer
       </div>}
     </div>;
   }
-  const key = `${gallery?.index ?? 0}:${video ?? item.proxy_url ?? item.url}`;
+  function slot({ index, side }: ViewerSlot) {
+    const active = side === "current";
+    if (active && video) return <VideoPlayer key={video} ref={toggle} src={video} label={description || label} autoPlay
+      onEnded={gallery?.autoAdvance ? () => advance(gallery, 1) : undefined}
+      clip={!item.videoSrc && item.id && item.filename && hasFlag(item.flags, AttachmentFlags.IS_CLIP) ? item : undefined} />;
+    const src = active ? source : gallery?.previews[index];
+    return src && <ViewerImage src={src} alt={active ? description || label : ""} zoomed={active && zoomed} failed={failed === src}
+      onError={() => setFailed(src)} onToggle={toggleZoom} />;
+  }
   return <Modal onClose={onClose} className="chatMediaViewer" size="dynamic" aria-label={t("AMTX3j")}>
-    <div className="mediaViewerFrame" ref={content} {...swipe} onContextMenu={(event) => {
+    <div className="mediaViewerFrame" ref={content} onContextMenu={(event) => {
       event.stopPropagation();
       if (target) openViewerMenu(event, target);
       else if (hidden) event.preventDefault();
     }}>
-      {video ? <>{toolbar()}<div className="mediaViewerCanvas"><VideoPlayer key={key} ref={toggle} src={video} label={description || label} autoPlay
-        onEnded={gallery?.autoAdvance ? () => advance(gallery, 1) : undefined}
-        clip={!item.videoSrc && item.id && item.filename && hasFlag(item.flags, AttachmentFlags.IS_CLIP) ? item : undefined} /></div></>
-        : <ViewerImage key={key} src={item.proxy_url ?? item.url} alt={description || label} toolbar={toolbar} />}
+      {toolbar()}
+      <div className={zoomed ? "mediaViewerCanvas zoomed" : "mediaViewerCanvas"}>
+        {viewerSlots(gallery).map((entry) => <div key={entry.index} className="mediaViewerSlot" data-side={entry.side} inert={entry.side !== "current"}>{slot(entry)}</div>)}
+      </div>
     </div>
     {gallery && <>
       <button className="mediaViewerPrevious" onClick={() => advance(gallery, -1)} aria-label={t("vgfxaA")}><ArrowLargeLeftIcon /></button>

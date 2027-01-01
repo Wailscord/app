@@ -9,6 +9,12 @@
 .mediaVolumePopout input { accent-color: var(--brand-500); width: 100px; }
 .mediaViewerCanvas { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .chatMediaViewer:has(.mediaViewerThumbnails) .mediaViewerCanvas { grid-column: 2; }
+.mediaViewerSlot { grid-area: 1 / 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; }
+.mediaViewerSlot[data-side=previous] { translate: calc(-100vw - 16px); }
+.mediaViewerSlot[data-side=next] { translate: calc(100vw + 16px); }
+.mediaViewerSlot[data-side=either] { translate: calc((100vw + 16px) * var(--neighbor-side, 1)); }
+.mediaViewerCanvas, .mediaViewerCanvas :not(input) { touch-action: none; }
+@media (pointer: coarse) { .modalContainer.chatMediaViewer, .mediaViewerCanvas { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; } }
 .mediaViewerCanvas .videoWrapper { width: 100%; height: 100%; pointer-events: auto; }
 .mediaViewerImage { border: 0; padding: 0; background: transparent; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; }
 .mediaViewerImage img { display: block; max-width: 100%; max-height: 100%; pointer-events: auto; cursor: zoom-in; touch-action: none; user-select: none; }
@@ -35,6 +41,9 @@
 .mediaViewerActions, .mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails { transition: opacity .15s ease-out; }
 .mouse-mode .chatMediaViewer:has(.zoomed) :is(.mediaViewerCaption, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails, .mediaViewerActions:not(:focus-within)) { opacity: 0; pointer-events: none; }
 .mouse-mode .chatMediaViewer:has(.zoomed) .mediaViewerDescription { pointer-events: none; }
+.chatMediaViewer .modalHeader { transition: opacity .15s ease-out; }
+.chatMediaViewer:is([data-bare], [data-dismissing]) :is(.modalHeader, .mediaViewerCaption, .mediaViewerActions, .mediaViewerPrevious, .mediaViewerNext, .mediaViewerThumbnails) { opacity: 0; pointer-events: none; }
+.chatMediaViewer:is([data-bare], [data-dismissing]) .mediaViewerDescription { pointer-events: none; }
 .videoWrapper, .durationTimeDisplay, .voiceTime, .voiceMessage .playbackSpeed { -webkit-user-select: none; user-select: none; }
 .videoWrapper { background: #000; border-radius: 8px; overflow: hidden; position: relative; max-width: 100%; min-width: 0; container-type: inline-size; }
 .videoWrapper .video { width: 100%; height: 100%; object-fit: contain; display: block; }
