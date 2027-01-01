@@ -100,7 +100,7 @@ export interface ReadyPayload {
   read_state?: { entries: ReadStateEntry[]; partial?: boolean } | ReadStateEntry[];
   user_guild_settings?: { entries: UserGuildSettings[]; partial?: boolean } | UserGuildSettings[];
   notification_settings?: { flags?: number };
-  sessions?: { session_id: string; status: string; activities?: unknown[]; active?: boolean }[];
+  sessions?: { session_id: string; status: string; activities?: unknown[]; active?: boolean; client_info?: { os?: string } }[];
   desktop_idle?: DesktopIdle;
   user_settings?: Record<string, unknown> | null;
   frecency_settings?: Record<string, unknown> | null;

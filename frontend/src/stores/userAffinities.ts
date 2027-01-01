@@ -17,3 +17,4 @@ const cache = definePersonalizedCache("wailscord-affinities", 8 * 3_600_000, { u
 
 export const useUserAffinities = cache.store;
 export const loadUserAffinities = cache.load;
+export const getUserAffinity = (id: string) => cache.store.getState().users.find((user) => user.other_user_id === id);

@@ -27,8 +27,9 @@ import { hideInstantInvites, hidePersonalInformation, useStreamerMode } from "@/
 import { WidgetChannelPreview } from "./WidgetChannelPreview";
 import { roomIsCurrent, roomText, widgetRooms, type ChannelTab, type Occupant, type WidgetRoom } from "./widgetChannelAccess";
 import { searchChannels } from "./widgetChannelSearch";
-import { channelSections, roomTyping, type RoomSection } from "./widgetChannelSections";
+import { channelSections, roomTyping, typingShade, type RoomSection } from "./widgetChannelSections";
 import { useWidgetFavorites, useWidgetSections } from "./widgetFavorites";
+import { loadUserAffinities, useUserAffinities } from "@/stores/userAffinities";
 import { useRoomHistory } from "./widgetHistory";
 import { WidgetRoomList } from "./WidgetRoomList";
 import { occupantCurrent, VoiceAction, VoiceFaces, VoiceRoster, VoiceSubtitle } from "./WidgetVoice";
@@ -49,9 +50,11 @@ function useRooms(tab: ChannelTab) {
   const voice = useVoiceStateStore(s => tab === "voice" ? s.v : 0);
   const session = useVoiceSessionId();
   const gateway = useLurkingStore(s => s.connected);
+  const affinities = useUserAffinities(s => s.v);
+  useEffect(() => { void loadUserAffinities(); }, []);
   const hidden = useStreamerMode(hidePersonalInformation);
   const invites = useStreamerMode(hideInstantInvites);
-  return useMemo(() => widgetRooms(tab), [tab, channels, guilds, members, users, relationships, settings, read, preview, voice, session, gateway, hidden, invites]);
+  return useMemo(() => widgetRooms(tab), [tab, channels, guilds, members, users, relationships, settings, read, preview, voice, session, gateway, hidden, invites, affinities]);
 }
 
 function aliases(room: WidgetRoom, tab: ChannelTab) {
@@ -111,7 +114,7 @@ function RoomImage({ room, typing, count, low }: { room: WidgetRoom; typing: str
   const direct = channel.type === ChannelType.DM ? recipients[0] : undefined;
   const status = usePresenceStore(() => direct && getStatus(direct.id));
   const device = usePresenceStore(() => direct && !count ? getOnlineDevice(direct.id) : undefined);
-  const dots = typing.length > 0 && <span className="wc-room-dots" data-friend={isFriend(typing[0])}><i /><i /><i /></span>;
+  const dots = typing.length > 0 && <span className="wc-room-dots" data-affinity={guild && typingShade(typing[0])}><i /><i /><i /></span>;
   if (guild) {
     const src = guildIconURL(guild, 48);
     const short = guildAcronym(room.name.replaceAll(/[-_]+/g, " ")).slice(0, 3);

@@ -30,6 +30,7 @@ import { openGuildSettings } from "@/views/guilds/settings";
 import { contextSettingsMask, guildSettingsTabs, settingsMask, useCanUnlinkChannels, useGuildTabOptions, useSettingsPermissions } from "@/views/guilds/settings/access";
 import { openSettings } from "@/views/settings";
 import { openInviteModal } from "./InviteFriends";
+import { useReportServerEntry } from "./ReportServer";
 import { openCreateChannelModal, openLeaveGuildModal, openPrivacyModal } from "./modals";
 import { guildMuteEntry, guildNotificationEntry, hideMutedEntry, report, showAllChannelsEntries } from "./notifications";
 import { copyText } from "./shared";
@@ -147,7 +148,8 @@ function useGuildEntries(guild: Guild, p: GuildMenuPermissions, hasUnread: boole
   const settings = useSettingsGroup(guild, p);
   const create = useCreateEntries(guild, p.canManageChannels);
   const security = useSecurityActionsItem(guild.id);
-  const groups: MenuEntry[][] = hub ? [[...invite, ...settings], leave, ext, developer ? [copyServerEntry(guild)] : []] : [
+  const reporting = useReportServerEntry(guild);
+  const groups: MenuEntry[][] = hub ? [[...invite, ...settings], [...reporting, ...leave], ext, developer ? [copyServerEntry(guild)] : []] : [
     [
       {
         type: "item",
@@ -162,7 +164,7 @@ function useGuildEntries(guild: Guild, p: GuildMenuPermissions, hasUnread: boole
     settings,
     create,
     moveGuildEntry(guild.id),
-    [...security, ...leave],
+    [...reporting, ...security, ...leave],
     ext,
     developer ? [copyServerEntry(guild)] : [],
   ];

@@ -41,3 +41,29 @@ func TestMemberActivityAudience(t *testing.T) {
 		t.Fatal("ignored author still allowed a reply")
 	}
 }
+
+func TestFriendActivityNeedsItsOwnDM(t *testing.T) {
+	s := New()
+	apply(t, s, "READY", `{"user":{"id":"10"},"guilds":[],
+		"relationships":[{"id":"11","type":1},{"id":"12","type":2},{"id":"13","type":1,"user_ignored":true},{"id":"14","type":1,"is_spam_request":true},{"id":"16","type":3}],
+		"private_channels":[{"id":"201","type":1,"recipients":[{"id":"11"}]},{"id":"202","type":1,"recipients":[{"id":"12"}]},
+		{"id":"203","type":1,"recipients":[{"id":"13"}]},{"id":"204","type":1,"recipients":[{"id":"14"}]},
+		{"id":"205","type":1,"recipients":[{"id":"15"}]},{"id":"206","type":1,"recipients":[{"id":"16"}]},
+		{"id":"210","type":3,"recipients":[{"id":"11"},{"id":"12"}]}]}`)
+	for _, tc := range []struct {
+		name                string
+		author, destination snowflake.ID
+		want                bool
+	}{
+		{"friend", 11, 201, true}, {"blocked", 12, 202, false}, {"ignored", 13, 203, false}, {"spam request", 14, 204, false},
+		{"stranger", 15, 205, false}, {"pending", 16, 206, false}, {"group", 11, 210, false}, {"another DM", 11, 205, false}, {"unknown DM", 11, 299, false},
+	} {
+		if s.CanReplyToActivity(10, tc.author, 0, tc.destination, nil) != tc.want {
+			t.Errorf("%s: wrong permission", tc.name)
+		}
+	}
+	opened := &types.Channel{ID: 220, Type: types.ChannelDM, RecipientIDs: []snowflake.ID{11}}
+	if !s.CanReplyToActivity(10, 11, 0, 220, opened) || s.CanReplyToActivity(10, 15, 0, 220, opened) || s.CanReplyToActivity(12, 11, 0, 201, nil) {
+		t.Fatal("a new DM was not bound to the friend and account")
+	}
+}

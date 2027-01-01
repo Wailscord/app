@@ -1,0 +1,19 @@
+.consoleBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-start-start-radius: 8px;
+  border-start-end-radius: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--background-mod-normal);
+}
+.consoleBar > svg { flex: none; margin-inline-end: 8px; color: var(--interactive-text-active); }
+.consoleBar > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.consoleBar[data-connected=true] { border-bottom: 0; background: var(--status-positive-background); }
+.consoleBar[data-connected=true] > svg { color: var(--white); }
+.lay_sidebar.lay_sidebar:has(.consoleBar) { --custom-app-panels-height: calc(90px + var(--voice-panel-height, 0px) + var(--share-height, 0px) + var(--spotify-height, 0px) + var(--clip-height, 0px)); }
+.lay_sidebar[data-collapsed=true] .consoleBar > svg { margin: 0; }
+.lay_sidebar[data-collapsed=true] .consoleBar > div { display: none; }

@@ -1,0 +1,14 @@
+.consoleCard { display: flex; justify-content: space-between; padding: 16px; border-radius: 8px; background: var(--background-base-lower); }
+.consoleCardText { display: flex; flex-direction: column; justify-content: center; }
+.consoleCardTitle, .consoleTransferStep { display: flex; align-items: center; margin-bottom: 8px; }
+.consoleCardIcon { box-sizing: content-box; flex: none; margin-inline-end: 8px; padding: 4px; border-radius: 4px; background: var(--platform-xbox); }
+.consoleCode { flex: none; margin-inline-start: 32px; }
+.consoleLearnMore { display: inline-block; margin-top: 2px; }
+.consoleTransferStepNumber { width: 24px; min-width: 24px; height: 24px; margin-inline-end: 8px; border-radius: 12px; background: var(--background-mod-strong); color: var(--white); line-height: 24px; text-align: center; }
+.consoleLoading { display: flex; justify-content: center; padding: 64px; }
+.consoleEmpty { display: flex; justify-content: center; margin-bottom: 16px; }
+.consoleEmpty img { max-width: 100%; }
+.consoleHelp { margin-top: 16px; }
+.consoleAlertCode { margin-top: 16px; }
+.phone .consoleCard { flex-direction: column; gap: 16px; }
+.phone .consoleCode { align-self: center; margin: 0; }

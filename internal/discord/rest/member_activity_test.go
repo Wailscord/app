@@ -15,7 +15,7 @@ func TestMemberActivityReply(t *testing.T) {
 	c.SetBus(b)
 	defer b.Subscribe(TraceTopic, func(bus.Event) { t.Error("published a private member activity trace") })()
 	card := json.RawMessage(`{"unverified_content":{"author_id":"11","content_type":1}}`)
-	_, err := c.SendActivityReply(t.Context(), chID, SendMessageParams{Content: "hello", Nonce: "23"}, card)
+	_, err := c.SendActivityReply(t.Context(), chID, SendMessageParams{Content: "hello", Nonce: "23", Location: LocationMemberList}, card)
 	if err != nil {
 		t.Fatal(err)
 	}

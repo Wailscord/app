@@ -29,6 +29,7 @@ import { useFavoriteEntries } from "@/views/favorites/menus";
 import { useThreadVoiceEntries } from "@/views/audio/GameVoice";
 import { moveChannelEntry } from "@/views/guilds/ChannelMove";
 import { closeDMEntry } from "./closeDM";
+import { useConsoleEntries } from "./consoleTransfer";
 import { groupDMName, openLeaveGroup } from "./groupDM";
 import { openGroupInvites } from "./GroupInvites";
 import { EditGroupModal } from "@/views/channelHeader/GroupDMTitle";
@@ -38,6 +39,7 @@ import { channelMuteEntry, channelNotificationEntry, report, threadMembershipEnt
 import { ChannelActionModal, canOpenChannelSettings } from "@/views/guilds/ChannelActionModal";
 import { pinEntry } from "./pins";
 import { useOpenInNewTab } from "./openInNewTab";
+import { useReportAppEntry } from "./reportApp";
 import { copyText, openModal } from "./shared";
 
 function useAdminEntries(channel: Channel, current: Channel | undefined) {
@@ -211,6 +213,8 @@ function useChannelEntries({ channel: initial, split, includeTopic = false, jump
   const voice = useChannelVoiceActions(current);
   const threadVoice = useThreadVoiceEntries(thread ? current : undefined);
   const reporting = useChannelReportAction(current);
+  const reportApp = useReportAppEntry(current);
+  const transfer = useConsoleEntries(current);
   const guild = getGuild(channel.guild_id);
   const invite = useAccess(() => guild && canInviteTo(guild.id, current)) && !inside;
   const hidden = useVoiceNamesHidden(channel.id);
@@ -218,7 +222,7 @@ function useChannelEntries({ channel: initial, split, includeTopic = false, jump
   const entry = (shown: unknown, item: MenuEntry): MenuEntry[] => shown ? [item] : [];
   const copyLabel = t(channel.type === ChannelType.GUILD_CATEGORY ? "2visC6" : thread ? "DQ797g" : "gFHI3k");
   return {
-    channel, inside, admin, threads, favorites, activities, category, threadVoice, ext, voice,
+    channel, inside, admin, threads, favorites, activities, category, threadVoice, ext, voice, reportApp, transfer: inside ? [] : transfer,
     view: thread && current ? threadViewEntries(current, split === true) : { open: [], tools: [] },
     group: current?.type === ChannelType.GROUP_DM ? groupEntries(current, account) : undefined,
     jump: entry(jump && channel.type !== ChannelType.GUILD_CATEGORY, { type: "item", id: "jump-to-channel", label: t("bQIM40"), action: jump }),
@@ -295,7 +299,7 @@ function voiceGroups(e: Entries): MenuEntry[][] {
     favorites.add,
     favorites.list,
     [...e.invite, ...invites, ...invites.length ? [{ type: "separator" as const }] : [], ...rooms, ...e.pins, ...e.visibility, ...e.newTab, ...e.link],
-    [...e.voice.items, ...e.names, ...e.stageReport],
+    [...e.voice.items, ...e.names, ...e.transfer, ...e.stageReport],
     [...e.mute, ...e.notifications],
     e.callReport,
     e.move,
@@ -316,6 +320,7 @@ function textGroups(e: Entries): MenuEntry[][] {
     e.move,
     e.inside ? [] : [...admin.edit, ...admin.clone, ...e.channel.type === ChannelType.GUILD_TEXT ? admin.createText : [], ...admin.remove],
     ...e.activities,
+    e.reportApp,
     favorites.remove,
   ];
 }

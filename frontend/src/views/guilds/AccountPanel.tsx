@@ -32,6 +32,7 @@ import { SettingsMenu } from "../settings/SettingsMenu";
 import { TeenProtections } from "../settings/TeenProtections";
 import { hidePersonalInformation, useStreamerMode } from "../settings/streamerMode";
 import { AccountPopout } from "./AccountPopout";
+import { ConsoleVoice } from "./ConsoleVoice";
 import { statusLabel } from "./AccountStatus";
 import { AccountCoachmarks, PrivateProfileTip, SquadTip } from "./AccountCoachmarks";
 import { TenureCoachmark } from "@/views/profile/badges/TenureLevelUp";
@@ -104,7 +105,7 @@ export function AccountPanel() {
   const user = useCurrentUser();
   const security = useAccountSecurityGeneration();
   if (user == null) return null;
-  return <><VoicePanel /><ActivityPanel /><AccountControls key={security} user={user} /></>;
+  return <><ConsoleVoice /><VoicePanel /><ActivityPanel /><AccountControls key={security} user={user} /></>;
 }
 
 function AccountActivity({ user, activities, voice, emoji, text, animate }: {

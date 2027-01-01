@@ -1,10 +1,10 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Avatar, Button, Tooltip, cx, openContextMenu, statusLabel, type MenuEntry } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { ChannelType, RelationshipType, type Activity } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
-import { CheckmarkLargeIcon, ChevronSmallRightIcon, GameControllerIcon, GroupArrowRightIcon, GroupPlusIcon, HandRequestSpeakIcon, PhoneIcon, StageIcon, StarIcon, StarOutlineIcon, UserClockIcon, UserPlusIcon, VoiceNormalIcon, XSmallIcon } from "@/icons";
+import { CheckmarkLargeIcon, CheckmarkSmallBoldIcon, ChevronSmallRightIcon, GameControllerIcon, GroupArrowRightIcon, GroupPlusIcon, HandRequestSpeakIcon, PhoneIcon, SendMessageIcon, StageIcon, StarIcon, StarOutlineIcon, UserClockIcon, UserPlusIcon, VoiceNormalIcon, XSmallIcon } from "@/icons";
 import { channelPath, getRoute, navigate } from "@/router";
 import { acceptFriendRequest, addFriend, openPrivateChannel, removeRelationship } from "@/stores/actions";
 import { useDataConsents } from "@/stores/actions/consent";
@@ -14,6 +14,8 @@ import { privateChannelAllowed } from "@/stores/channelActivity";
 import { useEmbeddedActivitiesStore } from "@/stores/embeddedActivities";
 import { friendInviteDM } from "@/stores/friendInvites";
 import { getGuild } from "@/stores/guild";
+import { useFriendGameEntry } from "@/stores/friendGames";
+import { sendActivityMessage, sendMessage } from "@/stores/actions/messages";
 import { useLibraryStore } from "@/stores/library";
 import { useLurkingStore } from "@/stores/lurking";
 import { getActivities, getOnlineDevice } from "@/stores/presence";
@@ -22,7 +24,7 @@ import { getRelationship, isBlockedOrIgnored, isFriend, useRelationshipStore } f
 import { getCurrentUser, getUser, useUserStore } from "@/stores/user";
 import { getDiscoverableVoiceState } from "@/stores/voiceState";
 import { applicationIconURL, avatarDecorationURL, guildIconURL, userAvatarURL } from "@/utils/cdn";
-import { snowflake } from "@/utils/snowflake";
+import { createNonce, snowflake } from "@/utils/snowflake";
 import { appendGameInvites } from "@/views/activities/inviteToGame";
 import { usePublicActivity } from "@/views/discoverApps/actions";
 import { UserServerTag } from "@/views/guilds/ServerTag";
@@ -42,6 +44,7 @@ interface Target {
   account: string;
   current: () => boolean;
 }
+interface GameTarget extends Target { close: () => void }
 
 function available({ person, current }: Target) {
   const { user, relationship } = person;
@@ -124,7 +127,38 @@ function RequestButtons({ target }: { target: Target }) {
   </>;
 }
 
-function GameControl({ target }: { target: Target }) {
+function MessageInvite({ target }: { target: GameTarget }) {
+  const { person: { user, activities }, account, current } = target;
+  const entry = useFriendGameEntry(user.id, activities.find(isGame));
+  const own = getActivities(account).find(isGame)?.name;
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (!sent) return;
+    const timer = setTimeout(() => setSent(false), 2000);
+    return () => clearTimeout(timer);
+  }, [sent]);
+  if (!entry && !own) return null;
+  const allowed = () => available(target) && !hidePersonalInformation(useStreamerMode.getState()) && conversation(account, user.id) !== null;
+  async function send() {
+    if (!allowed()) return;
+    setSent(true);
+    try {
+      const id = await openPrivateChannel(user.id, false);
+      const valid = () => allowed() && conversation(account, user.id) === id;
+      if (!valid()) return;
+      target.close();
+      navigate(channelPath(null, id));
+      const { sessionId } = useLurkingStore.getState();
+      if (entry && sessionId) await sendActivityMessage(id, t("DwAcMz"), createNonce(), { entry, sessionId, current: valid });
+      else if (own) await sendMessage(id, t("UVBA9g", { gameName: own }), { location: "overlay" });
+    } catch (error) { failure(error, current); }
+  }
+  const label = t("XHxDIV");
+  return <Tooltip text={label}><Button variant="icon-only" size="small" icon={sent ? CheckmarkSmallBoldIcon : SendMessageIcon} disabled={sent}
+    aria-label={label} onClick={() => void send()} /></Tooltip>;
+}
+
+function GameControl({ target }: { target: GameTarget }) {
   const { person: { user, activities }, account } = target;
   const peer = activities.find(desktopParty);
   const own = getActivities(account).find(desktopJoinable);
@@ -140,6 +174,7 @@ function GameControl({ target }: { target: Target }) {
   if (eligible && own && (!join || ask)) appendGameInvites(invites, { user });
   const invite = invites.find(item => item.type === "item" && item.id === `invite-to-join-${own?.application_id}`);
   const choice = invite ?? join;
+  if (!choice && eligible && isFriend(user.id)) return <MessageInvite target={target} />;
   if (choice?.type !== "item" || typeof choice.label !== "string" || choice.label === t("DPfdsq")) return null;
   const Icon = invite ? GroupPlusIcon : ask ? HandRequestSpeakIcon : GroupArrowRightIcon;
   return <Tooltip text={choice.label}><Button variant="icon-only" size="small" icon={Icon} disabled={choice.disabled}
@@ -204,6 +239,7 @@ export function WidgetPeopleRow(props: RowProps) {
   const description = useId();
   const details = !offline && (person.voice || activities.length > 0);
   const game = activities.find(isGame);
+  const sameGame = !!game && getActivities(account).some((own) => isGame(own) && own.application_id === game.application_id);
   const Star = favorite ? StarIcon : StarOutlineIcon;
   const label = t(favorite ? "Xr8XHk" : "w1MU8Y");
   async function open() {
@@ -245,8 +281,8 @@ export function WidgetPeopleRow(props: RowProps) {
         {friend && (hovered || focused) && <>
           <Tooltip text={label}><button type="button" className="wpeople-star wc-focus-ring" aria-pressed={favorite} aria-label={label}
             onClick={() => { if (available(props)) toggle(user.id); }}><Star size="sm" color="currentColor" /></button></Tooltip>
-          {!hide && (activities.some(desktopParty) || getActivities(account).some(desktopJoinable)) && <GameControl target={props} />}
-        </>}
+          </>}
+        {friend && !hide && (hovered || focused || sameGame) && (activities.some(desktopParty) || activities.some(isGame) || getActivities(account).some(isGame) || getActivities(account).some(desktopJoinable)) && <GameControl target={props} />}
         {game && (friend || activities.some(a => a.type === ActivityType.PLAYING)) && <GameIcon activity={game} size={friend ? 24 : 20} />}
         {!friend && <RequestButtons target={props} />}
       </div>

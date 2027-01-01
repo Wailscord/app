@@ -2,7 +2,7 @@ import { ContextMenu, type MenuEntry } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { Slot, useExtensionMenuItems } from "@/extensions/Slot";
 import { useContributions } from "@/extensions/registry";
-import { AnalyticsIcon, AppsIcon, BellIcon, BoostGemIcon, ChatIcon, DoorExitIcon, GroupPlusIcon, LinkIcon, PencilIcon, SettingsIcon, ShieldIcon } from "@/icons";
+import { AnalyticsIcon, AppsIcon, BellIcon, BoostGemIcon, ChatIcon, DoorExitIcon, FriendsIcon, GroupPlusIcon, LinkIcon, PencilIcon, SettingsIcon, ShieldIcon } from "@/icons";
 import { t } from "@/i18n";
 import { openAppDirectory } from "@/router";
 import { openBoostPerks } from "@/views/guildSpace/boosts/BoostPerks";
@@ -11,6 +11,7 @@ import { canUseMemberPages } from "@/stores/guildPages";
 import { isDeveloperMode, useCan, useCurrentUser, useGuildSettings, useMember, useSortedRoles, useUserSetting } from "@/stores";
 import { leaveGuild } from "@/stores/actions/channels";
 import { stopLurkingGuild } from "@/stores/actions/lurking";
+import { useExperimentBucket } from "@/stores/experiments";
 import { serverTagOption } from "@/stores/primaryGuild";
 import { openAdoptTag } from "@/views/guilds/AdoptTagModal";
 import { TagLabel } from "@/views/guilds/ServerTag";
@@ -22,9 +23,11 @@ import { canListActiveThreads, openActiveThreads } from "@/views/threads/ActiveT
 import { canManageIncident, useIncident } from "@/stores/actions/guildIncidents";
 import { Permissions } from "@/utils/permissions";
 import { copyServerEntry, nicknameEntry, useCreateEntries, useGuildMenuPermissions } from "./GuildContextMenu";
+import { openFriendsInServer } from "./FriendsInServer";
 import { openInviteModal } from "./InviteFriends";
 import { openLeaveGuildModal, openPrivacyModal } from "./modals";
 import { openGuildNotifications } from "./GuildNotifications";
+import { useReportServerEntry } from "./ReportServer";
 import { hideMutedEntry, report, showAllChannelsEntries } from "./notifications";
 
 export function GuildHeaderMenu({ guild, onClose }: { guild: Guild; onClose: () => void }) {
@@ -54,10 +57,12 @@ export function GuildHeaderMenu({ guild, onClose }: { guild: Guild; onClose: () 
   const leave: MenuEntry[] = guild.owner_id === me?.id ? [] : [{ type: "item", id: "leave", label: t(hub ? "Dv8gFT" : "J2TBi3"), icon: DoorExitIcon, color: "danger", action: () => openLeaveGuildModal(guild) }];
   const tag = me && member && serverTagOption(guild, me.id);
   const tagEntry: MenuEntry[] = tag ? [{ type: "item", id: "guild-tag", label: t("mf2OwH"), icon: <TagLabel tag={tag} />, action: () => openAdoptTag(guild) }] : [];
+  const reporting = useReportServerEntry(guild, true);
+  const friends = useExperimentBucket("2026-01-friends-in-server") === 1;
   const preview = lurking || guest;
   const groups: MenuEntry[][] = preview ? [
-    [{ type: "item", id: "leave-guild", label: t("J2TBi3"), icon: DoorExitIcon, action: () => report(lurking ? stopLurkingGuild(guild.id) : leaveGuild(guild.id, true)) }], ext, developerEntries,
-  ] : hub ? [[...settings, invite, privacy, profile], leave, ext, developerEntries] : [
+    [...reporting, { type: "item", id: "leave-guild", label: t("J2TBi3"), icon: DoorExitIcon, action: () => report(lurking ? stopLurkingGuild(guild.id) : leaveGuild(guild.id, true)) }], ext, developerEntries,
+  ] : hub ? [[...settings, invite, privacy, profile], [...reporting, ...leave], ext, developerEntries] : [
     [
       ...(boosts ? [{ type: "item" as const, id: "premium-subscribe", label: t("VJEVbu"), icon: BoostGemIcon, action: () => openBoostPerks(guild.id) }] : []),
       ...tagEntry,
@@ -70,6 +75,7 @@ export function GuildHeaderMenu({ guild, onClose }: { guild: Guild; onClose: () 
       ...(activeThreads ? [{ type: "item" as const, id: "active-threads", label: t("TM6err"), icon: ChatIcon, action: () => openActiveThreads(guild.id) }] : []),
       { type: "item", id: "application-directory", label: t("AKcFUj"), icon: AppsIcon, action: () => openAppDirectory(guild.id) },
       ...(linkedRoles ? [{ type: "item" as const, id: "guild-connection-roles", label: t("ghtnss"), icon: LinkIcon, action: () => openLinkedRoles(guild.id) }] : []),
+      ...(friends ? [{ type: "item" as const, id: "friends", label: t("kYxEcH"), icon: FriendsIcon, action: () => openFriendsInServer(guild) }] : []),
     ],
     [
       ...showAllChannelsEntries(guild.id),
@@ -83,6 +89,7 @@ export function GuildHeaderMenu({ guild, onClose }: { guild: Guild; onClose: () 
     [
       ...security,
       ...(incidents && !raid && !spam ? [{ type: "item" as const, id: "report-raid", label: t("cswId3"), icon: ShieldIcon, color: "danger" as const, action: () => openReportRaid(guild.id) }] : []),
+      ...reporting,
       ...leave,
     ],
     ext,

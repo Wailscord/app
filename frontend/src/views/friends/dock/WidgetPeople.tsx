@@ -29,6 +29,7 @@ import { useFriendRows } from "../useFriendRows";
 import { usePeopleGroups } from "./peopleGroups";
 import { useWidgetFavorites, useWidgetSections } from "./widgetFavorites";
 import { peopleSections, searchPeople, type FriendGroup, type PeopleSection, type Person } from "./widgetPeopleModel";
+import { useFriendGames } from "@/stores/friendGames";
 import { WidgetPeopleRow } from "./WidgetPeopleRow";
 import "./widgetPeople.css";
 
@@ -250,6 +251,7 @@ function PeopleList({ account, generation, close }: { account: string; generatio
     return session.connected && session.generation === generation && user.currentUserId === account && user.authSession === auth &&
       hidePersonalInformation(privacy) === hideNames && hideInstantInvites(privacy) === censor;
   }
+  useFriendGames();
   const { query, setQuery, search } = usePeopleSearch();
   const groups = usePeopleGroups(account, current, !!query.trim());
   const order = useOrder(account, hideNames);

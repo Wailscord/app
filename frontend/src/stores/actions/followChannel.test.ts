@@ -19,7 +19,7 @@ const allowWebhook = { id: ME.id, type: 1, allow: String(P.MANAGE_WEBHOOKS), den
 
 beforeEach(() => {
   const storage = new Map<string, string>();
-  vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) });
+  vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
   const session = state.createState();
   vi.spyOn(state, "mockState").mockReturnValue(session);
   service.request.mockReset().mockImplementation(request);

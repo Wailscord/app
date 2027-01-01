@@ -24,6 +24,8 @@ const (
 	LocationRetry            = "explicit_retry"
 	LocationInstantUpload    = "instant_upload"
 	LocationPushNotification = "push_notification"
+	LocationMemberList       = "content_inventory_memberlist"
+	LocationOverlay          = "overlay"
 )
 
 const (

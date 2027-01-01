@@ -44,8 +44,7 @@ function GroupInvites({ channelId, onClose }: { channelId: string; onClose(): vo
   const hideCodes = useStreamerMode(hideInstantInvites), hideTags = useStreamerMode(hidePersonalInformation);
   useEffect(() => { if (!owner) onClose(); }, [owner, onClose]);
   if (!owner) return null;
-  return <Modal title={t("9F90ic")} subtitle={t("WDw38H")} onClose={onClose} footer={<Button onClick={onClose}>{t("i4jeWR")}</Button>}>
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
+  return <Modal title={t("9F90ic")} subtitle={t("WDw38H")} notice={error ? { message: error } : null} onClose={onClose} footer={<Button onClick={onClose}>{t("i4jeWR")}</Button>}>
     {!rows ? !error && <Spinner type="spinningCircle" aria-label={t("pfChQr")} /> : !rows.length ? <EmptyState title={t("03/rlQ")} /> :
       <table className="groupInviteTable">
         <thead><tr><th>{t("EgHyKy")}</th><th>{t("LBlFEN")}</th><th>{t("1aM27d")}</th></tr></thead>

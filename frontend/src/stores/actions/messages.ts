@@ -333,7 +333,7 @@ export function sendClipDraft(channelId: string, input: ClipSubmission, current:
 }
 
 export async function sendActivityMessage(channelId: string, text: string, nonce: string, reply: {
-  entry: MemberActivityEntry; sessionId: string; sourceChannelId: string; current(): boolean;
+  entry: MemberActivityEntry; sessionId: string; sourceChannelId?: string; current(): boolean;
 }) {
   const { entry, sessionId, sourceChannelId, current } = reply;
   const me = getCurrentUser();
@@ -341,7 +341,7 @@ export async function sendActivityMessage(channelId: string, text: string, nonce
   if (!me || !content || !sessionId || !current()) return null;
   return sendPrepared(channelId, {
     content, nonce, flags: outgoingMessageFlags(channelId, flags), tts: false,
-    account_id: me.id, session_id: sessionId, source_channel_id: sourceChannelId, location: "content_inventory_memberlist",
+    account_id: me.id, session_id: sessionId, source_channel_id: sourceChannelId, location: sourceChannelId ? "content_inventory_memberlist" : "overlay",
     content_inventory_entry: { unverified_content: entry },
   }, false, undefined, current);
 }

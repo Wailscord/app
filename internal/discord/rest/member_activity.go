@@ -16,7 +16,7 @@ func (c *Client) SendActivityReply(ctx context.Context, channel snowflake.ID, me
 	}{c.sendBody(&message), card}
 	return c.raw(ctx, call{
 		method: http.MethodPost, path: Endpoints.Messages(channel.String()), body: body,
-		context: Location("content_inventory_memberlist"), timeout: time.Minute,
+		context: Location(message.Location), timeout: time.Minute,
 		omitTrace: true,
 	})
 }

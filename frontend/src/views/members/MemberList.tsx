@@ -60,7 +60,7 @@ export function GroupHeader({ guildId, id, count }: { guildId: string; id: strin
   );
 }
 
-export function MemberItem({ userId, guildId, channelId, index, total }: { userId: string; guildId: string; channelId: string; index: number; total: number }) {
+export function MemberItem({ userId, guildId, channelId, index, total, quiet = false }: { userId: string; guildId: string; channelId: string; index: number; total: number; quiet?: boolean }) {
   const user = useUser(userId);
   const guild = useGuild(guildId);
   const member = useMember(guildId, userId);
@@ -92,16 +92,16 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
   const mention = () => insertComposerText({ channelId, plainText: `@${user.username}`, rawText: `<@${user.id}>` });
   const crown = guild?.owner_id === user.id && !lost;
   return (
-    <Popout position="left" align="top" spacing={16} shouldShow={selected} onRequestOpen={() => { if (!skipToggle.current) setSelected(true); skipToggle.current = false; }} onRequestClose={() => { if (!skipToggle.current) setSelected(false); skipToggle.current = false; }} renderPopout={({ closePopout }) => <UserPopout userId={userId} guildId={guildId} channelId={channelId} onClose={closePopout} />}>
+    <Popout position="left" align="top" spacing={quiet ? 14 : 16} shouldShow={selected} onRequestOpen={() => { if (!skipToggle.current) setSelected(true); skipToggle.current = false; }} onRequestClose={() => { if (!skipToggle.current) setSelected(false); skipToggle.current = false; }} renderPopout={({ closePopout }) => <UserPopout userId={userId} guildId={guildId} channelId={channelId} onClose={closePopout} />}>
       <Clickable ref={row}
-        className={cx("ml-member ml-container ml-clickable", status === "offline" && !selected && "ml-offline", selected && "ml-selected")}
+        className={cx("ml-member ml-container ml-clickable", status === "offline" && !selected && !quiet && "ml-offline", selected && "ml-selected")}
         role="listitem" data-user-id={userId} aria-selected={selected} aria-posinset={index + 1} aria-setsize={total}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
         onClick={(e) => { skipToggle.current = e.shiftKey; if (e.shiftKey) { e.preventDefault(); mention(); } }}
         onContextMenu={(e) => openContextMenu(e, (close) => <UserContextMenu user={user} guildId={guildId} channelId={channelId} onClose={close} />)}
       >
         <div className={cx("ml-childContainer", plate && "ml-plated")}><Nameplate plate={plate} animate={animatePlate} placement="member" /><div className="ml-layout ml-memberInner">
-          <div className="ml-avatar"><StatusAvatar name={user.username} src={displayAvatarURL(user, member, guildId, hovered || selected, 64)} decoration={avatarDecorationURL((member?.avatar_decoration_data ?? user.avatar_decoration_data)?.asset, 38, hovered)} status={status === "offline" ? null : presenceToAvatarStatus(status, isStreaming(activities))} device={device} typing={typing && status !== "offline"} /></div>
+          <div className="ml-avatar"><StatusAvatar name={user.username} src={displayAvatarURL(user, member, guildId, hovered || selected, 64)} decoration={avatarDecorationURL((member?.avatar_decoration_data ?? user.avatar_decoration_data)?.asset, 38, hovered)} status={quiet || status === "offline" ? null : presenceToAvatarStatus(status, isStreaming(activities))} device={device} typing={typing && !quiet && status !== "offline"} /></div>
           <div className="ml-content">
             <div className="ml-nameAndDecorators">
               <div className="ml-name"><Tooltip text={lost ? t("/QcoTz") : undefined} labelChild={false}><span className={cx("ml-username", lost && "ml-lost")}>
@@ -115,10 +115,10 @@ export function MemberItem({ userId, guildId, channelId, index, total }: { userI
               <Slot name="member.decorations" props={{ user, guildId, channelId, member }} />
               {member?.premium_since != null && <Tooltip text={t("IWkAq7", { date: new Date(member.premium_since) })}><Clickable tabIndex={-1} className="ml-boost" onClick={(event) => { event.stopPropagation(); openBoostPerks(guildId); }}><BoostGemIcon size="custom" width={14} height={14} color="var(--guild-boosting-pink,#f47fff)" className="ml-premiumIcon" /></Clickable></Tooltip>}
             </div>
-            <div className="ml-subText">{voice ? <VisibleVoice user={user} state={voice} activities={activities} animate={hovered} quest={!!quest} /> : <ActivityStatus userId={userId} activities={activities} animateEmoji={hovered} bot={user.bot} quest={!!quest} />}</div>
+            {!quiet && <div className="ml-subText">{voice ? <VisibleVoice user={user} state={voice} activities={activities} animate={hovered} quest={!!quest} /> : <ActivityStatus userId={userId} activities={activities} animateEmoji={hovered} bot={user.bot} quest={!!quest} />}</div>}
           </div>
         </div></div>
-        {selected && quest && <MemberQuest quest={quest} guildId={guildId} userId={userId} name={name} />}
+        {selected && quest && !quiet && <MemberQuest quest={quest} guildId={guildId} userId={userId} name={name} />}
       </Clickable>
     </Popout>
   );

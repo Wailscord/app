@@ -37,7 +37,7 @@ func (s *AppService) SendMemberActivity(ctx context.Context, channel snowflake.I
 		return command.valid() == nil && s.c.sess.CurrentMemberActivity(in.Account, in.Session, entry)
 	}
 	unavailable := errors.New("member activity is no longer available")
-	if channel == 0 || in.Source == 0 || strings.TrimSpace(in.Content) == "" || !available() {
+	if channel == 0 || strings.TrimSpace(in.Content) == "" || !available() {
 		return APIResponse{}, unavailable
 	}
 	state := s.c.sess.State()
@@ -57,8 +57,12 @@ func (s *AppService) SendMemberActivity(ctx context.Context, channel snowflake.I
 	if err != nil {
 		return APIResponse{}, err
 	}
+	location := rest.LocationMemberList
+	if in.Source == 0 {
+		location = rest.LocationOverlay
+	}
 	raw, err := command.rest.SendActivityReply(command.ctx, channel, rest.SendMessageParams{
-		Content: in.Content, Nonce: in.Nonce, Flags: in.Flags, AllowedMentions: in.AllowedMentions,
+		Content: in.Content, Nonce: in.Nonce, Flags: in.Flags, AllowedMentions: in.AllowedMentions, Location: location,
 	}, card)
 	if command.valid() != nil {
 		return APIResponse{}, context.Canceled

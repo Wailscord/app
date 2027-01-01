@@ -1,3 +1,5 @@
+import { isFriend } from "@/stores/relationship";
+import { getUserAffinity } from "@/stores/userAffinities";
 import { ChannelType, RelationshipType, type Channel, type Guild, type User, type VoiceState } from "@/discord/types";
 import {
   can, getChannel, getCurrentUserId, getFriendNickname, getGuild, getMember, getRelationship, getUser,
@@ -105,6 +107,9 @@ function visibleOccupants() {
       else result.set(id, [occupant]);
     }
   }
+  const affinity = (id: string) => getUserAffinity(id)?.vc_probability ?? 0;
+  for (const group of result.values()) group.sort(({ user: a }, { user: b }) =>
+    Number(isFriend(b.id)) - Number(isFriend(a.id)) || affinity(b.id) - affinity(a.id));
   return result;
 }
 

@@ -4,6 +4,7 @@ import {
   getChannel, getChannelUnreadState, getCurrentUserId, getDiscoverableVoiceState, getMessage,
   getRelationships, getTypingUsers, getUser, hasUnread, isFriend, isGuildOrCategoryOrChannelMuted,
 } from "@/stores";
+import { getUserAffinity } from "@/stores/userAffinities";
 import { canReadHistory } from "@/stores/channelAccess";
 import { snowflake, timestampFromId } from "@/utils";
 import { messageRestriction } from "@/views/chat/restrictions";
@@ -28,7 +29,14 @@ export function roomTyping(room: WidgetRoom) {
   if (hidePersonalInformation(useStreamerMode.getState()) || !canReadHistory(room.channel)) return [];
   const me = getCurrentUserId();
   return getTypingUsers(room.channel.id).filter(id => id !== me && visiblePeer(id) && getUser(id) &&
-    (room.guild || room.recipients.some(user => user.id === id))).sort((a, b) => Number(isFriend(b)) - Number(isFriend(a)));
+    (room.guild || room.recipients.some(user => user.id === id))).sort((a, b) => Number(isFriend(b)) - Number(isFriend(a)) || affinity(b) - affinity(a));
+}
+
+const affinity = (id: string) => getUserAffinity(id)?.communication_probability ?? 0;
+
+export function typingShade(id: string) {
+  const score = affinity(id);
+  return isFriend(id) || score <= 0 ? undefined : score >= .1634 ? "high" : "low";
 }
 
 function lastMessage(room: WidgetRoom) {

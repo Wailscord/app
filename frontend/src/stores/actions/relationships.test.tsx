@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import "@/views/friends/confirmStranger";
 import { emit } from "../dispatcher";
 import { getPendingIncomingCount, getRelationship, isIgnored, useRelationshipStore } from "../relationship";
 import { acceptFriendRequest, addFriend, blockUser, clearOtherRequests, removeRelationship, respondToGameRequest, sendFriendRequest } from "./relationships";

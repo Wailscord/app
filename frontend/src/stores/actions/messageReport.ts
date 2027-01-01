@@ -10,7 +10,7 @@ import { on } from "../dispatcher";
 import { ensureFamilyCenter, useFamilyCenter } from "../familyCenter";
 import { getChannel, isSpamRequest } from "../channel";
 import { requestPreview } from "../requestPreviews";
-import { canReadHistory } from "../channelAccess";
+import { canReadHistory, channelBarrier } from "../channelAccess";
 import { canFlagMessage } from "./modReports";
 import { getCurrentUser, getUser, useUserStore } from "../user";
 import { privatePanelSession, type PrivatePanelSession } from "./privatePanelSession";
@@ -167,7 +167,7 @@ export type AppReportSource =
   | { entrypoint: "app_directory"; channelId?: never }
   | { entrypoint: "user_profile"; guildId?: string; channelId?: never }
   | { entrypoint: "user_profile_widget"; channelId?: never }
-  | { entrypoint: "app_launcher" | "activity_ui_popout"; channelId: string }
+  | { entrypoint: "app_launcher" | "activity_ui_popout" | "activity_ui_channel_call" | "app_channel_context_menu"; channelId: string }
   | { entrypoint: "authorized_apps_settings"; channelId?: string };
 
 export function applicationReport(id: string, mounted: () => boolean, source: AppReportSource) {
@@ -181,7 +181,8 @@ export function applicationReport(id: string, mounted: () => boolean, source: Ap
   return createReport({ name: "application", application_id: id, entrypoint,
     channel_id: channelId, ...(guildId && { guild_id: guildId }) }, () => {
     const channel = getChannel(channelId);
-    return mounted() && channel?.guild_id === guildId && canReadHistory(channel);
+    return mounted() && channel?.guild_id === guildId &&
+      (entrypoint === "app_channel_context_menu" && guildId ? !channelBarrier(channel, guildId) : canReadHistory(channel));
   });
 }
 
@@ -233,12 +234,17 @@ function alreadyReported(): ReportPage {
   } };
 }
 
+export function guildReport(guild_id: string, mounted: () => boolean) {
+  return createReport({ name: "guild", guild_id }, mounted);
+}
+
 export function directoryReport(channel_id: string, guild_id: string, mounted: () => boolean) {
   return createReport({ name: "guild_directory_entry", channel_id, guild_id }, mounted);
 }
 
 type ReportTarget = ChannelReportTarget | { name: "guild_directory_entry"; channel_id: string; guild_id: string } | ({ name: "guild_scheduled_event" } & EventReportTarget) | { name: "message" | "first_dm" | "report_to_mod_message"; channel_id: string; message_id: string }
   | { name: "user"; user_id: string; guild_id?: string }
+  | { name: "guild"; guild_id: string }
   | { name: "widget"; user_id: string; widget_id: string }
   | { name: "application"; application_id: string; entrypoint: AppReportSource["entrypoint"]; channel_id?: string; guild_id?: string };
 

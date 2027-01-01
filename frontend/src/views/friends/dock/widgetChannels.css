@@ -116,6 +116,8 @@
 .wc-room-initials[data-size="1"] { font-size: 12px; }
 .wc-room-initials[data-size="2"] { font-size: 11px; }
 .wc-room-dots { gap: 1px; background: var(--status-online); }
+.wc-room-dots[data-affinity=high] { background: hsl(from var(--status-online) h calc(s * .7) l); }
+.wc-room-dots[data-affinity=low] { background: hsl(from var(--status-online) h calc(s * .4) l); }
 .wc-room-dots > i { height: 3px; width: 3px; border-radius: 50%; background: var(--white); }
 @media (prefers-reduced-motion: no-preference) {
   .wc-widget-rooms:not([data-reduced]) .wc-room-dots > i { animation: wcRoomTyping 1.2s ease-in-out infinite; }
