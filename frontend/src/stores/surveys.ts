@@ -3,9 +3,11 @@ import { hasPermission, parsePermissions } from "@/utils/permissions";
 import { api } from "./actions/messages";
 import { defineStore, readJSON, writeJSON } from "./core";
 import { on } from "./dispatcher";
-import { getGuilds } from "./guild";
+import { useExperimentBucket } from "./experiments";
+import { getGuilds, useGuildStore } from "./guild";
 import { getMemberList } from "./memberList";
 import { computePermissions } from "./permission";
+import { useSelectedGuildId } from "./selected";
 import { getCurrentUserId } from "./user";
 
 const DAY = 86_400_000;
@@ -64,6 +66,15 @@ async function requestActionSurvey(action_type: string, metadata?: { quest_id: s
   const result = await api<{ survey?: Survey | null }>("POST", "/users/@me/embedded-survey/action", { action_type, metadata },
     { supports_native: ["true"], ...(shared && { supports_nps: ["true"] }) });
   receive(result?.survey, { lastAction: Date.now() });
+}
+
+const cardExperiment = "2026-11-cuj-survey-card";
+export const useSurveyCards = () => useExperimentBucket(cardExperiment) === 1;
+
+export function useCurrentSurvey(): Survey | null {
+  const viewing = useSelectedGuildId(), current = useSurveys((state) => state.current);
+  useGuildStore((state) => state.v);
+  return current && surveyFits(current, viewing) ? current : null;
 }
 
 export function hideSurvey(survey: Survey) {

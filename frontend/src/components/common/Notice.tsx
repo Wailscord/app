@@ -4,6 +4,7 @@ import { CircleErrorIcon, CircleInformationIcon, WarningIcon, XSmallIcon, type I
 import { contentLink } from "@/markdown/links";
 import { useExperimentBucket } from "@/stores/experiments";
 import { Button } from "./Button";
+import { FEEDBACK_LABELS } from "./InlineNotice";
 import "./notice.css";
 
 type Kind = "critical" | "warning" | "info" | "connected" | "nitro";
@@ -23,7 +24,6 @@ export interface NoticeProps {
 }
 
 const colors: Record<Kind, string> = { critical: "Danger", warning: "Warning", info: "Default", connected: "Default", nitro: "PremiumTier2" };
-export const FEEDBACK_LABELS = { critical: "uKMqrF", warning: "7vL/d/", info: "BReS7U" } as const;
 const icons = { critical: CircleErrorIcon, warning: WarningIcon, info: CircleInformationIcon, connected: undefined, nitro: undefined };
 
 function LegacyNotice({ kind, color = colors[kind], message, icon: Icon, link, action, secondary, legacyLink, onDismiss }: NoticeProps) {
@@ -39,7 +39,7 @@ function LegacyNotice({ kind, color = colors[kind], message, icon: Icon, link, a
   </div>;
 }
 
-function BannerNotice({ kind, message, icon, link, action, secondary, onDismiss }: NoticeProps) {
+function BannerNotice({ kind, message, icon, link, action, secondary, onDismiss, expressive }: NoticeProps & { expressive: boolean }) {
   const [closing, setClosing] = useState(false);
   const Icon = icon ?? icons[kind];
   useEffect(() => {
@@ -57,7 +57,7 @@ function BannerNotice({ kind, message, icon, link, action, secondary, onDismiss 
       </div>
       {(action || secondary) && <div className="noticeBannerActions">
         {secondary && <Button variant="overlay-secondary" size="small" disabled={secondary.disabled} onClick={secondary.onClick}>{secondary.text}</Button>}
-        {action && <Button variant="overlay-primary" size="small" disabled={action.disabled} onClick={action.onClick}>{action.text}</Button>}
+        {action && <Button variant={expressive ? "expressive" : "overlay-primary"} expressiveIdle="settle" size="small" disabled={action.disabled} onClick={action.onClick}>{action.text}</Button>}
       </div>}
       {onDismiss && <Button className="noticeBannerClose" variant="icon-only" size="small" icon={XSmallIcon} aria-label={t("WAI6xu")} onClick={() => setClosing(true)} />}
     </div></div>
@@ -65,5 +65,7 @@ function BannerNotice({ kind, message, icon, link, action, secondary, onDismiss 
 }
 
 export function Notice(props: NoticeProps) {
-  return useExperimentBucket("2026-11-mana-global-banner") === 1 ? <BannerNotice {...props} /> : <LegacyNotice {...props} />;
+  const status = useExperimentBucket("2026-11-mana-global-banner"), promotion = useExperimentBucket("2026-12-mana-global-banner-promotion");
+  const modern = props.kind === "nitro" ? promotion === 1 || promotion === 2 : status === 1;
+  return modern ? <BannerNotice {...props} expressive={props.kind === "nitro" && promotion === 2} /> : <LegacyNotice {...props} />;
 }

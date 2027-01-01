@@ -3,10 +3,8 @@ import { Notice } from "@/components/common/Notice";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { openContentLink } from "@/markdown/links";
-import { useGuildStore } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
-import { useSelectedGuildId } from "@/stores/selected";
-import { hideSurvey, loadSurvey, markSurveySeen, surveyFits, surveysDue, useSurveys, type Survey } from "@/stores/surveys";
+import { hideSurvey, loadSurvey, markSurveySeen, surveysDue, useCurrentSurvey, useSurveyCards, type Survey } from "@/stores/surveys";
 import { openModal } from "@/views/menus/shared";
 import { openEmbeddedSurvey } from "@/views/surveys/EmbeddedSurvey";
 import { NativeSurvey } from "@/views/surveys/NativeSurvey";
@@ -19,10 +17,8 @@ function start(survey: Survey) {
 }
 
 export function SurveyNotice() {
-  const ready = useLurkingStore((state) => state.connected && !!state.sessionId), viewing = useSelectedGuildId();
-  useGuildStore((state) => state.v);
-  const current = useSurveys((state) => state.current);
-  const survey = current && !current.nps && surveyFits(current, viewing) ? current : null;
+  const ready = useLurkingStore((state) => state.connected && !!state.sessionId), current = useCurrentSurvey(), cards = useSurveyCards();
+  const survey = current && !current.nps && !(current.embedded && cards) ? current : null;
   useEffect(() => { if (ready && surveysDue()) void loadSurvey().catch(() => { }); }, [ready]);
   useEffect(() => { if (survey) void markSurveySeen(survey).catch(() => { }); }, [survey]);
   if (!survey) return null;

@@ -155,6 +155,6 @@
   field-sizing: content;
   resize: none;
 }
-.textAreaCount {
-  color: var(--text-subtle);
+.fieldCharacterCount {
+  flex: none;
 }

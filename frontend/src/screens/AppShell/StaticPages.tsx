@@ -11,6 +11,7 @@ import { NitroHome } from "./NitroHome";
 import { Shop } from "./Shop";
 import { useCallURL } from "@/views/audio/calls";
 import { CallChat } from "@/views/audio/CallChatPreviews";
+import { ConsoleTransfer } from "@/views/audio/ConsoleTransfer";
 import { useCallControl } from "@/views/audio/callShortcuts";
 import { useGuildVoiceJoin } from "@/views/audio/GuildVoiceJoin";
 import { JoinedCall, useJoinedCall } from "@/views/audio/JoinedCall";
@@ -88,8 +89,10 @@ function VoicePreview({ channel }: { channel: Channel }) {
   const me = useCurrentUser();
   const { busy, button } = useGuildVoiceJoin(channel);
   const elsewhere = states.some((state) => state.user_id === me?.id);
-  return <RoomLobby channel={channel} states={states} summary={voiceSummary(names)} button={url && !elsewhere ? button : null}
-    notice={url && !elsewhere && busy ? t("91WuJ9") : undefined} />;
+  return <ConsoleTransfer channelId={channel.id}>
+    <RoomLobby channel={channel} states={states} summary={voiceSummary(names)} button={url && !elsewhere ? button : null}
+      notice={url && !elsewhere && busy ? t("91WuJ9") : undefined} />
+  </ConsoleTransfer>;
 }
 
 export function StaticPage({ name, search, collectionId, itemSkuId }: { name: string; search?: string; collectionId?: string; itemSkuId?: string }) {

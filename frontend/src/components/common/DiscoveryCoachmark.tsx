@@ -1,9 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { usePart } from "@/extensions/Part";
+import { usePhone } from "@/platform/phone";
 import { XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { Heading, Text } from "./Text";
 import { AnchoredLayer, useEscapeLayer } from "./layer/Layer";
+import { useModalOpen } from "./Modal";
 import "./discoveryCoachmark.css";
 
 interface DiscoveryCoachmarkProps {
@@ -41,9 +43,10 @@ function useTargetVisible(target: RefObject<HTMLElement | null>, enabled: boolea
 }
 
 export function DiscoveryCoachmark({ target, align = "start", position = "right", badge, title, body, graphic, graphicSize = "md", gradient, actions, dismissOnScroll = false, onRender, onClose, ...props }: DiscoveryCoachmarkProps) {
-  const allowed = usePart("tips");
+  const phone = usePhone(), allowed = usePart("tips");
   const visible = useTargetVisible(target, props.shown);
-  const shown = props.shown && visible && allowed;
+  const covered = useModalOpen() && !target.current?.closest('[aria-modal="true"]');
+  const shown = props.shown && visible && allowed && !covered;
   const layer = useRef<HTMLDivElement>(null);
   const id = useId();
   useEscapeLayer(onClose, shown);
@@ -56,7 +59,7 @@ export function DiscoveryCoachmark({ target, align = "start", position = "right"
   }, [shown, dismissOnScroll, onClose]);
   if (!shown) return null;
   const style = gradient ? { "--discovery-gradient-start": `var(--expressive-gradient-${gradient}-start)`, "--discovery-gradient-end": `var(--expressive-gradient-${gradient}-end)` } as CSSProperties : undefined;
-  return <AnchoredLayer target={target} layerRef={layer} position={position} align={align} spacing={14} nudgeIntoViewport={align !== "start"}>
+  return <AnchoredLayer target={target} layerRef={layer} position={position} align={align} spacing={14} nudgeIntoViewport={phone || align !== "start"}>
     {(state) => <div className={`popoutAnimator popout-translate popout-${state.position}`}>
       <div className={`discoveryCoachmark${gradient ? " discoveryCoachmarkGradient" : ""}`} data-align={align} style={style} role="dialog" aria-labelledby={`${id}-title`}>
         <button type="button" className="discoveryCoachmarkClose" aria-label={t("cpT0Cq")} onClick={onClose}><XSmallIcon size="sm" color="currentColor" /></button>

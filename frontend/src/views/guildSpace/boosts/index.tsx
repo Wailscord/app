@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Anchor, Button, cx, Heading, Modal, Spinner, Text } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { BadgeIcon, BoostGemIcon, BoostGemSlashIcon, CircleInformationIcon, FileUpIcon, GifIcon, HeadphonesIcon, ImagesIcon, LinkIcon, PaintPaletteIcon, ReactionIcon, ScreenArrowIcon, ShieldUserIcon, SoundboardIcon, StarIcon, StickerIcon, TagIcon, UploadIcon } from "@/icons";
 import { getLocale, t, tx } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -144,17 +145,20 @@ async function completePowerupBoostPurchase(guildId: string, account: string, ad
   catch (error) { if (error instanceof BoostsRequired) return error; throw error; }
 }
 
-function blockerMessage(blocker: ReturnType<typeof boostBlocker>, items: ReadonlyMap<string, GuildSpacePowerup>) {
+export function blockerMessage(blocker: ReturnType<typeof boostBlocker>, items: ReadonlyMap<string, GuildSpacePowerup>) {
   if (!blocker) return;
   if (blocker.kind === "included") return t("WRRYUT", { perkName: items.get(boostSKUs.levels[2])?.title ?? t("BfF6ED") });
   const skuId = blocker.skuId ?? "";
   return t(blocker.kind === "dependency" ? "1B8AZr" : "vCEBiS", { perk: items.get(skuId)?.title ?? skuId });
 }
 
+export type BoostStage = "detail" | "deactivate" | "success" | "pending" | "purchase" | "configure";
 interface BoostDialogProps {
   guildId: string;
   account: string;
   initialSkuId: string | null;
+  initialStage?: BoostStage;
+  missingBoosts?: number;
   onClose: () => void;
   onReady?: () => void;
   fromCatalog?: boolean;
@@ -166,15 +170,21 @@ export function PowerupToggleLabel({ active, cost }: { active: boolean; cost: nu
     boostIconHook: (_children, key) => <Icon key={key} size="sm" aria-hidden /> })}</span>;
 }
 
-export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, fromCatalog = false }: BoostDialogProps) {
+function PowerupEnabled({ powerup, configure, close }: { powerup: GuildSpacePowerup; configure(): void; close(): void }) {
+  const page = configurablePowerup(powerup.skuId);
+  return <IllustratedModal title={t("lFuOFF", { perkName: powerup.title })} subtitle={page && t("y3wHot", { perkName: powerup.title })} graphic={<PowerupImage powerup={powerup} />}
+    onClose={close} footer={<Button onClick={page ? configure : close}>{t(page ? "g5Ds69" : "cpT0Cq")}</Button>} />;
+}
+
+export function BoostDialog({ guildId, account, initialSkuId, initialStage = "detail", missingBoosts = 0, onClose, onReady, fromCatalog = false }: BoostDialogProps) {
   const currentAccount = useCurrentUser()?.id;
   const guild = useGuild(guildId);
   const admin = useAccess(() => guild != null && can(Permissions.ADMINISTRATOR, guild));
   useGuildSpaceStore((state) => state.v);
   const entry = guildSpaceEntry(guildId);
   const [skuId, setSkuId] = useState(initialSkuId);
-  const [stage, setStage] = useState<"detail" | "deactivate" | "success" | "pending" | "purchase" | "configure">("detail");
-  const [required, setRequired] = useState(0);
+  const [stage, setStage] = useState(initialStage);
+  const [required, setRequired] = useState(missingBoosts);
   const [desired, setDesired] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -209,8 +219,10 @@ export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, 
     else if (kind) { onClose(); openGuildSettings(guildId, kind === "vanity" ? "boost-perks-vanity" : kind); }
   };
   const close = () => { if (!busy) onClose(); };
-  if (stage === "configure" && powerup) return <PowerupConfiguration guildId={guildId} account={account} powerup={powerup} onClose={() => setStage("detail")} />;
-  if (stage === "purchase") return <BoostPurchase quiet={admin} guildId={guildId} account={account} required={required} onClose={() => setStage("detail")}
+  const leaveStage = () => { if (stage === initialStage) onClose(); else setStage("detail"); };
+  if (stage === "configure" && powerup) return <PowerupConfiguration guildId={guildId} account={account} powerup={powerup} onClose={leaveStage} />;
+  if (stage === "success" && powerup) return <PowerupEnabled powerup={powerup} configure={configure} close={close} />;
+  if (stage === "purchase") return <BoostPurchase quiet={admin} guildId={guildId} account={account} required={required} onClose={leaveStage}
     onComplete={async () => {
       const result = await completePowerupBoostPurchase(guildId, account, admin, powerup);
       if (result === "contributed") return onClose();
@@ -222,11 +234,10 @@ export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, 
   const unavailable = !loading && (entry.powerupStatus !== "success" || !!skuId && !powerup);
   const balance = fromCatalog ? undefined : boostBalance(guild, entry.powerupEntitlements);
   const titled = !powerup || stage !== "detail";
-  return <Modal title={stage === "success" && powerup ? t("lFuOFF", { perkName: powerup.title }) : stage === "deactivate" && powerup ? t("iEBw1M", { perk: powerup.title }) : titled ? powerup?.title ?? t("hjvcLO") : undefined}
+  return <Modal title={stage === "deactivate" && powerup ? t("iEBw1M", { perk: powerup.title }) : titled ? powerup?.title ?? t("hjvcLO") : undefined}
     subtitle={stage === "deactivate" && powerup ? t("7o0K+2", { perk: powerup.title }) : undefined} aria-label={titled ? undefined : powerup?.title}
     onClose={close} dismissable={!busy} className={cx("boostPowerup", !titled && "perkDialog")} size={!powerup ? "large" : stage === "deactivate" ? powerup.type === "level" ? "medium" : "small" : stage === "detail" && perkExample(powerup.skuId) ? "dynamic" : "medium"}
-    footer={stage === "success" ? <Button onClick={powerup && configurablePowerup(powerup.skuId) ? configure : close}>{t(powerup && configurablePowerup(powerup.skuId) ? "g5Ds69" : "cpT0Cq")}</Button> :
-      stage === "pending" ? <Button submitting={busy} onClick={() => void verifyPowerup()}>{t("w3ND8L")}</Button> :
+    footer={stage === "pending" ? <Button submitting={busy} onClick={() => void verifyPowerup()}>{t("w3ND8L")}</Button> :
       stage === "deactivate" ? <><Button variant="secondary" disabled={busy} onClick={() => setStage("detail")}>{t("ETE/oC")}</Button><Button variant="danger" submitting={busy} onClick={() => void toggle(false)}>{t("PYPdl4")}</Button></> :
       powerup && !loading && !unavailable && (!fromCatalog || admin) ? <>
         {admin && activation !== "override" && <Button variant={activation === "inactive" ? "brand" : "secondary"} disabled={!!blocker || entry.powerupStatus !== "success"} submitting={busy}
@@ -241,7 +252,6 @@ export function BoostDialog({ guildId, account, initialSkuId, onClose, onReady, 
         {stage === "detail" && admin && reason && <Text role="status" variant="body-sm/normal">{reason}</Text>}
       </PowerupDescription>}
       {stage === "pending" && <p role="status">{t("TfxqUO")}</p>}
-      {stage === "success" && configurablePowerup(powerup.skuId) && <p>{t("y3wHot", { perkName: powerup.title })}</p>}
       {displayError && <div role="alert" className="boostError">{displayError}</div>}
     </> : <BoostCatalog guildId={guildId} onSelect={setSkuId} />}
   </Modal>;

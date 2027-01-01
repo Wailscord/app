@@ -352,8 +352,8 @@ function PublishModal({ guildId, onClose }: { guildId: string; onClose: () => vo
     catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
     finally { setBusy(false); }
   }
-  return <Modal title={t("Q7s/fc")} onClose={onClose} dismissable={!busy} footer={<>
+  return <Modal title={t("Q7s/fc")} subtitle={t("G3eP3g")} notice={error ? { message: error } : null} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy || saved} onClick={() => { onClose(); void saveGuildSpace(guildId); }}>{t("18h03e")}</Button>
     <Button submitting={busy} onClick={() => { void saveAndPublish(); }}>{t("bu69qM")}</Button>
-  </>}><p>{t("G3eP3g")}</p>{error && <div role="alert">{error}</div>}</Modal>;
+  </>} />;
 }

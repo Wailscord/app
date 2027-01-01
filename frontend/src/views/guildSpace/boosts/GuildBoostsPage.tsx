@@ -17,8 +17,9 @@ import { refreshBoostContext } from "./actions";
 import { badgeGroup, badgeSummary, boostCatalog, selectedListing } from "./catalog";
 import { openBoostPerks } from "./BoostPerks";
 import { BoostPurchase } from "./Checkout";
-import { BoostDialog, PowerupImage, PowerupToggleLabel, useServerCatalog } from "./index";
-import { boostActivation, boostBalance, boostSKUs, configurablePowerup } from "./model";
+import { BoostDialog, PowerupImage, useServerCatalog, type BoostStage } from "./index";
+import { boostActivation, boostBalance, boostSKUs } from "./model";
+import { PowerupAction } from "./PowerupAction";
 import { BoostNotices } from "./BoostNotices";
 import { RecentBoosts } from "./RecentBoosts";
 import { tierPerks } from "./tierPerks";
@@ -48,20 +49,24 @@ function BoostCard({ title, active, warning, art, status, action, children, onSe
         {children}
         {status}
       </div>
-      <div className="guildBoostAction">{action}</div>
+      {action && <div className="guildBoostAction">{action}</div>}
     </div>
   </article>;
 }
 
-function PowerupCard({ guild, item, admin, onSelect }: { guild: Guild; item: GuildSpacePowerup; admin: boolean; onSelect: () => void }) {
+interface Selected { skuId: string; stage?: BoostStage; missing?: number }
+
+function PowerupCard({ guild, account, item, admin, select }: {
+  guild: Guild; account: string; item: GuildSpacePowerup; admin: boolean; select(next?: Selected): void;
+}) {
   const { powerupEntitlements: entitlements, powerups } = guildSpaceEntry(guild.id);
   const state = boostActivation(guild, item.skuId, entitlements), active = state !== "inactive", included = state === "level";
   const expiry = entitlements.find((entry) => entry.sku_id === item.skuId)?.ends_at, level = boostSKUs.levels.findIndex((id) => id === item.skuId);
   const label = included ? t("WRRYUT", { perkName: powerups.get(boostSKUs.levels[2])?.title ?? t("BfF6ED") }) : t("FFLkmx");
   const next = level >= 0 && level < 2 && boostActivation(guild, boostSKUs.levels[level + 1], entitlements) !== "inactive";
-  const action = admin && !active && level < 0 ? <Button fullWidth variant="expressive" onClick={onSelect}><PowerupToggleLabel active={false} cost={item.cost} /></Button>
-    : <Button fullWidth onClick={onSelect}>{t(admin && active && configurablePowerup(item.skuId) ? "g5Ds69" : admin || level >= 0 ? "0Q61kF" : "Xa11Ep")}</Button>;
-  const card = <BoostCard title={item.title} active={active} warning={!!expiry} action={action} onSelect={onSelect}
+  const action = admin && level >= 0 && state === "override" ? undefined : <PowerupAction guild={guild} account={account} item={item} admin={admin}
+    close={() => select()} open={(stage, missing) => select({ skuId: item.skuId, stage, missing })} />;
+  const card = <BoostCard title={item.title} active={active} warning={!!expiry} action={action} onSelect={() => select({ skuId: item.skuId })}
     art={level < 0 ? (hovering) => <PowerupImage powerup={item} animate={hovering} /> : undefined}
     status={<PowerupStatus cost={included ? undefined : item.cost} expiry={expiry} label={active ? label : undefined} />}>
     {level < 0 ? item.description && <Text variant="body-sm/normal" color={active ? "text-default" : "text-muted"}>{item.description}</Text> : <ul className="guildBoostFeatures">
@@ -108,17 +113,18 @@ function BoostOverview({ guild, account, route }: { guild: Guild; account: strin
   const { entry, ready, pending, retry } = useServerCatalog(guildId);
   const { powerups, powerupError } = entry;
   const { levels, perks, packs } = useMemo(() => boostCatalog(powerups), [powerups]);
-  const [selection, select] = useState<string>();
+  const [selection, select] = useState<Selected>();
   const [purchase, setPurchase] = useState(false);
   const handled = useRef<Destination | null>(null);
   useEffect(() => {
     if (!ready || route === handled.current || purchase) return;
     handled.current = route;
-    select(selectedListing(powerups, packs, route.powerupId));
+    const skuId = selectedListing(powerups, packs, route.powerupId);
+    select(skuId ? { skuId } : undefined);
   }, [ready, route, purchase, powerups, packs]);
   const close = () => select(undefined);
   const tags = guild.features.includes("GUILD_TAGS");
-  const card = (item: GuildSpacePowerup) => <PowerupCard key={item.skuId} guild={guild} item={item} admin={admin} onSelect={() => select(item.skuId)} />;
+  const card = (item: GuildSpacePowerup) => <PowerupCard key={item.skuId} guild={guild} account={account} item={item} admin={admin} select={select} />;
   return <section className="guildBoostPage">
     <header className="roleStoreHeader"><BoostGemIcon size="md" aria-hidden /><h1>{t("yv3DJJ")}</h1></header>
     {pending && !powerups.size ? <Spinner aria-label={t("pfChQr")} /> : !pending && (!ready || !powerups.size) ?
@@ -130,7 +136,7 @@ function BoostOverview({ guild, account, route }: { guild: Guild; account: strin
           </section>}
           {!!perks.length && <section><Heading level={2} variant="heading-lg/semibold">{t("TV3Vm8")}</Heading><Text variant="body-sm/normal">{t("STx9hp")}</Text>
             <div className="guildBoostPerks">{perks.map((item) => item === badgeGroup ?
-              <BadgeCard key={item} guild={guild} packs={packs} onSelect={() => select(badgeGroup)} /> : card(item))}</div>
+              <BadgeCard key={item} guild={guild} packs={packs} onSelect={() => select({ skuId: badgeGroup })} /> : card(item))}</div>
           </section>}
         </Scroller>
         <aside>
@@ -139,16 +145,17 @@ function BoostOverview({ guild, account, route }: { guild: Guild; account: strin
           {!privateMode && <RecentBoosts guildId={guildId} count={guild.premium_subscription_count ?? 0} />}
         </aside>
       </div>}
-    {selection === badgeGroup ? <Modal title={t("KC9HRW")} size="large" className="guildBoostPacks" onClose={close}
+    {selection?.skuId === badgeGroup ? <Modal title={t("KC9HRW")} size="large" className="guildBoostPacks" onClose={close}
       footer={admin && (tags || powerups.has(boostSKUs.tag)) ? <Button variant={tags ? "secondary" : "expressive"} icon={tags ? undefined : BoostGemIcon}
         onClick={() => {
           if (tags) { close(); openGuildSettings(guildId, "tag"); }
-          else select(boostSKUs.tag);
+          else select({ skuId: boostSKUs.tag });
         }}>{t(tags ? "9CfkLO" : "+7XY31")}</Button> : undefined}>
       <p>{t("BBRFRd")}</p>
       {!tags && <p>{t("lvk1Gc")}</p>}
       <div className="guildBoostPerks">{packs.map(card)}</div>
-    </Modal> : selection && <BoostDialog key={selection} guildId={guildId} account={account} initialSkuId={selection} onClose={close} fromCatalog />}
+    </Modal> : selection && <BoostDialog key={`${selection.skuId}:${selection.stage ?? "detail"}`} guildId={guildId} account={account}
+      initialSkuId={selection.skuId} initialStage={selection.stage} missingBoosts={selection.missing} onClose={close} fromCatalog />}
     {purchase && <BoostPurchase guildId={guildId} account={account} required={1} onClose={() => setPurchase(false)}
       onComplete={async () => { await refreshBoostContext(guildId, account); setPurchase(false); }} />}
   </section>;

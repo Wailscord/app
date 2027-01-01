@@ -50,6 +50,8 @@ export interface User {
 }
 
 export interface CurrentUser extends User {
+  desktop?: boolean;
+  mobile?: boolean;
   typing_indicator_style?: TypingStyle | null;
   restricted_schedule?: RestrictedSchedule | null;
   email?: string | null;

@@ -1,6 +1,5 @@
 .survey-page, .survey-tasks { display: flex; flex-direction: column; gap: var(--space-24); }
 .survey-page { max-width: 720px; }
-.survey-notice { margin-bottom: var(--space-16); }
 .survey-embeddedPage { display: flex; flex-direction: column; gap: 48px; }
 .survey-embedded { display: flex; flex-direction: column; gap: 16px; }
 .survey-embedded :is(ol, ul) { margin-bottom: 24px; margin-inline: 20px 0; list-style-position: outside; }
@@ -14,7 +13,6 @@
 .survey-question, .survey-questionHeader, .survey-choice, .survey-task, .survey-scale, .survey-zone, .survey-pageQuestion { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .survey-question { outline: none; }
 .survey-questionHeader { margin-bottom: var(--space-8); }
-.survey-count { text-align: end; }
 .survey-text { white-space: pre-wrap; }
 .survey-required { margin-inline-start: 4px; color: var(--text-feedback-critical); }
 .survey-radios, .survey-checkboxes { display: flex; flex-direction: column; gap: 12px; }

@@ -2,7 +2,7 @@ interface Expression { Type?: string; Operator?: string; QuestionID?: string; Ch
 interface SkipRule { QuestionID: string; Condition: string; Value?: string | number; SkipToDestination?: string; ChoiceLocator?: string }
 interface BlockElement { Type: string; QuestionID?: string; SkipLogic?: SkipRule[] }
 export interface EmbeddedQuestion {
-  QuestionType: "MC" | "TE" | "DB" | (string & {}); Selector?: string; QuestionText_Unsafe?: string;
+  QuestionType: "MC" | "TE" | "DB" | (string & {}); Selector?: string; QuestionText?: string; QuestionText_Unsafe?: string;
   Choices?: Record<string, { Display: string; TextEntry?: string }>; ChoiceOrder?: (string | number)[];
   DisplayLogic?: Record<string, unknown>; Validation?: { Settings?: { ForceResponse?: string } };
 }
@@ -71,6 +71,25 @@ const blocks = (survey: EmbeddedSurvey) => survey.SurveyFlow.Flow.flatMap(({ Typ
 export function firstPage(survey: EmbeddedSurvey): Position | null {
   const block = blocks(survey).find((id) => pages(survey, id).length > 0);
   return block == null ? null : { block, page: 0 };
+}
+
+export interface CardTemplate { rating: string; ratingText: string; choices: { id: string; label: string }[]; comment: string; commentText: string }
+
+export function cardTemplate(survey: EmbeddedSurvey): CardTemplate | null {
+  const { Flow: flow } = survey.SurveyFlow, questions = survey.Questions;
+  if (!flow.length || Object.keys(questions).length !== 2) return null;
+  const plain = flow.every(({ Type, ID }) => (Type === "Block" || Type === "Standard") && !!ID && survey.Blocks[ID]?.BlockElements.every((element) =>
+    !element.SkipLogic?.length && (element.Type === "Page Break" || element.Type === "Question" && !!element.QuestionID && !!questions[element.QuestionID])));
+  const shown = plain ? blocks(survey).flatMap((block) => pages(survey, block)) : [];
+  if (shown.length !== 2 || shown.some((page) => page.length !== 1)) return null;
+  const [[rating], [comment]] = shown, score = questions[rating], text = questions[comment];
+  const forced = ({ Validation }: EmbeddedQuestion) => Validation?.Settings?.ForceResponse === "ON";
+  if (rating === comment || score.DisplayLogic || text.DisplayLogic || !forced(score) || forced(text)) return null;
+  if (score.QuestionType !== "MC" || score.Selector !== "SAVR" || text.QuestionType !== "TE" || !["SL", "ML", "ESTB"].includes(text.Selector ?? "")) return null;
+  const options = score.Choices ?? {}, order = (score.ChoiceOrder ?? Object.keys(options)).map(String);
+  if (order.length !== 5 || new Set(order).size !== 5 || Object.keys(options).length !== 5) return null;
+  if (order.some((id) => !/^\d+$/.test(id) || !options[id] || options[id].TextEntry === "true")) return null;
+  return { rating, ratingText: score.QuestionText ?? "", comment, commentText: text.QuestionText ?? "", choices: order.map((id) => ({ id, label: options[id].Display })) };
 }
 
 export const visibleQuestions = (survey: EmbeddedSurvey, { block, page }: Position, responses: Responses) =>

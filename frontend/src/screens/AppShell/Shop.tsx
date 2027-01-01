@@ -154,7 +154,7 @@ function HomeBlock({ block, visible, immersive, watch, known, orbs, categories, 
       if (!category) return null;
       const name = block.name ?? category.name;
       const items = (block.ranked_sku_ids ?? []).flatMap((id) => known.get(id) ?? []);
-      return <ShopHero surface="home" title={block.title} onOpen={() => orbs ? navigate("/quest-home") : openCollection(category)} action={orbs ? t("1CdL8d") : undefined}
+      return <ShopHero surface="home" orbs={orbs} title={block.title} onOpen={() => orbs ? navigate("/quest-home") : openCollection(category)} action={orbs ? t("1CdL8d") : undefined}
         category={{ ...category, name, summary: block.summary ?? category.summary, hero_banner_url: block.hero_banner_url ?? category.hero_banner_url }}>
         {items.length > 0 && <Carousel label={t("HP8LNG")}>{items.map((entry) =>
           <ShopCard key={entry.product.sku_id} selection={entry} owned={owned} orbs={orbs} open={open} />)}</Carousel>}

@@ -1,0 +1,107 @@
+.inlineNotice {
+  container: inline-notice / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--expand-structural-duration) var(--expand-easing-function), visibility 0s;
+  width: 100%;
+}
+
+.inlineNotice[data-hidden] {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--collapse-structural-duration) var(--collapse-easing-function) var(--collapse-fade-duration), visibility 0s calc(var(--collapse-fade-duration) + var(--collapse-structural-duration));
+  visibility: hidden;
+}
+
+.inlineNoticeClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.inlineNoticeBody {
+  transition: padding-block var(--expand-structural-duration) var(--expand-easing-function), border-width var(--expand-structural-duration) var(--expand-easing-function);
+}
+
+.inlineNoticeBody > * {
+  transition: opacity var(--expand-fade-duration) var(--expand-easing-function) var(--expand-structural-duration);
+}
+
+.inlineNoticeBody {
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+.inlineNoticeBody[data-type="info"] {
+  background: var(--background-feedback-mod-info);
+  border: 1px solid var(--inlinenotice-border-info);
+}
+
+.inlineNoticeBody[data-type="warning"] {
+  background: var(--background-feedback-mod-warning);
+  border: 1px solid var(--inlinenotice-border-warning);
+}
+
+.inlineNoticeBody[data-type="critical"] {
+  background: var(--background-feedback-mod-critical);
+  border: 1px solid var(--inlinenotice-border-critical);
+}
+
+.inlineNoticeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.inlineNoticeCopy {
+  display: flex;
+  font-size: 14px;
+  gap: var(--space-8);
+  line-height: 18px;
+  min-width: 0;
+}
+
+.inlineNoticeCopy > svg {
+  flex: none;
+  height: 1lh;
+}
+
+.inlineNoticeCopy :is(a, .anchor) {
+  color: currentColor;
+  text-decoration: underline;
+}
+
+.inlineNoticeBody > .button {
+  align-self: flex-start;
+  margin-inline-start: 24px;
+}
+
+@container inline-notice (width >= 424px) {
+  .inlineNoticeBody {
+    flex-direction: row;
+  }
+
+  .inlineNoticeCopy {
+    align-self: center;
+    flex: 1;
+  }
+
+  .inlineNoticeBody > .button {
+    flex: none;
+    margin-inline-start: 0;
+  }
+}
+
+.inlineNotice[data-hidden] .inlineNoticeBody {
+  border-width: 0;
+  padding-block: 0;
+  transition: padding-block var(--collapse-structural-duration) var(--collapse-easing-function) var(--collapse-fade-duration), border-width var(--collapse-structural-duration) var(--collapse-easing-function) var(--collapse-fade-duration);
+}
+
+.inlineNotice[data-hidden] .inlineNoticeBody > * {
+  opacity: 0;
+  transition: opacity var(--collapse-fade-duration) var(--collapse-easing-function);
+}

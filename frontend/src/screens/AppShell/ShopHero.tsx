@@ -8,6 +8,7 @@ import { daysUntil } from "@/stores/shopOffers";
 import { collectHero, collectionSale, collectOffer, promotionActive, useShopPromotion } from "@/stores/shopPromotions";
 import { CollectionSale } from "./ShopBlocks";
 import { CollectCard } from "./ShopCollect";
+import { hasVoidBanner, VoidHotspot } from "./VoidHotspot";
 
 function leavesSoon(category: ShopCategory) {
   const days = category.unpublished_at ? daysUntil(Date.parse(category.unpublished_at)) : NaN;
@@ -32,9 +33,9 @@ export function useCollectOffer(categoryId: string, surface: "home" | "collectio
   return offer && surface === "home" && offer.data.subtype === "TAKEOVER" && !promotionActive(offer) ? null : offer;
 }
 
-interface HeroProps { category: ShopCategory; surface: "home" | "collection"; title?: string; action?: string; onOpen?: () => void; children?: ReactNode }
+interface HeroProps { category: ShopCategory; surface: "home" | "collection"; orbs?: boolean; title?: string; action?: string; onOpen?: () => void; children?: ReactNode }
 
-export function ShopHero({ category, surface, title, action, onOpen, children }: HeroProps) {
+export function ShopHero({ category, surface, orbs, title, action, onOpen, children }: HeroProps) {
   const sale = collectionSale(useShopPromotion(), category.sku_id);
   const offer = useCollectOffer(category.sku_id, surface);
   const changes = offer && collectHero(offer, surface);
@@ -44,8 +45,10 @@ export function ShopHero({ category, surface, title, action, onOpen, children }:
   const takeover = offer?.data.subtype === "TAKEOVER" && surface === "home";
   const art = src ? { backgroundImage: `url("${src}")` } : undefined;
   const countdown = sale && <CollectionSale collection={category} onShop={onOpen} />;
-  return <div className={cx("shopHero", takeover && "shopHero-takeover")}>
+  const hotspot = orbs && !changes?.banner && !takeover && hasVoidBanner(category.hero_banner_url);
+  return <div className={cx("shopHero", takeover && "shopHero-takeover")} data-hotspot={hotspot || undefined}>
     <div className="shopHero-banner" style={art} />
+    {hotspot && <VoidHotspot />}
     {takeover && <div className="shopHero-card" style={art} />}
     <div className="shopHero-bar theme-dark" data-sale={sale ? "" : undefined}>
       <div className="shopHero-copy">

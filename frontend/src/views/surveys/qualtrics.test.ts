@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { firstPage, nextPage, responseValues, visibleQuestions, type EmbeddedSurvey } from "./qualtrics";
+import { cardTemplate, firstPage, nextPage, responseValues, visibleQuestions, type EmbeddedSurvey } from "./qualtrics";
 
 const survey: EmbeddedSurvey = {
   SurveyFlow: { Flow: [{ Type: "Block", ID: "A" }, { Type: "Branch" }, { Type: "Standard", ID: "B" }, { Type: "Block", ID: "C" }] },
@@ -43,4 +43,38 @@ test("values use the Qualtrics field names", () => {
   expect(responseValues(survey, { Q1: "3:TEXT:own words", Q4: "more" }, new Set(["Q1", "Q2"]))).toEqual({
     Q1: 3, Q1_3_TEXT: "own words", Q1_DO: ["2", "1", "3"], Q2: [], Q2_DO: ["1", "2"], Q4_TEXT: "more",
   });
+});
+
+function cardSurvey(): EmbeddedSurvey {
+  const choices = Object.fromEntries(["1", "2", "3", "4", "5"].map((id) => [id, { Display: `Answer ${id}` }]));
+  return {
+    SurveyFlow: { Flow: [{ Type: "Block", ID: "a" }] },
+    Blocks: { a: { BlockElements: [{ Type: "Question", QuestionID: "q1" }, { Type: "Page Break" }, { Type: "Question", QuestionID: "q2" }] } },
+    Questions: {
+      q1: { QuestionType: "MC", Selector: "SAVR", QuestionText: "Rate it", Choices: choices, ChoiceOrder: [5, 4, 3, 2, 1], Validation: { Settings: { ForceResponse: "ON" } } },
+      q2: { QuestionType: "TE", Selector: "ML", QuestionText: "Why?" },
+    },
+  };
+}
+
+test("a rating and a comment make a card in the survey's own order", () => {
+  expect(cardTemplate(cardSurvey())).toMatchObject({ rating: "q1", comment: "q2", ratingText: "Rate it", commentText: "Why?", choices: [{ id: "5" }, { id: "4" }, { id: "3" }, { id: "2" }, { id: "1" }] });
+});
+
+test("a survey a card cannot show completely is not a card", () => {
+  const variants: ((survey: EmbeddedSurvey) => void)[] = [
+    (survey) => { survey.Blocks.a.BlockElements.splice(1, 1); },
+    (survey) => { survey.Blocks.a.BlockElements[0].SkipLogic = [{ QuestionID: "q1", Condition: "Selected" }]; },
+    (survey) => { survey.Questions.q2.DisplayLogic = { 0: {} }; },
+    (survey) => { survey.Questions.q2.Validation = { Settings: { ForceResponse: "ON" } }; },
+    (survey) => { survey.Questions.q1.Validation = {}; },
+    (survey) => { survey.Questions.q1.ChoiceOrder = [1, 2, 3, 4]; },
+    (survey) => { survey.Questions.q1.Choices = { ...survey.Questions.q1.Choices, 1: { Display: "Other", TextEntry: "true" } }; },
+    (survey) => { survey.Questions.q3 = { QuestionType: "DB" }; },
+  ];
+  for (const change of variants) {
+    const survey = cardSurvey();
+    change(survey);
+    expect(cardTemplate(survey)).toBeNull();
+  }
 });

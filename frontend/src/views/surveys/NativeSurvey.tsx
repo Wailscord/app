@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Modal, Spinner, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { api, DiscordAPIError } from "@/stores/actions/messages";
-import { InlineNotice } from "@/views/settings/ui";
 import { Conjoint, MaxDiff } from "./comparisons";
 import { ChoiceQuestion, errorText, MatrixQuestion, QuestionFrame, questionId, ScaleQuestion, WrittenQuestion, type QuestionProps } from "./fields";
 import { RankQuestion } from "./RankQuestion";
@@ -74,9 +74,8 @@ export function NativeSurvey({ id, title, onClose }: { id: string; title?: strin
     if (errors.length) setStep((current) => current && { ...current, errors });
     else void request("session/submit", count + 1, { page_id: page.page_id, revision: page.revision, answers });
   }
-  return <Modal bodyRef={body} title={heading} onClose={onClose} footer={finished(step.page) ? close(true) :
+  return <Modal bodyRef={body} title={heading} notice={problem ? { message: failureText(problem, true) } : null} onClose={onClose} footer={finished(step.page) ? close(true) :
     <Button submitting={busy} onClick={() => next(step)}>{t(lastPage(step.page) ? "GyKIes" : "LH/X6e")}</Button>}>
-    {problem && <div className="survey-notice"><InlineNotice type="critical" role="alert">{failureText(problem, true)}</InlineNotice></div>}
     <Page key={step.count} step={step} change={(answers) => setStep({ ...step, answers })} />
   </Modal>;
 }

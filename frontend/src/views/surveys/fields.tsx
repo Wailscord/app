@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { Checkbox, RadioIndicator, Select, Text, TextArea, TextInput, type TextInputProps } from "@/components/common";
+import { Checkbox, RadioIndicator, Select, Text, TextArea, TextInput } from "@/components/common";
 import { SearchableSelect } from "@/components/common/Select";
 import { t } from "@/i18n";
 import { Markdown, parseEmbedTitle } from "@/markdown";
@@ -45,14 +45,6 @@ export function Radio({ name, label, checked, hideLabel, onChange }: { name: str
   </label>;
 }
 
-function CountedInput(props: TextInputProps) {
-  const { maxLength, value = "" } = props;
-  if (maxLength == null) return <TextInput {...props} />;
-  const remainingCharacters = maxLength - value.length;
-  return <div><TextInput {...props} /><Text variant="body-xs/normal" color="text-muted" className="survey-count" role="status"
-    aria-label={t(remainingCharacters > 0 ? "fR1cof" : "c2Jqed", { remainingCharacters })}>{remainingCharacters}</Text></div>;
-}
-
 function Dropdown({ label, choices, value, onChange }: { label: string; choices: readonly SurveyChoice[]; value: string | null; onChange(value: string): void }) {
   const options = choices.map(({ id, text }) => ({ value: String(id), label: text ?? "" })), placeholder = t("1vr4Lp");
   if (options.length < 15) return <Select aria-label={label} placeholder={placeholder} options={options} value={value} onChange={onChange} />;
@@ -80,8 +72,8 @@ export function ChoiceQuestion(props: QuestionProps) {
   function extra(choice: SurveyChoice) {
     if (!choice.allow_text || !picked.includes(choice.id)) return null;
     const error = errors.find(({ choice_id, row_id }) => !row_id && choice_id === choice.id), label = t("Q2yZXD", { choice: choice.text ?? "" });
-    return <div className={question.dropdown ? undefined : "survey-choiceText"}><CountedInput label={question.dropdown ? label : undefined} aria-label={question.dropdown ? undefined : label} value={texts[choice.id] ?? ""}
-      onChange={(text) => save(picked, { ...texts, [choice.id]: text })} maxLength={choice.text_max_length} error={error && errorText(error, page)} dir="auto" /></div>;
+    return <div className={question.dropdown ? undefined : "survey-choiceText"}><TextInput label={question.dropdown ? label : undefined} aria-label={question.dropdown ? undefined : label} value={texts[choice.id] ?? ""}
+      onChange={(text) => save(picked, { ...texts, [choice.id]: text })} maxLength={choice.text_max_length} showCharacterCount={choice.text_max_length != null} error={error && errorText(error, page)} dir="auto" /></div>;
   }
   if (question.dropdown) return <QuestionFrame {...props}>
     <Dropdown label={question.text ?? ""} choices={choices} value={picked.length ? String(picked[0]) : null} onChange={(id) => save([Number(id)])} />
@@ -101,9 +93,9 @@ export function ChoiceQuestion(props: QuestionProps) {
 
 export function WrittenQuestion(props: QuestionProps) {
   const { question, answer, onChange } = props, { multiline, max_length: maxLength } = question.free_text ?? {};
-  const field = { "aria-labelledby": `${questionId(question.id)}-label`, value: answer?.text?.text ?? "", maxLength, dir: "auto" as const,
+  const field = { "aria-labelledby": `${questionId(question.id)}-label`, value: answer?.text?.text ?? "", maxLength, showCharacterCount: maxLength != null, dir: "auto" as const,
     onChange: (text: string) => onChange(text ? { text: { question_id: question.id, text } } : null) };
-  return <QuestionFrame {...props}>{multiline ? <TextArea {...field} autosize rows={4} showCharacterCount={maxLength != null} /> : <CountedInput {...field} />}</QuestionFrame>;
+  return <QuestionFrame {...props}>{multiline ? <TextArea {...field} autosize rows={4} /> : <TextInput {...field} />}</QuestionFrame>;
 }
 
 export function Pill({ id, name, checked, label, describedBy, onChange }: { id: string; name: string; checked: boolean; label: ReactNode; describedBy?: string; onChange(): void }) {

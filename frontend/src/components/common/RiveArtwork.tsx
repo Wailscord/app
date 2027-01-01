@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Rive } from "@rive-app/canvas";
-import riveWasmURL from "@rive-app/canvas/rive.wasm?url";
 import { Button } from "./Button";
 import { Spinner } from "./Spinner";
+import { forgetRiveBuffer, forwardPointer, loadRive, riveBuffer } from "./rive";
 import { t } from "@/i18n";
-import { proxied } from "@/platform/native";
 import "./riveArtwork.css";
 
 export type RiveBindingValue = boolean | number | { color: string };
@@ -15,7 +14,6 @@ interface RiveArtworkProps {
   fit?: "contain" | "cover";
   decorative?: boolean;
 }
-const buffers = new Map<string, ArrayBuffer>();
 const colors = new Map<string, number>();
 let colorContext: CanvasRenderingContext2D | undefined;
 function colorValue(element: HTMLElement, value: string): number | undefined {
@@ -63,15 +61,6 @@ function applyBinding(player: Rive, element: HTMLElement, reduced: boolean, stat
   else { player.play(stateMachine); player.startRendering(); }
   return true;
 }
-async function artworkBuffer(src: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  const cached = buffers.get(src);
-  if (cached) return cached;
-  const response = await fetch(proxied(src) ?? src, { signal });
-  if (!response.ok) throw new Error(t("ZF3EfP"));
-  const buffer = await response.arrayBuffer();
-  buffers.set(src, buffer);
-  return buffer;
-}
 export function RiveArtwork({ src, artboard, stateMachine, reducedMotion, className = "", dataBinding, eventTarget, fit = "contain", decorative = false }: RiveArtworkProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const animation = useRef<Rive | undefined>(undefined);
@@ -90,11 +79,8 @@ export function RiveArtwork({ src, artboard, stateMachine, reducedMotion, classN
     const resize = () => { animation.current?.resizeDrawingSurfaceToCanvas(); if (current.current.reducedMotion) animation.current?.drawFrame(); };
     setStatus("loading");
     const load = async () => {
-      const [runtime, buffer] = await Promise.all([import("@rive-app/canvas"), artworkBuffer(src, controller.signal)]);
+      const [runtime, buffer] = await Promise.all([loadRive(), riveBuffer(src, controller.signal)]);
       if (disposed) return;
-      runtime.RuntimeLoader.setWasmUrl(riveWasmURL);
-      runtime.RuntimeLoader.setWasmFallbackUrl(null);
-      runtime.RuntimeLoader.setWasmThreadsUrl(null);
       animation.current = new runtime.Rive({ canvas: element, buffer, artboard, stateMachines: stateMachine, autoBind: true,
         autoplay: !current.current.reducedMotion, layout: new runtime.Layout({ fit: fit === "cover" ? runtime.Fit.Cover : runtime.Fit.Contain, alignment: runtime.Alignment.Center }),
         shouldDisableGamepad: true, enableRiveAssetCDN: false, automaticallyHandleEvents: false,
@@ -106,15 +92,10 @@ export function RiveArtwork({ src, artboard, stateMachine, reducedMotion, classN
           }
           setStatus("ready");
         },
-        onLoadError: () => { if (!disposed) { buffers.delete(src); animation.current?.cleanup(); animation.current = undefined; setStatus("error"); } },
+        onLoadError: () => { if (!disposed) { forgetRiveBuffer(src); animation.current?.cleanup(); animation.current = undefined; setStatus("error"); } },
       });
       const target = eventTarget?.current;
-      if (target && target !== element) {
-        const events = ["mouseenter", "mouseleave", "mousemove", "mousedown", "mouseup"] as const;
-        const forward = (event: MouseEvent) => element.dispatchEvent(new MouseEvent(event.type === "mouseenter" ? "mouseover" : event.type === "mouseleave" ? "mouseout" : event.type, { clientX: event.clientX, clientY: event.clientY, buttons: event.buttons, button: event.button, relatedTarget: event.relatedTarget, bubbles: false }));
-        for (const type of events) target.addEventListener(type, forward);
-        detachPointer = () => { for (const type of events) target.removeEventListener(type, forward); };
-      }
+      if (target && target !== element) detachPointer = forwardPointer(target, element);
       observer = new ResizeObserver(resize); observer.observe(element);
       window.addEventListener("resize", resize);
     };

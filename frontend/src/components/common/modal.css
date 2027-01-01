@@ -77,6 +77,12 @@
   flex-shrink: 0;
   padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm);
 }
+.modalNotice { transition: padding var(--expand-structural-duration) var(--expand-easing-function); }
+.modalNotice[data-hidden] {
+  overflow: hidden;
+  padding-block: 0;
+  transition: padding var(--collapse-structural-duration) var(--collapse-easing-function) var(--collapse-fade-duration);
+}
 .modalHeaderLayout {
   align-items: stretch;
   display: flex;

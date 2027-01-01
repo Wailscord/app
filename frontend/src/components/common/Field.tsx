@@ -56,7 +56,7 @@ function HelperText({ ids, error, success, helperText, trailing }: { ids: FieldI
       </Text>
     );
   }
-  if (content == null && trailing == null) return null;
+  if (content == null && !trailing) return null;
   return (
     <div className="helperTextContainer">
       {content ?? <div />}

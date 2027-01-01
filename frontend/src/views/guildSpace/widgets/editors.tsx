@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Button, Field, Modal, MultiSelect, Text, TextArea, TextInput, Tooltip, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { TrashIcon } from "@/icons";
 import { errorText, proxied } from "@/platform/native";
@@ -8,7 +9,7 @@ import { Permissions } from "@/utils/permissions";
 import { cdnSize } from "@/utils/cdn";
 import type { GuildSpaceWidgetProps } from "../widgetProps";
 import { readGuildSpaceImage } from "../images";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { saveLeaderboardNotifications, saveWhiteboardRoles } from "./actions";
 import { imageTextConfig, selectedActivityRoles } from "./model";
 
@@ -50,7 +51,7 @@ export function ImageTextEditor({ props, onClose }: { props: GuildSpaceWidgetPro
     <Button disabled={loading || props.disabled} onClick={save}>{t("R3BPH+")}</Button>
   </>}>
     <div className="hubWidgetForm">
-      <TextInput label={t("gnwWrx")} value={title} onChange={(value) => { setError(""); setTitle(value); }} maxLength={100} helperText={`${title.length}/100`} />
+      <TextInput label={t("gnwWrx")} value={title} onChange={(value) => { setError(""); setTitle(value); }} maxLength={100} showCharacterCount />
       <Field ids={ids} label={t("X4IxWL")}>
         <div className="hubImagePicker">
           <input ref={picker} id={ids.controlId} type="file" hidden accept=".jpg,.jpeg,.jfif,.png,.gif,.webp,.avif" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void upload(file); }} />

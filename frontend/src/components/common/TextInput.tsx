@@ -1,8 +1,9 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
 import { t } from "@/i18n";
 import { EyeIcon, EyeSlashIcon } from "@/icons";
 import { announce } from "./announce";
 import { Field, type FieldIds } from "./Field";
+import { Text } from "./Text";
 import { cx } from "./cx";
 import "./button.css";
 import "./input.css";
@@ -26,6 +27,7 @@ export interface TextInputProps extends NativeInput {
   trailing?: ReactNode;
   size?: "sm" | "md";
   revealable?: boolean;
+  showCharacterCount?: boolean;
   inputRef?: Ref<HTMLInputElement>;
   fullWidth?: boolean;
   wrapperClassName?: string;
@@ -48,6 +50,19 @@ export function InputWrapper({ disabled, error, readOnly, fullWidth = true, clas
       </div>
     </div>
   );
+}
+
+function CharacterCount({ id, length, maxLength }: { id: string; length: number; maxLength?: number }) {
+  const reached = maxLength != null && length >= maxLength, announced = useRef(false);
+  useEffect(() => {
+    if (reached && !announced.current) announce(t("c2Jqed"));
+    announced.current = reached;
+  }, [reached]);
+  return <>
+    <Text tag="span" variant="body-xs/normal" color="text-subtle" tabularNumbers className="fieldCharacterCount" aria-hidden={maxLength != null || undefined}>
+      {length}{maxLength != null && ` / ${maxLength}`}</Text>
+    {maxLength != null && <span id={id} className="hiddenVisually">{t("fR1cof", { remainingCharacters: maxLength - length })}</span>}
+  </>;
 }
 
 function RevealButton({ revealed, onToggle, disabled }: { revealed: boolean; onToggle: () => void; disabled?: boolean }) {
@@ -79,6 +94,7 @@ export function TextInput({
   trailing,
   size = "md",
   revealable = false,
+  showCharacterCount = false,
   inputRef,
   fullWidth = true,
   wrapperClassName,
@@ -93,10 +109,13 @@ export function TextInput({
   const ids = useFieldIds(id);
   const [revealed, setRevealed] = useState(false);
   const hasError = error != null && error !== "";
+  const countId = `${ids.controlId}-count`;
+  const described = [description != null || helperText != null ? ids.descriptionId : "", showCharacterCount ? countId : ""].filter(Boolean).join(" ");
   const trailingNode = revealable ? <RevealButton revealed={revealed} onToggle={() => { setRevealed(!revealed); announce(t(revealed ? "SHvAer" : "agstwg")); }} disabled={disabled} /> : trailing;
   const leading = prefix == null ? null : typeof prefix === "string" ? <span className="textInputLeadingText">{prefix}</span> : <div className="textInputIcon">{prefix}</div>;
   return (
-    <Field ids={ids} label={label} description={description} helperText={helperText} error={error} required={required} disabled={disabled} className={className}>
+    <Field ids={ids} label={label} description={description} helperText={helperText} error={error} required={required} disabled={disabled} className={className}
+      trailingHelper={showCharacterCount && <CharacterCount id={countId} length={value?.length ?? 0} maxLength={rest.maxLength} />}>
       <InputWrapper disabled={disabled} error={hasError} readOnly={readOnly} fullWidth={fullWidth} className={cx("textInputContainer", size === "sm" ? "sm body-sm/normal" : "md body-md/normal", leading != null && "hasLeading", typeof prefix === "string" && "hasLeadingText", trailingNode != null && "hasTrailing", wrapperClassName)}>
         {leading}
         <input
@@ -110,7 +129,7 @@ export function TextInput({
           required={required}
           aria-required={required}
           aria-labelledby={label != null ? ids.labelId : undefined}
-          aria-describedby={description != null || helperText != null ? ids.descriptionId : undefined}
+          aria-describedby={described || undefined}
           aria-invalid={hasError}
           aria-errormessage={hasError ? ids.errorId : undefined}
           data-mana-component="text-input"
@@ -140,12 +159,10 @@ export interface TextAreaProps extends NativeTextArea {
 export function TextArea({ value, onChange, label, description, helperText, error, autosize, showCharacterCount, maxLength, textAreaRef, className, id, rows = 3, disabled, readOnly, required, ...rest }: TextAreaProps) {
   const ids = useFieldIds(id);
   const hasError = error != null && error !== "";
-  const remaining = showCharacterCount && maxLength != null ? maxLength - (value?.length ?? 0) : undefined;
-  const count = remaining != null ? (
-    <span role="status" className="textAreaCount body-xs/normal" aria-label={t(remaining > 0 ? "fR1cof" : "c2Jqed", { remainingCharacters: remaining })}>{remaining}</span>
-  ) : undefined;
+  const countId = `${ids.controlId}-count`;
   return (
-    <Field ids={ids} label={label} description={description} helperText={helperText} error={error} required={required} disabled={disabled} className={className} trailingHelper={count}>
+    <Field ids={ids} label={label} description={description} helperText={helperText} error={error} required={required} disabled={disabled} className={className}
+      trailingHelper={showCharacterCount && <CharacterCount id={countId} length={value?.length ?? 0} maxLength={maxLength} />}>
       <InputWrapper disabled={disabled} error={hasError} readOnly={readOnly} className="textAreaContainer body-md/normal">
         <textarea
           ref={textAreaRef}
@@ -158,6 +175,7 @@ export function TextArea({ value, onChange, label, description, helperText, erro
           readOnly={readOnly}
           required={required}
           aria-labelledby={label != null ? ids.labelId : undefined}
+          aria-describedby={showCharacterCount ? countId : undefined}
           aria-invalid={hasError}
           aria-errormessage={hasError ? ids.errorId : undefined}
           data-mana-component="text-area"

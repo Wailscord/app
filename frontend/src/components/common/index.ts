@@ -13,7 +13,7 @@ export { Tooltip, type TooltipColor, type TooltipProps } from "./Tooltip";
 export { TabTooltip } from "./TabTooltip";
 export { Popout, type PopoutProps, type PopoutRenderProps } from "./Popout";
 export { DiscoveryCoachmark } from "./DiscoveryCoachmark";
-export { Modal, ConfirmModal, useFocusLock, type ModalProps, type ModalSize, type ConfirmModalProps } from "./Modal";
+export { Modal, ConfirmModal, useFocusLock, type ModalNotice, type ModalProps, type ModalSize, type ConfirmModalProps } from "./Modal";
 export { FormSection, FormTitle, FormText, FormDivider, FormItem, type FormItemProps, type FormSectionProps } from "./Form";
 export { OverflowCount } from "./OverflowCount";
 export { Heading, Text, type HeadingProps, type HeadingVariant, type TextProps, type TextVariant } from "./Text";

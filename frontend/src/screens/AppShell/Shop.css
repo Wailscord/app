@@ -34,7 +34,11 @@
 .shop-inventory h2 { font-size: 20px; font-weight: 600; line-height: 24px; }
 .shopHero { --shop-hero-height: clamp(200px, 24cqw, 350px); }
 .shopHero-banner { position: absolute; top: 0; inset-inline: 0; height: var(--shop-hero-height); background: center top / cover no-repeat; mask-image: linear-gradient(180deg, #000 40%, rgb(0 0 0 / 80%) 60%, rgb(0 0 0 / 40%) 80%, transparent); pointer-events: none; }
-.shopHero > :not(.shopHero-banner, .shopHero-card) { position: relative; }
+.shopHero > :not(.shopHero-banner, .shopHero-card, .shopVoidLayer) { position: relative; }
+.shopVoidLayer { position: absolute; top: 0; inset-inline: 0; height: var(--shop-hero-height); overflow: hidden; direction: ltr; pointer-events: none; }
+.shopVoidLayer > button { position: absolute; padding: 0; background: none; cursor: inherit; pointer-events: auto; }
+.shopHero[data-hotspot] > .shopHero-bar, .shopHero[data-hotspot] .shopHero-copy { pointer-events: none; }
+.shopHero[data-hotspot] > .shopHero-bar > :not(.shopHero-copy), .shopHero[data-hotspot] .shopHero-copy > * { pointer-events: auto; }
 .shopHero-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; box-sizing: border-box; min-height: clamp(130px, 18cqw, 255px); padding-block: 19px 16px; }
 .shopHero-copy { display: flex; flex: 1 1 320px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; min-width: 0; }
 .shopHero-copy > .shopBadge { align-self: flex-start; }

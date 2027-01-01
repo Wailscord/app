@@ -1,19 +1,15 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Avatar, Text, TextInput } from "@/components/common";
 import { standardBadges } from "@/discord/serverTag";
+import type { RoleColors } from "@/discord/types";
 import { t } from "@/i18n";
 import { LinkIcon } from "@/icons";
 import { TagBadge } from "@/icons/TagBadge";
 import { proxied } from "@/platform/native";
-import { roleGradientCSS } from "@/utils/colors";
+import { GradientPicker, gradients, SampleAuthor } from "@/views/guilds/settings/GradientPicker";
 import { boostSKUs } from "./model";
 
-const gradients = [
-  ["#aa3b3b", "#ff4848"], ["#d4843d", "#ffde90"], ["#369876", "#71ff9e"], ["#4cadd0", "#b2f9ff"], ["#9e6bff", "#9fc1ff"], ["#ff5dd6", "#ff9cbf"],
-  ["#907575", "#ffcec6"], ["#9b8666", "#ffe1b4"], ["#749472", "#b3e1b9"], ["#8799ae", "#f1f7ff"], ["#826bc2", "#b7a7f1"], ["#965f7f", "#ffaadc"],
-] as const;
-
-function SampleMessage({ avatar, name, style, children }: { avatar: string; name: string; style: CSSProperties; children?: ReactNode }) {
+function SampleMessage({ avatar, name, style, children }: { avatar: string; name: ReactNode; style?: CSSProperties; children?: ReactNode }) {
   return <div className="boostSample">
     <Avatar size={40} src={proxied(`https://discord.com/assets/${avatar}.png`)} aria-hidden />
     <div>
@@ -24,12 +20,13 @@ function SampleMessage({ avatar, name, style, children }: { avatar: string; name
 }
 
 function RoleStyleExample() {
-  const [selected, setSelected] = useState(4);
-  const [primaryColor, secondaryColor] = gradients[selected];
+  const [colors, setColors] = useState<RoleColors>(() => {
+    const [, primary_color, secondary_color] = gradients[Math.floor(Math.random() * gradients.length)];
+    return { primary_color, secondary_color, tertiary_color: null };
+  });
   return <div className="boostExampleBody">
-    <SampleMessage avatar="63ba020bd94f5aa7" name="Cherry" style={{ background: roleGradientCSS({ primaryColor, secondaryColor, tertiaryColor: null }), backgroundClip: "text", color: "transparent" }} />
-    <div className="boostSwatches" role="group" aria-label={t("XpWmJz")}>{gradients.map(([start, end], index) => <button key={start} type="button" className="wc-focus-ring"
-      aria-label={`${start}, ${end}`} aria-pressed={index === selected} style={{ background: `linear-gradient(180deg, ${start}, ${end})` }} onClick={() => setSelected(index)} />)}</div>
+    <SampleMessage avatar="63ba020bd94f5aa7" name={<SampleAuthor colors={colors} name="Cherry" />} />
+    <GradientPicker colors={colors} disabled={false} position="bottom" onChange={setColors} />
   </div>;
 }
 

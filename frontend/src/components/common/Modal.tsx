@@ -4,6 +4,7 @@ import { t } from "@/i18n";
 import { Layer, useEscapeLayer, useRestoreFocus } from "./layer/Layer";
 import { SPRINGS, springAnimation, springEasing } from "./layer/motion";
 import { ButtonGroup } from "./ButtonGroup";
+import { InlineNotice, type InlineNoticeRole, type InlineNoticeType } from "./InlineNotice";
 import { Button, type ButtonVariant } from "./Button";
 import { Heading, Text } from "./Text";
 import { cx } from "./cx";
@@ -12,9 +13,16 @@ import "./modal.css";
 export type ModalSize = "small" | "medium" | "large" | "dynamic" | "xxl";
 const SIZE_CLASS: Record<ModalSize, string> = { small: "size-sm", medium: "size-md", large: "size-lg", dynamic: "size-xl", xxl: "size-xxl" };
 
+export interface ModalNotice {
+  type?: InlineNoticeType;
+  message: ReactNode;
+  role?: InlineNoticeRole;
+}
+
 export interface ModalProps {
   title?: ReactNode;
   subtitle?: ReactNode;
+  notice?: ModalNotice | null;
   onClosing?: () => void | false;
   onClose: () => void;
   size?: ModalSize;
@@ -107,7 +115,14 @@ function ModalBody({ bodyRef, children }: Pick<ModalProps, "bodyRef" | "children
   return <div ref={bodyRef} className="modalBody scroller-base scroller-thin"><div ref={inner} className="modalBodyInner">{children}</div></div>;
 }
 
-export function Modal({ title, subtitle, onClosing, onClose, size = "medium", footer, footerInput, dismissable = true, paddingSize = "sm", bodyRef, className, children, ...aria }: ModalProps) {
+function NoticeSlot({ notice }: { notice: ModalNotice | null }) {
+  const [last, setLast] = useState(notice);
+  useEffect(() => { if (notice) setLast(notice); }, [notice]);
+  const { type = "critical", role = type === "critical" ? "alert" : "status", message } = notice ?? last ?? { message: "" };
+  return <div className="modalSection modalNotice" data-hidden={!notice || undefined}><InlineNotice type={type} role={role} hidden={!notice}>{message}</InlineNotice></div>;
+}
+
+export function Modal({ title, subtitle, notice, onClosing, onClose, size = "medium", footer, footerInput, dismissable = true, paddingSize = "sm", bodyRef, className, children, ...aria }: ModalProps) {
   const headingId = useId();
   useModalPresence();
   const ref = useRef<HTMLDivElement>(null);
@@ -163,6 +178,7 @@ export function Modal({ title, subtitle, onClosing, onClose, size = "medium", fo
                 )}
               </header>
             )}
+            {notice !== undefined && <NoticeSlot notice={notice} />}
             <ModalBody bodyRef={bodyRef}>{children}</ModalBody>
             {footer != null && (
               <footer className="modalSection modalFooter">
@@ -192,11 +208,16 @@ export interface ConfirmModalProps {
 
 export function ConfirmModal({ title, subtitle, children, confirmText = t("cY+Oob"), cancelText = t("4gTnU0"), variant = "brand", onConfirm, onClose }: ConfirmModalProps) {
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const confirm = async () => {
     setBusy(true);
+    setFailed(false);
     try {
       await onConfirm();
       onClose();
+    } catch (error) {
+      console.error("[dialog] the action failed", error);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -205,6 +226,7 @@ export function ConfirmModal({ title, subtitle, children, confirmText = t("cY+Oo
     <Modal
       title={title}
       subtitle={subtitle}
+      notice={failed ? { message: t("rTU7/z") } : null}
       size="small"
       onClose={onClose}
       footer={

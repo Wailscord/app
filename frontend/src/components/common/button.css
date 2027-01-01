@@ -284,6 +284,35 @@
   position: absolute;
   z-index: -1;
 }
+.button.expressive:has(> .expressiveGlow[data-ready])::before {
+  display: none;
+}
+.expressiveGlow {
+  inset: -9px;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.expressiveGlow > canvas {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+.expressiveGlow:not([data-ready]) > canvas {
+  visibility: hidden;
+}
+.expressiveBackdrop {
+  filter: blur(10px) saturate(var(--saturation-factor, 1));
+}
+.reduce-motion .expressiveBackdrop {
+  filter: blur(7px) saturate(var(--saturation-factor, 1));
+}
+.expressiveHover {
+  filter: blur(8px);
+  mix-blend-mode: plus-lighter;
+  pointer-events: auto;
+}
 .full-motion .button.expressive::before {
   animation: expressive-glow 6s linear infinite;
 }
@@ -294,6 +323,7 @@
   display: none;
 }
 .button.expressive .buttonChildrenWrapper {
+  pointer-events: none;
   background-color: var(--control-expressive-background-default);
   box-shadow: 0 0 0 1px var(--control-expressive-background-default);
   transition: background-color .15s ease, box-shadow .15s ease;
@@ -331,7 +361,7 @@
   color: ButtonText;
   forced-color-adjust: none;
 }
-.enable-forced-colors .button.expressive::before {
+.enable-forced-colors .button.expressive::before, .enable-forced-colors .expressiveGlow {
   display: none;
 }
 .phone .button:is(.sm, .xs)::after {

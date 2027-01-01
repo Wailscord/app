@@ -3,6 +3,7 @@ import { t } from "@/i18n";
 import type { IconProps } from "@/icons";
 import { announce } from "./announce";
 import { cx } from "./cx";
+import { ButtonGlow } from "./ButtonGlow";
 import { Spinner } from "./Spinner";
 import "./button.css";
 
@@ -44,6 +45,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   grow?: boolean;
   fullWidth?: boolean;
   rounded?: boolean;
+  expressiveIdle?: "loop" | "settle";
   type?: "button" | "submit" | "reset";
   icon?: ComponentType<IconProps>;
   iconPosition?: "start" | "end";
@@ -85,6 +87,7 @@ export function Button({
   grow = false,
   fullWidth = false,
   rounded = false,
+  expressiveIdle = "loop",
   disabled = false,
   type = "button",
   icon: Icon,
@@ -119,6 +122,7 @@ export function Button({
       {...rest}
       onClick={submitting ? undefined : onClick}
     >
+      {variant === "expressive" && !disabled && <ButtonGlow settle={expressiveIdle === "settle"} />}
       <ButtonChildren loading={submitting} size={s}>
         <span className={cx("buttonChildren", TEXT_VARIANT[s], submitting && "loading")}>
           {iconPosition === "start" && icon}
