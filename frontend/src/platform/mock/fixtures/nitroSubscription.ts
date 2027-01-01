@@ -12,7 +12,7 @@ export function applyNitroScenario(s: Pick<MockState, "guildBoosts">, name: stri
   const subscription = s.guildBoosts.subscriptions[0] as NitroSubscription | undefined;
   if (!subscription || !name) return;
   const scenarios: Record<string, Partial<NitroSubscription>> = {
-    canceled: { status: 3, canceled_at: iso(NOW) }, pastdue: { status: 2, current_period_start: iso(NOW - 4 * DAY) }, hold: { status: 6 }, retry: { status: 7 },
+    canceled: { status: 3, canceled_at: iso(NOW) }, ending: { status: 3, canceled_at: iso(NOW - 5 * DAY), current_period_end: iso(NOW + 3 * DAY) }, pastdue: { status: 2, current_period_start: iso(NOW - 4 * DAY) }, hold: { status: 6 }, retry: { status: 7 },
     paused: { status: 8, pause_reason: 2, current_period_start: iso(NOW - 2 * DAY), pause_ends_at: iso(NOW + 28 * DAY) },
     pausepending: { status: 9, pause_reason: 2, pause_ends_at: iso(Date.parse(subscription.current_period_end) + 30 * DAY) },
     change: { renewal_mutations: { items: [{ plan_id: "978380692553465866", quantity: 1 }] } },

@@ -1,14 +1,18 @@
 import type { RefObject } from "react";
-import { Button, DiscoveryCoachmark } from "@/components/common";
+import { Anchor, Button, DiscoveryCoachmark, NewBadge, useEscapeLayer } from "@/components/common";
 import type { Guild } from "@/discord/types";
+import { usePart } from "@/extensions/Part";
 import { t, type MessageKey } from "@/i18n";
 import { proxied } from "@/platform/native";
 import { useCan, useUserStore } from "@/stores";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "@/stores/discovery";
 import { getCurrentUserId } from "@/stores/user";
+import { dismissWebAdminNotice, hideWebAdminNotice, useWebAdminNotice } from "@/stores/webPresence";
 import { Permissions } from "@/utils/permissions";
 import { assetURL } from "@/utils/cdn";
+import { webPagesArticle } from "@/views/webPresence/features";
 import { openGuildSettings } from "./settings";
+import "@/views/webPresence/webPresence.css";
 
 interface Tip { content: Parameters<typeof dismissDiscoveryContent>[0]; title: MessageKey; body: MessageKey; label: MessageKey; section: string; art: string; video?: boolean }
 
@@ -33,7 +37,25 @@ function useHeaderTip(guild: Guild, enabled: boolean): Tip | undefined {
   return showOffer ? roleSubscriptions : showPage ? webPage : showTemplates ? tierTemplates : undefined;
 }
 
-export function GuildHeaderTips({ guild, target, enabled }: { guild: Guild; target: RefObject<HTMLElement | null>; enabled: boolean }) {
+const webArt = "https://cdn.discordapp.com/assets/content/8d3ce9025ba058683db6904fe74153a834b5331af2c89da160918f0e416b9a92.svg";
+
+function WebPresenceTip({ guildId, target }: { guildId: string; target: RefObject<HTMLElement | null> }) {
+  useEscapeLayer(() => hideWebAdminNotice(guildId), usePart("tips"));
+  const dismiss = () => dismissWebAdminNotice(guildId);
+  return <DiscoveryCoachmark shown target={target} position="bottom" badge={<NewBadge />} gradient="purple" title={t("BpbdcS")}
+    body={<>{t("PY2mND")}<Anchor className="webCoachmarkLink" href={`https://support.discord.com/hc/articles/${webPagesArticle}`}>{t("hvVgAZ")}</Anchor></>}
+    graphic={<img src={proxied(webArt)} alt="" />} onClose={dismiss}
+    actions={<Button fullWidth onClick={() => { dismiss(); openGuildSettings(guildId, "discovery"); }}>{t("AMw39B")}</Button>} />;
+}
+
+export function GuildHeaderTips(props: { guild: Guild; target: RefObject<HTMLElement | null>; enabled: boolean }) {
+  const { guild, target, enabled } = props, manager = useCan(Permissions.MANAGE_GUILD, guild);
+  const webPresence = useWebAdminNotice(guild.id, manager && guild.features.includes("DISCOVERABLE"));
+  if (!webPresence) return <OfferTips {...props} />;
+  return enabled && <WebPresenceTip guildId={guild.id} target={target} />;
+}
+
+function OfferTips({ guild, target, enabled }: { guild: Guild; target: RefObject<HTMLElement | null>; enabled: boolean }) {
   const tip = useHeaderTip(guild, enabled);
   if (!tip) return null;
   const dismiss = () => void dismissDiscoveryContent(tip.content).catch(() => { });

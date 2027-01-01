@@ -1,6 +1,6 @@
-import { InlineNotice } from "@/views/settings/ui";
 import { Fragment, useEffect, useState } from "react";
 import { Button, Spinner, Text, RadioGroup, FormItem, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { groupLinks, MAX_LINK_REQUIREMENTS, sameRules, type LinkRules, type RoleRequirement } from "@/discord/roleConnections";
 import type { Role } from "@/discord/types";
 import { t, tx } from "@/i18n";

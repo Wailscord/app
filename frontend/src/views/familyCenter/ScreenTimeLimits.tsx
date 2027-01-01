@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Button, ContextMenu, MenuItem, Modal, Popout, Switch, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { SearchableSelect } from "@/components/common/Select";
 import { showToast } from "@/extensions/registry";
 import { ChevronSmallDownIcon, MoreHorizontalIcon, ThemeDarkIcon } from "@/icons";
@@ -7,7 +8,7 @@ import { getLocale, t, tx } from "@/i18n";
 import { useExperimentBucket } from "@/stores/experiments";
 import { changeFamilySchedule, useFamilyCenter } from "@/stores/familyCenter";
 import { useUserStore } from "@/stores/user";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { minutes, scheduleChoices, scheduleConflicts, scheduleDays, scheduleLabels, scheduleTime } from "./schedule";
 import { useMountedFamilyPanel } from "./shared";
 import type { FamilyActivityResponse, FamilyScheduleRule } from "./types";

@@ -98,6 +98,8 @@ const promotion = { id: sku(90), application_id: "1096190356233670716", display_
   reward_config: { discount: { id: sku(91), type: 2, amount: 15, fiat_enabled: true } },
   tenant_metadata: { collectibles: { type: "COLLECTION_SALE", collection_id: night.sku_id, countdown_style: "DARK", show_upsell_blocks: true } } };
 const collecting = new URLSearchParams(globalThis.location?.search).get("shop-promo");
+const voidBanner = new URLSearchParams(globalThis.location?.search).has("void")
+  ? "https://cdn.discordapp.com/assets/content/8f774ab3b8482a9fd205e8b7285cc372448c4893d8fe9b50d37ddb70c922240d.png" : undefined;
 const collectPromotion = {
   id: sku(92), application_id: "1096190356233670716", display_name: "Night Walk", reward_type: 3, reward_status: collecting === "earned" ? 1 : 2,
   sku_ids: [4].map(sku), ends_at: iso(NOW + 6 * DAY), redemption_ends_at: iso(NOW + 12 * DAY), progress: collecting === "earned" ? null : { current: 2, target: 4 },
@@ -359,7 +361,7 @@ export const shopRoutes: Route[] = [
     const hero = orbs ? day : night;
     const popular = orbs ? [5, 1, 9] : [1, 4, 5, 8, 6, 9, 10];
     return ok({ categories, shop_blocks: [
-      { type: 0, category_sku_id: hero.sku_id, name: hero.name, summary: hero.summary, hero_banner_url: hero.hero_banner_url, ranked_sku_ids: [6, 4, 5].map(sku) },
+      { type: 0, category_sku_id: hero.sku_id, name: hero.name, summary: hero.summary, hero_banner_url: orbs && voidBanner || hero.hero_banner_url, ranked_sku_ids: [6, 4, 5].map(sku) },
       { type: 3, title: orbs ? "Orbs Exclusives" : "Golden Hour is here", body: "Warm up your profile with the last rays of summer.", wide_banner_url: wideBanner,
         banner_text_color: "#fff", cta_route: orbs ? undefined : `/shop/collection/${day.sku_id}`, is_dismissible: true, dismissible_content_version: 1 },
       ...(orbs ? [] : [{ type: 1, subblocks: [night, day].map((category) => ({ category_sku_id: category.sku_id, name: category.name,

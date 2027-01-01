@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { localExtensions } from "./localExtensions";
+import { mockCaptcha } from "./mockCaptcha";
 
 const arboriumLicense = `@discord/arborium-rt-wasm (https://github.com/discord/arborium-rt)
 Copyright © 2026 Discord Inc.
@@ -57,7 +58,7 @@ export default defineConfig(({ mode }) => ({
       "@wailscord/api": sharedModule("client"),
     },
   },
-  plugins: [react(), localExtensions(process.env.WAILSCORD_EXTENSIONS), {
+  plugins: [react(), localExtensions(process.env.WAILSCORD_EXTENSIONS), mockCaptcha(), {
     name: "extension-modules",
     apply: "serve",
     transformIndexHtml: (html) => html.replaceAll(/\/extension-api\/([\w-]+)\.js/g, "/src/extensions/shared/$1.ts"),

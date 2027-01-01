@@ -8,6 +8,7 @@ import { hasPermission, Permissions } from "@/utils/permissions";
 import { compareIds, idFromTimestamp, timestampFromId } from "@/utils/snowflake";
 import { dispatch } from "../emitter";
 import { G, GUILDS, type GuildFixture } from "../fixtures/guilds";
+import { linkedEventGuild, linkedEventIds, linkedEventMode } from "../fixtures/linkDemos";
 import { ALL_USERS, ME, U } from "../fixtures/users";
 import { canViewGuild, channelPermissions } from "../permissions";
 import type { MockState } from "../state";
@@ -151,7 +152,18 @@ export function changeStageEvent(stage: StageInstance, status: typeof Active | t
   return changeStatus(event, status, access, stage.id);
 }
 
+const farEvents: ScheduledEvent[] = [
+  { ...common, id: linkedEventIds[0], guild_id: linkedEventGuild, creator_id: U.nova.id, name: "Lantern festival", description: "Meet at the bridge. **Bring a light.**",
+    channel_id: null, entity_type: External, entity_metadata: { location: "Old harbor" }, scheduled_start_time: iso(NOW + 2 * DAY), scheduled_end_time: iso(NOW + 2 * DAY + HOUR), user_count: 58 },
+  { ...common, id: linkedEventIds[1], guild_id: linkedEventGuild, creator_id: U.nova.id, name: "Spring market", description: "", status: Completed,
+    channel_id: null, entity_type: External, entity_metadata: { location: "Town square" }, scheduled_start_time: iso(NOW - 2 * DAY), scheduled_end_time: iso(NOW - DAY), user_count: 140 },
+];
+
 function handle({ method, params: [guildId, id], body }: Req, s: MockState) {
+  if (linkedEventMode && guildId === linkedEventGuild) {
+    const event = method === "GET" && farEvents.find((entry) => entry.id === id);
+    return event ? ok(event) : unknownEvent();
+  }
   const guild = GUILDS.find((g) => g.id === guildId);
   if (!guild || !canViewGuild(guild)) return notFound("Guild");
   if (method === "GET" && !id) return ok(mockGuildEvents(guild));
@@ -265,7 +277,7 @@ const exception = withEvent(({ method, params, body }, event, guild) => {
   return ok(item);
 });
 
-const counts = withEvent(({ query }, event) => {
+const eventCounts = withEvent(({ query }, event) => {
   const mine = responses.get(event.id);
   const base = event.user_count ?? 0;
   const series = mine?.get(undefined) ?? 0;
@@ -335,7 +347,8 @@ export const eventRoutes: Route[] = [
   { method: "POST", pattern: /^\/guilds\/(\d+)\/scheduled-events\/(\d+)\/exceptions$/, handler: exception },
   { method: "PATCH", pattern: exceptionItem, handler: exception },
   { method: "DELETE", pattern: exceptionItem, handler: exception },
-  { method: "GET", pattern: /^\/guilds\/(\d+)\/scheduled-events\/(\d+)\/users\/counts$/, handler: counts },
+  { method: "GET", pattern: /^\/guilds\/(\d+)\/scheduled-events\/(\d+)\/users\/counts$/, handler: (req) => linkedEventMode && req.params[0] === linkedEventGuild
+    ? ok({ guild_scheduled_event_count: 58, guild_scheduled_event_exception_counts: {} }) : eventCounts(req) },
   { method: "GET", pattern: /^\/guilds\/(\d+)\/scheduled-events\/(\d+)(?:\/(\d+))?\/users$/, handler: members },
   { method: "PUT", pattern: user, handler: rsvp },
   { method: "DELETE", pattern: user, handler: rsvp },

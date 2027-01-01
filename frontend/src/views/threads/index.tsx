@@ -9,6 +9,7 @@ import { getChannel, hasJoinedThread, isArchivedThread, isThread, useActiveThrea
 import { loadArchivedThreads, resolveThread, searchThreads } from "@/stores/actions/channels";
 import type { ThreadBrowserLocation } from "@/stores/actions/creation";
 import { Permissions } from "@/utils";
+import { WebPresenceNotice } from "@/views/webPresence/WebPresenceNotice";
 import { ThreadNotice } from "./ThreadNotice";
 import { ThreadRow } from "./ThreadRow";
 import { channelPath, getRoute, navigate } from "@/router";
@@ -301,6 +302,7 @@ export function ThreadPanel({ parentChannelId, threadId }: { parentChannelId: st
       <HeaderIcon icon={XSmallIcon} label={t("cpT0Cq")} onClick={close} />
     </header>
     <ThreadNotice key={thread.id} thread={thread} />
+    <WebPresenceNotice channel={thread} />
     <ThreadMessages thread={thread} />
     <Composer channel={thread} />
   </aside>;

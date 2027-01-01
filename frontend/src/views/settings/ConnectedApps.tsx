@@ -1,4 +1,5 @@
 import { Button, ContextMenu, EmptyState, Heading, NewBadge, Popout, SearchBar, Text, Tooltip, type MenuEntry } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { filterAuthorizedApps, type AppAuthorization, type ConnectedAccount, type ConnectionSetting } from "@/discord/connections";
 import { supportsConnectionMetadata } from "@/discord/connectionMetadata";
 import { showToast } from "@/extensions/registry";
@@ -41,7 +42,7 @@ import { useSettingsModal } from "./store";
 import { SubscriberServers } from "./SubscriberServers";
 import { containsInvite, hideInstantInvites, hidePersonalInformation, redactInvites, useStreamerMode } from "./streamerMode";
 import { StreamerModePanel } from "./StreamerModePanel";
-import { Category, FieldSet, InlineNotice, NavigatorSetting, Panel, RelatedSettings, SelectSetting, StackedIcons } from "./ui";
+import { Category, FieldSet, NavigatorSetting, Panel, RelatedSettings, SelectSetting, StackedIcons } from "./ui";
 
 function useList<T>(load: () => Promise<T[]>, version = 0) {
   const [result, setResult] = useState<{ version: number; items?: T[]; error?: string }>();

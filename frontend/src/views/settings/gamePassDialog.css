@@ -1,0 +1,24 @@
+.modalContainer.gamePassDialog { overflow: hidden; }
+.modalContainer.gamePassDialog .modalScroller { padding: 0; }
+.gamePassDialog .modalHeader { border: 0; inset-inline-end: 16px; padding: 0; position: absolute; top: 16px; z-index: 2; }
+.gamePassDialog .modalHeaderTrailing { margin: 0; padding: 0; }
+.gamePassDialog .modalHeaderTrailing .button { background: var(--control-overlay-secondary-background-default); border-radius: var(--radius-sm); color: var(--control-overlay-secondary-text-default); height: 32px; min-height: 0; padding: 0; width: 32px; }
+.gamePassDialog .modalHeaderTrailing .button:hover { background: var(--control-overlay-secondary-background-hover); }
+.gamePassDialog .modalHeaderTrailing svg { height: 16px; width: 16px; }
+.gamePassDialog .modalBodyInner { display: flex; padding: 0; }
+.gamePassDialog .modalBody { margin: 0; padding: 0; }
+.gamePassOffer { background: radial-gradient(181.07% 122.33% at -20.89% -23.8%, rgb(5 75 22 / .4) 0, transparent 100%), var(--background-base-lower); box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; justify-content: space-between; padding: 24px; width: 321px; }
+.gamePassTerms { margin-block: 4px 24px; }
+.gamePassHint { align-items: flex-start; display: flex; gap: 4px; margin-top: 8px; }
+.gamePassHint > svg { flex: none; }
+.gamePassPerks { background: var(--background-base-lowest); display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
+.gamePassPerks::after { background: linear-gradient(180deg, transparent 40.935%, var(--background-base-lowest) 50%); content: ""; inset: 0; position: absolute; }
+.gamePassPerks > img { height: 320px; object-fit: cover; width: 100%; }
+.gamePassPerks > ul { display: flex; flex: 1; flex-direction: column; gap: 8px; justify-content: center; list-style: none; margin: 0; padding: 20px; position: relative; z-index: 1; }
+.gamePassPerks li { align-items: center; background: var(--background-mod-normal); border-radius: var(--radius-sm); display: flex; padding: 12px; }
+.gamePassPerks li > svg { flex: none; margin-inline-end: 6px; opacity: .8; }
+.gamePassNote { display: flex; flex: none; margin-inline-start: 4px; opacity: .6; }
+.phone .gamePassDialog .modalBodyInner { flex-direction: column-reverse; }
+.phone .gamePassOffer { gap: 24px; width: 100%; }
+.phone .gamePassPerks > img { height: 180px; }
+.phone .gamePassPerks::after { background: linear-gradient(180deg, transparent 50%, var(--background-base-lowest)); bottom: auto; height: 180px; }

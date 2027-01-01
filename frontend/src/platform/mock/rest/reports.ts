@@ -73,6 +73,13 @@ export const reportRoutes: Route[] = [
   } } satisfies ReportMenu) },
   { method: "POST", pattern: /^\/reporting\/guild_scheduled_event$/, handler: ({ body }) =>
     body.guild_id && body.guild_scheduled_event_id && isRecord(body.elements) && mode() !== "failed" ? noContent() : fail(400, 50035, "Invalid report") },
+  { method: "GET", pattern: /^\/reporting\/menu\/guild$/, handler: () => ok({ root_node_id: 0, success_node_id: 9, version: 1, variant: "offline", language: "en", nodes: {
+    0: { id: 0, header: "Report Server", elements: [{ type: "guild_preview" }], children: [["Spam or scam", 1], ["Harmful or illegal content", 1]] },
+    1: { id: 1, header: "Review your report", elements: [{ type: "guild_preview" }, { type: "breadcrumbs" }], button: { type: "submit" } },
+    9: { id: 9, header: "Report Submitted", subheader: "Thanks for helping make Discord safer.", elements: [{ type: "success" }], button: { type: "done" } },
+  } } satisfies ReportMenu) },
+  { method: "POST", pattern: /^\/reporting\/guild$/, handler: ({ body }, state) =>
+    [...state.guildOf.values()].some((guild) => guild.id === body.guild_id) && isRecord(body.elements) && mode() !== "failed" ? noContent() : fail(400, 50035, "Invalid report") },
   { method: "GET", pattern: /^\/reporting\/menu\/(user|widget)$/, handler: ({ params }) => ok({
     root_node_id: 0, success_node_id: 9, version: 1, variant: "offline", language: "en", nodes: {
       0: { id: 0, header: params[0] === "widget" ? "Report Widget" : "Report User Profile", elements: [{ type: `${params[0]}_preview` }], children: [["Inappropriate profile content", 1], ["Impersonation", 1]] },

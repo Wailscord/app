@@ -66,7 +66,7 @@ function invite(req: Req, s: MockState, accept: boolean) {
     channel: guild.channels.find((channel) => channel.type === ChannelType.GUILD_TEXT), approximate_member_count: guild.memberCount, approximate_presence_count: 38 });
 }
 
-const joinPath = /^\/guilds\/(\d+)\/members\/@me$/;
+function joinPath() { return /^\/guilds\/(\d+)\/members\/@me$/; }
 
 function previewRoutes(catalog?: ReadonlyMap<string, GuildFixture>): Route[] {
   return [
@@ -77,7 +77,7 @@ function previewRoutes(catalog?: ReadonlyMap<string, GuildFixture>): Route[] {
         const { id, name, icon, description, features, splash, discovery_splash } = guild.properties;
         return ok({ id, name, icon, description, features, splash, discovery_splash });
       } },
-    { method: "PUT", pattern: joinPath, matches: (req, s) => (catalog ?? s.gameCommunities.guilds).has(req.params[0]),
+    { method: "PUT", pattern: joinPath(), matches: (req, s) => (catalog ?? s.gameCommunities.guilds).has(req.params[0]),
       handler: (req, s) => join(req, s, catalog?.get(req.params[0])) },
     { method: "DELETE", pattern: /^\/users\/@me\/guilds\/(\d+)$/, matches: (req) => req.body.lurking === true, handler: leave },
   ];
@@ -103,7 +103,7 @@ export const gameCommunityRoutes: Route[] = [
   { method: "GET", pattern: /^\/invites\/(offline-[\w-]+)$/, handler: (req, s) => invite(req, s, false) },
   { method: "POST", pattern: /^\/invites\/(offline-[\w-]+)$/, handler: (req, s) => invite(req, s, true) },
   ...["POST", "PUT", "PATCH", "DELETE"].map((method): Route => ({ method, pattern: /^\/(?:channels|guilds)\/(\d+)(?:\/|$)/,
-    matches: (req, s) => !(method === "PUT" && joinPath.test(req.path)) &&
+    matches: (req, s) => !(method === "PUT" && joinPath().test(req.path)) &&
       (s.gameCommunities.lurking.has(req.params[0]) || s.gameCommunities.lurking.has(s.guildOf.get(req.params[0])?.id ?? "")),
     handler: () => fail(403, 50001, "Offline server previews are read-only.") })),
 ];

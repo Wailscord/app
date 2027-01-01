@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx } from "@/i18n";
 import { privatePanelSession } from "@/stores/actions/privatePanelSession";
 import { useLurkingStore } from "@/stores/lurking";
 import { assetURL } from "@/utils/cdn";
 import { useCurrentUser } from "@/stores/user";
 import { loadNitroCredits, partialNitro, roundedTime, timeLeft, type PartialNitro } from "@/views/settings/nitroCreditData";
-import { InlineNotice } from "@/views/settings/ui";
 import type { TrialOffer } from "@/platform/native";
 import { trialEnd, trialPeriod } from "./offers";
 

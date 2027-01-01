@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { CurrentUser } from "@/discord/types";
 import { t } from "@/i18n";
 import { maskContact } from "@/stores/actions/account";
@@ -9,7 +10,7 @@ import { userTag } from "@/utils";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
 import { AccountAgeGroup } from "./AccountAgeGroup";
 import { ResendVerification } from "./ResendVerification";
-import { ButtonSetting, Category, InlineNotice } from "./ui";
+import { ButtonSetting, Category } from "./ui";
 
 function ContactValue({ field, value }: { field: "email" | "phone"; value: string }) {
   const [visible, setVisible] = useState(false);

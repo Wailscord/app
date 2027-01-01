@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Button, Modal, Text } from "@/components/common";
+import { Button, Modal } from "@/components/common";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
@@ -72,10 +72,10 @@ export function BirthdayModal({ title, subtitle, graphic, className, onClose, on
     catch { if (mounted()) { setBusy(false); setError(t("Wu8BK2")); } }
   }
   if (underage) return <Modal className={className} title={t("NR/zrG")} subtitle={tx("3TZUIw", { underageMessage: underage, days: 30 })}
-    size="small" dismissable={false} onClose={close} footer={<>
+    size="small" notice={error ? { message: error } : null} dismissable={false} onClose={close} footer={<>
       <Button variant="secondary" onClick={() => void Browser.OpenURL(helpURL)}>{t("hvVgAZ")}</Button>
       <Button submitting={busy} onClick={backToLogin}>{t("szzQ6H")}</Button>
-    </>}>{error && <Text role="alert" color="text-feedback-critical">{error}</Text>}</Modal>;
+    </>} />;
   const text = { title: confirm ? t("wumolR", { age: birthday?.age }) : title, subtitle: confirm ? t("n3QjDE", { helpURL }) : subtitle };
   const shared = {
     className, onClose: close, onClosing: () => busy ? false : undefined,

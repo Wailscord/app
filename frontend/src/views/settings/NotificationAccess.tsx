@@ -1,7 +1,8 @@
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { AppService } from "@/platform/native";
 import { isAndroid } from "@/platform/phone";
 import { useHostStatus } from "./hostPreferences";
-import { ButtonSetting, InlineNotice } from "./ui";
+import { ButtonSetting } from "./ui";
 
 const title = "Android notification settings";
 export const notificationAccessTerms = [title, "push", "notifications"];

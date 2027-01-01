@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Avatar, Heading, Modal, Spinner, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { AccountStanding, StandingLevel, Violation } from "@/discord/accountStanding";
 import { t, tx } from "@/i18n";
 import { ChevronLargeRightIcon, ChevronSmallDownIcon, CircleCheckIcon, CircleErrorIcon, CircleQuestionIcon, CircleXIcon, TrophyIcon, WarningIcon } from "@/icons";
@@ -13,7 +14,7 @@ import { AccountAgeGroup, AccountAgeNotice, useAgeSection } from "./AccountAgeGr
 import { policyLinks, StandingViolation, violationTitle } from "./StandingViolation";
 import { useSettingsNavigation } from "./navigation";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { Category, ControlItem, IconDecoration, InlineNotice, Panel } from "./ui";
+import { Category, ControlItem, IconDecoration, Panel } from "./ui";
 import "./accountStanding.css";
 
 const levels = [100, 200, 300, 400, 500] as const;

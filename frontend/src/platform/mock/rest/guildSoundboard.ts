@@ -92,10 +92,14 @@ function handle({ method, params: [guildId, soundId], body }: Req, state: MockSt
   return ok(sound, 201);
 }
 
+const nitroSounds = new URLSearchParams(globalThis.location?.search).has("nitroSounds");
+
 export const guildSoundboardRoutes: Route[] = [
   { method: "GET", pattern: /^\/soundboard-sounds\/catalog$/, handler: (_, state) => {
     const defaults = Array.from(mockSoundboard(state).values(), ({ sound }) => sound).filter((s) => s.guild_id === "0");
-    return ok({ default_sounds: defaults, premium_sounds: [] });
+    const premium = nitroSounds ? defaults.slice(0, 6).map((sound, index) =>
+      ({ ...sound, sound_id: `15745404824180491${index + 20}`, name: ["Bonk", "Knock", "Oof", "Womp womp", "Fanfare", "Record scratch"][index] })) : [];
+    return ok({ default_sounds: defaults, premium_sounds: premium });
   } },
   { method: "GET", pattern: /^\/soundboard-sounds\/(\d+)\/guild\/(\d+)$/, handler: ({ params: [soundId, guildId] }, state) => {
     const sound = mockSoundboard(state).get(soundId)?.sound;

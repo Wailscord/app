@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Avatar, Button, Checkbox, Modal, Text, TextInput, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import type { Guild, User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
@@ -12,7 +13,6 @@ import { assetURL, displayAvatarURL, guildIconURL } from "@/utils/cdn";
 import { displayName } from "@/utils";
 import { monetizationEnabled } from "@/utils/monetizationEnabled";
 import { getEffectiveTheme } from "@/views/settings/prefs";
-import { InlineNotice } from "@/views/settings/ui";
 import "./transferOwnership.css";
 
 const article = "https://creator-support.discord.com/hc/en-us/articles/12653663868823";

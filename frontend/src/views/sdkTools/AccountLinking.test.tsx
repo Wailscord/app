@@ -19,6 +19,7 @@ const bridge = vi.hoisted(() => ({ gameApplication: vi.fn(), startGameAuthorizat
 vi.mock("@/platform/native", () => ({ AppService: bridge, DiscordService: bridge, isMock: false, proxied: (url: string) => url }));
 vi.mock("@/views/links/ConfirmExternalLink", () => ({ confirmExternalLink: bridge.confirm }));
 vi.mock("@/views/activities/dialogs", () => ({}));
+vi.mock("@/views/menus/alert", () => ({}));
 vi.mock("@/components/common", () => ({ Button, Heading, Text, TextButton, Anchor: "a" }));
 
 const metadata = { id: "100", name: "Game", type: 5, linked_games: [{ id: "150", type: 2, application: { id: "150", name: "Official", parent_id: "200" } }] };

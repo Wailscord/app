@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Field, Modal, Select, Text, TextInput, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { applicationOrigin } from "@/discord/embeddedActivities";
 import { t } from "@/i18n";
 import { authorizeApplicationTestMode, resetApplicationTestMode, resetApplicationTestModeError, useApplicationTestMode, useTestModeAttempt } from "@/stores/testMode";
 import { useUserStore } from "@/stores/user";
-import { InlineNotice, ToggleSetting } from "./ui";
+import { ToggleSetting } from "./ui";
 
 type OriginType = "localhost" | "proxy" | null;
 

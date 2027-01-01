@@ -37,6 +37,9 @@ import { consoleConnectionRoutes } from "./rest/consoleConnections";
 import { gameApplicationRoutes } from "./gameApplications";
 import { appDirectoryRoutes } from "./rest/appDirectory";
 import { oauthRoutes } from "./rest/oauth";
+import { webPresenceRoutes } from "./rest/webPresence";
+import { storeCardRoutes } from "./rest/storeCards";
+import { organizationInviteRoutes } from "./rest/organizationInvites";
 import { serverLinkedGameRoutes } from "./rest/serverLinkedGame";
 import { serverOnboardingGuideRoutes } from "./rest/serverOnboardingGuide";
 import { serverOnboardingRoutes } from "./rest/serverOnboarding";
@@ -50,6 +53,7 @@ import { guildBoostManagementRoutes } from "./rest/guildBoostManagement";
 import { guildBoostRoutes } from "./rest/guildBoosts";
 import { nitroSubscriptionRoutes } from "./rest/nitroSubscription";
 import { guildBoostConfigurationRoutes } from "./rest/guildBoostConfiguration";
+import { consoleRoutes } from "./console";
 import { connectionRoutes } from "./rest/connections";
 import { consentRoutes, mockConsents } from "./rest/consent";
 import { emailSettingsRoutes } from "./rest/emailSettings";
@@ -91,7 +95,7 @@ import { mfaSMSRoutes } from "./rest/mfa";
 
 const routes: Route[] = [
   ...nitroSubscriptionRoutes,
-  ...applicationTestModeRoutes, ...serverLinkedGameRoutes, ...serverOnboardingGuideRoutes, ...serverOnboardingRoutes, ...oauthRoutes, ...appDirectoryRoutes,
+  ...applicationTestModeRoutes, ...serverLinkedGameRoutes, ...organizationInviteRoutes, ...storeCardRoutes, ...webPresenceRoutes, ...serverOnboardingGuideRoutes, ...serverOnboardingRoutes, ...oauthRoutes, ...appDirectoryRoutes,
   ...serverCreatorRoutes, ...serverCreatorBasicRoutes, ...serverCreatorTiersRoutes, ...serverCreatorProductsRoutes, ...serverCreatorPaymentsRoutes,
   ...channelCommerceRoutes, ...creatorIntegrationRoutes, ...guildIntegrationRoutes, ...guildWebhookRoutes, ...integrationCommandRoutes,
   ...mfaSMSRoutes(accountCredentialsUser, (state, ticket) => accountCredentialsMFATicketIssued(state, ticket) || deviceMFATicketIssued(state, ticket)),
@@ -100,7 +104,7 @@ const routes: Route[] = [
   ...reportRoutes,
   ...familyCenterRoutes, ...emailSettingsRoutes, ...gameApplicationRoutes, ...consoleConnectionRoutes, ...paymentEnrollmentRoutes, ...programRewardsRoutes, ...orbsRoutes, ...questRoutes, ...gameCommunityRoutes, ...gameCommerceRoutes,
   ...hostingRoutes, ...hostingBillingRoutes,
-  ...activityRoutes, ...billingRoutes, ...guildBoostManagementRoutes, ...guildBoostRoutes, ...guildBoostConfigurationRoutes, ...roleSubscriptionRoutes, ...guildSpaceRoutes, ...connectionRoutes, ...consentRoutes, ...deviceRoutes,
+  ...activityRoutes, ...billingRoutes, ...guildBoostManagementRoutes, ...guildBoostRoutes, ...guildBoostConfigurationRoutes, ...roleSubscriptionRoutes, ...guildSpaceRoutes, ...connectionRoutes, ...consoleRoutes, ...consentRoutes, ...deviceRoutes,
   ...savedMessageRoutes, ...scheduledMessageRoutes, ...shopRoutes, ...expressionRoutes, ...generatedInviteRoutes, ...guideRoutes, ...surveyRoutes, ...onboardingRoutes,
   ...linkedRolesRoutes, ...followChannelRoutes, ...screeningRoutes, ...autoModRoutes, ...studentHubRoutes, ...guildRoutes, channelOrderRoute,
   ...livingRoomRoutes, ...stageRoutes, ...eventRoutes, ...messageRoutes, ...searchRoutes, ...peopleRoutes, ...threadRoutes, ...inviteRoutes,

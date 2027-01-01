@@ -193,14 +193,16 @@ export function can(permission: bigint, context: Channel | Guild | null | undefi
   return hasPermission(computePermissions(context), permission);
 }
 
-export function everyoneCanView(channel: Channel): boolean {
+export function everyoneCan(permission: bigint, channel: Channel): boolean {
   const guildId = channel.guild_id;
   const everyone = guildId ? getEveryoneRole(guildId) : undefined;
   if (!everyone) return false;
   const own = channel.permission_overwrites?.find(({ id }) => id === guildId);
   const base = parsePermissions(everyone.permissions);
-  return hasPermission(own ? base & ~parsePermissions(own.deny) | parsePermissions(own.allow) : base, Permissions.VIEW_CHANNEL);
+  return hasPermission(own ? base & ~parsePermissions(own.deny) | parsePermissions(own.allow) : base, permission);
 }
+
+export const everyoneCanView = (channel: Channel) => everyoneCan(Permissions.VIEW_CHANNEL, channel);
 
 export function canInChannel(permission: bigint, channelId: string): boolean {
   return can(permission, getChannel(channelId));

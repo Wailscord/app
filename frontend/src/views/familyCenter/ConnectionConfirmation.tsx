@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Checkbox, Modal, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { LinkIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { canChangeFamilyConnection, changeFamilyConnection, familyIsParent, useFamilyCenter, type FamilyLinkAction } from "@/stores/familyCenter";
 import { useCurrentUser, useUserStore } from "@/stores/user";
 import { userName } from "@/utils";
-import { InlineNotice } from "@/views/settings/ui";
 import { FamilyAvatar, FamilyName } from "./shared";
 import type { FamilyLink } from "./types";
 

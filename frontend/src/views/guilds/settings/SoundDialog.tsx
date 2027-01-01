@@ -1,7 +1,7 @@
 import { FileField } from "./fields";
-import { InlineNotice } from "@/views/settings/ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Field, Modal, Select, Slider, Spinner, Text, TextInput, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild, SoundboardSound } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";

@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from "react";
 import { Button, ConfirmModal, Heading, Modal, SearchBar, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { CircleInformationIcon, PaperIcon, SlashBoxIcon } from "@/icons";
 import { t, tx } from "@/i18n";
@@ -17,7 +18,6 @@ import { fuzzy } from "@/utils/fuzzy";
 import { openContentLink } from "@/markdown/links";
 import type { AppIntegration } from "@/stores/actions/guildIntegrations";
 import { AppIcon } from "@/views/discoverApps/AppCard";
-import { InlineNotice } from "@/views/settings/ui";
 import { AppPermissionList } from "../AppPermissionList";
 import { Guarded, SaveBar } from "./SaveBar";
 import type { ServerEditorProps } from "./ServerEditor";

@@ -1,6 +1,8 @@
 .forumView { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; height: 100%; background: var(--background-base-lower); }
 .forumMain { display: flex; flex: 1; min-height: 0; }
 .forumScroller { flex: 1; min-width: 0; padding: 24px 16px; }
+.forumNotice { background: var(--background-base-lower); margin: -24px -16px 24px; position: sticky; top: -24px; z-index: 3; }
+.forumNotice:empty { display: none; }
 .forumContent { max-width: 1000px; margin: 0 auto; }
 .forumView .mainCard { background: var(--background-gradient-high, var(--background-base-low)); border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 8px); }
 .forumFilters { align-items: center; color: var(--text-muted); display: flex; margin-bottom: 20px; }
@@ -62,6 +64,7 @@
 .forumFirstPost > .button { margin-top: 12px; }
 .postObscured { align-items: center; background: var(--background-mod-strong); color: var(--icon-muted); display: flex; height: 100%; justify-content: center; min-height: 72px; width: 100%; }
 .phone .forumScroller { padding: 12px 8px; }
+.phone .forumNotice { margin: -12px -8px 12px; top: -12px; }
 .phone .forumPost { margin-bottom: 8px; }
 .phone .forumPost .message { min-width: 0; white-space: nowrap; }
 .phone .forumPost .headerText { max-height: none; flex-wrap: wrap; gap: 4px 8px; }

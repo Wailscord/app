@@ -1,6 +1,7 @@
 import { openContentLink } from "@/markdown/links";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ConfirmModal, EmptyState, Field, FormDivider, Heading, Modal, SearchBar, Text, TextButton, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { ChannelType, type Channel, type PermissionOverwrite } from "@/discord/types";
 import { CheckmarkLargeIcon, ChevronSmallDownIcon, CircleErrorIcon, DenyIcon, RefreshIcon, SlashIcon, XSmallIcon } from "@/icons";
 import { t, tx, type MessageKey } from "@/i18n";
@@ -18,7 +19,6 @@ import { channelAccessMask } from "@/stores/actions/serverOnboardingPromptsChann
 import { useExperimentStore } from "@/stores/experiments";
 import { useLurkingStore } from "@/stores/lurking";
 import { hasPermission, Permissions, type PermissionName } from "@/utils/permissions";
-import { InlineNotice } from "@/views/settings/ui";
 import { AccessCard, AdvancedTargets, permissionsHelp, targetLabel, TargetPicker, type AddTargets, type TargetProps } from "./ChannelPermissionTargets";
 import type { ChannelSettingsPanelProps } from "./ChannelSettingsPanel";
 import { usePermissionHelp, channelDescription } from "./permissionDescriptions";

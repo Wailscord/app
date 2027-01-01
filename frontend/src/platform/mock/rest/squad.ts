@@ -48,7 +48,7 @@ export function squadFixture(mode: string | null, messages: Map<string, Message[
     if (mode === "group-paused") plan.status = 8;
   } else if (mode === "group-new" || first.accepted_at) boosts.subscriptions.length = 0;
   const monthly = boosts.plans.find((row) => row.id === "511651880837840896");
-  if (mode === "group-new" && monthly) boosts.plans = [...boosts.plans, { ...monthly, id: squadPlan, price: 1999, prices: { "0": { country_prices: { prices: [{ amount: 1999, currency: "usd" }] }, payment_source_prices: {} } } }];
+  if ((sent || mode === "group-new") && monthly) boosts.plans = [...boosts.plans, { ...monthly, id: squadPlan, price: 1999, prices: { "0": { country_prices: { prices: [{ amount: 1999, currency: "usd" }] }, payment_source_prices: {} } } }];
   return { mode, primary: sent ? ME : mode === "group-mismatch" ? U.lena : U.nova, seats, reads: 0,
     subscription: sent ? plan.id : sf(NOW - 2 * DAY, 23), status: mode === "group-ending" ? 3 : plan.status, end: plan.current_period_end };
 }

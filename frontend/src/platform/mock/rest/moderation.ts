@@ -21,6 +21,7 @@ interface History {
 }
 
 const histories = new WeakMap<GuildFixture, History>();
+const banCount = new URLSearchParams(globalThis.location?.search).get("bans") === "many" ? 250 : 28;
 const denied = () => fail(403, 50013, "Missing Permissions");
 
 function history(guild: GuildFixture) {
@@ -46,7 +47,7 @@ function history(guild: GuildFixture) {
     }, {
       id: sf(NOW - 4 * HOUR), user_id: ME.id, target_id: null, action_type: 26, options: { channel_id: guild.ch.alerts, count: "3" },
     });
-    for (const [i, user] of CROWD.slice(0, 28).entries()) {
+    for (const [i, user] of CROWD.slice(0, banCount).entries()) {
       const reason = ["Repeated invite spam", "Posted unrelated ads in #hardware", null][i % 3];
       bans.set(user.id, { user, reason });
       entries.push({ id: sf(NOW - (i + 1) * DAY), action_type: 22, user_id: U.otto.id, target_id: user.id, reason });

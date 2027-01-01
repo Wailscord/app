@@ -34,3 +34,4 @@
 .deviceText { align-items: center; display: flex; flex-direction: column; gap: 8px; }
 .deviceEntry { text-align: start; display: flex; flex-direction: column; gap: 24px; width: 100%; }
 .deviceArt { height: auto; width: 80%; }
+.deviceEntry > :first-child { text-align: center; }

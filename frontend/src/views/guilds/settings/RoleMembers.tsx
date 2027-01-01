@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox, ConfirmModal, Modal, Popout, SearchBar, Text, openContextMenu, Avatar, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Role } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { CircleXIcon, GroupIcon } from "@/icons";
@@ -9,7 +10,6 @@ import { useRolePreview } from "@/stores/rolePreview";
 import { getUser } from "@/stores/user";
 import { displayAvatarURL } from "@/utils/cdn";
 import { displayName } from "@/utils/names";
-import { InlineNotice } from "@/views/settings/ui";
 import { UserContextMenu, UserPopout } from "@/views/profile";
 import { PersonLabel, RoleMemberList, useRolePeople, type RolePerson } from "./RoleMemberList";
 import { TagSearch } from "./TagSearch";

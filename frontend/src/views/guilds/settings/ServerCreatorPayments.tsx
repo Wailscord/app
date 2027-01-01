@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Field, Modal, Select, Spinner, Text, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx } from "@/i18n";
 import { contentLink, openContentLink } from "@/markdown/links";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
@@ -8,7 +9,6 @@ import {
   type PaymentChange, type PaymentOverview, type PaymentTeam,
 } from "@/stores/actions/serverCreatorPayments";
 import { useGuild } from "@/stores/guild";
-import { InlineNotice } from "@/views/settings/ui";
 import { PaymentSection } from "./PaymentSection";
 import ServerCreatorPaymentsMetrics from "./ServerCreatorPaymentsMetrics";
 import "./serverCreatorPayments.css";

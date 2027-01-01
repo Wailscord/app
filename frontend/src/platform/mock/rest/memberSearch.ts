@@ -3,8 +3,11 @@ import type { User } from "@/discord/types";
 import { QUARANTINE_FLAGS } from "@/stores/permission";
 import { hasPermission, Permissions } from "@/utils/permissions";
 import { compareIds } from "@/utils/snowflake";
+import { dispatch } from "../emitter";
+import type { GuildFixture } from "../fixtures/guilds";
 import { ME } from "../fixtures/users";
 import { guildPermissions, visibleGuild } from "../permissions";
+import { iso } from "../util";
 import { fail, ok, type Req } from "./core";
 
 function matches(row: MemberHit, { and_query: and, or_query: or = {} }: MemberQuery) {
@@ -50,6 +53,23 @@ export function supplemental(req: Req, users: Map<string, User>) {
   return ok(rows);
 }
 
+const arrivals = new URLSearchParams(globalThis.location?.search).has("arrivals");
+const visited = new Set<string>();
+function welcomeMembers(guild: GuildFixture, users: Map<string, User>) {
+  if (!arrivals || visited.has(guild.id)) return;
+  visited.add(guild.id);
+  const present = new Set(guild.members.map((member) => member.user_id ?? member.user?.id));
+  const joining = [...users.values()].filter(({ id, bot }) => !bot && !present.has(id)).slice(0, 2);
+  setTimeout(() => {
+    for (const user of joining) {
+      const member = { user, user_id: user.id, joined_at: iso(Date.now()), roles: [] };
+      guild.members.push(member);
+      guild.memberCount++;
+      dispatch("GUILD_MEMBER_ADD", { ...member, guild_id: guild.id });
+    }
+  }, 3000);
+}
+
 export function searchMembers(req: Req, users: Map<string, User>) {
   const guild = visibleGuild(req.params[0]);
   const permissions = guild && guildPermissions(guild);
@@ -79,5 +99,6 @@ export function searchMembers(req: Req, users: Map<string, User>) {
   const start = after ? results.findIndex((r) => r.member.user.id === after.user_id && joined(r) === after.guild_joined_at) + 1 : 0;
   if (after && !start) return fail(400, 50035, "Invalid cursor");
   const members = results.slice(start, start + limit);
+  welcomeMembers(guild, users);
   return ok({ guild_id: guild.id, members, page_result_count: members.length, total_result_count: results.length });
 }

@@ -1,4 +1,5 @@
 import type { Channel, Message } from "@/discord/types";
+import { linkDemoMessages } from "./linkDemos";
 import { DAY, MINUTE, NOW, iso, rng, pick, sf } from "../util";
 import { channelActivity, gameInvite, orbitApp, pixelStore } from "./channelActivity";
 import { gameCommerceApplication } from "./gameCommerce";
@@ -274,7 +275,7 @@ function generalRecent(w: Writer): Message {
     w.say(46, "ada", `[Add to Homelab](${link}&scope=bot&permissions=2048&guild_id=${G.homelab.id}&disable_guild_select=true) or [get personal commands](${link}&scope=applications.commands&integration_type=1).`);
   }
   if (new URLSearchParams(globalThis.location?.search).has("oauth")) {
-    w.say(45, "kai", oauthLinks.map((link, i) => `[${["Sign in", "Post to a channel", "Connect the game", "Enter a TV code"][i]}](${link})`).join(", "));
+    w.say(45, "kai", oauthLinks.map((link, i) => `[${["Sign in", "Post to a channel", "Connect the game", "Enter a TV code", "Sign in to an adult app"][i]}](${link})`).join(", "));
   }
   const store = `https://discord.com/discovery/applications/${pixelStore.id}/store`;
   w.say(45, "ada", `Here's the Pixel Foundry store: ${store}`);
@@ -356,6 +357,7 @@ function makeGeneral(): { messages: Message[]; release: Channel; starter: Messag
   starter.thread = release;
   starter.pinned = true;
   mentionMe.pinned = true;
+  linkDemoMessages(w);
   const preview = new URLSearchParams(globalThis.location?.search).get("filePreview");
   if (preview) {
     const text = preview === "large" ? "Every row of this report is stored locally.\n".repeat(1500)

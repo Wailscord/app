@@ -3,6 +3,7 @@
 .integrationHookPanel > hr { margin: 32px 0; border: 0; border-top: 1px solid var(--border-subtle); }
 .integrationHookLine, .integrationHookIdentity, .integrationHookActions { display: flex; align-items: center; gap: var(--space-12); min-width: 0; overflow-wrap: anywhere; }
 .integrationHookLine { gap: 4px; }
+.integrationInfo > span.integrationHookLine:last-child { align-items: flex-start; flex-wrap: nowrap; }
 .integrationHookLine svg { flex: none; }
 .integrationHookEmpty { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .integrationHookEmpty img { margin: 32px 0 12px; }

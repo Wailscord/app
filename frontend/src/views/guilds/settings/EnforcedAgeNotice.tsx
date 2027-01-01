@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Anchor } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { tx } from "@/i18n";
 import { ageGroupControls } from "@/stores/actions/ageGroup";
@@ -8,7 +9,6 @@ import { useDataRestrictions } from "@/stores/dataRestrictions";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useCurrentUser } from "@/stores/user";
 import { AgeVerification } from "@/views/familyCenter/AgeVerification";
-import { InlineNotice } from "@/views/settings/ui";
 
 const ticket = "https://support.discord.com/hc/requests/new?ticket_form_id=1500000547262";
 

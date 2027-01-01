@@ -73,11 +73,10 @@ function CancelMembership({ session, membership, reload, close }: Page & { membe
     catch (reason) { setError(reason); }
     finally { setBusy(false); }
   };
-  return <Modal title={t("O6l5tM")} onClose={close} dismissable={!busy} footer={<>
+  return <Modal title={t("O6l5tM")} subtitle={t("KsMRP5", { numChannels: benefits.filter((benefit) => benefit.ref_type === 1).length,
+    numAdditionalBenefits: benefits.filter((benefit) => benefit.ref_type === 2).length, subscriptionEndDate: date })} onClose={close} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("EP6EPb")}</Button>
     <Button variant="danger" submitting={busy} onClick={() => void confirm()}>{t("F6lUDF")}</Button></>}>
-    <Text>{t("KsMRP5", { numChannels: benefits.filter((benefit) => benefit.ref_type === 1).length,
-      numAdditionalBenefits: benefits.filter((benefit) => benefit.ref_type === 2).length, subscriptionEndDate: date })}</Text>
     {error && <div role="alert" className="subscriptionCheckoutError">{content}</div>}
   </Modal>;
 }
@@ -134,7 +133,7 @@ function Actions({ session, membership, reload, canceled, trial, leave }: Page &
   };
   return <div className="roleMembershipManage">
     <Text variant="body-md/medium" color="text-strong">{t("4neDM+")}</Text>
-    {canceled ? <Button submitting={busy} onClick={() => void restart()}>{t("y3mAE4")}</Button> : <div>
+    {canceled ? <Button submitting={busy} onClick={() => void restart()}>{t("y3mAE4")}</Button> : <div className="roleMembershipRows">
       {!trial && leave && <button type="button" role="link" onClick={leave}><span>{t("FRbWR8")}</span><ChevronSmallRightIcon size="md" color="currentColor" /></button>}
       <button type="button" onClick={() => openModal((close) => <CancelMembership session={session} membership={membership} reload={reload} close={close} />)}>
         <span>{t("Dx0lF7")}</span><ChevronSmallRightIcon size="md" color="currentColor" /></button>

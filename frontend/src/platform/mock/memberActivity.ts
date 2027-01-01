@@ -46,7 +46,7 @@ function activityEntries(): MemberActivityEntry[] {
 
 export function validActivityReply(state: MockState, channelId: string, input: SendMessageInput) {
   const entry = input.content_inventory_entry?.unverified_content;
-  const source = input.source_channel_id && state.guildOf.get(input.source_channel_id);
+  const source = !input.source_channel_id || state.guildOf.get(input.source_channel_id);
   const channel = state.channels.get(channelId);
   if (hidden.has(state) || !entry || !source || !channel || !memberActivity().some((row) => row.id === entry.id && row.author_id === entry.author_id)) return false;
   if (channelId === input.source_channel_id) return channel.type === ChannelType.GUILD_TEXT || channel.type === ChannelType.GUILD_ANNOUNCEMENT;

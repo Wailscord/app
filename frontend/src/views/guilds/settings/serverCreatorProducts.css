@@ -1,6 +1,6 @@
 .creatorProducts, .creatorProductsEditor .modalScroller { container-type: inline-size; }
 .creatorProducts, .creatorProductsEditor { min-width: 0; overflow-wrap: anywhere; }
-.creatorProducts > .settingsInlineNotice { margin-top: 16px; }
+.creatorProducts > .inlineNotice { margin-top: 16px; }
 .creatorProducts > .fieldContainer { margin: 24px 0 16px; }
 .creatorProductsList, .creatorProductsFiles, .creatorProductsDownloads { list-style: none; margin: 0; padding: 0; }
 .creatorProductsList { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }

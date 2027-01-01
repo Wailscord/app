@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
 import { Button, Field, Modal, RadioGroup, Select, Text, TextArea, TextInput, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { SaveBar } from "./SaveBar";
 import { t } from "@/i18n";
 import { CheckmarkLargeIcon, CircleCheckIcon, KeyIcon, TextIcon, UserIcon } from "@/icons";
@@ -15,7 +16,6 @@ import { refreshed } from "@/stores/copyRefresh";
 import { useRole } from "@/stores/guild";
 import { storeAssetURL } from "@/utils/cdn";
 import { readGuildSpaceImage } from "@/views/guildSpace/images";
-import { InlineNotice } from "@/views/settings/ui";
 import { CopyField } from "./CopyField";
 import { CreatorInfo } from "./CreatorInfo";
 import { Fieldset } from "./fields";

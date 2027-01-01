@@ -12,6 +12,7 @@ import boostLevel2 from "./fixtures/boostLevel2.riv?url";
 import boostLevel3 from "./fixtures/boostLevel3.riv?url";
 import guildSpaceDiscovery from "./fixtures/guildSpaceDiscovery.riv?url";
 import questEntrypointGradient from "./fixtures/questEntrypointGradient.riv?url";
+import expressiveButton from "./fixtures/expressiveButton.riv?url";
 import officialMessageMask from "./fixtures/officialMessageMask.png?url";
 import officialColorAvatar from "./fixtures/officialColorAvatar.png?url";
 import rolePreviewDark from "./fixtures/rolePreviewDark.svg?url";
@@ -55,6 +56,7 @@ import authenticatorCode from "./fixtures/authenticatorCode.svg?url";
 import giftBasic from "./fixtures/giftBasic.svg?url";
 import giftClassic from "./fixtures/giftClassic.svg?url";
 import giftNitro from "./fixtures/giftNitro.svg?url";
+import { animationChunk } from "./fixtures/animationChunk";
 import giftBoost from "./fixtures/giftBoost.svg?url";
 import giftPromotion from "./fixtures/giftPromotion.svg?url";
 import giftPromotionFailed from "./fixtures/giftPromotionFailed.svg?url";
@@ -121,6 +123,7 @@ const NATIVE_ARTWORK = new Map([
   ["/assets/72378d7e29e72358.svg", billingBlockedDark],
   ["/assets/content/1c92f87ed8f6873f46e22c5927ad50b262fab8d6eec56387ed86c682e9d3b040.png", giftCardCredit],
   ["/assets/content/068d7e953bf2dd5c6e2e63bb703245f76c75d991e7f3d14d3216f6e8175d7c79.riv", questEntrypointGradient],
+  ["/assets/content/bd712b6e0f8e5ee33f7f102f7bb02e40850fe06ccdf425523f3093c838ef6a28.riv", expressiveButton],
   ["/assets/content/43b5fa41a3e3cada2b5bb7dfdc456d22a834d01c2947ffc986b4996ee40c063b.riv", boostLevel1],
   ["/assets/content/f6be7075b3756dfb89ce77617b82d7a9a863a31483e03dfedb07377038197910.riv", boostLevel2],
   ["/assets/content/3f8d8cb2278b39eb8975ff5c252ed36a67addd54ae228a2b0d34691ddffa9104.riv", boostLevel3],
@@ -227,7 +230,11 @@ function cameraBackground(url: URL) {
   if (url.pathname.endsWith(".mp4") && presets.some(p => url.pathname === "/assets/content/" + p.file)) return rally;
 }
 
+const voidArt = /^\/assets\/content\/(?:09b88257|4ace3ad5|a1c1ab55|a5e059af|66f00596|c8e34520|edeec4bb|d9503e74)/;
+const remoteArt = new URLSearchParams(globalThis.location?.search).has("void");
+
 export function media(url: URL): string {
+  if (remoteArt && voidArt.test(url.pathname)) return url.href;
   const store = /^\/app-assets\/(\d+)\/store\/(\d+)\./.exec(url.pathname);
   const image = store ? storedImage(store[1], store[2]) : profileImage(url);
   if (image) return image;
@@ -247,6 +254,7 @@ export function media(url: URL): string {
     const artwork = NATIVE_ARTWORK.get(url.pathname);
     if (artwork) return artwork;
   }
+  if (url.hostname === "discord.com" && /^\/assets\/[0-9a-f]{16}\.js$/.test(url.pathname)) return animationChunk;
   const background = cameraBackground(url);
   if (background) return background;
   if (url.href === MEDIA.video || (url.hostname === "cdn.discordapp.com" && url.pathname === "/attachments/board/rally.mp4")) return rally;
@@ -277,8 +285,7 @@ export function media(url: URL): string {
     : url.href;
   const cached = cache.get(key);
   if (cached != null) return cached;
-  const seed = murmurhash3(key);
-  const file = url.pathname.split("/").at(-1) ?? "";
+  const seed = murmurhash3(key), file = url.pathname.split("/").at(-1) ?? "";
   const builtin = AVATARS.indexOf(file);
   const sequence = EMOJI_ASSETS.get(url.pathname.startsWith("/badge-icons/") ? file.replace(/\.png$/, ".svg") : file);
   let result: string;

@@ -14,6 +14,7 @@ import { listed } from "@/stores/actions/serverAccessPolicy";
 import { refreshed } from "@/stores/copyRefresh";
 import { getTheme, useUserSetting } from "@/stores/userSettings";
 import { assetURL, guildDiscoverySplashURL } from "@/utils/cdn";
+import { useWebPresence } from "@/stores/webPresence";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
 import { helpLink } from "@/views/settings/DataUsage";
@@ -25,6 +26,9 @@ import { SetupProgress, SetupStep, SetupToggle } from "./SetupSteps";
 import type { ServerEditorProps } from "./ServerEditor";
 import { platformAt, platforms, socialLinkValue } from "./socialLinks";
 import { imageError } from "@/views/menus/imageError";
+import { useWebContent, type WebContentEditor } from "@/views/webPresence/useWebContent";
+import { WebPresenceChannels } from "@/views/webPresence/WebPresenceChannels";
+import { WebPresenceSection } from "@/views/webPresence/WebPresenceSection";
 import "./serverWebPage.css";
 
 const empty: JoinReason = { reason: "", emoji_name: null };
@@ -171,6 +175,10 @@ function Intro({ guild, page, navigate }: { guild: Guild; page: WebPage; navigat
   const automatic = page.base.metadata.automatic_pages, discoverable = guild.features.includes(listed);
   const link = accessLink(() => navigate("access-discoverable"));
   const discordURL = "https://discord.com";
+  if (useWebPresence(guild.id)) return <header>
+    <Heading variant="heading-lg/semibold">{t("tdhddn")}</Heading>
+    <Text variant="body-sm/normal">{t("pOYEzT")}</Text>
+  </header>;
   return <header>
     <Heading variant="heading-lg/semibold">{t("kGlQGF")}{!automatic && <span className="webPageBeta"><TextBadge>{t("oW0eUd")}</TextBadge></span>}</Heading>
     <Text variant="body-sm/normal">
@@ -198,7 +206,7 @@ function TakeDown({ automatic, busy, navigate, disable }: { automatic?: boolean;
     </Field>}</>;
 }
 
-function useWebPageEditor({ guild, page: loaded, busy: locked, onState }: ServerEditorProps & { page: WebPage }) {
+function useWebPageEditor({ guild, page: loaded, busy: locked, onState }: ServerEditorProps & { page: WebPage }, web: WebContentEditor) {
   const [base, setBase] = useState(loaded.base);
   const [draft, setDraft] = useState(base);
   const [saving, setSaving] = useState(false);
@@ -207,7 +215,7 @@ function useWebPageEditor({ guild, page: loaded, busy: locked, onState }: Server
   const mounted = useRef(false);
   const dirty = webPageChanged(base, draft);
   useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; onState({ dirty: false, busy: false }); }; }, [onState]);
-  useLayoutEffect(() => { onState({ dirty, busy: saving }); }, [onState, dirty, saving]);
+  useLayoutEffect(() => { onState({ dirty: dirty || web.dirty, busy: saving || web.saving }); }, [onState, dirty, saving, web.dirty, web.saving]);
   const change = (patch: Partial<WebPageDraft>) => { setFailed(false); setDraft((current) => ({ ...current, ...patch })); };
   async function save(publish?: boolean) {
     if (saving || locked) return;
@@ -221,13 +229,24 @@ function useWebPageEditor({ guild, page: loaded, busy: locked, onState }: Server
       if (mounted.current) { setErrors(webPageErrors(error)); setFailed(true); }
     } finally { if (mounted.current) setSaving(false); }
   }
-  return { base, draft, errors, failed, dirty, saving, busy: saving || locked, change, save,
+  return { base, draft, errors, failed, dirty, saving, busy: saving || web.saving || locked, change, save,
     update: (patch: Partial<WebPageMetadata>) => change({ metadata: { ...draft.metadata, ...patch } }), reset: () => { setDraft(base); setErrors({}); setFailed(false); } };
+}
+
+function WebPageSave({ editor, web }: { editor: ReturnType<typeof useWebPageEditor>; web: WebContentEditor }) {
+  const { dirty, failed, saving, busy } = editor, changed = dirty || web.dirty;
+  const error = web.failed ? t("MDtgYB") : failed && t("iLdiqY");
+  return <SaveBar open={changed || failed} error={error} submitting={saving || web.saving} locked={busy} disabled={busy || !changed}
+    onReset={() => { editor.reset(); web.reset(); }} onSave={() => {
+      if (dirty) void editor.save();
+      void web.save();
+    }} />;
 }
 
 function WebPageForm(props: ServerEditorProps & { page: WebPage }) {
   const { guild, navigate } = props;
-  const editor = useWebPageEditor(props);
+  const web = useWebContent(guild.id);
+  const editor = useWebPageEditor(props, web);
   const { base, draft, errors, busy, change, update, save } = editor;
   const [disabling, setDisabling] = useState(false);
   const cover = useRef<HTMLDivElement>(null), description = useRef<HTMLDivElement>(null), about = useRef<HTMLDivElement>(null), reasons = useRef<HTMLDivElement>(null);
@@ -235,6 +254,8 @@ function WebPageForm(props: ServerEditorProps & { page: WebPage }) {
   const { automatic_pages: automatic, is_published: published } = base.metadata;
   const form = { guild, page, draft, errors, busy, change, update };
   const aboutHint = automatic ? t("50SeME", { minLength: aboutLimits.min, maxLength: aboutLimits.max }) : t("ozSi8g");
+  if (web.open) return <div className="webPage"><div className="webPageMain"><WebPresenceChannels feature={web.open} editor={web} disabled={busy} /></div>
+    <WebPageSave editor={editor} web={web} /></div>;
   return <div className="webPage">
     <div className="webPageMain">
       <Intro guild={guild} page={page} navigate={navigate} />
@@ -243,6 +264,7 @@ function WebPageForm(props: ServerEditorProps & { page: WebPage }) {
         {published && page.slug && <Published slug={page.slug} />}
         <hr /><Category {...form} />
         <hr /><div ref={cover}><Cover {...form} /></div>
+        <WebPresenceSection guildId={guild.id} editor={web} disabled={busy} />
         <hr /><div ref={description}><TextArea label={t("RSfm+i")} description={t("IBi6hz")} placeholder={t("rFa9Ui")} value={draft.description} maxLength={300} disabled={busy}
           onChange={(value) => change({ description: value.replaceAll("\n", "") })} /></div>
         <hr /><div ref={reasons}><Reasons {...form} /></div>
@@ -255,8 +277,7 @@ function WebPageForm(props: ServerEditorProps & { page: WebPage }) {
     </div>
     {automatic ? <Improvements draft={draft} sections={{ cover, description, about, reasons }} />
       : !published && <PublishSteps draft={draft} busy={busy || draft.metadata.social_links.some((link) => link && !platformAt(link))} publish={() => void save(true)} />}
-    <SaveBar open={editor.dirty || editor.failed} error={editor.failed && t("iLdiqY")} submitting={editor.saving} locked={busy}
-      disabled={busy || !editor.dirty} onReset={editor.reset} onSave={() => void save()} />
+    <WebPageSave editor={editor} web={web} />
     {disabling && <ConfirmModal title={t("5yF7e1")} variant="danger" cancelText={t("ETE/oC")} confirmText={t("R9GHya")} onClose={() => setDisabling(false)}
       onConfirm={() => save(false)}>{t("nmBUv7")}</ConfirmModal>}
   </div>;

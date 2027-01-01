@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Anchor, Button, Heading, Modal, Select, Spinner, Text, Tooltip } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t, tx } from "@/i18n";
 import { ArrowLargeLeftIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, NitroWheelIcon, ServerIcon, UserIcon } from "@/icons";
 import { fetchSubscriptions, squadRole, type AppMembership } from "@/stores/actions/billing";
@@ -12,6 +14,7 @@ import { privatePanelSession, type PrivatePanelSession } from "@/stores/actions/
 import { canViewGuildContent, useAccess } from "@/stores/channelAccess";
 import { isJoinedGuild, useGuild } from "@/stores/guild";
 import { isApplicationInTestMode, useApplicationTestMode } from "@/stores/testMode";
+import { assetURL, storeAssetURL } from "@/utils/cdn";
 import { AddPaymentSource } from "../billing/AddPaymentSource";
 import { appChangeApplied, applyAppChange, managedApp, reviewAppChange, switchOptions, type AppChange, type ManagedApp } from "../billing/appManagement";
 import { useBillingError } from "../billing/BillingNotice";
@@ -33,7 +36,7 @@ import { planItem } from "../nitroSubscription/model";
 import { currencyOptions } from "../billing/currencies";
 import { PaymentMethodSelect } from "../billing/PaymentMethodSelect";
 import { PriceChange } from "../billing/PriceChange";
-import { Category, InlineNotice, Panel } from "./ui";
+import { Category, Panel } from "./ui";
 
 const date = (timestamp: number) => new Intl.DateTimeFormat(getLocale(), { dateStyle: "long" }).format(timestamp);
 type Page = { session: PrivatePanelSession; reload(): void };
@@ -43,11 +46,37 @@ function Back({ title, back }: { title: string; back(): void }) {
     <Heading variant="heading-lg/semibold">{title}</Heading></div>;
 }
 
-function Benefits({ benefits }: Pick<ManagedApp, "benefits">) {
-  return <ul className="appBillingBenefits">{benefits.map((benefit) => <li key={benefit.id}>
-    <Text variant="body-md/semibold" color="text-strong">{benefit.name}</Text>
-    {benefit.description && <Text variant="body-sm/normal">{benefit.description}</Text>}
-  </li>)}</ul>;
+function Benefits({ appId, benefits, cards }: Pick<ManagedApp, "benefits"> & { appId: string; cards?: boolean }) {
+  return <ul className="appBillingBenefits" data-cards={cards || undefined}>{benefits.map(({ id, icon, name, description }) => {
+    const image = icon?.type === 1 && storeAssetURL(appId, icon.store_asset_id, 24);
+    return <li key={id}>
+      <span aria-hidden>{image ? <img src={image} alt="" loading="lazy" /> : icon?.type === 2 ? icon.emoji : null}</span>
+      <div><Text variant={cards ? "body-md/medium" : "body-md/semibold"} color="text-strong">{name}</Text>
+        {description && <Text variant="body-sm/normal">{description}</Text>}</div>
+    </li>;
+  })}</ul>;
+}
+
+interface CancelProps {
+  row: ManagedApp; guildName?: string; busy: boolean; pending: boolean; ready: boolean; error: ReactNode; confirm(): void; close(): void;
+}
+
+function CancelPlan({ row, guildName, busy, pending, ready, error, confirm, close }: CancelProps) {
+  const { app, target } = row;
+  return <IllustratedModal className="appBillingConfirm" graphic={<AppIcon app={app} size={128} />} title={t("CeCHk1")} onClose={close} dismissable={!busy}
+    subtitle={tx(!target.guildId ? "fZP9QD" : guildName ? "3LeWBF" : "8vum6M", { applicationName: app.name, guild: guildName, timestamp: new Date(target.end) })}
+    footer={<Button fullWidth variant={pending ? "brand" : "danger"} submitting={busy} disabled={!ready} onClick={confirm}>{t(pending ? "w3ND8L" : "KSqyfW")}</Button>}>
+    <div className="appBillingCancel">
+      {error && <div role="alert" className="subscriptionCheckoutError">{error}</div>}
+      <Benefits cards appId={app.id} benefits={row.benefits} />
+    </div>
+  </IllustratedModal>;
+}
+
+function Resumed({ row, close }: { row: ManagedApp; close(): void }) {
+  return <IllustratedModal graphic={assetURL("b176564747bf3d59.svg")} title={t("wLFT6z", { tier: row.name })} onClose={close}
+    subtitle={<Text tag="span" variant="body-md/medium">{tx("OsAK9h", { timestamp: new Date(row.target.end) })}</Text>}
+    footer={<Button fullWidth variant="secondary" onClick={close}>{t("JtWl+a")}</Button>} />;
 }
 
 function PlanChange({ session, row, change, guildName, close, reload }: Page & {
@@ -86,33 +115,31 @@ function PlanChange({ session, row, change, guildName, close, reload }: Page & {
       setError(reason);
     } finally { setBusy(false); }
   };
-  const title = resumed ? tx("wLFT6z", { tier: row.name }) : cancel ? t("CeCHk1") : resume ? t("QtMnkW") : change.kind === "source" ? t("SgX7Ra") : t("eZFTbu");
+  if (resumed) return <Resumed row={row} close={done} />;
+  if (cancel) return <CancelPlan row={row} guildName={guildName} busy={busy} pending={pending} ready={!!review} error={error && errorContent}
+    confirm={() => void confirm()} close={done} />;
+  const title = resume ? t("QtMnkW") : change.kind === "source" ? t("SgX7Ra") : t("eZFTbu");
   const price = review?.price;
   const amount = price && billingMoney(price.total, price.currency);
   const source = change.kind === "source" && row.methods.find((item) => item.id === change.sourceId);
-  if (!cancel && !resume && price && (price.total !== row.total || price.currency !== row.priceCurrency)) {
+  if (!resume && price && (price.total !== row.total || price.currency !== row.priceCurrency)) {
     return <PriceChange price={price} busy={busy} pending={pending} error={error && errorContent} onConfirm={() => void confirm()} onClose={done} />;
   }
-  return <Modal title={title} onClose={done} dismissable={!busy} className="appBillingConfirm" footer={resumed ?
-    <Button onClick={done}>{t("JtWl+a")}</Button> : <>
+  return <Modal title={title} onClose={done} dismissable={!busy} className="appBillingConfirm" footer={<>
       <Button variant="secondary" disabled={busy} onClick={done}>{t("cpT0Cq")}</Button>
-      <Button variant={!pending && cancel ? "danger" : "brand"} submitting={busy} disabled={!review} onClick={() => void confirm()}>
-        {pending ? t("w3ND8L") : cancel ? t("KSqyfW") : resume ? t("QtMnkW") : t("cY+Oob")}
+      <Button submitting={busy} disabled={!review} onClick={() => void confirm()}>
+        {pending ? t("w3ND8L") : resume ? t("QtMnkW") : t("cY+Oob")}
       </Button>
     </>}>
-    {resumed ? <Text>{tx("OsAK9h", { timestamp: new Date(target.end) })}</Text> : <>
-      <div className="appBillingHeading"><AppIcon app={app} size={48} /><div><Heading variant="heading-md/semibold">{app.name}</Heading>
-        <Text variant="body-sm/medium">{row.name}{guildName && <> · {guildName}</>}</Text></div></div>
-      {cancel ? <><Text>{tx(!target.guildId ? "fZP9QD" : guildName ? "3LeWBF" : "8vum6M", {
-        applicationName: app.name, guild: guildName, timestamp: new Date(target.end),
-      })}</Text><Benefits benefits={row.benefits} /></> : price && <>
-        {source && <Text>{source.last_4 ? `${source.brand ?? ""} ${t("QvBAQk", { last4: source.last_4 })}` : source.email ?? source.username ?? source.bank}</Text>}
-        <Text>{t("Ms+6Zq")}: {date(target.end)}</Text>
-        <Text>{t("KI7ERx")}: <strong>{amount}</strong></Text>
-      </>}
-      {!review && !error && <Spinner />}
-      {error && <div role="alert" className="subscriptionCheckoutError">{errorContent}</div>}
+    <div className="appBillingHeading"><AppIcon app={app} size={48} /><div><Heading variant="heading-md/semibold">{app.name}</Heading>
+      <Text variant="body-sm/medium">{row.name}{guildName && <> · {guildName}</>}</Text></div></div>
+    {price && <>
+      {source && <Text>{source.last_4 ? `${source.brand ?? ""} ${t("QvBAQk", { last4: source.last_4 })}` : source.email ?? source.username ?? source.bank}</Text>}
+      <Text>{t("Ms+6Zq")}: {date(target.end)}</Text>
+      <Text>{t("KI7ERx")}: <strong>{amount}</strong></Text>
     </>}
+    {!review && !error && <Spinner />}
+    {error && <div role="alert" className="subscriptionCheckoutError">{errorContent}</div>}
   </Modal>;
 }
 
@@ -171,14 +198,16 @@ function SwitchPlan({ session, row, back, reload }: Page & { row: ManagedApp; ba
     {!access || tiers === null ? <Text role="alert">{t("teWe5G")}</Text> : !tiers ? <Spinner /> : tiers.map((tier) => {
       const current = tier.sku.id === row.tierId, upcoming = tier.sku.id === row.renewal?.sku_id;
       return <section className="appBillingCard" key={tier.sku.id}>
-        <div className="appBillingHeader"><div><Heading variant="heading-sm/semibold">{tier.title}</Heading>
-          <Text variant="body-md/medium">{tier.plan && planRate(tier.plan)}</Text></div>
+        <div className="appBillingHeader"><div className="appBillingHeading">
+          {tier.image && <img className="appBillingThumbnail" src={storeAssetURL(row.app.id, tier.image.id, 256)} alt="" />}
+          <div><Heading variant="heading-sm/semibold">{tier.title}</Heading>
+            <Text variant="body-md/medium">{tier.plan && planRate(tier.plan)}</Text></div></div>
           {current ? <div className="appBillingCurrent"><Text variant="body-sm/medium" color="text-brand">{t("fHIpOY")}</Text>
             {row.renewal && <Text variant="body-sm/semibold" color="text-subtle">{t("OQk+jr", { endDate: date(target.end) })}</Text>}</div> :
             upcoming ? <Text variant="body-sm/semibold" color="text-subtle">{t("nn88hB", { startDate: date(target.end) })}</Text> :
             <Button size="small" disabled={tier.state !== "available"} onClick={() => setOrder(appSelection(tier, session.account, { ...target, assertCurrent: session.assertCurrent }))}>{t("+KwmBt")}</Button>}
         </div>
-        <div className="appBillingBody"><Clamped>{tier.description}</Clamped><Benefits benefits={tier.benefits ?? []} /></div>
+        <div className="appBillingBody"><Clamped>{tier.description}</Clamped><Benefits appId={row.app.id} benefits={tier.benefits ?? []} /></div>
       </section>;
     })}
     {access && order && <AppSubscribe order={order} close={(complete) => { setOrder(undefined); if (complete) reload(); }} />}
@@ -243,7 +272,7 @@ function Membership({ target, session, reload, choose }: Page & { target: AppMem
       {!!row.benefits.length && <div className="appBillingBenefitSection"><div>
         {expanded && <Text variant="body-sm/semibold">{t("mORL67")}</Text>}
         <Disclosure open={expanded} text={t(expanded ? "gsbFAw" : "IwjfxV")} toggle={() => setExpanded(!expanded)} /></div>
-        {expanded && <Benefits benefits={row.benefits} />}</div>}
+        {expanded && <Benefits appId={row.app.id} benefits={row.benefits} />}</div>}
     </div>
     {adding && canPay && <Modal title={t("CpOiEO")} onClose={() => setAdding(false)} dismissable={!busy}>
       <AddPaymentSource checkout={target} busy={busy} onBusyChange={setBusy} eligiblePaymentGateways={row.gateways} onCancel={() => setAdding(false)} onSaved={async (source) => {

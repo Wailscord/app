@@ -13,12 +13,13 @@
 .roleMembershipBody { border-top: 1px solid var(--opacity-white-4); display: flex; flex-direction: column; gap: 16px; margin-top: 16px; padding-top: 16px; }
 .roleMembershipBody > dl { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
 .roleMembershipBody > dl > div { background: var(--card-background-default); border: 1px solid var(--border-subtle); border-radius: 8px; flex: 1; padding: 16px; }
+.phone .roleMembershipBody > dl > div { flex-basis: 100%; }
 .roleMembershipBody dt { color: var(--interactive-text-default); display: flex; font-size: 14px; font-weight: var(--font-weight-medium); gap: 8px; margin-bottom: 16px; }
 .roleMembershipBody dd { color: var(--text-strong); font-size: 20px; line-height: 24px; margin: 0; }
 .roleMembershipHint { display: inline-flex; }
 .roleMembershipPayment, .roleMembershipManage { display: flex; flex-direction: column; gap: var(--space-8); }
 .roleMembershipManage > .button { align-self: start; }
-.roleMembershipManage > div:not([role]) { background: var(--background-mod-normal); border-radius: 8px; overflow: hidden; }
-.roleMembershipManage > div > button { align-items: center; background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; display: flex; font: inherit; font-weight: var(--font-weight-medium); justify-content: space-between; margin-inline-start: 16px; padding: 16px 16px 16px 0; width: calc(100% - 16px); }
-.roleMembershipManage > div > button + button { border-top: 1px solid var(--opacity-white-4); }
-.roleMembershipManage > div > button > span { color: var(--interactive-text-active); }
+.roleMembershipRows { background: var(--background-mod-normal); border-radius: 8px; overflow: hidden; }
+.roleMembershipRows > button { align-items: center; background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; display: flex; font: inherit; font-weight: var(--font-weight-medium); justify-content: space-between; margin-inline-start: 16px; padding: 16px 16px 16px 0; width: calc(100% - 16px); }
+.roleMembershipRows > button + button { border-top: 1px solid var(--opacity-white-4); }
+.roleMembershipRows > button > span { color: var(--interactive-text-active); }

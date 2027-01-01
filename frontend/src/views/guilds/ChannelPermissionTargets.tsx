@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { Anchor, Button, ContextMenu, Heading, Modal, openContextMenu, Popout, Switch, Tag, Text, TextInput, Tooltip, type MenuEntry } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { ChannelType, type Guild, type PermissionOverwrite } from "@/discord/types";
 import { t } from "@/i18n";
 import { CircleXIcon, LockIcon, PlusSmallIcon, StageIcon, TextLockIcon, TrashIcon, VoiceLockIcon } from "@/icons";
@@ -11,7 +12,6 @@ import { channelAccessMask } from "@/stores/actions/serverOnboardingPromptsChann
 import { displayName, userTag } from "@/utils/names";
 import { hasPermission, parsePermissions, Permissions as P, STAGE_MODERATOR } from "@/utils/permissions";
 import { copyText } from "@/views/menus/shared";
-import { InlineNotice } from "@/views/settings/ui";
 import { AudienceIcon, AudienceList } from "./AudienceList";
 
 export const permissionsHelp = "https://support.discord.com/hc/articles/206029707";

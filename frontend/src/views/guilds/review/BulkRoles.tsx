@@ -11,7 +11,6 @@ import { getUser } from "@/stores/user";
 import { displayAvatarURL, displayName } from "@/utils";
 import { Permissions } from "@/utils/permissions";
 import { moderationRights } from "@/views/profile/perms";
-import { InlineNotice } from "@/views/settings/ui";
 import { refreshed } from "@/stores/copyRefresh";
 import { reportBulk } from "./BulkDialogs";
 import { RoleDot } from "./MemberName";
@@ -86,12 +85,11 @@ export function BulkRolesModal({ guildId, ids, close }: Props) {
     void reportBulk(changeMemberRoles(guildId, ids, picked.map((role) => role.id), action), { success: "MWvxdK", partial: "XGfY0Z", failed: "aYi2eS" });
     close();
   }
-  return <Modal title={t("maeAjm", { count: ids.length })} onClose={close} footer={<>
+  return <Modal title={t("maeAjm", { count: ids.length })} notice={full ? { type: "info", message: t("ydcz2f", { max: MAX_BULK_ROLES }) } : null} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
     <Button variant={action === "add" ? "brand" : "danger"} disabled={!picked.length} onClick={submit}>{t(action === "add" ? "nHzh/X" : "K3ZhuJ", { count: picked.length })}</Button>
   </>}>
     <div className="bulkRoles">
-      {full && <InlineNotice role="status">{t("ydcz2f", { max: MAX_BULK_ROLES })}</InlineNotice>}
       <SelectedMembers guildId={guildId} ids={ids} />
       <div><TabBar className="bulkRoleTabs" aria-label={t("HLUgs8")} selected={action} onSelect={(id) => setAction(id === "remove" ? "remove" : "add")}
         items={[{ id: "add", label: t("OYkgVk") }, { id: "remove", label: t("N86XcP") }]} />

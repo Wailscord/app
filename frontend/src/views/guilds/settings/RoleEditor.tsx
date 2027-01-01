@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Field, SearchBar, TabBar, Text, TextInput, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { roleStyle, styleDefaults, type RoleStyle } from "@/discord/roleColors";
 import type { LinkRules } from "@/discord/roleConnections";
 import type { Role, RoleColors } from "@/discord/types";
@@ -12,7 +13,7 @@ import { useLurkingStore } from "@/stores/lurking";
 import { ROLE_NAME_LIMIT, type RoleAccess } from "@/stores/actions/rolePolicy";
 import { disabledGrants, roleForm, saveRole, type RoleDraft } from "@/stores/actions/roles";
 import { hasPermission } from "@/utils";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { visiblePermissionDraft } from "../permissionLabels";
 import { roleMenu, type RoleChanges } from "./RoleActions";
 import { RoleColorsEditor } from "./RoleColors";

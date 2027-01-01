@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Checkbox, Heading, Modal, Select, Spinner, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { CircleCheckIcon, CircleErrorIcon, CircleXIcon } from "@/icons";
@@ -11,7 +12,6 @@ import { creatorTeamsUrl, paymentTeams, type PaymentTeam } from "@/stores/action
 import { useCurrentUser } from "@/stores/user";
 import { assetURL } from "@/utils/cdn";
 import { openSettings } from "@/views/settings";
-import { InlineNotice } from "@/views/settings/ui";
 import type { CreatorProps } from "./ServerCreator";
 import { CreatorMarketing, type Marketing } from "./ServerCreatorMarketing";
 

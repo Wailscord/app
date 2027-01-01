@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Anchor, Button, ContextMenu, Heading, MenuItem, Modal, Popout, Text, TextButton, TextInput } from "@/components/common";
+import { Anchor, Button, ContextMenu, Heading, MenuItem, Modal, Popout, Text, TextButton, TextInput, type ModalNotice } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { useDeadline } from "@/components/common/useDeadline";
 import { t, tx } from "@/i18n";
 import { LinkExternalSmallIcon, MoreHorizontalIcon, PlusSmallIcon, RefreshIcon } from "@/icons";
@@ -16,7 +17,7 @@ import {
   type AccountSecuritySession, type AuthenticatorEnrollment, type BackupCode, type SecurityKey, type SecurityUser,
 } from "@/stores/accountSecurity";
 import { useCurrentUser, useUserStore } from "@/stores/user";
-import { ButtonSetting, Category, InlineNotice, Panel, UnsupportedNotice } from "./ui";
+import { ButtonSetting, Category, Panel, UnsupportedNotice } from "./ui";
 import "./accountSecurity.css";
 import { useStreamerMode, hidePersonalInformation } from "./streamerMode";
 
@@ -68,10 +69,10 @@ function ErrorNotice({ error }: { error: string }) {
   return error ? <InlineNotice type="critical" role="alert">{error}</InlineNotice> : null;
 }
 
-function SecurityModal({ title, children, session, close, footer, footerInput }: {
-  title: ReactNode; children: ReactNode; session: AccountSecuritySession; close: () => void; footer?: ReactNode; footerInput?: ReactNode;
+function SecurityModal({ title, notice, children, session, close, footer, footerInput }: {
+  title: ReactNode; notice?: ModalNotice | null; children: ReactNode; session: AccountSecuritySession; close: () => void; footer?: ReactNode; footerInput?: ReactNode;
 }) {
-  return <Modal title={title} onClosing={() => session.close()} onClose={close} footer={footer} footerInput={footerInput} className="accountSecurityModal">
+  return <Modal title={title} notice={notice} onClosing={() => session.close()} onClose={close} footer={footer} footerInput={footerInput} className="accountSecurityModal">
     {children}
   </Modal>;
 }
@@ -217,14 +218,13 @@ function RegisterKeyDialog({ session, close, changed, complete }: {
       close();
     } catch { setNaming(false); setFailed("fEptJP"); }
   });
-  return <SecurityModal session={session} close={close} title={t(naming ? "cY/IOu" : busy ? "wePEBF" : "vrOCCk")}
-    footerInput={naming && <TextButton disabled={busy} variant="secondary" onClick={() => setNaming(false)}>{t("13/7kX")}</TextButton>}
+  return <SecurityModal session={session} close={close} title={t(naming ? "cY/IOu" : busy ? "wePEBF" : "vrOCCk")} notice={failed && !naming ? { message: t(failed) } : null}
+    footerInput={naming ? <TextButton disabled={busy} variant="secondary" onClick={() => setNaming(false)}>{t("13/7kX")}</TextButton> : undefined}
     footer={<>
       {!naming && <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>}
       {naming ? <Button submitting={busy} disabled={busy || !name.trim()} onClick={finish}>{t("5dyZ1S")}</Button> :
         <Button submitting={busy} onClick={start}>{t("oibaQa")}</Button>}
     </>}>
-    {failed && <ErrorNotice error={t(failed)} />}
     {naming ? <div className="accountSecurityKeyName">
       <img src={assetURL("9a4dbfaf6397d4cc.png")} alt="" />
       <div><Text>{t("Jzd+z/")}</Text>

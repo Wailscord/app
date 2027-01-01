@@ -1,6 +1,7 @@
 import { showToast } from "@/extensions/registry";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Heading, Switch, Text, useEscapeLayer, Tooltip, TextBadge } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { t } from "@/i18n";
 import { ArrowSmallLeftIcon } from "@/icons";
@@ -9,7 +10,7 @@ import { usePhone } from "@/platform/phone";
 import { saveSafetySetting, type SafetyChange } from "@/stores/actions/guildSafety";
 import { memberListFeature, reportingPilot } from "@/stores/actions/guildSafetyPolicy";
 import { assetURL } from "@/utils/cdn";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { AutoMod } from "./AutoMod";
 import { ActivityAlerts, LevelPicker, VerificationLevel } from "./SafetyControls";
 import { useChecklist } from "./safetyChecklist";

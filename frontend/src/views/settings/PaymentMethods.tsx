@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { Button, Checkbox, Heading, Modal, Popout, Spinner, Text, TextInput, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t, tx } from "@/i18n";
 import { CircleInformationIcon, PaymentTypeGiftCardIcon } from "@/icons";
 import { giftBilling, type GiftBilling } from "@/stores/actions/giftRedemption";
@@ -18,7 +19,7 @@ import { PaymentSourceSummary } from "@/views/billing/PaymentSourceSummary";
 import { deletePaymentSource, formatExpiration, parseExpiration, readPaymentSource, sortSources, updatePaymentSource, walletBalance } from "@/views/billing/savedSources";
 import type { BillingAddress } from "@/views/billing/provider";
 import { RedeemGiftCard } from "./RedeemGiftCard";
-import { Category, Divider, InlineNotice } from "./ui";
+import { Category, Divider } from "./ui";
 import "./purchaseHistory.css";
 
 function StoreCountry({ country }: { country: string }) {

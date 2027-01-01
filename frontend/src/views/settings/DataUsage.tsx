@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Anchor, Button, Checkbox, ConfirmModal, Field, Modal, MultiSelect, NewBadge, Text, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { CurrentUser } from "@/discord/types";
 import { getLocale, t, tx, type MessageKey, type TagHandler } from "@/i18n";
 import {
@@ -13,7 +14,7 @@ import { useAutoClips } from "../clips/clipSettings";
 import { ProtoToggle } from "./controls";
 import { useSettingsNavigation } from "./navigation";
 import { settingError, useProto } from "./prefs";
-import { ButtonSetting, Category, ControlItem, InlineNotice, SettingRow, ToggleSetting } from "./ui";
+import { ButtonSetting, Category, ControlItem, SettingRow, ToggleSetting } from "./ui";
 import { RegisteredGamesLink } from "./RegisteredGamesLink";
 import { EyeSlashIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";

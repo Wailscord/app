@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, Checkbox, EmptyState, Field, Modal, Spinner, Text, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Emoji } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
@@ -15,7 +16,6 @@ import { useAccess } from "@/stores/channelAccess";
 import { onDispatch } from "@/stores/dispatcher";
 import { emojiURL } from "@/utils/cdn";
 import type { RoleListing } from "@/views/roleSubscriptions/data";
-import { InlineNotice } from "@/views/settings/ui";
 import { EmojiTable } from "./EmojiTable";
 import { Fieldset } from "./fields";
 import { TierBadge } from "./TierRows";

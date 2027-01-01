@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Anchor } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, type MessageKey, type TagHandler } from "@/i18n";
 import { useDataRestrictions } from "@/stores/dataRestrictions";
 import { useExperimentBucket } from "@/stores/experiments";
@@ -9,7 +10,6 @@ import { AgeVerification } from "@/views/familyCenter/AgeVerification";
 import { FamilyManagedNotice } from "@/views/familyCenter/FamilyManagedNotice";
 import { ageHelp, regionalAgeHelp } from "./AccountAgeGroup";
 import { contentAgeNotice, messageAgeNotice, profileAgeNotice, reactiveAgeNotice, type AgeNoticeKind } from "./agePolicy";
-import { InlineNotice } from "./ui";
 
 const mediaHelp = "https://support.discord.com/hc/articles/18210995019671";
 const copy: Record<AgeNoticeKind, MessageKey> = {

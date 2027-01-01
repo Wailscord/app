@@ -1,3 +1,4 @@
+import { WHITEBOARD_APPLICATION_ID } from "@/discord/embeddedActivities";
 import { G, GUILDS } from "../fixtures/guilds";
 import { ME } from "../fixtures/users";
 import { pixelStore } from "../fixtures/channelActivity";
@@ -8,11 +9,15 @@ import { fail, noContent, ok, q1, type Req, type Route } from "./core";
 
 const redirect = "https://example.com/callback";
 const publisher = { id: sf(Date.UTC(2024, 2, 4), 71), name: "Moonvale Games", icon: hash("Moonvale Games"), flags_new: String(1n << 33n) };
-const applications = new Map([
+const restricted = { id: sf(Date.UTC(2024, 6, 9), 72), name: "Night Market", icon: hash("Night Market"), content_classification: { developer_age_restricted: true } };
+const applications = new Map<string, { id: string; name: string; icon: string; [key: string]: unknown }>([
+  [restricted.id, restricted],
+  [WHITEBOARD_APPLICATION_ID, { id: WHITEBOARD_APPLICATION_ID, name: "Whiteboard", icon: hash("Whiteboard") }],
   [publisher.id, { ...publisher, privacy_policy_url: "https://example.com/privacy", terms_of_service_url: "https://example.com/terms" }],
   [pixelStore.id, { id: pixelStore.id, name: "Pixel Foundry", icon: hash("Pixel Foundry"), privacy_policy_url: "https://example.com/privacy" }],
 ]);
 
+const listed = new Set([publisher.id, restricted.id, WHITEBOARD_APPLICATION_ID]);
 const matches = (req: Req) => applications.has(q1(req, "client_id") ?? "") &&
   (!!q1(req, "redirect_uri") || /sdk\.|webhook|identify/.test(q1(req, "scope") ?? ""));
 
@@ -21,6 +26,7 @@ export const oauthLinks = [
   `https://discord.com/oauth2/authorize?client_id=${pixelStore.id}&response_type=code&redirect_uri=${encodeURIComponent(redirect)}&scope=webhook.incoming&guild_id=${G.lounge.id}`,
   `https://discord.com/oauth2/authorize?client_id=${publisher.id}&response_type=code&redirect_uri=${encodeURIComponent(redirect)}&scope=openid+sdk.social_layer`,
   "discord://-/activate",
+  `https://discord.com/oauth2/authorize?client_id=${restricted.id}&response_type=code&redirect_uri=${encodeURIComponent(redirect)}&scope=identify+email`,
 ];
 
 let pending = new URLSearchParams(globalThis.location?.search).has("rpcAuthorization");
@@ -50,8 +56,8 @@ export const oauthRoutes: Route[] = [
     redirect_uri: q1(req, "redirect_uri") ?? null, authorized: false,
     guilds: GUILDS.map((guild) => ({ id: guild.id, name: guild.properties.name, permissions: String(guildPermissions(guild)) })) }) },
   { method: "POST", pattern: /^\/oauth2\/authorize$/, matches, handler: decide },
-  { method: "GET", pattern: /^\/applications\/(\d+)\/disclosures$/, matches: (req) => req.params[0] === publisher.id, handler: () => ok({ disclosures: [1], all_acked: false }) },
-  { method: "POST", pattern: /^\/applications\/(\d+)\/disclosures$/, matches: (req) => req.params[0] === publisher.id, handler: () => noContent() },
+  { method: "GET", pattern: /^\/applications\/(\d+)\/disclosures$/, matches: (req) => listed.has(req.params[0]), handler: () => ok({ disclosures: [1], all_acked: false }) },
+  { method: "POST", pattern: /^\/applications\/(\d+)\/disclosures$/, matches: (req) => listed.has(req.params[0]), handler: () => noContent() },
   { method: "POST", pattern: /^\/oauth2\/device\/verify$/, handler: (req) => req.body.user_code === "MOONVALE"
     ? ok({ client_id: publisher.id, scopes: ["openid", "sdk.social_layer_presence"], two_way_link_code: null })
     : fail(404, 10020, "Unknown code") },

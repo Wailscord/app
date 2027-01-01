@@ -336,11 +336,10 @@ function RoleDetails({ guildId, role, session, close, granted }: Props & { role:
     return <PlainCard key={key} {...card} />;
   }
 
-  return <Modal title={t("zOZh3R")} onClose={close} dismissable={!busy}
+  return <Modal title={t("zOZh3R")} notice={error ? { message: error } : null} onClose={close} dismissable={!busy}
     footerInput={hasProviders && <TextButton onClick={() => { close(); openSettings("connections"); }}>{t("VXV55P")}</TextButton>}
     footer={error ? <Button onClick={refresh}>{t("w3ND8L")}</Button>
       : <Button submitting={busy} disabled={!eligible} onClick={() => void submit()}>{t("8SuVoE")}</Button>}>
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
     {groups ? <>
       <Text variant="body-md/medium">{tx(text, { roleName: role.name })}</Text>
       <div className="linkedRoles-list linkedRoles-requirements scroller-base scroller-thin">{requirementCards(groups).map(renderCard)}</div>

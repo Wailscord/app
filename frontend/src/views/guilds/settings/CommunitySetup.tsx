@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Checkbox, Heading, Modal, Text, TextButton, Tooltip, Select } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -13,7 +14,6 @@ import { canEditServerProfile } from "@/stores/actions/serverEditor";
 import { useAccess } from "@/stores/channelAccess";
 import { assetURL } from "@/utils/cdn";
 import { Permissions as P } from "@/utils/permissions";
-import { InlineNotice } from "@/views/settings/ui";
 import { permissionLabel } from "../permissionLabels";
 import { useSettingsPermissions } from "./access";
 import { useCommunityChannels } from "./communityChannels";

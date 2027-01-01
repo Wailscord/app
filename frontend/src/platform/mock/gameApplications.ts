@@ -6,6 +6,7 @@ import { dispatch } from "./emitter";
 import { GAME_COMMERCE_FIXTURE, gameCommerceApplication } from "./fixtures/gameCommerce";
 import { cloudPlay, orbitApp } from "./fixtures/channelActivity";
 import { libraryMasterSku, libraryRunningGame } from "./rest/activity";
+import { organizationInviteMode } from "./fixtures/linkDemos";
 import { mockConnections } from "./rest/connections";
 import { fail, ok, type Req, type Route } from "./rest/core";
 import type { MockState } from "./state";
@@ -86,6 +87,7 @@ export function gameApplicationCall(method: string, args: unknown[], state: Mock
   if (flow === "web" && (args[4] !== fixture.state.connectionEntrypointUrl || !fixture.state.connectionEntrypointUrl)) throw new Error("The offline authorization URL changed.");
   if (flow !== "rpc" && flow !== "web") throw new Error("Unknown offline authorization flow.");
   fixture.authorizations.push(flow);
+  if (organizationInviteMode != null) setTimeout(() => completeMockGameAuthorization(state), 800);
   return flow;
 }
 

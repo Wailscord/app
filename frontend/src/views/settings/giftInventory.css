@@ -40,18 +40,6 @@
   unicode-bidi: plaintext;
   white-space: pre-wrap;
 }
-.inventoryGiftBurst { position: absolute; inset: -12px 0; pointer-events: none; overflow: hidden; }
-.inventoryGiftBurst > span { position: absolute; top: 50%; left: 50%; }
-.inventoryGiftBurst :is(i, img) { position: absolute; translate: -50% -50%; animation: inventoryGiftScatter 900ms ease-out both; }
-.inventoryGiftBurst i { width: 8px; height: 15px; border-radius: 2px; background: #ff76b3; }
-.inventoryGiftBurst > span:nth-child(2n) > * { animation-duration: 1150ms; }
-.inventoryGiftBurst > span:nth-child(2n) i { background: #48d5ca; }
-.inventoryGiftBurst > span:nth-child(3n) i { background: #ffd764; }
-@keyframes inventoryGiftScatter {
-  from { transform: translateY(-20px) rotate(-45deg); opacity: 0; }
-  18%, 65% { opacity: 1; }
-  to { transform: translateY(-132px) rotate(140deg); opacity: 0; }
-}
 .inventoryGiftBody .shop-art { width: 100%; height: 190px; position: relative; }
 .inventoryGiftPlans {
   display: grid;

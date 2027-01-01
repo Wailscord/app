@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, FormDivider, Heading, Modal, Spinner, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { validIconChange } from "@/discord/roleIcons";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
@@ -12,7 +13,6 @@ import { Permissions } from "@/utils/permissions";
 import { rgbHex } from "@/utils/profileColors";
 import { billingMoney } from "@/views/billing/data";
 import { SubscribeSparkleIcon } from "@/views/roleSubscriptions/SubscribeSparkleIcon";
-import { InlineNotice } from "@/views/settings/ui";
 import { channelTypeIcon } from "../ChannelIcon";
 import "./serverCreatorTemplates.css";
 

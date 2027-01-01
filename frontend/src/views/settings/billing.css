@@ -30,6 +30,7 @@
 .appBillingHeading .apps-icon { border-radius: var(--radius-md); flex-shrink: 0; }
 .appBillingHeader { align-items: center; background: var(--background-mod-normal); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; min-height: 72px; padding: 16px; }
 .appBillingCard { background: var(--background-base-lower); border-radius: var(--radius-sm); box-shadow: var(--shadow-low); overflow: hidden; overflow-wrap: anywhere; }
+.appBillingThumbnail { border-radius: 48px; flex: none; height: 48px; object-fit: cover; width: 48px; }
 .appBillingCurrent { text-align: end; }
 .appBillingScope { display: inline-flex; gap: 8px; }
 .appBillingBody { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
@@ -40,7 +41,7 @@
 .appBillingBody dd s { color: var(--text-muted); font-size: 12px; margin-inline-start: 4px; }
 .appBillingPayment { align-items: flex-start; display: flex; flex-direction: column; gap: 16px; }
 .appBillingMethods { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; }
-.appBillingMethods label { display: grid; gap: 8px; min-width: 110px; }
+.appBillingMethods label { color: var(--text-strong); display: grid; font-weight: var(--font-weight-medium); gap: 8px; min-width: 110px; }
 .appBillingMethods > :first-child { flex: 1; min-width: min(240px, 100%); }
 .hostingFailure { align-items: flex-start; display: flex; flex-direction: column; gap: 8px; }
 .appBillingBenefitSection { display: flex; flex-direction: column; gap: 16px; }
@@ -50,7 +51,15 @@
 .settingsStack > .appBillingToggle { margin-inline-start: 0; }
 .appBillingMore { align-items: center; background: none; border: 0; cursor: pointer; display: flex; gap: 4px; margin-block-start: 4px; padding: 0; }
 .appBillingConfirm .appBillingHeading { margin-block-end: 16px; }
-.appBillingConfirm .appBillingBenefits { margin-block-start: 16px; }
+.appBillingBenefits > li { display: flex; gap: 16px; }
+.appBillingBenefits > li > span { flex: 0 0 24px; font-size: 24px; height: 24px; line-height: 24px; }
+.appBillingBenefits img { height: 24px; object-fit: cover; width: 24px; }
+.appBillingBenefits[data-cards] > li { background: var(--background-mod-subtle); border-radius: 8px; padding: 16px; }
+.appBillingConfirm .illustratedModalImage .apps-icon { border-radius: 22%; max-height: 100%; position: static; }
+.illustratedModal.appBillingConfirm :is(.modalBody, .modalBodyInner) { display: flex; flex-direction: column; min-height: 0; }
+.appBillingConfirm .illustratedModalHeader { flex: none; }
+.appBillingCancel { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; padding: var(--custom-modal-padding-md) var(--custom-modal-padding) var(--custom-modal-padding-sm); }
+.appBillingCancel > * { flex: none; }
 
 .hostingBilling { display: grid; min-width: 0; gap: var(--space-32); container: hosting-billing / inline-size; }
 .hostingBilling header, .hostingBillingPrice, .hostingBillingName { display: flex; flex-direction: column; min-width: 0; gap: var(--space-4); }

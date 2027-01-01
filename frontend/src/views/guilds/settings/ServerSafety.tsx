@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ConfirmModal, Heading, Text, Tooltip, Switch } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { canChangeModeratorMFA, setModeratorMFA } from "@/stores/actions/guildDiscovery";
@@ -9,7 +10,7 @@ import { isJoinedGuild } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
 import { useCurrentUser, useUserStore } from "@/stores/user";
 import { openSettings } from "@/views/settings";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { RiskyPermissions } from "./RiskyPermissions";
 import { AutoMod, UnsavedRule } from "./AutoMod";
 import { SafetyCard, SafetySetup, useSafetyControls, type SafetyControls, type SafetyPage } from "./SafetySetup";

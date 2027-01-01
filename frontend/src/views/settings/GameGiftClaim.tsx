@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Modal, Spinner, Text } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { CheckmarkSmallIcon, ExperimentalGameControllerLinkIcon, WarningIcon, WindowLaunchIcon } from "@/icons";
@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/stores/user";
 import { storeAssetURL } from "@/utils/cdn";
 import { useReceiptActions } from "@/views/gameProfile/commerce/Checkout";
 import { useCommercePlatforms } from "@/views/gameProfile/commerce/Legal";
+import { giftConfetti, useGiftSound, usePreloadedEmoji, type GiftEffects } from "./giftEffects";
 import "@/views/gameProfile/commerce/commerce.css";
 
 const taken = 50050, alreadyOwned = 50051;
@@ -17,11 +18,11 @@ const taken = 50050, alreadyOwned = 50051;
 interface Props {
   session: PrivatePanelSession;
   result: Extract<GiftLookup, { kind: "gift" }>;
-  message?: string;
+  custom?: { message: string } & GiftEffects;
   close(): void;
 }
 
-export function GameGiftClaim({ session, result, message, close }: Props) {
+export function GameGiftClaim({ session, result, custom, close }: Props) {
   const { gift } = result;
   const user = useCurrentUser();
   const commands = useGameApplicationCommands(gift.applicationId);
@@ -30,7 +31,11 @@ export function GameGiftClaim({ session, result, message, close }: Props) {
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [failure, setFailure] = useState<unknown>();
-  const lock = useRef(false);
+  const lock = useRef(false), content = useRef<HTMLDivElement>(null);
+  const message = custom?.message, emojiName = custom?.emojiName;
+  useGiftSound(session, custom?.soundId, claimed);
+  usePreloadedEmoji(emojiName);
+  useEffect(() => { if (claimed) return giftConfetti(content.current?.closest(".modalContainer"), emojiName); }, [claimed, emojiName]);
   const { applicationName } = gift, linked = commands.hasAlreadyLinked;
   const error = failure ?? (claimed ? undefined : gift.redeemed ? new DiscordAPIError(400, { code: taken }) : giftClaimError(gift, user));
   const image = storeAssetURL(gift.applicationId, gift.image, 512);
@@ -57,7 +62,7 @@ export function GameGiftClaim({ session, result, message, close }: Props) {
   const title = claimed ? gift.name : t("Bn1J+a");
   return <Modal aria-label={title} paddingSize="lg" className="gameCommerceReceipt" footer={footer} onClose={close} dismissable={!busy}
     onClosing={() => busy || actions.ignoreClose ? false : undefined}>
-    {!commands.fetched ? <Spinner /> : <div className="gameCommerceReceiptContent">
+    {!commands.fetched ? <Spinner /> : <div className="gameCommerceReceiptContent" ref={content}>
       {image && <div className="gameCommerceReceiptGraphic"><img src={image} alt={gift.name} /></div>}
       <h2>{title}</h2>
       {claimed ? <>

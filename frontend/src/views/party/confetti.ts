@@ -7,17 +7,20 @@ const PLAIN = "99c37d0072d3b000";
 export const RARE_SPRITE = "89303650b25da344";
 const SPRITE_SIZE = 64;
 const GRAVITY = 9.8;
-const DRAG = 0.5 * 1.66 * 1.2041 * 0.001;
+const DRAG = 0.5 * 1.2041 * 0.001;
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
   rotation: number; spin: number; size: number;
-  sprite: string; color: string;
+  sprite: string; color: string; image?: string; drag: number;
 }
 
 interface Burst {
   count?: number;
   sprite?: string;
+  image?: string;
+  drag?: number;
+  spread?: readonly [number, number];
   color?: string;
   velocity?: { x: readonly [number, number]; y: readonly [number, number] };
   sizes?: readonly [number, number];
@@ -29,17 +32,20 @@ const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.le
 const sources = new Map<string, HTMLImageElement>();
 const tinted = new Map<string, HTMLCanvasElement>();
 
-function source(name: string) {
+function source(name: string, src = assetURL(`${name}.svg`)) {
   let image = sources.get(name);
   if (!image) {
     image = new Image(SPRITE_SIZE, SPRITE_SIZE);
-    image.src = assetURL(`${name}.svg`);
+    image.src = src;
     sources.set(name, image);
   }
   return image.complete && image.naturalWidth > 0 ? image : undefined;
 }
 
-function spriteFor({ sprite, color }: Particle): CanvasImageSource | undefined {
+export const preloadConfetti = (image: string) => void source(image, image);
+
+function spriteFor({ sprite, color, image: custom }: Particle): CanvasImageSource | undefined {
+  if (custom) return source(custom, custom);
   const image = source(sprite);
   if (!image || sprite === PLAIN) return image;
   const key = sprite + color;
@@ -58,7 +64,7 @@ function spriteFor({ sprite, color }: Particle): CanvasImageSource | undefined {
 }
 
 function advance(particle: Particle, elapsed: number) {
-  const drag = (speed: number) => DRAG * speed * speed * (speed > 0 ? -1 : 1);
+  const drag = (speed: number) => DRAG * particle.drag * speed * speed * (speed > 0 ? -1 : 1);
   const dx = drag(particle.vx), dy = GRAVITY * elapsed + drag(particle.vy);
   particle.vx += dx;
   particle.vy += dy;
@@ -123,11 +129,11 @@ class Field {
 
 const fields = new WeakMap<Document, Field>();
 
-export function fireConfetti(x: number, y: number, { count, sprite, color, velocity, sizes, document: doc = document }: Burst = {}) {
+export function fireConfetti(x: number, y: number, { count, sprite, image, color, velocity, sizes, drag = 1.66, spread = [0, 0], document: doc = document }: Burst = {}) {
   if (doc.documentElement.classList.contains("reduce-motion")) return;
   const { confettiSize, confettiCount } = usePartyMode.getState();
   const particles = Array.from({ length: Math.round(count ?? confettiCount) }, () => ({
-    x, y, vx: between(...velocity?.x ?? [-30, 30]), vy: between(...velocity?.y ?? [-180, -80]),
+    x: x + between(...spread), y, image, drag, vx: between(...velocity?.x ?? [-30, 30]), vy: between(...velocity?.y ?? [-180, -80]),
     rotation: between(0, 360), spin: between(-25, 25), size: Math.max(1, between(...sizes ?? [confettiSize - 7, confettiSize + 7])),
     sprite: sprite ?? pick([...TINTED, PLAIN]), color: color ?? pick(COLORS),
   }));

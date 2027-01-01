@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Button, Modal, TextArea } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t, type MessageKey } from "@/i18n";
 import { getSelectedMembers, selectMembers } from "@/stores/actions/bulkBan";
 import { findListedMembers, MAX_LISTED_MEMBERS, memberListEntries, type MemberList } from "@/stores/actions/bulkModeration";
 import { requestMembers } from "@/stores/actions/members";
-import { InlineNotice } from "@/views/settings/ui";
 
 const reasons: Record<MemberList["unmatched"][number]["reason"], MessageKey> = { outside: "J63jJO", ambiguous: "wCQ7ar", missing: "s5752J" };
 

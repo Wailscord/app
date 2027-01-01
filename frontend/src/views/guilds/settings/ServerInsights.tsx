@@ -1,6 +1,7 @@
 import { Browser } from "@wailsio/runtime";
 import { useEffect, useState } from "react";
 import { Button, Heading, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import { CircleInformationIcon } from "@/icons";
 import { isMock } from "@/platform/native";
@@ -8,7 +9,6 @@ import { canViewInsights, fullInsights, serverInsights, type WeeklyOverview, typ
 import { useLurkingStore } from "@/stores/lurking";
 import { useAccess } from "@/stores/channelAccess";
 import { useStreamerMode } from "@/views/settings/streamerMode";
-import { InlineNotice } from "@/views/settings/ui";
 import { StreamerHidden } from "./StreamerHidden";
 import type { ServerEditorProps } from "./ServerEditor";
 import "./serverInsights.css";

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AccessibilityIcon, PaintPaletteIcon, PauseIcon, PlayIcon } from "@/icons";
 import { Button, Field, Slider, TextBadge, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx } from "@/i18n";
 import { useUserSetting, setting } from "@/stores";
 import { useExperimentBucket } from "@/stores/experiments";
@@ -35,7 +36,7 @@ import { collapsedSubtitle } from "./collapsed";
 import { cursorExperiment } from "./shopCursor";
 import { settingTitle } from "./renamed";
 import { RowQuery } from "./search";
-import { Accordion, Category, InlineNotice, NavigatorSetting, Panel, RelatedSettings, ToggleSetting, SliderSetting, RadioSetting, SelectSetting, SettingRow, FieldSet } from "./ui";
+import { Accordion, Category, NavigatorSetting, Panel, RelatedSettings, ToggleSetting, SliderSetting, RadioSetting, SelectSetting, SettingRow, FieldSet } from "./ui";
 import "./appearance.css";
 
 export function MessagesCategory() {

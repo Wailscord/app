@@ -1,5 +1,6 @@
 import { useState, type ComponentType, type DragEvent, type KeyboardEvent } from "react";
 import { Button, Modal, Popout, RadioGroup, Select, Text, TextArea, TextButton, TextInput } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { ChannelType as C, type Channel, type Emoji } from "@/discord/types";
 import { t } from "@/i18n";
 import { DragIcon, ForumIcon, ImageIcon, PencilIcon, PlusSmallIcon, ReactionIcon, StageIcon, TextIcon, TrashIcon, VoiceNormalIcon } from "@/icons";
@@ -13,7 +14,6 @@ import { can } from "@/stores/permission";
 import { Permissions as P } from "@/utils/permissions";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
-import { InlineNotice } from "@/views/settings/ui";
 import { ChannelIcon } from "../ChannelIcon";
 import { ControlField } from "./fields";
 import type { TierFields } from "./ServerCreatorTiersFields";

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Anchor, Avatar, Button, Modal, Spinner } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
-import { NitroWheelIcon, UserIcon } from "@/icons";
+import { UserIcon } from "@/icons";
 import type { SquadPlan } from "@/stores/actions/billing";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { loadSquad, removeSquadSeat, squadHelp, squadSeats, type SquadRoster } from "@/stores/actions/premiumGroup";
@@ -11,7 +11,7 @@ import { useRelationship } from "@/stores/relationship";
 import { displayName, userAvatarURL } from "@/utils";
 import { SharePicker } from "../billing/SharePicker";
 import { SquadPlanActions } from "../nitroSubscription/SquadPlanActions";
-import { InlineNotice } from "./ui";
+import { LossList } from "../nitroSubscription/LossList";
 import "./squadMembership.css";
 
 type Seat = SquadRoster["members"][number];
@@ -52,8 +52,7 @@ function SeatReview({ session, roster, seat, close, refresh }: {
     <Button variant="secondary" onClick={close}>{t("UFHNtO")}</Button>
     <Button onClick={() => setPreview(false)}>{t("3PatSz")}</Button>
   </>}>
-    <ul className="squadPerks">{(["SS87rQ", "kpMomJ", "KjrZ8Z", "Nn1lJy", "W180bY", "3BtVbk"] as const).map((key) =>
-      <li key={key}><NitroWheelIcon size="sm" />{t(key)}</li>)}</ul>
+    <LossList tier="nitro" onClose={close} />
   </Modal>;
   async function submit() {
     if (busy) return;
@@ -63,13 +62,11 @@ function SeatReview({ session, roster, seat, close, refresh }: {
     finally { setBusy(false); }
   }
   const done = error ? refresh : close;
-  return <Modal title={t(self ? "IrvJHs" : pending ? "U439m2" : "MJIHXY", args)} onClose={done} dismissable={!busy}
+  return <Modal title={t(self ? "IrvJHs" : pending ? "U439m2" : "MJIHXY", args)} notice={error ? { message: t("rTU7/z") } : null} onClose={done} dismissable={!busy}
     subtitle={t(self ? "cQDYKU" : pending ? "Sv6+Ox" : "gMyQrH", args)} footer={error ? <Button onClick={refresh}>{t("BddRzS")}</Button> : <>
       {self && <Button variant="secondary" disabled={busy} onClick={close}>{t("UFHNtO")}</Button>}
       <Button variant="danger" onClick={submit} submitting={busy}>{t(self ? "cY+Oob" : pending ? "2blqtw" : "dlr8CX")}</Button>
-    </>}>
-    {error && <InlineNotice type="critical" role="alert">{t("rTU7/z")}</InlineNotice>}
-  </Modal>;
+    </>} />;
 }
 
 function PlanCard({ session, roster, refresh }: { session: PrivatePanelSession; roster: SquadRoster; refresh(): void }) {

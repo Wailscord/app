@@ -211,6 +211,6 @@
 @media (min-width: 900px) {
   .familyContent { padding: 40px; }
 }
-.familyContent:not(.familyInSettings *):has(> .settingsInlineNotice [data-type="warning"]) { padding-top: 32px; }
+.familyContent:not(.familyInSettings *):has(> .inlineNotice [data-type="warning"]) { padding-top: 32px; }
 @media (max-width: 650px) { .familyControl { gap: 16px; } }
 .phone .familyHeader { padding-inline: 8px; }

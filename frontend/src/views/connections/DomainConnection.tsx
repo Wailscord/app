@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Field, Modal, Text, TextButton, TextInput, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, type MessageKey } from "@/i18n";
 import { DiscordAPIError, api } from "@/stores/actions/messages";
 import { CopyField } from "@/views/guilds/settings/CopyField";
 import { openModal } from "@/views/menus/shared";
-import { InlineNotice } from "@/views/settings/ui";
 import "./domainConnection.css";
 
 function Value({ label, value }: { label: MessageKey; value: string }) {
@@ -55,7 +55,7 @@ export function DomainConnection({ onClose }: { onClose: () => void }) {
       else setError(failure(reason));
     } finally { if (active.current) setBusy(false); }
   }
-  return <Modal title={t("7lo8+e")} subtitle={proof ? undefined : t("NxPUqY")} onClose={onClose}
+  return <Modal title={t("7lo8+e")} subtitle={proof ? undefined : t("NxPUqY")} notice={proof && error ? { message: error } : null} onClose={onClose}
     footerInput={proof ? <TextButton variant="secondary" onClick={() => { setProof(""); setError(""); }}>{t("13/7kX")}</TextButton> : undefined}
     footer={<>
       {proof ? <Button variant="secondary" onClick={() => { setDNS(!dns); setError(""); }}>{t(dns ? "CkfdNx" : "RhJMVQ")}</Button>
@@ -64,7 +64,6 @@ export function DomainConnection({ onClose }: { onClose: () => void }) {
     </>}>
     <form id="connect-domain" noValidate onSubmit={(event) => { event.preventDefault(); void verify(); }}>
       {proof ? <>
-        {error && <div className="domainError"><InlineNotice type="critical" role="alert">{error}</InlineNotice></div>}
         <Instructions domain={domain} proof={proof} dns={dns} />
       </> : <TextInput label={t("4jIAa+")} placeholder="example.com" maxLength={253} value={domain} onChange={setDomain} error={error} disabled={busy} required />}
     </form>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button, Select, Text, TextInput } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t, tx } from "@/i18n";
 import { api } from "@/stores/actions/messages";
-import { InlineNotice } from "@/views/settings/ui";
 import { billingAccess, billingError, billingSessionId, type PaymentSource } from "./data";
 import { PaymentEnrollmentPending } from "./enrollment";
 import { euroCountries, giftCardBody } from "./giftCards";

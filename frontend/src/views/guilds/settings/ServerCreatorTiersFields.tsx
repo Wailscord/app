@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button, ConfirmModal, Heading, Popout, Select, Text, TextArea, TextInput } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { defaultRoleColor } from "@/discord/roleColors";
 import { t } from "@/i18n";
 import { CheckmarkLargeIcon, ChevronSmallDownIcon, EyeDropperIcon, ImageFileUpIcon, ImagePlusIcon } from "@/icons";
@@ -14,7 +15,6 @@ import { roleIconSource } from "@/utils/roleIcon";
 import { billingMoney } from "@/views/billing/data";
 import type { RoleListing } from "@/views/roleSubscriptions/data";
 import { RoleMessagePreview } from "@/views/roleSubscriptions/RoleMessagePreview";
-import { InlineNotice } from "@/views/settings/ui";
 import { ControlField } from "./fields";
 import { CustomColor, GuildColorPicker } from "./GuildAppearance";
 import { ImageUploader } from "./ImageUploader";

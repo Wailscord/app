@@ -4,4 +4,3 @@
 .domainProof li:first-child { margin-bottom: var(--space-8); }
 .domainRecord { display: flex; flex-direction: column; gap: 12px; }
 .domainProof li > .domainRecord { margin-top: var(--space-8); }
-.domainError { margin-bottom: 24px; }

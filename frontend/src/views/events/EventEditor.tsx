@@ -7,7 +7,6 @@ import type { Occurrence } from "@/stores/eventRecurrence";
 import type { ScheduledEvent } from "@/stores/events";
 import { localTime } from "@/utils/dates";
 import { openModal } from "@/views/menus/shared";
-import { InlineNotice } from "@/views/settings/ui";
 import { EventSchedule } from "./EventSchedule";
 import { EventWizard } from "./EventWizard";
 
@@ -73,11 +72,10 @@ export function CancelEvent({ event, date, onClose, onCanceled }: {
       setError(e instanceof Error ? e.message : t("+gWbn7"));
     }
   }
-  return <Modal size="small" title={t("R5bpin")} subtitle={t("v2GWNQ")} onClose={onClose} dismissable={!busy} footer={<>
+  return <Modal size="small" title={t("R5bpin")} subtitle={t("v2GWNQ")} notice={error ? { message: error } : null} onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("oEAioF")}</Button>
     <Button variant="danger" submitting={busy} onClick={() => void cancel()}>{t(series ? "8ZsNv5" : "B9sJLX")}</Button>
   </>}>
-    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
     {series && <Text>{tx("ZcpcyO")}</Text>}
   </Modal>;
 }

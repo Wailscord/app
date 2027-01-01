@@ -68,6 +68,10 @@
 .phone .channelHeader .title > .clickable { line-height: 40px; }
 .phone .channelHeader .title > .groupEdit { display: flex; }
 .phone .channelHeader .linkedChannel > :is(.dot, .text) { display: none; }
+.phone .channelHeader .dmHeaderActivity { flex: 1 1 0; overflow: hidden; }
+.phone .dmHeaderActivityLink { min-width: 0; overflow: hidden; }
+.phone .dmHeaderActivity > :not(:first-child) { display: none; }
+.phone .dmHeaderActivity :is(.as-container, .as-activityContainer) { flex-shrink: 1; min-width: 0; }
 .headerMenuItem { gap: 8px; }
 .headerMenuItem > svg { flex: none; }
 .headerMenuItem > .iconBadge { width: 8px; height: 8px; border-radius: 50%; background: var(--background-brand); }

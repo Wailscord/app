@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Heading, Spinner, Text, TextBadge, TextButton, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, CircleErrorIcon, CircleInformationIcon, SubscriptionIcon } from "@/icons";
 import { getLocale, t, tx } from "@/i18n";
@@ -13,7 +14,6 @@ import { assetURL, emojiURL } from "@/utils";
 import { roleIconSource } from "@/utils/roleIcon";
 import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { BoostGuildIcon } from "@/views/guildSpace/boosts/ServerPicker";
-import { InlineNotice } from "@/views/settings/ui";
 import { SubscriptionCheckout } from "../billing/SubscriptionCheckout";
 import { benefitChannelName } from "./benefits";
 import { RoleMessagePreview } from "./RoleMessagePreview";

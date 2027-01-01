@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Scroller, Spinner, Text, Tooltip, useEscapeLayer, useRestoreFocus } from "@/components/common";
-import { springAnimation } from "@/components/common/layer/motion";
+import { springEasing } from "@/components/common/layer/motion";
 import { t } from "@/i18n";
 import { RefreshIcon } from "@/icons";
 import { requestMembers } from "@/stores/actions/members";
@@ -102,28 +102,45 @@ function useClock(active: boolean) {
   return now;
 }
 
-const slide = { tension: 170, friction: 26 };
+type Side = "left" | "right";
+interface PanelView { key: number; page: Page; from?: Side; to?: Side }
+
+function usePages() {
+  const [views, setViews] = useState<PanelView[]>([{ key: 0, page: "info" }]);
+  const last = useRef(0);
+  const open = (page: Page) => {
+    const key = ++last.current;
+    const [from, to]: Side[] = page === "info" ? ["left", "right"] : ["right", "left"];
+    setViews((prior) => [...prior.map((view) => view.to ? view : { ...view, to }), { key, page, from }]);
+    setTimeout(() => setViews((prior) => prior.filter((view) => view.key >= key)), slide.duration);
+  };
+  return { views, page: views.at(-1)?.page ?? "info", open };
+}
+
+const slide = springEasing({ tension: 170, friction: 26 });
+const slideStyle: CSSProperties = { transitionDuration: `${slide.duration}ms`, transitionTimingFunction: slide.easing };
+function Panels({ views, render }: { views: PanelView[]; render(page: Page): ReactNode }) {
+  return <div className="modPanels">{views.map(({ key, page, from, to }) => <div key={key} className="modPanel" style={slideStyle}
+    data-from={from} data-to={to} inert={!!to}>{render(page)}</div>)}</div>;
+}
+
 function Panel(props: PanelProps) {
   const { review, close, leave, hidden } = props;
   const { guildId, userId } = review;
   const data = useProfileData(userId, guildId);
   const { member, theme } = data;
-  const [page, setPage] = useState<Page>("info");
-  const [moved, setMoved] = useState(false);
+  const { views, page, open } = usePages();
   const { counts, logs, source, busy, revision, refresh } = useSummary(props, !!member);
   const until = member?.communication_disabled_until;
   const now = useClock(!!until || !!member?.unusual_dm_activity_until);
   const timedOut = !!until && Date.parse(until) > now;
   useSortedRoles(guildId);
   useOfficialGuild(guildId);
-  const open = (next: Page) => { setMoved(true); setPage(next); };
   const back = () => open("info");
   useEscapeLayer(() => page === "info" ? close() : back());
-  const animation = moved ? springAnimation(page === "info" ? "mod-panel-back" : "mod-panel-forward", slide) : undefined;
   return <aside aria-label={t("cf5lgh")} className={`modView up-outer up-themeContainer ${theme.className ?? ""}`} style={theme.style}>
     <Identity data={data} review={review} close={close} leave={leave} timedOut={timedOut} />
-    <div className="modPanels"><div key={page} className="modPanel" style={{ animation }}>
-      {page === "info" ? <>
+    <Panels views={views} render={(page) => page === "info" ? <>
         <InfoHeader busy={busy} refresh={refresh} close={close} />
         <Scroller className="modContent">
           {member && <Signals member={member} now={now} timedOut={timedOut} />}
@@ -137,7 +154,6 @@ function Panel(props: PanelProps) {
         {page === "permissions" ? <GrantedPermissions guildId={guildId} userId={userId} member={!!member} /> :
           page === "audit" ? <MemberLog guildId={guildId} logs={logs} /> :
             <ActivityHistory key={revision} review={review} kind={page} leave={leave} />}
-      </>}
-    </div></div>
+      </>} />
   </aside>;
 }

@@ -16,6 +16,7 @@ import { canUseMemberPages } from "@/stores/guildPages";
 import { guildSpaceExperimentEnabled } from "@/stores/guildSpaceAccess";
 import { getOfficialGuild, useOfficialGuild } from "@/stores/officialMessages";
 import { computePermissions } from "@/stores/permission";
+import { useWebPresence } from "@/stores/webPresence";
 import { Permissions as P } from "@/utils/permissions";
 
 const expressions = P.CREATE_GUILD_EXPRESSIONS | P.MANAGE_GUILD_EXPRESSIONS;
@@ -81,7 +82,8 @@ export function useGuildTabOptions(guild: Guild | undefined, canUnlinkChannels: 
   const linkedGame = useLinkedGameEnabled(guild?.id ?? "");
   const welcome = useServerWelcomeAvailable(guild?.id) && !guild?.features.includes("GUILD_SERVER_GUIDE");
   const creator = useCreatorAccess(guild?.id ?? "");
-  return { webPage, officialMessages, linkedGame, welcome, creator, canUnlinkChannels, community: guild?.features.includes("COMMUNITY") };
+  const webPresence = useWebPresence(guild?.id ?? "");
+  return { webPage, webPresence, officialMessages, linkedGame, welcome, creator, canUnlinkChannels, community: guild?.features.includes("COMMUNITY") };
 }
 
 export function onboardingStatus(features: string[], step: number) {
@@ -103,10 +105,14 @@ function visible({ id, any, group }: typeof pages[number], permissions: bigint, 
     (id !== "official-messages" || options.officialMessages);
 }
 
+function tabLabel({ id, label }: typeof pages[number], options: TabOptions) {
+  if (id === "community" && !options.community) return "ElKTeb";
+  if (id === "subscriptions" && !options.creator?.enabled) return "Tn7Koo";
+  return id === "discovery" && options.webPresence ? "tdhddn" : label;
+}
+
 export function guildSettingsTabs(permissions: bigint, options: TabOptions = {}) {
-  return pages.filter((page) => visible(page, permissions, options)).map(({ id, label, group }) => ({
-    id, label: t(id === "community" && !options.community ? "ElKTeb" : id === "subscriptions" && !options.creator?.enabled ? "Tn7Koo" : label), group,
-  }));
+  return pages.filter((page) => visible(page, permissions, options)).map((page) => ({ id: page.id, label: t(tabLabel(page, options)), group: page.group }));
 }
 
 type SafetyPage = Extract<GuildSettingsTab, `safety-${string}`>;

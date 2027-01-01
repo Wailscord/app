@@ -1,8 +1,8 @@
 import { Anchor } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, TagHandler, tx } from "@/i18n";
 import { familyGuardianCount, familyIsManaged, messageFamilyGuardians, useFamilyCenter } from "@/stores/familyCenter";
 import { useContributions, showToast } from "@/extensions/registry";
-import { InlineNotice } from "@/views/settings/ui";
 import { useMountedFamilyPanel } from "./shared";
 
 export function FamilyManagedNotice({ billing = false, onRecovered }: { billing?: boolean; onRecovered?: () => void }) {

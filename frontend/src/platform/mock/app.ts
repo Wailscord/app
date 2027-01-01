@@ -3,6 +3,7 @@ import type { AppRelease, AttachmentFile, BootInfo, BootStage, ChannelUpload, Cl
 import { askToJoinGame, gameJoinDestination, joinGame, postMessage, prepareClipMessage, sendGameInvite, sendMessage, sendSpotifyInvite, sendWatchInvite, uploadAttachments } from "./discord";
 import { saveScheduled } from "./rest/scheduledMessages";
 import { memberActivity, setMemberActivityHidden, validActivityReply } from "./memberActivity";
+import { captchaChallenge, captchaEnabled, captchaHost } from "./captcha";
 import { checkpointCall } from "./checkpoint";
 import { suspendedAccount } from "./rest/accountStanding";
 import { forgotPassword, loginStatus, registrationCall, resetPassword, verifyPhone } from "./registration";
@@ -416,15 +417,17 @@ function registeredGamesCall(method: "GameCandidates" | "RegisteredGames", [acco
 
 export function appCall(method: string, args: unknown[]): unknown {
   if (Object.hasOwn(gameMethods, method)) return gameCall(method, args);
+  if (captchaEnabled()) {
+    if (method === "StartCaptchaHost") return captchaHost();
+    if (method === "StopPaymentSDKHost") return;
+  }
   if (["StartPaymentSDKHost", "StopPaymentSDKHost", "ConfigurePaymentSDKPopup"].includes(method)) throw new Error("Native payment SDK isolation is unavailable in the mock browser preview.");
   switch (method) {
-    case "Boot": return boot();
+    case "Boot": return captchaEnabled() ? { ...boot(), paymentSDKDocument: "offline" } : boot();
     case "AcknowledgeUpdate": return acknowledgeUpdate(args[0], args[1]);
-    case "CheckUpdates": {
-      const mode = typeof location !== "undefined" ? new URLSearchParams(location.search).get("recheck") : null;
-      announceUpdate(updateStatus(mode ?? "host"));
+    case "CheckUpdates":
+      announceUpdate(updateStatus(new URLSearchParams(globalThis.location?.search).get("recheck") ?? "host"));
       return release;
-    }
     case "StartVideoEmbed":
       throw new Error("Embedded video playback is unavailable in the offline preview.");
     case "CheckMainActivityPurchase": case "CompleteMainActivityPurchase":
@@ -553,6 +556,7 @@ function accountCall(method: string, args: unknown[]) {
       return;
     case "Login":
       checkPrompt(args[3]);
+      if (captchaEnabled() && !args[2]) return { done: false, captcha: captchaChallenge() };
       return login(String(args[0] ?? ""), String(args[1] ?? ""), args[4] === true);
     case "SuspendedAccount": return suspendedAccount(args[0] as SuspendedRequest);
     case "CloseSuspendedAccount": return;

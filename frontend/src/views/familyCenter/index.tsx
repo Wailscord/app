@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Anchor, Badge, Button, Heading, Scroller, Spinner, TabBar, Text, useEscapeLayer, type TabBarItem } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, type MessageKey } from "@/i18n";
 import { ArrowSmallRightIcon, ChatCheckIcon, CircleErrorIcon, EyeIcon, GroupIcon, QrCodeIcon, WarningIcon } from "@/icons";
 import { proxied } from "@/platform/native";
@@ -13,7 +14,7 @@ import {
 import { fetchEmailSettings, updateEmailCategory, useEmailSettings } from "@/stores/emailSettings";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserSetting } from "@/stores/userSettings";
-import { FieldSet, InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { FieldSet, ToggleSetting } from "@/views/settings/ui";
 import { closeSettings, openSettings, useSettingsModal } from "@/views/settings/store";
 import { FamilyBirthday } from "./FamilyBirthday";
 import { AgeVerification, type FamilyVerificationHost } from "./AgeVerification";

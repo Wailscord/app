@@ -31,6 +31,7 @@ import { AskToStreamButton, nonGameStreams, streamRequestAction } from "@/views/
 import { useStreamWatch } from "@/views/audio/useStreamWatch";
 import { partySize } from "@/views/chat/accessories/gameInvite";
 import { usePublicActivity } from "@/views/discoverApps/actions";
+import { ActivityGifts } from "@/views/gameProfile/commerce/CallGift";
 import { openGameProfile } from "@/views/gameProfile/open";
 import { ActivityType, activityIcon, isStreaming } from "@/views/members/activity";
 import { useStreamPreview } from "@/views/members/activity/ActivityRoom";
@@ -228,6 +229,7 @@ function VoicePreviewContent(props: PreviewProps) {
         {firstGame === a && !live && <AskToStreamButton channelId={channel.id} userId={user.id} close={close} />}
         {a.buttons?.length ? <ActivityButtons userId={user.id} activity={a} modal={false} current={valid} onAction={close} /> :
           playing && a.application_id && <ProfileGameActions activity={a} userId={user.id} applicationId={a.application_id} surface="popout" current={valid} onClose={close} />}
+        {playing && a.application_id && <ActivityGifts userId={user.id} gameId={a.application_id} />}
       </section>);
   }
   const content = !!(streaming || embedded.length || rows.length || request);

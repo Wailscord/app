@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
 import { Anchor, Button, Heading, Modal, Spinner, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, type MessageKey } from "@/i18n";
 import { BoostGemIcon, CircleErrorIcon } from "@/icons";
 import { api } from "@/stores/actions/messages";
@@ -72,7 +73,7 @@ function EndBoosts({ subscription, close }: { subscription: NitroSubscription; c
   return <Modal title={t("LZunzZ")} subtitle={t("FClXh9")} onClose={() => close(false)} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("oEAioF")}</Button>
     <Button variant="danger" submitting={busy} onClick={() => void run(async () => { await api("DELETE", `/users/@me/billing/subscriptions/${subscription.id}`); close(true); })}>{t("cY+Oob")}</Button>
-  </>}>{error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{t("5mlOCW")}</Text>}</Modal>;
+  </>}>{error && <InlineNotice type="critical" role="alert">{t("5mlOCW")}</InlineNotice>}</Modal>;
 }
 
 const unpaidStatuses: readonly number[] = [SubscriptionStatus.PAST_DUE, SubscriptionStatus.ACCOUNT_HOLD, SubscriptionStatus.BILLING_RETRY];

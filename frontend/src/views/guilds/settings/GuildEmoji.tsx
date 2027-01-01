@@ -1,7 +1,7 @@
 import { Fieldset } from "./fields";
-import { InlineNotice } from "@/views/settings/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Heading, Modal, Spinner, Text, Tooltip, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { CircleErrorIcon, FileDenyIcon, FileWarningIcon, SpeedometerIcon } from "@/icons";

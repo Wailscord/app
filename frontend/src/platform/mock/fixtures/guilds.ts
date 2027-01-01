@@ -593,6 +593,7 @@ const cafe = simpleGuild("cafe", 6, "Cozy Cafe", "cleo", ["me", "cleo", "iris", 
 const homelab = simpleGuild("homelab", 7, "Homelab", options.get("accountCredentials") === "removal-ready" ? "otto" : "me", ["me", "otto", "kai", "bram", "warden"], ["general", "hardware", "networking", "alerts"]);
 
 const linkedGame = options.get("linkedGame");
+if (options.get("ageGate") === "server-appeal") homelab.properties.nsfw_level = 3;
 if (linkedGame) {
   homelab.properties.experiments = { assignments: [[murmurhash3("2026-09-linked-guilds"), 1]] };
   setupLinkedGame(homelab, linkedGame);

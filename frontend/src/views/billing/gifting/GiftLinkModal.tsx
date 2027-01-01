@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Anchor, Button, Modal, Spinner, Text } from "@/components/common";
+import { Anchor, Button, Modal, Spinner } from "@/components/common";
 import { t } from "@/i18n";
 import type { CurrentUser } from "@/discord/types";
 import { errorText, isMock } from "@/platform/native";
@@ -21,10 +21,8 @@ function VerifyFirst({ user, close }: { user: CurrentUser; close: () => void }) 
     try { await resendVerificationEmail(user.id); setState("sent"); }
     catch (reason) { setState("idle"); setError(errorText(reason)); }
   }
-  return <Modal title={t("ivLUf/", { username: user.username })} subtitle={t("8Su18+")} size="small" onClose={close}
-    footer={<Button fullWidth disabled={state === "sent"} submitting={state === "sending"} onClick={() => void send()}>{t(state === "sent" ? "CMa9Rv" : "lm1UKt")}</Button>}>
-    {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-  </Modal>;
+  return <Modal title={t("ivLUf/", { username: user.username })} subtitle={t("8Su18+")} size="small" notice={error ? { message: error } : null} onClose={close}
+    footer={<Button fullWidth disabled={state === "sent"} submitting={state === "sending"} onClick={() => void send()}>{t(state === "sent" ? "CMa9Rv" : "lm1UKt")}</Button>} />;
 }
 
 export function GiftLinkModal({ code, close }: { code: string; close: () => void }) {

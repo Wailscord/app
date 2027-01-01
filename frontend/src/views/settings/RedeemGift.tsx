@@ -4,8 +4,6 @@ import { Button, Heading, Modal, Text, TextInput } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { GiftIcon } from "@/icons";
 import { t, tx } from "@/i18n";
-import { nameToSurrogate, surrogateToName } from "@/markdown/emoji";
-import { emojiImageURL } from "@/markdown/emojiImage";
 import { isMock } from "@/platform/native";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
 import { navigate } from "@/router";
@@ -17,15 +15,13 @@ import { DiscordAPIError } from "@/stores/actions/messages";
 import { giftClaimError, giftRejection, resolveInventoryGift, type GiftBilling, type GiftDetails, type GiftLookup } from "@/stores/actions/giftRedemption";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { assetURL } from "@/utils/cdn";
-import { snowflake } from "@/utils/snowflake";
-import { loadCatalog } from "@/views/audio/soundLibrary";
-import { useAudio } from "@/views/audio/media";
-import { playSoundboard, soundboardVolume } from "@/views/audio/soundPreview";
 import { GiftArt } from "@/views/billing/gifting/GiftOptions";
 import { GameCommerceReceipt } from "@/views/gameProfile/commerce/Checkout";
+import { fireConfetti } from "@/views/party/confetti";
 import { GameGiftClaim } from "./GameGiftClaim";
 import { RedeemGiftCard } from "./RedeemGiftCard";
 import { closeSettings } from "./store";
+import { emojiConfetti, useGiftSound, usePreloadedEmoji, type GiftEffects } from "./giftEffects";
 import { useStreamerMode } from "./streamerMode";
 import { Category } from "./ui";
 import "./giftInventory.css";
@@ -120,38 +116,16 @@ function giftCopy(gift: GiftDetails, step: string, custom: boolean, recipientDis
   return confirmGift(gift, custom);
 }
 
-function GiftBurst({ emojiName }: { emojiName?: string }) {
-  const emoji = emojiName && (surrogateToName(emojiName) ? emojiName : nameToSurrogate(emojiName));
-  const src = emoji && emojiImageURL(emoji);
-  return <div className="inventoryGiftBurst" aria-hidden>
-    {Array.from({ length: 12 }, (_, i) => <span key={i} style={{ transform: `rotate(${i * 30}deg)` }}>
-      {src ? <img src={src} width={24} height={24} alt="" /> : <i />}
-    </span>)}
-  </div>;
-}
-
-async function playGiftSound(session: PrivatePanelSession, id: string, controller: AbortController) {
-  function audible() {
-    session.assertCurrent();
-    const audio = useAudio.getState();
-    return !controller.signal.aborted && !audio.deafened && audio.outputVolume > 0 && soundboardVolume() > 0;
-  }
-  if (!audible()) return;
-  const { default_sounds } = await loadCatalog();
-  const sound = default_sounds.find((item) => item.sound_id === id && item.available !== false);
-  if (sound && sound.volume > 0 && audible()) await playSoundboard({ id, volume: sound.volume }, controller, audible);
-}
-
 interface AcceptGiftProps {
   session: PrivatePanelSession;
   result: Extract<GiftLookup, { kind: "gift" }>;
   close(): void;
-  custom?: { message: string; emojiName?: string; soundId?: string };
+  custom?: { message: string } & GiftEffects;
   onWrongAccount?(): void;
 }
 
 export function AcceptGift(props: AcceptGiftProps) {
-  return props.result.gift.gameItem ? <GameGiftClaim {...props} message={props.custom?.message} /> : <AcceptDiscordGift {...props} />;
+  return props.result.gift.gameItem ? <GameGiftClaim {...props} /> : <AcceptDiscordGift {...props} />;
 }
 
 function GiftPreview({ gift, step }: { gift: GiftDetails; step: string }) {
@@ -165,27 +139,26 @@ function GiftPreview({ gift, step }: { gift: GiftDetails; step: string }) {
 
 function AcceptDiscordGift({ session, result, close, custom, onWrongAccount }: AcceptGiftProps) {
   const user = useCurrentUser();
-  const reduced = useReducedMotion();
+  const content = useRef<HTMLDivElement>(null);
   const { gift } = result;
   const personalized = custom != null || gift.styled;
   const [stage, setStep] = useState(personalized && !gift.product ? "open" : "confirm");
   const [failure, setFailure] = useState<unknown>();
   const pending = useRef(false);
-  const audio = useRef<AbortController | null>(null);
   const denied = stage === "open" || stage === "confirm" ? giftClaimError(gift, user) : undefined;
   const step = denied ? "error" : stage;
   const reason = denied ?? failure;
   const owned = useLibraryStore(() => !!user && giftInLibrary(gift, user));
   const error = !reason ? undefined : owned ? tx("5zyz9y", { $link: (children, key) =>
     <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={openLibrary}>{children}</button> }) : giftRejection(reason);
-  const soundId = custom?.soundId;
+  const stopSound = useGiftSound(session, custom?.soundId, step === "confirm");
+  usePreloadedEmoji(custom?.emojiName);
+  const emojiName = custom?.emojiName, celebrate = step === "confirm" && gift.style != null;
   useEffect(() => {
-    if (step !== "confirm" || !snowflake(soundId)) return;
-    const controller = new AbortController();
-    audio.current = controller;
-    void playGiftSound(session, soundId, controller).catch(() => controller.abort());
-    return () => controller.abort();
-  }, [session, soundId, step]);
+    if (!celebrate) return;
+    if (emojiName) return emojiConfetti(content.current?.closest(".modalContainer"), emojiName);
+    fireConfetti(innerWidth / 2, innerHeight / 4, { count: 20, sizes: [14, 28] });
+  }, [celebrate, emojiName]);
 
   async function accept() {
     if (pending.current) return;
@@ -193,7 +166,6 @@ function AcceptDiscordGift({ session, result, close, custom, onWrongAccount }: A
       session.assertCurrent();
       if (step === "open") { setStep("confirm"); return; }
       pending.current = true;
-      audio.current?.abort();
       setStep("submitting");
       await result.accept();
       setStep("success");
@@ -216,14 +188,13 @@ function AcceptDiscordGift({ session, result, close, custom, onWrongAccount }: A
   const note = step !== "open" && !done && gift.senderId !== session.account ? custom?.message : undefined;
   const art = (!personalized || step !== "error") && <div className="inventoryGiftStage">
     <GiftPreview gift={gift} step={step} />
-    {personalized && step === "confirm" && !reduced && <GiftBurst emojiName={custom?.emojiName} />}
   </div>;
   return <Modal aria-label={title} size="small" onClose={close} dismissable={!busy} onClosing={() => {
     if (busy) return false;
     pending.current = true;
-    audio.current?.abort();
+    stopSound();
   }} className="inventoryGiftDialog">
-    <div className="inventoryGiftBody" data-personal={centered || undefined}>
+    <div ref={content} className="inventoryGiftBody" data-personal={centered || undefined}>
       {!centered && art}
       <Heading variant="heading-xs/semibold" className="inventoryGiftTitle">{step === "error" ? tx("JUvC0s") : title}</Heading>
       {body && (centered ? <Heading variant="heading-xs/semibold" className="inventoryGiftTitle">{body}</Heading> :

@@ -1,10 +1,11 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Anchor, Button, Field, InputWrapper, KeyCombo, Select, Switch, Text, Tooltip, cx, useEscapeLayer, useFieldIds } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { PlusSmallIcon, TrashIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { availableKeybindActions, defaultKeybinds, isBuiltInShortcut, isNavigationShortcut, isTabBinding, navigationShortcut, saveKeybinds, shortcutFromEvent, shortcutInUse, useKeybinds, type Keybind, type KeybindAction } from "@/keybinds";
 import { useChannelTabs } from "@/router/channelTabs";
-import { Category, InlineNotice } from "./ui";
+import { Category } from "./ui";
 import { VoiceKeybindTarget } from "./VoiceKeybindTarget";
 
 export function Recorder({ binding, onRecord, autoFocus = false }: { binding?: Keybind; onRecord: (shortcut: string) => void; autoFocus?: boolean }) {

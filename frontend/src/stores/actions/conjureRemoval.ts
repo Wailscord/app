@@ -14,7 +14,8 @@ import { privatePanelSession, type PrivatePanelSession } from "./privatePanelSes
 export type RemovalSource =
   | { kind: "integration"; row: AppIntegration; apps: ReadonlyMap<string, AppIntegration> }
   | { kind: "channel"; channel: Channel }
-  | { kind: "kick"; botId: string; canKick(): boolean };
+  | { kind: "kick"; botId: string; canKick(): boolean }
+  | { kind: "project"; applicationId: string };
 
 export interface ProjectRemoval {
   guildName: string;
@@ -28,12 +29,19 @@ export interface ProjectRemoval {
 }
 
 const previewSuffix = " (Preview)";
+export function canRemoveProjectApp(guildId: string, applicationId: string): boolean {
+  const guild = getGuild(guildId);
+  return !!guild && (can(Permissions.MANAGE_GUILD, guild) ||
+    can(Permissions.KICK_MEMBERS, guild) && canManageApp(guildId, { id: applicationId, name: "", bot: getUser(applicationId) }));
+}
+
 const stale = () => new DOMException("The installation changed", "AbortError");
 
 function authorized(guildId: string, source: RemovalSource) {
   if (!isJoinedGuild(guildId) || !canViewGuildContent(guildId)) return false;
   switch (source.kind) {
     case "integration": return source.apps.get(source.row.application.id) === source.row && snowflake(source.row.id) && canManageApp(guildId, source.row.application);
+    case "project": return canRemoveProjectApp(guildId, source.applicationId);
     case "kick": return getUser(source.botId)?.bot && source.canKick();
     case "channel": {
       const channel = getChannel(source.channel.id);
@@ -94,6 +102,7 @@ export async function prepareAppRemoval(guildId: string, source: RemovalSource, 
   let id: string | undefined;
   if (source.kind === "integration") id = source.row.application.id;
   else if (source.kind === "channel") id = source.channel.application_id;
+  else if (source.kind === "project") id = source.applicationId;
   else {
     id = source.botId;
     for (const { application } of apps.values()) if (application.bot?.id === source.botId) id = application.id;
@@ -140,6 +149,7 @@ export async function prepareAppRemoval(guildId: string, source: RemovalSource, 
         return session.request("POST", `/conjure/projects/${project}/unpublish`, { guild_id: guildId, also_remove_preview_bot: true });
       }
       if (isPreview) {
+        if (source.kind === "project") throw stale();
         const path = source.kind === "kick" ? `members/${source.botId}` : `integrations/${source.row.id}`;
         return session.request("DELETE", `/guilds/${guildId}/${path}`);
       }

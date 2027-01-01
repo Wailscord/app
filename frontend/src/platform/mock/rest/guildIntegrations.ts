@@ -7,6 +7,7 @@ import { createNonce } from "@/utils/snowflake";
 import { dispatch } from "../emitter";
 import { G, type GuildFixture, voiceAppBot } from "../fixtures/guilds";
 import { pixelRoleConnection } from "../fixtures/profileApps";
+import { projectId } from "../fixtures/linkDemos";
 import { ME, projectBots, U } from "../fixtures/users";
 import { channelPermissions, guildPermissions, visibleGuild } from "../permissions";
 import type { MockState } from "../state";
@@ -19,7 +20,6 @@ import { removeCommandPermissions } from "./integrationCommands";
 import { addMockRole, removeMockRole } from "./roles";
 import { deleteMockChannel } from "./threads";
 
-export const projectId = "1400000000000000651";
 
 const roleLinks = new URLSearchParams(globalThis.location?.search).has("roleLinks");
 const sessions = new WeakMap<MockState, Map<string, AppIntegration[]>>();

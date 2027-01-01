@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Anchor, Button, Clickable, Heading, Spinner, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx } from "@/i18n";
 import { CheckmarkLargeIcon, ChevronSmallDownIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, ChevronSmallUpIcon, GiftIcon, NitroWheelIcon, OrbsIcon, ShopIcon, XSmallIcon } from "@/icons";
 import { openContentLink } from "@/markdown/links";
@@ -18,7 +19,7 @@ import { openReceiptDownload } from "@/views/billing/ReceiptDownload";
 import { AppIcon } from "@/views/discoverApps/AppCard";
 import { gatewayName } from "@/views/nitroSubscription/model";
 import { GameItemInfo, GuildProductBenefits, GuildProductRows, useListing } from "./ReceiptProducts";
-import { Category, InlineNotice } from "./ui";
+import { Category } from "./ui";
 import "./purchaseHistory.css";
 
 const PAGE = 10;

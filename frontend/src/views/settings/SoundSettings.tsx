@@ -1,5 +1,6 @@
 import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { Anchor, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { refreshed } from "@/stores/copyRefresh";
 import { t, tx, type MessageKey, type TagHandler } from "@/i18n";
 import { BellIcon, MicrophoneIcon } from "@/icons";
@@ -14,7 +15,7 @@ import { collapsedSubtitle } from "./collapsed";
 import { useSettingsNavigation } from "./navigation";
 import { RowQuery } from "./search";
 import { useStreamerMode } from "./streamerMode";
-import { Accordion, Category, Divider, InlineNotice, NavigatorSetting, RelatedSettings, ToggleSetting } from "./ui";
+import { Accordion, Category, Divider, NavigatorSetting, RelatedSettings, ToggleSetting } from "./ui";
 
 type SoundRow = readonly [AlertSound, MessageKey];
 const messages: SoundRow[] = [[MESSAGE_SOUND, "jD1qzM"], [SELECTED_CHANNEL_SOUND, "TzjwV9"], [RING_SOUND, "XBrJT6"]];

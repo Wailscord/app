@@ -39,9 +39,6 @@
   .squadDescription { padding-inline-end: 0; border-inline-end: 0; border-bottom: 1px solid var(--border-muted); }
   .squadSeats { padding-inline-start: 0; }
 }
-.squadPerks { display: grid; gap: 8px; padding: 0; }
-.squadPerks li { display: flex; gap: 12px; align-items: center; color: var(--text-strong); }
-.squadPerks svg { color: var(--premium-nitro-pink-light); }
 .squadPicker .modalActionBarTrailing { width: 100%; }
 .squadSearch, .squadSearch > button { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .squadSearch > div { flex: 1 1 112px; }

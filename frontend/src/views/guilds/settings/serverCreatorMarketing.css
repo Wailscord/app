@@ -3,8 +3,8 @@
 .creatorCall { align-items: center; display: flex; flex-direction: column; padding: 24px 40px; }
 .creatorCall > h2 + [data-text-variant] { margin: 12px 0 24px; }
 .creatorCall > .checkboxOption { margin-bottom: 24px; text-align: start; }
-.creatorCall > .settingsInlineNotice { text-align: start; width: 100%; }
-.creatorCall > .button + .settingsInlineNotice { margin-top: 24px; }
+.creatorCall > .inlineNotice { text-align: start; width: 100%; }
+.creatorCall > .button + .inlineNotice { margin-top: 24px; }
 .creatorMarketing > section > .formDivider { margin: 32px auto; }
 .creatorMarketing > section > h2 { margin-bottom: 24px; }
 .creatorSteps { background: var(--background-mod-normal); border-radius: 8px; display: flex; gap: 24px; margin-bottom: 24px; padding: 24px; }

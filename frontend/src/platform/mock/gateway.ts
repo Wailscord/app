@@ -4,6 +4,7 @@ import { murmurhash3 } from "@/utils/murmurhash";
 import { Permissions, hasPermission, parsePermissions } from "@/utils/permissions";
 import { compareIds } from "@/utils/snowflake";
 import { locationPath } from "./app";
+import { consoleCommand } from "./console";
 import { dispatch, later } from "./emitter";
 import { busyChannelInterval, nextBusyMessage } from "./fixtures/busyChannel";
 import { G, GUILDS, voiceMode, type GuildFixture } from "./fixtures/guilds";
@@ -26,6 +27,7 @@ interface Subscription {
 }
 
 interface GatewayData {
+  payload?: { type: string; self_mute?: boolean; self_deaf?: boolean };
   subscriptions?: Record<string, Subscription>;
   guild_id?: string | string[];
   guild_ids?: string[];
@@ -155,6 +157,7 @@ export function gatewaySend(op: number, data: unknown): void {
     if (state.channel_id != null) guild.voiceStates.push(state);
     dispatch("VOICE_STATE_UPDATE", state);
   }
+  if (op === 29 && d.payload) consoleCommand(d.payload);
   if (op === 28) {
     const messages = mockState().messages;
     dispatch("FORUM_UNREADS", { guild_id: d.guild_id, channel_id: d.channel_id, permission_denied: false,

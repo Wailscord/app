@@ -1,3 +1,4 @@
+import { captchaChallenge, captchaEnabled } from "../captcha";
 import { ChannelType, RelationshipType, type Channel, type UserGuildSettings } from "@/discord/types";
 import { canStyleTyping, readTypingStyle } from "@/discord/typingStyle";
 import { isListedConversation } from "@/stores/channel";
@@ -86,6 +87,7 @@ function relationship(r: Req, s: MockState) {
   const id = r.params[0];
   const user = USERS.get(id);
   if (user == null) return notFound("User");
+  if (r.method === "PUT" && captchaEnabled() && !r.captcha) return { status: 400, body: captchaChallenge() };
   const found = s.relationships.find((x) => x.id === id);
   if (r.method === "DELETE") {
     s.relationships = s.relationships.filter((x) => x.id !== id);

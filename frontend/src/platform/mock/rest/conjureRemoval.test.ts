@@ -7,7 +7,7 @@ import { projectBots } from "../fixtures/users";
 import { gatewaySend } from "../gateway";
 import type { MemberListUpdate } from "../memberList";
 import { mockState } from "../state";
-import { projectId } from "./guildIntegrations";
+import { projectId } from "../fixtures/linkDemos";
 
 vi.hoisted(() => { vi.stubGlobal("location", new URL("https://localhost/?mock&stage=connected&integrations=admin&conjure=restricted")); });
 vi.mock("@/platform/native", () => ({ proxied: (url: string) => url }));

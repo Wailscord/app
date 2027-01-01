@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState, type RefObject } from "react";
 import { Button, ContextMenu, MenuRadioItem, Popout, SearchBar, Switch, Text, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, ShieldLockIcon } from "@/icons";
@@ -18,7 +19,7 @@ import { useSettingsNavigation } from "./navigation";
 import { settingError, useProto } from "./prefs";
 import { RegisteredGamesLink } from "./RegisteredGamesLink";
 import { ServerIcon } from "./ServerIcon";
-import { Category, InlineNotice, NavigatorSetting, Panel, RadioSetting, RelatedSettings, StackedIcons } from "./ui";
+import { Category, NavigatorSetting, Panel, RadioSetting, RelatedSettings, StackedIcons } from "./ui";
 import "./activityPrivacy.css";
 
 const folded = 10;

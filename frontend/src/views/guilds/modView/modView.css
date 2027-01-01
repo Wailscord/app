@@ -71,10 +71,16 @@
   overflow: hidden;
   position: absolute;
 }
-@keyframes mod-panel-forward { from { transform: translateX(calc(100% + 12px)); } }
-@keyframes mod-panel-back { from { transform: translateX(calc(-100% - 12px)); } }
-@keyframes mod-panel-fade { from { opacity: 0; } }
-.reduce-motion .modPanel { animation-name: mod-panel-fade !important; }
+.full-motion .modPanel { transition-property: transform; }
+.full-motion .modPanel[data-to="left"] { transform: translateX(calc(-100% - 12px)); }
+.full-motion .modPanel[data-to="right"] { transform: translateX(calc(100% + 12px)); }
+.reduce-motion .modPanel { transition-property: opacity; }
+.reduce-motion .modPanel[data-to] { opacity: 0; }
+@starting-style {
+  .full-motion .modPanel[data-from="left"] { transform: translateX(calc(-100% - 12px)); }
+  .full-motion .modPanel[data-from="right"] { transform: translateX(calc(100% + 12px)); }
+  .reduce-motion .modPanel[data-from] { opacity: 0; }
+}
 .modHeader {
   align-items: center;
   background-color: color-mix(in oklab, var(--background-base-lower), transparent 20%);

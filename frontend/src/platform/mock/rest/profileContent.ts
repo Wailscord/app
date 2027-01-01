@@ -203,6 +203,7 @@ export const profileContentRoutes: Route[] = [
     const username = r.params[0] === ME.id ? ME.username : "nova";
     return ok({ identities: [{ application_id: game.applicationId, profile: { username, data: { primary: { wins: 12 } } } }] });
   } },
+  { method: "POST", pattern: /^\/applications\/(\d+)\/widget\/refresh$/, matches: (r) => r.params[0] === game.applicationId, handler: () => ok(null, 202) },
   { method: "GET", pattern: /^\/applications\/(\d+)\/widget-configs$/, matches: (r) => r.params[0] === game.applicationId,
     handler: () => ok([config]) },
 ];

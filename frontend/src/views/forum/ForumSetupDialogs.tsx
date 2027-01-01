@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Checkbox, Modal, Text, TextButton, TextInput, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Channel, Role } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { getChannel, getSortedRoles } from "@/stores";
@@ -134,7 +135,7 @@ function RecommendedTags({ channel, close }: { channel: Channel; close(): void }
     <Button variant="secondary" onClick={close} disabled={busy}>{t("ETE/oC")}</Button>
     <Button onClick={() => void save()} submitting={busy}>{t("R3BPH+")}</Button>
   </>}>
-    {error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
     <div className="forumTags forumGuide-tags">
       {recommended.map((name) => {
         const added = existing.has(name);

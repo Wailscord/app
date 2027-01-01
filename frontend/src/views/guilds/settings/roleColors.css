@@ -46,7 +46,7 @@
 }
 .guildStyleThumbnail .chatMessage { width: 255px; padding-block: 0; margin: 0; }
 .guildRoleEditor .officialPreview { flex: none; }
-.guildRoleEditor .chatMessage .username[data-username-has-gradient], .guildStyleMagic {
+.guildRoleEditor .chatMessage .username[data-username-has-gradient], .guildStyleMagic, .boostSample .username {
   position: relative;
   isolation: isolate;
   background-clip: text;
@@ -54,8 +54,8 @@
   -webkit-text-fill-color: transparent;
 }
 .guildRoleEditor .officialSample.theme-light .chatMessage .username[data-username-has-gradient],
-.theme-light .guildStyleThumbnail .username[data-username-has-gradient] { --role-preview-brightness: .85; }
-.guildStyleThumbnail .username[data-username-has-gradient]::after, .guildStyleMagic::after {
+.theme-light .guildStyleThumbnail .username[data-username-has-gradient], .theme-light .boostSample .username { --role-preview-brightness: .85; }
+.guildStyleThumbnail .username[data-username-has-gradient]::after, .guildStyleMagic::after, .boostSample .username::after {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -68,7 +68,7 @@
 @keyframes guildRoleGradient { to { background-position: 100px center; } }
 @media (prefers-reduced-motion: no-preference) {
   .guildStyleThumbnail .guildRoleMotion, .guildRoleEditor .officialSample:hover .guildRoleMotion,
-  .full-motion .guildStyleMagic { animation: guildRoleGradient 1.5s linear infinite; }
+  .full-motion .boostSample .guildRoleMotion, .full-motion .guildStyleMagic { animation: guildRoleGradient 1.5s linear infinite; }
 }
 .guildStyleNotice { padding: 8px 16px; background: var(--background-mod-subtle); }
 .guildStyleUnlock {

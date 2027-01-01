@@ -1,9 +1,8 @@
 import { Children, Fragment, isValidElement, useContext, type ComponentType, type ReactNode } from "react";
 import { RowQuery, useSettingVisible, VisibleCategories } from "./search";
 import { t } from "@/i18n";
-import { FEEDBACK_LABELS } from "@/components/common/Notice";
 import { Button, Field, RadioGroup, Scroller, Select, Slider, Switch, Text, Heading, useFieldIds, useSettledChange, cx, type ButtonVariant, type RadioOption, type SelectOption } from "@/components/common";
-import { ChevronLargeRightIcon, ChevronLargeUpIcon, CircleErrorIcon, CircleInformationIcon, WarningIcon, XSmallIcon, type IconProps } from "@/icons";
+import { ChevronLargeRightIcon, ChevronLargeUpIcon, type IconProps } from "@/icons";
 import "./ui.css";
 
 export function Panel({ children, decoration, sticky = false }: { children: ReactNode; decoration?: ReactNode; sticky?: boolean }) {
@@ -332,30 +331,6 @@ export function Card({ header, children }: { header?: ReactNode; children?: Reac
 
 export function Divider() {
   return <div className="settingsDivider" role="separator" />;
-}
-
-interface NoticeAction { text: string; disabled?: boolean; onClick(): void }
-
-const NOTICE_ICONS = { info: CircleInformationIcon, warning: WarningIcon, critical: CircleErrorIcon };
-
-export function InlineNotice({ type = "info", title, action, trailing, role = type === "warning" ? "status" : "note", onDismiss, children }: {
-  type?: "info" | "warning" | "critical"; title?: ReactNode; action?: NoticeAction; trailing?: ReactNode; role?: "status" | "note" | "alert"; onDismiss?(): void; children: ReactNode;
-}) {
-  const Icon = NOTICE_ICONS[type];
-  return <div className="settingsInlineNotice" role={role}>
-    <div className="settingsInlineNoticeBody" data-type={type}>
-      <div className="settingsInlineNoticeCopy">
-        <Icon size="xs" color={`var(--icon-feedback-${type})`} role="img" aria-label={t(FEEDBACK_LABELS[type])} />
-        <div className="settingsInlineNoticeText">
-          {title != null && <Text variant="body-sm/semibold" color="text-strong">{title}</Text>}
-          <Text variant="body-sm/normal" color="text-strong">{children}</Text>
-        </div>
-      </div>
-      {action && <Button size="small" variant="secondary" disabled={action.disabled} onClick={action.onClick}>{action.text}</Button>}
-      {trailing}
-      {onDismiss && <Button size="small" variant="icon-only" icon={XSmallIcon} aria-label={t("WAI6xu")} onClick={onDismiss} />}
-    </div>
-  </div>;
 }
 
 export function SettingsSection({ title, description, children }: { title: ReactNode; description?: ReactNode; children: ReactNode }) {

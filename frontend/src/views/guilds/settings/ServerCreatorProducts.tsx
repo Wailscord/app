@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, ContextMenu, MenuItem, MenuSeparator, Modal, Text, type MenuPosition } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx } from "@/i18n";
 import { CircleErrorIcon, DownloadIcon, ImageFileIcon, LinkIcon, MoreVerticalIcon, PencilIcon, PlusSmallIcon, SparklesIcon } from "@/icons";
 import { showToast } from "@/extensions/registry";
@@ -9,7 +10,6 @@ import { productOrder, type CreatorProduct } from "@/stores/actions/serverCreato
 import { productActions } from "@/stores/actions/serverCreatorProductsActions";
 import { useRole } from "@/stores/guild";
 import { billingMoney } from "@/views/billing/data";
-import { InlineNotice } from "@/views/settings/ui";
 import { ControlField } from "./fields";
 import { ProductEditor } from "./ServerCreatorProductsEditor";
 import { productImage, productType } from "./ServerCreatorProductsFields";

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Anchor, Button, Modal, NewBadge, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t, tx, type TagHandler } from "@/i18n";
 import { ChevronSmallRightIcon, ShieldUserIcon, UserCircleIcon } from "@/icons";
 import { ageGroupControls, assignedAgeReset } from "@/stores/actions/ageGroup";
@@ -11,7 +12,7 @@ import { useCountryCode, useCurrentUser, useUserStore } from "@/stores/user";
 import { AgeVerification } from "@/views/familyCenter/AgeVerification";
 import { settingError } from "./prefs";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { ControlItem, IconDecoration, InlineNotice } from "./ui";
+import { ControlItem, IconDecoration } from "./ui";
 
 export const ageHelp = "https://support.discord.com/hc/articles/30326565624343";
 export const ageBlog = "https://discord.com/blog/safer-for-teens-same-discord-for-adults";

@@ -1,10 +1,11 @@
 import { RadioGroup } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { isThread, useCurrentUser } from "@/stores";
 import { channelVisibilityLocked, useAccess } from "@/stores/channelAccess";
 import type { channelSettingsForm, ChannelDraft } from "@/stores/actions/channelSettings";
-import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { ControlField } from "./settings/fields";
 
 export function ChannelVisibility({ channel, form, change, disabled }: {

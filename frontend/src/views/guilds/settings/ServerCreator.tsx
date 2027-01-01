@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, ConfirmModal, Heading, Spinner, TabBar, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { Guild } from "@/discord/types";
 import { t, tx, type MessageKey } from "@/i18n";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
@@ -10,7 +11,6 @@ import { creatorSession, loadCreatorData, shopPreview } from "@/stores/actions/s
 import { creatorTeamsUrl } from "@/stores/actions/serverCreatorPayments";
 import { getRole } from "@/stores/guild";
 import { tiersComplete, useTierDrafts } from "@/stores/tierDrafts";
-import { InlineNotice } from "@/views/settings/ui";
 import { SetupProgress, SetupStep, SetupToggle } from "./SetupSteps";
 import ServerCreatorBasic from "./ServerCreatorBasic";
 import ServerCreatorEmoji from "./ServerCreatorEmoji";

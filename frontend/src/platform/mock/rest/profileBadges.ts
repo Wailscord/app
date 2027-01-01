@@ -42,6 +42,9 @@ function catalog(state: MockState) {
     { badge_id: 12, name: "Server Booster", owned: false, is_earnable: true, description: "Boost a server.", tiers: [], simple_icon_url: icon("1f48e") },
     { badge_id: 16, name: "Orbs", owned: false, is_earnable: true, description: "Orbs Shop", tiers: [], simple_icon_url: icon("1f52e") },
   ];
+  if (new URLSearchParams(globalThis.location?.search).has("void")) badges.push({ badge_id: 23, name: "The Void", owned: false, is_earnable: true, simple_icon_url: icon("1f573"),
+    description: "Throw Orbs into The Void.", next_tier: 1, tiers: ([[1, "1f311"], [25, "1f312"], [100, "1f313"], [250, "1f314"], [1000, "1f315"]] as const).map(([threshold, moon], i) => ({ key: i + 1, name: `Void ${["I", "II", "III", "IV", "V"][i]}`, owned: false,
+      simple_icon_url: icon(moon), milestone_text: `${threshold} Orbs`, requirements: [{ threshold }] })) });
   catalogs.set(state, badges);
   return badges;
 }

@@ -1,3 +1,4 @@
+import { consoleAccounts } from "../console";
 import { connectionDetails, type AuthorizationData, type ConnectionData } from "@/discord/connections";
 import { dispatch, later } from "../emitter";
 import { accounts as accountsFixture, CROWD } from "../fixtures/users";
@@ -19,6 +20,14 @@ interface Connections {
 
 const sessions = new WeakMap<MockState, Connections>();
 
+let passState = Number(new URLSearchParams(globalThis.location?.search).get("gamePass"));
+const activation = (redirect: boolean) => ok({ perk: 1, state: passState, entitlement_id: null, redirect: redirect ? { url: "https://play.example.invalid/redeem" } : null });
+const partnerPassRoutes: Route[] = [
+  { method: "GET", pattern: /^\/users\/@me\/partner-perks\/1\/activation-status$/, handler: () => passState ? activation(false) : fail(404, 10138, "Unknown partner activation") },
+  { method: "POST", pattern: /^\/users\/@me\/partner-perks\/1$/, handler: () => { passState = 2; return activation(true); } },
+  { method: "DELETE", pattern: /^\/users\/@me\/partner-perks\/1$/, handler: () => { passState = 6; return noContent(); } },
+];
+
 export function mockConnections(s: MockState, params?: URLSearchParams): Connections {
   const existing = sessions.get(s);
   if (existing) return existing;
@@ -30,6 +39,7 @@ export function mockConnections(s: MockState, params?: URLSearchParams): Connect
   const accounts: (ConnectionData & { two_way_link: boolean; integrations: unknown[] })[] = [
     { type: "github", id: "4242424", name: "wren-dev", verified: true, visibility: 1, friend_sync: false, show_activity: true, metadata_visibility: 1, metadata: { created_at: "2018-04-14T20:28:37" }, two_way_link: false, revoked: false, integrations: [] },
     { type: "spotify", id: "wrenlistens", name: "Wren", verified: true, visibility: 1, friend_sync: true, show_activity: true, metadata_visibility: 0, two_way_link: false, revoked: false, integrations: [] },
+    ...consoleAccounts(),
   ];
   const { application } = pixelRoleConnection(accountsFixture.me.username);
   const connections: Connections = {
@@ -187,6 +197,7 @@ function changeConnection(req: Req, s: MockState) {
 }
 
 export const connectionRoutes: Route[] = [
+  ...partnerPassRoutes,
   { method: "GET", pattern: /^\/users\/@me\/connections$/, handler: privateConnections },
   { method: "GET", pattern: /^\/friend-suggestions$/, handler: suggestions },
   { method: "DELETE", pattern: /^\/friend-suggestions\/(\d+)$/, handler: ignoreSuggestion },

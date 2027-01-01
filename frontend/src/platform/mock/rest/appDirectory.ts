@@ -13,7 +13,8 @@ import { fail, isRecord, noContent, notFound, ok, q1, type Handler, type Req, ty
 import { mockConnections } from "./connections";
 import { offlineBillingFailure, offlinePurchase, purchaseQuote, sandboxAccess } from "./gameCommerce";
 import { savedPaymentInitializationError } from "./paymentSources";
-import { installMockApp, projectId } from "./guildIntegrations";
+import { closedProjectApp, projectId } from "../fixtures/linkDemos";
+import { installMockApp } from "./guildIntegrations";
 
 const entertainment = { id: 4, name: "Entertainment" }, games = { id: 6, name: "Games" }, community = { id: 8, name: "Moderation & Tools" };
 const social = { id: 9, name: "Social" }, utility = { id: 10, name: "Utilities" };
@@ -343,6 +344,7 @@ export const appDirectoryRoutes: Route[] = [
     for (const bot of projectBots) if (ids.has(bot.id)) records.push(projectApplication(bot));
     for (const id of ids) {
       const row = index.get(id);
+      if (id === closedProjectApp && projectBots.length) records.push({ id, name: "Closed beta", conjure_project_id: "1400000000000000652" });
       if (row) records.push(row === pixel && restriction === "public-restricted" ? { ...row, content_classification: adultContent } : row);
     }
     return ok(records);

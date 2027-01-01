@@ -19,6 +19,8 @@ import { setForumGuideHidden, useForumGuideHidden } from "@/stores/forumGuide";
 import { useConversationAccess } from "@/stores/conversations";
 import { toggleHighlighting, useHighlighting } from "@/views/chat/conversations/visibility";
 import { toggleTopics, useCanShowSummaries, useTopicsVisible } from "@/stores/summaries";
+import { useWebLabel } from "@/stores/webPresence";
+import { WebPresenceLabel } from "@/views/webPresence/WebPresenceLabel";
 import { privateChannelName } from "@/utils";
 import { useInterview } from "@/views/chat/interview";
 import { DirectSafety } from "@/views/chat/safety/DirectSafety";
@@ -64,14 +66,19 @@ function TopicModal({ channel, onClose }: { channel: Channel; onClose: () => voi
     {channel.linked_lobby?.application_id && <LinkedTopic applicationId={channel.linked_lobby.application_id} />}</Modal>;
 }
 
-function Topic({ channel }: { channel: Channel }) {
+function Topic({ channel, bar }: { channel: Channel; bar?: boolean }) {
   const [open, setOpen] = useState(false);
   const nodes = useMemo(() => parseTopic(channel.topic ?? ""), [channel.topic]);
   const linked = channel.linked_lobby != null;
   if (!channel.topic && !linked) return null;
-  return <><div className={linked ? "topicBar" : "dot"} /><Clickable className="topic expandable" aria-label={t("mKwsSp")}
+  return <><div className={linked || bar ? "topicBar" : "dot"} /><Clickable className="topic expandable" aria-label={t("mKwsSp")}
     onContextMenu={(event) => openContextMenu(event, (close) => <ChannelContextMenu channel={channel} includeTopic onClose={close} />)} onClick={(e) => { if (!(e.target instanceof Element) || e.target.closest("a,.mention,.emojiContainer") == null) setOpen(true); }}><span className="body-sm/medium">{channel.topic ? <Markdown nodes={nodes} channelId={channel.id} guildId={channel.guild_id} /> : t("XJVlf/")}</span></Clickable>
     {open && <TopicModal channel={channel} onClose={() => setOpen(false)} />}</>;
+}
+
+function ChannelDetails({ channel }: { channel: Channel }) {
+  const web = useWebLabel(channel);
+  return <>{web && <WebPresenceLabel channel={channel} />}<Topic channel={channel} bar={web} /></>;
 }
 
 function TopicButton({ channel }: { channel: Channel }) {
@@ -129,7 +136,7 @@ function HeaderTitle({ channel, icon, voiceChat }: ChannelHeaderProps) {
     {channel.type === ChannelType.GUILD_VOICE && <CallVerifiedShield channelId={channel.id} />}
     {call && <div className="callHeaderTitle" ref={call.title} />}
     {!phone && channel.type === ChannelType.GUILD_ANNOUNCEMENT && <FollowChannel key={channel.id} channel={channel} />}
-    {voiceChat?.full ? <Button size="small" variant="secondary" onClick={() => voiceChat.showChat?.(false)}>{t("vLgj1J")}</Button> : !phone && <Topic channel={channel} />}
+    {voiceChat?.full ? <Button size="small" variant="secondary" onClick={() => voiceChat.showChat?.(false)}>{t("vLgj1J")}</Button> : !phone && <ChannelDetails channel={channel} />}
   </div>;
 }
 

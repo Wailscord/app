@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Clickable, ConfirmModal, cx, Heading, Modal, RadioGroup, Select, Text, TextArea, TextInput, TextButton } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { ChannelType, type Channel } from "@/discord/types";
 import { CalendarIcon, LocationIcon, StageIcon, StageLockIcon, VoiceLockIcon, VoiceNormalIcon } from "@/icons";
 import { t, tx } from "@/i18n";
@@ -23,7 +24,6 @@ import { openModal } from "@/views/menus/shared";
 import { CopyField } from "@/views/guilds/settings/CopyField";
 import { ControlField } from "@/views/guilds/settings/fields";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
-import { InlineNotice } from "@/views/settings/ui";
 import { StageWarningNotice } from "@/views/stage/StageWarning";
 import { EventPreview } from "./GuildEvents";
 import { EventSchedule } from "./EventSchedule";

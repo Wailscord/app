@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Browser } from "@wailsio/runtime";
 import { Button, Modal, Spinner, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { api, DiscordAPIError } from "@/stores/actions/messages";
 import { isMock, proxied } from "@/platform/native";
@@ -9,7 +10,6 @@ import { refreshAgeVerificationResult, type watchGuardianAge } from "@/stores/ac
 import { refreshed } from "@/stores/copyRefresh";
 import { useFamilyCenter } from "@/stores/familyCenter";
 import { t, tx } from "@/i18n";
-import { InlineNotice } from "@/views/settings/ui";
 import { FamilyError } from "./shared";
 import { IdCardIcon, VideoSelfieIcon, CreditCardIcon, GoogleNeutralIcon, KeyIcon, UnknownGameIcon, ChevronSmallRightIcon, LinkExternalSmallIcon } from "@/icons";
 import { showToast } from "@/extensions/registry";

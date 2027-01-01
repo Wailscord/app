@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type MouseEvent, type ReactNode } from "react";
 import { Avatar, Button, Checkbox, ContextMenu, FormDivider, Modal, openContextMenu, SearchBar, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { CheckmarkLargeIcon, IdIcon, LockIcon, TextIcon, TrashIcon, XSmallIcon } from "@/icons";
 import { t } from "@/i18n";
 import { searchGuildMembers } from "@/stores/actions/composer";
@@ -20,7 +21,6 @@ import { displayName, userTag } from "@/utils/names";
 import { Permissions } from "@/utils/permissions";
 import { compareIds } from "@/utils/snowflake";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
-import { InlineNotice } from "@/views/settings/ui";
 import { ChannelIcon } from "../ChannelIcon";
 import { copyText } from "@/views/menus/shared";
 import { RoleMark } from "./Directory";

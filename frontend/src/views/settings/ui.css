@@ -313,82 +313,8 @@
   padding: var(--space-12) var(--space-16);
 }
 
-.settingsInlineNotice {
-  container: settings-inline-notice / inline-size;
-  width: 100%;
-}
-
-.settingsStack > .settingsInlineNotice:first-child {
+.settingsStack > .inlineNotice:first-child {
   margin-bottom: var(--space-xs);
-}
-
-.settingsInlineNoticeBody {
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  padding: var(--space-12);
-}
-
-.settingsInlineNoticeBody[data-type="info"] {
-  background: var(--background-feedback-mod-info);
-  border: 1px solid var(--inlinenotice-border-info);
-}
-
-.settingsInlineNoticeBody[data-type="warning"] {
-  background: var(--background-feedback-mod-warning);
-  border: 1px solid var(--inlinenotice-border-warning);
-}
-
-.settingsInlineNoticeBody[data-type="critical"] {
-  background: var(--background-feedback-mod-critical);
-  border: 1px solid var(--inlinenotice-border-critical);
-}
-
-.settingsInlineNoticeText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.settingsInlineNoticeCopy {
-  display: flex;
-  font-size: 14px;
-  gap: var(--space-8);
-  line-height: 18px;
-  min-width: 0;
-}
-
-.settingsInlineNoticeCopy > svg {
-  flex: none;
-  height: 1lh;
-}
-
-.settingsInlineNoticeCopy :is(a, .anchor) {
-  color: currentColor;
-  text-decoration: underline;
-}
-
-.settingsInlineNoticeBody > .button {
-  align-self: flex-start;
-  margin-inline-start: 24px;
-}
-
-@container settings-inline-notice (width >= 424px) {
-  .settingsInlineNoticeBody {
-    flex-direction: row;
-  }
-
-  .settingsInlineNoticeCopy {
-    align-self: center;
-    flex: 1;
-  }
-
-  .settingsInlineNoticeBody > .button {
-    flex: none;
-    margin-inline-start: 0;
-  }
 }
 
 .settingsSectionBlock {

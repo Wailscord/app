@@ -1,4 +1,4 @@
-import type { Channel, CurrentUser, Message, User, VoiceState } from "@/discord/types";
+import type { CurrentUser, Message, User, VoiceState } from "@/discord/types";
 import type { CallState } from "@/stores/normalize";
 import { expired } from "@/stores/userSettings";
 import { channelActivity, liveOrbit, orbitApp } from "./fixtures/channelActivity";
@@ -35,7 +35,9 @@ export const soundboardEchoes = channelOptions.has("echo");
 if (soundboardEchoes) loungeExperiments.push(murmurhash3(echoRollout));
 if (channelOptions.has("appChannel")) loungeExperiments.push(murmurhash3("2026-07-app-channels"));
 if (channelOptions.has("gameInvites")) loungeExperiments.push(murmurhash3("2026-06-game-invites-channel"));
-if (channelOptions.has("pinot")) loungeExperiments.push(murmurhash3("2026-10-pinot-admin"), murmurhash3("2026-10-pinot-channel-discoverable"));
+if (channelOptions.has("pinot")) {
+  for (const name of ["admin", "channel-discoverable", "summary-management", "member-notice"]) loungeExperiments.push(murmurhash3(`2026-10-pinot-${name}`));
+}
 if (projectBots.length) loungeExperiments.push(murmurhash3("2026-07-vibegrations-guild"));
 if (officialMessages) loungeExperiments.push(murmurhash3("2026-03_guild_official_messages"));
 
@@ -128,7 +130,7 @@ function passthrough(ageGates: number, requestPreview: string | null): Record<st
     broadcaster_user_ids: [],
     geo_ordered_rtc_regions: ["rotterdam", "frankfurt", "london", "madrid", "milan"],
     ad_personalization_toggles_disabled: false,
-    swp_message_promotion_locked: !settingsScenarios.includes("web"),
+    swp_message_promotion_locked: !settingsScenarios.includes("web") && !channelOptions.has("pinot"),
     swp_message_promotion_default_opted_out: true,
     v: 9,
   };
@@ -186,6 +188,10 @@ export function desktopSession(s: MockState) {
 function composerAssignments(assignments: number[][], query: URLSearchParams) {
   if (query.get("chatBar") === "custom") assignments.push([murmurhash3("2026-06-chat-bar-customization"), 1, 0]);
   if (query.has("emojiPacks")) assignments.push([murmurhash3("2026-09-default-emojis"), 1, 0]);
+  const pickerRedesign = query.get("pickerRedesign");
+  if (pickerRedesign === "1" || pickerRedesign === "2") assignments.push([murmurhash3("2026-11-reaction-menu-redesign"), Number(pickerRedesign), 0]);
+  const nitroSounds = query.get("nitroSounds");
+  if (nitroSounds && /^[123]$/.test(nitroSounds)) assignments.push([murmurhash3("2026-11-nitro-default-sounds"), Number(nitroSounds), 0]);
   if (query.has("gifCategories")) assignments.push([murmurhash3("2026-10-favorite-gif-categories"), 1, 0]);
   if (query.has("soundmoji")) {
     if (query.get("soundmoji") !== "send") assignments.push([murmurhash3("2026-03-soundmoji-rendering"), 1, 0]);
@@ -205,6 +211,9 @@ function composerAssignments(assignments: number[][], query: URLSearchParams) {
 function gameAssignments(assignments: number[][], query: URLSearchParams, hosting: string | null) {
   if (query.has("gameDiscovery")) assignments.push([murmurhash3("2026-10-game-discovery"), 1, 0]);
   if (query.get("gameInvites") === "list") assignments.push([murmurhash3("2026-12-game-invites-channels-list-view"), 1, 0]);
+  if (query.has("orgInvites")) assignments.push([murmurhash3("2026-09-linked-game-org-invites-dev"), 1, 0]);
+  if (query.has("mediaPip")) assignments.push([murmurhash3("2026-11-media-picture-in-picture"), 1, 0]);
+  if (query.has("playbackSpeed")) assignments.push([murmurhash3("2026-10-video-player-playback-speed"), 1, 0]);
   if (query.get("gameShopEmbeds") === "on") assignments.push([murmurhash3("2026-09-multi-sku-embed-rendering"), 1, 0]);
   if (hosting) assignments.push([murmurhash3("2026-06-game-server-hosting-in-shop"), hosting === "second" ? 2 : 1, 0]);
   if (hosting === "payments" || hosting === "scheduled") assignments.push([murmurhash3("2026-10-gsh-change-payment-method"), 1, 0]);
@@ -227,9 +236,11 @@ function desktopAssignments(assignments: number[][], query: URLSearchParams) {
     if (recap !== "no-cards") assignments.push([murmurhash3("2026-09-build-a-bear-cards"), 1, 0]);
   }
   if (query.get("friendsList") === "1") assignments.push([murmurhash3("2026-02-friends-list"), 1, 0]);
+  if (query.has("serverMenu")) for (const name of ["2026-11-iar-guild-reporting-desktop", "2026-01-friends-in-server"]) assignments.push([murmurhash3(name), 1, 0]);
   const cleanup = query.get("accountCleanup");
   if (cleanup === "1" || cleanup === "2") assignments.push([murmurhash3("2026-12-account-popout-cleanup"), Number(cleanup), 0]);
   if (query.has("badges")) assignments.push([murmurhash3("2026-10-badges-unread-state"), 1, 0]);
+  if (query.has("void")) assignments.push([murmurhash3("2026-10-orb-void"), 1, 0]);
   if (query.has("hideBadgesMenu")) assignments.push([murmurhash3("2026-12-account-popout-hide-badges-menu-item"), 1, 0]);
   const friendsSidebar = query.get("friendsSidebar");
   if (friendsSidebar === "1" || friendsSidebar === "2") assignments.push([murmurhash3("2026-09-friends-sidebar"), Number(friendsSidebar), 0]);
@@ -242,6 +253,8 @@ function desktopAssignments(assignments: number[][], query: URLSearchParams) {
     const gate = settingsGates[name];
     if (gate) assignments.push([murmurhash3(gate[0]), gate[1], 0]);
   }
+  if (query.get("survey") === "card") assignments.push([murmurhash3("2026-11-cuj-survey-card"), 1, 0]);
+  if (query.has("pinot")) assignments.push([murmurhash3("2026-10-pinot-member"), 1, 0]);
   if (query.has("discordLabs")) assignments.push([murmurhash3("2026-11-discord-labs"), 1, 0]);
   if (query.has("customCursors")) assignments.push([murmurhash3("2025-10-collectibles-custom-cursors"), 1, 0]);
   if (query.has("hdr")) assignments.push([murmurhash3("2025-12-hdr-accessibility-setting"), 1, 0]);
@@ -253,7 +266,9 @@ function desktopAssignments(assignments: number[][], query: URLSearchParams) {
 }
 
 function ageAssignments(assignments: number[][], query: URLSearchParams, rollout: boolean) {
-  if (rollout) assignments.push([murmurhash3("2026-08-tiny-bronco"), 1, 0]);
+  const appeal = query.get("ageGate") === "server-appeal";
+  if (rollout || appeal) assignments.push([murmurhash3("2026-08-tiny-bronco"), 1, 0]);
+  if (appeal) assignments.push([murmurhash3("2025-09-server-nsfw-level"), 1, 0]);
   const mode = query.get("ageGate");
   if (mode?.startsWith("review-")) assignments.push([murmurhash3("2026-07-manual-age-assurance-fallback"), 1, 0]);
   if (mode === "cooldown") assignments.push([murmurhash3("2026-12-age-verification-rate-limit-ux"), 1, 0]);
@@ -264,7 +279,6 @@ export function buildSnapshot(s: MockState): Record<string, unknown> {
   const users: User[] = Object.values(U).filter((u) => u.id !== ME.id);
   users.push(...projectBots);
   const friendIds = s.relationships.filter((r) => r.type === 1).map((r) => r.user_id);
-  const privateChannels: Channel[] = s.privateChannels;
   const assignments = [
     [HUB_EXPERIMENT_HASH, 0, 8],
     [murmurhash3("2026-09-game-profiles-v3-communities-tab"), 1, 0],
@@ -301,6 +315,8 @@ export function buildSnapshot(s: MockState): Record<string, unknown> {
   const requestPreview = query.get("requestPreview");
   const user = security ?? (age ? accountCredentialsUser(s) : composer === "free" || composer === "refresh" || composer === "overflow" || query.get("credits") === "only" || mockPremiumOffer()
     ? { ...ME, premium: false, premium_type: 0 } : { ...ME, premium_state: mockPremiumState() ?? ME.premium_state });
+  const banner = query.get("nitroBanner");
+  if (banner === "1" || banner === "2") assignments.push([murmurhash3("2026-12-mana-global-banner-promotion"), Number(banner), 0]);
   if (query.get("nitro") === "giftending") assignments.push([murmurhash3("2026-12-gift-nitro-expiration-winback"), 1, 0]);
   if (gifts === "chat-gift-back") assignments.push([murmurhash3("2026-10-dm-gift-back-button"), 1, 0]);
   if (gifts === "extras") assignments.push([murmurhash3("2026-10-gift-cards-in-app-marketing"), 1, 0]);
@@ -326,7 +342,7 @@ export function buildSnapshot(s: MockState): Record<string, unknown> {
       friends: presencesOf(friendIds),
       guilds: GUILDS.map((g) => presencesOf(g.members.flatMap((m) => (m.user_id != null && NAMED_IDS.has(m.user_id) && !friendIds.includes(m.user_id) ? [m.user_id] : [])))),
     },
-    private_channels: privateChannels,
+    private_channels: s.privateChannels,
     relationships: s.relationships,
     read_state: { entries: [...s.readStates.values(), ...projectReadStates(s)], partial: false, version: 53 },
     user_guild_settings: { entries: s.guildSettings, partial: false, version: 3 },

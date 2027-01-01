@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Button, Checkbox, Modal, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import type { MemberHit } from "@/discord/memberSearch";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { banMembers, canBanListed, selectMembers, useSelectedMembers } from "@/stores/actions/bulkBan";
 import { onDispatch } from "@/stores/dispatcher";
 import { BanFields, useBanForm } from "@/views/profile/moderation";
-import { InlineNotice } from "@/views/settings/ui";
 
 const failed = () => showToast(t("mICAWY"), { kind: "error" });
 

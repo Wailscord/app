@@ -1,8 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { Button, ContextMenu, MenuGroup, MenuItem, Modal, Popout, Select, Spinner, Text, TextInput, Tooltip, openContextMenu } from "@/components/common";
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { Button, ContextMenu, MenuGroup, MenuItem, Modal, Popout, Select, Spinner, Text, Tooltip, openContextMenu } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { AppsIcon, BellIcon, BellSlashIcon, LinkExternalSmallIcon, FolderIcon, IdIcon, MoreHorizontalIcon, PencilIcon, PinUprightIcon, PinUprightSlashIcon, RobotIcon } from "@/icons";
+import { AppsIcon, BellIcon, BellSlashIcon, LinkExternalSmallIcon, FolderIcon, IdIcon, MoreHorizontalIcon, PinUprightIcon, PinUprightSlashIcon, RobotIcon, SettingsIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { useAccess } from "@/stores/channelAccess";
 import { useGuildStore } from "@/stores/guild";
@@ -11,11 +11,15 @@ import { useRolePreviewStore } from "@/stores/rolePreview";
 import { setting, useUserSetting } from "@/stores/userSettings";
 import { openModal } from "@/views/menus/shared";
 import { containsInvite, hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
-import { canEditProject, canMoveTo, changeProject, removalReview, sameRemovalReview, type ProjectChange, type RemovalReview } from "./projectMutation";
+import { canEditProject, canMoveTo, canRemoveFromServer, canUnpublish, changeProject, removalReview, sameRemovalReview, type ProjectChange, type RemovalReview } from "./projectMutation";
 import { setProjectMuted } from "./projectPreferences";
-import { canCreateProject, canPinApp, eligibleGuilds, isCurrentProject, openDiscordProject, openProject, safeName, setAppPinned, useAppPinned, useCurrentProject, type Project } from "./projects";
+import { canCreateProject, canPinApp, eligibleGuilds, isCurrentProject, openDiscordProject, openProject, projectChanged, projectGuild, safeName, setAppPinned, useAppPinned, useCurrentProject, type Project } from "./projects";
+import { ConjureRemoval } from "@/views/guilds/ConjureRemoval";
+import { canOpenSettings, openProjectSettings } from "./ProjectSettings";
 import "../guilds/conjureRemoval.css";
 import "./projectActions.css";
+
+const profileWidget = 3;
 
 function openEditor(project: Project) {
   if (!isCurrentProject(project)) return;
@@ -33,18 +37,15 @@ function copyProjectId(project: Project) {
   });
 }
 
-type Dialog = { kind: "rename" } | { kind: "move" | "delete"; review: RemovalReview };
+interface Dialog { kind: "move" | "delete"; review: RemovalReview }
 
 function editProject(project: Project, kind: Dialog["kind"]) {
-  if (!canEditProject(project)) return;
-  let dialog: Dialog;
-  if (kind === "rename") dialog = { kind };
-  else {
-    const review = removalReview(project);
-    if (!review) return;
-    dialog = { kind, review };
-  }
-  openModal(close => <ProjectDialog project={project} dialog={dialog} close={close} />);
+  const review = canEditProject(project) && removalReview(project);
+  if (review) openModal(close => <ProjectDialog project={project} dialog={{ kind, review }} close={close} />);
+}
+
+function useServerRemoval(project: Project) {
+  return useAccess(() => canRemoveFromServer(project) ? project.application_id : undefined);
 }
 
 function ProjectMenu({ project, close, inline }: { project: Project; close(): void; inline?: boolean }) {
@@ -54,6 +55,7 @@ function ProjectMenu({ project, close, inline }: { project: Project; close(): vo
   const hideInvites = useStreamerMode(hideInstantInvites);
   const owner = useAccess(() => canEditProject(project));
   const reviewable = useAccess(() => owner && removalReview(project) !== null);
+  const unpublishable = useAccess(() => canUnpublish(project)), removable = useServerRemoval(project);
   useLayoutEffect(() => { if (!current) close(); }, [current, close]);
   if (!current) return null;
   const copy = typeof navigator.clipboard?.writeText === "function";
@@ -70,8 +72,8 @@ function ProjectMenu({ project, close, inline }: { project: Project; close(): vo
     </MenuGroup>}
     <MenuGroup>
       {reviewable && <MenuItem id="move" label={t("J9OF2X")} action={() => editProject(project, "move")} />}
-      {owner && !(hideInvites && containsInvite(project.name)) && <MenuItem id="rename" label={t("7asiR3")} icon={PencilIcon}
-        action={() => editProject(project, "rename")} />}
+      {canOpenSettings(project) && !(hideInvites && containsInvite(project.name)) && <MenuItem id="settings" label={t("FzfmQ8")} icon={SettingsIcon}
+        action={() => openProjectSettings(project)} />}
       <MenuItem id="open-editor" label={t("8L5bZG")} subtext={t("r1LjAe")} icon={LinkExternalSmallIcon} action={() => openEditor(project)} />
     </MenuGroup>
     <MenuGroup>
@@ -81,7 +83,9 @@ function ProjectMenu({ project, close, inline }: { project: Project; close(): vo
         });
       }} />
     </MenuGroup>
-    {(reviewable || copy) && <MenuGroup>
+    {(unpublishable || removable || reviewable || copy) && <MenuGroup>
+      {unpublishable && <MenuItem id="unpublish" label={t(project.install_scope === "guild" ? "mS61Dm" : "jYAR58")} color="danger" action={() => openUnpublish(project)} />}
+      {removable && <MenuItem id="unpublish-from-server" label={t("mS61Dm")} color="danger" action={() => openServerRemoval(project, removable)} />}
       {reviewable && <MenuItem id="delete" label={t("oyYWHE")} color="danger" action={() => editProject(project, "delete")} />}
       {copy && <MenuItem id="copy-project-id" label={t("nm/zuU")} icon={IdIcon} action={() => copyProjectId(project)} />}
     </MenuGroup>}
@@ -135,46 +139,17 @@ function MoveAlternative({ project, busy, close }: { project: Project; busy: boo
   </Text>;
 }
 
-function ProjectDialog({ project, dialog, close }: { project: Project; dialog: Dialog; close(): void }) {
-  const current = useCurrentProject(project);
-  const owner = useAccess(() => canEditProject(project));
-  const reviewed = useAccess(() => dialog.kind === "rename" || sameRemovalReview(project, dialog.review));
-  const hideInvites = useStreamerMode(hideInstantInvites);
-  const [name, setName] = useState(project.name);
-  const [destination, setDestination] = useState<string>();
+function useSubmit(project: Project, close: () => void, visible: boolean) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const mounted = useRef(false), writing = useRef(false);
-  const formId = useId();
-  const { kind } = dialog;
-  const visible = current && owner && (reviewed || busy) && !(kind === "rename" && hideInvites && (containsInvite(name) || containsInvite(project.name)));
   useLayoutEffect(() => {
     mounted.current = visible;
     if (!visible) close();
     return () => { mounted.current = false; };
   }, [visible, close]);
-  useGuildStore(s => s.v);
-  useMemberStore(s => s.v);
-  useRolePreviewStore(s => s.v);
-  if (!visible) return null;
-
-  const projectName = safeName(project.name);
-  const trimmed = name.trim();
-  const nameError = !trimmed ? t("l669D8") : trimmed.length < 2 || trimmed.length > 128 ? t("ONSqYd", { min: 2, max: 128 }) : undefined;
-  const guilds = kind === "move" ? eligibleGuilds().filter(guild => canMoveTo(project, guild)) : [];
-  const personal = kind === "move" && project.install_scope === "guild" && canCreateProject();
-  const target = guilds.find(guild => guild.id === destination);
-  const toPersonal = personal && destination === "personal";
-  const from = dialog.kind !== "rename" && dialog.review.server ? safeName(dialog.review.server) : undefined;
-  const to = target && safeName(target.name);
-  const disabled = busy || (kind === "rename" ? !!nameError || trimmed === project.name : kind === "move" && !toPersonal && !target);
-  const title = kind === "delete" ? t("CJBhb2", { name: projectName }) : kind === "move" ? t("JkFQk4", { projectName }) : t("7asiR3");
-  const action = kind === "delete" ? from ? t("aC42bN") : t("oyYWHE") : kind === "move" ? t("EGt8GG") : t("TY+auE");
-
-  async function submit() {
-    if (disabled || writing.current || !mounted.current) return;
-    const change: ProjectChange = dialog.kind === "rename" ? { kind: "rename", name: trimmed } : dialog.kind === "delete" ?
-      { kind: "delete", review: dialog.review } : { kind: "move", review: dialog.review, target: target ? { id: target.id, name: target.name } : null };
+  async function submit(change: ProjectChange, failure: (reason: unknown) => string, done?: string) {
+    if (writing.current || !mounted.current) return;
     writing.current = true;
     setBusy(true);
     setError(undefined);
@@ -184,35 +159,89 @@ function ProjectDialog({ project, dialog, close }: { project: Project; dialog: D
       if (!mounted.current) return;
       writing.current = false;
       setBusy(false);
-      setError(kind === "delete" ? t("0XDHob") : kind === "rename" ? t("Fi7boI") :
-        target && reason instanceof DiscordAPIError && reason.status === 403 ? t("5SqC1n") : t("A8U0kI"));
+      setError(failure(reason));
       return;
     }
-    if (kind === "move") showToast(target ? t("J/WRVu", { server: safeName(target.name) }) : t("fMcCGp"), { kind: "success" });
+    if (done) showToast(done, { kind: "success" });
     close();
   }
+  return { busy, error, setError, submit, closing: () => { mounted.current = false; } };
+}
 
-  return <Modal title={title} className="conjureProjectDialog" size={kind === "move" ? "medium" : "small"}
-    onClosing={() => { mounted.current = false; }} onClose={close} dismissable={!busy} footer={<>
+function MoveFields({ project, review, busy, destination, choose, close }: {
+  project: Project; review: RemovalReview; busy: boolean; destination?: string; choose(value: string): void; close(): void;
+}) {
+  const guilds = eligibleGuilds().filter(guild => canMoveTo(project, guild));
+  const personal = project.install_scope === "guild" && canCreateProject(), target = guilds.find(guild => guild.id === destination);
+  const toPersonal = personal && destination === "personal";
+  const from = review.server && safeName(review.server), to = target && safeName(target.name);
+  return <>
+    <MoveAlternative project={project} busy={busy} close={close} />
+    <Text variant="body-md/medium" color="text-strong">{t("wcTYHC")}</Text>
+    <Select aria-label={t("wcTYHC")} value={target?.id ?? (toPersonal ? "personal" : undefined)} placeholder={t("UMvU+1")}
+      disabled={busy || (!personal && !guilds.length)} onChange={choose}
+      options={[...(personal ? [{ value: "personal", label: t("4GZfkV") }] : []), ...guilds.map(guild => ({ value: guild.id, label: safeName(guild.name) }))]} />
+    {!personal && !guilds.length && <Text variant="body-sm/normal" color="text-subtle">{t("NXvmoQ")}</Text>}
+    {(to || toPersonal) && <Text variant="body-sm/normal" color="text-subtle">{from ? to ? t("YMqOtm", { from, to }) : t("QJoTEL", { from }) : t("phqFMV", { to })}</Text>}
+    {from && to && <Text variant="body-sm/normal" color="text-subtle">{t("+4A5Lz")}</Text>}
+  </>;
+}
+
+function ProjectDialog({ project, dialog: { kind, review }, close }: { project: Project; dialog: Dialog; close(): void }) {
+  const current = useCurrentProject(project);
+  const owner = useAccess(() => canEditProject(project));
+  const reviewed = useAccess(() => sameRemovalReview(project, review));
+  const [destination, setDestination] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const { busy, error, setError, submit, closing } = useSubmit(project, close, current && owner && (reviewed || saving));
+  useGuildStore(s => s.v);
+  useMemberStore(s => s.v);
+  useRolePreviewStore(s => s.v);
+  if (!current || !owner || !(reviewed || saving)) return null;
+  const moving = kind === "move", target = moving ? eligibleGuilds().find(guild => guild.id === destination && canMoveTo(project, guild)) : undefined;
+  const toPersonal = destination === "personal" && project.install_scope === "guild" && canCreateProject();
+  async function confirm() {
+    setSaving(true);
+    if (moving) {
+      await submit({ kind, review, target: target ? { id: target.id, name: target.name } : null },
+        reason => target && reason instanceof DiscordAPIError && reason.status === 403 ? t("5SqC1n") : t("A8U0kI"),
+        target ? t("J/WRVu", { server: safeName(target.name) }) : t("fMcCGp"));
+    } else await submit({ kind, review }, () => t("0XDHob"));
+    setSaving(false);
+  }
+  return <Modal title={moving ? t("JkFQk4", { projectName: safeName(project.name) }) : t("CJBhb2", { name: safeName(project.name) })} className="conjureProjectDialog"
+    size={moving ? "medium" : "small"} notice={error ? { message: error } : null} onClosing={closing} onClose={close} dismissable={!busy} footer={<>
       <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
-      <Button type="submit" form={formId} variant={kind === "delete" ? "danger" : "brand"} disabled={disabled} submitting={busy}>{action}</Button>
+      <Button variant={moving ? "brand" : "danger"} disabled={busy || moving && !toPersonal && !target} submitting={busy}
+        onClick={() => void confirm()}>{moving ? t("EGt8GG") : review.server ? t("aC42bN") : t("oyYWHE")}</Button>
     </>}>
-    <form id={formId} className="conjureProjectForm" onSubmit={event => { event.preventDefault(); void submit(); }}>
-      {kind === "rename" && <TextInput autoFocus autoComplete="off" label={t("knevPu")} placeholder={t("BC/eIO")} maxLength={128}
-        value={name} onChange={value => { setName(value); setError(undefined); }} error={nameError} disabled={busy} />}
-      {!reviewed && <Spinner />}
-      {kind === "move" && reviewed && <>
-        <MoveAlternative project={project} busy={busy} close={close} />
-        <Text variant="body-md/medium" color="text-strong">{t("wcTYHC")}</Text>
-        <Select aria-label={t("wcTYHC")} value={target?.id ?? (toPersonal ? "personal" : undefined)} placeholder={t("UMvU+1")}
-          disabled={busy || (!personal && !guilds.length)} onChange={value => { setDestination(value); setError(undefined); }}
-          options={[...(personal ? [{ value: "personal", label: t("4GZfkV") }] : []), ...guilds.map(guild => ({ value: guild.id, label: safeName(guild.name) }))]} />
-        {!personal && !guilds.length && <Text variant="body-sm/normal" color="text-subtle">{t("NXvmoQ")}</Text>}
-        {(to || toPersonal) && <Text variant="body-sm/normal" color="text-subtle">{from ? to ? t("YMqOtm", { from, to }) : t("QJoTEL", { from }) : t("phqFMV", { to })}</Text>}
-        {from && to && <Text variant="body-sm/normal" color="text-subtle">{t("+4A5Lz")}</Text>}
-      </>}
-      {dialog.kind === "delete" && reviewed && <DeleteSummary project={project} review={dialog.review} />}
-      {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
-    </form>
+    <div className="conjureProjectForm">
+      {!reviewed ? <Spinner /> : moving ? <MoveFields {...{ project, review, busy, destination, close }} choose={value => { setDestination(value); setError(undefined); }} />
+        : <DeleteSummary project={project} review={review} />}
+    </div>
   </Modal>;
+}
+
+function openUnpublish(project: Project) {
+  if (canUnpublish(project)) openModal(close => <UnpublishDialog project={project} close={close} />);
+}
+
+function UnpublishDialog({ project, close }: { project: Project; close(): void }) {
+  const current = useCurrentProject(project), allowed = useAccess(() => canUnpublish(project));
+  const { busy, error, submit, closing } = useSubmit(project, close, current && allowed);
+  if (!current || !allowed) return null;
+  const app = safeName(project.name);
+  const text = project.install_scope === "guild" ? "6upWvS" : project.supported_surfaces.includes(profileWidget) ? "2v0NoQ" : "wve4kB";
+  return <Modal size="small" title={t("m8KWic", { app })} subtitle={t(text)} notice={error ? { message: error } : null} onClosing={closing} onClose={close}
+    dismissable={!busy} footer={<>
+      <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
+      <Button variant="danger" submitting={busy} onClick={() => void submit({ kind: "unpublish" }, () => t("rE/0SD"), t("b8LN7N", { app }))}>{t("GqcQyH")}</Button>
+    </>} />;
+}
+
+function openServerRemoval(project: Project, applicationId: string) {
+  const guildId = projectGuild(project);
+  if (!guildId || !canRemoveFromServer(project)) return;
+  openModal(close => <ConjureRemoval guildId={guildId} source={{ kind: "project", applicationId }} close={close}
+    removed={() => { projectChanged(project); close(); }}>{null}</ConjureRemoval>);
 }

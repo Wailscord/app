@@ -52,6 +52,7 @@ export function gameCommerceMockState(orbs: OrbsMockState): GameCommerceMockStat
     pricing_result_id_map: { lamp: { 0: { user_price: [{ amount: 499, currency: "usd" }, { amount: 1200, currency: "discord_orb" }] } }, camp: { 0: { user_price: [{ amount: 799, currency: "usd" }] } } },
     offer_result_id_map: { redeem: { promotion_id: "offline", type: 1, reward_status: offer === "nitro" ? 3 : 1, purchase_types: [0] } },
   };
+  if (params.has("gameDeal") && storefront.promotions) storefront.promotions.offline.vc_stream = { label: "15% off Moonvale items", tooltip: "Spend Orbs to unlock this deal", icon: "ORBS" };
   const mode = params.get("testMode");
   const testMode: TestModeFixture | undefined = mode === "allowed" || mode === "embedded" || mode === "directory" || mode === "denied" || mode === "branches-error" ? {
     mode, applicationId: mode === "embedded" ? orbitApp.id : mode === "directory" ? pixelStore.id : applicationId, authorized: false, requests: [], orders: new Set(),

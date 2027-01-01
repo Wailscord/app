@@ -64,15 +64,18 @@ export function promotionTier(user: CurrentUser): PromotionTier {
   return state?.premium_source === 2 ? "fractional" : "nitro";
 }
 
-async function canClaim(session: PrivatePanelSession, tier: PromotionTier) {
-  if (tier === "free" || tier === "other") return false;
+export type RewardAccess = "claim" | "blocked" | "upsell";
+
+export async function rewardAccess(session: PrivatePanelSession, tier: PromotionTier): Promise<RewardAccess> {
+  if (tier === "free" || tier === "other") return "upsell";
   const subscriptions = await session.request<Subscription[]>("GET", "/users/@me/billing/subscriptions");
   session.assertCurrent();
   const sub = ownedBoostSubscription(subscriptions, session.account);
-  if (!sub) return tier === "member";
-  if (!hasBoostDiscount(sub.items)) return false;
-  if (![1, 2, 3, 9].includes(sub.status) && !(sub.status === 8 && tier === "fractional")) return false;
-  return sub.trial_id == null || Object.hasOwn(allowedTrials, sub.trial_id) || sub.trial_ends_at != null && Date.parse(sub.trial_ends_at) <= Date.now();
+  if (!sub) return tier === "member" ? "claim" : "upsell";
+  if (!hasBoostDiscount(sub.items)) return "upsell";
+  if (![1, 2, 3, 9].includes(sub.status) && !(sub.status === 8 && tier === "fractional")) return "upsell";
+  const paid = sub.trial_id == null || Object.hasOwn(allowedTrials, sub.trial_id) || sub.trial_ends_at != null && Date.parse(sub.trial_ends_at) <= Date.now();
+  return paid ? "claim" : "blocked";
 }
 
 function availableIn(promotion: Promotion, country: string | null) {
@@ -152,7 +155,7 @@ export async function fetchGiftPromotions(session: PrivatePanelSession, locale: 
     current.set(row.id, row);
   }
   const rows = [...ended.values(), ...current.values()];
-  const eligible = rows.length ? await canClaim(session, tier).catch(() => null) : null;
+  const eligible = rows.length ? await rewardAccess(session, tier).then((access) => access === "claim", () => null) : null;
   session.assertCurrent();
   return { rows, eligible };
 }

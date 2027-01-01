@@ -114,7 +114,7 @@
 .guildRoleTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .guildRoleTitle > button { display: flex; margin-top: -2px; padding: 0; background: none; color: var(--text-strong); cursor: pointer; }
 .guildRoleTitle > button:disabled { opacity: .5; cursor: not-allowed; }
-.guildRoleHeader .settingsInlineNotice { margin-bottom: 8px; }
+.guildRoleHeader .inlineNotice { margin-bottom: 8px; }
 .guildRoleTabs { margin-top: 22px; }
 .guildRoleHeader .guildRolePrompt { margin-top: 24px; }
 .guildRolePermissionSearch { margin-top: 24px; }
@@ -154,7 +154,7 @@
 .guildRoleChoice { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; height: 100%; padding: 8px; border-radius: inherit; background: none; cursor: pointer; text-align: start; }
 .guildRoleChoice:disabled { opacity: .5; cursor: not-allowed; }
 .guildRolePersonSearch { margin-top: 8px; }
-.guildRoleEditor .settingsInlineNotice + .guildRoleRoster, .guildRolePersonSearch + .settingsInlineNotice { margin-top: 16px; }
+.guildRoleEditor .inlineNotice + .guildRoleRoster, .guildRolePersonSearch + .inlineNotice { margin-top: 16px; }
 .guildRolePerson {
   display: flex;
   align-items: center;

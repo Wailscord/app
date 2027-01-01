@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Button, Modal, Select, Spinner, Text } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { getLocale, t } from "@/i18n";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
@@ -9,7 +10,6 @@ import { PriceChange } from "../billing/PriceChange";
 import { currencyOptions } from "../billing/currencies";
 import { useBillingError } from "../billing/BillingNotice";
 import { billingMoney, type PaymentSource } from "../billing/data";
-import { InlineNotice } from "./ui";
 import { applyHostingChange, hostingChangeApplied, hostingPaymentOptions, reviewHostingChange, type HostingChange, type HostingChangeReview,
   type HostingMember } from "../billing/hostingManagement";
 
@@ -97,14 +97,15 @@ export function HostingChangeDialog({ member, session, change, renewal, source, 
   if (!cancel && !resume && price && (price.total !== renewal?.total || price.currency !== renewal.currency)) {
     return <PriceChange price={price} busy={busy} pending={pending} error={error && errorContent} onConfirm={() => void confirm()} onClose={done} />;
   }
-  return <Modal title={title} className="hostingBillingDialog" onClose={done} dismissable={!busy} footer={<>
+  const subtitle = cancel ? t("XR1WrB", { date }) : resume && amount ? t("7n6Qq+", { date, price: amount }) : undefined;
+  return <Modal title={title} subtitle={subtitle} size={cancel || resume ? "small" : "medium"} className="hostingBillingDialog" onClose={done} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={done}>{t(pending ? "i4jeWR" : cancel ? "zjfaGH" : "ETE/oC")}</Button>
     <Button variant={cancel && !pending ? "danger" : "brand"} disabled={!review || !cancel && !price} submitting={busy} onClick={confirm}>
       {t(pending ? "4E1M8D" : resume ? "iIvF2z" : "cY+Oob")}
     </Button>
   </>}>
     <Text variant="body-md/semibold">{member.server.name}</Text>
-    {cancel ? <Text>{t("XR1WrB", { date })}</Text> : resume ? amount && <Text>{t("7n6Qq+", { date, price: amount })}</Text> : price && <>
+    {!cancel && !resume && price && <>
       {source && <Text>{methodLabel(source)}</Text>}
       <Text>{t("Ms+6Zq")}: {date}</Text>
       <Text>{t("KI7ERx")}: <strong>{amount}</strong></Text>

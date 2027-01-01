@@ -429,7 +429,6 @@ function ForumBrowser({ channel }: { channel: Channel }) {
 
   const composer = <div ref={composerRoot}><PostComposer channel={channel} search={query} result={result} onSearch={onSearch} /></div>;
   return <div className="forumContent">
-    <ChannelListNotice channel={channel} />
     {gameForum(channel) ? <GamePostHeader channel={channel}>{composer}</GamePostHeader> : composer}
     <div className="forumFilters">
       <SortButton channel={channel} view={view} showResolved={showResolved} toggleResolved={reports ? toggleResolved : undefined} />
@@ -455,6 +454,7 @@ export function ForumView({ channel }: { channel: Channel }) {
     <ChannelHeader channel={channel} />
     <div className="forumMain">
       <Scroller ref={scroller} className="forumScroller" type="auto">
+        {readable && <div className="forumNotice"><ChannelListNotice channel={channel} /></div>}
         {readable ? <ForumBrowser key={`${account?.id}:${channel.id}`} channel={channel} /> :
           <div className="forumEmpty"><Text>{tx("TycmzM", { channelName: channel.name ?? "" })}</Text></div>}
       </Scroller>

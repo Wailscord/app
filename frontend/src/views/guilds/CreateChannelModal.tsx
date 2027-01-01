@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, FormItem, Modal, Popout, RadioGroup, Select, Text, TextInput } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { ChannelType, type Channel, type Guild } from "@/discord/types";
 import { AnnouncementsIcon, AppsIcon, AppsLockIcon, ExperimentalLfgIcon, ForumIcon, ForumLockIcon, GlobeEarthIcon, ImageIcon,
   ImageLockIcon, LockIcon, ReactionIcon, StageIcon, TagIcon, TextIcon, TextLockIcon, VoiceLockIcon, VoiceNormalIcon } from "@/icons";
@@ -22,7 +23,7 @@ import type { OverwriteTarget } from "@/stores/actions/overwritePolicy";
 import { Permissions, STAGE_MODERATOR } from "@/utils/permissions";
 import { EmojiPicker } from "@/views/expression/EmojiPicker";
 import { openForumExamples } from "@/views/forum/ForumExamples";
-import { ToggleSetting, InlineNotice } from "@/views/settings/ui";
+import { ToggleSetting } from "@/views/settings/ui";
 import { AppChannelPicker } from "./AppChannelPicker";
 import { ChannelCreationAudience } from "./ChannelCreationAudience";
 import { ControlField } from "./settings/fields";

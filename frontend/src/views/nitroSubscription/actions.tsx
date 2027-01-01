@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Modal, Select, Text, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
@@ -12,7 +13,6 @@ import { nitroPlanTier } from "@/views/billing/planNames";
 import { authenticatePayment, prepareSavedPayment } from "@/views/billing/provider";
 import { openNitroPlan, openNitroPlanSwitch, openNitroPurchase } from "@/views/nitroOrbs";
 import { basicSKU, nitroSKU } from "@/views/nitroOrbs/checkout";
-import { InlineNotice } from "@/views/settings/ui";
 import { CancelFlow, Celebration, celebrationArt, useAction, type CancelStep } from "./CancelFlow";
 import { directResubscribe, keepNitroPlan, pricedPlan, resubscribeNitro, resumeNitro, type NitroMembership, type OpenInvoice } from "./data";
 import { availablePauses, isSquadPlan, pausedForCredit, PauseReason, pendingPlanChange, planItem, planName, SubscriptionStatus } from "./model";
@@ -54,10 +54,10 @@ function KeepPlan({ session, membership, close }: DialogProps) {
   const { subscription } = membership, current = planItem(subscription)?.plan_id;
   const next = pendingPlanChange(subscription), plan = pricedPlan(membership);
   const values = { existingPlan: current && planName(current), downgradedPlan: next && planName(next), existingRate: plan && planRate(plan) };
-  return <Modal title={t("E9kB45")} subtitle={tx(current ? "vx/NZ0" : "GMp54C", values)} onClose={() => close(false)} dismissable={!busy} footer={<>
+  return <Modal title={t("E9kB45")} subtitle={tx(current ? "vx/NZ0" : "GMp54C", values)} notice={error ? { message: error } : null} onClose={() => close(false)} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => close(false)}>{t("oEAioF")}</Button>
     <Button submitting={busy} onClick={() => void run(async () => { await keepNitroPlan(session, membership); close(true); })}>{t("frE8KO")}</Button>
-  </>}>{error && <Text role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}</Modal>;
+  </>} />;
 }
 
 async function payInvoice(session: PrivatePanelSession, membership: NitroMembership, invoice: OpenInvoice, source: PaymentSource) {

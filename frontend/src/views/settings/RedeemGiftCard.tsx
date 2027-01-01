@@ -14,7 +14,6 @@ import { billingMoney } from "@/views/billing/data";
 import { euroCountries, giftCardPin } from "@/views/billing/giftCards";
 import { closeSettings } from "./store";
 import { useStreamerMode } from "./streamerMode";
-import { InlineNotice } from "./ui";
 
 interface Props { session: PrivatePanelSession; initial: string; billing: GiftBilling; close(): void; onCredit(): void }
 
@@ -57,11 +56,10 @@ export function RedeemGiftCard({ session, billing, initial, close, onCredit }: P
   if (credit) return <WalletReceipt credit={credit} close={close} />;
   const names = new Intl.DisplayNames([getLocale()], { type: "region" });
   const countries = euroCountries.map((value) => ({ value, label: names.of(value) ?? value, prefix: <Flag country={value} /> }));
-  return <Modal title={t("26tjwd")} onClose={close} onClosing={() => { if (busy) return false; }} dismissable={!busy}
+  return <Modal title={t("26tjwd")} notice={error ? { message: error } : null} onClose={close} onClosing={() => { if (busy) return false; }} dismissable={!busy}
     subtitle={billing.country ? <span className="inventoryCountry"><Flag country={billing.country} />{names.of(billing.country)}</span> : undefined}
     footerInput={<span />} footer={<Button form={id} type="submit" disabled={!busy && lock.current} submitting={busy}>{t("hnRau6")}</Button>}>
     <form className="inventoryCardForm" id={id} onSubmit={submit}>
-      {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
       <TextInput label={t("Bn/CZQ")} placeholder={t("dSPkHo")} value={pin} onChange={(v) => { setPin(v); setError(""); }}
         type={masked ? "password" : "text"} disabled={busy} autoComplete="off" spellCheck={false} autoCorrect="off"
         error={submitted && invalidPin ? t("PZDPvQ") : undefined} />

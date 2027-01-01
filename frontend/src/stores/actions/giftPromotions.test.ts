@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { PrivatePanelSession } from "./privatePanelSession";
-import { claimGiftPromotion, fetchGiftPromotions, pendingPromotion, promotionRedemptionURL, promotionTier, type PromotionTier } from "./giftPromotions";
+import { claimGiftPromotion, fetchGiftPromotions, pendingPromotion, promotionRedemptionURL, promotionTier, rewardAccess, type PromotionTier } from "./giftPromotions";
 
 const promo = {
   id: "42", promotion_type: 4, partner_id: "arcade", outbound_title: "Arcade",
@@ -127,4 +127,13 @@ test("the notice names the oldest promotion after the last one seen", async () =
   expect(await pendingPromotion(session, [later, sooner], "FR", "42")).toBe("51");
   expect(await pendingPromotion(session, [promo, { ...later, flags: 128 }], "FR", "42")).toBeUndefined();
   expect(await pendingPromotion(session, [later], "FR", "50")).toBeUndefined();
+});
+
+test("partner rewards tell a trial that must be paid first from an account without Nitro", async () => {
+  const access = (row: object, tier: PromotionTier = "nitro") => rewardAccess(fixture({ subscriptions: [{ ...subscription, ...row }] }).session, tier);
+  expect(await access({})).toBe("claim");
+  expect(await access({ trial_id: "77", trial_ends_at: "2026-02-20T00:00:00Z" })).toBe("blocked");
+  expect(await access({ trial_id: "77", trial_ends_at: "2026-01-20T00:00:00Z" })).toBe("claim");
+  expect(await access({ status: 4 })).toBe("upsell");
+  expect(await access({}, "free")).toBe("upsell");
 });

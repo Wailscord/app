@@ -1,0 +1,18 @@
+.projectSettings.modalContainer { background: var(--background-base-low); height: 800px; }
+.projectSettings .modalScroller { flex: 1; }
+.projectSettings .modalBody { flex-grow: 1; }
+.projectSettingsForm, .projectSettingsTab { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
+.projectSettingsFields, .projectSettingsSection { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+.projectSettingsFields > :first-child { display: flex; flex-direction: column; gap: var(--space-8); }
+.projectSettingsSection { border-top: 1px solid var(--border-subtle); padding-top: var(--space-24); }
+.projectSettingsRows { display: flex; flex-direction: column; gap: var(--space-12); }
+.projectSettingsRows .formDivider { margin: 0; }
+.projectNameRow { align-items: flex-start; display: flex; gap: var(--space-16); }
+.projectNameRow > :last-child { flex: 1; min-width: 0; }
+.projectIconTile { align-items: center; background-color: var(--background-mod-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); color: var(--text-muted); cursor: pointer; display: flex; flex-shrink: 0; height: 72px; justify-content: center; overflow: hidden; padding: 0; position: relative; transition: background-color .15s ease, border-color .15s ease, color .15s ease; width: 72px; }
+.projectIconTile:disabled { cursor: default; }
+.projectIconTile[data-empty=true] { border-color: var(--border-strong); border-style: dashed; }
+.projectIconTile[data-empty=true]:is(:focus-visible, :hover:not(:disabled)) { background-color: var(--background-mod-normal); border-color: var(--text-brand); color: var(--text-strong); }
+.projectIconTile > img { height: 100%; object-fit: cover; width: 100%; }
+.projectIconTile > span { align-items: center; background-color: var(--opacity-black-40); color: var(--white); display: flex; inset: 0; justify-content: center; opacity: 0; position: absolute; transition: opacity .15s ease; }
+.projectIconTile:is(:focus-visible, :hover:not(:disabled)) > span { opacity: 1; }

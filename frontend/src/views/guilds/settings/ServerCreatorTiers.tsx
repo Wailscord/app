@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Heading, Spinner, Text, TextButton, Tooltip } from "@/components/common";
+import { InlineNotice } from "@/components/common/InlineNotice";
 import { t } from "@/i18n";
 import { CirclePlusIcon, PencilIcon } from "@/icons";
 import type { CreatorPanelProps } from "@/stores/actions/serverCreator";
@@ -12,7 +13,6 @@ import { useCan } from "@/stores/permission";
 import { Permissions } from "@/utils/permissions";
 import { billingMoney } from "@/views/billing/data";
 import { rolePeriod, type RoleListing } from "@/views/roleSubscriptions/data";
-import { InlineNotice } from "@/views/settings/ui";
 import { ControlField } from "./fields";
 import { SaveBar } from "./SaveBar";
 import { TierAdvanced, TierBasic, TierFlair, tierImage, TierSection, TierTrial, type TierFields } from "./ServerCreatorTiersFields";

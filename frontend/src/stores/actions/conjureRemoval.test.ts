@@ -162,3 +162,11 @@ test("an ambiguous, absent or malformed public identity never falls through to p
   expect(await prepareAppRemoval(guildId, source(), live)).toBeNull();
   expect(writes()).toEqual([]);
 });
+
+test("removing a project from its own menu unpublishes the live app", async () => {
+  const plan = await removal({ kind: "project", applicationId: "101" });
+  expect(plan.isPreview).toBe(false);
+  await plan.submit({ ...single, channels: true });
+  expect(writes()).toEqual([["POST", "/conjure/projects/900/unpublish", null,
+    { guild_id: guildId, delete_channels: true, also_remove_preview_bot: false }]]);
+});
