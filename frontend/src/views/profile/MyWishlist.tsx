@@ -127,7 +127,7 @@ function EditableWishlist({ state, list, user, shops, onClose }: {
       <Text variant="body-xs/normal" color="text-subtle">{t(isPrivate ? "RX7D9h" : "d78ChW")}</Text>
     </div>}
     <div className="up-wishHeader">
-      <Text variant="body-xs/semibold" color="text-subtle">{t("r6Y1Lg", { count: products.length })}</Text>
+      <Text variant="body-xs/semibold" color="text-subtle">{t("r6Y1Lg", { count: list.wishlist_items.length })}</Text>
       <div className="up-wishActions"><BrowseShop owner products={products} shops={shops} onAddNitro={addNitro} onClose={onClose} /><WishlistMenu state={state} /></div>
     </div>
     <ul className="up-wishGrid" ref={grid} aria-busy={state.pending}>{products.map((product, index) => {
@@ -148,10 +148,10 @@ function EditableWishlist({ state, list, user, shops, onClose }: {
         {products.length > 1 && <Tooltip text={tx("zvln/l", { emphasizeHook })} labelChild={false}>
           <button type="button" className="up-wishHandle wc-focus-ring" aria-label={t("n9T3Hi")} aria-keyshortcuts="Control+D Meta+D"
             aria-pressed={source && move.keyboard} aria-disabled={!reorder} onClick={() => move?.keyboard ? drop(index) : start(index, true)}>
-            <DragIcon size="xs" color="currentColor" />
+            <DragIcon size="sm" color="currentColor" />
           </button>
         </Tooltip>}
-        <WishlistButton profile skuId={product.row.sku_id} productName={product.name} size="xs" hiddenUntilHover
+        <WishlistButton profile skuId={product.row.sku_id} productName={product.name} hiddenUntilHover
           onRemoved={() => focus(Math.min(index, products.length - 2))} />
       </li>;
     })}</ul>

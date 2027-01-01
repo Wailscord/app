@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Anchor, Button, Checkbox, ConfirmModal, Field, Modal, NewBadge, Text, useFieldIds } from "@/components/common";
+import { Anchor, Button, Checkbox, ConfirmModal, Field, Modal, MultiSelect, NewBadge, Text, useFieldIds } from "@/components/common";
 import type { CurrentUser } from "@/discord/types";
 import { getLocale, t, tx, type MessageKey, type TagHandler } from "@/i18n";
 import {
@@ -15,7 +15,6 @@ import { useSettingsNavigation } from "./navigation";
 import { settingError, useProto } from "./prefs";
 import { ButtonSetting, Category, ControlItem, InlineNotice, SettingRow, ToggleSetting } from "./ui";
 import { RegisteredGamesLink } from "./RegisteredGamesLink";
-import { AssignmentPicker } from "../guilds/settings/AssignmentPicker";
 import { EyeSlashIcon } from "@/icons";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { editUserSettings } from "@/stores/actions/settingsDraft";
@@ -189,8 +188,8 @@ function SponsoredTopics() {
   }
   return <SettingRow title={t("foQaI1")}>
     <Field ids={ids} label={t("foQaI1")} description={tx("z/MfaY", { $link: helpLink, helpdeskArticle: "43335916914071" })}>
-      <AssignmentPicker placeholder={t("bnxyEL")} selected={hidden.includes(adTopic) ? [adTopic] : []} busy={false} change={change}
-        options={[{ value: adTopic, name: t("pmIitA"), label: <span className="assignmentTarget"><EyeSlashIcon size="xs" />{t("pmIitA")}</span> }]} />
+      <MultiSelect aria-label={t("foQaI1")} placeholder={t("bnxyEL")} value={hidden.includes(adTopic) ? [adTopic] : []} onChange={change}
+        options={[{ value: adTopic, label: t("pmIitA"), prefix: <EyeSlashIcon size="xs" /> }]} />
     </Field>
   </SettingRow>;
 }

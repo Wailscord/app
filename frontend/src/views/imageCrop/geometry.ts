@@ -17,6 +17,21 @@ export function cropArea(width: number, height: number, { x, y, zoom, rotation }
   return { left: (width - w) * x / 100, top: (height - h) * y / 100, width: w, height: h, rotation };
 }
 
+const stageWidth = 432;
+
+function displaySize(ratio: number, width: number, height: number): [number, number] {
+  if (ratio === 1) return [width, height];
+  const scale = Math.min(1, stageWidth / width);
+  return width / height < ratio ? [width * scale, height * scale] : [stageWidth / ratio * width / height, stageWidth / ratio];
+}
+
+export function frameWidth(kind: CropKind, width: number, height: number, rotated: boolean, stage: number) {
+  const ratio = ratios[kind];
+  let [w, h] = displaySize(ratio, stage * width / height, stage);
+  if (rotated) [w, h] = displaySize(ratio, h, w);
+  return Math.min(ratio === 1 ? Math.min(w, h) : Math.min(w, stageWidth), stage * ratio);
+}
+
 export function rasterArea(area: CropArea, width: number, height: number) {
   const w = Math.max(1, Math.round(area.width));
   const h = Math.max(1, Math.round(area.height));

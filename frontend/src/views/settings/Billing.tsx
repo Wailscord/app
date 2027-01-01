@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { EmptyState, Spinner } from "@/components/common";
+import { Spinner } from "@/components/common";
 import { getLocale, t } from "@/i18n";
 import { useCurrentUser } from "@/stores";
 import { useAccountSecurityGeneration } from "@/stores/accountSecurity";
@@ -15,6 +15,7 @@ import { NitroSettings } from "./NitroSettings";
 import { PaymentMethods } from "./PaymentMethods";
 import { PurchaseHistory } from "./PurchaseHistory";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
+import { StreamerModePanel } from "./StreamerModePanel";
 import { Panel } from "./ui";
 import "./billing.css";
 import "./other.css";
@@ -49,7 +50,7 @@ export function BillingPage() {
   const generation = useAccountSecurityGeneration();
   const connected = useLurkingStore((state) => state.connected);
   const auth = useUserStore((state) => state.authSession);
-  if (hidden) return <Panel><EmptyState title={t("Br1ls3")}>{t("4nXLnE")}</EmptyState></Panel>;
+  if (hidden) return <StreamerModePanel />;
   if (!user || !connected || !auth) return <Panel><Spinner aria-label={t("pfChQr")} /></Panel>;
   const key = `${user.id}:${generation}:${page}:${getLocale()}`;
   if (page === "subscriptions") return <Subscriptions key={key} />;

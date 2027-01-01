@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Avatar, Button, Text, cx } from "@/components/common";
+import { Avatar, Button, Text, TextButton, cx } from "@/components/common";
 import { DenyIcon, EyeSlashIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { useMember } from "@/stores/member";
@@ -35,7 +35,7 @@ function Preview({ userId, guildId, current, focus }: Props & { focus: boolean }
     className={cx("up-outer up-themeContainer profileLinkCard user-profile-embed", theme.className)} style={style}>
     <div className="up-inner">
       {data.profile?.private && <div className="profileLinkPrivate" />}
-      <ProfileHeader data={data} guildId={guildId} onOpenProfile={() => open()} />
+      <ProfileHeader data={data} guildId={guildId} preview onOpenProfile={() => open()} />
       {data.failed && <Text variant="body-sm/normal" color="text-feedback-warning" role="status">{t("L9wE7H")}</Text>}
       <ProfileName data={data} onOpen={() => open()} />
       {!data.isSelf && !data.user.system && <ProfileMutuals data={data} onFriends={() => open("friends")} onServers={() => open("servers")} />}
@@ -74,7 +74,7 @@ function Gate({ userId, guildId, current, reason }: Props & { reason: ProfileRes
     <Text variant="heading-lg/semibold" color="text-strong">{t("b33pLD")}</Text>
     <Text variant="body-sm/medium" color="text-default">{tx(reason === "blocked" ? "8F+WNz" : "/cZp5s", { username })}</Text>
     <Button size="small" onClick={() => reveal(false)}>{t("UJKH/l")}</Button>
-    {reason === "ignored" && <Button variant="link" size="small" onClick={() => reveal(true)}>{t("QbcRCJ")}</Button>}
+    {reason === "ignored" && <TextButton textVariant="body-sm/medium" onClick={() => reveal(true)}>{t("QbcRCJ")}</TextButton>}
   </article>;
 }
 

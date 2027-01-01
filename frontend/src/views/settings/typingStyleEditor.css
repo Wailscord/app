@@ -108,29 +108,8 @@
   z-index: -1;
 }
 
-.typingStyleUpsell .button.typingStyleNitro {
-  background-color: var(--control-expressive-background-default);
-  border-color: var(--control-expressive-border-default);
-  color: var(--control-expressive-text-default);
-}
-
-.typingStyleUpsell .button.typingStyleNitro:hover {
-  background-color: var(--control-expressive-background-hover);
-  border-color: var(--control-expressive-border-hover);
-  color: var(--control-expressive-text-hover);
-}
-
-.typingStyleUpsell .button.typingStyleNitro:active {
-  background-color: var(--control-expressive-background-active);
-  border-color: var(--control-expressive-border-active);
-  color: var(--control-expressive-text-active);
-}
-
 .typingStyleReset {
-  appearance: none;
-  background: none;
   margin-inline-start: var(--space-4);
-  padding: 0;
 }
 
 .typingStyleControlInput {

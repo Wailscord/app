@@ -9,7 +9,7 @@ const own = (text: string) => text.replaceAll("Discord", "Wailscord");
 const title = (key: MessageKey) => own(settingTitle(key));
 
 export const startupCategory = () => ({
-  id: "startup", label: t("a2O7oY"), terms: ["startup", "login", "tray"],
+  id: "startup", label: t("cg6ltt"), terms: ["startup", "login", "tray"],
   controls: [title("3BeZti"), title("GfBL83"), ...(drawsWindowButtons ? [title("dJ5MUh")] : [])],
 });
 
@@ -18,7 +18,7 @@ export function StartupSettings() {
   const { status } = useHostStatus();
   if (isAndroid) return null;
   const tray = status?.tray !== false;
-  return <Category title={t("a2O7oY")} id="startup">
+  return <Category title={t("cg6ltt")} id="startup">
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
     {saved && <>
       <ToggleSetting title={title("3BeZti")} value={saved.openAtLogin} onChange={(openAtLogin) => void change("openAtLogin", openAtLogin)} />

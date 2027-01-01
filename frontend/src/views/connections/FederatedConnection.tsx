@@ -22,19 +22,19 @@ function FederatedConnection({ provider, close }: { provider: FederatedProvider;
     setBusy(true);
     setError("");
     try {
-      await startProviderConnection(provider, handle.trim(), active.signal);
+      await startProviderConnection(provider, handle, active.signal);
       close();
     } catch {
       if (!active.signal.aborted) { setError(t("7wbPNl")); setBusy(false); }
     }
   }
-  return <Modal title={t("ImMhq+", { serviceName })} subtitle={t("7TByKh", { serviceName })} size="small" onClose={close} footer={<>
+  return <Modal title={t("ImMhq+", { serviceName })} subtitle={t("7TByKh", { serviceName })} onClose={close} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
-    <Button type="submit" form="connect-federated" submitting={busy} disabled={!valid || busy}>{t("PDTjLN")}</Button>
+    <Button type="submit" form="connect-federated" submitting={busy} disabled={!valid}>{t("PDTjLN")}</Button>
   </>}>
     <form id="connect-federated" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <TextInput label={t("tZ9QFR")} placeholder={placeholders[provider]} value={handle} onChange={setHandle} error={error} disabled={busy}
-        maxLength={256} autoComplete="off" spellCheck={false} autoFocus />
+        autoComplete="off" spellCheck={false} autoFocus />
     </form>
   </Modal>;
 }

@@ -11,6 +11,7 @@ import { useGuild } from "@/stores/guild";
 import type { ServerTag } from "@/stores/primaryGuild";
 import { rgbHex, type ProfileTheme } from "@/utils/profileColors";
 import { profileThemeStyle } from "@/utils/profileTheme";
+import { DMNameplate, useDMNameplateEligible } from "@/views/guilds/DMIdentity";
 import { TagLabel } from "@/views/guilds/ServerTag";
 import { useProfileLayers } from "@/views/profile/ProfileLayers";
 import { openNitroPurchase } from "@/views/nitroOrbs";
@@ -77,7 +78,7 @@ export function ProfilePreview({ profile, mode, compact, example, editing }: {
   const { layers, style } = useProfileLayers(profile.equipped, "preview", theme.style, undefined, profile.layers);
   const face = <Avatar src={avatar} decoration={profile.decoration} size={80} aria-label={name} />;
   return <div className="settingsProfilePreview">
-    {!mode && !compact && <Text variant="body-md/semibold" color="text-muted">{guildName ? t("Tc0slG", { guildName }) : t("Zb06yP")}</Text>}
+    {!mode && !compact && <Text variant="body-md/medium">{guildName ? t("Tc0slG", { guildName }) : t("Zb06yP")}</Text>}
     <div role={editing ? undefined : "img"} aria-label={editing ? undefined : t("ayozFl")} className={cx("settingsProfileOuter up-outer up-themeContainer user-profile-popout", theme.className)} style={style}>
       <div className="up-inner">
         <div className="up-header">
@@ -101,6 +102,22 @@ export function ProfilePreview({ profile, mode, compact, example, editing }: {
         </div>
       </div>
       {layers}
+    </div>
+  </div>;
+}
+
+export function NameplatePreview({ profile }: { profile: PreviewProfile }) {
+  const { user, name, avatar, decoration, tag, styles, guildId } = profile;
+  const active = useDMNameplateEligible(user, true);
+  const plate = active && user.collectibles?.nameplate;
+  const src = useProfileImagePreview(avatar);
+  return <div>
+    <Text variant="body-md/medium" className="settingsPreviewTitle">{t("x5CoXR")}</Text>
+    <div className="settingsNameplatePreview" data-empty={!plate} role="img" aria-label={plate ? t("YJig7C", { a11y_text: plate.label }) : t("SZeUdR")}>
+      <DMNameplate user={user} active={active} animate />
+      <Avatar src={src} size={32} decoration={decoration} aria-hidden />
+      <StyledName className="settingsNameplateName" name={name} styles={styles} effects={!guildId} preview animated />
+      {tag && <TagLabel tag={tag} />}
     </div>
   </div>;
 }

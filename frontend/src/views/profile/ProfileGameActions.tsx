@@ -122,7 +122,7 @@ export function useProfileJoinAction(props: Props & { local: string | null | und
   const { surface, local } = props;
   if (!party || party.needsLocal && local === undefined) return null;
   const { reason, activate } = party.control(local);
-  const button = <Button icon={GameControllerIcon} variant={surface === "modal" ? "secondary" : "brand"} size="small"
+  const button = <Button icon={GameControllerIcon} variant="secondary" size="small"
     fullWidth={surface === "popout"} disabled={!!reason} onClick={(event) => {
       event.stopPropagation();
       activate?.();
@@ -174,12 +174,12 @@ export function ProfileGameActions(props: Props) {
   const join = !activity.buttons?.length && desktopJoinable(activity);
   const viaURL = !!((activity.flags ?? 0) & SUPPORTS_JOIN_URL);
   const { play, local } = useGameOffer(applicationId, surface, onClose, join && !viaURL);
-  const cloud = surface === "modal" || !viaURL;
+  const cloud = surface === "popout" && !viaURL;
   if (!activity.buttons?.length && (activity.flags ?? 0) & EMBEDDED) {
     return surface === "popout" && play ? <CloudPlayButton play={play} surface={surface} /> : <FrameActivityAction {...props} />;
   }
   return <>
-    {join && !(surface === "popout" && cloud && play) && <JoinAction {...props} local={local} />}
+    {join && !(cloud && play) && <JoinAction {...props} local={local} />}
     {cloud && <CloudPlayButton play={play} surface={surface} />}
   </>;
 }

@@ -14,8 +14,10 @@ import { settingError, useThemesUnlocked } from "./prefs";
 import { applyTheme, cancelTheme, editTheme, useThemeEditor } from "./themeEditor";
 import "./themeEditor.css";
 
+const snapAngle = (angle: number) => [90, 180, 270].find((stop) => Math.abs(angle - stop) <= 10) ?? angle;
+
 function Amount({ label, value, max, change }: { label: string; value: number; max: 100 | 360; change(value: number): void }) {
-  const unit = max === 100 ? "%" : "°";
+  const angle = max === 360, unit = angle ? "°" : "%";
   const [empty, setEmpty] = useState(false);
   return <div className="themeAmount">
     <label><Text variant="body-md/medium">{label}</Text>
@@ -28,7 +30,18 @@ function Amount({ label, value, max, change }: { label: string; value: number; m
           change(Math.min(max, Number(digits)));
         }} />
     </label>
-    <Slider value={value} max={max} aria-label={label} aria-valuetext={`${value}${unit}`} onChange={change} />
+    <div className={angle ? "themeAngle" : undefined}>
+      {angle && <div className="themeAngleStops" aria-hidden>{[0, 90, 180, 270, 360].map((stop) => <span key={stop} />)}</div>}
+      <Slider value={value} max={max} aria-label={label} aria-valuetext={`${value}${unit}`} onChange={(next) => change(angle ? snapAngle(next) : next)} />
+    </div>
+  </div>;
+}
+
+function ColorStops({ colors, selected, select }: { colors: string[]; selected: number; select(index: number): void }) {
+  const position = (index: number) => `${index / (colors.length - 1) * 80 + 10}%`;
+  return <div className="themeColorStops" style={{ background: `linear-gradient(to right, ${colors.map((hex, i) => `${hex} ${position(i)}`).join(", ")})` }}>
+    {colors.map((hex, i) => <button key={i} type="button" className="wc-focus-ring" aria-pressed={i === selected}
+      title={hex} aria-label={`${t("K1xGoG")} ${i + 1}: ${hex}`} onClick={() => select(i)} style={{ backgroundColor: hex, left: position(i) }} />)}
   </div>;
 }
 
@@ -74,16 +87,14 @@ function Editor({ draft }: { draft: NonNullable<ReturnType<typeof useThemeEditor
       </section>
       <section>
         <Text variant="body-sm/semibold" color="text-subtle">{t("uSL2Gy")}</Text>
-        {colors.length > 1 && <div className="themeColorStops" style={{ background: `linear-gradient(to right, ${colors.join(", ")})` }}>
-          {colors.map((hex, i) => <button key={i} type="button" className="wc-focus-ring" aria-pressed={i === selected}
-            title={hex} aria-label={`${t("K1xGoG")} ${i + 1}: ${hex}`} onClick={() => select(i)} style={{ backgroundColor: hex }} />)}
-        </div>}
         <div className="themeColorControls">
+          {colors.length > 1 && <ColorStops colors={colors} selected={selected} select={select} />}
           <ColorControls key={`${selected}:${revision}`} color={hexToInt(colors[selected])}
+            prefix={<><span className="themeHexPreview" style={{ backgroundColor: colors[selected] }} />#</>}
+            action={colors.length > 1 && <Button variant="icon-only" size="small" icon={MinusIcon} aria-label={t("N86XcP")} title={t("N86XcP")} onClick={remove} />}
             onChange={(next) => update({ colors: colors.with(selected, rgbHex(next)) })} />
-          {colors.length > 1 && <Button variant="icon-only" icon={MinusIcon} aria-label={t("N86XcP")} onClick={remove} />}
+          {colors.length < MAX_THEME_COLORS && <Button icon={PlusMediumIcon} variant="secondary" fullWidth onClick={add}>{t("JUQcdT")}</Button>}
         </div>
-        {colors.length < MAX_THEME_COLORS && <Button icon={PlusMediumIcon} variant="secondary" fullWidth onClick={add}>{t("JUQcdT")}</Button>}
       </section>
       <section>
         <Text variant="body-sm/semibold" color="text-subtle">{t("F1t0c8")}</Text>

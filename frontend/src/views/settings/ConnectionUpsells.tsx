@@ -59,10 +59,11 @@ export function NitroRewards({ accounts }: { accounts: SettingsConnection[] }) {
   return <section className="nitroRewards">
     <header><Heading variant="heading-sm/semibold">{t("NG1e6l")}</Heading><NitroWheelIcon size="xs" color="var(--icon-default)" /></header>
     <div className="nitroRewardsCard theme-dark">
-      <div className="nitroRewardsOffer" style={{ backgroundImage: `url("${proxied(cover)}")` }}>
+      <div className="nitroRewardsArt" style={{ backgroundImage: `url("${proxied(cover)}")` }} />
+      <div className="nitroRewardsOffer">
         <img src={proxied(logo)} alt="Xbox Game Pass" />
         <Text variant="body-lg/semibold" color="text-strong">{t("NwkRTZ")}</Text>
-        <Button size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("0vY+ie")}</Button>
+        <Button size="small" variant="overlay-primary" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("0vY+ie")}</Button>
       </div>
       {!connected && <footer><GiftIcon size="sm" color="var(--icon-strong)" /><Text variant="body-sm/normal">{tx("mXY4Rb", {
         onConnect: "xbox", $link: (children, key) => <button key={key} type="button" className="accountAgeLink" onClick={() => void connect("xbox")}>{children}</button>,

@@ -102,9 +102,9 @@ function ActivitySection({ section, actions, log, users, summary }: ActivitySect
   return <section className="familyActionSection">
     <Text variant="body-md/semibold">{t(section.section, { count, amount: value ? familyMoney(value, true) : count })}</Text>
     <Text variant="body-md/medium" color="text-muted">{summary}</Text>
-    <div className="familyActivityRows">{visible.map((row) => <ActionRow key={row.event_id} action={row} log={log} users={users} />)}</div>
+    <div className="familyActivityRows" style={{ maxHeight: 65 * visible.length }}>{visible.map((row) => <ActionRow key={row.event_id} action={row} log={log} users={users} />)}</div>
     {!ended && visible.length < count && <button className="familyActivityMore wc-focus-ring" disabled={busy != null} onClick={() => void more()}>
-      {busy === `more:${section.type}` ? <Spinner aria-label={t("pfChQr")} /> : <Text variant="body-sm/semibold">{t("7dMmJY", { pageSize: Math.min(4, count - visible.length) })}</Text>}
+      {busy === `more:${section.type}` ? <Spinner type="pulsingEllipsis" aria-label={t("pfChQr")} /> : <Text variant="body-sm/semibold">{t("7dMmJY", { pageSize: Math.min(4, count - visible.length) })}</Text>}
     </button>}
   </section>;
 }

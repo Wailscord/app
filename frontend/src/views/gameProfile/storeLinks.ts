@@ -33,7 +33,7 @@ export function steamStoreURL(game: GameRecord) {
   const editions = game.third_party_skus?.filter((entry) => entry.distributor === "steam" && entry.id?.trim()) ?? [];
   if (editions.length > 1 && website) return website;
   const id = editions[0]?.id;
-  return id ? `https://store.steampowered.com/app/${encodeURIComponent(id)}` : website;
+  return id ? steamURL(id) : website;
 }
 
 const mobileStores = {
@@ -79,14 +79,28 @@ const stores: Partial<Record<number, Omit<StoreLink, "url">>> = {
   23: { label: "HZbmO+", action: "WWTqYn", icon: MinecraftNeutralIcon },
 };
 
+const passURL = (id: string) => `https://www.xbox.com/games/store/title/${encodeURIComponent(id)}?ocid=discord7937464`;
+const steamURL = (id: string) => `https://store.steampowered.com/app/${encodeURIComponent(id)}`;
+
+const distributors: { id: string; label: MessageKey; action: MessageKey; icon: ComponentType<IconProps>; url(sku: string): string }[] = [
+  { id: "xbox_game_pass", label: "QpN/Iz", action: "s7+3um", icon: XboxNeutralIcon, url: passURL },
+  { id: "steam", label: "FsANs4", action: "L1N2gh", icon: SteamNeutralIcon, url: steamURL },
+];
+
+export function distributorLinks(game: GameRecord): StoreLink[] {
+  return distributors.flatMap(({ id, url, ...link }) => {
+    const found = sku(game, id);
+    return found ? [{ ...link, url: url(found) }] : [];
+  });
+}
+
 export function storeLinks(game: GameRecord): StoreLink[] {
   const links: StoreLink[] = [];
   const pass = sku(game, "xbox_game_pass");
-  if (pass) links.push({ label: "QpN/Iz", action: "8JZmmF", icon: XboxNeutralIcon,
-    url: `https://www.xbox.com/games/store/title/${encodeURIComponent(pass)}?ocid=discord7937464` });
+  if (pass) links.push({ label: "QpN/Iz", action: "8JZmmF", icon: XboxNeutralIcon, url: passURL(pass) });
   const listed = game.websites?.find((site) => site.category === steam && webURL(site.url))?.url;
-  const steamURL = isRetired(game) ? undefined : listed ?? steamStoreURL(game);
-  if (steamURL && stores[steam]) links.push({ ...stores[steam], url: steamURL });
+  const store = isRetired(game) ? undefined : listed ?? steamStoreURL(game);
+  if (store && stores[steam]) links.push({ ...stores[steam], url: store });
   for (const { category, url } of game.websites ?? []) {
     const store = category == null || category === steam || (category === epic && !epicGames.has(game.id)) ? undefined : stores[category];
     if (store && webURL(url)) links.push({ ...store, url });

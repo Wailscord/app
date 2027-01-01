@@ -1,8 +1,16 @@
-.nitroCredits { overflow: hidden; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
-.nitroCredit { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); }
-.nitroCredit > div { flex: 1; min-width: 0; }
-.nitroCreditIcon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); color: var(--white-500); background: var(--brand-500); }
-.nitroCreditValue { flex: none; padding: var(--space-4) var(--space-8); border-radius: var(--radius-round); background: var(--background-mod-strong); }
-.nitroCreditsEmpty { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); }
-.nitroCreditsEmpty > img { width: 40px; height: 40px; }
-.nitroClassicOffer { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+.nitroCredits { background: var(--background-base-lower); border-radius: 5px; margin-top: 16px; overflow: hidden; }
+.nitroCredit { align-items: center; display: flex; padding: 16px; }
+.nitroCredit + .nitroCredit:not([data-total]) { border-top: 1px solid var(--border-subtle); }
+.nitroCredit > div { flex: 1; margin: 0 8px; min-width: 0; }
+.nitroCreditIcon { background: linear-gradient(90deg, var(--premium-tier-2-purple-for-gradients), var(--premium-tier-2-pink-for-gradients)); border-radius: 4px; display: grid; flex: none; padding: 4px; place-items: center; }
+.nitroCreditIcon[data-kind="basic"] { background: linear-gradient(90deg, var(--premium-tier-0-purple-for-gradients), var(--premium-tier-0-blue-for-gradients)); }
+.nitroCreditIcon[data-kind="classic"] { background: linear-gradient(90deg, var(--premium-tier-1-dark-blue-for-gradients), var(--premium-tier-1-blue-for-gradients)); }
+.nitroCreditIcon[data-kind="partial"] { background: linear-gradient(0deg, var(--guild-boosting-blue), var(--guild-boosting-purple)); }
+.nitroCreditIcon[data-kind="boost"] { background: linear-gradient(0deg, var(--guild-boosting-pink), var(--guild-boosting-purple)); }
+.nitroCreditIcon[data-kind="partial"] > svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .4)); }
+.nitroCreditValue { color: var(--interactive-text-default); flex: none; }
+.nitroCredit[data-total] { background: var(--background-base-lowest); color: var(--brand-360); }
+.nitroCredit[data-total] > div { margin: 0; }
+.nitroCredit[data-total] > .nitroCreditValue { background: linear-gradient(0deg, var(--brand-560), var(--brand-460)); border-radius: var(--radius-md); color: white; line-height: 18px; padding: 4px 8px; }
+.nitroCredit[data-total][data-charging] > .nitroCreditValue { background: var(--background-base-lower); color: var(--brand-360); }
+.nitroClassicOffer { align-items: flex-start; display: flex; flex-direction: column; gap: var(--space-12); }

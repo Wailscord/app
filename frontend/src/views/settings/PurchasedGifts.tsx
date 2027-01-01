@@ -286,8 +286,8 @@ export function PurchasedGifts({ session }: { session: PrivatePanelSession }) {
   const { inventory, now, failed, retry } = value;
   const recurring = !!inventory?.subscriptions.length;
   const purchased = inventory?.groups.some((group) => group.copies.some(({ end }) => end == null || end > now));
-  return <Category id="purchased-gifts" title={t("FWe6CP")} badge={recurring &&
-    <Button className="manageGiftedSubscriptions" size="small" variant="secondary" onClick={() => navigate("subscriptions")}>
+  return <Category id="purchased-gifts" title={t("FWe6CP")} decoration={recurring &&
+    <Button onClick={() => navigate("subscriptions")}>
       {t("KILp6/")}
     </Button>}>
     {failed ? <Retry retry={retry} /> : !inventory ? <Loading /> : !purchased && !recurring ? <Empty /> :

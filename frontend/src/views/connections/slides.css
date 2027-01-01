@@ -1,0 +1,7 @@
+@keyframes slide-in-forward { from { opacity: var(--slide-fade, 1); translate: var(--slide-distance, 100%); } }
+@keyframes slide-in-back { from { opacity: var(--slide-fade, 1); translate: calc(var(--slide-distance, 100%) * -1); } }
+@keyframes slide-out-forward { to { opacity: var(--slide-fade, 1); translate: calc(var(--slide-distance, 100%) * -1); } }
+@keyframes slide-out-back { to { opacity: var(--slide-fade, 1); translate: var(--slide-distance, 100%); } }
+.slides { overflow: hidden; position: relative; }
+.slide { left: 0; position: absolute; top: 50%; transform: translateY(-50%); width: 100%; }
+.reduce-motion .slides { --slide-distance: 0%; --slide-fade: 0; }

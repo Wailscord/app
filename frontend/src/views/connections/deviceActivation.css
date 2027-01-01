@@ -10,22 +10,27 @@
 }
 .deviceActivation :is(button, input, form) { --wails-draggable: no-drag; }
 .deviceArtwork { height: 100%; inset: 0; object-fit: cover; position: absolute; width: 100%; }
-.deviceClose { position: absolute; right: 16px; top: 40px; }
+.deviceLogo { inset-inline-start: 24px; position: absolute; top: calc(var(--custom-app-top-bar-height) + 24px); }
+.deviceClose { inset-inline-end: 24px; position: absolute; top: calc(var(--custom-app-top-bar-height) + 24px); }
 .deviceCard {
   align-items: center;
-  background: var(--background-base-lower);
+  background-color: var(--background-base-lower);
   border-radius: 8px;
   box-shadow: var(--shadow-border), var(--shadow-high);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
+  justify-content: safe center;
   margin: 16px;
   max-height: calc(100% - 32px);
-  max-width: 408px;
   overflow-y: auto;
   padding: 24px;
   position: relative;
   text-align: center;
+  width: 456px;
 }
-.deviceCard > img { height: auto; width: 80%; }
-.deviceCard > .field, .deviceCard > .inputWrapper { width: 100%; }
+.deviceCode { max-width: 423px; }
+.deviceText { align-items: center; display: flex; flex-direction: column; gap: 8px; }
+.deviceEntry { text-align: start; display: flex; flex-direction: column; gap: 24px; width: 100%; }
+.deviceArt { height: auto; width: 80%; }

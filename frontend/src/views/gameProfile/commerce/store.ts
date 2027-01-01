@@ -310,21 +310,25 @@ async function ownerWishlist(owner: string, account: string) {
   await fetchProfileWishlist(owner);
   return getProfileContent(owner)?.wishlist?.value;
 }
-export async function fetchGameRecommendations(applicationId: string, owner?: string, count = recommendationLimit): Promise<CommerceSKU[]> {
+export async function fetchGiftRecommendations(applicationId: string, owner?: string, count = recommendationLimit) {
   const scope = commerceAccount(), user = owner ?? scope.account;
   const [skus, wishlist] = await Promise.all([recommendedSKUs(applicationId, scope, user, count), ownerWishlist(user, scope.account)]);
   guardCheckout(scope);
   if (!skus) return [];
-  const combined = new Map<string, CommerceSKU>();
+  const combined = new Map<string, { sku: CommerceSKU; wished: boolean }>();
   for (const item of wishlist?.wishlist_items ?? []) {
     if (item.is_owned || item.sku?.application_id !== applicationId) continue;
     const sku = readSKU(item.sku, applicationId);
-    combined.set(sku.id, sku);
+    combined.set(sku.id, { sku, wished: true });
     if (combined.size === count) break;
   }
   for (const sku of skus) {
     if (combined.size === count) break;
-    if (!combined.has(sku.id)) combined.set(sku.id, sku);
+    if (!combined.has(sku.id)) combined.set(sku.id, { sku, wished: false });
   }
   return [...combined.values()];
+}
+
+export async function fetchGameRecommendations(applicationId: string) {
+  return (await fetchGiftRecommendations(applicationId)).map(({ sku }) => sku);
 }

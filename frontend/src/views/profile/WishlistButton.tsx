@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { Button, Modal, Text, Tooltip, cx } from "@/components/common";
+import { announce } from "@/components/common/announce";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { showToast } from "@/extensions/registry";
 import { HeartIcon, HeartOutlineIcon } from "@/icons";
@@ -60,7 +61,7 @@ export async function applyWishlistChange(state: ReturnType<typeof useMyWishlist
     openPeopleModal((close) => <FirstAddition id={change.sku} onClose={close} />);
     void dismissDiscoveryContent(nux).catch(() => undefined);
   } else if (change.kind === "add" || change.kind === "remove") {
-    showToast(t(change.kind === "add" ? "3T2jbf" : "DSXOiP"), { kind: "success" });
+    announce(t(change.kind === "add" ? "3T2jbf" : "DSXOiP"));
   }
   return true;
 }
@@ -93,10 +94,10 @@ export function WishlistButton({ skuId, productName, size = "md", variant = "def
   }
   return <Tooltip text={tip} labelChild={false}>
     <button type="button" className={cx("up-heart wc-focus-ring", `up-heart-${size}`, `up-heart-${variant}`, className,
-      !pressed && hiddenUntilHover && "up-heartHover", added && "up-heartAdded", !pressed && !reduced && "up-heartMotion")}
+      (profile || !pressed) && hiddenUntilHover && "up-heartHover", added && "up-heartAdded", !pressed && !reduced && "up-heartMotion")}
       aria-label={retry ? t("w3ND8L") : t("7kFjeK", { productName })} aria-pressed={pressed} aria-disabled={!!blocked} aria-busy={busy}
       tabIndex={tabIndex} onClick={toggle} onPointerDown={(event) => event.stopPropagation()}>
-      <Icon size={iconSize[size]} color="currentColor" />
+      <span className="up-heartIcon"><Icon size={iconSize[size]} color="currentColor" /></span>
       {added && (halloween ? <img className="up-heartSeason" alt="" draggable={false} onAnimationEnd={() => animate(undefined)}
         src={proxied("https://cdn.discordapp.com/assets/content/7f66bcf14a6000b54874d74ee5a72fbbaec3d5944edfd7d6e9b3d597d3dbbaf2.png")} /> :
         <span className="up-heartPulse" onAnimationEnd={() => animate(undefined)}><HeartIcon size={iconSize[size]} color="currentColor" /></span>)}

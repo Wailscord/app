@@ -6,11 +6,12 @@ import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useUser } from "@/stores/user";
 import { userAvatarURL } from "@/utils";
+import { openUserProfileModal } from "@/views/profile/UserProfileModal";
 import { ChooseGift } from "@/views/settings/GiftInventory";
-import { acknowledgeBadge, badgeArt, badgeId, badgeTier, fetchBadges, type BadgeLayout, type BadgeOwner, type DirectoryBadge } from "./directory";
+import { acknowledgeBadge, badgeArt, badgeId, badgeTier, fetchBadges, type BadgeOwner, type DirectoryBadge } from "./directory";
 import { BadgeDetails } from "./BadgeDetails";
 import { loadUserBadges, useUserBadges } from "./catalog";
-import { CustomizeBadges } from "./CustomizeBadges";
+import { useBadgeCustomizer } from "./useBadgeDraft";
 
 interface DirectoryProps {
   session: PrivatePanelSession;
@@ -54,7 +55,7 @@ function BadgeTabs({ badges, selected, title, label = title ?? t("UqnlQF"), unre
         const icon = badgeArt(badge.simple_icon_url, tier?.simple_icon_url, badge.complex_icon_static_url);
         return <button key={badge.badge_id} id={`${panelId}-${badge.badge_id}`} className="abd-tile wc-focus-ring" type="button"
           role="tab" aria-selected={active} aria-controls={active ? panelId : undefined} tabIndex={entry === badge ? 0 : -1}
-          aria-label={updated ? `${name}, ${t("y2b7CA")}` : name} title={name} onKeyDown={(event) => navigate(event, index)}
+          aria-label={updated ? `${name}, ${t("y2b7CA")}` : name} onKeyDown={(event) => navigate(event, index)}
           onClick={(event) => { event.currentTarget.focus(); onSelect(badge); }}>
           {updated && !active && <span className="abd-dot" />}
           {icon && <img src={proxied(icon)} draggable={false} alt="" />}
@@ -84,7 +85,7 @@ function OwnerDirectory({ session, target, selected: opened, close, revoke }: Di
         <footer><Button variant="secondary" size="small" fullWidth onClick={() => setOwn({})}>{t("msyp90")}</Button></footer>
       </div>
       {selected && <BadgeDetails key={selected.badge_id} badge={selected} panelId={panelId} session={session} close={close} onGift={() => undefined} unread={false}
-        owner={{ name: target.name, mine: mine?.badges.find((badge) => badge.badge_id === selected.badge_id), viewMine: () => setOwn({}) }} />}
+        owner={{ id: target.id, name: target.name, mine: mine?.badges.find((badge) => badge.badge_id === selected.badge_id), viewMine: (badge) => setOwn({ badge }) }} />}
     </>}
   </Modal>;
 }
@@ -106,10 +107,8 @@ function OwnDirectory({ session, initial, selected: opened, close, revoke }: Dir
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [selection, setSelection] = useState(opened);
-  const [customizing, setCustomizing] = useState(false);
   const [gifting, setGifting] = useState(false);
   const purchasesBlocked = useExperimentBucket("2026-03-block-purchases") === 1;
-  const [draft, setDraft] = useState<BadgeLayout>();
   const pending = useRef(new Set<number>());
   const [acking, setAcking] = useState(false);
   const [ackFailure, setAckFailure] = useState<number>();
@@ -128,7 +127,6 @@ function OwnDirectory({ session, initial, selected: opened, close, revoke }: Dir
     (unread ? owned.find((badge) => badge.has_updates === true) : undefined) ?? owned[0] ?? earnable[0];
 
   async function select(badge: DirectoryBadge) {
-    setCustomizing(false);
     const id = badge.badge_id;
     setSelection(id);
     if (!unread || badge.has_updates !== true || pending.current.has(id)) return;
@@ -148,12 +146,11 @@ function OwnDirectory({ session, initial, selected: opened, close, revoke }: Dir
   }
 
   if (gifting && !purchasesBlocked) return <ChooseGift close={close} />;
-  if (customizing) return <CustomizeBadges session={session} owned={owned} unread={unread} draft={draft} setDraft={setDraft}
-    onSelect={select} close={close} onBack={() => setCustomizing(false)} onSaved={() => {
-      setCustomizing(false);
-      setDraft(undefined);
-      setCatalog(undefined);
-    }} />;
+  function customize() {
+    close();
+    useBadgeCustomizer.setState({ open: true });
+    if (!useBadgeCustomizer.getState().mounted) openUserProfileModal(session.account);
+  }
 
   return <Modal aria-label={t("PEjP4L")} className="abd-modal" size="dynamic" onClosing={revoke} onClose={close}>
     {!catalog ? <CatalogState failed={error} retry={() => { setError(false); setAttempt((n) => n + 1); }} /> : <>
@@ -164,7 +161,7 @@ function OwnDirectory({ session, initial, selected: opened, close, revoke }: Dir
           <BadgeTabs badges={owned} selected={selected} panelId={panelId} unread={unread} onSelect={select} />
           <BadgeTabs title={t("0YzU//")} badges={earnable} selected={selected} panelId={panelId} unread={unread} onSelect={select} />
         </div>
-        <footer><Button variant="secondary" size="small" fullWidth disabled={acking} onClick={() => setCustomizing(true)}>{t("6CLLyH")}</Button></footer>
+        <footer><Button variant="secondary" size="small" fullWidth disabled={acking} onClick={customize}>{t("6CLLyH")}</Button></footer>
       </div>
       {selected && <BadgeDetails key={selected.badge_id} badge={selected} panelId={panelId} session={session} close={close}
         onGift={() => setGifting(true)} unread={unread && selected.has_updates === true}

@@ -13,18 +13,32 @@
 .inventoryBlocked { display: flex; align-items: center; gap: 16px; }
 .inventoryBlocked > div { display: grid; gap: 8px; }
 .inventoryBlocked img { width: min(28%, 145px); }
-.inventoryGiftBody { text-align: center; align-items: center; overflow-wrap: anywhere; }
-.inventoryGiftDialog .modalHeaderTitle { overflow-wrap: anywhere; }
+.inventoryCardForm { gap: 12px; }
+.inventoryCountryField { display: grid; gap: 8px; }
+.inventoryCountry { align-items: center; display: inline-flex; gap: 8px; }
+.inventoryFlag { display: block; height: 18px; }
+.inventoryWallet .illustratedModalHeader:before { background: linear-gradient(270deg in oklab, var(--expressive-gradient-purple-end) 0, var(--expressive-gradient-purple-start) 100%); }
+.inventoryGiftDialog .modalHeader { border: 0; inset-inline: 0; position: absolute; top: var(--custom-modal-padding-top); z-index: 1; }
+.inventoryGiftBody { align-items: center; gap: 0; overflow-wrap: anywhere; padding-block: 36px; text-align: center; }
+.inventoryGiftBody[data-personal] { padding-block: 6px; }
+.inventoryGiftBody .inventoryGiftTitle { color: var(--text-strong); font-size: 20px; line-height: 1.25; margin-top: 20px; }
+.inventoryGiftBody[data-personal] .inventoryGiftTitle { margin-top: 0; width: 75%; }
+.inventoryGiftBody[data-personal] .inventoryGiftTitle + .inventoryGiftTitle { margin-top: 15px; }
+.inventoryGiftText { margin-block: 8px 20px; }
+.inventoryGiftIcon { border-radius: var(--radius-lg); height: 60px; width: 60px; }
 .inventoryGiftStage { position: relative; display: grid; width: 100%; place-items: center; }
 .inventoryGiftStage canvas { display: block; max-width: 100%; }
-.inventoryGiftNote { display: grid; gap: 8px; width: 100%; }
+.inventoryGiftBody[data-personal] .inventoryGiftStage { margin-block: 20px 40px; }
+.inventoryGiftNote { width: 100%; }
 .inventoryGiftNote blockquote {
-  margin: 0;
-  padding: 14px 16px;
-  white-space: pre-wrap;
+  box-sizing: border-box;
+  font-size: calc(10px + 1.4vw);
+  line-height: 1;
+  margin: 0 auto 35px;
+  max-width: 450px;
+  padding-inline: 40px;
   unicode-bidi: plaintext;
-  border-radius: var(--radius-md);
-  background: var(--background-surface-high);
+  white-space: pre-wrap;
 }
 .inventoryGiftBurst { position: absolute; inset: -12px 0; pointer-events: none; overflow: hidden; }
 .inventoryGiftBurst > span { position: absolute; top: 50%; left: 50%; }
@@ -39,16 +53,6 @@
   to { transform: translateY(-132px) rotate(140deg); opacity: 0; }
 }
 .inventoryGiftBody .shop-art { width: 100%; height: 190px; position: relative; }
-.inventoryGiftArt {
-  display: grid;
-  place-items: center;
-  color: var(--white);
-  width: 100%;
-  height: 144px;
-  border-radius: var(--radius-md);
-  background: radial-gradient(ellipse at 70% 150%, #e35dba, transparent 70%), linear-gradient(130deg, #5752cc, #923fc2);
-}
-.inventoryWalletArt { width: 100%; max-height: 220px; object-fit: contain; }
 .inventoryGiftPlans {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));

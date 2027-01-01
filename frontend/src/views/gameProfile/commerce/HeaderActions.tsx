@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Anchor, Button, Popout, Spinner } from "@/components/common";
+import { Anchor, Button, Popout, Spinner, TextButton } from "@/components/common";
 import { OrbsIcon, WrenchIcon } from "@/icons";
 import { toggleSDKTools, useSDKAccess, useSDKTools } from "@/stores/sdkTools";
 import { getLocale, t, tx } from "@/i18n";
@@ -37,14 +37,14 @@ export function ShopOrbBalance({ onClose }: { onClose?: () => void }) {
     <div className="gameCommerceBalanceMenu">
       {balance == null ? <Spinner /> : <><strong>{balance.toLocaleString(getLocale())}</strong><span>{t("KclK9z")}</span></>}
       {error && <div role="alert">{error}</div>}
-      {balance == null && <Button variant="link" onClick={() => { setError(""); void refresh().catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load Orbs balance.")); }}>{t("w3ND8L")}</Button>}
+      {balance == null && <TextButton onClick={() => { setError(""); void refresh().catch((reason) => setError(reason instanceof Error ? reason.message : "Unable to load Orbs balance.")); }}>{t("w3ND8L")}</TextButton>}
       <Button onClick={() => { closePopout(); onNavigateToQuests(); }}>{t("VC4Mq0")}</Button>
       {showReward && <><p>{experience === "default" ? tx("AvL/At", {
         days: Math.max(1, daysUntilReward),
-        deepLinkToNitroOrbs: (children, key) => <Button key={key} variant="link" onClick={() => { closePopout(); onNavigateToNitro({ perk: "nitroOrbsRewards" }); }}>{children}</Button>,
+        deepLinkToNitroOrbs: (children, key) => <Anchor key={key} onClick={() => { closePopout(); onNavigateToNitro({ perk: "nitroOrbsRewards" }); }}>{children}</Anchor>,
       }) : tx("bkU5si", { orbAmount: programReward.reward_amount, days: Math.max(1, daysUntilReward) })}</p><NitroRewardProgress /></>}
       <p>{!user?.premium_type ? tx("juvXqj", {
-        deepLinkToNitroOrbs: (children, key) => <Button key={key} variant="link" onClick={() => { closePopout(); onNavigateToNitro({ section: "orbs" }); }}>{children}</Button>,
+        deepLinkToNitroOrbs: (children, key) => <Anchor key={key} onClick={() => { closePopout(); onNavigateToNitro({ section: "orbs" }); }}>{children}</Anchor>,
       }) : tx("fhAVek", {
         helpdeskArticle: "https://support.discord.com/hc/en-us/articles/30593690165783",
         $link: (children, key, url) => <Anchor key={key} href={url} target="_blank" rel="noreferrer">{children}</Anchor>,

@@ -12,6 +12,7 @@ import { containsInvite, hideInstantInvites, hidePersonalInformation, useStreame
 import { roleAppConnection } from "./publicConnection";
 import { isAccountText } from "../../utils/isAccountText";
 import type { ProfileData } from "./useProfileData";
+import { BodySection } from "./BodySection";
 import "./profileConnections.css";
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -129,8 +130,7 @@ export function ProfileApps({ data, onClose, canLeave }: {
     if (content) rows.push(<li key={rows.length} className="up-connection">{content}</li>);
   }
   if (!rows.length) return null;
-  return <section className="up-profileSection">
-    <Text variant="body-xs/medium" color="text-subtle">{t("PHjkRE")}</Text>
+  return <BodySection title={t("PHjkRE")} surface="modal">
     <ul className="up-connectionList">{rows}</ul>
-  </section>;
+  </BodySection>;
 }

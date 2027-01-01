@@ -7,7 +7,7 @@ import { refreshed } from "@/stores/copyRefresh";
 import { useCurrentUser } from "@/stores/user";
 import { useSettingsNavigation } from "./navigation";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { FieldSet, NavigatorSetting } from "./ui";
+import { NavigatorSetting, RelatedSettings } from "./ui";
 
 function useRegisteredNames(account: string | undefined) {
   const [state, setState] = useState<{ account: string; names: string[] }>();
@@ -28,8 +28,8 @@ export function RegisteredGamesLink({ related }: { related?: boolean }) {
   const names = useRegisteredNames(hidden || isAndroid ? undefined : account);
   if (!names.length) return null;
   const values = { count: names.length, nameCount: Math.min(names.length, 2), game1: names[0], game2: names[1] ?? "" };
-  return <FieldSet title={t("rPREPG")}>
+  return <RelatedSettings>
     <NavigatorSetting icon={GameControllerIcon} title={t(refreshed("AVDyEj", "D5lymY"))} subtitle={related ? tx("6nRCFl", { ...values, also: "true" }) : tx("GaTAYM", values)}
       onClick={() => navigate("registered-games")} />
-  </FieldSet>;
+  </RelatedSettings>;
 }

@@ -5,8 +5,9 @@ import { t } from "@/i18n";
 import { useGameRecords } from "@/stores/actions/statusGames";
 import { snowflake } from "@/utils/snowflake";
 import { excludedSimilarGames } from "@/views/discoverGames/personal";
-import { DiscoveryCover, GameShelf, discoveryGameVisible } from "@/views/discoverGames/shared";
+import { DiscoveryCover, ShelfList, discoveryGameVisible } from "@/views/discoverGames/shared";
 import { useBoardResource } from "@/views/profile/boardChoicesData";
+import { Placeholder, ProfileShelf, ProfileShelfSkeleton } from "./ProfileShelf";
 
 export function SimilarGames({ game, onOpenGame }: { game: GameRecord; onOpenGame: (game: GameRecord) => void }) {
   const available = !excludedSimilarGames[game.id];
@@ -17,12 +18,12 @@ export function SimilarGames({ game, onOpenGame }: { game: GameRecord; onOpenGam
   }, [result, game.id]);
   const records = useGameRecords(ids);
   if (!available) return null;
-  if (!result) return <GameShelf title={t("6rLyQB")} loading />;
+  if (!result) return <ProfileShelfSkeleton titleWidth={124} count={8} item={<Placeholder className="gameProfileSimilar" />} />;
   const games = ids.flatMap((id) => { const other = records.get(id)?.game; return other && discoveryGameVisible(other) ? [other] : []; });
   if (!games.length) return null;
-  return <GameShelf title={t("6rLyQB")} loading={false}>{games.map((other) => <Tooltip key={other.id} text={other.name} labelChild={false}>
+  return <ProfileShelf title={t("6rLyQB")}><div className="gameProfileSimilarRow"><ShelfList title={t("6rLyQB")}>{games.map((other) => <Tooltip key={other.id} text={other.name} labelChild={false}>
     <button type="button" className="gameProfileSimilar wc-focus-ring" aria-label={t("8QLQB+", { gameName: other.name })} onClick={() => onOpenGame(other)}>
-      <DiscoveryCover game={other} size="small" imageSize={256} />
+      <DiscoveryCover className="gameProfileSimilarCover" game={other} size="small" imageSize={256} />
     </button>
-  </Tooltip>)}</GameShelf>;
+  </Tooltip>)}</ShelfList></div></ProfileShelf>;
 }

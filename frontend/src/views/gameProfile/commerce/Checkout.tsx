@@ -7,6 +7,7 @@ import { canApplyShopProduct, Kind, type ShopProduct } from "@/stores/actions/sh
 import { PromotionTag } from "@/screens/AppShell/PromotionTag";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
 import { openSettings } from "@/views/settings";
+import { InlineNotice } from "@/views/settings/ui";
 import { useStreamerMode } from "@/views/settings/streamerMode";
 import { DiscordAPIError, sendMessage } from "@/stores/actions/messages";
 import { billingError, billingMoney, billingSessionId } from "@/views/billing/data";
@@ -19,7 +20,7 @@ import { getFriendNickname, isBlockedOrIgnored, isFriend, useRelationships } fro
 import { openPrivateChannel } from "@/stores/actions/misc";
 import { createNonce } from "@/utils/snowflake";
 import { useGameApplicationCommands, type GameApplicationCommands } from "@/stores/gameApplications";
-import { ExperimentalGameControllerLinkIcon, NitroWheelIcon, OrbsIcon, TagIcon, WarningIcon, WindowLaunchIcon } from "@/icons";
+import { CheckmarkSmallIcon, ExperimentalGameControllerLinkIcon, NitroWheelIcon, OrbsIcon, TagIcon, WindowLaunchIcon } from "@/icons";
 import { on } from "@/stores/dispatcher";
 import { taxLine } from "@/views/billing/invoiceItems";
 import { CheckoutItem, CheckoutTotal, OrderSummary, type SummaryLine } from "@/views/billing/OrderSummary";
@@ -101,12 +102,11 @@ export function GameCommerceCheckout({ applicationId, skuId, gift, giftRecipient
   }
   const giftShopFailed = unreachable && gift && catalog === "collectibles";
   const needsSource = !!checkout && !checkout.testMode && gameAmountDue(checkout.preview) > 0 && !checkout.sourceId;
-  return <Modal title={t(!checkout && error && giftShopFailed ? "p8+qtU" : state === "authentication" && effectiveGift && catalog === "collectibles" ? "lDbi6H" : "q9EGps")} onClose={onClose} dismissable={!busy} size="medium"
-    footer={addingPayment ? undefined : <div className="gameCommerceButtons"><Button variant="secondary" disabled={busy} onClick={onClose}>{t("4gTnU0")}</Button>
-      {checkout && !denied && <NeedsSource missing={!pending && needsSource}>
-        <Button submitting={busy} disabled={!pending && (checking || needsImmediate && !immediate || needsSource)} onClick={() => void submit()}>
+  return <Modal title={t(!checkout && error && giftShopFailed ? "p8+qtU" : state === "authentication" && effectiveGift && catalog === "collectibles" ? "lDbi6H" : "q9EGps")} className="gameCheckout" onClose={onClose} dismissable={!busy} size="medium"
+    footer={!addingPayment && checkout && !denied ? <NeedsSource missing={!pending && needsSource}>
+        <Button variant="success" submitting={busy} disabled={!pending && (checking || needsImmediate && !immediate || needsSource)} onClick={() => void submit()}>
           {pending ? t("wzzjk9") : purchaseButtonText}
-        </Button></NeedsSource>}</div>}>
+        </Button></NeedsSource> : undefined}>
     {!checkout ? error ? <div role="alert">{giftShopFailed ? <><Heading variant="heading-xl/semibold">{t("i5SQ74")}</Heading><Text>{t("+2QBZX")}</Text></> : errorContent}
       <Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t(giftShopFailed ? "+hivLW" : "w3ND8L")}</Button></div> : <Spinner /> : <>
       {typeof checkout.catalog === "object" && "guildId" in checkout.catalog && <ProductBanner product={checkout.catalog.product} />}
@@ -248,8 +248,10 @@ function PurchaseReceipt({ applicationId, skuId, applicationName, itemName, gift
       <h2>{title}</h2>
       {receipt ? <p>{receipt.text}</p> : collectible ? <p>{offer.text ?? tx("4kp0AB", { itemName })}</p> : !gift && <p>{linked ? t("W2znvX", { skuName: itemName, applicationName }) : tx("fO4b1C", { applicationName, platforms_info: platforms })}</p>}
       {orbCount > 0 && <p className="checkoutOrbs"><OrbsIcon size="xs" aria-hidden /><span>{tx("0StwHe", { orbCount, $b: (children, key) => <b key={key}>{children}</b> })}</span></p>}
+      {linked && <div className="gameCommerceReceiptStatus gameCommerceReceiptLinked"><span><CheckmarkSmallIcon size="xs" color="currentColor" /></span>
+        <Text color="text-subtle">{t("LV+CXH")}</Text><Text variant="body-sm/medium">{applicationName}</Text></div>}
       {!gift && !catalog && !linked && <>
-        <div className="gameCommerceReceiptWarning"><WarningIcon width={16} height={16} color="var(--icon-feedback-warning)" aria-hidden />{t("Plv1Xk")}</div>
+        <div className="gameCommerceReceiptStatus"><InlineNotice type="warning">{t("Plv1Xk")}</InlineNotice></div>
         {!canStartAuthorization && <p className="gameCommerceReceiptWarningText">{t("AYQq05", { applicationName })}</p>}
         <p className="gameCommerceReceiptDeadline">{t("TTj7ME", { numDays: 14 })}</p>
         {actions.showGameHint && <p className="gameCommerceReceiptGameHint">{t("HJJDr+")}</p>}
@@ -334,15 +336,16 @@ function GamePurchaseReview({ checkout, product, purchaseButtonText, pending, bu
     ...(preview.tax_inclusive ? [] : [{ ...taxLine(preview), label: t("/I8zmP") }]),
     ...(wallet > 0 ? [{ id: "wallet", kind: "discount" as const, label: t("bdF0KJ"), amount: -wallet }] : [])];
   return <div className="checkoutReview">
-    {checkout.testMode && <p className="gameCommerceReceiptWarning" role="status"><WarningIcon width={16} height={16} color="var(--icon-feedback-warning)" aria-hidden />{t("OvMyMd")}</p>}
-    {shelfFailed && <p role="alert">{t("tAmECt")}</p>}
+    {checkout.testMode && <InlineNotice type="warning">{t("OvMyMd")}</InlineNotice>}
+    {shelfFailed && <InlineNotice type="critical" role="alert">{t("tAmECt")}</InlineNotice>}
     <CheckoutItem header={named ? checkout.applicationName : undefined} label={checkout.sku.name} description={itemKind(checkout.catalog, product)}
       target={recipient && tx("2PiTTi", { username: recipient.username, nickname: getFriendNickname(recipient.id) ?? displayName(recipient),
         avatar: <Avatar key="avatar" className="checkoutAvatar" src={userAvatarURL(recipient)} size={16} aria-hidden />, $b: (children, key) => <b key={key}>{children}</b> })}
       graphic={product ? <div className="checkoutPreview"><ShopPreview product={product} /></div> : art && <img src={art} alt="" />} price={reduced ? <Tooltip text={t(nitro === "xbox" ? "DePOcS" : "YUNJJa")}><span className="checkoutNitroPrice">{nitro === "xbox" ? <TagIcon size="xs" aria-hidden /> : <NitroWheelIcon size="xs" aria-hidden />}{money(preview.subtotal)}</span></Tooltip> : money(preview.subtotal)} />
     {notice && <p className="checkoutPromotion"><TextBadge expressive>{t("Fjpyfj")}</TextBadge>{notice}</p>}
     <PromotionTag tag={checkout.catalog === "collectibles" ? sequencedLabel(promotion, "CHECKOUT_OFFER_NOTICE", preview.orbs_reward) : null} />
-    {reward > 0 && <p className="checkoutOrbs"><OrbsIcon size="xs" aria-hidden /><span>{tx(checkout.gift ? "ZV+aS9" : "0StwHe", { orbCount: reward, $b: (children, key) => <b key={key}>{children}</b> })}</span></p>}
+    {reward > 0 && <div className="checkoutPromotion checkoutReward"><OrbsIcon size="xs" color="currentColor" aria-hidden />
+      <Text variant="body-sm/medium" color="currentColor">{tx(checkout.gift ? "ZV+aS9" : "0StwHe", { orbCount: reward, $b: (children, key) => <b key={key}>{children}</b> })}</Text></div>}
     {pending ? <div role="status" aria-live="polite">{t("y7F0Re")}</div> : <>
       {!checkout.testMode && <><PaymentMethodSelect sources={checkout.sources.filter((entry) => entry.type !== 19)} contexts={preview.checkout_context?.payment_sources} value={checkout.sourceId}
         disabled={busy} unavailable={(source) => !!gateways?.length && !gateways.includes(source.payment_gateway)} offerPix={checkout.catalog === "collectibles" && !checkout.gift}

@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Button, EmptyState, Heading, Modal, Text } from "@/components/common";
+import { Button, Heading, Modal, Text } from "@/components/common";
 import { t, tx } from "@/i18n";
-import { ChevronLargeRightIcon, LaptopPhoneIcon, MobilePhoneIcon, ScreenIcon, VrHeadsetIcon, WindowTopOutlineIcon, XSmallIcon } from "@/icons";
+import { ChevronLargeRightIcon, LaptopPhoneIcon, MobilePhoneIcon, ScreenIcon, VrHeadsetIcon, XSmallIcon } from "@/icons";
 import { useCurrentUser, useUserStore } from "@/stores";
 import { refreshed } from "@/stores/copyRefresh";
 import { fetchDevices, logoutDevices, type Device, type DeviceList } from "@/stores/actions/devices";
 import { relativeTime } from "@/utils/dates";
 import { useSettingsNavigation } from "./navigation";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
+import { StreamerModePanel } from "./StreamerModePanel";
 import { ButtonSetting, Category, ControlItem, Panel } from "./ui";
 
 function useDevices() {
@@ -43,10 +44,9 @@ export function DeviceSummary() {
   const list = result?.list;
   const count = list && list.others.length + Number(!!list.current);
   return <ControlItem role="link" title={t(refreshed("mEndXM", "lZu7HJ"))} onClick={() => navigate("account", null, "devices")}
-    leading={<span className="settingsIconDecoration"><WindowTopOutlineIcon size="sm" /></span>}
-    trailing={<span className="settingsTrailingRow">
-      {!hidden && <Text variant="body-md/medium" color="text-subtle">{count != null ? t("G7zwOk", { count }) : t(result ? "O1iRT8" : "MKDeyL")}</Text>}
-      <ChevronLargeRightIcon size="md" />
+    trailing={<span className="settingsNavigatorTrailing">
+      {!hidden && <Text variant="body-md/medium">{count != null ? t("G7zwOk", { count }) : t(result ? "O1iRT8" : "MKDeyL")}</Text>}
+      <ChevronLargeRightIcon size="md" color="var(--interactive-icon-default)" />
     </span>} />;
 }
 
@@ -141,7 +141,7 @@ function Devices({ list, refresh, update }: { list: DeviceList; refresh: () => v
         <div>
           <Text variant="body-md/semibold" color="text-strong">{t("iUa0sn")}</Text>
           <Text variant="body-sm/normal" color="text-muted">{tx("044+8i", {
-            $link: (label, key) => <button key={key} type="button" className="accountSecurityLink anchor anchorUnderlineOnHover wc-focus-ring"
+            $link: (label, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover wc-focus-ring"
               onClick={() => navigate("account", "password-security")}>{label}</button>,
           })}</Text>
         </div>
@@ -153,12 +153,8 @@ function Devices({ list, refresh, update }: { list: DeviceList; refresh: () => v
 }
 
 export function LoggedInDevices() {
-  const { navigate } = useSettingsNavigation();
   const { hidden, result, refresh, update } = useDevices();
-  if (hidden) return <Panel><EmptyState title={t("Br1ls3")}>
-    {t("4nXLnE")}
-    <Button className="accountDevicesPrivacy" onClick={() => navigate("appearance", "streamer-mode")}>{t("S5GfOW")}</Button>
-  </EmptyState></Panel>;
+  if (hidden) return <StreamerModePanel />;
   return <Panel><Category title={t("mEndXM")} subtitle={t("b7ZpTM")}>
     {!result ? <Text role="status">{t("MKDeyL")}</Text> : result.list ? <Devices list={result.list} refresh={refresh} update={update} />
       : <ButtonSetting title={t("O1iRT8")} label={t("w3ND8L")} onClick={refresh} />}

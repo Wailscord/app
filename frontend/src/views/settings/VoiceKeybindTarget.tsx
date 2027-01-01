@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Button, Modal, Scroller, Text, TextInput } from "@/components/common";
+import { Button, Field, Modal, Scroller, Text, TextInput, useFieldIds } from "@/components/common";
 import { ChannelType, type Channel } from "@/discord/types";
 import { t } from "@/i18n";
 import { MagnifyingGlassIcon, StageIcon, VoiceNormalIcon } from "@/icons";
@@ -69,16 +69,20 @@ function ChannelPicker({ choose, close }: { choose: ChooseChannel; close(): void
 }
 
 export function VoiceKeybindTarget({ id, onSelect }: { id?: string; onSelect: ChooseChannel }) {
+  const ids = useFieldIds();
   const [open, setOpen] = useState(false);
   const channel = useAccess(() => voiceDestination(id));
   useGuildStore(() => getGuild(channel?.guild_id)?.name);
   useAccess(() => channel && voiceCategory(channel));
   return <div className="keybindChannel">
-    <Text variant="body-sm/medium" color="text-strong">{t("q4JpM8")}</Text>
-    <div className="keybindChannelSelection">
-      {channel ? <ChannelName channel={channel} /> : <Text variant="body-md/medium" color="text-muted">{t("/fYIK7")}</Text>}
-      <Button size="small" onClick={() => setOpen(true)}>{t("Dm8O4e")}</Button>
-    </div>
+    <Field ids={ids} label={t("q4JpM8")}>
+      <div className="keybindChannelSelection">
+        <div className="keybindChannelValue">
+          {channel ? <ChannelName channel={channel} /> : <Text variant="body-md/medium" color="text-muted">{t("/fYIK7")}</Text>}
+        </div>
+        <Button onClick={() => setOpen(true)}>{t("Dm8O4e")}</Button>
+      </div>
+    </Field>
     {open && <ChannelPicker choose={onSelect} close={() => setOpen(false)} />}
   </div>;
 }

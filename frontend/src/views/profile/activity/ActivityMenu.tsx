@@ -63,11 +63,11 @@ function ClearHistory({ entry, close }: { entry: MemberActivityEntry; close(): v
     <Button variant="danger" disabled={pending} onClick={() => void clear()}>{t(error ? "5911Lb" : "VkKicb")}</Button>
   </>}>
     {error && <div className="pa-clearError" role="alert"><CircleXIcon size="sm" color="var(--icon-feedback-critical)" /><Text variant="body-sm/medium">{t("FMbL3s")}</Text></div>}
-    <RecentCard entry={entry} />
+    <RecentCard userId={entry.author_id} entry={entry} />
   </Modal>;
 }
 
-function useLinked(enabled: boolean) {
+export function useLinked(enabled: boolean) {
   const [types, setTypes] = useState<ReadonlySet<string>>();
   useEffect(() => {
     if (!enabled) return;
@@ -151,7 +151,7 @@ export function ActivityMenu(props: Props) {
   if (user.bot || !items.length && !media.available) return null;
   return <Popout position="right" align="top" onRequestOpen={() => setOpen(true)} onRequestClose={() => setOpen(false)}
     renderPopout={({ closePopout }) => <ContextMenu inline items={items} onClose={closePopout} aria-label={t("PlAQz1")} />}>
-    <button type="button" className="pa-more wc-focus-ring" aria-haspopup="menu" aria-label={t("UKOtz+")} onClick={(event) => event.stopPropagation()}>
+    <button type="button" className="pa-more wc-focus-ring" aria-haspopup="menu" aria-label={t("UKOtz+")} title={t("UKOtz+")}>
       <MoreHorizontalIcon size="xs" color="currentColor" />
     </button>
   </Popout>;

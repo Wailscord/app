@@ -19,7 +19,8 @@
 }
 .recentAvatarSlots { margin-block-start: var(--space-4); }
 .recentAvatarList { list-style: none; margin: 0; padding: 0; }
-.recentAvatarEmpty { color: var(--icon-muted); gap: var(--space-12); }
+.recentAvatarEmpty { color: var(--background-mod-normal); gap: var(--space-12); }
+.recentAvatarNotice { align-items: start; display: grid; gap: var(--space-4); grid-template-columns: auto 1fr; }
 .recentAvatarList li, .recentAvatarEmpty svg {
   position: relative;
   width: 56px;

@@ -11,7 +11,8 @@ import { LinkStatus, LinkType } from "./types";
 const actions = vi.hoisted(() => ({ dismiss: vi.fn(), settings: vi.fn(), entry: vi.fn(), request: vi.fn() }));
 vi.mock("@/platform/native", () => ({ DiscordService: { request: actions.request }, proxied: (url: string) => url }));
 vi.mock("@/stores/discovery", () => ({ DiscoveryContent: { PARENTAL_CONSENT_GRACE_WARNING: 762 }, dismissDiscoveryContent: actions.dismiss }));
-vi.mock("@/components/common", () => ({ Modal: "dialog", Button: "button", Heading: "h2", Text: "span" }));
+vi.mock("@/components/common", () => ({ Button: "button" }));
+vi.mock("@/components/common/IllustratedModal", () => ({ IllustratedModal: "dialog" }));
 vi.mock("@/components/common/Modal", () => ({ useModalOpen: () => false }));
 vi.mock("@/views/settings/store", () => ({ openSettings: actions.settings, closeSettings: vi.fn() }));
 vi.mock("@/views/menus/shared", () => ({ openModal: actions.entry }));
@@ -21,15 +22,14 @@ vi.mock("react", async (original) => ({
   useLayoutEffect: (setup: () => void) => setup(),
 }));
 
-type Dialog = ReactElement<{ onClose(): void; onClosing(): void; children: ReactNode }>;
+type Dialog = ReactElement<{ onClose(): void; onClosing(): void; footer: ReactElement<{ children: ReactNode }> }>;
 type Action = ReactElement<{ onClick(): void }>;
 function mount() {
   const presentation = presentFamilyConsentWarning();
   if (!presentation) throw new Error("Missing warning");
   const onClose = vi.fn();
   const dialog = ParentalConsentWarning({ presentation, onClose }) as Dialog;
-  const group = Children.toArray(dialog.props.children)[2] as ReactElement<{ children: ReactNode }>;
-  const buttons = Children.toArray(group.props.children) as Action[];
+  const buttons = Children.toArray(dialog.props.footer.props.children) as Action[];
   return { presentation, dialog, buttons, onClose };
 }
 

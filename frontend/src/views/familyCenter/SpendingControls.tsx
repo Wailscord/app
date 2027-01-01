@@ -1,10 +1,11 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Button, Modal, Switch, Text, TextInput } from "@/components/common";
+import { Button, Modal, Spinner, Text, TextInput } from "@/components/common";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
 import { WarningIcon } from "@/icons";
 import { useExperimentBucket } from "@/stores/experiments";
 import { updateFamilySettings, useFamilyCenter } from "@/stores/familyCenter";
+import { ToggleSetting } from "@/views/settings/ui";
 import { capAmount, capDisplay, capInput, familyMoney } from "./money";
 import { useMountedFamilyPanel } from "./shared";
 import type { FamilyActivityResponse, FamilyControlledSettings } from "./types";
@@ -20,6 +21,10 @@ function renewalDate() {
   const now = new Date();
   const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   return new Intl.DateTimeFormat(undefined, { dateStyle: "short", timeZone: "UTC" }).format(next);
+}
+
+function LoadingDialog({ onClose }: { onClose(): void }) {
+  return <Modal title={t("oBkFiL")} subtitle={t("IFguF2")} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>}><Spinner /></Modal>;
 }
 
 function SpendingDialog({ activity, settings, teenId, onClose }: Omit<Props, "readOnly"> & { onClose(): void }) {
@@ -58,7 +63,7 @@ function SpendingDialog({ activity, settings, teenId, onClose }: Omit<Props, "re
         className={warning ? "familyCapWarning" : undefined} disabled={busy} onChange={(value) => setDraft(value.replaceAll(/[^0-9]/g, ""))} />
       {spent > 0 && <div className="familyCapSpend" role="status">
         {warning && <WarningIcon size="sm" color="var(--icon-feedback-warning)" />}
-        <Text variant="body-sm/normal" color={warning ? "text-feedback-warning" : "text-muted"}>
+        <Text variant="body-sm/normal" color={warning ? "icon-feedback-warning" : "text-muted"}>
           {t(warning ? "Tk6x4X" : "pfAlRY", { amount: familyMoney({ amount: spent, currency }), date: renewal })}
         </Text>
       </div>}
@@ -68,10 +73,11 @@ function SpendingDialog({ activity, settings, teenId, onClose }: Omit<Props, "re
 
 export function SpendingControls({ teenId, activity, readOnly, settings }: Props) {
   const [editing, setEditing] = useState(false);
-  useLayoutEffect(() => { setEditing(false); }, [settings, readOnly]);
+  useLayoutEffect(() => { setEditing(false); }, [teenId, readOnly]);
   const extended = useExperimentBucket("2026-12-family-center-subscription-parental-consent") === 1;
   const mounted = useMountedFamilyPanel();
-  const busy = useFamilyCenter((state) => state.busy != null || state.settingsLoading === teenId);
+  const changing = useFamilyCenter((state) => state.busy != null);
+  const busy = useFamilyCenter((state) => state.settingsLoading === teenId) || changing;
   const cap = readOnly ? activity.spending_limit : settings?.safetySettings?.spendingLimitSettings?.oneTimePurchaseLimit;
   const status = readOnly || settings ? capDisplay(cap, activity.monthly_purchases?.total_amount ?? 0, extended) : null;
   const allowed = readOnly ? activity.subscription_purchases_allowed : settings?.safetySettings?.subscriptionPurchasesAllowed;
@@ -90,12 +96,12 @@ export function SpendingControls({ teenId, activity, readOnly, settings }: Props
           {status.detail && <>{status.text && " \u00b7 "}<Text variant="body-sm/normal" tag="span" color={status.warning ? "text-feedback-warning" : "text-feedback-critical"}>{status.detail}</Text></>}
         </Text>}
       </div>
-      <Button variant="secondary" size="small" disabled={readOnly || !settings || busy} onClick={() => setEditing(true)}>{t("bt75uw")}</Button>
+      <Button variant="secondary" size="small" disabled={readOnly || changing} onClick={() => setEditing(true)}>{t("bt75uw")}</Button>
     </div>
-    {allowed != null && <div className="familyControl familySubscriptions">
-      <div><Text variant="body-md/medium">{t("bUeYRf")}</Text><Text variant="body-sm/normal" color="text-muted">{t("v4z/im")}</Text></div>
-      <Switch aria-label={t("bUeYRf")} checked={allowed} disabled={readOnly || busy} onChange={(value) => void changeSubscriptions(value)} />
+    {allowed != null && <div className="familySubscriptions">
+      <ToggleSetting title={t("bUeYRf")} subtitle={t("v4z/im")} value={allowed} disabled={readOnly || busy} onChange={(value) => void changeSubscriptions(value)} />
     </div>}
-    {editing && settings && !readOnly && <SpendingDialog teenId={teenId} activity={activity} settings={settings} onClose={() => setEditing(false)} />}
+    {editing && !readOnly && (settings ? <SpendingDialog teenId={teenId} activity={activity} settings={settings} onClose={() => setEditing(false)} />
+      : <LoadingDialog onClose={() => setEditing(false)} />)}
   </>;
 }

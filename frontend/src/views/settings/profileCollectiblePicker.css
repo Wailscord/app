@@ -38,7 +38,7 @@
 .wearInventory > :not(section) { align-self: center; }
 .wearError { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .wearGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
-.wearPlatePicker .wearGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wearPlatePicker .wearGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
 .wearGrid button {
   display: flex;
   align-items: center;
@@ -58,7 +58,6 @@
   scroll-margin-block: 8px;
 }
 .full-motion .wearGrid button { transition: box-shadow .15s ease-out; }
-.wearGrid button:hover { box-shadow: inset 0 0 0 2px var(--border-strong); }
 .wearGrid button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--brand-500); }
 .wearProfilePicker .wearGrid button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--brand-500); }
 .wearTile > img { width: 64px; height: 64px; object-fit: contain; pointer-events: none; }

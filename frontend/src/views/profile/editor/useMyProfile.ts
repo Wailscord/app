@@ -10,6 +10,7 @@ import { useCan } from "@/stores/permission";
 import { Permissions } from "@/utils/permissions";
 import { hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { useProfileDraft, useProfileForm } from "@/views/settings/useProfileForm";
+import { useBadgeDraft } from "../badges/useBadgeDraft";
 import { useUserProfile } from "../profileStore";
 import { useNitroPreview } from "./useNitroPreview";
 
@@ -25,11 +26,12 @@ export function useMyProfile(user: CurrentUser, guildId: string | undefined, set
   const [picker, pick] = useState<Picker>();
   const [emphasized, emphasize] = useState(false);
   const timer = useRef<number>(undefined);
-  const { draft, saving, edit, reset, save } = useProfileDraft(user.id, guild?.id ?? "main", true, () => ({}), () => () => true);
+  const { draft, saving, edit, reset, save } = useProfileDraft(user.id, guild?.id ?? "main", () => ({}), () => () => true);
   const form = useProfileForm(user, user.username, !!guild, guild?.id, guilds, member, profile, draft);
   const mayChange = useCan(Permissions.CHANGE_NICKNAME, guild), mayManage = useCan(Permissions.MANAGE_NICKNAMES, guild);
   const preview = useNitroPreview(form.wear.preview, form.nitro);
-  const dirty = Object.keys(form.changes).length > 0;
+  const badges = useBadgeDraft(user.id);
+  const edited = Object.keys(form.changes).length > 0, dirty = edited || badges.dirty;
   const disabled = loading || saving || !!failed || !!guild && (!member?.joined_at || !!member.pending);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   function canLeave() {
@@ -41,21 +43,21 @@ export function useMyProfile(user: CurrentUser, guildId: string | undefined, set
     return false;
   }
   return {
-    user, guild, form, draft, saving, disabled, dirty, hidden, picker, pick, emphasized, preview, edit, canLeave,
+    user, guild, form, badges, draft, saving, disabled, dirty, hidden, picker, pick, emphasized, preview, edit, canLeave,
     editing: !hidden && !failed && !preview.active,
     canNickname: !guild || mayChange || mayManage,
-    valid: !dirty || !disabled && !form.locked && !form.tag.invalid,
+    valid: !edited || !disabled && !form.locked && !form.tag.invalid,
     look: preview.active ? preview.look : form.wear.preview,
     select(id?: string) { if (canLeave()) setGuildId(id); },
     reset() {
       emphasize(false);
+      badges.reset();
       reset();
     },
     async save() {
-      if (!dirty) return true;
-      const saved = await save(form.changes);
+      const saved = !edited || await save(form.changes);
       if (!saved) showToast(t(guild ? "s35OuK" : "84MExs"), { kind: "error" });
-      return saved;
+      return saved && badges.save();
     },
   };
 }

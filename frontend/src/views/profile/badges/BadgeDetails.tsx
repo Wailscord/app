@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Text } from "@/components/common";
+import { Anchor, Button, Text } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { t, tx } from "@/i18n";
 import { ExperimentalEpicIcon, ExperimentalMythicIcon, ExperimentalRareIcon, LockIcon } from "@/icons";
@@ -10,7 +10,10 @@ import { useDataConsents } from "@/stores/actions/consent";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useCurrentUser } from "@/stores/user";
+import { NitroButton } from "@/views/nitroSubscription/NitroOffer";
 import { openSettings } from "@/views/settings/store";
+import { InlineNotice } from "@/views/settings/ui";
+import { BadgeComparison, comparable } from "./BadgeComparison";
 import { badgeArt, badgeId, badgeTier, obtainedAt, progressMeter, type BadgeMeter, type DirectoryBadge } from "./directory";
 
 interface DetailProps {
@@ -20,7 +23,7 @@ interface DetailProps {
   unread: boolean;
   close(): void;
   onGift(): void;
-  owner?: { name: string; mine?: DirectoryBadge; viewMine(): void };
+  owner?: { id: string; name: string; mine?: DirectoryBadge; viewMine(badge?: number): void };
   retry?: () => void;
 }
 
@@ -30,7 +33,7 @@ function Rarity({ value }: { value?: number | null }) {
     : value === 5 ? ["mythic", ExperimentalMythicIcon, t("vqc1ol")] as const : null;
   if (!tag) return null;
   const [name, Icon, text] = tag;
-  return <span className={`abd-rarity abd-${name}`}><Icon size="xxs" color="currentColor" aria-hidden />{text}</span>;
+  return <span className={`abd-rarity abd-${name} body-xs/semibold`}><Icon size="xxs" color="currentColor" aria-hidden />{text}</span>;
 }
 
 function status(badge: DirectoryBadge, legacy: boolean, unknownDate: string) {
@@ -93,6 +96,7 @@ export function BadgeDetails({ badge, session, panelId, close, unread, retry, on
   const [unlock] = useState(() => unread && !reduced ? (badgeTier(badge, badge.previous_acked_tier) ? t("K3TdAp") : t("4oIsxf")) : undefined);
   const viewer = owner ? owner.mine : badge;
   const meter = owner ? undefined : progressMeter(badge, personalized);
+  const comparing = useExperimentBucket("2026-11-badge-social-comparison") === 1 && !!owner && comparable(badge, owner.mine);
   const gone = owner && !viewer?.owned && !badge.is_earnable && id !== badgeId.staff && id !== badgeId.void;
   const hasTiers = tiers != null && tiers.length > 0;
   const description = id === badgeId.void && !voidEnabled ? undefined : upgrade ? t("qkwSSp")
@@ -103,8 +107,11 @@ export function BadgeDetails({ badge, session, panelId, close, unread, retry, on
     if (run !== onGift) close();
     run();
   }
+  const unavailable = gone && <InlineNotice>{tx("vFekBs", { $link: (label, key) => <Anchor key={key} onClick={() => owner.viewMine()}>{label}</Anchor> })}</InlineNotice>;
+  const hasCard = hasTiers || !!description || !!meter && meter !== "consent";
+  const Action = upgrade || nitro && !viewer?.owned ? NitroButton : Button;
   return <div role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${id}`} tabIndex={0} className="abd-detail scroller-base scroller-thin">
-    <div className="abd-detail-header">{retry && <><Text role="alert" variant="body-xs/medium">{t("iufib1")}</Text>
+    <div className="abd-detail-header">{comparing && <span className="abd-beta body-xs/semibold">{t("oW0eUd")}</span>}{retry && <><Text role="alert" variant="body-xs/medium">{t("iufib1")}</Text>
       <Button size="tiny" variant="secondary" onClick={retry}>{t("7NqTJn")}</Button></>}</div>
     {graphic && <img className={`abd-art${animated && nitro ? " abd-art-nitro" : ""}`} alt="" src={proxied(graphic)} draggable={false} />}
     <div className="abd-identity">
@@ -117,17 +124,16 @@ export function BadgeDetails({ badge, session, panelId, close, unread, retry, on
         {badge.owned && <Rarity value={tier?.rarity ?? badge.rarity} />}
       </Text>
     </div>
-    {meter === "consent" && <Text className="abd-notice" variant="body-sm/medium">{tx("Zh44ni", {
-      $link: (label, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={() => leave(() => openSettings("data-privacy"))}>{label}</button>,
-    })}</Text>}
-    {(hasTiers || description || meter && meter !== "consent") && <div className="abd-card">
+    {comparing && owner?.mine && <BadgeComparison badge={badge} mine={owner.mine} viewer={session.account} owner={owner.id} name={owner.name} openMine={() => owner.viewMine(id)} />}
+    {meter === "consent" && <div className="abd-noticeRow"><InlineNotice>{tx("Zh44ni", { $link: (label, key) => <Anchor key={key} onClick={() => leave(() => openSettings("data-privacy"))}>{label}</Anchor> })}</InlineNotice></div>}
+    {hasCard && <div className="abd-card">
       {meter && meter !== "consent" && <Progress meter={meter} />}
       {description && <div className={`abd-description${hasTiers ? "" : " abd-stacked"}`}>
         <div>
           {legacy && <Text variant="body-xs/medium" color="text-subtle">{t("/Gmn3f")}</Text>}
           <Text variant="body-sm/medium">{description}</Text>
         </div>
-        {action && <Button size="small" variant={viewer?.owned && !upgrade ? "secondary" : "brand"} onClick={() => leave(action.run)}>{action.label}</Button>}
+        {action && <Action size="small" variant={Action === NitroButton ? undefined : viewer?.owned ? "secondary" : "brand"} onClick={() => leave(action.run)}>{action.label}</Action>}
       </div>}
       {hasTiers && owner && <Text variant="body-sm/medium" className="abd-progress-owner">{t("KyTwIh", { username: owner.name })}</Text>}
       {hasTiers && <div role="list" aria-label={badge.name} className="abd-timeline">
@@ -144,9 +150,8 @@ export function BadgeDetails({ badge, session, panelId, close, unread, retry, on
           </div>;
         })}
       </div>}
+      {unavailable}
     </div>}
-    {gone && <Text className="abd-notice" variant="body-sm/medium">{tx("vFekBs", {
-      $link: (label, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={owner.viewMine}>{label}</button>,
-    })}</Text>}
+    {!hasCard && unavailable && <div className="abd-noticeRow">{unavailable}</div>}
   </div>;
 }

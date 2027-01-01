@@ -1,8 +1,8 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { Anchor, Text } from "@/components/common";
 import { refreshed } from "@/stores/copyRefresh";
-import { t, tx, type MessageKey } from "@/i18n";
-import { BellIcon, ChevronSmallDownIcon, ChevronSmallUpIcon, MicrophoneIcon } from "@/icons";
+import { t, tx, type MessageKey, type TagHandler } from "@/i18n";
+import { BellIcon, MicrophoneIcon } from "@/icons";
 import {
   getNotificationSettings, MESSAGE_SOUND, RING_SOUND, SELECTED_CHANNEL_SOUND, setNotificationSettings, soundURL,
   useNotificationSettingsStore, type AlertSound,
@@ -10,10 +10,11 @@ import {
 import { setWinterSounds, useSoundPack } from "@/stores/soundPack";
 import { useUserStore } from "@/stores/user";
 import { isQuietMode, useUserSetting } from "@/stores/userSettings";
+import { collapsedSubtitle } from "./collapsed";
 import { useSettingsNavigation } from "./navigation";
 import { RowQuery } from "./search";
 import { useStreamerMode } from "./streamerMode";
-import { Category, ControlItem, FieldSet, NavigatorSetting, ToggleSetting } from "./ui";
+import { Accordion, Category, Divider, InlineNotice, NavigatorSetting, RelatedSettings, ToggleSetting } from "./ui";
 
 type SoundRow = readonly [AlertSound, MessageKey];
 const messages: SoundRow[] = [[MESSAGE_SOUND, "jD1qzM"], [SELECTED_CHANNEL_SOUND, "TzjwV9"], [RING_SOUND, "XBrJT6"]];
@@ -87,53 +88,51 @@ function SoundList({ voice }: { voice: boolean }) {
   const { disabledSounds, disableAllSounds, notifyMessagesInSelectedChannel } = useNotificationSettingsStore(s => s.settings);
   const focus = useUserSetting(isQuietMode);
   const muted = useStreamerMode(s => s.enabled && s.disableSounds);
-  const rows = voice ? calls : messages;
-  const Chevron = expanded ? ChevronSmallUpIcon : ChevronSmallDownIcon;
-  const title = t(expanded ? "0JYT98" : "ji1uNt", { count: calls.length - visible });
+  function row([name, key]: SoundRow) {
+    const locked = focus && name === MESSAGE_SOUND;
+    const disabled = disableAllSounds || (name === SELECTED_CHANNEL_SOUND ? focus || disabledSounds.includes(MESSAGE_SOUND) : locked);
+    const selected = name === SELECTED_CHANNEL_SOUND ? notifyMessagesInSelectedChannel : !disabledSounds.includes(name);
+    const subtitle = tx("OOiGCM", { $link: (children, key) => disabled || muted ? children :
+      <Anchor key={key} href="#preview-sound" onClick={event => { event.preventDefault(); preview(name); }}>{children}</Anchor> });
+    return <ToggleSetting title={t(key === "jD1qzM" ? refreshed("jD1qzM", "rerEAw") : key)} subtitle={subtitle} disabled={disabled}
+      value={selected && !disabled} notice={locked && <InlineNotice type="warning">{t("cIRG0s")}</InlineNotice>} onChange={enabled => change(name, enabled)} />;
+  }
+  if (!voice) return <>
+    {messages.map((sound) => <Fragment key={sound[0]}>{row(sound)}{!search && <Divider />}</Fragment>)}
+    <ToggleSetting title={t("2ZhCOd")} subtitle={t("EAKdPr")} value={disableAllSounds}
+      onChange={disableAllSounds => setNotificationSettings({ disableAllSounds })} />
+  </>;
+  if (search) return calls.map((sound) => <Fragment key={sound[0]}>{row(sound)}</Fragment>);
+  const more = calls.slice(visible);
   return <>
-    {rows.map(([name, key], index) => {
-      if (voice && !expanded && !search && index >= visible) return null;
-      const locked = focus && name === MESSAGE_SOUND;
-      const disabled = disableAllSounds || (name === SELECTED_CHANNEL_SOUND ? focus || disabledSounds.includes(MESSAGE_SOUND) : locked);
-      const selected = name === SELECTED_CHANNEL_SOUND ? notifyMessagesInSelectedChannel : !disabledSounds.includes(name);
-      const subtitle = locked ? t("cIRG0s") : tx("OOiGCM", { $link: (children, key) => disabled || muted ? children :
-        <Anchor key={key} href="#preview-sound" onClick={event => { event.preventDefault(); preview(name); }}>{children}</Anchor> });
-      return <ToggleSetting key={name} title={t(key === "jD1qzM" ? refreshed("jD1qzM", "rerEAw") : key)} subtitle={subtitle} disabled={disabled}
-        value={selected && !disabled} onChange={enabled => change(name, enabled)} />;
-    })}
-    {voice && !search && <ControlItem title={title} aria-label={title} aria-expanded={expanded} trailing={<Chevron size="sm" />}
-      onClick={() => setExpanded(!expanded)} description={!expanded && tx("5+ldWc", {
-        settingOneHook: () => t(calls[visible][1]), settingTwoHook: () => t(calls[visible + 1][1]), settingThreeHook: () => t(calls[visible + 2][1]),
-      })} />}
-    {!voice && <ToggleSetting title={t("2ZhCOd")} subtitle={t("EAKdPr")} value={disableAllSounds}
-      onChange={disableAllSounds => setNotificationSettings({ disableAllSounds })} />}
+    {calls.slice(0, visible).map((sound, index) => <Fragment key={sound[0]}>{index > 0 && <Divider />}{row(sound)}</Fragment>)}
+    <Accordion divider title={t(expanded ? "0JYT98" : "ji1uNt", { count: more.length })} subtitle={collapsedSubtitle(more.map(([, key]) => t(key)), 3)}
+      expanded={expanded} onToggle={setExpanded}>
+      <div className="settingsStack">{more.map((sound, index) => <Fragment key={sound[0]}>{index > 0 && <Divider />}{row(sound)}</Fragment>)}</div>
+    </Accordion>
   </>;
 }
 
 function RelatedSounds({ voice }: { voice: boolean }) {
   const { navigate } = useSettingsNavigation();
   if (useContext(RowQuery)) return null;
-  return <FieldSet title={t("rPREPG")}>
+  return <RelatedSettings>
     <NavigatorSetting icon={voice ? BellIcon : MicrophoneIcon} title={t(voice ? "HcoRu0" : refreshed("B1fFpf", "+1fmVi"))}
       subtitle={t(voice ? "eyGEE4" : "MMy+lm")} onClick={() => navigate(voice ? "notifications" : "voice-video", "sounds")} />
-  </FieldSet>;
-}
-
-function NotificationLink({ message }: { message: "Eup6Wv" | "fRvixS" }) {
-  const { navigate } = useSettingsNavigation();
-  return <Text variant="body-sm/normal" color="text-subtle">{tx(message, { $link: (label, key) =>
-    <Anchor key={key} href="#notifications-sounds" onClick={event => { event.preventDefault(); navigate("notifications", "sounds"); }}>{label}</Anchor>,
-  })}</Text>;
+  </RelatedSettings>;
 }
 
 export function SoundSettings({ voice = false }: { voice?: boolean }) {
+  const { navigate } = useSettingsNavigation();
   const disabled = useNotificationSettingsStore(s => s.settings.disableAllSounds);
   const { available, enabled } = useSoundPack();
+  const notifications: TagHandler = (label, key) => <Anchor key={key} href="#notifications-sounds"
+    onClick={event => { event.preventDefault(); navigate("notifications", "sounds"); }}>{label}</Anchor>;
   return <Category title={t(voice ? "MKWyKc" : "LweOYy")} id="sounds">
-    {voice && disabled && <div role="note" className="settingsNotice"><NotificationLink message="fRvixS" /></div>}
+    {voice && disabled && <InlineNotice type="warning">{tx("fRvixS", { $link: notifications })}</InlineNotice>}
     {!voice && available && <ToggleSetting title={tx("E/OyBr", { soundpack: t("Z5OQNp") })} value={enabled} onChange={setWinterSounds} />}
     <SoundList voice={voice} />
-    {voice && available && <NotificationLink message="Eup6Wv" />}
+    {voice && available && <Text variant="body-md/normal" color="text-subtle">{tx("Eup6Wv", { $link: notifications })}</Text>}
     <RelatedSounds voice={voice} />
   </Category>;
 }

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AccessibilityIcon, ChevronLargeDownIcon, ChevronLargeUpIcon, PaintPaletteIcon, PauseIcon, PlayIcon } from "@/icons";
-import { Button, Field, Slider, Text, TextBadge, useFieldIds } from "@/components/common";
+import { AccessibilityIcon, PaintPaletteIcon, PauseIcon, PlayIcon } from "@/icons";
+import { Button, Field, Slider, TextBadge, useFieldIds } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { useUserSetting, setting } from "@/stores";
 import { useExperimentBucket } from "@/stores/experiments";
 import { favoritesVisible } from "@/stores/favorites";
+import { AccessoryEmoji } from "@/views/chat/accessories/emoji";
 import { toggleFavoritesServer } from "@/views/favorites/actions";
 import { animateEmoji, animateStickers, displayCompactAvatars, gifAutoPlay, isCompact } from "@/stores/userSettings";
 import { isMotionOverridden, pausedByGame, type MotionSetting } from "@/stores/motionOverrides";
@@ -34,7 +35,7 @@ import { collapsedSubtitle } from "./collapsed";
 import { cursorExperiment } from "./shopCursor";
 import { settingTitle } from "./renamed";
 import { RowQuery } from "./search";
-import { Category, ControlItem, NavigatorSetting, Panel, ToggleSetting, SliderSetting, RadioSetting, SelectSetting, SettingRow, FieldSet } from "./ui";
+import { Accordion, Category, InlineNotice, NavigatorSetting, Panel, RelatedSettings, ToggleSetting, SliderSetting, RadioSetting, SelectSetting, SettingRow, FieldSet } from "./ui";
 import "./appearance.css";
 
 export function MessagesCategory() {
@@ -60,7 +61,7 @@ export function MessagesCategory() {
           <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={() => navigate("accessibility", "visual-density")}>{children}</button> })} />
       <ToggleSetting title={t("OT1NK5")} badge={<TextBadge>{t("oW0eUd")}</TextBadge>} value={favorites} onChange={toggleFavoritesServer}
         subtitle={tx("GR2KOG", { helpCenterLink: "https://support.discord.com/hc/articles/38810584460439" })} />
-      <NavigatorSetting icon={AccessibilityIcon} title={t("G0neg7")} subtitle={t("UDr3Iy")} onClick={() => navigate("accessibility")} />
+      <RelatedSettings><NavigatorSetting icon={AccessibilityIcon} title={t("G0neg7")} subtitle={t("UDr3Iy")} onClick={() => navigate("accessibility")} /></RelatedSettings>
     </Category>
   );
 }
@@ -73,15 +74,11 @@ function SendButtonSetting() {
 function ChatBarSettings() {
   const [expanded, setExpanded] = useState(false);
   const matching = useContext(RowQuery) !== "";
-  const Chevron = expanded ? ChevronLargeUpIcon : ChevronLargeDownIcon;
   const s = useLocalPrefs();
-  return <>
-    {!matching && <ControlItem title={t(expanded ? "IwVGQs" : "cFNDh5")} aria-expanded={expanded}
-      description={expanded ? undefined : collapsedSubtitle([t("I/5LyL"), t("ZTH4j4"), t("V9/cNN")])}
-      trailing={<Chevron size="md" color="currentColor" />} onClick={() => setExpanded(!expanded)} />}
-    {(expanded || matching) && <>
-      <SendButtonSetting />
-      <ToggleSetting title={t("ZTH4j4")} value={s.appsButtonEnabled} onChange={(appsButtonEnabled) => setLocalPrefs({ appsButtonEnabled })} />
+  const settings = <>
+    <SendButtonSetting />
+    <ToggleSetting title={t("ZTH4j4")} value={s.appsButtonEnabled} onChange={(appsButtonEnabled) => setLocalPrefs({ appsButtonEnabled })} />
+    <FieldSet compact>
       <RadioSetting title={t("AxRAWt")} value={s.expressionPickerFormat} onChange={(expressionPickerFormat) => setLocalPrefs({ expressionPickerFormat })}
         options={[
           { value: "flexible", label: t("k86Soy"), description: t("bSGTTZ") },
@@ -95,8 +92,10 @@ function ChatBarSettings() {
         <ToggleSetting title={t("k7oNEz")} value={s.gifButtonEnabled} onChange={(gifButtonEnabled) => setLocalPrefs({ gifButtonEnabled })} />
         <ToggleSetting title={t("Ar0krj")} value={s.stickerButtonEnabled} onChange={(stickerButtonEnabled) => setLocalPrefs({ stickerButtonEnabled })} />
       </>}
-    </>}
+    </FieldSet>
   </>;
+  return matching ? settings : <Accordion title={t(expanded ? "IwVGQs" : "cFNDh5")} subtitle={collapsedSubtitle([t("I/5LyL"), t("ZTH4j4"), t("V9/cNN")])}
+    expanded={expanded} onToggle={setExpanded}>{settings}</Accordion>;
 }
 
 export function ChatBoxCategory() {
@@ -104,7 +103,7 @@ export function ChatBoxCategory() {
   return (
     <Category id="chat-box" title={t("Ob7VMB")}>
       <ProtoToggle path={["textAndImages", "useRichChatInput"]} title={t("AqGrEI")} />
-      <ProtoToggle path={["textAndImages", "convertEmoticons"]} title={t("79qal8")} subtitle={tx("GejoQK", { emoji: ":)" })} />
+      <ProtoToggle path={["textAndImages", "convertEmoticons"]} title={t("79qal8")} subtitle={tx("GejoQK", { emojiHook: (children, key) => <AccessoryEmoji key={key} emoji={{ id: null, name: String(children) }} /> })} />
       <ProtoToggle path={["textAndImages", "includeStickersInAutocomplete"]} title={t("d+It2U")} />
       <ProtoToggle path={["textAndImages", "includeGameMentionsInAutocomplete"]} title={t("c0oFDw")} />
       {customize ? <ChatBarSettings /> : <SendButtonSetting />}
@@ -119,7 +118,7 @@ function StreamerModeCategory() {
     <Category id="streamer-mode" title={t("S5GfOW")}>
       <ToggleSetting title={t("TGNg6T")} subtitle={t("4nXLnE")} value={s.enabled} onChange={(enabled) => setStreamerMode({ enabled })} />
       {canDetect && <ToggleSetting title={t("IxjaoF")} value={s.autoToggle} onChange={(autoToggle) => setStreamerMode({ autoToggle })} />}
-      <FieldSet title={t("xYhOEh")}>
+      <FieldSet title={t("xYhOEh")} compact>
         <ToggleSetting title={t("LSBUGR")} value={s.hidePersonalInformation} onChange={(hidePersonalInformation) => setStreamerMode({ hidePersonalInformation })} />
         <ToggleSetting title={t("uWBOri")} value={s.hideInstantInvites} onChange={(hideInstantInvites) => setStreamerMode({ hideInstantInvites })} />
         <ToggleSetting title={t("OrqYDP")} value={s.disableSounds} onChange={(disableSounds) => setStreamerMode({ disableSounds })} />
@@ -146,22 +145,22 @@ export function AppearancePage() {
   const [acrossDMs, setAcrossDMs] = useProto(["textAndImages", "isCrossDmSearchEnabled"], false);
   return (
     <Panel>
-      <Category id="theme" title={t("Ksh3ik")} badge={!forced && !byMode && <PreviewThemesButton />}>
-        {forced && <div className="settingsNotice" role="note">
-          <Text variant="body-sm/normal" color="text-default">{canSyncForcedColors() ? tx("Jae48E", {
-            $link: (children, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={() => navigate("accessibility", "color-contrast")}>{children}</button>,
-          }) : t("AUMSZP")}</Text>
-        </div>}
-        <ToggleSetting title={t("c445ix")} subtitle={t("+tBsvs")} value={byMode} onChange={setSameAsDevice} />
-        {byMode ? <DeviceThemes /> : <>
-          <DefaultThemes selection={selection} />
-          {theme === "light" && (forced || selection === "light" || selection === "system") && <ToggleSetting title={t("EpSHAQ")} value={darkSidebar} disabled={forced} onChange={setDarkSidebar} />}
-        </>}
-        {!byMode && <CustomThemeBanner />}
-        {(!byMode || !premium) && <ColorThemes selection={selection} />}
+      <Category id="theme" title={t("Ksh3ik")} decoration={!forced && !byMode && <PreviewThemesButton />}>
+        {forced && <InlineNotice>{canSyncForcedColors() ? tx("Jae48E", {
+          $link: (children, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={() => navigate("accessibility", "color-contrast")}>{children}</button>,
+        }) : t("AUMSZP")}</InlineNotice>}
+        <FieldSet>
+          <ToggleSetting title={t("c445ix")} subtitle={t("+tBsvs")} value={byMode} onChange={setSameAsDevice} />
+          {byMode ? <DeviceThemes /> : <>
+            <DefaultThemes selection={selection} />
+            {theme === "light" && (forced || selection === "light" || selection === "system") && <ToggleSetting title={t("EpSHAQ")} value={darkSidebar} disabled={forced} onChange={setDarkSidebar} />}
+          </>}
+          {!byMode && <CustomThemeBanner />}
+          {(!byMode || !premium) && <ColorThemes selection={selection} />}
+        </FieldSet>
         <ToggleSetting title={t("/B+kEV")} value={synced} disabled={byMode} onChange={setThemeSync} />
         <ToggleSetting title={t("C00w4l")} value={syncProfiles} onChange={(syncProfileThemeWithUserTheme) => setLocalPrefs({ syncProfileThemeWithUserTheme })} />
-        <NavigatorSetting icon={AccessibilityIcon} title={t("G0neg7")} subtitle={t("nhVQDJ")} onClick={() => navigate("accessibility")} />
+        <RelatedSettings><NavigatorSetting icon={AccessibilityIcon} title={t("G0neg7")} subtitle={t("nhVQDJ")} onClick={() => navigate("accessibility")} /></RelatedSettings>
       </Category>
       <AppIconCategory />
       <MessagesCategory />
@@ -186,10 +185,10 @@ function ReadabilityCategory() {
   const [editing, setEditing] = useState(false);
   return (
     <Category id="text-readability" title={t("bxh/R7")}>
-      <SliderSetting title={t("rT3Pq5")} subtitle={t("LXUhen")} value={s.fontSize} markers={FONT_SIZES} onChange={(v) => setLocalPrefs({ fontSize: v })} format={(v) => `${v}px`} />
+      <SliderSetting title={t("rT3Pq5")} subtitle={t("LXUhen")} value={s.fontSize} defaultValue={16} markers={FONT_SIZES} onChange={(v) => setLocalPrefs({ fontSize: v })} format={(v) => `${v}px`} />
       <ToggleSetting title={t("OLZFB8")} subtitle={t("DIX3ke")} value={s.alwaysShowLinkDecorations} onChange={(v) => setLocalPrefs({ alwaysShowLinkDecorations: v })} />
       <ToggleSetting title={settingTitle("2gFUEw")} subtitle={tx("aEax6P", { $link: (children, key) =>
-        <button key={key} type="button" className="nameStyleLink wc-focus-ring" onClick={() => setEditing(true)}>{children}</button> })}
+        <button key={key} type="button" className="anchor anchorUnderlineOnHover wc-focus-ring" onClick={() => setEditing(true)}>{children}</button> })}
         value={s.displayNameStylesEnabled} onChange={(displayNameStylesEnabled) => setLocalPrefs({ displayNameStylesEnabled })} />
       {editing && <Suspense fallback={null}><StandaloneNameEditor close={() => setEditing(false)} /></Suspense>}
     </Category>
@@ -204,8 +203,8 @@ function DensityCategory() {
     <Category id="visual-density" title={t("VKYWk8")}>
       <RadioSetting title={settingTitle("C/5V0A")} subtitle={t("QLZhYk")} value={density} options={[{ value: "COMPACT", label: t("7iegX4") }, { value: "DEFAULT", label: t("bBvAEH") }, { value: "COZY", label: t("4cuYHx") }]} onChange={setDensity} />
       <RadioSetting title={settingTitle("nKRoPv")} subtitle={t("QntEEG")} value={compact ? "compact" : "cozy"} options={[{ value: "cozy", label: t("Jqj4cZ") }, { value: "compact", label: t("1JNcPS") }]} onChange={(v) => { setCompact(v === "compact"); setLocalPrefs({ messageGroupSpacing: null }); }} />
-      <SliderSetting title={t("Q6lKkg")} subtitle={t("p7eUrb")} value={s.messageGroupSpacing ?? (compact ? 0 : 16)} markers={GROUP_SPACINGS} onChange={(v) => setLocalPrefs({ messageGroupSpacing: v })} format={(v) => `${v}px`} />
-      <SliderSetting title={t("i19n5L")} subtitle={tx("x9PK/3", { modKey: document.documentElement.classList.contains("platform-osx") ? "⌘" : "Ctrl" })} value={s.zoom} markers={ZOOM_SCALES} settle={Infinity} onChange={(v) => setLocalPrefs({ zoom: v })} format={(v) => `${v}%`} />
+      <SliderSetting title={t("Q6lKkg")} subtitle={t("p7eUrb")} value={s.messageGroupSpacing ?? (compact ? 0 : 16)} defaultValue={compact ? 0 : 16} markers={GROUP_SPACINGS} onChange={(v) => setLocalPrefs({ messageGroupSpacing: v })} format={(v) => `${v}px`} />
+      <SliderSetting title={t("i19n5L")} subtitle={tx("x9PK/3", { modKey: document.documentElement.classList.contains("platform-osx") ? "⌘" : "Ctrl" })} value={s.zoom} defaultValue={100} markers={ZOOM_SCALES} settle={Infinity} onChange={(v) => setLocalPrefs({ zoom: v })} format={(v) => `${v}%`} />
     </Category>
   );
 }
@@ -239,7 +238,8 @@ function ColorCategory() {
   const { navigate } = useSettingsNavigation();
   return (
     <Category id="color-contrast" title={t("JqvyiY")}>
-      <SliderSetting title={t("5PWWCY")} subtitle={t("xf5S6P")} value={s.saturation} markers={SATURATION_INCREMENTS} settle={150} onChange={(v) => setLocalPrefs({ saturation: v })} format={(v) => `${Math.round(v * 100)}%`} />
+      <SliderSetting title={t("5PWWCY")} subtitle={t("xf5S6P")} value={s.saturation} markers={SATURATION_INCREMENTS} settle={150} onChange={(v) => setLocalPrefs({ saturation: v })} format={(v) => `${Math.round(v * 100)}%`}
+        formatMarker={(v) => Math.round(v * 100) % 10 ? undefined : `${Math.round(v * 100)}%`} />
       <ToggleSetting title={t("OCJg5f")} subtitle={t("HEO0s3")} value={s.desaturateUserColors} onChange={(v) => setLocalPrefs({ desaturateUserColors: v })} />
       <ToggleSetting title={settingTitle("aZlePv")} subtitle={t("v2qF8+")} value={s.highContrastMode} onChange={(highContrastMode) => setLocalPrefs({ highContrastMode })} />
       {cursor && <ToggleSetting title={t("+Isihb")} subtitle={t("nNZ1Tz")} value={s.enableCustomCursor} onChange={(enableCustomCursor) => setLocalPrefs({ enableCustomCursor })} />}
@@ -255,7 +255,7 @@ function ColorCategory() {
           { value: "no_gradient", label: t("O2vBoY") }, { value: "hidden", label: t("+loyQl") },
         ]} />
       <ToggleSetting title={settingTitle("S3z+pV")} subtitle={t("3QuI9+")} value={s.switchIconsEnabled} hasIcon onChange={(switchIconsEnabled) => setLocalPrefs({ switchIconsEnabled })} />
-      <NavigatorSetting icon={PaintPaletteIcon} title={t("iHH+ky")} subtitle={t("aTfeGK")} onClick={() => navigate("appearance")} />
+      <RelatedSettings><NavigatorSetting icon={PaintPaletteIcon} title={t("iHH+ky")} subtitle={t("aTfeGK")} onClick={() => navigate("appearance")} /></RelatedSettings>
     </Category>
   );
 }
@@ -272,6 +272,8 @@ function useMotionNote(name: MotionSetting, reduced: ReactNode) {
   return { disabled, subtitle: covered ? reduced : disabled ? t("VGcdxP") : undefined };
 }
 
+const toastSeconds = Array.from({ length: 18 }, (_, index) => index + 3);
+
 function MotionCategory() {
   const s = useLocalPrefs();
   const reduced = useReducedMotion();
@@ -285,7 +287,8 @@ function MotionCategory() {
     <Category id="motion" title={t("e3TR1b")}>
       <ToggleSetting title={settingTitle("b3XBzg")} subtitle={tx("XqvxJc", { helpdeskArticle: "https://support.discord.com/hc/articles/360040613412" })} value={reduced} onChange={setReducedMotion} />
       <ToggleSetting title={t("oL55A6")} value={s.syncReducedMotion} onChange={followComputerMotion} />
-      <SliderSetting title={t("3oxlia")} subtitle={t("CZ3jxp")} value={s.minToastSeconds} markers={[3, 5, 10, 15, 20]} format={(seconds) => t("pyvjRp", { seconds })} onChange={(v) => setLocalPrefs({ minToastSeconds: v })} />
+      <SliderSetting title={t("3oxlia")} subtitle={t("CZ3jxp")} value={s.minToastSeconds} defaultValue={3} markers={toastSeconds} format={(seconds) => t("pyvjRp", { seconds })}
+        formatMarker={(seconds) => seconds % 5 && seconds !== 3 ? undefined : t("pyvjRp", { seconds })} onChange={(v) => setLocalPrefs({ minToastSeconds: v })} />
       <ToggleSetting title={t("wqsK7q")} {...gifNote} value={gifs} onChange={(v) => saveMotionSetting("gifAutoPlay", v)} />
       <ToggleSetting title={t("iIaOlc")} {...emojiNote} value={emoji} onChange={(v) => saveMotionSetting("animateEmoji", v)} />
       <RadioSetting title={t("sBHIh0")} {...stickerNote} value={stickers}
@@ -295,21 +298,26 @@ function MotionCategory() {
   );
 }
 
+const speechMarks = Array.from({ length: 41 }, (_, index) => index / 4);
+
+function speechMark(rate: number) {
+  if (rate === 0) return t("493lwX");
+  if (rate === 10) return t("ZSZEdS");
+  if (rate === 1) return "x1.0";
+  return Number.isInteger(rate) ? "" : undefined;
+}
+
 function SpeechRate() {
   const ids = useFieldIds();
   const { speechRate, previewing } = useSpeechStore();
   const available = useSyncExternalStore(subscribePreview, previewAvailable);
   useEffect(() => stopPreview, []);
   return <SettingRow>
-    <Field ids={ids} label={t("lsW5Ev")} description={t("Ci4wMS")}
-      trailingHelper={<Text variant="body-sm/medium" color="text-default">x{speechRate.toFixed(2)}</Text>}>
-      <Slider min={0} max={10} step={0.25} value={speechRate} onChange={setSpeechRate} aria-label={t("lsW5Ev")} />
-      <div className="settingsSliderMarkers" aria-hidden>
-        <Text tag="span" variant="body-xs/normal" color="text-muted">{t("493lwX")}</Text>
-        <Text tag="span" variant="body-xs/normal" color="text-muted">{t("ZSZEdS")}</Text>
-      </div>
+    <Field ids={ids} label={t("lsW5Ev")} description={t("Ci4wMS")}>
+      <Slider id={ids.controlId} min={0} max={10} marks={speechMarks.map((value) => ({ value, label: speechMark(value) }))} snapToMarks defaultMark={1}
+        value={speechRate} formatValue={(rate) => `x${rate.toFixed(2)}`} onChange={setSpeechRate} aria-labelledby={ids.labelId} aria-describedby={ids.descriptionId} />
     </Field>
-    <div><Button size="small" variant="secondary" icon={previewing ? PauseIcon : PlayIcon} aria-pressed={previewing}
+    <div><Button size="small" icon={previewing ? PauseIcon : PlayIcon} aria-pressed={previewing}
       disabled={!available && !previewing} onClick={previewing ? stopPreview : previewSpeech}>
       {available || previewing ? t("SKNnqq") : t("LW2Ghr")}
     </Button></div>

@@ -13,8 +13,8 @@ export function SaveBar({ board, own }: { board: BoardEditor; own: MyProfile }) 
   useEffect(() => { if (dirty) announce(t("0Y/qkL")); }, [dirty]);
   useEffect(() => { if (previewing) announce(t("X0ir7L")); }, [previewing]);
   if (previewing) return <footer className="up-boardSave pe-save"><Text variant="body-sm/normal" color="none">{t("X0ir7L")}</Text>
-    <Button size="small" variant="secondary" onClick={own.preview.exit}>{t("V3S9WW")}</Button>
-    <NitroButton size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</NitroButton>
+    <div className="pe-saveActions"><Button size="small" variant="secondary" onClick={own.preview.exit}>{t("V3S9WW")}</Button>
+    <NitroButton size="small" onClick={openNitroPurchase}>{t("pj0XBN")}</NitroButton></div>
   </footer>;
   if (!dirty) return null;
   async function save() {
@@ -22,7 +22,7 @@ export function SaveBar({ board, own }: { board: BoardEditor; own: MyProfile }) 
   }
   return <footer className={cx("up-boardSave pe-save", (board.emphasized || own.emphasized) && "is-emphasized")}>
     <Text variant="body-sm/normal" color="none">{t("/lQiX/")}</Text>
-    <Button size="small" variant="secondary" disabled={pending} onClick={() => { board.reset(); own.reset(); }}>{t("yBZMsQ")}</Button>
-    <Button size="small" disabled={pending || !own.valid || board.dirty && !board.valid} submitting={pending} onClick={() => void save()}>{t("R3BPH+")}</Button>
+    <div className="pe-saveActions"><Button size="small" variant="secondary" disabled={pending} onClick={() => { board.reset(); own.reset(); }}>{t("yBZMsQ")}</Button>
+    <Button size="small" disabled={pending || !own.valid || board.dirty && !board.valid} submitting={pending} onClick={() => void save()}>{t("R3BPH+")}</Button></div>
   </footer>;
 }

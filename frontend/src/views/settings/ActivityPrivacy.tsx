@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState, type RefObject } from "react";
-import { Button, ContextMenu, MenuRadioItem, Popout, SearchBar, Switch, Text } from "@/components/common";
+import { Button, ContextMenu, MenuRadioItem, Popout, SearchBar, Switch, Text, TextButton } from "@/components/common";
 import type { Guild } from "@/discord/types";
 import { getLocale, t, tx, type MessageKey } from "@/i18n";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, ShieldLockIcon } from "@/icons";
@@ -18,7 +18,7 @@ import { useSettingsNavigation } from "./navigation";
 import { settingError, useProto } from "./prefs";
 import { RegisteredGamesLink } from "./RegisteredGamesLink";
 import { ServerIcon } from "./ServerIcon";
-import { Category, FieldSet, InlineNotice, NavigatorSetting, Panel, RadioSetting } from "./ui";
+import { Category, InlineNotice, NavigatorSetting, Panel, RadioSetting, RelatedSettings, StackedIcons } from "./ui";
 import "./activityPrivacy.css";
 
 const folded = 10;
@@ -41,7 +41,7 @@ function OverflowRow({ guilds, expanded, toggle }: { guilds: Guild[]; expanded: 
   const names = guilds.slice(0, 3).map((guild) => guild.name);
   if (guilds.length > 3) names.push(t("bAzBIf", { numServers: guilds.length - 3 }));
   return <li className="activityServer">
-    {!expanded && <span className="activitySyncIcons" aria-hidden>{guilds.slice(0, 2).map((guild) => <ServerIcon key={guild.id} id={guild.id} size={32} />)}</span>}
+    {!expanded && <StackedIcons front={{ squircle: true, node: <ServerIcon id={guilds[0].id} size={48} /> }} back={guilds[1] && { squircle: true, node: <ServerIcon id={guilds[1].id} size={48} /> }} />}
     <div className="activityServerName">
       <Text variant="body-md/semibold" color="text-strong">{label}</Text>
       {!expanded && <Text variant="body-sm/normal" color="text-muted" lineClamp={1}>{new Intl.ListFormat(getLocale()).format(names)}</Text>}
@@ -60,7 +60,7 @@ function ServerList({ guilds, query, restricted, id }: { guilds: Guild[]; query:
     if (!expanded) requestAnimationFrame(() => { revealed.current?.focus(); revealed.current?.scrollIntoView({ block: "nearest" }); });
   }
   return <ul id={id} className="activityServers" aria-label={t("7hB4kg")}>
-    {!guilds.length && <li className="activityServersEmpty"><Text variant="body-lg/medium">{t(refreshed("Xe+fJM", "lY16sT"))}</Text></li>}
+    {!guilds.length && <li className="activityServersEmpty"><Text variant="body-lg/medium" color="text-muted">{t(refreshed("Xe+fJM", "lY16sT"))}</Text></li>}
     {visible.map((guild, index) => <ServerRow key={guild.id} guild={guild} sharing={!restricted.has(guild.id)} row={foldable && expanded && index === folded ? revealed : undefined} />)}
     {foldable && <OverflowRow guilds={guilds.slice(folded)} expanded={expanded} toggle={toggle} />}
   </ul>;
@@ -78,8 +78,8 @@ function ServerActivity() {
   const rows = useMemo(() => arrangeServers(guilds, orderedGuildIds(), sort.order, sort.restricted), [guilds, folders, sort]);
   const shown = query ? rows.filter((guild) => guild.name.toLowerCase().includes(query.toLowerCase())) : rows;
   return <div className="activityServerControls">
-    {!sharing && <InlineNotice type="warning">{t("xxI0/W")}</InlineNotice>}
-    <SearchBar query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("H+nRYw")} aria-label={t("5h0QOP")} />
+    {!sharing && <InlineNotice type="warning" role="status">{t("xxI0/W")}</InlineNotice>}
+    <div className="activityServerSearch"><SearchBar query={query} onChange={setQuery} onClear={() => setQuery("")} placeholder={t("H+nRYw")} aria-label={t("5h0QOP")} />
     {shown.length > 0 && <div className="activityServerActions">
       <Popout align="left" renderPopout={({ closePopout }) => <ContextMenu inline aria-label={t("LxVjvJ")} onClose={closePopout}>
         {serverOrders.map((order) => <MenuRadioItem key={order} id={order} label={t(orderNames[order])} checked={sort.order === order}
@@ -89,8 +89,8 @@ function ServerActivity() {
           <Text tag="span" variant="body-sm/medium" color="text-subtle">{t(orderNames[sort.order])}</Text><ChevronSmallDownIcon size="xs" color="var(--text-subtle)" />
         </button>
       </Popout>
-      <Button variant="link" size="small" onClick={() => setAllServerActivity(restricted.size > 0, editUserSettings).catch(settingError)}>{t(restricted.size ? "7lxcLO" : "zh6UEs")}</Button>
-    </div>}
+      <TextButton textVariant="body-sm/medium" onClick={() => setAllServerActivity(restricted.size > 0, editUserSettings).catch(settingError)}>{t(restricted.size ? "7lxcLO" : "zh6UEs")}</TextButton>
+    </div>}</div>
     <div role="region" aria-live="polite" className="hiddenVisually">{t("EvzDff", { count: shown.length })}</div>
     <ServerList guilds={shown} query={query} restricted={restricted} id={id} />
   </div>;
@@ -126,9 +126,9 @@ export function ActivityPrivacyPage() {
     <Category title={t("bwqjL9")} id="activity-where">
       <DefaultActivity />
       <ServerActivity />
-      <FieldSet title={t("rPREPG")}>
+      <RelatedSettings>
         <NavigatorSetting icon={ShieldLockIcon} title={t(refreshed("OAuOHD", "y1q1RR"))} subtitle={t("J0SFL2")} onClick={() => navigate("data-privacy")} />
-      </FieldSet>
+      </RelatedSettings>
     </Category>
     <Category title={t("89YBr5")} subtitle={t("uGDpgH")} id="game-joining">
       <ProtoToggle path={["privacy", "allowActivityPartyPrivacyFriends"]} title={t("khuuzv")} subtitle={t("8EWsJ8")} />

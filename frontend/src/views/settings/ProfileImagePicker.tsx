@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Button, Modal, Spinner, Text } from "@/components/common";
+import { Button, Modal, Spinner, Text, TextButton } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
-import { BoostGemIcon, CameraIcon, CheckmarkSmallIcon, GifIcon, ImagePlusIcon, NitroWheelIcon } from "@/icons";
+import { BoostGemIcon, CheckmarkSmallIcon, GifIcon, ImagePlusIcon, NitroWheelIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import type { ProfileChanges } from "@/stores/actions/account";
+import { proxied } from "@/platform/native";
 import { privatePanelSession } from "@/stores/actions/privatePanelSession";
 import { archivedAvatarURL, currentAvatar, type RecentAvatar } from "@/stores/recentAvatars";
 import { assetURL, isAnimatedHash } from "@/utils/cdn";
@@ -14,7 +16,6 @@ import { NitroAffinity } from "@/views/nitroSubscription/NitroAffinity";
 import { RecentAvatars } from "./RecentAvatars";
 import { avatarDescription, downloadProfileImage, profileGifURL, profileImageTypes, readProfileImage } from "./profileAsset";
 import { openSettings } from "./store";
-import { useProfileImagePreview } from "./useProfileImagePreview";
 import { imageError } from "@/views/menus/imageError";
 import "./profileImagePicker.css";
 
@@ -29,7 +30,7 @@ type ChangeImage = (data: string | null, origin?: ProfileChanges["avatarOrigin"]
 function PreviewNotice() {
   return <div className="profilePreviewNotice"><NitroWheelIcon size="md" color="var(--premium-tier-2-purple)" aria-hidden />
     <Text variant="body-md/normal" color="text-strong">{tx("Og803x", { $b: (children, key) => <strong key={key}>{children}</strong> })}</Text>
-    <Button size="small" variant="link" onClick={openNitroPurchase}>{tx("944tDv", { $b: (children, key) => <strong key={key}>{children}</strong> })}</Button>
+    <TextButton textVariant="body-sm/medium" onClick={openNitroPurchase}>{tx("944tDv", { $b: (children, key) => <strong key={key}>{children}</strong> })}</TextButton>
   </div>;
 }
 
@@ -87,7 +88,7 @@ export function ImageSources({ field, disabled, upload, browse, perks }: ImageSo
   return <div className="profileImageSources">
     <ul className="profileImageOptions" aria-label={t("iBnqtQ")}>
       <li><button type="button" className="profileImageOption wc-focus-ring" onClick={upload} disabled={disabled} aria-describedby={perks && `${id}-upload`}>
-        <ImagePlusIcon size="custom" width={48} height={48} />
+        <ImagePlusIcon size="md" />
         <Text tag="span" variant="body-sm/semibold" color="text-strong">{field === "banner" && <NitroWheelIcon size="xs" aria-label={t("5AFxuK")} />}{t(background ? "xsW8u6" : "MsUY/S")}</Text>
         {perks && <PerkLevel id={`${id}-upload`} perk={perks.upload} />}
       </button></li>
@@ -95,8 +96,8 @@ export function ImageSources({ field, disabled, upload, browse, perks }: ImageSo
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={(event) => setFocus(event.currentTarget.matches(":focus-visible"))} onBlur={() => setFocus(false)}>
         <div className="profileGifMontage" aria-hidden>{montage.map(([still, gif]) => <div key={still}
           style={{ backgroundImage: `url("${assetURL(animate ? gif : still)}")` }} />)}</div>
-        <GifIcon size="custom" width={48} height={48} />
-        <Text tag="span" variant="body-sm/semibold" color="currentColor">{!background && !perks && <NitroWheelIcon size="xs" aria-label={t("5AFxuK")} />}{t("xsC+/y")}</Text>
+        <GifIcon size="md" />
+        <Text tag="span" variant="body-sm/semibold" color="text-strong">{!background && !perks && <NitroWheelIcon size="xs" aria-label={t("5AFxuK")} />}{t("xsC+/y")}</Text>
         {perks && <PerkLevel id={`${id}-gif`} perk={perks.gif} />}
       </button></li>
     </ul>
@@ -104,16 +105,30 @@ export function ImageSources({ field, disabled, upload, browse, perks }: ImageSo
   </div>;
 }
 
-function NitroOffer({ field, data, close }: { field: Field; data: string; close(): void }) {
-  const preview = useProfileImagePreview(data);
-  const avatar = field === "avatar";
-  return <Modal className="profileImageOffer" title={t(avatar ? "X7tO60" : "zXPa2C")} subtitle={t(avatar ? "ifCRdB" : "yQAnf4")} onClose={close} footer={<>
-    <Button variant="secondary" onClick={() => { close(); openSettings("nitro"); }}>{t("PcTCB7")}</Button>
-    <Button icon={NitroWheelIcon} onClick={() => { close(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
-  </>}>
-    {preview && <img alt={t("SJNNgO")} className={avatar ? "profileOfferAvatar" : "profileOfferBanner"} src={preview} />}
+const offerArt = {
+  avatar: {
+    still: "952d754b692331abbff51e73987a8225a8f575ab4c15c78cedd6eae52df8cfcd.png",
+    video: "ff17d0a86cea893ae6549442f7a9d59156ab55fefd763101bf3f084e66b43c9a.webm",
+  },
+  banner: {
+    still: "0bc6a69d6e92680555db63e45a625c42bc8b62eb70105dcfa6aede62e92425b1.png",
+    video: "2459a0298500b1ce2b31f7c984127b2852aefd11b8cde8d518e115489da9f01b.webm",
+  },
+};
+const contentAsset = (name: string) => proxied(`https://cdn.discordapp.com/assets/content/${name}`);
+
+function NitroOffer({ field, close }: { field: Field; close(): void }) {
+  const reduced = useReducedMotion();
+  const [failed, setFailed] = useState(false);
+  const avatar = field === "avatar", { still, video } = offerArt[field];
+  return <IllustratedModal className="profileImageOffer" title={t(avatar ? "X7tO60" : "zXPa2C")} subtitle={t(avatar ? "ifCRdB" : "yQAnf4")} onClose={close}
+    graphic={reduced || failed ? contentAsset(still) ?? "" : <video src={contentAsset(video)} autoPlay loop muted playsInline aria-hidden onError={() => setFailed(true)} />}
+    footer={<>
+      <Button variant="secondary" onClick={() => { close(); openSettings("nitro"); }}>{t("PcTCB7")}</Button>
+      <Button variant="expressive" icon={NitroWheelIcon} onClick={() => { close(); openNitroPurchase(); }}>{t("pj0XBN")}</Button>
+    </>}>
     <NitroAffinity />
-  </Modal>;
+  </IllustratedModal>;
 }
 
 interface PickerProps {
@@ -140,7 +155,7 @@ export function ImageSelector({ field, canAnimate, locked, group = false, close,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selection, select] = useState<{ file: File; archived?: RecentAvatar }>();
-  const [offer, setOffer] = useState<string>();
+  const [offer, setOffer] = useState(false);
   useLayoutEffect(() => () => controller.current?.abort(), []);
 
   function assertCurrent(archived?: RecentAvatar) {
@@ -167,13 +182,13 @@ export function ImageSelector({ field, canAnimate, locked, group = false, close,
       if (!task.signal.aborted) setBusy(false);
     }
   }
-  if (offer) return <NitroOffer field={field} data={offer} close={close} />;
+  if (offer) return <NitroOffer field={field} close={close} />;
   if (selection) {
     const { file, archived } = selection;
     return <CropImage field={field} file={file} canAnimate preview={locked || !canAnimate} onClose={() => select(undefined)} onApply={(data, edited) => {
       try { assertCurrent(archived); } catch { close(); return; }
       if (locked || !canAnimate && (animatedImage(data) || isAnimatedHash(archived?.storageHash))) {
-        setOffer(data);
+        setOffer(true);
         return;
       }
       onChange(data, archived && !edited ? { archived } : { description: avatarDescription(file, !!archived) });
@@ -201,7 +216,6 @@ export function ProfileImagePicker({ field, disabled, locked, localOnly, canAnim
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File>();
   const avatar = field === "avatar";
-  const upsell = !localOnly && !custom && !canAnimate && !server;
   const label = custom ?? t(avatar ? "4OynCD" : "N0bC3P");
   const remove = avatar ? server ? "TDjKDm" : "twB3fz" : server ? "jHlJNS" : "tT9n7D";
   useLayoutEffect(() => {
@@ -213,10 +227,8 @@ export function ProfileImagePicker({ field, disabled, locked, localOnly, canAnim
       setFile(event.currentTarget.files?.[0]);
       event.currentTarget.value = "";
     }} />}
-    <Button size="small" variant="secondary" icon={CameraIcon} disabled={disabled} onClick={() => localOnly ? input.current?.click() : setOpen(true)}>{label}</Button>
-    {hasImage && <Button size="small" variant="link" disabled={disabled} onClick={() => onChange(null)}>{t(remove)}</Button>}
-    {upsell && <Text variant="body-sm/normal" color="text-muted">{tx(avatar ? "pvw/HH" : "aCrz1e", { $link: (children, key) =>
-      <button key={key} type="button" className="nameStyleLink wc-focus-ring" onClick={openNitroPurchase}>{children}</button> })}</Text>}
+    <Button size="small" disabled={disabled} onClick={() => localOnly ? input.current?.click() : setOpen(true)}>{label}</Button>
+    {hasImage && <Button size="small" variant="secondary" disabled={disabled} onClick={() => onChange(null)}>{t(remove)}</Button>}
     {!disabled && open && <ImageSelector field={field} canAnimate={canAnimate} locked={locked} onChange={onChange} close={() => setOpen(false)} />}
     {!disabled && file && <CropImage field={field} file={file} canAnimate={canAnimate} onClose={() => setFile(undefined)} onApply={(data) => {
       onChange(data);

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, ContextMenu, EmptyState, Heading, Popout, Spinner, Text, Tooltip, type MenuEntry } from "@/components/common";
+import { Button, ContextMenu, Heading, Popout, Spinner, Text, Tooltip, type MenuEntry } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import type { CurrentUser, Guild } from "@/discord/types";
 import { getLocale, t, tx } from "@/i18n";
@@ -13,7 +13,7 @@ import { useAccountSecurityGeneration } from "@/stores/accountSecurity";
 import { getGuild, useGuild, useGuilds } from "@/stores/guild";
 import { useLurkingStore } from "@/stores/lurking";
 import { useCurrentUser, useUserStore } from "@/stores/user";
-import { BoostFAQ, BoostPerksList } from "@/views/guildSpace/boosts/BoostInfo";
+import { BoostFAQ, BoostPerksList } from "./BoostInfo";
 import { BoostTierTable } from "@/views/guildSpace/boosts/BoostTierTable";
 import { BoostPurchase } from "@/views/guildSpace/boosts/Checkout";
 import { refreshBoostContext } from "@/views/guildSpace/boosts/actions";
@@ -23,12 +23,15 @@ import { boostLevelName, type BoostSlot } from "@/views/guildSpace/boosts/model"
 import { BoostServerPicker } from "@/views/guildSpace/boosts/ServerPicker";
 import { useBoostSlots } from "@/views/guildSpace/boosts/slots";
 import { openNitroPurchase } from "@/views/nitroOrbs";
+import { assetURL } from "@/utils/cdn";
+import { BoostFilm } from "./BoostFilm";
 import { helpLink } from "./DataUsage";
 import { ServerIcon } from "./ServerIcon";
 import { loadBoostPlan, boostCooldown, boostCounts, boostPerk, coolingDown, freeIncludedBoosts, pauseLocked, type BoostPlanState } from "./serverBoostData";
 import { useSettingsNavigation } from "./navigation";
 import { closeSettings } from "./store";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
+import { StreamerModePanel } from "./StreamerModePanel";
 import { Panel } from "./ui";
 import "./serverBoosts.css";
 
@@ -47,8 +50,8 @@ function ServerSummary({ guild }: { guild: Guild }) {
     <ServerIcon id={guild.id} size={40} />
     <div><Text variant="heading-sm/semibold" lineClamp={1}>{guild.name}</Text>
       <Text className="serverBoostMeta" variant="body-xs/semibold" color="text-subtle">
-        <BoostGemIcon size="xs" color="var(--guild-boosting-pink)" />{t("pob/cL", { subscriptions: guild.premium_subscription_count ?? 0 })}
-        {tier > 0 && <span className="serverBoostTag">{boostLevelName(tier)}</span>}
+        <span><BoostGemIcon size="custom" width={14} height={14} color="var(--guild-boosting-pink)" />{t("pob/cL", { subscriptions: guild.premium_subscription_count ?? 0 })}</span>
+        {tier > 0 && <><i className="serverBoostDot" /><span>{boostLevelName(tier)}</span></>}
       </Text>
     </div>
   </div>;
@@ -90,8 +93,8 @@ function AppliedBoost({ slot, guild, plan, cancelable, manage }: { slot: BoostSl
     <Text variant="body-sm/medium" color="text-subtle">
       {pending ? tx("Z4ULRD", { date: new Date(end) }) : <>
         {perk ? tx("/dOAmQ", { perk }) : since && t("lY2Bur", { date: since })}
-        {cooldown != null && <span className="serverBoostStatus" data-kind="info">{t("YJlswH", { date: day(cooldown) })}</span>}
-        {cooldown == null && trial != null && <span className="serverBoostStatus" data-kind="warning">{t("OdPSpk", { date: day(trial) })}</span>}
+        {cooldown != null && <><i className="serverBoostDot" /><span className="serverBoostStatus" data-kind="info">{t("YJlswH", { date: day(cooldown) })}</span></>}
+        {cooldown == null && trial != null && <><i className="serverBoostDot" /><span className="serverBoostStatus" data-kind="warning">{t("OdPSpk", { date: day(trial) })}</span></>}
       </>}
     </Text>
     <MoreActions label={t("PdRCRg")} menu={t("ogxXGq")} items={items} />
@@ -155,7 +158,8 @@ function ActiveBoosts({ slots, plan, pick, manage }: { slots: BoostSlot[]; plan:
   return <section className="serverBoostSection">
     <div><Heading variant="heading-sm/semibold">{t("W5rDjW")}</Heading>
       <Text variant="body-sm/normal" color="text-muted">{tx("SpDz1x", { $link: helpLink, helpdeskArticle: faq })}</Text></div>
-    {[...byGuild].map(([guildId, applied]) => <BoostedServer key={guildId} guildId={guildId} slots={applied} plan={plan} cancelable={cancelable} manage={manage} />)}
+    {byGuild.size > 0 && <div className="serverBoostCards">{[...byGuild].map(([guildId, applied]) =>
+      <BoostedServer key={guildId} guildId={guildId} slots={applied} plan={plan} cancelable={cancelable} manage={manage} />)}</div>}
     <UnusedBoosts slots={unused} plan={plan} cancelable={cancelable} pick={pick} />
   </section>;
 }
@@ -165,11 +169,11 @@ function NitroBanner({ title, action }: { title: ReactNode; action: ReactNode })
 }
 
 function NitroBoosts({ user, unused, pick }: { user: CurrentUser; unused: number; pick(): void }) {
-  const included = <Text className="serverBoostMeta" variant="body-xs/semibold" color="text-subtle"><NitroWheelIcon size="xs" />
+  const included = <Text className="serverBoostMeta" variant="body-xs/semibold" color="text-subtle"><NitroWheelIcon size="custom" width={14} height={14} />
     <span>{tx("6UAu+f", { count: 2, boostCount: 2, $link: helpLink, helpdeskArticle: faq })}</span></Text>;
   if (user.premium_type !== 2) return <NitroBanner title={<div className="serverBoostGuild"><Gem /><div>
     <Text variant="heading-sm/semibold">{t("Idh1Vs", { count: 2, boostCount: 2 })}</Text>{included}</div></div>}
-    action={<Button size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("8x0jKT")}</Button>} />;
+    action={<Button variant="expressive" size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("8x0jKT")}</Button>} />;
   if (!unused) return null;
   return <NitroBanner title={<div className="serverBoostGuild"><Gem count={unused} /><div>
     <Text variant="heading-sm/semibold">{t("KewnLu", { count: unused, boostCount: unused })}</Text>{included}</div></div>}
@@ -179,14 +183,15 @@ function NitroBoosts({ user, unused, pick }: { user: CurrentUser; unused: number
 function SuggestedServers({ purchase }: { purchase: Purchase }) {
   useGuilds();
   const guilds = orderedGuildIds().slice(0, 3).flatMap((id) => getGuild(id) ?? []);
-  if (!guilds.length) return <section className="serverBoostCard"><header>
-    <div className="serverBoostGuild"><div><Text variant="body-lg/semibold">{t("ZHNSYf")}</Text><Text variant="body-sm/medium" color="text-muted">{t("kCj5ps")}</Text></div></div>
+  if (!guilds.length) return <section className="serverBoostDiscovery">
+    <img src={assetURL("7cd1df4da22b9bff.svg")} alt="" />
+    <div><Text variant="body-lg/semibold">{t("ZHNSYf")}</Text><Text variant="body-sm/medium" color="text-muted">{t("kCj5ps")}</Text></div>
     <Button variant="secondary" onClick={() => { closeSettings(); navigate("/discovery/servers"); }}>{t("JFlifp")}</Button>
-  </header></section>;
+  </section>;
   return <section className="serverBoostSection">
     <Heading variant="heading-sm/semibold">{t("r90Wgo")}</Heading>
-    {guilds.map((guild) => <div key={guild.id} className="serverBoostCard"><header><ServerSummary guild={guild} />
-      <Button variant="secondary" size="small" icon={BoostGemIcon} onClick={() => purchase(guild)}>{t("aBHecF")}</Button></header></div>)}
+    <div className="serverBoostCards">{guilds.map((guild) => <div key={guild.id} className="serverBoostCard"><header><ServerSummary guild={guild} />
+      <Button variant="secondary" size="small" icon={BoostGemIcon} onClick={() => purchase(guild)}>{t("aBHecF")}</Button></header></div>)}</div>
   </section>;
 }
 
@@ -196,8 +201,13 @@ function BoostsContent({ user, plan, slots, manage }: { user: CurrentUser; plan:
   const pick = () => setPicking(true);
   const unused = freeIncludedBoosts(user, plan, slots, Date.now());
   return <>
-    <header className="serverBoostHero"><Heading variant="heading-xl/medium">{t("hjvcLO")}</Heading>
-      <Text variant="body-sm/normal" color="text-muted">{tx("TUHyoA", { $link: helpLink, helpdeskArticle: faq })}</Text></header>
+    <header className="serverBoostHero">
+      <div>
+        <div><img src={assetURL("263e4cc9043cab70.svg")} alt="" /><Heading variant="heading-xl/medium">{t("hjvcLO")}</Heading></div>
+        <Text variant="body-sm/normal" color="text-muted">{tx("TUHyoA", { $link: helpLink, helpdeskArticle: faq })}</Text>
+      </div>
+      <BoostFilm pick={pick} />
+    </header>
     <NitroBoosts user={user} unused={unused} pick={pick} />
     {squadRole(user) === "member" && <Tooltip text={t("5xN/C1", { premiumGroupProductName: t("aFBQ3d") })}>
       <div className="serverBoostUnavailable"><Text variant="body-sm/medium">{t("5nrJDO")}</Text></div></Tooltip>}
@@ -237,7 +247,7 @@ export function ServerBoostsPage() {
   const generation = useAccountSecurityGeneration();
   const connected = useLurkingStore((state) => state.connected);
   const auth = useUserStore((state) => state.authSession);
-  if (hidden) return <Panel><EmptyState title={t("Br1ls3")}>{t("4nXLnE")}</EmptyState></Panel>;
+  if (hidden) return <StreamerModePanel />;
   if (!user || !connected || !auth) return <Panel><Spinner aria-label={t("pfChQr")} /></Panel>;
   return <Panel><div className="serverBoosts"><BoostsPanel key={`${user.id}:${generation}`} user={user} /></div></Panel>;
 }

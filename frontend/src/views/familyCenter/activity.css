@@ -28,6 +28,8 @@
   grid-column: span 6;
 }
 .familyCounters > div:first-child { grid-column: 1 / span 12; }
+.phone .familyActivityOverview { padding: var(--space-16); }
+.phone .familyCounters > div { padding-inline: 8px; }
 @media (min-width: 900px) {
   .familyCounters > div:nth-child(-n+3) { grid-column: span 4; }
   .familyCounters > div:nth-child(n+4) { grid-column: span 3; }
@@ -39,6 +41,7 @@
 .familyActionSection { margin-bottom: var(--space-8); }
 .familyActionSection > :nth-child(-n+2) { margin-bottom: var(--space-4); }
 .familyActivityRow { align-items: center; display: flex; gap: 10px; min-width: 0; }
+.familyActivityRows { overflow: hidden; transition: max-height .3s ease-in-out; }
 .familyActivityRows > .familyActivityRow { padding-block: var(--space-12); border-bottom: 1px solid var(--border-subtle); }
 .familyActivityRows > .familyActivityRow:last-child { border-bottom: 0; padding-bottom: 0; }
 .familyGuildAcronym {
@@ -70,6 +73,7 @@
   width: 30%;
   min-width: min-content;
 }
+.familyActivityMore .spinner { padding-block: var(--space-8); }
 .familyActivityMore:disabled { cursor: not-allowed; opacity: .6; }
 .familyEmpty { text-align: center; align-self: center; margin-top: var(--space-32); }
 .familyEmpty img { width: 243px; max-width: 100%; }

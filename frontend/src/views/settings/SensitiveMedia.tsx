@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Select, TabBar, Text, Tooltip } from "@/components/common";
-import { t } from "@/i18n";
+import { Select, type SelectOption, TabBar, Text, Tooltip } from "@/components/common";
+import { t, type MessageKey } from "@/i18n";
 import { DenyIcon, EyeIcon, ImageIcon } from "@/icons";
 import { familyIsManaged, useFamilyCenter } from "@/stores/familyCenter";
 import { getCurrentUser, useCurrentUser } from "@/stores/user";
@@ -9,7 +9,7 @@ import { useDataRestrictions } from "@/stores/dataRestrictions";
 import { editUserSettings } from "@/stores/actions/settingsDraft";
 import { AgeVerification, type FamilyVerificationHost } from "@/views/familyCenter/AgeVerification";
 import { settingError } from "./prefs";
-import { SettingRow } from "./ui";
+import { useSettingVisible } from "./search";
 import {
   sensitiveMediaDisabled, sensitiveMediaNeedsVerification, sensitiveMediaOptions, sensitiveMediaPatch,
   sensitiveMediaScopes, sensitiveMediaValues, type SensitiveMediaKind, type SensitiveMediaPolicy, type SensitiveMediaScope, type SensitiveMediaValues,
@@ -37,10 +37,12 @@ export function setSensitiveMedia(kind: SensitiveMediaKind, scope: SensitiveMedi
 }
 
 const scopeTitles = { friends: "+uI23H", others: "Yh+HX1", servers: "FP+a42" } as const;
-const redactionLabels = { 1: "5k5OFp", 2: "S49Uad", 3: "D/157Y" } as const;
-function redactionLabel(value: number) {
-  const Icon = value === 1 ? EyeIcon : value === 2 ? ImageIcon : DenyIcon;
-  return <span className="sensitiveMediaOption"><Icon size="xs" color="currentColor" />{t(redactionLabels[value as 1 | 2 | 3])}</span>;
+const redactions: Partial<Record<number, { label: MessageKey; icon: typeof EyeIcon }>> = {
+  1: { label: "5k5OFp", icon: EyeIcon }, 2: { label: "S49Uad", icon: ImageIcon }, 3: { label: "D/157Y", icon: DenyIcon },
+};
+function redactionOption(value: number): SelectOption<string>[] {
+  const redaction = redactions[value];
+  return redaction ? [{ value: String(value), label: t(redaction.label), prefix: <redaction.icon size="xs" color="currentColor" /> }] : [];
 }
 
 export function SensitiveMediaControls({ kind, verificationHost }: { kind: SensitiveMediaKind; verificationHost?: FamilyVerificationHost }) {
@@ -76,18 +78,22 @@ interface MediaRowsProps {
   onChange: (scope: SensitiveMediaScope, value: number) => void;
 }
 
+function MediaRow({ scope, policy, value, pending, onChange }: { scope: SensitiveMediaScope; policy: SensitiveMediaPolicy; value: number; pending: boolean; onChange: MediaRowsProps["onChange"] }) {
+  const title = t(scopeTitles[scope]);
+  if (!useSettingVisible(title)) return null;
+  const disabled = pending || sensitiveMediaDisabled(policy, scope);
+  const row = <div className="sensitiveMediaRow" aria-disabled={disabled || undefined}>
+    <Text variant="body-md/medium" color={disabled ? "text-muted" : "text-strong"}>{title}</Text>
+    <Select variant="text" className="sensitiveMediaSelect" aria-label={title} value={String(value)} fullWidth={false} disabled={disabled}
+      options={sensitiveMediaOptions(policy, scope).flatMap(redactionOption)} onChange={(next) => onChange(scope, Number(next))} />
+  </div>;
+  return policy.managed ? <Tooltip text={t("6Af/cw")} labelChild={false}><div>{row}</div></Tooltip> : row;
+}
+
 export function SensitiveMediaRows({ kind, policy, values, pending, dmOnly, onChange }: MediaRowsProps) {
   return <div className="sensitiveMediaPanel">
-    {sensitiveMediaScopes.map((scope) => {
-      if (dmOnly && scope === "servers") return null;
-      const disabled = pending || sensitiveMediaDisabled(policy, scope);
-      const row = <div className="sensitiveMediaRow" aria-disabled={disabled || undefined}>
-        <Text variant="body-md/medium" color={disabled ? "text-muted" : "text-strong"}>{t(scopeTitles[scope])}</Text>
-        <Select className="sensitiveMediaSelect" aria-label={t(scopeTitles[scope])} value={String(values[scope])} fullWidth={false} disabled={disabled}
-          options={sensitiveMediaOptions(policy, scope).map((value) => ({ value: String(value), label: redactionLabel(value) }))} onChange={(value) => onChange(scope, Number(value))} />
-      </div>;
-      return <SettingRow key={scope} title={t(scopeTitles[scope])}>{policy.managed ? <Tooltip text={t("6Af/cw")} labelChild={false}><div>{row}</div></Tooltip> : row}</SettingRow>;
-    })}
+    <div>{sensitiveMediaScopes.map((scope) => dmOnly && scope === "servers" ? null
+      : <MediaRow key={scope} scope={scope} policy={policy} value={values[scope]} pending={pending} onChange={onChange} />)}</div>
     <Text variant="body-sm/normal" color="text-muted">{t(kind === "explicit" ? "Wnojv1" : "XgH9eh")}</Text>
   </div>;
 }

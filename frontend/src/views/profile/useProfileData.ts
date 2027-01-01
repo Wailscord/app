@@ -15,6 +15,7 @@ export interface ProfileBadge {
   id: string;
   description: string;
   icon: string;
+  src?: string;
   link?: string;
 }
 

@@ -1,7 +1,7 @@
 .up-connectionList{display:flex;flex-direction:column;gap:var(--space-16);list-style:none;margin:4px 0 0;padding:0}
 .up-connection{display:flex;gap:8px;min-width:0}
 .up-connectionMark{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;box-sizing:border-box;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--white);color:var(--neutral-69)}
-.up-connectionInfo{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.up-connectionInfo{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:0}
 .up-connectionRow,.up-connectionRow a{display:flex;align-items:center;gap:2px;min-width:0;color:var(--text-default)}
 .up-connectionRow a:hover{text-decoration:underline}
 .up-connectionName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

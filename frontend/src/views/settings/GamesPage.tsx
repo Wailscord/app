@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Anchor, Button, ContextMenu, MenuItem, Popout, Select, Switch, Text, Tooltip, cx, useEscapeLayer, useFocusLock } from "@/components/common";
+import { Anchor, Button, ContextMenu, MenuItem, Popout, Select, Switch, Text, TextButton, Tooltip, cx, useEscapeLayer, useFocusLock } from "@/components/common";
 import { t, tx } from "@/i18n";
 import { CheckmarkSmallBoldIcon, MoreHorizontalIcon, UserPlatformIcon } from "@/icons";
 import { AppService } from "@/platform/native";
@@ -10,7 +10,7 @@ import { relativeTime } from "@/utils/dates";
 import { useSettingsNavigation } from "./navigation";
 import { useProto } from "./prefs";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { Card, Category, FieldSet, NavigatorSetting, Panel } from "./ui";
+import { Category, NavigatorSetting, Panel, RelatedSettings } from "./ui";
 import "./games.css";
 
 function gameSaveError(err: unknown) {
@@ -176,7 +176,7 @@ function AddGame({ accountId, sharing, edit, close }: AddGameProps) {
         : `Wailscord will detect this game locally. Sharing is off in ${t("Cq98yL")}.`}
     </Text>}
     <div className="registeredGameActions">
-      <Button variant="link" onClick={close}>{t("ETE/oC")}</Button>
+      <TextButton variant="secondary" onClick={close}>{t("ETE/oC")}</TextButton>
       <Button disabled={!game} onClick={() => {
         if (!game) return;
         edit({ kind: "add", id: game.id, name: game.name });
@@ -186,11 +186,11 @@ function AddGame({ accountId, sharing, edit, close }: AddGameProps) {
   </div>;
 }
 
-function RelatedSettings() {
+function ActivityLink() {
   const { navigate } = useSettingsNavigation();
-  return <FieldSet title={t("rPREPG")}>
+  return <RelatedSettings>
     <NavigatorSetting icon={UserPlatformIcon} title={t(refreshed("Cq98yL", "rcMVXp"))} subtitle={t("OYYY6q")} onClick={() => navigate("activity-privacy")} />
-  </FieldSet>;
+  </RelatedSettings>;
 }
 
 function GameLibrary({ accountId, sharing }: { accountId: string; sharing: boolean }) {
@@ -216,17 +216,17 @@ function GameLibrary({ accountId, sharing }: { accountId: string; sharing: boole
         <Text className="registeredGamePrompt" variant="body-sm/normal" color="text-subtle">
           <span>{t("xwhoqM")}</span>
           <Popout renderPopout={({ closePopout }) => <AddGame accountId={accountId} sharing={sharing} edit={request} close={closePopout} />}>
-            <Button size="small" variant="link" aria-haspopup="dialog" disabled={controls.busy}>{t("GjgdXe")}</Button>
+            <TextButton textVariant="body-sm/medium" aria-haspopup="dialog" disabled={controls.busy}>{t("GjgdXe")}</TextButton>
           </Popout>
         </Text>
       </div>}
       {saveError && <Text role="alert" color="text-feedback-critical">{saveError}</Text>}
     </Category>
     <Category title={t("jCOdvx")} id="added-games" subtitle={!library ? undefined : library.games.length === 0 ? t("1yiJwn") : tx("KPA3m9", { igdbLink: "https://www.igdb.com/about", $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}>
-      {library && library.games.length > 0 && <div className="registeredGameHistory"><Card>
-        <div>{library.games.map((game) => <GameRow key={game.id} game={game} playing={game.id === library.current} verified={known.has(game.id)} {...controls} />)}</div>
-      </Card></div>}
-      <RelatedSettings />
+      {library && library.games.length > 0 && <div className="registeredGameHistory">
+        {library.games.map((game) => <GameRow key={game.id} game={game} playing={game.id === library.current} verified={known.has(game.id)} {...controls} />)}
+      </div>}
+      <ActivityLink />
     </Category>
   </Panel>;
 }
@@ -237,7 +237,7 @@ export function GamesPage() {
   const [sharing] = useProto(["status", "showCurrentGame"], false);
   if (!accountId || hidden) return <Panel>
     <Category id="current-game" title={t("MY9/Oe")} subtitle={hidden ? t("q9K7jp") : t("MKDeyL")} />
-    <Category id="added-games" title={t("jCOdvx")} subtitle={hidden ? t("FDIKss") : undefined}><RelatedSettings /></Category>
+    <Category id="added-games" title={t("jCOdvx")} subtitle={hidden ? t("FDIKss") : undefined}><ActivityLink /></Category>
   </Panel>;
   return <GameLibrary key={`${accountId}:${sharing}`} accountId={accountId} sharing={sharing} />;
 }

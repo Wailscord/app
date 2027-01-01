@@ -1,8 +1,9 @@
-import { Button, ContextMenu, openContextMenu } from "@/components/common";
+import { Button, ContextMenu, Text, openContextMenu } from "@/components/common";
 import { gameIsRestricted } from "@/discord/games";
 import { ChannelType } from "@/discord/types";
 import { t } from "@/i18n";
-import { AppsIcon, LinkExternalSmallIcon, PlusSmallIcon, ShopIcon } from "@/icons";
+import { AppsIcon, FileIcon, LinkExternalSmallIcon, LockIcon, PlusSmallIcon, ShopIcon } from "@/icons";
+import { contentLink } from "@/markdown/links";
 import { useChannel, useCurrentUser, useSelectedChannelId, useUser } from "@/stores";
 import { snowflake } from "@/utils/snowflake";
 import { appInstallURL, canInstallApp, useAppInstallState } from "@/stores/actions/appInstall";
@@ -10,6 +11,7 @@ import { useAppLauncher } from "@/views/composer/appLauncher";
 import { openAppInstall, openAppStore, useActivityPlay } from "@/views/discoverApps/actions";
 import { usePublicApp } from "@/views/discoverApps/usePublicApp";
 import { copyText } from "@/views/menus/shared";
+import { BodySection } from "./BodySection";
 import type { ProfileData } from "./useProfileData";
 
 export function botApplication({ user, profile, bio }: Pick<ProfileData, "user" | "profile" | "bio">) {
@@ -19,7 +21,18 @@ export function botApplication({ user, profile, bio }: Pick<ProfileData, "user" 
   return { ...app, name: app.name ?? user.username, description: app.description ?? bio };
 }
 
-export function BotActions({ data, guildId, onClose }: { data: ProfileData; guildId?: string | null; onClose?: () => void }) {
+const site = (url?: string | null) => url && /^https?:\/\//.test(url) ? url : undefined;
+
+export function BotLinks({ data }: { data: ProfileData }) {
+  const app = botApplication(data);
+  const links = [{ key: "s7STcY", icon: FileIcon, url: site(app?.terms_of_service_url) }, { key: "kH3JR5", icon: LockIcon, url: site(app?.privacy_policy_url) }] as const;
+  if (!links.some(({ url }) => url)) return null;
+  return <BodySection title={t("l6DP2n")} surface="modal"><div className="up-botLinks">
+    {links.map(({ key, icon: Icon, url }) => url && <a key={key} {...contentLink(url)}><Icon size="custom" width={20} height={20} color="currentColor" /><Text tag="span" variant="body-sm/medium">{t(key)}</Text></a>)}
+  </div></BodySection>;
+}
+
+export function BotActions({ data, guildId, modal, onClose }: { data: ProfileData; guildId?: string | null; modal?: boolean; onClose?: () => void }) {
   const channel = useChannel(useSelectedChannelId());
   const me = useCurrentUser();
   const recipients = channel?.type === ChannelType.DM ? channel.recipient_ids : undefined;
@@ -39,13 +52,13 @@ export function BotActions({ data, guildId, onClose }: { data: ProfileData; guil
     else if (launch) { launch(app); onClose?.(); }
   };
   return <>
-    {play && <Button fullWidth icon={AppsIcon} disabled={play.disabled} onClick={play.start}>{play.label}</Button>}
-    {install === "available" && <Button fullWidth onClick={activate} disabled={botDM && !launch}
+    {play && <Button fullWidth={!modal} size="small" icon={AppsIcon} disabled={play.disabled} onClick={play.start}>{play.label}</Button>}
+    {install === "available" && <Button fullWidth={!modal} size="small" onClick={activate} disabled={botDM && !launch}
       variant={play || app.storefront_available ? "secondary" : "brand"} icon={botDM ? undefined : external ? LinkExternalSmallIcon : PlusSmallIcon}
       onContextMenu={(event) => openContextMenu(event, (close) => <ContextMenu onClose={close} aria-label={t("dbkxVm")} items={[
         { type: "item", id: "copy", label: t("XWDihq"), action: () => { if (canInstallApp(app)) copyText(appInstallURL(app), t("L/PwZf")); } },
       ]} />)}>{t(botDM ? "Cia+A8" : "NgXl3C")}</Button>}
-    {app.storefront_available && <Button fullWidth variant={play ? "secondary" : "brand"} icon={ShopIcon}
+    {app.storefront_available && <Button fullWidth={!modal} size="small" variant={play ? "secondary" : "brand"} icon={ShopIcon}
       onClick={() => openAppStore(app, { guildId: guildId ?? undefined })}>{t("V7j5aZ")}</Button>}
   </>;
 }

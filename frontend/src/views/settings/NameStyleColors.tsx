@@ -64,7 +64,7 @@ export function NameStyleColors({ effect, colors, change }: Selection) {
   const isDefault = single && samePalette(colors, nameDefaults[effect]);
   const selected = presets.findIndex((palette) => samePalette(palette, colors));
   const custom = !isDefault && selected < 0;
-  return <div className="nameStyleColors">
+  return <div className="nameStyleColors" data-wide={!single && effect !== 8 ? presets[0].length : undefined}>
     <Popout position="top" align="left" renderPopout={({ closePopout }) =>
       <CustomPalette effect={effect} colors={colors} change={change} close={closePopout} />}>
       <button type="button" className="nameStyleCustom wc-focus-ring" aria-label={t("FHBa/1")} aria-pressed={custom} aria-haspopup="dialog"

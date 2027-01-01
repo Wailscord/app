@@ -14,12 +14,16 @@ function Choices({ id, question, value, onChange }: { id: string; question: Embe
     const others = single ? [] : picked.filter((item) => item.id !== choice);
     return onChange(writeChoices([...others, { id: choice, text }]));
   };
-  return <div className="survey-radios" role={single ? "radiogroup" : "group"} aria-labelledby={`${id}-label`}>{Object.entries(question.Choices ?? {}).map(([choice, { Display, TextEntry }]) => {
-    const current = picked.find((item) => item.id === choice), label = <span dir="auto"><SurveyHTML html={Display} /></span>;
-    return <div key={choice} className="survey-choice">
-      {single ? <label className="survey-radio"><input type="radio" className="hiddenVisually" name={id} checked={!!current} onChange={() => pick(choice)} /><RadioIndicator selected={!!current} standalone />{label}</label>
-        : <Checkbox checked={!!current} onChange={(on) => on ? pick(choice) : onChange(writeChoices(picked.filter((item) => item.id !== choice)))}>{label}</Checkbox>}
-      {TextEntry === "true" && <div className="survey-choiceText"><TextInput aria-labelledby={`${id}-label`} disabled={!current} value={current?.text ?? ""} onChange={(text) => pick(choice, text)} /></div>}
+  const choices = Object.entries(question.Choices ?? {});
+  if (!choices.length) return <Text variant="body-sm/medium">No choices available for this question</Text>;
+  return <div className="survey-options" role={single ? "radiogroup" : "group"} aria-labelledby={`${id}-label`}>{choices.map(([choice, { Display, TextEntry }]) => {
+    const current = picked.find((item) => item.id === choice), on = !!current;
+    const toggle = () => single || !on ? pick(choice, current?.text) : onChange(writeChoices(picked.filter((item) => item.id !== choice)));
+    return <div key={choice} className="survey-option">
+      <label><input type={single ? "radio" : "checkbox"} className="hiddenVisually" name={id} checked={on} onChange={toggle} />
+        {single ? <RadioIndicator selected={on} standalone /> : <Checkbox checked={on} displayOnly />}
+        <Text tag="span" variant="body-md/normal" color="text-subtle" dir="auto"><SurveyHTML html={Display} /></Text></label>
+      {TextEntry === "true" && <div className="survey-optionText"><TextInput aria-labelledby={`${id}-label`} disabled={!on} value={current?.text ?? ""} onChange={(text) => pick(choice, text)} /></div>}
     </div>;
   })}</div>;
 }
@@ -27,11 +31,11 @@ function Choices({ id, question, value, onChange }: { id: string; question: Embe
 function Question({ id, question, value, onChange }: { id: string; question: EmbeddedQuestion; value: string; onChange(value: string): void }) {
   if (!["MC", "TE", "DB"].includes(question.QuestionType)) return null;
   const name = `survey-question-${id}`;
-  return <div className="survey-question" role="group" aria-labelledby={`${name}-label`}>
+  return <div className="survey-embedded" role="group" aria-labelledby={`${name}-label`}>
     <Text id={`${name}-label`} tag="div" variant="body-lg/normal" color="text-strong"><SurveyHTML html={question.QuestionText_Unsafe ?? ""} /></Text>
     {question.QuestionType === "MC" && <Choices id={name} question={question} value={value} onChange={onChange} />}
-    {question.QuestionType === "TE" && (question.Selector === "SL" ? <TextInput aria-labelledby={`${name}-label`} value={value} onChange={onChange} />
-      : <TextArea aria-labelledby={`${name}-label`} rows={4} value={value} onChange={onChange} />)}
+    {question.QuestionType === "TE" && (question.Selector === "SL" ? <TextInput placeholder="Enter your response..." aria-labelledby={`${name}-label`} value={value} onChange={onChange} />
+      : <TextArea placeholder="Enter your response..." aria-labelledby={`${name}-label`} rows={4} value={value} onChange={onChange} />)}
   </div>;
 }
 
@@ -63,7 +67,7 @@ function EmbeddedSurveyDialog({ id, survey, onClose }: { id: string; survey: Emb
     return false as const;
   };
   return <Modal title={t("OSqLUF")} onClosing={leave} onClose={onClose} footer={<Button disabled={!complete(survey, shown, responses)} onClick={next}>{t("PDTjLN")}</Button>}>
-    <div className="survey-page">{shown.map((question) => <Question key={question} id={question} question={survey.Questions[question]} value={responses[question] ?? ""}
+    <div className="survey-embeddedPage">{shown.map((question) => <Question key={question} id={question} question={survey.Questions[question]} value={responses[question] ?? ""}
       onChange={(value) => setResponses((current) => ({ ...current, [question]: value }))} />)}</div>
   </Modal>;
 }

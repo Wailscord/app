@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Heading, Modal, Text } from "@/components/common";
+import { Button } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { useModalOpen } from "@/components/common/Modal";
 import { t } from "@/i18n";
 import { proxied } from "@/platform/native";
@@ -13,7 +14,6 @@ import { useUserStore } from "@/stores/user";
 import { openModal } from "@/views/menus/shared";
 import { openSettings } from "@/views/settings/store";
 import { FamilyConnectionEntry } from "./FamilyInviteActions";
-import "./parentalConsentWarning.css";
 
 export function ParentalConsentWarning({ presentation, onClose }: { presentation: FamilyConsentWarningPresentation; onClose(): void }) {
   const dismissed = useRef(false);
@@ -39,17 +39,11 @@ export function ParentalConsentWarning({ presentation, onClose }: { presentation
   const days = presentation.daysRemaining;
   const title = days === 0 ? t("Zo5YZD") : t("b4sYUn", { count: days });
   const subtitle = days === 0 ? t("CRZBSY") : t("mQcGGY", { count: days });
-  return <Modal aria-label={title} className="parentalConsentWarning" onClose={close} onClosing={() => { dismiss(); }}>
-    <img className="parentalConsentWarningGraphic" alt="" src={proxied("https://cdn.discordapp.com/assets/content/f476cb6f746195eb40948b6e306ee343417b7b78be15a0e4f7930f8efdb3d0d4.svg")} />
-    <div className="parentalConsentWarningCopy">
-      <Heading variant="heading-xl/semibold" color="text-strong">{title}</Heading>
-      <Text variant="body-md/normal" color="text-subtle">{subtitle}</Text>
-    </div>
-    <div className="parentalConsentWarningActions">
+  return <IllustratedModal title={title} subtitle={subtitle} onClose={close} onClosing={() => { dismiss(); }}
+    graphic={proxied("https://cdn.discordapp.com/assets/content/f476cb6f746195eb40948b6e306ee343417b7b78be15a0e4f7930f8efdb3d0d4.svg")} footer={<>
       <Button onClick={primary} autoFocus>{t("Kp7sjX")}</Button>
       <Button variant="secondary" onClick={close}>{t("hST5o8")}</Button>
-    </div>
-  </Modal>;
+    </>} />;
 }
 
 export function ParentalConsentWarningLayer() {

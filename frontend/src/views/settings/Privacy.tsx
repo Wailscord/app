@@ -1,15 +1,16 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { VisibleCategories } from "./search";
-import { Anchor, Avatar, Button, Text } from "@/components/common";
+import { Anchor, Avatar, Button, Text, cx } from "@/components/common";
 import { RelationshipType } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { ChevronLargeDownIcon, ChevronLargeUpIcon, DenyIcon, EyeSlashIcon, PaintPaletteIcon, UserPlatformIcon } from "@/icons";
+import { DenyIcon, EyeSlashIcon, PaintPaletteIcon, UserPlatformIcon } from "@/icons";
 import { getGuild, getRelationship, isIgnored, setting, useCurrentUser, useGuilds, useRelationshipStore, useUser, useUserSetting } from "@/stores";
 import { orderedGuildIds, profileVisibility, type ProfileVisibility } from "@/stores/actions/activityPrivacy";
 import { setNewNotifications } from "@/stores/actions/notificationSettings";
 import { restrictedServers } from "@/stores/actions/privacy";
 import { isStaffAccount } from "@/stores/accountSecurity";
 import { useDataRestrictions } from "@/stores/dataRestrictions";
+import { useExperimentBucket } from "@/stores/experiments";
 import { useNewNotifications, useUserGuildSettingsStore } from "@/stores/userGuildSettings";
 import { removeRelationship } from "@/stores/actions";
 import { unignoreUser } from "@/stores/actions/people";
@@ -19,10 +20,12 @@ import { setAlwaysMarkRead, useAlwaysMarkRead } from "@/stores/readState";
 import { speechSupported } from "@/stores/speech";
 import { userAvatarURL, userTag } from "@/utils";
 import { openProfileActivitySync } from "./ActivitySync";
+import { collapsedSubtitle } from "./collapsed";
+import { ServerIcon } from "./ServerIcon";
 import { ContentAgeNotice, ProfileAgeNotice } from "./AgeNotice";
 import { profileVisibilityLocked } from "./agePolicy";
 import { ProtoToggle, ProtoSelect } from "./controls";
-import { ButtonSetting, Category, Panel, ToggleSetting, RadioSetting, SelectSetting, FieldSet, ControlItem, NavigatorSetting } from "./ui";
+import { Accordion, ButtonSetting, Category, Panel, ToggleSetting, RadioSetting, RelatedSettings, SelectSetting, SettingRow, SettingsSection, FieldSet, NavigatorSetting, StackedIcons } from "./ui";
 import { useSettingsNavigation } from "./navigation";
 import { setTrusted, setTrustedProtocol, trustedOrigins, trustedProtocols } from "@/markdown/links";
 import { ConnectedGames } from "./ConnectedApps";
@@ -41,6 +44,8 @@ import "./privacy.css";
 import { useFamilyCenter, showDowntimeSettings, familyIsManaged, initializeDowntimeSettings } from "@/stores/familyCenter";
 import { refreshed } from "@/stores/copyRefresh";
 
+export const serverEventExperiment = "2026-04-upcoming-server-event";
+export const mentionColorExperiment = "2026-12-contextual-mention-badge-colors";
 export const mentionBadgeTitle = "Show the number of mentions on the app icon";
 export const alwaysReadTitle = "Always mark new messages as read";
 
@@ -70,9 +75,11 @@ function ActivityPrivacyLink() {
   }, [restricted]);
   const guildName = sharing.length ? getGuild(sharing[0])?.name ?? "" : "";
   const subtitle = !sharing.length ? tx("QJIJ5p") : sharing.length === 1 ? tx("T+8J4A", { guildName }) : tx("3JyODQ", { guildName, count: sharing.length - 1 });
-  return <FieldSet title={t("rPREPG")}>
-    <NavigatorSetting icon={UserPlatformIcon} title={t(refreshed("Cq98yL", "rcMVXp"))} subtitle={subtitle} onClick={() => navigate("activity-privacy")} />
-  </FieldSet>;
+  const [front, back] = sharing;
+  return <RelatedSettings>
+    <NavigatorSetting icon={UserPlatformIcon} title={t(refreshed("Cq98yL", "rcMVXp"))} subtitle={subtitle} onClick={() => navigate("activity-privacy")}
+      trailing={front && <StackedIcons front={{ node: <ServerIcon id={front} size={48} />, squircle: true }} back={back ? { node: <ServerIcon id={back} size={48} />, squircle: true } : undefined} />} />
+  </RelatedSettings>;
 }
 
 export function PrivacyPage() {
@@ -93,7 +100,7 @@ export function PrivacyPage() {
   </Panel>;
 }
 
-function RestrictedUser({ id, blocked }: { id: string; blocked: boolean }) {
+function RestrictedUser({ id, blocked, last }: { id: string; blocked: boolean; last: boolean }) {
   const relationship = getRelationship(id);
   const user = useUser(id) ?? relationship?.user;
   const [pending, setPending] = useState(false);
@@ -114,7 +121,7 @@ function RestrictedUser({ id, blocked }: { id: string; blocked: boolean }) {
 
   if (!user) return null;
   const tag = userTag(user);
-  return <div className="settingsRestrictedUser">
+  return <div className={cx("settingsRestrictedUser", last && "last")}>
     <Avatar size={40} src={userAvatarURL(user, false, 80)} aria-hidden />
     <div>
       <Text variant="body-md/semibold" color="text-strong">{user.global_name ?? user.username}</Text>
@@ -133,19 +140,19 @@ function RestrictedList({ ids, blocked }: { ids: string[]; blocked: boolean }) {
   if (!ids.length) return null;
   const Icon = blocked ? DenyIcon : EyeSlashIcon;
   const title = t(blocked ? "PFOUKW" : "93ZDWE");
-  return <section className="settingsRestrictedCard" aria-label={title}>
+  return <SettingRow><section className="settingsRestrictedCard" aria-label={title}>
     <header>
-      <span className="settingsIconDecoration"><Icon size="md" /></span>
+      <span className="settingsRestrictedIcon"><Icon size="md" /></span>
       <div>
-        <Text variant="body-md/semibold" color="text-strong">{title}</Text>
-        <Text variant="body-md/medium">{blocked ? t("r91W/h", { numberOfBlockedUsers: ids.length }) : t("rXUeOl", { numberOfIgnoredUsers: ids.length })}</Text>
+        <Text variant="body-md/semibold" color="interactive-text-active">{title}</Text>
+        <Text variant="body-md/medium" color="text-default">{blocked ? t("r91W/h", { numberOfBlockedUsers: ids.length }) : t("rXUeOl", { numberOfIgnoredUsers: ids.length })}</Text>
       </div>
     </header>
-    {ids.slice(0, limit).map((id) => <RestrictedUser key={id} id={id} blocked={blocked} />)}
+    {ids.slice(0, limit).map((id, index) => <RestrictedUser key={id} id={id} blocked={blocked} last={index === ids.length - 1} />)}
     {limit < ids.length && <button type="button" className="settingsRestrictedMore wc-focus-ring" onClick={() => setLimit(limit + restrictedPage)}>
       <Text tag="span" variant="body-sm/semibold">{t("jULEDr", { numberOfUsers: Math.min(restrictedPage, ids.length - limit) })}</Text>
     </button>}
-  </section>;
+  </section></SettingRow>;
 }
 
 function RestrictedAccounts() {
@@ -183,15 +190,17 @@ export function MessagingPage() {
   return <Panel>
     <Category title={t("3upKU8")} id="content-filters">
       <ContentAgeNotice key={`notice-${me?.id}`} />
-      <FieldSet title={t("Hj/But")} subtitle={tx("dliU4j", { $link: helpLink, learnMoreLink: "18210995019671" })}>
-        <SensitiveMediaFilters key={me?.id} />
-      </FieldSet>
+      <SettingRow>
+        <SettingsSection title={t("Hj/But")} description={tx("dliU4j", { $link: helpLink, learnMoreLink: "18210995019671" })}>
+          <SensitiveMediaFilters key={me?.id} />
+        </SettingsSection>
+      </SettingRow>
       {showAlerts && <ProtoToggle path={["privacy", "inappropriateConversationWarnings"]} title={t("qFsx5q")} subtitle={tx("lunaRv", { $link: helpLink, learnMoreLink: "18210977897239" })} />}
       <ProtoToggle path={["textAndImages", "viewNsfwCommands"]} title={t("gvC6q7")} subtitle={t("zirUC1")} fallback={false} disabled={me?.nsfw_allowed !== true} />
       <ProtoToggle path={["textAndImages", "viewNsfwGuilds"]} title={t("L+yTsa")} subtitle={t("18HDKV")} fallback={false} disabled={me?.nsfw_allowed !== true} />
-      <FieldSet title={t("rPREPG")}>
+      <RelatedSettings>
         <NavigatorSetting icon={PaintPaletteIcon} title={t("iHH+ky")} subtitle={t("hOXd45")} onClick={() => navigate("appearance", "messages")} />
-      </FieldSet>
+      </RelatedSettings>
     </Category>
     <Category title={t("Qwuoic")} id="spam-filters"><SpamFilter /></Category>
     <Category title={t("Y5GYcX")} id="direct-messages"><DirectMessages key={me?.id} /></Category>
@@ -213,6 +222,7 @@ function NotificationOverview() {
   const local = useNotificationSettingsStore((s) => s.settings);
   const alwaysRead = useAlwaysMarkRead((s) => s.on);
   const showDowntime = useFamilyCenter(showDowntimeSettings);
+  const serverEvents = useExperimentBucket(serverEventExperiment) > 0;
   const available = useSettingsRuntime((s) => s.boot?.desktopNotifications);
   const enabled = local.desktopType === "ALL";
   function toggle(on: boolean) {
@@ -224,12 +234,11 @@ function NotificationOverview() {
     <ToggleSetting title={t("/0WCll")} subtitle={available ? t("wF9ih3") : "Desktop banners are unavailable in this session. You can still flash the app icon."}
       value={enabled} onChange={toggle} />
     <ToggleSetting title={t("xSmFQG")} subtitle={t("bd4j4x")} value={local.taskbarFlash} disabled={!enabled} onChange={(v) => setNotificationSettings({ taskbarFlash: v })} />
-    <FieldSet title={t("FEVRDV")}>
+    <FieldSet title={t("FEVRDV")} compact>
       <ProtoToggle path={["notifications", "notifyFriendsOnGoLive"]} title={t("FSNIvs")} fallback={false} />
       <ProtoToggle path={["notifications", "enableFriendAnniversaryNotifications"]} title={t("NjOMvh")} />
       <ProtoToggle path={["notifications", "enableFriendOnlineNotifications"]} title={t("sQQgFj")} />
-      <ProtoToggle path={["notifications", "enableServerTrendingNotifications"]} title={t("k51K1+")} />
-      <ProtoToggle path={["notifications", "enableUpcomingServerEventNotifications"]} title={t("G8NPz6")} />
+      {serverEvents && <ProtoToggle path={["notifications", "enableUpcomingServerEventNotifications"]} title={t("G8NPz6")} />}
       <ProtoToggle path={["notifications", "enableProfileUpdatesNotifications"]} title={t("xBLMhQ")} />
       <ProtoSelect path={["notifications", "reactionNotifications"]} title={t("Wxj9Hp")} fallback="NOTIFICATIONS_ENABLED" options={[{ value: "NOTIFICATIONS_ENABLED", label: t("9x/RtT") }, { value: "ONLY_DMS", label: t("fJAbQd") }, { value: "NOTIFICATIONS_DISABLED", label: t("xu+UDU") }]} />
     </FieldSet>
@@ -263,30 +272,23 @@ export function advancedNotificationTitles(speech: boolean) {
 function AdvancedNotifications() {
   const [expanded, setExpanded] = useState(false);
   const matching = useContext(VisibleCategories)?.some((category) => category.id === "notifications-advanced");
-  const Chevron = expanded ? ChevronLargeUpIcon : ChevronLargeDownIcon;
   const { navigate } = useSettingsNavigation();
   const policy = useNotificationSettingsStore((s) => s.settings.ttsType);
   const supported = speechSupported();
-  const description = advancedNotificationTitles(supported).join(", ");
+  const titles = advancedNotificationTitles(supported).map((title, index) => index ? title.toLocaleLowerCase() : title.charAt(0).toLocaleUpperCase() + title.slice(1).toLocaleLowerCase());
+  const settings = <>
+    <MobileNotificationDelay />
+    <ProtoToggle path={["textAndImages", "enableTtsCommand"]} title={t("btbS+Z")}
+      subtitle={tx("Q5crhR", { $link: (label, key) => <Anchor key={key} href="#audio-screen-reader" onClick={(event) => {
+        event.preventDefault();
+        navigate("accessibility", "audio-screen-reader");
+      }}>{label}</Anchor> })} />
+    {supported && <RadioSetting title={t("JZxxGx")} subtitle={t("HDLtJl")} value={policy}
+      options={[{ value: "ALL_CHANNELS", label: t("B1AGeJ") }, { value: "SELECTED_CHANNEL", label: t("uzZg9e") }, { value: "NEVER", label: t("DYO5Oi") }]}
+      onChange={(ttsType) => setNotificationSettings({ ttsType })} />}
+  </>;
   return <Category title={t("31DySj")} id="notifications-advanced">
-    {!matching && <ControlItem
-      title={expanded ? t("RyimDk") : t("CUICbO")}
-      description={expanded ? undefined : description.charAt(0).toLocaleUpperCase() + description.slice(1).toLocaleLowerCase()}
-      trailing={<Chevron size="md" color="currentColor" />}
-      aria-expanded={expanded}
-      onClick={() => setExpanded(!expanded)}
-    />}
-    {(expanded || matching) && <>
-      <MobileNotificationDelay />
-      <ProtoToggle path={["textAndImages", "enableTtsCommand"]} title={t("btbS+Z")}
-        subtitle={tx("Q5crhR", { $link: (label, key) => <Anchor key={key} href="#audio-screen-reader" onClick={(event) => {
-          event.preventDefault();
-          navigate("accessibility", "audio-screen-reader");
-        }}>{label}</Anchor> })} />
-      {supported && <RadioSetting title={t("JZxxGx")} subtitle={t("HDLtJl")} value={policy}
-        options={[{ value: "ALL_CHANNELS", label: t("B1AGeJ") }, { value: "SELECTED_CHANNEL", label: t("uzZg9e") }, { value: "NEVER", label: t("DYO5Oi") }]}
-        onChange={(ttsType) => setNotificationSettings({ ttsType })} />}
-    </>}
+    {matching ? settings : <Accordion title={t(expanded ? "RyimDk" : "CUICbO")} subtitle={collapsedSubtitle(titles)} expanded={expanded} onToggle={setExpanded}>{settings}</Accordion>}
   </Category>;
 }
 
@@ -294,6 +296,7 @@ export function NotificationsPage() {
   const local = useNotificationSettingsStore((s) => s.settings);
   const managed = useFamilyCenter(familyIsManaged);
   const session = useFamilyCenter((s) => s.epoch);
+  const mentionColors = useExperimentBucket(mentionColorExperiment) > 0;
   useEffect(() => {
     if (managed) void initializeDowntimeSettings().catch(() => undefined);
   }, [managed, session]);
@@ -303,7 +306,7 @@ export function NotificationsPage() {
       <ToggleSetting title={t("VH8AIJ")} subtitle={t("9K4qwX")} value={!local.disableUnreadBadge} onChange={(v) => setNotificationSettings({ disableUnreadBadge: !v })} />
       {!isAndroid && <ToggleSetting title={mentionBadgeTitle} subtitle="Shows how many mentions, direct messages and friend requests are waiting. Turn it off to see only the unread badge."
         value={!local.disableMentionBadge} onChange={(v) => setNotificationSettings({ disableMentionBadge: !v })} />}
-      <ProtoToggle path={["notifications", "contextualMentionBadgeColors"]} title={t("6qM+lz")} subtitle={t("B7YADZ")} fallback={false} />
+      {mentionColors && <ProtoToggle path={["notifications", "contextualMentionBadgeColors"]} title={t("6qM+lz")} subtitle={t("B7YADZ")} fallback={false} />}
     </Category>
     <EmailNotificationsPage />
     <AdvancedNotifications />

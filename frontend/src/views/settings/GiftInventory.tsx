@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Anchor, Button, EmptyState, Heading, Modal, Spinner, Text } from "@/components/common";
+import { Anchor, Button, Heading, Modal, Spinner, Text } from "@/components/common";
 import { getLocale, t, tx } from "@/i18n";
 import { LinkExternalSmallIcon, NitroWheelIcon } from "@/icons";
 import { navigate } from "@/router";
@@ -16,6 +16,7 @@ import { RedeemGift } from "./RedeemGift";
 import { PurchasedGiftsProvider, PromotionGiftBatches, PurchasedGifts } from "./PurchasedGifts";
 import { getEffectiveTheme, subscribeAppearance } from "./prefs";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
+import { StreamerModePanel } from "./StreamerModePanel";
 import { closeSettings } from "./store";
 import { Category, Panel } from "./ui";
 import "./giftInventory.css";
@@ -88,7 +89,7 @@ export function GiftInventoryPage() {
   const auth = useUserStore((s) => s.authSession);
   const account = useCurrentUser();
   const blocked = useExperimentBucket("2026-03-block-purchases") === 1;
-  if (hidden) return <Panel><EmptyState title={t("Br1ls3")}>{t("4nXLnE")}</EmptyState></Panel>;
+  if (hidden) return <StreamerModePanel />;
   if (!connected || !account || !auth) return <Panel><Spinner aria-label={t("pfChQr")} /></Panel>;
   const store = account.store_country;
   return <Inventory key={`${account.id}:${generation}:${getLocale()}:${blocked}:${store?.country}:${store?.set_at}`} blocked={blocked} />;

@@ -3,7 +3,7 @@ import { Button, Heading, Modal, NewBadge, SearchBar, Spinner, TabBar, Text, Too
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { showToast } from "@/extensions/registry";
 import { t, tx, useLocale } from "@/i18n";
-import { CheckmarkSmallIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, CirclePlusIcon, ExperimentalGameControllerLinkIcon, LinkIcon, MagicWandIcon, PlayIcon, PlusSmallIcon, XSmallIcon } from "@/icons";
+import { CheckmarkSmallIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, CirclePlusIcon, ExperimentalGameControllerLinkIcon, LinkIcon, MagicWandIcon, PlusSmallIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useGameRecord } from "@/stores/actions/statusGames";
 import { loadApplication } from "@/stores/applications";
@@ -16,6 +16,8 @@ import { useCurrentUser } from "@/stores/user";
 import { setting, useUserSetting } from "@/stores/userSettings";
 import { applicationIconURL, cdnSize } from "@/utils";
 import { snowflake } from "@/utils/snowflake";
+import { ClipStill } from "@/views/clips/ClipStill";
+import { clipSession, useClipLibrary, type LocalClip } from "@/views/clips/library";
 import { MakeYourOwn } from "@/views/conjure/ContextComposer";
 import { useProjectAccess, useProjectSessionKey } from "@/views/conjure/projects";
 import { hideInstantInvites, hidePersonalInformation, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
@@ -40,6 +42,7 @@ interface Props {
 }
 interface Actions { disabled: boolean; add: (choice: Choice) => void }
 type Size = "default" | "small" | "compact";
+const clipArt = "https://cdn.discordapp.com/assets/content/6cc055e03471551fd9f2adb7929f6dbfb04ef4acd6923662ab7797742136dd2d.webp";
 const suggestionsId = DiscoveryContent.USER_PROFILE_WIDGET_SUGGESTIONS;
 const offerId = DiscoveryContent.APP_WIDGET_V2_PROFILE_UPSELL_SUGGESTED;
 const limit = 10;
@@ -96,11 +99,20 @@ function Tile({ name, label, size, disabled, busy, onClick, icon, link, children
   </div>;
 }
 
+function ClipArt() {
+  const { available, clips } = useClipLibrary();
+  const owner = available ? clipSession() : undefined;
+  const latest = clips.reduce<LocalClip | undefined>((newest, clip) => newest && newest.createdAt > clip.createdAt ? newest : clip, undefined);
+  return <span className="up-choiceArt" aria-hidden>
+    <span className="up-boardGrid"><span className="up-boardCover" /></span>
+    <span className="up-choiceClip"><span style={{ backgroundImage: `url(${JSON.stringify(proxied(clipArt) ?? clipArt)})` }}>
+      {owner && latest && <ClipStill owner={owner} clip={latest} />}</span></span>
+  </span>;
+}
+
 type OptionProps<T> = Actions & { choice: T; size: Size };
 function InterestTile({ choice, size, add, disabled }: OptionProps<BoardOptions["interests"][number]>) {
-  if (choice === "clips_gallery") return <Tile name={t("zY8Ghg")} label={t("7AVpta")} size={size} disabled={disabled} onClick={() => add(choice)}>
-    <span className="up-choiceClipArt" aria-hidden><span><PlayIcon size="lg" color="currentColor" /></span><span><i /><i /><i /><i /></span></span>
-  </Tile>;
+  if (choice === "clips_gallery") return <Tile name={t("zY8Ghg")} label={t("7AVpta")} size={size} disabled={disabled} onClick={() => add(choice)}><ClipArt /></Tile>;
   const tile = tiles[choice];
   return <Tile name={t(tile.name)} label={t(tile.label)} size={size} disabled={disabled} onClick={() => add(choice)}>
     <span className="up-choiceArt" aria-hidden>
@@ -130,11 +142,11 @@ function AppTile({ choice, size, disabled, add, highlighted }: OptionProps<AppCh
       if (!(reason instanceof DOMException && reason.name === "AbortError")) showToast(t("+XstB0"), { kind: "error" });
     } finally { setBusy(false); }
   }
-  const footer = linked ? t("wiyuG9", { applicationName: name }) : !canLink ? t("9TX4UT") : tx("RNWFOQ", {
+  const footer = !commands.fetched ? <span className="up-choiceFooterLoading" /> : linked ? t("wiyuG9", { applicationName: name }) : !canLink ? t("9TX4UT") : tx("RNWFOQ", {
     $link: (children, key) => <button key={key} type="button" className="wc-focus-ring" disabled={disabled || busy} onClick={connect}>{children}</button>,
   });
-  return <Tile size={size} name={name} icon={icon} highlighted={highlighted} label={t(linked ? "KfGahB" : "ATS0FK", { applicationName: name })}
-    disabled={disabled || (!linked && !canLink)} busy={busy} link={!linked} onClick={linked ? () => add(choice) : connect} footer={footer}>
+  return <Tile size={size} name={name} icon={icon} highlighted={highlighted} label={t(canLink ? "ATS0FK" : "KfGahB", { applicationName: name })}
+    disabled={disabled} busy={busy} link={canLink} onClick={canLink ? connect : () => add(choice)} footer={footer}>
     <AppArt choice={choice} />
   </Tile>;
 }

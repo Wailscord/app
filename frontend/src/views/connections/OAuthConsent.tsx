@@ -4,14 +4,14 @@ import { ApplicationFlag, applicationFlags } from "@/discord/applicationFlags";
 import { isSocialLayer, scopePermissions } from "@/discord/oauthScopes";
 import { t, tx, useLocale, type MessageKey } from "@/i18n";
 import { ArrowSmallDownIcon, ChatSmileIcon, CircleCheckIcon, CircleXIcon, ClockIcon, EmbedIcon, FriendsIcon, GameControllerIcon, GlobeEarthIcon,
-  HammerIcon, LinkIcon, LockIcon, RobotIcon, SettingsIcon, ShieldIcon, type IconProps } from "@/icons";
+  HammerIcon, ImageWarningIcon, LinkIcon, LockIcon, RobotIcon, SettingsIcon, ShieldIcon, type IconProps } from "@/icons";
 import { contentLink } from "@/markdown/links";
 import { useLurkingStore } from "@/stores/lurking";
 import { getCurrentUserId, useCurrentUser, useUserStore } from "@/stores/user";
 import { applicationIconURL, assetURL, dateFromId, userAvatarURL, userTag } from "@/utils";
 import { applicationWebURL } from "@/utils/externalURL";
 import { openModal } from "@/views/menus/shared";
-import "./consoleConnectionAuthorization.css";
+import "./oauthConsent.css";
 
 export interface OAuthApplication {
   id: string;
@@ -55,9 +55,9 @@ export function OAuthIdentities({ application }: { application: OAuthApplication
 export function SignedInAs({ onLogout }: { onLogout: () => void }) {
   const user = useCurrentUser();
   if (!user) return null;
-  return <Text variant="body-sm/normal" color="text-muted" className="oauthSignedIn">
-    <span>{tx("qRvpYU", { userHook: () => <Text key="user" tag="span" variant="body-sm/normal"><bdi>{userTag(user)}</bdi></Text> })}</span>
-    <button type="button" onClick={onLogout}>{t("yV/hjC")}</button>
+  return <Text variant="body-sm/normal" color="text-muted">
+    {tx("qRvpYU", { userHook: () => <Text key="user" tag="span" variant="body-sm/normal"><bdi>{userTag(user)}</bdi></Text> })}
+    <button type="button" className="oauthLogout wc-focus-ring" onClick={onLogout}>{t("yV/hjC")}</button>
   </Text>;
 }
 
@@ -69,11 +69,27 @@ export function OAuthConsentHeader({ application, verifiedBot, scopes, children 
       <Text variant="body-lg/normal">{t("uT1CPa")}</Text>
       <Heading variant="heading-xxl/semibold">{application.name}</Heading>
     </> : <>
-      <Heading variant="heading-lg/semibold">{application.name}{verifiedBot != null && <Tag type="BOT" verified={verifiedBot} />}</Heading>
+      <Text variant="body-lg/semibold" color="text-strong">{application.name}{verifiedBot != null && <Tag type="BOT" verified={verifiedBot} />}</Text>
       <Text>{t(scopes?.length === 0 ? "X+Fdpo" : "jFbDnJ")}</Text>
     </>}
     {children}
   </header>;
+}
+
+export function OAuthFrame({ header, restricted = false, children }: { header?: ReactNode; restricted?: boolean; children: ReactNode }) {
+  const content = <div className="oauthAuthorize">
+    {header}
+    <div className="oauthContentWrapper"><div className="oauthContent">{children}</div></div>
+  </div>;
+  if (!restricted) return content;
+  return <div className="oauthObscured">
+    <div className="oauthObscuredContent" inert>{content}</div>
+    <div className="oauthObscuredWarning" role="status">
+      <ImageWarningIcon size="lg" color="var(--text-default)" />
+      <Text variant="heading-sm/semibold" color="text-strong">{t("xC8Saf")}</Text>
+      <Text variant="body-sm/normal" color="text-muted">{t("0fc/DG")}</Text>
+    </div>
+  </div>;
 }
 
 function SocialLayerDetails({ application, scopes }: Pick<NativeOAuthConsentRequest, "application" | "scopes">) {
@@ -82,12 +98,12 @@ function SocialLayerDetails({ application, scopes }: Pick<NativeOAuthConsentRequ
   const rows: [ComponentType<IconProps>, string][] = [[FriendsIcon, t(publisher ? "z9peav" : "WNKzo9", { maxFriends: 1000 })]];
   if (scopes.includes("sdk.social_layer")) rows.push([ChatSmileIcon, t(publisher ? "daY6xj" : "j7peBh")]);
   rows.push([GameControllerIcon, t(publisher ? "/bdaNN" : "feD3+i")], [SettingsIcon, t(publisher ? "mSqazC" : "YFFVM1")]);
-  return <div className="oauthSocialLayer">
-    <Heading variant="heading-xs/medium">{tx(publisher ? "GxjwZM" : "DfBeUq", {
+  return <div className="oauthSection oauthSocialLayer">
+    <Heading variant="heading-xs/medium" color="text-default">{tx(publisher ? "GxjwZM" : "DfBeUq", {
       applicationName: application.name, learnMoreURL: "https://support.discord.com/hc/articles/27893392334359",
       $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
     })}</Heading>
-    {rows.map(([Icon, text]) => <div key={text} className="consoleConnectionScope"><Icon size="sm" aria-hidden /><Text>{text}</Text></div>)}
+    {rows.map(([Icon, text]) => <div key={text} className="oauthScope"><Icon size="sm" color="var(--text-muted)" aria-hidden /><Text>{text}</Text></div>)}
   </div>;
 }
 
@@ -99,14 +115,21 @@ export function OAuthScopes({ application, scopes, trustedName, userInstall, ext
   if (userInstall && scopes.includes("applications.commands")) permissions.push(t("Ls2XRq"));
   return <>
     <SocialLayerDetails application={application} scopes={scopes} />
-    <Heading variant="heading-xs/medium">{t(trustedName || publisher ? "PZpY9c" : "1Hz+Sl", { application: application.name })}</Heading>
-    {permissions.map((label, index) => <div key={index} className="consoleConnectionScope" role="group" aria-label={`${t("0lpCFG")}: ${label}`}>
-      <CircleCheckIcon size="xs" color="var(--icon-feedback-positive)" aria-hidden /><Text aria-hidden>{label}</Text>
-    </div>)}
-    <div className="consoleConnectionScope" role="group" aria-label={`${t("OX8EMU")}: ${t(impossible)}`}>
-      <CircleXIcon size="xs" color="var(--icon-muted)" aria-hidden /><Text aria-hidden color="text-muted">{t(impossible)}</Text>
+    <div className="oauthSection oauthScopes">
+      <Heading variant="heading-xs/medium" color="text-default">{t(trustedName || publisher ? "PZpY9c" : "1Hz+Sl", { application: application.name })}</Heading>
+      {permissions.map((label, index) => <div key={index} className="oauthScope" role="group" aria-label={`${t("0lpCFG")}: ${label}`}>
+        <CircleCheckIcon size="sm" color="var(--text-muted)" aria-hidden /><Text aria-hidden>{label}</Text>
+      </div>)}
+      <div className="oauthScope" role="group" aria-label={`${t("OX8EMU")}: ${t(impossible)}`}>
+        <CircleXIcon size="sm" color="var(--text-muted)" aria-hidden /><Text aria-hidden color="text-muted">{t(impossible)}</Text>
+      </div>
     </div>
   </>;
+}
+
+function redirectOrigin(application: OAuthApplication, redirect: string | undefined) {
+  const url = redirect && !application.embedded_surfaces?.length ? URL.parse(redirect) : null;
+  return url && (url.host ? `${url.protocol}//${url.host}` : url.href);
 }
 
 const readScopes = new Set([
@@ -119,11 +142,6 @@ function messageAccess(scopes: readonly string[]): MessageKey {
   return scopes.some((scope) => readScopes.has(scope)) ? "Soy7jJ" : "TeL+Ct";
 }
 
-function redirectOrigin(application: OAuthApplication, redirect: string | undefined) {
-  const url = redirect && !application.embedded_surfaces?.length ? URL.parse(redirect) : null;
-  return url && (url.host ? `${url.protocol}//${url.host}` : url.href);
-}
-
 export function OAuthApplicationDetails({ application, disclosures, scopes, connectedAccount, guildCount, redirect, external }:
   Pick<NativeOAuthConsentRequest, "application" | "disclosures" | "scopes"> &
   { connectedAccount?: boolean; guildCount?: number; redirect?: string; external?: boolean }) {
@@ -134,23 +152,25 @@ export function OAuthApplicationDetails({ application, disclosures, scopes, conn
   const privacyKey = publisher
     ? terms && privacy ? "yVfotv" : privacy ? "pYVSah" : terms ? "nBLOp5" : "8LemYv"
     : terms && privacy ? "rxlyKL" : privacy ? "TBvmM2" : terms ? "q0T/Q1" : "3Ywek3";
-  return <div className="consoleConnectionApplicationDetails">
-    {origin && <Text variant="body-xs/normal"><LinkIcon size="sm" /><span>{tx("5k5OKD", { origin })}</span></Text>}
-    <Text variant="body-xs/normal"><LockIcon size="sm" /><span>{tx(privacyKey, {
+  return <div className="oauthDetails">
+    {origin && <Text variant="body-xs/normal" color="text-muted"><LinkIcon size="sm" /><span>{tx("5k5OKD", { origin })}</span></Text>}
+    <Text variant="body-xs/normal" color="text-muted"><LockIcon size="sm" /><span>{tx(privacyKey, {
       application: application.name, privacyPolicyURL: privacy ?? "", termsOfServiceURL: terms ?? "", discordPrivacyPolicyURL: "https://discord.com/privacy",
       $link: (children, key, href) => <a key={key} {...contentLink(href)}>{children}</a>,
     })}</span></Text>
-    {connectedAccount && <Text variant="body-xs/normal"><HammerIcon size="sm" />{t("8qui3M")}</Text>}
-    <Text variant="body-xs/normal"><ClockIcon size="sm" />{t("+1bjc8", { date: dateFromId(application.id) })}</Text>
-    {guildCount != null && <Text variant="body-xs/normal"><RobotIcon size="sm" />{t("UHGHSP", { guildCount })}</Text>}
-    <Text variant="body-xs/normal"><ShieldIcon size="sm" /><span>{scopes.includes("activities.invites.write") && !external
+    {connectedAccount && <Text variant="body-xs/normal" color="text-muted"><HammerIcon size="sm" />{t("8qui3M")}</Text>}
+    <Text variant="body-xs/normal" color="text-muted"><ClockIcon size="sm" />{t("+1bjc8", { date: dateFromId(application.id) })}</Text>
+    {guildCount != null && <Text variant="body-xs/normal" color="text-muted"><RobotIcon size="sm" />{t("UHGHSP", { guildCount })}</Text>}
+    <Text variant="body-xs/normal" color="text-muted"><ShieldIcon size="sm" /><span>{scopes.includes("activities.invites.write") && !external
       ? "Wailscord asks you to review the recipient and message before sending each Activity invite."
       : tx(messageAccess(scopes))}</span></Text>
-    {disclosures.map((id) => <Text key={id} variant="body-xs/normal">
+    {disclosures.map((id) => <Text key={id} variant="body-xs/normal" color="text-muted">
       {id === 1 ? <GlobeEarthIcon size="sm" /> : <EmbedIcon size="sm" />}{t(disclosureDescriptions[id])}
     </Text>)}
   </div>;
 }
+
+const endMargin = 36;
 
 export function OAuthReviewButton({ children, disabled, submitting, fullWidth, onClick }:
   Pick<ButtonProps, "children" | "disabled" | "submitting" | "fullWidth"> & { onClick(): void }) {
@@ -169,7 +189,7 @@ export function OAuthReviewButton({ children, disabled, submitting, fullWidth, o
     body.tabIndex = 0;
     body.focus({ preventScroll: true });
     const check = () => {
-      if (!body.clientHeight || body.scrollHeight - body.clientHeight - body.scrollTop > 1) return;
+      if (!body.clientHeight || body.scrollHeight - body.clientHeight - body.scrollTop > endMargin) return;
       setReached(true);
       stop();
     };
@@ -184,7 +204,7 @@ export function OAuthReviewButton({ children, disabled, submitting, fullWidth, o
     return () => { stop(); body.removeAttribute("tabindex"); };
   }, []);
   return <Button ref={button} fullWidth={fullWidth} submitting={submitting} disabled={!reached || disabled || submitting}
-    icon={reached ? undefined : ArrowSmallDownIcon} iconPosition="end" onClick={(event) => {
+    icon={reached ? undefined : ArrowSmallDownIcon} onClick={(event) => {
       if (reached && !document.hidden && !event.currentTarget.closest(".exiting")) onClick();
     }}>{reached ? children : t("N22i9F")}</Button>;
 }
@@ -193,12 +213,11 @@ export function NativeOAuthConsentDetails({ application, scopes, disclosures, tr
   Pick<NativeOAuthConsentRequest, "application" | "scopes" | "disclosures"> &
   { trustedName?: boolean; connectedAccount?: ReactNode; userInstall?: boolean; external?: boolean; header?: ReactNode }) {
   useLocale();
-  return <div className="consoleConnectionConsent">
-    <OAuthConsentHeader application={application} scopes={scopes}>{header}</OAuthConsentHeader>
+  return <OAuthFrame header={<OAuthConsentHeader application={application} scopes={scopes}>{header}</OAuthConsentHeader>}>
     {connectedAccount}
     <OAuthScopes application={application} scopes={scopes} trustedName={trustedName} userInstall={userInstall} external={external} />
     <OAuthApplicationDetails application={application} disclosures={disclosures} scopes={scopes} connectedAccount={!!connectedAccount} external={external} />
-  </div>;
+  </OAuthFrame>;
 }
 
 export function confirmNativeOAuthConsent(request: NativeOAuthConsentRequest): Promise<boolean> {
@@ -232,7 +251,7 @@ export function confirmNativeOAuthConsent(request: NativeOAuthConsentRequest): P
     const invalidate = () => { if (!current()) cancel(); };
     subscriptions.push(useUserStore.subscribe(invalidate), useLurkingStore.subscribe(invalidate));
     request.signal.addEventListener("abort", cancel, { once: true });
-    close = openModal(() => <Modal title={request.application.name} size="small" className="nativeOAuthConsentModal" onClose={cancel} onClosing={cancel}
+    close = openModal(() => <Modal aria-label={request.application.name} className="nativeOAuthConsentModal" onClose={cancel} onClosing={cancel}
       footer={<><Button variant="secondary" onClick={cancel}>{t("ETE/oC")}</Button><OAuthReviewButton onClick={() => settle(true)}>{t("y+/PE9")}</OAuthReviewButton></>}>
       <NativeOAuthConsentDetails application={request.application} scopes={request.scopes} disclosures={request.disclosures} />
     </Modal>);

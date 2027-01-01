@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button, Modal, Scroller, Spinner, TabBar, Text, cx, useEscapeLayer, type MenuEntry, type TabBarItem } from "@/components/common";
+import { Button, Modal, Scroller, Spinner, TabBar, Text, TextButton, cx, useEscapeLayer, type MenuEntry, type TabBarItem } from "@/components/common";
 import { announce } from "@/components/common/announce";
 import type { CurrentUser, User } from "@/discord/types";
 import { t, type MessageKey } from "@/i18n";
-import { ArrowSmallLeftIcon } from "@/icons";
+import { ArrowSmallLeftIcon, WarningIcon } from "@/icons";
 import { navigateToGuild } from "@/router";
 import { isPhone } from "@/platform/phone";
 import { useActivities, useCurrentUser } from "@/stores";
@@ -12,9 +12,10 @@ import { displayName } from "@/utils/names";
 import { PrivateProfileBar, RestrictedProfile } from "./RestrictedProfile";
 import { useDataConsents } from "@/stores/actions/consent";
 import { Slot } from "@/extensions/Slot";
-import { ProfileHeader, ProfileName } from "./ProfileHeader";
+import { ProfileHeader, ProfileMore, ProfileName } from "./ProfileHeader";
 import { useProfileLayers } from "./ProfileLayers";
-import { MemberSince, MutualList, ProfileBio, ProfileBody, ProfileNote, ProfileRoles } from "./ProfileBody";
+import { MemberSince, MutualList, ProfileBio, ProfileNote, ProfileNotices } from "./ProfileBody";
+import { ProfileRoles } from "./ProfileRoles";
 import { BotActions } from "./BotActions";
 import { BotCommands, BotDataAccess, botTabs, useBotCommandTarget } from "./BotCommands";
 import { ProfileConnections } from "./ProfileConnections";
@@ -27,13 +28,17 @@ import { loadProfile } from "./profileStore";
 import { fetchProfileWishlist, useProfileContent } from "./profileContent";
 import type { ProfileContentSection } from "./contentTypes";
 import { displayActivities } from "@/views/members/activity";
-import { ProfileBadges } from "./badges/ProfileBadges";
+import { CustomBadges } from "./badges/ProfileBadges";
 import { ActivityTab } from "./activity/ActivityTab";
 import { MyActions, MyBio, MyHeader, MyNames, MyPickers } from "./editor/MyIdentity";
 import { SaveBar } from "./editor/SaveBar";
 import { ShowStyles, StylesPanel } from "./editor/StylesPanel";
+import { ProfileUpsell } from "./ProfileUpsell";
+import { BotLinks } from "./BotActions";
 import { useMyProfile, type MyProfile } from "./editor/useMyProfile";
-import { FriendActions, GameFriendSection, RelationshipNotice } from "./Friendship";
+import { FriendActions, GameFriendSection, MessageButton } from "./Friendship";
+import { proxied } from "@/platform/native";
+import { RelationshipType } from "@/discord/types";
 import { openPeopleModal } from "./modalHost";
 import { useProfileData, useProfileTheme, type ProfileData } from "./useProfileData";
 import "./profile.css";
@@ -61,14 +66,10 @@ function profileTabs(content: ReturnType<typeof useProfileContent>, self: boolea
   const servers = { id: "servers", label: count(mutual?.servers, "4lTDZq", "jpY0X5", "eE3oep") };
   const friends = { id: "friends", label: count(mutual?.friends, "0mTJ3j", "n9g3ay", "5s9jl+") };
   const pendingList = requested === "wishlist" && (content.loading || content.failed);
-  if (!content.widgets.length && !content.wishlist && !pendingList) {
-    tabs.push({ id: "about", label: t("61W33d") }, servers, friends, activity);
-  } else {
-    if (content.widgets.length) tabs.push(contentTab("widgets", t("laViwx"), content.newWidgetIds.size > 0));
-    tabs.push(activity);
-    if (content.wishlist || pendingList) tabs.push(contentTab("wishlist", t("7lZ31J"), content.newSkuIds.size > 0));
-    tabs.push(friends, servers);
-  }
+  if (content.widgets.length) tabs.push(contentTab("widgets", t("laViwx"), content.newWidgetIds.size > 0));
+  tabs.push(activity);
+  if (content.wishlist || pendingList) tabs.push(contentTab("wishlist", t("7lZ31J"), content.newSkuIds.size > 0));
+  tabs.push(friends, servers);
   return tabs;
 }
 
@@ -146,24 +147,36 @@ interface IdentityProps {
   user: User;
   guildId?: string;
   own?: MyProfile;
-  detailed: boolean;
+  focusNote: boolean;
+  switcher?: MenuEntry;
   canLeave(leave: () => void): boolean;
   onClose(): void;
 }
 
-function ProfileIdentity({ data, user, guildId, own, detailed, canLeave, onClose }: IdentityProps) {
+function ProfileActions({ data, user, guildId, switcher, onClose }: Omit<IdentityProps, "own" | "focusNote" | "canLeave">) {
+  if (data.relationship?.type === RelationshipType.BLOCKED) return null;
+  return <div className="up-profileActions">
+    {user.bot ? <><BotActions data={data} guildId={guildId} modal onClose={onClose} /><MessageButton user={user} iconOnly onClose={onClose} /></> :
+      !user.system && <FriendActions user={user} onClose={onClose} />}
+    <ProfileMore data={data} guildId={guildId} modal switchProfile={switcher} onClose={onClose} />
+  </div>;
+}
+
+function ProfileIdentity({ data, user, guildId, own, focusNote, switcher, canLeave, onClose }: IdentityProps) {
   return <Scroller className="up-modalIdentity">
-    {own ? <MyNames own={own}><ProfileBadges data={data} tips /></MyNames> : <ProfileName data={data} large />}
-    {user.bot && <BotActions data={data} guildId={guildId} onClose={onClose} />}
-    <RelationshipNotice userId={user.id} />
-    {!data.isSelf && <FriendActions user={user} onClose={onClose} />}
-    {own ? <><MyActions own={own} onClose={onClose} /><MyBio own={own} /></> : detailed && <ProfileBio data={data} full />}
-    <GameFriendSection userId={user.id} />
-    <MemberSince data={data} guildId={guildId} />
-    {guildId != null && <ProfileRoles data={data} guildId={guildId} />}
-    {detailed && <ProfileConnections accounts={data.profile?.connected_accounts} />}
-    {detailed && <ProfileApps data={data} onClose={onClose} canLeave={canLeave} />}
-    {!data.isSelf && <ProfileNote userId={user.id} />}
+    {own ? <MyNames own={own}><CustomBadges data={data} draft={own.badges} /></MyNames> : <ProfileName data={data} large />}
+    {own ? <><MyActions own={own} onClose={onClose} />{!own.preview.active && <ProfileUpsell onClose={onClose} />}<MyBio own={own} /></> : <>
+      <ProfileNotices data={data} modal onClose={onClose} />
+      <ProfileActions data={data} user={user} guildId={guildId} switcher={switcher} onClose={onClose} />
+      <ProfileBio data={data} full />
+    </>}
+    {user.bot && <BotLinks data={data} />}
+    <GameFriendSection userId={user.id} surface="modal" />
+    <MemberSince data={data} guildId={guildId} surface="modal" />
+    {guildId != null && <ProfileRoles data={data} guildId={guildId} surface="modal" />}
+    <ProfileConnections accounts={data.profile?.connected_accounts} />
+    <ProfileApps data={data} onClose={onClose} canLeave={canLeave} />
+    {!user.system && <ProfileNote userId={user.id} focus={focusNote} />}
   </Scroller>;
 }
 
@@ -185,6 +198,21 @@ function OwnBoard({ data, user, guildId, editor, target, onClose }: OwnBoardProp
   return <MyBoard user={user} editor={editor} scrollToRotation={!!target.game} highlights={target.highlights} onClose={onClose} />;
 }
 
+const systemArt = "https://cdn.discordapp.com/assets/content/7bf2418851510895d3d8fa567e4973945fe1d266164347fbef9fc8d0098cd252.svg";
+
+function FailedNotice({ retry }: { retry(): void }) {
+  return <div className="up-modalNotice" role="alert"><WarningIcon size="sm" color="var(--icon-feedback-warning)" /><Text variant="body-sm/semibold" color="text-strong">{t("L9wE7H")}</Text>
+    <TextButton textVariant="body-sm/semibold" onClick={retry}>{t("5911Lb")}</TextButton></div>;
+}
+
+function visibleTabs({ user, profile, isSelf }: ReturnType<typeof useProfileData>, content: ReturnType<typeof useProfileContent>, commands: boolean, active: boolean, chosen?: string) {
+  const servers = profile?.mutual_guilds?.length;
+  const tabs = user?.system ? [] : user?.bot ? botTabs(commands, active, servers)
+    : profileTabs(content, isSelf, chosen, { friends: profile?.mutual_friends_count ?? profile?.mutual_friends?.length, servers });
+  const preferList = !user?.bot && !chosen && !isSelf && !content.widgets.length && content.wishlist && !active;
+  return { tabs, tab: tabs.find((item) => item.id === chosen)?.id ?? (preferList ? "wishlist" : tabs[0]?.id) };
+}
+
 function ProfileModal({ userId: originalUser, guildId: originalGuild, originGuild = originalGuild, initialTab, target, onOpen, onClose, own }: ProfileModalProps & {
   originGuild?: string; own?: MyProfile;
 }) {
@@ -203,14 +231,8 @@ function ProfileModal({ userId: originalUser, guildId: originalGuild, originGuil
   const pane = useProfileMount(onOpen);
   const user = data.user;
   const editor = useBoardEditor(data.isSelf && !data.loading && !data.failed ? data.profile : undefined, data.isSelf ? activityTarget.game : undefined);
-  const hasBoard = data.isSelf || content.widgets.length > 0;
-  const hasContent = user?.bot || hasBoard || !!content.wishlist;
   const commands = useBotCommandTarget(data);
-  const tabs = user?.bot ? botTabs(!!commands, displayActivities(activities).length > 0, data.profile?.mutual_guilds?.length)
-    : profileTabs(content, data.isSelf, chosen, {
-      friends: data.profile?.mutual_friends_count ?? data.profile?.mutual_friends?.length, servers: data.profile?.mutual_guilds?.length });
-  const preferList = !user?.bot && !chosen && !hasBoard && content.wishlist && !displayActivities(activities).length;
-  const tab = tabs.find((item) => item.id === chosen)?.id ?? (preferList ? "wishlist" : chosen && !user?.bot ? "activity" : tabs[0].id);
+  const { tabs, tab } = visibleTabs(data, content, !!commands, displayActivities(activities).length > 0, chosen);
   useLayoutEffect(() => {
     pane.current?.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [tab, userId]);
@@ -223,21 +245,26 @@ function ProfileModal({ userId: originalUser, guildId: originalGuild, originGuil
     onClose();
     navigateToGuild(id);
   }
+  const banner = own ? own.look.banner : data.banner;
   const originName = originGuild && getMember(originGuild, userId)?.nick;
   const switcher: MenuEntry | undefined = nested || !originGuild || user.bot ? undefined : { type: "item", id: "switch-profile", label: t(main ? "DisZzB" : "GISTta"),
     subtext: t("mn/nW2", { displayName: !main ? displayName(user) : originName || displayName(user) }), action: () => showMain(!main) };
   return <Modal className="up-modal" size="large" onClosing={() => { if (!canLeave(onClose)) return false; }} onClose={onClose}
     aria-label={own ? own.guild ? t("M7OhOF", { guildName: own.guild.name }) : t("egQPgM") : t("3N/J2i")}>
+    {own && !styles && <ShowStyles expand={() => showStyles(true)} />}
     <div className={cx("up-outer user-profile-modal-v2", theme.className)} style={theme.style}>
       {data.profile?.private && <PrivateProfileBar />}
+      {own && styles && <StylesPanel own={own} collapse={() => showStyles(false)} />}
       <div className="up-inner" key={userId}>
-        {own && (styles ? <StylesPanel own={own} collapse={() => showStyles(false)} /> : <ShowStyles expand={() => showStyles(true)} />)}
+        {banner && <div className="up-modalBackdrop" style={{ backgroundImage: `url("${banner}")` }} aria-hidden />}
+        {data.failed && <FailedNotice retry={() => void loadProfile(userId, guildId, !!user.bot, "modal")} />}
         <section className="up-modalProfile" style={art.style}>
           {nested && <button type="button" className="up-bannerButton up-back" aria-label={t("13/7kX")} onClick={() => { if (canLeave(back)) back(); }} autoFocus={returnTo == null}><ArrowSmallLeftIcon size="sm" color="currentColor" /></button>}
-          {own ? <MyHeader own={own} /> : <ProfileHeader data={data} guildId={guildId} onClose={onClose} modal switchProfile={switcher} />}
-          <ProfileIdentity data={data} user={user} guildId={guildId} own={own} detailed={!!hasContent} canLeave={canLeave} onClose={onClose} />
+          {own ? <MyHeader own={own} /> : <ProfileHeader data={data} guildId={guildId} onClose={onClose} modal />}
+          <ProfileIdentity data={data} user={user} guildId={guildId} own={own} focusNote={scrollTarget === "note"} switcher={switcher} canLeave={canLeave} onClose={onClose} />
           {art.layers}
         </section>
+        {!tab ? <div className="up-systemArt"><img src={proxied(systemArt)} alt="" /></div> :
         <section className="up-modalMain" ref={pane}>
           <TabBar className="up-profileTabs" selected={tab} onSelect={(next) => {
             if (next === tab || tab === "widgets" && !editor.canLeave(() => select(next))) return;
@@ -251,15 +278,14 @@ function ProfileModal({ userId: originalUser, guildId: originalGuild, originGuil
             {tab === "wishlist" && !data.isSelf && content.failed && <Button variant="secondary" onClick={() => void fetchProfileWishlist(userId)}>{t("7NqTJn")}</Button>}
             {!data.isSelf && (tab === "widgets" || (tab === "wishlist" && content.wishlist)) &&
               <ProfileContentView content={content} section={tab} user={user} guildId={guildId} target={typeof scrollTarget === "string" ? scrollTarget : undefined} onClose={onClose} />}
-            {tab === "about" && <ProfileBody data={data} guildId={guildId} full onOpen={(next) => select(next ?? "about")} onClose={onClose} />}
             {tab === "servers" && <MutualList data={data} kind="servers" onSelect={openServer} />}
             {tab === "friends" && <MutualList data={data} kind="friends" onSelect={openFriend} focusId={returnTo} />}
             {tab === "activity" && <ActivityTab user={user} name={data.name} self={data.isSelf} hidden={data.ignored || data.relationship?.type === 2} onClose={onClose} />}
             {tab === "commands" && commands && <BotCommands context={commands} full onClose={onClose} />}
             {tab === "data-access" && <BotDataAccess data={data} />}
-            {tab !== "about" && <Slot name="user.profile.sections" props={{ user, guildId, member: data.member }} />}
+            <Slot name="user.profile.sections" props={{ user, guildId, member: data.member }} />
           </Scroller>
-        </section>
+        </section>}
         {own && <><SaveBar board={editor} own={own} /><MyPickers own={own} /></>}
       </div>
     </div>

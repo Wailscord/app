@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useEscapeLayer } from "@/components/common";
 import type { CurrentUser, Member } from "@/discord/types";
 import { t } from "@/i18n";
 import type { useGuilds } from "@/stores";
@@ -43,7 +42,7 @@ function changedFields(draft: ProfileChanges, saved: Required<Omit<ProfileChange
 
 type Drafts = Record<string, PendingProfile | undefined>;
 
-export function useProfileDraft(userId: string, scope: string, editing: boolean, start: () => Drafts, current: () => () => boolean) {
+export function useProfileDraft(userId: string, scope: string, start: () => Drafts, current: () => () => boolean) {
   const [drafts, setDrafts] = useState<Drafts>(start);
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
@@ -61,10 +60,6 @@ export function useProfileDraft(userId: string, scope: string, editing: boolean,
   function reset() {
     setDrafts((prev) => ({ ...prev, [scope]: undefined }));
   }
-
-  useEscapeLayer((e) => {
-    if (!saving && !e.isComposing) reset();
-  }, !editing && (!!draft || saving));
 
   async function save(changes: ProfileChanges) {
     if (pending.current) return false;

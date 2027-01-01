@@ -42,9 +42,9 @@ function IconPicker({ size, locked }: { size: number; locked: boolean }) {
 
 export function AppIconCategory() {
   const premium = usePremium();
-  return <Category id="in-app-icon" title={t("RPh2ou")} subtitle={iconHint()} badge={<div className="appIconActions">
-    <Button size="small" variant="secondary" onClick={openIconPreview}>{t("6acvnZ")}</Button>
-    {!premium && <Button size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("mr4K7D")}</Button>}
+  return <Category id="in-app-icon" title={t("RPh2ou")} subtitle={iconHint()} decoration={<div className="appIconActions">
+    <Button variant="secondary" onClick={openIconPreview}>{t("6acvnZ")}</Button>
+    {!premium && <Button icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("mr4K7D")}</Button>}
   </div>}>
     <IconPicker size={48} locked={!premium} />
   </Category>;

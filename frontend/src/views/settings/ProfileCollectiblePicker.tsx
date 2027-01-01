@@ -187,7 +187,7 @@ function Picker({ kind, preview, selected, apply, close, shop, entitled, subscri
     onClosing={onClosing}>
     <div className="wearInventory scroller-base scroller-thin" ref={list} role="radiogroup" aria-label={title} onKeyDown={navigateSwatches}>
       {groups.map((entries, index) => index > 0 && !entries.length ? null : <section key={index}>
-        <Heading level={3} variant={kind === Kind.decoration ? "heading-sm/semibold" : "heading-sm/medium"}>{labels[index]}</Heading>
+        <Text tag="h3" color="text-strong" variant={kind === Kind.decoration ? "heading-sm/semibold" : kind === Kind.nameplate ? "body-md/medium" : "heading-sm/medium"}>{labels[index]}</Text>
         <div className="wearGrid">
           {index === 0 && <>
             <button type="button" className="wearControl wc-focus-ring" role="radio" aria-checked={pending === null}

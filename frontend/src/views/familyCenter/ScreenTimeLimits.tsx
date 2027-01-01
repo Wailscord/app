@@ -7,6 +7,7 @@ import { getLocale, t, tx } from "@/i18n";
 import { useExperimentBucket } from "@/stores/experiments";
 import { changeFamilySchedule, useFamilyCenter } from "@/stores/familyCenter";
 import { useUserStore } from "@/stores/user";
+import { InlineNotice, ToggleSetting } from "@/views/settings/ui";
 import { minutes, scheduleChoices, scheduleConflicts, scheduleDays, scheduleLabels, scheduleTime } from "./schedule";
 import { useMountedFamilyPanel } from "./shared";
 import type { FamilyActivityResponse, FamilyScheduleRule } from "./types";
@@ -52,9 +53,7 @@ function ScheduleEditor({ rule, rules, labels, onClose, onChange, busy, pending 
       <Button disabled={busy || !selected.length || start === end} submitting={pending === "save"} onClick={save}>{t(rule ? "TDc9mW" : "pvcruO")}</Button>
     </>}>
     <div className="familyScheduleFields">
-      {rule && <><div className="familyScheduleEnabled"><Text variant="body-md/medium">{t("30Owsd")}</Text>
-        <Switch aria-label={t("30Owsd")} checked={enabled} onChange={setEnabled} disabled={busy} />
-      </div><hr /></>}
+      {rule && <><ToggleSetting title={t("30Owsd")} value={enabled} onChange={setEnabled} disabled={busy} /><hr /></>}
       <div>
         <Text variant="body-sm/semibold">{t("37z4a2")}</Text>
         <div className="familyTimes">
@@ -75,10 +74,9 @@ function ScheduleEditor({ rule, rules, labels, onClose, onChange, busy, pending 
             <Text variant="body-sm/semibold" color="currentColor">{labels.days[i]}</Text>
           </button>)}
         </div>
-        {conflicts.length > 0 && <div role="status" className="familyOverlap">
-          <Text variant="body-sm/medium">{t("26A0Df")}</Text>
-          <ul>{conflicts.map(({ index, rule }) => <li key={index}><Text variant="body-sm/normal">{labels.days[index]}&nbsp; {labels.range(rule)}</Text></li>)}</ul>
-        </div>}
+        {conflicts.length > 0 && <div className="familyOverlap"><InlineNotice type="warning">
+          {t("26A0Df")}<ul>{conflicts.map(({ index, rule }) => <li key={index}>{labels.days[index]}{"\u00a0 "}{labels.range(rule)}</li>)}</ul>
+        </InlineNotice></div>}
       </div>
     </div>
   </Modal>;

@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, CopyButton, Field, Modal, Text, TextInput, useFieldIds } from "@/components/common";
+import { Button, Field, Modal, Text, TextButton, TextInput, useFieldIds } from "@/components/common";
 import { t, type MessageKey } from "@/i18n";
 import { DiscordAPIError, api } from "@/stores/actions/messages";
+import { CopyField } from "@/views/guilds/settings/CopyField";
 import { openModal } from "@/views/menus/shared";
+import { InlineNotice } from "@/views/settings/ui";
 import "./domainConnection.css";
 
 function Value({ label, value }: { label: MessageKey; value: string }) {
-  const ids = useFieldIds();
-  return <Field ids={ids} label={t(label)}><TextInput id={ids.controlId} readOnly value={value} trailing={<CopyButton text={value} />} /></Field>;
+  return <Field ids={useFieldIds()} label={t(label)}><CopyField value={value} label={t(label)} /></Field>;
 }
 
 function Instructions({ domain, proof, dns }: { domain: string; proof: string; dns: boolean }) {
-  if (!dns) return <div className="domainConnection"><Text>{t("p4ql7y")}</Text>
-    <Value label="GL3q7k" value={`https://${domain}/.well-known/discord`} /><Value label="PVLriT" value={proof} /></div>;
-  return <div className="domainConnection"><ol>
-    <li><Text tag="span">{t("yOxxA+")}</Text></li>
-    <li><Text tag="span">{t("cSURbq")}</Text><div className="domainConnection">
-      <Value label="GL3q7k" value={`_discord.${domain}`} /><Value label="Ccmixu" value="TXT" /><Value label="PVLriT" value={proof} /></div></li>
-  </ol><Text variant="body-sm/normal" className="domainConnectionNote">{t("CUBxDB")}</Text></div>;
+  if (!dns) return <div className="domainProof">
+    <Text tag="span">{t("p4ql7y")}</Text>
+    <div className="domainRecord"><Value label="GL3q7k" value={`https://${domain}/.well-known/discord`} /><Value label="PVLriT" value={proof} /></div>
+  </div>;
+  return <div className="domainProof">
+    <ol>
+      <li><Text tag="span">{t("yOxxA+")}</Text></li>
+      <li><Text tag="span">{t("cSURbq")}</Text><div className="domainRecord">
+        <Value label="GL3q7k" value={`_discord.${domain}`} /><Value label="Ccmixu" value="TXT" /><Value label="PVLriT" value={proof} /></div></li>
+    </ol>
+    <InlineNotice>{t("CUBxDB")}</InlineNotice>
+  </div>;
 }
 
 function failure(error: unknown) {
@@ -49,14 +55,18 @@ export function DomainConnection({ onClose }: { onClose: () => void }) {
       else setError(failure(reason));
     } finally { if (active.current) setBusy(false); }
   }
-  return <Modal title={t("7lo8+e")} subtitle={proof ? undefined : t("NxPUqY")} dismissable={!busy} onClose={onClose} footer={<>
-    {proof && <><Button variant="secondary" disabled={busy} onClick={() => { setProof(""); setError(""); }}>{t("13/7kX")}</Button>
-      <Button variant="secondary" disabled={busy} onClick={() => { setDNS(!dns); setError(""); }}>{t(dns ? "CkfdNx" : "RhJMVQ")}</Button></>}
-    <Button type="submit" form="connect-domain" submitting={busy}>{t(proof ? "13ofGu" : "PDTjLN")}</Button>
-  </>}>
+  return <Modal title={t("7lo8+e")} subtitle={proof ? undefined : t("NxPUqY")} onClose={onClose}
+    footerInput={proof ? <TextButton variant="secondary" onClick={() => { setProof(""); setError(""); }}>{t("13/7kX")}</TextButton> : undefined}
+    footer={<>
+      {proof ? <Button variant="secondary" onClick={() => { setDNS(!dns); setError(""); }}>{t(dns ? "CkfdNx" : "RhJMVQ")}</Button>
+        : <Button variant="secondary" onClick={onClose}>{t("ETE/oC")}</Button>}
+      <Button type="submit" form="connect-domain" submitting={busy}>{t(proof ? "13ofGu" : "PDTjLN")}</Button>
+    </>}>
     <form id="connect-domain" noValidate onSubmit={(event) => { event.preventDefault(); void verify(); }}>
-      {proof ? <><Instructions domain={domain} proof={proof} dns={dns} />{error && <Text role="alert" color="text-feedback-critical">{error}</Text>}</>
-        : <TextInput label={t("4jIAa+")} required autoFocus placeholder="example.com" maxLength={253} value={domain} error={error} disabled={busy} onChange={setDomain} />}
+      {proof ? <>
+        {error && <div className="domainError"><InlineNotice type="critical" role="alert">{error}</InlineNotice></div>}
+        <Instructions domain={domain} proof={proof} dns={dns} />
+      </> : <TextInput label={t("4jIAa+")} placeholder="example.com" maxLength={253} value={domain} onChange={setDomain} error={error} disabled={busy} required />}
     </form>
   </Modal>;
 }

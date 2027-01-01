@@ -1,31 +1,37 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clickable, Text } from "@/components/common";
-import { GameControllerIcon } from "@/icons";
-import { t } from "@/i18n";
-import { Markdown, parseMessage } from "@/markdown";
-import { proxied } from "@/platform/native";
-import { playSound } from "@/stores/notifications";
-import { cdnSize } from "@/utils";
 import type { GameRecord } from "@/discord/games";
+import { t } from "@/i18n";
+import { TrophyIcon } from "@/icons";
+import { playSound } from "@/stores/notifications";
+import { assetURL } from "@/utils/cdn";
 import { CloudPlay } from "@/views/activities/CloudPlay";
-import { GameCommunityOverview } from "./communities";
-import { GameCommerceOverview } from "./commerce";
+import { DiscoveryCover } from "@/views/discoverGames/shared";
+import { fireConfettiFrom } from "@/views/party/confetti";
 import { GameAnnouncements } from "./Announcements";
+import { GameCommerceOverview } from "./commerce";
+import { GameCommunityOverview } from "./communities";
+import { GameDescription } from "./GameDescription";
 import { GameMetadata, gameGenreLabels } from "./GameMetadata";
 import { GameReviews } from "./GameReviews";
 import { LinkAccount } from "./LinkAccount";
+import { gameAssetURL } from "./media";
+import { MediaGallery } from "./MediaGallery";
 import { SimilarGames } from "./SimilarGames";
 import { StoreButtons } from "./StoreButtons";
-import { fireConfettiFrom } from "@/views/party/confetti";
-import { gameAssetURL } from "./media";
 import type { GameProfileTab } from "./types";
 
 const discordMobile = "1552821538409939044";
+const twoColumnWidth = 800;
 
-function Cover({ id, src, className }: { id: string; src?: string; className: string }) {
+interface OverviewProps {
+  game: GameRecord; onClose: () => void; onSelectTab: (tab: GameProfileTab) => void; onOpenGame: (game: GameRecord) => void;
+}
+
+function Cover({ game, className }: { game: GameRecord; className: string }) {
   const clicks = useRef({ count: 0, last: 0 });
-  const art = src ? <img src={src} alt="" /> : <GameControllerIcon size="lg" />;
-  if (id !== discordMobile) return <div className={className}>{art}</div>;
+  const art = <DiscoveryCover game={game} size="large" imageSize={256} />;
+  if (game.id !== discordMobile) return <div className={className}>{art}</div>;
   return <Clickable className={className} aria-label={t("M2b74O")} onClick={(event) => {
     const last = Date.now(), count = last - clicks.current.last > 10_000 ? 1 : clicks.current.count + 1;
     clicks.current = { count: count % 3, last };
@@ -35,66 +41,103 @@ function Cover({ id, src, className }: { id: string; src?: string; className: st
   }}>{art}</Clickable>;
 }
 
-export function GameOverview({ game, onClose, onSelectTab, onOpenGame, initialScrollOffset, selectionVersion }: {
-  game: GameRecord; onClose: () => void; onSelectTab: (tab: GameProfileTab) => void; onOpenGame: (game: GameRecord) => void; initialScrollOffset?: number; selectionVersion: number;
-}) {
+function Identity({ game, cover }: { game: GameRecord; cover: boolean }) {
+  const genres = gameGenreLabels(game);
+  return <header className="gameProfileIdentity">
+    {cover && <Cover game={game} className="gameProfileHeroCover" />}
+    <div className="gameProfileDetails">
+      {game.l30_rank != null && <span className="gameProfileRank">
+        <TrophyIcon size="xxs" color="currentColor" />
+        <Text tag="span" variant="body-xs/semibold" color="none">{t("ehZXlZ", { rank: game.l30_rank })}</Text>
+      </span>}
+      <div className="gameProfileTitle">
+        <Text tag="h1" variant="heading-xxl/semibold" color="text-strong">{game.name}</Text>
+        {game.id === discordMobile && <img src={assetURL("25c27c1328c986f6.svg")} alt="" draggable={false} />}
+      </div>
+      {genres && <Text variant="body-md/normal" color="text-muted">{genres}</Text>}
+    </div>
+  </header>;
+}
+
+function MainSections({ game, onClose, onSelectTab, onOpenGame }: OverviewProps) {
+  return <>
+    <GameAnnouncements game={game} onClose={onClose} />
+    <GameCommerceOverview game={game} onOpen={() => onSelectTab("commerce")} onClose={onClose} />
+    <SimilarGames game={game} onOpenGame={onOpenGame} />
+  </>;
+}
+
+function TwoColumns(props: OverviewProps) {
+  const { game, onClose } = props;
+  return <div className="gameProfileOverviewColumns">
+    <main className="gameProfileOverviewMain">
+      <div className="gameProfileSections">
+        <MediaGallery game={game} />
+        {game.description && <GameDescription description={game.description} lines={8} />}
+      </div>
+      <MainSections {...props} />
+    </main>
+    <aside className="gameProfileOverviewAside">
+      <CloudPlay source={game} surface="game" onClose={onClose} />
+      <div className="gameProfileSections">
+        <StoreButtons game={game} />
+        <LinkAccount game={game} />
+        <GameCommunityOverview game={game} onClose={onClose} />
+        <GameReviews game={game} />
+        <GameMetadata game={game} />
+      </div>
+    </aside>
+  </div>;
+}
+
+function OneColumn(props: OverviewProps) {
+  const { game, onClose } = props;
+  return <main className="gameProfileOneColumn gameProfileSections">
+    <MediaGallery game={game} />
+    <div className="gameProfileSummary">
+      <Cover game={game} className="gameProfileInlineCover" />
+      <div>
+        <StoreButtons game={game} />
+        {game.description && <GameDescription description={game.description} lines={5} />}
+      </div>
+    </div>
+    <LinkAccount game={game} />
+    <GameCommunityOverview game={game} onClose={onClose} />
+    <MainSections {...props} />
+    <GameReviews game={game} />
+    <GameMetadata game={game} />
+  </main>;
+}
+
+export function GameOverview({ initialScrollOffset, selectionVersion, ...props }: OverviewProps & { initialScrollOffset?: number; selectionVersion: number }) {
+  const { game } = props;
   const scroller = useRef<HTMLDivElement>(null);
   const background = useRef<HTMLDivElement>(null);
-  const [failedMedia, setFailedMedia] = useState<Set<string>>(() => new Set());
-  const images = useMemo(() => [
-    ...(game.media?.artwork?.map((asset) => gameAssetURL(game.id, asset, 1024)) ?? []),
-    ...(game.screenshot_urls?.map((url) => gameAssetURL(game.id, { type: "url", value: url }, 1024)) ?? []),
-  ].filter((url): url is string => !!url), [game]);
-  const [screenshotSeed] = useState(() => !game.media?.banner && game.screenshot_urls?.length ? Math.random() : 0);
-  const screenshot = game.screenshot_urls?.[Math.floor(screenshotSeed * (game.screenshot_urls?.length ?? 0))];
+  const [twoColumns, setTwoColumns] = useState(true);
+  const [screenshotSeed] = useState(Math.random);
+  const screenshots = game.screenshot_urls ?? [];
+  const screenshot = screenshots[Math.floor(screenshotSeed * screenshots.length)];
   const banner = gameAssetURL(game.id, game.media?.banner ?? (screenshot ? { type: "url", value: screenshot } : undefined), 1400);
-  const cover = gameAssetURL(game.id, game.media?.cover, 256);
-  const genres = gameGenreLabels(game);
   useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollTop = selectionVersion === 0 ? Math.max(0, initialScrollOffset ?? 0) : 0;
   }, [initialScrollOffset, selectionVersion]);
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setTwoColumns(entry.contentRect.width >= twoColumnWidth));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return <>
     {banner && <div className="gameProfileBackdrop" ref={background}>
       <img className="gameProfileBackgroundArt" src={banner} alt="" /><div className="gameProfileBackgroundGradient" />
     </div>}
-    <div className="gameProfileOverviewScroll scroller-base scroller-thin" ref={scroller} onScroll={(event) => {
+    <div className="gameProfileOverviewScroll scroller-base scroller-auto" ref={scroller} onScroll={(event) => {
       if (background.current) background.current.style.opacity = String(Math.max(0, 1 - event.currentTarget.scrollTop / 150));
     }}>
       <div className="gameProfileTopSpacer" aria-hidden />
-      <header className="gameProfileIdentity">
-        <Cover id={game.id} src={cover} className="gameProfileHeroCover" />
-        <div className="gameProfileDetails"><Text tag="h1" variant="heading-xxl/semibold">{game.name}</Text>
-          {genres && <Text variant="body-md/normal" color="text-muted">{genres}</Text>}</div>
-      </header>
-      <div className="gameProfileOverviewColumns">
-        <main className="gameProfileOverviewMain">
-          {(images.length > 0 || !!game.trailers?.length) && <div className="gameProfileMedia">
-            {game.trailers?.map((trailer) => {
-              const base = `https://cdn.discordapp.com/app-assets/${trailer.application_id}/store/${trailer.id}`;
-              return failedMedia.has(trailer.id) ? <Text key={trailer.id} role="alert">{t("F8FvUy")}</Text> : <video key={trailer.id} controls playsInline preload="none"
-                src={proxied(`${base}.mp4?size=${cdnSize(trailer.width * (globalThis.devicePixelRatio ?? 1))}`)} poster={proxied(`${base}.webp?size=512`)}
-                onError={() => setFailedMedia((failed) => new Set(failed).add(trailer.id))} />;
-            })}
-            {images.map((url, index) => failedMedia.has(url) ? <Text key={`${url}:${index}`} role="alert">{t("azO1Pe")}</Text> : <img key={`${url}:${index}`} src={url}
-              alt={t("COYYrn", { game: game.name })} loading="lazy" onError={() => setFailedMedia((failed) => new Set(failed).add(url))} />)}
-          </div>}
-          <div className="gameProfileDescriptionRow">
-            <Cover id={game.id} src={cover} className="gameProfileInlineCover" />
-            {game.description && <div className="gameProfileDescription markup"><Markdown nodes={parseMessage(game.description)} /></div>}
-          </div>
-          <GameAnnouncements game={game} onClose={onClose} />
-          <GameCommerceOverview game={game} onOpen={() => onSelectTab("commerce")} onClose={onClose} />
-          <SimilarGames game={game} onOpenGame={onOpenGame} />
-        </main>
-        <aside className="gameProfileOverviewAside">
-          <CloudPlay source={game} surface="game" onClose={onClose} />
-          <StoreButtons game={game} />
-          <LinkAccount game={game} />
-          <GameCommunityOverview game={game} onOpen={() => onSelectTab("communities")} onClose={onClose} />
-          <GameReviews game={game} />
-          <GameMetadata game={game} genres={genres} />
-        </aside>
-      </div>
+      <Identity game={game} cover={twoColumns} />
+      {twoColumns ? <TwoColumns {...props} /> : <OneColumn {...props} />}
     </div>
   </>;
 }

@@ -1,4 +1,9 @@
-.verifiedUser { display: grid; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--background-mod-subtle); }
-.verifiedUserHeader, .verifiedDevice { display: flex; align-items: center; gap: var(--space-12); }
+.verifiedUser { background: var(--background-mod-muted); border-radius: var(--radius-sm); overflow: hidden; }
+.verifiedUserHeader, .verifiedDevice { align-items: center; box-sizing: border-box; display: flex; gap: 8px; padding: 16px; }
+.verifiedUserHeader { background: var(--background-mod-normal); min-height: 72px; }
+.verifiedUserHeader > .button { background: var(--background-base-lower); border-radius: 16px; }
+.verifiedUserHeader > .button:hover, .verifiedDevice > .button:hover { background: var(--interactive-background-selected); }
+.verifiedDevice { min-height: 68px; }
+.verifiedDevice > .button { border-radius: 16px; }
+.verifiedDevice + .verifiedDevice { background: linear-gradient(var(--border-subtle), var(--border-subtle)) top / calc(100% - 32px) 1px no-repeat; }
 .verifiedUserName { flex: 1; min-width: 0; }
-.verifiedDevice { padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }

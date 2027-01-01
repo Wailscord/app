@@ -1,13 +1,17 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Anchor, Button, Modal, Select, Spinner, Text } from "@/components/common";
-import { getLocale, t, tx } from "@/i18n";
+import { Button, Modal, Select, Spinner, Text } from "@/components/common";
+import { getLocale, t } from "@/i18n";
 import { useShopRequest } from "@/screens/AppShell/useShopRequest";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { AddPaymentSource } from "../billing/AddPaymentSource";
+import { PaymentMethodSelect } from "../billing/PaymentMethodSelect";
+import { PriceChange } from "../billing/PriceChange";
 import { currencyOptions } from "../billing/currencies";
 import { useBillingError } from "../billing/BillingNotice";
 import { billingMoney, type PaymentSource } from "../billing/data";
-import { applyHostingChange, hostingChangeApplied, hostingPaymentOptions, reviewHostingChange, type HostingChange, type HostingMember } from "../billing/hostingManagement";
+import { InlineNotice } from "./ui";
+import { applyHostingChange, hostingChangeApplied, hostingPaymentOptions, reviewHostingChange, type HostingChange, type HostingChangeReview,
+  type HostingMember } from "../billing/hostingManagement";
 
 interface Props {
   member: HostingMember;
@@ -21,6 +25,11 @@ function methodLabel(method: PaymentSource) {
     method.email ?? method.username ?? method.bank ?? t("azZaZa");
 }
 
+function LoadFailure({ retry }: { retry(): void }) {
+  return <div className="hostingFailure"><InlineNotice type="critical" role="alert">{t("5mlOCW")}</InlineNotice>
+    <Button variant="secondary" onClick={retry}>{t("5911Lb")}</Button></div>;
+}
+
 export function HostingPaymentDialog({ member, session, close, reload }: Props) {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,7 +38,7 @@ export function HostingPaymentDialog({ member, session, close, reload }: Props) 
   const options = useShopRequest(useCallback(() => hostingPaymentOptions(session, member), [session, member]));
   const row = updated ?? options.data;
   if (change) return <HostingChangeDialog session={session} member={member} change={change} close={() => setChange(undefined)} reload={reload}
-    source={change.kind === "source" ? row?.methods.find((method) => method.id === change.sourceId) : undefined} />;
+    renewal={row?.price} source={change.kind === "source" ? row?.methods.find((method) => method.id === change.sourceId) : undefined} />;
   if (adding) return <Modal title={t("CpOiEO")} dismissable={!busy} onClose={() => setAdding(false)}>
     <AddPaymentSource checkout={{ guildId: null, account: session.account }} busy={busy} onBusyChange={setBusy}
       eligiblePaymentGateways={row?.gateways ?? undefined} onCancel={() => setAdding(false)} onSaved={async (source) => {
@@ -42,20 +51,19 @@ export function HostingPaymentDialog({ member, session, close, reload }: Props) 
   return <Modal className="hostingBillingDialog" title={t("SgX7Ra")} onClose={close} footer={<Button onClick={close}>{t("i4jeWR")}</Button>}>
     {row ? <>
       <div className="appBillingMethods">
-        {!!row.methods.length && <label>{t("azZaZa")}<Select aria-label={t("azZaZa")} value={row.sourceId} placeholder={t("iA5vA1")}
-          options={row.methods.map((method) => ({ value: method.id, label: methodLabel(method) }))}
-          onChange={(sourceId) => { if (sourceId !== row.sourceId) setChange({ kind: "source", sourceId }); }} /></label>}
+        <PaymentMethodSelect label={t("azZaZa")} sources={row.methods} value={row.sourceId} onAdd={() => setAdding(true)}
+          onChange={(sourceId) => { if (sourceId !== row.sourceId) setChange({ kind: "source", sourceId }); }} />
         {row.currencies.length > 1 && <label>{t("0YjaXf")}<Select aria-label={t("0YjaXf")} value={member.target.currency}
           options={currencyOptions(row.currencies)}
           onChange={(currency) => { if (currency !== member.target.currency) setChange({ kind: "currency", currency }); }} /></label>}
       </div>
-      <Button variant="secondary" size="small" onClick={() => setAdding(true)}>{t("CpOiEO")}</Button>
-    </> : options.failed ? <div role="alert" className="billingFeedback">{t("5mlOCW")}
-      <Button variant="secondary" size="small" onClick={options.retry}>{t("5911Lb")}</Button></div> : <Spinner />}
+    </> : options.failed ? <LoadFailure retry={options.retry} /> : <Spinner />}
   </Modal>;
 }
 
-export function HostingChangeDialog({ member, session, change, source, close, reload }: Props & { change: HostingChange; source?: PaymentSource }) {
+export function HostingChangeDialog({ member, session, change, renewal, source, close, reload }: Props & {
+  change: HostingChange; renewal?: HostingChangeReview["price"]; source?: PaymentSource;
+}) {
   const [intent] = useState(change);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(false);
@@ -86,6 +94,9 @@ export function HostingChangeDialog({ member, session, change, source, close, re
       if (!signal.aborted) setError(reason);
     } finally { if (!signal.aborted) setBusy(false); }
   }
+  if (!cancel && !resume && price && (price.total !== renewal?.total || price.currency !== renewal.currency)) {
+    return <PriceChange price={price} busy={busy} pending={pending} error={error && errorContent} onConfirm={() => void confirm()} onClose={done} />;
+  }
   return <Modal title={title} className="hostingBillingDialog" onClose={done} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={done}>{t(pending ? "i4jeWR" : cancel ? "zjfaGH" : "ETE/oC")}</Button>
     <Button variant={cancel && !pending ? "danger" : "brand"} disabled={!review || !cancel && !price} submitting={busy} onClick={confirm}>
@@ -96,11 +107,9 @@ export function HostingChangeDialog({ member, session, change, source, close, re
     {cancel ? <Text>{t("XR1WrB", { date })}</Text> : resume ? amount && <Text>{t("7n6Qq+", { date, price: amount })}</Text> : price && <>
       {source && <Text>{methodLabel(source)}</Text>}
       <Text>{t("Ms+6Zq")}: {date}</Text>
-      <Text>{t("KI7ERx")}: <strong>{amount}</strong> ({price.currency.toUpperCase()})</Text>
-      {source && price.currency !== member.target.currency && <Text>{tx("oZBduD", { newCurrencyAndPrice: amount,
-        helpCenterLink: "https://support.discord.com/hc/articles/4407269525911", $link: (children, key, url) => <Anchor key={key} href={url}>{children}</Anchor> })}</Text>}
+      <Text>{t("KI7ERx")}: <strong>{amount}</strong></Text>
     </>}
-    {!review && (failed ? <div role="alert" className="billingFeedback">{t("5mlOCW")}<Button size="small" variant="secondary" onClick={retry}>{t("5911Lb")}</Button></div> : <Spinner />)}
+    {!review && (failed ? <LoadFailure retry={retry} /> : <Spinner />)}
     {error && <div role="alert" className="subscriptionCheckoutError">{errorContent}</div>}
   </Modal>;
 }

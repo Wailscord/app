@@ -40,6 +40,9 @@
   margin-bottom: var(--space-48);
 }
 
+.settingsLabeledSection { border: 0; display: flex; flex-direction: column; gap: var(--space-16); margin: 0; min-width: 0; padding: 0; }
+.settingsLabeledSection > legend { margin-bottom: var(--space-12); padding: 0; }
+.settingsLabeledDescription { margin-top: -8px; }
 .settingsDivider {
   border-top: thin solid var(--border-subtle);
   height: 1px;
@@ -57,10 +60,18 @@
 }
 
 .settingsCategoryHeader {
+  align-items: center;
   display: flex;
+  gap: 24px;
+  padding-bottom: var(--space-lg);
+}
+
+.settingsCategoryHeading {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
-  padding-bottom: var(--space-lg);
+  min-width: 0;
 }
 
 .settingsCategoryTitleRow {
@@ -83,10 +94,12 @@
   padding-block: var(--space-xs);
 }
 
-.settingsSliderMarkers {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
+.settingsToggle .fieldLabel {
+  cursor: pointer;
+}
+
+.settingsToggle[data-disabled=true] .fieldLabel {
+  cursor: not-allowed;
 }
 
 .settingsFieldSet {
@@ -108,6 +121,84 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+.settingsFieldSetBody.compact {
+  gap: var(--space-xs);
+}
+
+.settingsRelated {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.settingsRelatedTitle {
+  margin-bottom: var(--space-4);
+}
+
+.settingsAccordion {
+  position: relative;
+}
+
+.settingsAccordionDivider {
+  transition: opacity .15s ease;
+}
+
+.settingsAccordion:hover > .settingsAccordionDivider {
+  opacity: 0;
+}
+
+.settingsAccordion > .baseControlItem {
+  min-height: 72px;
+}
+
+.settingsAccordionTrigger {
+  align-items: center;
+  background-color: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}
+
+.settingsAccordionTrigger > svg {
+  transform: rotateX(180deg);
+}
+
+.full-motion .settingsAccordionTrigger > svg {
+  transition: transform .2s ease-out;
+}
+
+.settingsAccordion.expanded > .baseControlItem .settingsAccordionTrigger > svg {
+  transform: rotateX(0deg);
+}
+
+.settingsAccordionPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.full-motion .settingsAccordionPanel {
+  transition: grid-template-rows .2s ease-in-out;
+}
+
+.settingsAccordion.expanded > .settingsAccordionPanel {
+  grid-template-rows: 1fr;
+}
+
+.settingsAccordionContent {
+  min-height: 0;
+  overflow-y: clip;
+}
+
+.settingsAccordionContent > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
 }
 
 .baseControlItem {
@@ -169,15 +260,22 @@
   justify-content: flex-end;
 }
 
+.settingsNavigatorTrailing {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-12);
+  white-space: nowrap;
+}
+
 .settingsIconDecoration {
   align-items: center;
-  background: var(--background-mod-normal);
+  background: var(--background-mod-muted);
   border-radius: var(--radius-sm);
-  color: var(--icon-strong);
   display: flex;
-  height: 40px;
+  height: 48px;
   justify-content: center;
-  width: 40px;
+  width: 48px;
 }
 
 .settingsCard {
@@ -216,25 +314,149 @@
 }
 
 .settingsInlineNotice {
-  align-items: center;
-  background: var(--background-feedback-mod-info);
+  container: settings-inline-notice / inline-size;
+  width: 100%;
+}
+
+.settingsStack > .settingsInlineNotice:first-child {
+  margin-bottom: var(--space-xs);
+}
+
+.settingsInlineNoticeBody {
   border-radius: var(--radius-sm);
   display: flex;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12);
 }
 
-.settingsInlineNotice[data-type="warning"] {
+.settingsInlineNoticeBody[data-type="info"] {
+  background: var(--background-feedback-mod-info);
+  border: 1px solid var(--inlinenotice-border-info);
+}
+
+.settingsInlineNoticeBody[data-type="warning"] {
   background: var(--background-feedback-mod-warning);
+  border: 1px solid var(--inlinenotice-border-warning);
 }
 
-.settingsInlineNotice > svg,
-.settingsInlineNotice > .button {
+.settingsInlineNoticeBody[data-type="critical"] {
+  background: var(--background-feedback-mod-critical);
+  border: 1px solid var(--inlinenotice-border-critical);
+}
+
+.settingsInlineNoticeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settingsInlineNoticeCopy {
+  display: flex;
+  font-size: 14px;
+  gap: var(--space-8);
+  line-height: 18px;
+  min-width: 0;
+}
+
+.settingsInlineNoticeCopy > svg {
   flex: none;
+  height: 1lh;
 }
 
-.settingsInlineNotice > :nth-child(2) {
-  flex: 1;
+.settingsInlineNoticeCopy :is(a, .anchor) {
+  color: currentColor;
+  text-decoration: underline;
+}
+
+.settingsInlineNoticeBody > .button {
+  align-self: flex-start;
+  margin-inline-start: 24px;
+}
+
+@container settings-inline-notice (width >= 424px) {
+  .settingsInlineNoticeBody {
+    flex-direction: row;
+  }
+
+  .settingsInlineNoticeCopy {
+    align-self: center;
+    flex: 1;
+  }
+
+  .settingsInlineNoticeBody > .button {
+    flex: none;
+    margin-inline-start: 0;
+  }
+}
+
+.settingsSectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.settingsSectionBlockHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settingsStackedIcons {
+  align-items: center;
+  display: flex;
+  flex: none;
+  isolation: isolate;
+  justify-content: flex-end;
+  position: relative;
+  width: 56px;
+}
+
+.settingsStackedIcon {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.settingsStackedIcon::after {
+  border: 1px solid var(--border-subtle);
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.settingsStackedIcon.squircle {
+  border-radius: 30%;
+}
+
+.settingsStackedIcon > * {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.settingsStackedIcon.front {
+  height: 48px;
+  width: 48px;
+  z-index: 2;
+}
+
+.settingsStackedIcon.back {
+  height: 40px;
+  inset-inline-start: 0;
+  opacity: .6;
+  position: absolute;
+  top: var(--space-4);
+  width: 40px;
+  z-index: 1;
 }
 
 .settingsDecoration.sticky {
@@ -252,16 +474,10 @@
   position: absolute;
 }
 
-.settingsTitleBadge {
-  align-items: center;
-  display: inline-flex;
-  gap: 8px;
-}
-
 .settingsBadgedLabel {
   align-items: center;
   display: inline-flex;
-  gap: var(--space-8);
+  gap: var(--space-4);
 }
 .phone .settingsPanelScroller { scroll-padding-top: 12px; scrollbar-gutter: auto; }
 .phone .settingsPanel { margin-block: var(--space-24) var(--space-48); min-width: 0; }

@@ -1,4 +1,4 @@
-import { Button, ContextMenu, EmptyState, Heading, Popout, SearchBar, Text, Tooltip, type MenuEntry } from "@/components/common";
+import { Button, ContextMenu, EmptyState, Heading, NewBadge, Popout, SearchBar, Text, Tooltip, type MenuEntry } from "@/components/common";
 import { filterAuthorizedApps, type AppAuthorization, type ConnectedAccount, type ConnectionSetting } from "@/discord/connections";
 import { supportsConnectionMetadata } from "@/discord/connectionMetadata";
 import { showToast } from "@/extensions/registry";
@@ -40,7 +40,8 @@ import { getEffectiveTheme, subscribeAppearance, useProto } from "./prefs";
 import { useSettingsModal } from "./store";
 import { SubscriberServers } from "./SubscriberServers";
 import { containsInvite, hideInstantInvites, hidePersonalInformation, redactInvites, useStreamerMode } from "./streamerMode";
-import { Category, FieldSet, NavigatorSetting, Panel, SelectSetting } from "./ui";
+import { StreamerModePanel } from "./StreamerModePanel";
+import { Category, FieldSet, InlineNotice, NavigatorSetting, Panel, RelatedSettings, SelectSetting, StackedIcons } from "./ui";
 
 function useList<T>(load: () => Promise<T[]>, version = 0) {
   const [result, setResult] = useState<{ version: number; items?: T[]; error?: string }>();
@@ -90,7 +91,7 @@ function ReconnectAccount({ account }: { account: SettingsConnection }) {
     ? <button type="button" key={key} disabled={!!pending} onClick={() => void connect(provider)}>{children}</button>
     : <a key={key} href="https://discord.com/settings/connections" target="_blank" rel="noreferrer noopener">{children}</a>;
   return <div className="connectedAccountReconnect">
-    <Text variant="body-sm/normal">{account.revoked ? tx("6C4lgA", { $link: reconnect }) : reconnect(t("BDtlDy"), "verify")}</Text>
+    {account.revoked ? <InlineNotice>{tx("6C4lgA", { $link: reconnect })}</InlineNotice> : <Text variant="body-sm/normal">{reconnect(t("BDtlDy"), "verify")}</Text>}
     {error && <Text role="alert" color="text-feedback-critical">{error}</Text>}
   </div>;
 }
@@ -135,9 +136,9 @@ function AccountCard({ account, light, saving, onSave, refresh, remove }: Accoun
     </header>
     <ConnectionUpsell account={account} />
     {canRefresh && <div className="connectedAccountMetadata">
-      {showStats ? <ConnectionDetails details={details} /> : <Text variant="body-xs/normal">
+      {showStats ? <ConnectionDetails details={details} /> : <><NewBadge /><Text variant="body-xs/normal">
         {tx("Up2ni7", { helpdeskUrl: "https://support.discord.com/hc/articles/8063233404823" })}
-      </Text>}
+      </Text></>}
       <Button variant="secondary" size="small" aria-label={t("sCkLYH")} disabled={saving || refreshState === "done"} submitting={refreshState === "pending"}
         onClick={() => void refreshDetails()}>{t(refreshState === "done" ? "i4jeWR" : refreshState === "failed" ? "w3ND8L" : showStats ? "wzzjk9" : "LVh3/5")}</Button>
       {refreshState === "failed" && <Text role="alert" color="text-feedback-critical">{t("+gWbn7")}</Text>}
@@ -312,17 +313,14 @@ function ConnectedGamesList() {
   const { navigate } = useSettingsNavigation();
   return <Category id="connected-games" title={t("RyvebU")}
     subtitle={games?.length ? gamesSubtitle(games, hideInvites) : t("Amr1IZ")}
-    badge={games?.length ? <span className="connectedGamesIcons" aria-hidden>
-      {gameIcon(games[0], 48)}
-      {games[1] && gameIcon(games[1], 40)}
-    </span> : undefined}>
+    decoration={games?.length ? <StackedIcons front={{ node: gameIcon(games[0], 48) }} back={games[1] && { node: gameIcon(games[1], 40) }} /> : undefined}>
     {!games ? status : games.length ? <GameMessagingControls /> : <div className="connectedGamesEmpty">
       <Text variant="body-md/medium" color="text-strong">{t("+0U77d")}</Text>
       <Text variant="body-sm/normal" color="text-muted">{tx("V8wClM", { helpdeskArticle: "https://support.discord.com/hc/articles/27893392334359" })}</Text>
     </div>}
-    <FieldSet title={t("rPREPG")}>
+    <RelatedSettings>
       <NavigatorSetting icon={LinkIcon} title={t(refreshed("f6kk+r", "Oeew47"))} subtitle={t("O65dzZ")} onClick={() => navigate("connected-apps", "authorized-apps")} />
-    </FieldSet>
+    </RelatedSettings>
   </Category>;
 }
 
@@ -426,9 +424,6 @@ function AccessLists() {
 export function ConnectedAppsPage() {
   const generation = useAccountSecurityGeneration();
   const hideInfo = useStreamerMode(hidePersonalInformation);
-  if (hideInfo) return <Panel>
-    <Category title={t("3fe7U5")} id="connections"><Text color="text-muted">Streamer Mode hides your connected accounts.</Text></Category>
-    <Category title={t("f6kk+r")} id="authorized-apps"><Text color="text-muted">Streamer Mode hides your authorized apps.</Text></Category>
-  </Panel>;
+  if (hideInfo) return <StreamerModePanel />;
   return <AccessLists key={generation} />;
 }

@@ -1,6 +1,7 @@
 import { api } from "@/stores/actions/messages";
 import { defineStore, touch } from "@/stores/core";
 import { on } from "@/stores/dispatcher";
+import { getCurrentUserId } from "@/stores/user";
 import { badgeId, parseCatalog, type DirectoryBadge } from "./directory";
 
 const HOUR = 3_600_000, LIMIT = 50;
@@ -15,7 +16,7 @@ export async function loadUserBadges(userId: string, retry = false) {
   if (pending.has(userId) || !retry && known && Date.now() - known.fetched < HOUR) return;
   pending.add(userId);
   let next: Catalog;
-  try { next = { badges: parseCatalog(await api<unknown>("GET", `/users/${userId}/badges`)), fetched: Date.now() }; }
+  try { next = { badges: parseCatalog(await api<unknown>("GET", `/users/${userId === getCurrentUserId() ? "@me" : userId}/badges`)), fetched: Date.now() }; }
   catch { next = { badges: known?.badges ?? [], fetched: Date.now(), failed: true }; }
   pending.delete(userId);
   if (useCatalogs.getState().users !== users) return;

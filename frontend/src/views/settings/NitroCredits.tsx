@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Spinner, Text } from "@/components/common";
+import { Button, Heading, Spinner, Text } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t, tx } from "@/i18n";
-import { BoostGemIcon, NitroWheelIcon, UnknownGameIcon } from "@/icons";
+import { BoostGemIcon, NitroWheelIcon } from "@/icons";
 import { api } from "@/stores/actions/messages";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { squadRole } from "@/stores/actions/billing";
@@ -10,20 +10,30 @@ import { getRelationship } from "@/stores/relationship";
 import { getUser, upsertUser, useCurrentUser, useUser } from "@/stores/user";
 import { displayName } from "@/utils/names";
 import { boostPlanIds } from "../guildSpace/boosts/policy";
-import { planItem, planName, tierNames, type NitroSubscription } from "../nitroSubscription/model";
+import { nitroPlanTier } from "../billing/planNames";
+import { planItem, planName, tierNames, type NitroSubscription, type NitroTier } from "../nitroSubscription/model";
 import { planMonths } from "../nitroSubscription/planMonths";
 import { openNitroPurchase } from "../nitroOrbs";
 import { helpLink } from "./DataUsage";
 import { hasFreePremium, onReverseTrial } from "./nitroCreditAccess";
 import { creditGroups, creditNote, loadNitroCredits, nextCredits, partialNitro, timeLeft, type CreditGroup, type NitroEntitlement, type PartialNitro } from "./nitroCreditData";
-import { Category } from "./ui";
+import { SubscriptionHeading } from "./RoleMemberships";
+import { LabeledSection } from "./ui";
 import "./nitroCredits.css";
 
-function CreditRow({ icon, title, note, value }: { icon?: ReactNode; title: string; note?: ReactNode; value?: ReactNode }) {
-  return <div className="nitroCredit">
-    {icon && <span className="nitroCreditIcon" aria-hidden>{icon}</span>}
-    <div><Text variant="body-md/semibold" color="text-strong">{title}</Text>{note && <Text variant="body-sm/normal">{note}</Text>}</div>
-    {value && <Text tag="span" variant="body-sm/semibold" color="text-strong" className="nitroCreditValue">{value}</Text>}
+type CreditKind = NitroTier | "boost" | "partial";
+
+const creditTiers = { 1: "classic", 2: "nitro", 3: "basic" } as const;
+
+interface CreditRowProps { kind?: CreditKind; title: string; note?: ReactNode; value?: ReactNode; charging?: boolean }
+
+function CreditRow({ kind, title, note, value, charging }: CreditRowProps) {
+  const Icon = kind === "boost" ? BoostGemIcon : NitroWheelIcon;
+  return <div className="nitroCredit" data-total={!kind || undefined} data-charging={charging || undefined}>
+    {kind && <span className="nitroCreditIcon" data-kind={kind} aria-hidden><Icon size="md" color="white" /></span>}
+    <div><Heading variant="heading-sm/semibold" color={kind ? "text-strong" : "currentColor"}>{title}</Heading>
+      {note && (kind ? <Text variant="body-xs/normal">{note}</Text> : <Text variant="body-sm/normal">{note}</Text>)}</div>
+    {value && <Text tag="span" variant={kind ? "body-md/semibold" : "body-sm/semibold"} color="currentColor" className="nitroCreditValue">{value}</Text>}
   </div>;
 }
 
@@ -32,14 +42,15 @@ function PartialCredit({ partial, renews, squad }: { partial: PartialNitro; rene
   const stored = charging ? timeLeft(partial.storedHours * 3_600_000) : t("B66Z+f");
   const [now] = useState(Date.now);
   const left = charging ? stored : timeLeft(partial.end - now);
-  return <Category title={t("Obre8v")} subtitle={tx("7Zi06b", { $link: helpLink, helpCenterLink: "26362805097623" })}>
+  return <section>
+    <SubscriptionHeading title={t("Obre8v")} description={tx("7Zi06b", { $link: helpLink, helpCenterLink: "26362805097623" })} />
     <div className="nitroCredits">
-      <CreditRow icon={<NitroWheelIcon size="md" />} title={t("DFMPWS")} value={stored} />
+      <CreditRow kind="partial" title={t("DFMPWS")} value={stored} />
       {squad ? <CreditRow title={t("/S02sx")} note={t("OPJNST")} /> : charging ?
-        <CreditRow title={t("hT6i/0")} value={left} note={renews && tx("0Vwb/l", { activateDate: new Date(renews) })} /> :
+        <CreditRow charging title={t("hT6i/0")} value={left} note={renews && tx("0Vwb/l", { activateDate: new Date(renews) })} /> :
         <CreditRow title={t("3G0CTC")} value={left} note={partial.paused ? tx("MMvaIG", { resumeDate: new Date(partial.end) }) : undefined} />}
     </div>
-  </Category>;
+  </section>;
 }
 
 function MonthCredit({ group, note }: { group: CreditGroup; note?: string }) {
@@ -51,7 +62,7 @@ function MonthCredit({ group, note }: { group: CreditGroup; note?: string }) {
   }, [gifterId]);
   const username = gifter && displayName(gifter, null, getRelationship(gifter.id));
   const detail = username ? note ? t("SDm5sW", { username, detail: note }) : t("Dvld9i", { username }) : note;
-  return <CreditRow icon={boostPlanIds[planId] ? <BoostGemIcon size="md" /> : <NitroWheelIcon size="md" />}
+  return <CreditRow kind={boostPlanIds[planId] ? "boost" : creditTiers[nitroPlanTier([{ plan_id: planId }]) ?? 2]}
     title={gifterId ? t("ydxNPG") : t("LzobT9", { planName: planName(planId) })} note={detail} value={t("ess/xl", { count: ids.length })} />;
 }
 
@@ -71,12 +82,12 @@ function StoredMonths({ entitlements, subscription, partial, squad }: { entitlem
   const groups = creditGroups(entitlements);
   const plan = subscription && planItem(subscription);
   const next = nextCredits(entitlements, plan ? planMonths(plan.plan_id) ?? 0 : 0);
-  return <Category title={t("2GKrvn")} subtitle={t("Z5b2Gf")}>
+  return <LabeledSection label={t("2GKrvn")} description={t("Z5b2Gf")}>
     {groups.length ? <div className="nitroCredits">{groups.map((group) => <MonthCredit key={group.key} group={group}
       note={creditNote({ group, subscription, next, storedHours: partial.storedHours, squad, freePremium: hasFreePremium(user), planName: planName(group.planId) })} />)}</div> :
-      <div className="nitroCredits nitroCreditsEmpty"><UnknownGameIcon size="md" /><Text>{t("jy/hyj")}</Text></div>}
+      <div className="subscriptionsEmpty"><NitroWheelIcon size="md" /><Text color="text-strong">{t("jy/hyj")}</Text></div>}
     {!plan && groups.some((group) => group.planId === classicMonthly) && <ClassicOffer />}
-  </Category>;
+  </LabeledSection>;
 }
 
 export function useNitroCredits(session: PrivatePanelSession) {

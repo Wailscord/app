@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Avatar, Button, Heading, Modal, Text, Tooltip, cx } from "@/components/common";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Anchor, Avatar, Button, Heading, Modal, Text, Tooltip, cx } from "@/components/common";
 import { CircleInformationIcon, DiceIcon, NitroWheelIcon, ThemeDarkIcon, ThemeLightIcon } from "@/icons";
 import { t, tx, type MessageKey } from "@/i18n";
 import { useLurkingStore } from "@/stores/lurking";
@@ -74,7 +74,7 @@ function Choices<T extends number>({ title, ids, value, labels, choose, fonts = 
   const bit = (id: number) => 1 << (fonts ? id : id + 16);
   return <section>
     <Heading variant="heading-sm/semibold">{title}<NitroWheelIcon size="xs" /></Heading>
-    <div className={cx("nameStyleTiles", fonts && "nameStyleFonts")} role="radiogroup" aria-label={title} onKeyDown={navigateSwatches}>
+    <div className={cx("nameStyleTiles", fonts && "nameStyleFonts")} style={{ "--tile-columns": Math.ceil(ids.length / (fonts ? 3 : 2)) } as CSSProperties} role="radiogroup" aria-label={title} onKeyDown={navigateSwatches}>
       {ids.map((id) => {
         const label = t(labels[id]);
         const fresh = (fonts ? id >= 13 : id === 8 || id === 7) && !(seen & bit(id));
@@ -130,13 +130,13 @@ export function NameStyleEditor({ profile, apply, close, source, busy, failed }:
   const footer = <div className="nameStyleFooter">
     {failed && <Text color="text-feedback-critical" role="alert">{t("iufib1")}</Text>}
     {attribution && <Attribution source={source} />}
-    {!nitro && !attribution && <div className="nameStyleOffer"><NitroWheelIcon size="md" aria-label={t("5AFxuK")} />
+    {!nitro && !attribution && <div className="nameStyleOffer"><Tooltip text={t("5AFxuK")}><span><NitroWheelIcon size="md" color="var(--icon-strong)" /></span></Tooltip>
       <Text variant="body-md/medium">{tx("PWf0xS", { $link: (children, key) =>
-        <button key={key} type="button" className="nameStyleLink wc-focus-ring" onClick={upgrade}>{children}</button> })}</Text></div>}
+        <Anchor key={key} onClick={upgrade}>{children}</Anchor> })}</Text></div>}
     <div className="nameStyleActions">
       <Button variant="secondary" icon={DiceIcon} disabled={busy} onClick={surprise}>{t("NOGFds")}</Button>
-      {nitro ? <Button disabled={!canApply || busy} submitting={busy} title={canApply ? styleDescription(styles) : t("cVTpnj")}
-        onClick={() => { if (changed) apply(styles); if (!source || !changed) close(); }}>{t("1Qm822")}</Button>
+      {nitro ? <Tooltip text={t("cVTpnj")} shouldShow={!canApply} labelChild={false}><span><Button fullWidth disabled={!canApply || busy} submitting={busy}
+        onClick={() => { if (changed) apply(styles); if (!source || !changed) close(); }}>{t("1Qm822")}</Button></span></Tooltip>
         : <Button icon={NitroWheelIcon} onClick={upgrade}>{t("nkdUym")}</Button>}
     </div>
   </div>;
@@ -145,7 +145,7 @@ export function NameStyleEditor({ profile, apply, close, source, busy, failed }:
       <Heading variant="heading-lg/semibold">{t("ZPMAlX")}</Heading>
       <Choices fonts title={t("nP0ngb")} ids={nameFonts} value={font} labels={fontLabels} choose={setFont} />
       {font !== 11 && /\P{Script=Latin}/u.test(profile.name.replaceAll(/\P{L}/gu, "")) &&
-        <div className="nameStyleWarning"><CircleInformationIcon size="lg" /><Text variant="body-sm/normal">{t("+O1xL2")}</Text></div>}
+        <div className="nameStyleWarning"><CircleInformationIcon size="lg" /><Text variant="body-sm/normal" color="text-subtle">{t("+O1xL2")}</Text></div>}
       <Choices title={t("1wilM1")} ids={nameEffects} value={effect} labels={effectLabels} choose={setEffect} />
       <section><Heading variant="heading-sm/semibold">{t("JOpi7z")}<NitroWheelIcon size="xs" /></Heading>
         <NameStyleColors key={effect} effect={effect} colors={colors} change={(next) => setPalettes({ ...palettes, [effect]: next })} />

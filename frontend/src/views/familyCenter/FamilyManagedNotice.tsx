@@ -1,7 +1,8 @@
-import { Anchor, Text } from "@/components/common";
+import { Anchor } from "@/components/common";
 import { t, TagHandler, tx } from "@/i18n";
 import { familyGuardianCount, familyIsManaged, messageFamilyGuardians, useFamilyCenter } from "@/stores/familyCenter";
 import { useContributions, showToast } from "@/extensions/registry";
+import { InlineNotice } from "@/views/settings/ui";
 import { useMountedFamilyPanel } from "./shared";
 
 export function FamilyManagedNotice({ billing = false, onRecovered }: { billing?: boolean; onRecovered?: () => void }) {
@@ -25,7 +26,5 @@ export function FamilyManagedNotice({ billing = false, onRecovered }: { billing?
   const link: TagHandler = (content, key) => count ? <Anchor key={key} href="/settings/family-center" target="_self" aria-disabled={busy}
     onClick={(event) => { event.preventDefault(); if (!busy) void message(); }}>{content}</Anchor> : content;
   if (billing) return tx("mv/fF2", { guardianHook: link });
-  return <div className="familyManagedNotice">
-    <Text variant="body-sm/normal">{tx("i284fU", { count, hook: link })}</Text>
-  </div>;
+  return <InlineNotice>{tx("i284fU", { count, hook: link })}</InlineNotice>;
 }

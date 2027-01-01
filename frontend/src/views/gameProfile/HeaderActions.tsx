@@ -73,15 +73,15 @@ export function GameHeaderActions({ game }: { game: GameRecord }) {
   const developer = useUserSetting(isDeveloperMode);
   const canAdd = canAddBoardGame(game) || officialApplicationId(game) != null;
   return <div className="gameProfileHeaderActions">
-    {userId && canAdd && <Popout position="bottom" align="right" renderPopout={({ closePopout }) =>
+    {userId && canAdd && <Popout position="right" align="top" renderPopout={({ closePopout }) =>
       <ProfileMenu game={game} userId={userId} onClose={closePopout} />}>
       <Button variant="overlay-secondary" size="small" icon={PlusLargeIcon}>{t("sidPSo")}</Button>
     </Popout>}
     <Tooltip text={t("WqhZss")} labelChild={false}><Button variant="overlay-secondary" size="small" icon={LinkIcon} aria-label={t("WqhZss")}
       onClick={() => copyText(`https://discord.com/games/${game.id}`, t("+5kSoW"))} /></Tooltip>
-    {developer && <Popout position="bottom" align="right" renderPopout={({ closePopout }) => <ContextMenu inline aria-label={t("PNeFgW")} onClose={closePopout}
+    {developer && <Tooltip text={t("UKOtz+")} labelChild={false}><span><Popout position="right" align="top" renderPopout={({ closePopout }) => <ContextMenu inline aria-label={t("PNeFgW")} onClose={closePopout}
       items={[{ type: "item", id: "game-profile-copy-id", label: t("SHQGPj"), icon: IdIcon, action: () => copyText(game.id) }]} />}>
       <Button variant="overlay-secondary" size="small" icon={MoreHorizontalIcon} aria-label={t("UKOtz+")} />
-    </Popout>}
+    </Popout></span></Tooltip>}
   </div>;
 }

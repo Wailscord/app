@@ -157,3 +157,6 @@
 .full-motion :is(.up-wishOwned, .up-wishView, .up-wishGift) { transition: opacity .2s ease; }
 .full-motion .up-wishGame, .full-motion .up-wishBackground { transition: transform .5s; }
 .full-motion .up-wishBundleImage { transition: transform .3s ease-in-out; }
+.phone .up-wishlist .up-wishGrid { grid-template-columns: repeat(auto-fill, minmax(133px, 1fr)); }
+.phone .up-wishlist .up-wishGrid .up-wishCard { aspect-ratio: 1; height: auto; width: 100%; }
+.phone .up-wishSuggested .up-wishGrid.up-wishGrid { grid-template-columns: repeat(auto-fill, 90px); }

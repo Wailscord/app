@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { Button, ContextMenu, MenuItem, Modal, Popout, Spinner, TabBar } from "@/components/common";
-import { ChevronSmallDownIcon, CheckmarkSmallIcon, OrbsIcon, TagIcon } from "@/icons";
-import { getLocale, t, tx } from "@/i18n";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button, ContextMenu, Heading, MenuItem, Modal, Popout, Spinner, TabBar } from "@/components/common";
+import { ChevronSmallDownIcon, CheckmarkSmallIcon, TagIcon } from "@/icons";
+import { getLocale, t } from "@/i18n";
 import { storeAssetURL } from "@/utils/cdn";
 import { navigate } from "@/router";
+import { useExperimentBucket } from "@/stores/experiments";
 import { api } from "@/stores/actions/messages";
 import { fetchShopProduct, type ShopProduct } from "@/stores/actions/shop";
 import { useMyWishlist } from "@/stores/actions/wishlist";
 import { ShopPurchaseActions } from "@/screens/AppShell/shopCheckout";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
-import { billingMoney } from "@/views/billing/data";
-import { WishlistButton } from "@/views/profile/WishlistButton";
 import type { GameRecord } from "@/discord/games";
 import { GameCommerceCheckout } from "./Checkout";
 import { GameGift } from "./GameGift";
@@ -18,24 +17,19 @@ import { GameCommerceOrbsCheckout } from "./OrbsCheckout";
 import { ProductPresentation } from "./ProductPresentation";
 import { ShopLayout } from "./ShopLayout";
 import { isApplicationInTestMode, useApplicationTestMode } from "@/stores/testMode";
-import { commerceAccount, guardCheckout, ownsSKU, promotionActive, storefrontPageForSKU, storefrontPrice, type CommerceSKU, type Storefront } from "./data";
-import { assertOrbOffer, fetchGameRecommendations, loadCommerceConfig, loadCommerceListing, loadStorefront, productPricing, useCommerceStore, useGameStorefront, useStorefrontConfig } from "./store";
-import { gameOrbOffer } from "./offers";
-import { OrbOrFiat } from "./OrbOrFiat";
+import { commerceAccount, guardCheckout, ownsSKU, promotionActive, storefrontPageForSKU, type CommerceSKU, type Storefront } from "./data";
+import { assertOrbOffer, fetchGameRecommendations, loadCommerceConfig, loadCommerceListing, loadStorefront, useCommerceStore, useGameStorefront, useStorefrontConfig } from "./store";
+import { ProductCard, ProductCardSkeleton, type CardSize, type ProductSelection } from "./ProductCard";
 import { ProductPurchase } from "./ProductPurchase";
-import { useEmbedSelection } from "@/views/sdkTools/embedSelection";
+import { PromotionText, StorefrontBanner } from "./StorefrontBanner";
+import { Placeholder, ProfileShelf, ProfileShelfSkeleton } from "../ProfileShelf";
+import { ShelfList } from "@/views/discoverGames/shared";
 import type { GameShopTarget } from "./gameShopTarget";
 import { GameCommerceHeaderActions } from "./HeaderActions";
 import "./commerce.css";
-export { GameCommerceHeaderActions };
+export { GameCommerceHeaderActions, ProductCard, type ProductSelection };
 
-const DAY = 86_400_000;
 export function useGameCommerceAvailable(game: GameRecord): boolean { return useGameStorefront(game).applicationId !== null; }
-function ItemImage({ sku }: { sku: CommerceSKU }) {
-  const asset = sku.tenant_metadata?.social_layer?.card_image_asset_id ?? sku.thumbnail_asset_id;
-  const src = storeAssetURL(sku.application_id, asset, 512);
-  return src ? <img className="gameCommerceItemImage" src={src} alt="" loading="lazy" /> : <div className="gameCommerceItemImage gameCommerceItemNoImage" />;
-}
 export function GameCommerceTabLabel({ game, selectedPageIndex, onSelectPage }: { game: GameRecord; selectedPageIndex: number; onSelectPage: (index: number) => void }) {
   const { resource } = useGameStorefront(game);
   const storefront = resource?.value;
@@ -57,45 +51,6 @@ export function GameCommerceTabLabel({ game, selectedPageIndex, onSelectPage }: 
       {promotion && <TagIcon width={20} height={20} className="gameCommercePromotionTag" aria-hidden="true" />}{label}
     </span>
   </Popout>;
-}
-export function ProductCard({ storefront, skuId, onOpen, bundleContent = false }: { storefront: Storefront; skuId: string; onOpen: (id: string) => void; bundleContent?: boolean }) {
-  useCommerceStore((state) => state.v);
-  const state = useCommerceStore.getState();
-  const cached = state.listings.get(skuId);
-  const listing = cached?.sku.application_id === storefront.application_id ? cached : undefined;
-  const picking = useEmbedSelection(bundleContent ? undefined : listing?.sku);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (listing) return;
-    let active = true;
-    loadCommerceListing(storefront.application_id, skuId).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load item."); });
-    return () => { active = false; };
-  }, [storefront.application_id, skuId, attempt, listing]);
-  if (!listing) return <div className="gameCommerceProductState">{error ? <><div role="alert">{error}</div><Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button></> : <Spinner />}</div>;
-  const sku = listing.sku;
-  const pricing = productPricing(storefront, sku.id);
-  const price = storefrontPrice(pricing, sku);
-  const expires = Date.parse(sku.tenant_metadata?.social_layer?.expires_at ?? "");
-  const days = Math.max(Math.trunc((expires - Date.now()) / DAY), 1);
-  const former = sku.price && price && sku.price.currency === price.currency && sku.price.amount > price.amount ? sku.price : undefined;
-  const offer = gameOrbOffer(storefront, sku, pricing);
-  const off = former && price ? Math.round((1 - price.amount / former.amount) * 100) : 0;
-  const product = <button className="gameCommerceProduct wc-focus-ring" onClick={picking ? picking.toggle : () => onOpen(skuId)}
-    disabled={picking?.disabled} aria-pressed={picking?.selected} aria-haspopup={picking ? undefined : "dialog"}>
-    {picking && <span className="gameShopSelection">{picking.selected && <CheckmarkSmallIcon size="sm" />}</span>}
-    <ItemImage sku={sku} /><span className="gameCommerceProductInfo"><strong>{sku.name}</strong>
-      <span>{!(sku.flags & 4) && !isApplicationInTestMode(sku.application_id) ? t("RWouSQ") : price && offer ? <OrbOrFiat orbs={offer.amount} fiat={billingMoney(price.amount, price.currency)} /> : price && <>{off > 0 && off < 100 && <span className="gameCommerceChip">{t("4C4nNA", { percentage: off })}</span>} {billingMoney(price.amount, price.currency)}</>}</span>
-      {!!sku.orbs_reward && <span className="gameCommerceOrbs">{tx("GiVd2Q", { orbCount: sku.orbs_reward, orbIconHook: (_children, key) => <OrbsIcon key={key} size="xs" />, $b: (children, key) => <b key={key}>{children}</b> })}</span>}
-      {days <= 3 && <span className="gameCommerceChip" data-deadline>{t("PWw4Vp", { days })}</span>}
-      {Object.values(storefront.promotions ?? {}).filter((entry) => promotionActive(entry) && entry.pdp?.label && pricing?.sku_price_map[sku.id]?.storefront_promotion_ids?.includes(entry.id)).map((entry) => <span className="gameCommerceItemPromotion" key={entry.id}>{entry.pdp?.label}</span>)}
-    </span>
-  </button>;
-  if (bundleContent) return product;
-  return <div className="gameCommerceCard">
-    {product}
-    {!picking && <WishlistButton className="gameCommerceCardHeart" skuId={sku.id} productName={sku.name} hiddenUntilHover />}
-  </div>;
 }
 function ProductDetails({ storefront, skuId, onClose, onCheckout, onOrbs, onViewItem }: { storefront: Storefront; skuId: string; onClose: () => void; onCheckout: (gift: boolean) => void; onOrbs: () => void; onViewItem: (id: string) => void }) {
   useCommerceStore((state) => state.v);
@@ -160,7 +115,6 @@ export function GameCommerce({ game, pageIndex, initialSkuId }: {
   else catalog = <StorefrontView key={`${account}:${generation}:${storefront.id}:${pageIndex}:${initialSkuId ?? ""}`} storefront={storefront} pageIndex={pageIndex} initialSkuId={initialSkuId} />;
   return <div className="gameCommerceView">{catalog}</div>;
 }
-export interface ProductSelection { skuId: string; action?: "purchase" | "gift" | "orbs" }
 export function ProductDialog({ storefront, selection, select, giftRecipientId }: {
   storefront: Storefront; selection: ProductSelection; select: (next?: ProductSelection) => void; giftRecipientId?: string;
 }) {
@@ -176,23 +130,50 @@ export function ProductDialog({ storefront, selection, select, giftRecipientId }
     onCheckout={(gift) => select({ skuId, action: gift ? "gift" : "purchase" })}
     onOrbs={() => select({ skuId, action: "orbs" })} onViewItem={(id) => select({ skuId: id })} />;
 }
+const featuredWidth = 564, twoFeaturedWidth = 1104;
+
+function featuredCount(page: Storefront["pages"][number], width: number) {
+  if (!page.leaderboard || width < featuredWidth) return 0;
+  return width >= twoFeaturedWidth ? 2 : page.sku_ids.length >= 2 ? 0 : 1;
+}
+
 function StorefrontView({ storefront, pageIndex, initialSkuId }: { storefront: Storefront; pageIndex: number; initialSkuId?: string }) {
   const [selection, setSelection] = useState<ProductSelection | undefined>(() => initialSkuId ? { skuId: initialSkuId } : undefined);
+  const [width, setWidth] = useState(0);
+  const container = useRef<HTMLElement>(null);
   const template = useStorefrontConfig()?.value?.game_shop_template;
   const testing = useApplicationTestMode(() => isApplicationInTestMode(storefront.application_id));
+  const wideHeader = useExperimentBucket("2026-10-slayer-storefront-single-sku-wide-header") === 1;
+  useLayoutEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setWidth(node.offsetWidth));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const index = Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < storefront.pages.length ? pageIndex : 0;
   const page = storefront.pages[index];
   if (!page) return null;
-  const product = (skuId: string) => <ProductCard key={skuId} storefront={storefront} skuId={skuId} onOpen={(id) => setSelection({ skuId: id })} />;
-  const catalog = <><div className="gameCommerceGrid">{page.sku_ids.map(product)}</div>
-    {page.sections?.map((section, sectionIndex) => <section key={sectionIndex}>{section.title && <h2>{section.title}</h2>}<div className="gameCommerceGrid">{section.sku_ids.map(product)}</div></section>)}</>;
+  const layout = template && !testing ? template : undefined;
+  const hero = !layout && wideHeader && page.sku_ids.length === 1;
+  const product = (skuId: string, size?: CardSize) => <ProductCard key={skuId} storefront={storefront} skuId={skuId} size={size} onOpen={(id, action) => setSelection({ skuId: id, action })} />;
+  const grid = (ids: string[], size: CardSize) => ids.length > 0 && <div className="gameCommerceGrid" data-size={size}>{ids.map((id) => product(id, size))}</div>;
+  const featured = featuredCount(page, width);
+  const catalog = <>
+    {hero ? grid(page.sku_ids, "wide") : <>{grid(page.sku_ids.slice(0, featured), "medium")}{grid(page.sku_ids.slice(featured), "small")}</>}
+    {page.sections?.map((section, sectionIndex) => <section key={sectionIndex} data-titled={!!section.title || undefined}>
+      {section.title && <Heading variant="heading-lg/semibold" lineClamp={1}>{section.title}</Heading>}{grid(section.sku_ids, "small")}
+    </section>)}
+  </>;
   const background = storeAssetURL(storefront.application_id, page.leaderboard?.background_image_asset_id, 2048);
-  return <div className="gameCommerceStorefront">
-    {background && <img className="gameCommerceBackground" src={background} alt="" />}
-    {Object.values(storefront.promotions ?? {}).filter((entry) => promotionActive(entry) && entry.storefront?.header_text).map((entry) => <div className="gameCommercePromotion" key={entry.id}><TagIcon width={20} height={20} />{entry.storefront?.header_text}</div>)}
-    <section className="gameCommerceCatalog">
-      {template && !testing ? <ShopLayout template={template} applicationId={storefront.application_id} pageIndex={index} product={product} fallback={catalog} /> : catalog}
-    </section>
+  return <div className="gameCommerceStorefront scroller-base scroller-auto">
+    <StorefrontBanner storefront={storefront} />
+    <div className="gameCommerceContent">
+      {background && <div className="gameCommerceBackground" data-hero={hero || undefined} style={{ backgroundImage: `url("${background}")` }} />}
+      <section className="gameCommerceCatalog" ref={container}>
+        {layout ? <ShopLayout template={layout} applicationId={storefront.application_id} pageIndex={index} product={product} fallback={catalog} /> : catalog}
+      </section>
+    </div>
     {selection && <ProductDialog storefront={storefront} selection={selection} select={setSelection} />}
   </div>;
 }
@@ -222,12 +203,13 @@ function GameRecommendations({ applicationId, storefront, onOpen }: { applicatio
   }, [applicationId, attempt, wishlistVersion]);
   if (items?.length === 0 && !selection && !error) return null;
   const promotion = Object.values(storefront?.promotions ?? {})[0];
-  return <section><header><h2>{t("WDdlUb")}</h2><Button variant="link" onClick={onOpen}>{t("budhsM")}</Button></header>
-    {promotion?.flavor === "nitro" && promotionActive(promotion) && promotion.storefront?.header_text && <div className="gameCommercePromotion"><TagIcon width={20} height={20} />{promotion.storefront.header_text}</div>}
-    {error ? <div role="alert">{error}<Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button></div> : !items || !storefront ? <Spinner /> :
-      <div className="gameCommerceGrid" role="group" aria-label={t("kocF+6")}>{items.map((sku) => <ProductCard key={sku.id} storefront={storefront} skuId={sku.id} onOpen={(skuId) => setSelection({ skuId })} />)}</div>}
+  if (!error && (!items || !storefront)) return <ProfileShelfSkeleton titleWidth={172} viewAll count={4} item={<ProductCardSkeleton />} />;
+  return <ProfileShelf title={t("WDdlUb")} onViewAll={onOpen}>
+    {promotion?.flavor === "nitro" && promotionActive(promotion) && promotion.storefront?.header_text && <PromotionText className="gameCommerceOverviewBanner" promotion={promotion} />}
+    {error ? <div role="alert">{error}<Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button></div> : storefront &&
+      <div className="gameCommerceShelf"><ShelfList title={t("kocF+6")}>{items?.map((sku) => <ProductCard key={sku.id} storefront={storefront} skuId={sku.id} onOpen={(skuId, action) => setSelection({ skuId, action })} />)}</ShelfList></div>}
     {selection && storefront && <ProductDialog storefront={storefront} selection={selection} select={setSelection} />}
-  </section>;
+  </ProfileShelf>;
 }
 function LegacyCollection({ collectionId, onClose }: { collectionId: string; onClose: () => void }) {
   const [products, setProducts] = useState<ShopProduct[]>();
@@ -248,9 +230,15 @@ function LegacyCollection({ collectionId, onClose }: { collectionId: string; onC
     return () => { active = false; };
   }, [collectionId, attempt]);
   if (products?.length === 0) return null;
-  return <section><header><h2>{t("5DYPT8")}</h2><Button variant="link" onClick={() => { onClose(); navigate("/shop?tab=catalog"); }}>{t("budhsM")}</Button></header>
-    {error ? <div role="alert">{error}<Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button></div> : !products ? <Spinner /> :
-      <div className="gameCommerceGrid">{products.map((product) => <button key={product.sku_id} className="gameCommerceProduct wc-focus-ring" onClick={() => setSelection(product)}><ShopPreview product={product} active={false} /><strong>{product.name}</strong></button>)}</div>}
+  if (!error && !products) return <ProfileShelfSkeleton titleWidth={118} viewAll count={5} item={<Placeholder className="gameCommerceCollectible" />} />;
+  return <ProfileShelf title={t("5DYPT8")} onViewAll={() => { onClose(); navigate("/shop?tab=catalog"); }}>
+    {error ? <div role="alert">{error}<Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button></div> :
+      <ShelfList title={t("5DYPT8")}>{products?.map((product) => <Collectible key={product.sku_id} product={product} onOpen={() => setSelection(product)} />)}</ShelfList>}
     {selection && <Modal title={selection.name} onClose={() => setSelection(undefined)}><ShopPreview product={selection} active /><p>{selection.summary}</p><ShopPurchaseActions product={selection} /></Modal>}
-  </section>;
+  </ProfileShelf>;
+}
+function Collectible({ product, onOpen }: { product: ShopProduct; onOpen: () => void }) {
+  const [active, setActive] = useState(false);
+  return <button type="button" className="gameCommerceCollectible wc-focus-ring" aria-label={product.name} onClick={onOpen} onFocus={() => setActive(true)} onBlur={() => setActive(false)}
+    onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)}><ShopPreview product={product} active={active} /></button>;
 }

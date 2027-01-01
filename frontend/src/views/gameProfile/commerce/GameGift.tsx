@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Text } from "@/components/common";
+import { Text, TextButton } from "@/components/common";
 import { t } from "@/i18n";
 import { navigate } from "@/router";
 import { GiftStep } from "@/screens/AppShell/shopCheckout/GiftCustomization";
@@ -26,10 +26,10 @@ function Item({ applicationId, sku, pricing, onClose }: Omit<Props, "recipientId
       </div>
     </div>
     {(own?.amount !== price?.amount || own?.currency !== price?.currency) && <InlineNotice type="info">{t("lORYb6")}</InlineNotice>}
-    <Button variant="link" className="shopGiftView" onClick={() => {
+    <TextButton textVariant="body-sm/medium" className="shopGiftView" onClick={() => {
       onClose();
       navigate(`/shop?tab=game-shops&applicationId=${applicationId}&skuId=${sku.id}`);
-    }}>{t("ImioFL")}</Button>
+    }}>{t("ImioFL")}</TextButton>
   </>;
 }
 

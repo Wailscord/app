@@ -1,0 +1,9 @@
+.up-upsell { background: var(--user-profile-overlay-background); border: 1px solid var(--border-muted); border-radius: var(--radius-sm); display: flex; flex-direction: column; flex-shrink: 0; gap: var(--space-16); padding: var(--space-16); }
+.up-upsell[data-nitro] { background: linear-gradient(110deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)), var(--user-profile-overlay-background); }
+.up-upsell > div { align-items: center; display: flex; gap: var(--space-8); justify-content: space-between; }
+.up-upsell > div > .button { flex: 1; min-width: 0; }
+.up-upsellClose { background: none; color: var(--interactive-text-default); cursor: pointer; display: flex; flex: none; padding: 0; }
+.up-upsellClose:hover { color: var(--interactive-text-hover); }
+.up-privacyNotice { align-items: flex-start; background: var(--background-feedback-mod-info); border: 1px solid var(--icon-feedback-info); border-radius: var(--radius-sm); display: flex; padding: var(--space-12); }
+.up-privacyNotice > :first-child { flex: 1; }
+.up-upsell .button.sm.hasText .buttonChildrenWrapper { padding-inline: 5px; }

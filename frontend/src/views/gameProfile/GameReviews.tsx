@@ -4,6 +4,7 @@ import type { GameRecord } from "@/discord/games";
 import { getLocale, t, useLocale, type MessageKey } from "@/i18n";
 import { SteamNeutralIcon } from "@/icons";
 import { proxied } from "@/platform/native";
+import { SectionTitle } from "./ProfileShelf";
 import { openGameLink } from "./StoreButtons";
 import { showsOpenCritic, steamReviews, type SteamReview } from "./reviews";
 import { mobileStoreLink, steamStoreURL, type GameLink, type MobileStore } from "./storeLinks";
@@ -92,7 +93,7 @@ export function GameReviews({ game }: { game: GameRecord }) {
   const criticURL = showsOpenCritic(game, mobile.length) ? game.opencritic_url : undefined;
   if (!steam.length && !mobile.length && !criticURL) return null;
   return <section className="gameProfileSection" aria-label={t("GaAQXP")}>
-    <Text variant="body-md/medium" color="text-subtle">{t("GaAQXP")}</Text>
+    <SectionTitle>{t("GaAQXP")}</SectionTitle>
     <div className="gameProfileReviews">
       {steamURL && steam.map((review) => <SteamRow key={review.title} url={steamURL} review={review} />)}
       {mobile.map((review) => <MobileRow key={review.label} review={review} />)}

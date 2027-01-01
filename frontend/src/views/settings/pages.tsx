@@ -3,7 +3,7 @@ import { AccessibilityIcon, AngleBracketsIcon, BellIcon, BoostGemIcon, ClipsIcon
 import { t, type MessageKey } from "@/i18n";
 import { settingTitle } from "./renamed";
 import { canSyncForcedColors, type LocalPrefs } from "./prefs";
-import { availableKeybindActions, availablePresets, tabShortcuts } from "@/keybinds";
+import { availableKeybindActions } from "@/keybinds";
 import { refreshed } from "@/stores/copyRefresh";
 import { speechSupported } from "@/stores/speech";
 import { AppearancePage, AccessibilityPage, AdvancedPage } from "./Appearance";
@@ -14,6 +14,7 @@ import { AccountPage } from "./Account";
 import type { AgeSection } from "./AccountAgeGroup";
 import { PrivacyPage, MessagingPage, NotificationsPage, advancedNotificationTitles, alwaysReadTitle, mentionBadgeTitle } from "./Privacy";
 import { ActivityPrivacyPage } from "./ActivityPrivacy";
+import { FamilyCenterBadge } from "./FamilyCenterSummary";
 import { soundTitles } from "./SoundSettings";
 import { isDeveloperMode } from "@/stores/userSettings";
 import { BillingPage } from "./Billing";
@@ -24,6 +25,7 @@ import { LanguagePage, SystemPage, VoicePage } from "./Other";
 import { GamesPage } from "./GamesPage";
 import { WailscordPage, wailscordPage } from "./WailscordPage";
 import { startupCategory } from "./StartupSettings";
+import { shortcutLabels } from "./shortcutGroups";
 import { notificationAccessTerms } from "./NotificationAccess";
 import { isAndroid } from "@/platform/phone";
 import { ClipsPage } from "@/views/clips/ClipsPage";
@@ -35,9 +37,10 @@ export interface SettingsCategory {
   terms?: string[];
   controls?: string[];
   rowQuery?: string;
+  badge?: ComponentType;
 }
 export interface SettingsPage { id: string; label: string; icon: ComponentType<IconProps>; component: ComponentType; badge?: ComponentType; categories?: SettingsCategory[]; terms?: string[]; ext?: string; }
-export interface SettingsGroup { label?: string; pages: SettingsPage[]; }
+export interface SettingsGroup { label?: string; hideLabel?: boolean; pages: SettingsPage[]; }
 
 function titles(...keys: MessageKey[]) {
   return keys.map((key) => settingTitle(key));
@@ -63,13 +66,13 @@ function voiceCategories(soundmoji: boolean, rooms: boolean, drawing: boolean): 
   ];
 }
 
-function notificationCategories(showDowntime: boolean): SettingsCategory[] {
-  const overview = [...titles("/0WCll", "xSmFQG", "FSNIvs", "NjOMvh", "sQQgFj", "k51K1+", "G8NPz6", "xBLMhQ", "Wxj9Hp"), alwaysReadTitle];
+function notificationCategories(showDowntime: boolean, serverEvents: boolean, mentionColors: boolean): SettingsCategory[] {
+  const overview = [...titles("/0WCll", "xSmFQG", "FSNIvs", "NjOMvh", "sQQgFj", ...(serverEvents ? ["G8NPz6"] as const : []), "xBLMhQ", "Wxj9Hp"), alwaysReadTitle];
   if (showDowntime) overview.push(t("onrAy7"), t("z9h8Ym"));
   return [
     { id: "notifications-overview", label: t("/dp6yY"), controls: overview, terms: [...titles("hi4dSk"), ...(isAndroid ? notificationAccessTerms : [])] },
     { id: "sounds", label: t("LweOYy"), terms: titles("MMy+lm", "fgSHf8"), controls: soundTitles(false) },
-    { id: "badges", label: t("l6w3Vj"), controls: [...titles("VH8AIJ", "6qM+lz"), ...(isAndroid ? [] : [mentionBadgeTitle])] },
+    { id: "badges", label: t("l6w3Vj"), controls: [...titles("VH8AIJ", ...(mentionColors ? ["6qM+lz"] as const : [])), ...(isAndroid ? [] : [mentionBadgeTitle])] },
     { id: "email", label: t("w/qqKK"), controls: titles("B75+xe", "sxn7lR", "EkxXhe", "jNrkrM", "E8g1l8", "Ra9Pwk"), terms: ["email", "unsubscribe"] },
     { id: "notifications-advanced", label: t("31DySj"), terms: ["push timeout", "tts", "text-to-speech"], controls: advancedNotificationTitles(speechSupported()) },
   ];
@@ -84,7 +87,7 @@ function accountCategories(ageSection: AgeSection): SettingsCategory[] {
       terms: ["MFA", "2FA", "logged in devices", ...titles("IBq4Y3", "NIFmCJ", "RumMFo", "fC9qV0", "y7SXYX", "LLS19o", "xx1MWc", "lSWsrd")] },
     { id: "account-standing", label: t(statusLayout ? "GI2mea" : "16r9jm"),
       terms: [...titles("16r9jm", "GI2mea", "XJ2YVR", "SzGV0g"), "violations", ...(statusLayout ? ageTerms : [])] },
-    { id: "family-center", label: t("RZqaJn"), terms: titles("bdBmqy", "gVWG+6", "ahKIJO", "8SLtqb", "IcMQUP", "n8wrn/") },
+    { id: "family-center", label: t("RZqaJn"), badge: FamilyCenterBadge, terms: titles("bdBmqy", "gVWG+6", "ahKIJO", "8SLtqb", "IcMQUP", "n8wrn/") },
     { id: "account-removal", label: "Account Removal", controls: titles("p/Tjtp", "gIpzR+"), terms: titles("jf5GGb", "8lQ2rR") },
   ];
 }
@@ -120,11 +123,20 @@ function accessibilityCategories(hdr: boolean, cursor: boolean): SettingsCategor
   ];
 }
 
+function clipCategories(): SettingsCategory[] {
+  return [
+    { id: "clip-capture", label: t("rWKv+e"), terms: titles("h8rgrK", "pf54EU", "QyB/jK", "s52pju") },
+    { id: "clip-quality", label: t("TGwzMe"), terms: titles("OgfUio", "2wScL1", "aFudZJ", "8bZyov", "3zwNf6") },
+    { id: "clip-storage", label: t("0Q+pdZ"), terms: titles("s4773E", "svjwGh", "6AJPpT") },
+    { id: "clip-gallery", label: t("5pE8FG"), terms: titles("MXaLEM", "WH/V85", "AGDDkH") },
+  ];
+}
+
 export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSection, hasLibrary: boolean, showClips: boolean,
   pickerFormat: LocalPrefs["expressionPickerFormat"] | undefined, typingIndicator: boolean, soundmoji: boolean, safetyAlerts: boolean, tabs: boolean, sticky: boolean, rooms: boolean, drawing: boolean,
-  hdr: boolean, cursor: boolean, topics: boolean, system: { gameMode: boolean; labs: boolean; party: boolean }): SettingsGroup[] {
+  hdr: boolean, cursor: boolean, topics: boolean, system: { gameMode: boolean; labs: boolean; party: boolean; serverEvents: boolean; mentionColors: boolean }): SettingsGroup[] {
   return [
-    { label: t("ShSTDe"), pages: [
+    { label: t("ShSTDe"), hideLabel: true, pages: [
       { id: "account", label: t("ldCE/p"), icon: UserIcon, component: AccountPage, terms: ["my account"], categories: accountCategories(ageSection) },
       { id: "data-privacy", label: t("OAuOHD"), icon: ShieldLockIcon, component: PrivacyPage, categories: [
         { id: "data-usage", label: t("QDAriI"), controls: [...titles("D60Gfj", "XuADY2", "MNKzyg", ...(topics ? [] : ["sJYh5t"] as const), "AGDDkH", "qfFFos"), ...(topics ? [] : titles("CyLYKZ", "VkS7Yd")), "Use data to improve message filtering"] },
@@ -140,7 +152,7 @@ export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSecti
         { id: "connected-games", label: t("YpCiMt"), terms: titles("RyvebU", "WhdCGP", "T+nevN") },
         { id: "ignore-block", label: t("+Iryf3"), terms: titles("PFOUKW", "93ZDWE") },
       ] },
-      { id: "notifications", label: t("HcoRu0"), icon: BellIcon, component: NotificationsPage, categories: notificationCategories(showDowntime) },
+      { id: "notifications", label: t("HcoRu0"), icon: BellIcon, component: NotificationsPage, categories: notificationCategories(showDowntime, system.serverEvents, system.mentionColors) },
     ] },
     { label: t("oeUm2s"), pages: [
       { id: "nitro", label: t("Ipxkog"), icon: NitroWheelIcon, component: BillingPage },
@@ -168,7 +180,7 @@ export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSecti
       { id: "system", label: t("VJ/qKo"), icon: KeyboardIcon, component: SystemPage, terms: ["startup", "keyboard"], categories: [
         ...(isAndroid ? [] : [startupCategory()]),
         { id: "keybinds", label: t("069nVT"), terms: availableKeybindActions(tabs).map((action) => action.label) },
-        { id: "default-keybinds", label: t("Lz5KHI"), controls: [...availablePresets(tabs).map((binding) => binding.label), ...(tabs ? tabShortcuts.map((item) => t(item.label)) : [])] },
+        { id: "default-keybinds", label: t("Lz5KHI"), controls: shortcutLabels(tabs) },
         ...(system.gameMode ? [{ id: "game-mode", label: t("QG0axY"), controls: titles("rea2Ar") }] : []),
         ...(system.labs ? [{ id: "discord-labs", label: t("vErq21"), terms: titles("MyLuM+", "QXv0ze", "3WQXBU") }] : []),
       ] },
@@ -176,13 +188,7 @@ export function clientSettingsGroups(showDowntime: boolean, ageSection: AgeSecti
     ] },
     { label: t("BA9200"), pages: [
       ...(isAndroid ? [] : [{ id: "registered-games", label: t("AVDyEj"), icon: GameControllerIcon, component: GamesPage, categories: [{ id: "current-game", label: t("MY9/Oe") }, { id: "added-games", label: t("jCOdvx") }] }]),
-      ...(showClips ? [{ id: "clips", label: t("z2jK6X"), icon: ClipsIcon, component: ClipsPage, categories: [
-        { id: "clip-capture", label: t("rWKv+e"), terms: titles("h8rgrK", "pf54EU", "QyB/jK", "s52pju") },
-        { id: "clip-quality", label: t("TGwzMe"), terms: titles("OgfUio", "2wScL1", "aFudZJ", "8bZyov", "3zwNf6") },
-        { id: "clip-storage", label: t("0Q+pdZ"), terms: titles("s4773E", "svjwGh", "6AJPpT") },
-        { id: "clip-gallery", label: t("U+rQfW"), terms: titles("MXaLEM", "WH/V85") },
-        { id: "clip-privacy", label: t("rPREPG"), terms: titles("AGDDkH") },
-      ] }] : []),
+      ...(showClips ? [{ id: "clips", label: t("z2jK6X"), icon: ClipsIcon, component: ClipsPage, categories: clipCategories() }] : []),
       { id: "activity-privacy", label: t("Cq98yL"), icon: UserPlatformIcon, component: ActivityPrivacyPage, categories: [
         { id: "activity-sharing", label: t("WmsPis"), controls: [...titles("WhdCGP", "A0FVCV", "9l5u6A"), "Share your recent game activity"], terms: titles("8ka8li") },
         { id: "activity-where", label: t("bwqjL9"), controls: titles("/LHVbt") },

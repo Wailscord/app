@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { Anchor, Button, Popout, Select, Text, TextBadge, Tooltip } from "@/components/common";
+import { Anchor, Button, Popout, Select, Text, TextBadge, TextButton, Tooltip } from "@/components/common";
 import { canStyleTyping, defaultTypingStyle, extraTypingPresets, type TypingEmoji, type TypingStyle } from "@/discord/typingStyle";
 import {
   DiceIcon, NitroWheelIcon, PlusLargeIcon, RetryIcon, type IconProps,
@@ -120,7 +120,7 @@ function StylePreview({ name, style, entitled, reset, surprise }: {
       <Text className="typingStyleUpsellText" variant="body-sm/medium" color="text-strong">{t("2Fj3+5")}</Text>
       <div className="typingStyleActions">
         {dice}
-        <Button className="typingStyleNitro" size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("hIVbiP")}</Button>
+        <Button variant="expressive" size="small" icon={NitroWheelIcon} onClick={openNitroPurchase}>{t("hIVbiP")}</Button>
       </div>
     </div>}
   </div>;
@@ -181,7 +181,7 @@ export function TypingStyleEditor() {
         {failed && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("84MExs")}</Text>}
       </div>
       <StyleControl title={t("l8CZ7+")} description={t("DZ5my8")} action={filled &&
-        <button type="button" className="typingStyleReset anchor anchorUnderlineOnHover body-sm/normal wc-focus-ring" aria-label={t("2TomgB")} onClick={resetEmojis}>{t("UnIf+S")}</button>}>
+        <span className="typingStyleReset"><TextButton textVariant="body-sm/normal" aria-label={t("2TomgB")} onClick={resetEmojis}>{t("UnIf+S")}</TextButton></span>}>
         {placeholders.map((icon, index) => <EmojiSlot key={index} index={index} firstSlot={firstSlot}
           emoji={style.emojis[index]} placeholder={icon} onSelect={(picked) => select(index, picked)} />)}
       </StyleControl>

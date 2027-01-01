@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Avatar, Button, Heading, Modal, Spinner, Text } from "@/components/common";
+import { Avatar, Heading, Modal, Spinner, Text } from "@/components/common";
 import type { AccountStanding, StandingLevel, Violation } from "@/discord/accountStanding";
 import { t, tx } from "@/i18n";
 import { ChevronLargeRightIcon, ChevronSmallDownIcon, CircleCheckIcon, CircleErrorIcon, CircleQuestionIcon, CircleXIcon, TrophyIcon, WarningIcon } from "@/icons";
@@ -13,7 +13,7 @@ import { AccountAgeGroup, AccountAgeNotice, useAgeSection } from "./AccountAgeGr
 import { policyLinks, StandingViolation, violationTitle } from "./StandingViolation";
 import { useSettingsNavigation } from "./navigation";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { Category, ControlItem, Panel } from "./ui";
+import { Category, ControlItem, IconDecoration, InlineNotice, Panel } from "./ui";
 import "./accountStanding.css";
 
 const levels = [100, 200, 300, 400, 500] as const;
@@ -23,6 +23,14 @@ const status = {
   300: { label: "WBtMHf", title: "crzE2X", description: "T/Ufh9", Icon: CircleErrorIcon, color: "var(--orange-345)" },
   400: { label: "7f+4Lg", title: "XRNVzO", description: "hbH+9S", Icon: CircleErrorIcon, color: "var(--icon-feedback-critical)" },
   500: { label: "0OONGB", title: "MExFkz", description: "2liUvt", Icon: CircleXIcon, color: "var(--icon-muted)" },
+} as const;
+
+const decorations = {
+  100: { color: "var(--icon-feedback-positive)", background: "var(--background-feedback-mod-positive)" },
+  200: { color: "var(--icon-feedback-warning)", background: "var(--background-feedback-mod-warning)" },
+  300: { color: "var(--orange-345)", background: "var(--opacity-orange-12)" },
+  400: { color: "var(--icon-feedback-critical)", background: "var(--background-feedback-mod-critical)" },
+  500: { color: "var(--icon-muted)", background: undefined },
 } as const;
 
 function useStanding(load = fetchAccountStanding) {
@@ -50,9 +58,11 @@ function SummaryRow() {
   const current = report && status[report.state];
   const Icon = !current ? CircleQuestionIcon : report.state === 200 || report.state === 300 ? WarningIcon : current.Icon;
   return <ControlItem role="link" title={t(refreshed("16r9jm", "0r8iD3"))} onClick={() => navigate("account", null, "account-standing")}
-    leading={<span className="settingsIconDecoration standingIcon" style={{ color: current?.color }}><Icon size="sm" color="currentColor" /></span>}
+    leading={<IconDecoration icon={Icon} {...(current ? decorations[report.state] : { color: "var(--icon-muted)" })} />}
     description={current ? tx(current.description, policyLinks) : t(report === null ? "TDRvqs" : "9m2Bkk")}
-    trailing={<span className="standingSummary">{current ? t(current.label) : report === null ? t("R1AN4F") : t("ZTNur7")}<ChevronLargeRightIcon size="md" /></span>} />;
+    trailing={<div className="settingsNavigatorTrailing">
+      <Text variant="body-md/medium">{current ? t(current.label) : t(report === null ? "R1AN4F" : "ZTNur7")}</Text><ChevronLargeRightIcon size="md" color="var(--interactive-icon-default)" />
+    </div>} />;
 }
 
 export function AccountStandingSummary() {
@@ -71,7 +81,7 @@ function Health({ level }: { level: StandingLevel }) {
   const user = useCurrentUser();
   const { color, title, description, Icon } = status[level];
   return <div className="standingHealth">
-    {user && <Avatar size={80} aria-hidden src={userAvatarURL(user)} />}
+    {user && <div className="standingAvatar"><Avatar size={80} aria-hidden src={userAvatarURL(user)} /></div>}
     <div className="standingStatus">
       <Heading variant="heading-lg/medium">{tx(title, { hook: (children, key) => <strong key={key} style={{ color }}>{children}</strong> })}</Heading>
       <Text variant="body-sm/normal">{tx(description, policyLinks)}</Text>
@@ -93,7 +103,7 @@ function ViolationGroup({ expired = false, items, now, show }: { expired?: boole
     <button type="button" className="standingGroupToggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
       <span className="standingGroupIcon"><WarningIcon size="md" color={expired ? "var(--icon-muted)" : "var(--interactive-text-active)"} /></span>
       <span className="standingGroupTitle">
-        <Text variant="heading-md/medium" color="text-strong">{t(expired ? "fZAHBT" : "IeV2oY", { count: String(items.length) })}</Text>
+        <Text variant="heading-sm/semibold" color="text-default">{t(expired ? "fZAHBT" : "IeV2oY", { count: String(items.length) })}</Text>
         <Text variant="body-sm/normal" color="text-muted">{t(expired ? "SzGV0g" : "XJ2YVR")}</Text>
       </span>
       <ChevronSmallDownIcon size="sm" />
@@ -145,9 +155,7 @@ export function StandingNoticeDetail({ id, onClose }: { id: string; onClose(): v
     onSubmitted={() => setSubmitted(true)} refresh={refresh} onClose={onClose} />;
   return <Modal title={t("16r9jm")} onClose={onClose} size="small">
     {report === undefined ? <Spinner type="spinningCircle" aria-label={t("9m2Bkk")} /> :
-      <div className="accountNotice critical" role="alert">
-        <CircleErrorIcon size="md" /><Text>{t("TDRvqs")}</Text><Button size="small" variant="secondary" onClick={refresh}>{t("R1AN4F")}</Button>
-      </div>}
+      <InlineNotice type="critical" role="alert" action={{ text: t("R1AN4F"), onClick: refresh }}>{t("TDRvqs")}</InlineNotice>}
   </Modal>;
 }
 
@@ -159,9 +167,7 @@ export function StandingPanel({ load, revision = 0 }: { load?: () => Promise<Acc
     refresh();
   }
   if (report === undefined) return <Spinner type="spinningCircle" aria-label={t("9m2Bkk")} />;
-  if (report === null) return <div className="accountNotice critical" role="alert">
-    <CircleErrorIcon size="md" /><Text>{t("TDRvqs")}</Text><Button size="small" variant="secondary" onClick={refresh}>{t("R1AN4F")}</Button>
-  </div>;
+  if (report === null) return <InlineNotice type="critical" role="alert" action={{ text: t("R1AN4F"), onClick: refresh }}>{t("TDRvqs")}</InlineNotice>;
   return <Report standing={report} refresh={refresh} />;
 }
 

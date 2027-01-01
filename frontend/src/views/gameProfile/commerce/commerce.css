@@ -1,4 +1,90 @@
-.gameCommerceTabLabel{display:inline-flex;align-items:center;gap:4px;min-height:24px}.gameCommercePromotionTag{color:var(--text-feedback-positive);margin-right:4px}.gameCommerceStorefront{position:relative;flex:1;width:100%;overflow:auto;min-height:0;box-sizing:border-box;background:var(--background-base-lowest);isolation:isolate}.gameCommerceBackground{position:absolute;inset:0 0 auto;width:100%;max-height:380px;object-fit:cover;z-index:-1;mask-image:linear-gradient(#000,transparent)}.gameCommerceCatalog{padding:24px;display:grid;gap:24px}.gameCommerceCatalog section>h2{font-size:20px;margin:0 0 16px}.gameCommerceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}.gameCommerceProduct{display:flex;flex-direction:column;text-align:left;background:var(--background-surface-high);border:0;border-radius:12px;overflow:hidden;padding:0;color:var(--text-default);font:inherit;cursor:pointer;min-width:0;transition:background .15s}.gameCommerceProduct:hover{background:var(--background-mod-subtle)}.gameCommerceProduct>strong{padding:12px 16px}.gameCommerceItemImage{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:var(--background-base-lower)}.gameCommerceItemNoImage{background:var(--background-surface-higher)}.gameCommerceProductInfo{display:grid;gap:8px;padding:16px}.gameCommerceProductInfo>strong{font-size:18px}.gameCommerceProductInfo>span{font-size:14px;color:var(--text-subtle)}.gameCommerceProductInfo>.gameCommerceItemPromotion{color:var(--text-feedback-positive)}.gameCommercePromotion{display:flex;align-items:center;gap:8px;background:var(--background-feedback-positive);color:var(--text-default);padding:16px 24px}.gameCommerceState,.gameCommerceProductState{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;min-height:180px}.gameCommerceButtons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}.gameCommerceLegal{display:grid;gap:12px;margin-top:16px;font-size:12px;line-height:1.5;color:var(--text-subtle)}.gameCommerceLegal p{margin:0}.gameCommerceOverview{display:grid;gap:24px}.gameCommerceOverview>section>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.gameCommerceOverview h2{font-size:16px;margin:0}.gameCommerceBalanceMenu{display:grid;gap:12px;width:280px;padding:24px;border-radius:12px;background:var(--background-surface-high);box-shadow:var(--shadow-high);color:var(--text-default)}.gameCommerceBalanceMenu>strong{font-size:32px}.gameCommerceBalanceMenu>span{color:var(--text-subtle)}@media(max-width:600px){.gameCommerceCatalog{padding:16px}.gameCommerceGrid{gap:12px}}
+.gameCommerceTabLabel{display:inline-flex;align-items:center;gap:4px;min-height:24px}.gameCommercePromotionTag{color:var(--text-feedback-positive);margin-right:4px}
+.gameCommerceStorefront { position: relative; flex: 1; width: 100%; min-height: 0; isolation: isolate; }
+.gameCommerceContent { position: relative; min-height: 100%; }
+.gameCommerceBackground { position: absolute; inset: 0; z-index: -1; max-height: 550px; background: top / cover no-repeat; opacity: .5; mask-image: linear-gradient(180deg, #000 0, transparent 485px); }
+.gameCommerceBackground[data-hero] { bottom: auto; height: 350px; opacity: 1; mask-image: linear-gradient(180deg, rgb(0 0 0 / 60%) 60%, rgb(0 0 0 / 40%) 80%, transparent); }
+.gameCommerceCatalog { max-width: 1056px; margin: 0 auto; padding: 24px; }
+.gameCommerceCatalog h2 { margin: 48px 0 0; }
+.gameCommerceGrid { display: grid; grid-auto-rows: 1fr; grid-template-columns: repeat(auto-fill, minmax(min(246px, 100%), 1fr)); gap: 24px; margin-top: 24px; }
+.gameCommerceGrid[data-size=medium] { grid-template-columns: repeat(auto-fit, minmax(246px, 516px)); }
+.gameCommerceGrid[data-size=wide] { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.gameCommerceCatalog [data-titled] > .gameCommerceGrid { margin-top: 12px; }
+
+.gameCommercePromotion { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; box-sizing: border-box; min-height: 52px; padding: 10px 24px; background: linear-gradient(90deg, var(--opacity-black-60), transparent 80%), var(--brand-500); color: var(--text-overlay-light); }
+.gameCommercePromotion[data-nitro] { background: linear-gradient(90deg, var(--expressive-gradient-nitro-pink-start), var(--expressive-gradient-nitro-pink-end)); color: var(--text-strong); }
+.gameCommercePromotion > svg { flex-shrink: 0; }
+.gameCommercePromotion.gameCommerceOverviewBanner { position: static; min-height: 0; margin-bottom: 4px; padding: 8px 12px; border-radius: var(--radius-sm); }
+.gameCommerceCountdown { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; flex-shrink: 0; }
+.gameCommerceCountdown[role=timer] > span { display: flex; align-items: center; gap: 4px; }
+.gameCommerceCountdown[role=timer] > span + span::before { content: ":"; font-weight: 600; color: var(--background-base-lowest); }
+.gameCommerceCountdown[role=timer] > span > span { width: 16px; padding: 4px 0; background: var(--background-base-lowest); border-radius: var(--radius-xs); text-align: center; }
+
+.gameCommerceCard { position: relative; display: grid; min-width: 0; }
+.gameCommerceCard:is(:hover, :focus-within) .up-heartHover { opacity: 1; pointer-events: auto; }
+.gameCommerceCard .gameCommerceCardHeart { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 1; padding: 0; border-width: 0; backdrop-filter: none; background: color-mix(in srgb, var(--black) 40%, transparent); }
+.gameCommerceCard .gameCommerceCardHeart:hover { background: color-mix(in srgb, var(--black) 60%, transparent); }
+.gameCard { position: relative; display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; width: 100%; height: 246px; min-width: 0; background: var(--background-base-low); border: 2px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.theme-dark .gameCard { background: var(--background-surface-high); }
+.gameCard[data-size=medium] { height: 270px; }
+.gameCard[data-size=wide] { height: auto; min-height: 246px; aspect-ratio: 1056 / 516; }
+.gameCardOpen { position: absolute; inset: 0; z-index: 1; padding: 0; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.gameCardOpen:disabled { cursor: not-allowed; }
+.gameCard:has(> .gameCardOpen[aria-pressed=false]:disabled) { opacity: .5; }
+.gameCard:has(> .gameCardOpen[aria-pressed=true]) { border-color: var(--brand-500); }
+.gameCardArt { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.gameCardArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gameCardBackground { transform: scale(1.1); }
+.gameCardTicket { position: absolute; inset: 0; display: grid; place-items: center; background: var(--brand-400); }
+.gameCardShade { position: absolute; inset-inline: 0; bottom: -25%; height: 100%; background: linear-gradient(to top, rgb(0 0 0 / 90%) 30%, transparent 80%); }
+.gameCard[data-size=wide] .gameCardShade { background: linear-gradient(0deg, rgb(0 0 0 / 90%) 10%, rgb(0 0 0 / 60%) 40%, transparent 90%); }
+.gameCardDetails { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 16px; background: none; pointer-events: none; }
+.gameCardTitle { position: relative; display: flex; gap: 4px; min-width: 0; }
+.gameCardTitle img { flex-shrink: 0; object-fit: contain; }
+.gameCardKind { position: absolute; bottom: 100%; inset-inline-start: 0; padding-bottom: 4px; }
+.gameCardDescription { display: flex; align-items: center; gap: 4px; min-height: 20px; }
+.gameCardPrice { display: flex; align-items: center; gap: 4px; }
+.gameCardNitroPrice { color: var(--text-feedback-positive); }
+.gameCardNitroPrice > s { align-self: end; }
+.gameCardReward { display: flex; align-items: center; gap: 4px; color: color-mix(in srgb, var(--white) 60%, transparent); }
+.gameCardDescription .orbOrFiat { color: var(--text-muted); font-weight: 500; }
+.gameCardDescription .orbOrFiat strong { color: var(--text-overlay-light); font-weight: 600; }
+.gameCardBadge { position: absolute; top: 16px; inset-inline-start: 16px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--badge-inverted-background); border: var(--badge-border-width) solid var(--badge-inverted-border); border-radius: var(--radius-round); color: var(--badge-inverted-text); filter: var(--shadow-medium-filter); text-transform: uppercase; pointer-events: none; }
+.gameCardBadge[data-exclusive] { background: var(--badge-primary-background); border-color: var(--badge-primary-border); color: var(--badge-primary-text); }
+.gameCardCheck { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; background: var(--control-overlay-primary-background-default); border-radius: var(--radius-sm); pointer-events: none; }
+.gameCardActions { position: absolute; inset-inline: 16px; bottom: 16px; z-index: 2; display: flex; gap: 8px; opacity: 0; transform: translateY(150%); }
+.gameCardActions > .button:first-child { flex: 1; min-width: 0; }
+.gameCard .gameCardHeart { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 2; padding: 0; border-width: 0; backdrop-filter: none; background: color-mix(in srgb, var(--black) 40%, transparent); }
+.gameCard .gameCardHeart:hover { background: color-mix(in srgb, var(--black) 60%, transparent); }
+.gameCard:is(:hover, :focus-within) .up-heartHover { opacity: 1; pointer-events: auto; }
+.gameCardActive { overflow: clip; }
+.gameCardActive:is(:hover, :has(:focus-visible)) { box-shadow: var(--shadow-border), var(--shadow-high); transform: scale(1.05); z-index: 1; }
+.gameCardActive[data-size=wide]:is(:hover, :has(:focus-visible)) { transform: scale(1.01); }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardActions { opacity: 1; transform: none; }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardDescription { opacity: 0; transform: translateY(50%); }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardTitle { transform: translateY(-100%); }
+.gameCardActive[data-short]:is(:hover, :has(:focus-visible)) .gameCardTitle { transform: translateY(-180%); }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardShade { transform: translateY(-15%); }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardBackground { transform: none; }
+.gameCardActive:is(:hover, :has(:focus-visible)) .gameCardImage { transform: scale(1.05); }
+.full-motion .gameCardActive { transition: transform .5s, box-shadow .5s; }
+.full-motion .gameCardActive :is(.gameCardTitle, .gameCardShade, .gameCardBackground, .gameCardImage) { transition: transform .5s; }
+.full-motion .gameCardActive .gameCardDescription { transition: opacity .25s, transform .25s; }
+.full-motion .gameCardActive .gameCardActions { transition: transform .5s, opacity .5s; }
+.reduce-motion .gameCardActive:is(:hover, :has(:focus-visible)) { transform: none; }
+.gameCardFlair:is(:hover, :has(:focus-visible)) { box-shadow: 0 0 12px 2px #b794ff; }
+.gameCard[data-loading] .gameCardDetails > span { width: 70%; height: 24px; background: var(--icon-muted); border-radius: var(--radius-xs); opacity: .1; }
+.gameCard[data-loading] .gameCardDetails > span + span { width: 40%; }
+.full-motion .gameCard[data-loading] { animation: gameCardPulse 2s ease-in-out infinite alternate; }
+@keyframes gameCardPulse { from, to { background: var(--background-base-lowest); } 30%, 70% { background: var(--background-base-low); } }
+.gameCardError { align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; }
+.phone .gameCardActive .gameCardActions { display: none; }
+.phone .gameCardActive .gameCardTitle, .phone .gameCardActive .gameCardDescription { opacity: 1; transform: none; }
+.gameProductCopy > .gameCard { height: 200px; flex: none; }
+
+.gameCommerceShelf .gameShelf-row > [role=listitem], .gameProfileShelfSkeletons > :has(> .gameCard) { flex: none; width: 246px; }
+.gameCommerceCollectible { display: block; box-sizing: border-box; width: 200px; height: 250px; padding: 0; background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; }
+button.gameCommerceCollectible { cursor: pointer; }
+.gameCommerceState{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;min-height:180px}.gameCommerceLegal{display:grid;gap:12px;margin-top:16px;font-size:12px;line-height:1.5;color:var(--text-subtle)}.gameCommerceLegal p{margin:0}.gameCommerceOverview{display:grid;gap:24px}.gameCommerceBalanceMenu{display:grid;gap:12px;width:280px;padding:24px;border-radius:12px;background:var(--background-surface-high);box-shadow:var(--shadow-high);color:var(--text-default)}.gameCommerceBalanceMenu>strong{font-size:32px}.gameCommerceBalanceMenu>span{color:var(--text-subtle)}
 .gameCommerceView{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;padding-top:var(--custom-top-nav-height,56px);box-sizing:border-box;background:var(--background-base-lowest)}
 .gameShop .gameCommerceView{padding-top:0}
 .gameShop h1{min-width:0;flex-shrink:1}
@@ -7,15 +93,7 @@
 .gameShopActions{margin-inline-start:auto;display:flex;align-items:center}
 .button.gameShopDevtools{margin-inline-start:var(--space-8);flex-shrink:0;background:var(--background-mod-subtle);color:var(--text-default);border:1px solid var(--border-muted);border-radius:var(--radius-sm);padding:0 var(--space-12);transition:background-color .1s ease}
 .button.gameShopDevtools:is(:active,:hover){background:var(--background-mod-normal)}
-.gameShopSelection{position:absolute;inset-block-start:12px;inset-inline-end:12px;display:grid;place-content:center;width:22px;height:22px;border-radius:var(--radius-xs);background:var(--background-surface-high);border:1px solid var(--border-strong)}
-.gameCommerceProduct[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--brand-500);outline:2px solid var(--brand-500)}
-.gameCommerceProduct[aria-pressed=true] .gameShopSelection{background:var(--brand-500);color:var(--white);border-color:transparent}
-.gameCommerceProduct[aria-pressed=false]:disabled{opacity:.5;cursor:not-allowed}
 @container (max-width:680px){.gameShopDevtools .buttonText{display:none}.gameProfileTabs.tabBar{gap:12px;overflow-x:auto}.gameShop header .tabBar{flex-shrink:1}}
-.gameCommerceCard{position:relative;display:grid;min-width:0}
-.gameCommerceCard:is(:hover,:focus-within) .up-heartHover{opacity:1;pointer-events:auto}
-.gameCommerceCard .gameCommerceCardHeart{position:absolute;inset-inline-end:8px;top:8px;z-index:1;padding:0;border-width:0;backdrop-filter:none;background:color-mix(in srgb,var(--black) 40%,transparent)}
-.gameCommerceCard .gameCommerceCardHeart:hover{background:color-mix(in srgb,var(--black) 60%,transparent)}
 
 .modalContainer.gameProductModal { width:1075px;max-width:100%;height:560px;overflow:hidden }
 .gameProductModal :is(.modalScroller,.modalBody,.modalBodyInner) { height:100%;min-height:0;padding:0 }
@@ -40,7 +118,6 @@
 .gameProductCopy { flex:1;overflow-y:auto;scrollbar-width:none;padding:24px }
 .gameProductCopy::before,.gameProductCopy::after { content:"";flex:1 }
 .gameProductCopy > * { flex:none }
-.gameProductCopy > .gameCommerceProduct { width:100% }
 .gameBundle { padding-block-start:16px }
 .gameBundleGrid { display:flex;flex-wrap:wrap;gap:10px }
 .gameBundleGrid button { box-sizing:border-box;width:48px;height:48px;overflow:hidden;cursor:pointer;background:var(--background-mod-subtle);padding:0;border:0;border-radius:var(--radius-sm) }
@@ -93,10 +170,16 @@ button.gameOfferBanner:hover { filter:brightness(1.12) }
 .gameCommerceReceipt{position:relative;background-image:linear-gradient(180deg,hsl(var(--illo-purple-40-hsl)/.24),transparent 280px)}.gameCommerceReceipt .modalHeader{position:absolute;inset:8px 0 auto;z-index:1;pointer-events:none}.gameCommerceReceipt .modalHeaderTrailing{pointer-events:auto}.gameCommerceReceipt .modalHeaderMain{min-height:24px}.gameCommerceReceipt .modalBodyInner{padding-top:32px}.gameCommerceReceiptContent{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}.gameCommerceReceiptContent h2{margin:0;font-size:24px;font-weight:600;line-height:1.25;color:var(--text-strong)}.gameCommerceReceiptContent p{margin:0;color:var(--text-subtle);font-size:16px;line-height:1.5}.gameCommerceGiftReceipt{background-image:none}.gameCommerceGiftReceipt h2{font-size:20px}.gameCommerceReceiptGraphic{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:6/4;overflow:hidden;border-radius:8px}.gameCommerceReceiptGraphic>img{grid-area:1/1;width:100%;height:100%;object-fit:contain}.gameCommerceReceiptGraphic>.gameCommerceReceiptBackground{position:absolute;inset:0;object-fit:cover;z-index:-1}.gameCommerceReceiptGraphic>.shop-art{width:100%;height:100%;aspect-ratio:inherit}.gameCommerceReceiptGraphic-0,.gameCommerceReceiptGraphic-2,.gameCommerceReceiptGraphic-1000{aspect-ratio:16/9}.gameCommerceReceiptGraphic .shop-plate{width:100%}.gameCommerceReceiptWarning{display:flex;align-items:center;gap:12px;align-self:stretch;border-radius:8px;padding:12px;background:var(--background-feedback-mod-warning);color:var(--text-strong);font-size:14px;text-align:left}.gameCommerceReceiptWarning>svg{flex-shrink:0}.gameCommerceReceiptContent .gameCommerceReceiptWarningText{color:var(--text-feedback-warning)}.gameCommerceReceiptContent .gameCommerceReceiptGameHint{color:var(--text-feedback-positive)}.gameCommerceReceiptContent .gameCommerceReceiptDeadline{font-size:12px;text-align:left}.gameCommerceReceipt .modalActionBarTrailing{width:100%}.gameCommerceReceiptActions{display:flex;gap:8px;width:100%}.gameCommerceReceiptActions>button{flex:1;min-width:0}.gameCommerceGiftLink{display:grid;gap:8px;width:100%;text-align:left}.gameCommerceGiftLink>span{font-size:12px;font-weight:600}.gameCommerceGiftLink>label{display:grid;gap:8px;font-size:14px;font-weight:600}.gameCommerceGiftLink>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:8px;background:var(--background-base-lowest)}.gameCommerceGiftLink a{overflow-wrap:anywhere}.gameCommerceGiftLink>p{font-size:12px}
 .gameCommerceDelivered { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-.gameCommerceChip { padding: 2px 6px; border-radius: 8px; background: var(--brand-500); color: var(--white); font-size: 12px; font-weight: 600; line-height: 16px; }
-.gameCommerceChip[data-deadline] { position: absolute; inset-inline-start: 8px; top: 8px; background: rgb(0 0 0 / 70%); }
-.gameCommerceOrbs { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
 .orbOrFiat strong { font-weight: 600; color: var(--text-strong); }
 .orbOrFiat svg { vertical-align: -2px; }
-.checkoutPromotion { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--background-mod-subtle); }
+.checkoutPromotion { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--radius-md); background: var(--background-mod-subtle); }
 .checkoutNitroPrice { display: inline-flex; align-items: center; gap: 4px; }
+.checkoutReward { background: var(--background-feedback-mod-positive); color: var(--text-feedback-positive); }
+.gameCommerceReceiptStatus { align-self: stretch; text-align: start; }
+.gameCommerceReceiptLinked { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--background-surface-highest); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.gameCommerceReceiptLinked > span { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--icon-feedback-positive); color: var(--badge-primary-text); }
+.gameCommerceReceiptLinked > :last-child { margin-inline-start: auto; }
+.checkoutReview.gameOrbsReview { gap: 24px; }
+.checkoutReview .gameCommerceLegal { margin-top: -4px; }
+.gameCheckout .modalActionBarTrailing { justify-content: flex-end; }
+.gameCheckout .fullWidthGroup.modalActionBarTrailing > :is(.button.hasText, span) { flex: none; }

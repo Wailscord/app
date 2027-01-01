@@ -3,7 +3,7 @@ import { RowQuery, useSettingVisible, VisibleCategories } from "./search";
 import { t } from "@/i18n";
 import { FEEDBACK_LABELS } from "@/components/common/Notice";
 import { Button, Field, RadioGroup, Scroller, Select, Slider, Switch, Text, Heading, useFieldIds, useSettledChange, cx, type ButtonVariant, type RadioOption, type SelectOption } from "@/components/common";
-import { ChevronLargeRightIcon, CircleInformationIcon, WarningIcon, type IconProps } from "@/icons";
+import { ChevronLargeRightIcon, ChevronLargeUpIcon, CircleErrorIcon, CircleInformationIcon, WarningIcon, XSmallIcon, type IconProps } from "@/icons";
 import "./ui.css";
 
 export function Panel({ children, decoration, sticky = false }: { children: ReactNode; decoration?: ReactNode; sticky?: boolean }) {
@@ -31,10 +31,11 @@ export interface CategoryProps {
   title?: ReactNode;
   subtitle?: ReactNode;
   badge?: ReactNode;
+  decoration?: ReactNode;
   children?: ReactNode;
 }
 
-export function Category({ id, title, subtitle, badge, children }: CategoryProps) {
+export function Category({ id, title, subtitle, badge, decoration, children }: CategoryProps) {
   const visible = useContext(VisibleCategories);
   const category = visible?.find((item) => item.id === id);
   if (visible && id && !category) return null;
@@ -42,17 +43,20 @@ export function Category({ id, title, subtitle, badge, children }: CategoryProps
     <RowQuery value={category?.rowQuery ?? ""}>
       {title != null && (
         <div className="settingsCategoryHeader" data-settings-category-key={id}>
-          <div className="settingsCategoryTitleRow">
-            <Heading variant="heading-xl/medium" color="text-strong">
-              {title}
-            </Heading>
-            {badge}
+          <div className="settingsCategoryHeading">
+            <div className="settingsCategoryTitleRow">
+              <Heading variant="heading-xl/medium" color="text-strong">
+                {title}
+              </Heading>
+              {badge}
+            </div>
+            {subtitle != null && (
+              <Text variant="body-sm/normal" color="text-subtle">
+                {subtitle}
+              </Text>
+            )}
           </div>
-          {subtitle != null && (
-            <Text variant="body-sm/normal" color="text-subtle">
-              {subtitle}
-            </Text>
-          )}
+          {decoration}
         </div>
       )}
       <div className="settingsStack" data-settings-category-key={title == null ? id : undefined}>{children}</div>
@@ -123,7 +127,7 @@ export function RadioSetting<V extends string>({ title, badge, subtitle, value, 
   const ids = useFieldIds();
   return (
     <SettingRow title={title}>
-      <Field ids={ids} label={badge ? <span className="settingsTitleBadge">{title}{badge}</span> : title} description={subtitle} disabled={disabled}>
+      <Field ids={ids} label={badge ? <span className="settingsBadgedLabel">{title}{badge}</span> : title} description={subtitle} disabled={disabled}>
         <RadioGroup options={options} value={value} onChange={onChange} disabled={disabled} aria-labelledby={ids.labelId} />
       </Field>
     </SettingRow>
@@ -135,36 +139,29 @@ export interface SliderSettingProps {
   subtitle?: ReactNode;
   value: number;
   markers: readonly number[];
+  defaultValue?: number;
   onChange: (value: number) => void;
   settle?: number;
   format: (value: number) => string;
+  formatMarker?: (value: number) => string | undefined;
   disabled?: boolean;
 }
 
-export function SliderSetting({ title, subtitle, value, markers, onChange, settle, format, disabled }: SliderSettingProps) {
+export function SliderSetting({ title, subtitle, value, markers, defaultValue, onChange, settle, format, formatMarker = format, disabled }: SliderSettingProps) {
   const ids = useFieldIds();
-  const saved = Math.max(0, markers.findIndex((m) => m >= value));
-  const change = (i: number) => onChange(markers[i] ?? value);
-  const settled = useSettledChange(saved, change, settle);
-  const slider = settle == null ? { value: saved, onChange: change } : settled;
-  const index = slider.value;
+  const settled = useSettledChange(value, onChange, settle);
+  const slider = settle == null ? { value, onChange } : settled;
   return (
     <SettingRow title={title}>
-      <Field ids={ids} label={title} description={subtitle} disabled={disabled} trailingHelper={<Text variant="body-sm/medium" color="text-default">{format(markers[index] ?? value)}</Text>}>
-        <Slider {...slider} min={0} max={markers.length - 1} step={1} disabled={disabled} aria-label={typeof title === "string" ? title : undefined} />
-        <div className="settingsSliderMarkers" aria-hidden>
-          {markers.map((m) => (
-            <Text key={m} tag="span" variant="body-xs/normal" color={m === markers[index] ? "text-strong" : "text-muted"}>
-              {format(m)}
-            </Text>
-          ))}
-        </div>
+      <Field ids={ids} label={title} description={subtitle} disabled={disabled}>
+        <Slider {...slider} id={ids.controlId} min={markers[0]} max={markers[markers.length - 1]} marks={markers.map((marker) => ({ value: marker, label: formatMarker(marker) }))}
+          snapToMarks defaultMark={defaultValue} formatValue={format} disabled={disabled} aria-labelledby={ids.labelId} aria-describedby={subtitle != null ? ids.descriptionId : undefined} />
       </Field>
     </SettingRow>
   );
 }
 
-export function FieldSet({ title, subtitle, children }: { title?: ReactNode; subtitle?: ReactNode; children: ReactNode }) {
+export function FieldSet({ title, subtitle, compact = false, children }: { title?: ReactNode; subtitle?: ReactNode; compact?: boolean; children: ReactNode }) {
   return (
     <fieldset className="settingsFieldSet">
       {title != null && (
@@ -177,10 +174,48 @@ export function FieldSet({ title, subtitle, children }: { title?: ReactNode; sub
           {subtitle}
         </Text>
       )}
-      <div className="settingsFieldSetBody" style={{ paddingTop: title != null ? 16 : 0 }}>
+      <div className={cx("settingsFieldSetBody", compact && "compact")} style={{ paddingTop: title != null ? 16 : 0 }}>
         {children}
       </div>
     </fieldset>
+  );
+}
+
+export function LabeledSection({ label, description, children }: { label: ReactNode; description?: ReactNode; children: ReactNode }) {
+  return (
+    <fieldset className="settingsLabeledSection">
+      <Text tag="legend" variant="body-lg/medium" color="text-strong">{label}</Text>
+      {description != null && <Text variant="body-sm/normal" color="text-default" className="settingsLabeledDescription">{description}</Text>}
+      {children}
+    </fieldset>
+  );
+}
+
+export function RelatedSettings({ children }: { children: ReactNode }) {
+  return (
+    <div className="settingsRelated">
+      <Heading variant="heading-sm/semibold" color="text-muted" className="settingsRelatedTitle">{t("rPREPG")}</Heading>
+      {children}
+    </div>
+  );
+}
+
+export function IconDecoration({ icon: Icon, color = "currentColor", background }: { icon: ComponentType<IconProps>; color?: string; background?: string }) {
+  return <span className="settingsIconDecoration" style={{ background }}><Icon size="md" color={color} /></span>;
+}
+
+export function Accordion({ title, subtitle, expanded, onToggle, divider = false, children }: {
+  title: string; subtitle?: ReactNode; expanded: boolean; onToggle(expanded: boolean): void; divider?: boolean; children: ReactNode;
+}) {
+  return (
+    <div className={cx("settingsAccordion", expanded && "expanded")}>
+      {divider && <div className="settingsDivider settingsAccordionDivider" role="separator" />}
+      <ControlItem title={title} aria-label={title} aria-expanded={expanded} description={expanded ? undefined : subtitle} onClick={() => onToggle(!expanded)}
+        trailing={<span className="settingsAccordionTrigger"><ChevronLargeUpIcon size="md" color="var(--icon-strong)" /></span>} />
+      <div className="settingsAccordionPanel" inert={!expanded}>
+        <div className="settingsAccordionContent"><div>{children}</div></div>
+      </div>
+    </div>
   );
 }
 
@@ -257,7 +292,7 @@ export function ButtonSetting({ title, subtitle, label, onClick, variant = "seco
       trailing={
         <div className="settingsTrailingRow">
           {trailingText != null && <Text variant="body-md/medium">{trailingText}</Text>}
-          <Button variant={variant} size="small" aria-label={ariaLabel} onClick={onClick} disabled={disabled}>
+          <Button variant={variant} aria-label={ariaLabel} onClick={onClick} disabled={disabled}>
             {label}
           </Button>
         </div>
@@ -266,16 +301,20 @@ export function ButtonSetting({ title, subtitle, label, onClick, variant = "seco
   );
 }
 
-export function NavigatorSetting({ title, subtitle, icon: Icon, trailingText, onClick }: {
-  title: ReactNode; subtitle?: ReactNode; icon?: ComponentType<IconProps>; trailingText?: string; onClick: () => void;
+export function NavigatorSetting({ title, subtitle, icon, iconColor, iconBackground, trailing, trailingText, onClick }: {
+  title: ReactNode; subtitle?: ReactNode; icon?: ComponentType<IconProps>; iconColor?: string; iconBackground?: string; trailing?: ReactNode; trailingText?: string; onClick: () => void;
 }) {
   return (
     <ControlItem
       role="link"
       title={title}
       description={subtitle}
-      leading={Icon != null ? <span className="settingsIconDecoration"><Icon size="sm" color="currentColor" /></span> : undefined}
-      trailing={<>{trailingText && <Text variant="body-md/medium">{trailingText}</Text>}<ChevronLargeRightIcon size="md" color="currentColor" /></>}
+      leading={icon != null ? <IconDecoration icon={icon} color={iconColor} background={iconBackground} /> : undefined}
+      trailing={<div className="settingsNavigatorTrailing">
+        {trailing}
+        {trailingText && <Text variant="body-md/medium">{trailingText}</Text>}
+        <ChevronLargeRightIcon size="md" color="var(--interactive-icon-default)" />
+      </div>}
       onClick={onClick}
     />
   );
@@ -295,13 +334,51 @@ export function Divider() {
   return <div className="settingsDivider" role="separator" />;
 }
 
-export function InlineNotice({ type = "info", action, children }: { type?: "info" | "warning"; action?: { text: string; onClick(): void }; children: ReactNode }) {
-  const Icon = type === "info" ? CircleInformationIcon : WarningIcon;
-  return <div className="settingsInlineNotice" data-type={type} role={type === "warning" ? "status" : "note"}>
-    <Icon size="sm" color={`var(--icon-feedback-${type})`} role="img" aria-label={t(FEEDBACK_LABELS[type])} />
-    <Text variant="body-sm/normal">{children}</Text>
-    {action && <Button size="small" variant="secondary" onClick={action.onClick}>{action.text}</Button>}
+interface NoticeAction { text: string; disabled?: boolean; onClick(): void }
+
+const NOTICE_ICONS = { info: CircleInformationIcon, warning: WarningIcon, critical: CircleErrorIcon };
+
+export function InlineNotice({ type = "info", title, action, trailing, role = type === "warning" ? "status" : "note", onDismiss, children }: {
+  type?: "info" | "warning" | "critical"; title?: ReactNode; action?: NoticeAction; trailing?: ReactNode; role?: "status" | "note" | "alert"; onDismiss?(): void; children: ReactNode;
+}) {
+  const Icon = NOTICE_ICONS[type];
+  return <div className="settingsInlineNotice" role={role}>
+    <div className="settingsInlineNoticeBody" data-type={type}>
+      <div className="settingsInlineNoticeCopy">
+        <Icon size="xs" color={`var(--icon-feedback-${type})`} role="img" aria-label={t(FEEDBACK_LABELS[type])} />
+        <div className="settingsInlineNoticeText">
+          {title != null && <Text variant="body-sm/semibold" color="text-strong">{title}</Text>}
+          <Text variant="body-sm/normal" color="text-strong">{children}</Text>
+        </div>
+      </div>
+      {action && <Button size="small" variant="secondary" disabled={action.disabled} onClick={action.onClick}>{action.text}</Button>}
+      {trailing}
+      {onDismiss && <Button size="small" variant="icon-only" icon={XSmallIcon} aria-label={t("WAI6xu")} onClick={onDismiss} />}
+    </div>
   </div>;
+}
+
+export function SettingsSection({ title, description, children }: { title: ReactNode; description?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="settingsSectionBlock">
+      <div className="settingsSectionBlockHeader">
+        <Text tag="h3" variant="body-md/medium" color="text-strong">{title}</Text>
+        {description != null && <Text variant="body-sm/normal" color="text-default">{description}</Text>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export interface StackedIcon { node: ReactNode; squircle?: boolean }
+
+export function StackedIcons({ front, back }: { front: StackedIcon; back?: StackedIcon }) {
+  return (
+    <div className="settingsStackedIcons" aria-hidden>
+      {back && <div className={cx("settingsStackedIcon back", back.squircle && "squircle")}>{back.node}</div>}
+      <div className={cx("settingsStackedIcon front", front.squircle && "squircle")}>{front.node}</div>
+    </div>
+  );
 }
 
 export function UnsupportedNotice({ children }: { children: ReactNode }) {

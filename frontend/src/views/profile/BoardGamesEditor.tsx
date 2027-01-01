@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Button, ContextMenu, Heading, MenuCheckboxItem, MenuGroup, MenuRadioItem, Popout, Spinner, Text, TextArea, TextInput, Tooltip, cx, useEscapeLayer, useRestoreFocus } from "@/components/common";
+import { Button, ContextMenu, Heading, MenuCheckboxItem, MenuGroup, MenuRadioItem, Popout, Spinner, Text, TextInput, Tooltip, cx, useEscapeLayer, useRestoreFocus } from "@/components/common";
 import { canOpenGameProfile, gameIsRestricted, type GameRecord } from "@/discord/games";
 import { t, useLocale } from "@/i18n";
 import { DragIcon, MagnifyingGlassIcon, PlusLargeIcon, PlusMediumIcon, QuoteIcon, TrashIcon, UnknownGameIcon, XSmallIcon } from "@/icons";
@@ -10,10 +10,12 @@ import { getCurrentUserId, useCurrentUser } from "@/stores/user";
 import { GamePlatforms } from "@/views/gameProfile/GamePlatforms";
 import { openGameProfile } from "@/views/gameProfile/open";
 import { hideInstantInvites, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
+import { InlineNotice } from "@/views/settings/ui";
 import { canAddBoardGame, gameLimits, type BoardGames } from "./boardDraft";
 import { getBoardPickerGame, useGamePickerSearch, type PickerGame } from "./boardGameSearch";
 import { boardGameAsset } from "./boardMedia";
 import type { ProfileGame, ProfileWidget } from "./contentTypes";
+import { InlineField } from "./editor/InlineField";
 import { CoverArt, GameTags, gameTags } from "./ProfileBoard";
 import "./boardGamesEditor.css";
 
@@ -121,25 +123,12 @@ function EditableTags({ tags, onChange, disabled }: { tags: string[]; onChange: 
 }
 
 function FavoriteComment({ comment, onChange, disabled }: { comment: string; onChange: (value: string | undefined) => void; disabled: boolean }) {
-  const [edit, setEdit] = useState<{ initial: string; value: string }>();
   const hideInvites = useStreamerMode(hideInstantInvites);
-  const preview = hideInvites ? redactInvites(comment) : comment;
-  const redacted = preview !== comment;
-  const input = useRef<HTMLTextAreaElement>(null);
-  useEscapeLayer((event) => {
-    if (!edit || event.isComposing) return;
-    onChange(edit.initial || undefined);
-    input.current?.blur();
-  }, !!edit);
-  return <TextArea textAreaRef={input} rows={1} autosize autoComplete="off" maxLength={200} disabled={disabled || redacted} dir="auto" className="up-gameComment"
-    aria-label={t("JxKXeT")} placeholder={t("xKSfBT")} value={redacted ? preview : edit?.value ?? comment}
-    onFocus={(event) => {
-      setEdit({ initial: comment, value: comment });
-      event.currentTarget.scrollIntoView({ block: "nearest" });
-    }} onChange={(value) => {
-      setEdit({ initial: edit?.initial ?? comment, value });
-      if (value.trim() !== comment) onChange(value.trim() || undefined);
-    }} onBlur={() => setEdit(undefined)} />;
+  const shown = hideInvites ? redactInvites(comment) : comment;
+  const placeholder = t("xKSfBT");
+  return <InlineField multiline className="up-gameComment" label={t("JxKXeT")} placeholder={placeholder} value={shown} maxLength={200} disabled={disabled || shown !== comment}
+    commit={(value) => onChange(value.trim() || undefined)}
+    preview={<Text tag="span" variant="body-sm/normal" color="text-muted" className={shown ? undefined : "pe-placeholder"}>{shown || placeholder}</Text>} />;
 }
 
 interface CardProps {
@@ -364,7 +353,7 @@ export function BoardGamesEditor({ data, onChange, disabled, newWidget, headerAc
   return <>
     {!favorite && headerActions && createPortal(picker, headerActions)}
     <span ref={status} className="up-gameAnnounce" role="status">{announcement}</span>
-    {games.length > limit && <Text variant="body-sm/medium" color="text-warning" role="alert">{t("Rv3wYq", { maxGames: limit })}</Text>}
+    {games.length > limit && <InlineNotice type="warning" role="alert">{t("Rv3wYq", { maxGames: limit })}</InlineNotice>}
     {!games.length && <div className={favorite ? "up-boardGrid up-gameEmptySingle" : "up-gameEmpty"}>
       {favorite && picker}
       <Text variant="body-xs/normal" color="text-subtle">{favorite ? t("3FdPBT") : t("W8K2GH", { maxGames: limit })}</Text>

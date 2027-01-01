@@ -63,7 +63,7 @@ function SubscriberRow({ account, server }: { account: SettingsConnection; serve
 
 export function SubscriberServers({ account }: { account: SettingsConnection }) {
   return <div className="subscriberServers">
-    <Text variant="body-md/semibold" color="text-strong">{t("fOe3fZ")}</Text>
+    <Text variant="body-md/medium" color="text-strong">{t("fOe3fZ")}</Text>
     {account.servers.map((server) => <SubscriberRow key={server.id} account={account} server={server} />)}
   </div>;
 }

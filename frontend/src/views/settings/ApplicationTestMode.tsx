@@ -4,7 +4,7 @@ import { applicationOrigin } from "@/discord/embeddedActivities";
 import { t } from "@/i18n";
 import { authorizeApplicationTestMode, resetApplicationTestMode, resetApplicationTestModeError, useApplicationTestMode, useTestModeAttempt } from "@/stores/testMode";
 import { useUserStore } from "@/stores/user";
-import { ToggleSetting } from "./ui";
+import { InlineNotice, ToggleSetting } from "./ui";
 
 type OriginType = "localhost" | "proxy" | null;
 
@@ -52,12 +52,9 @@ export function ApplicationTestModeDialog({ onClose }: { onClose(): void }) {
     if (application && !signal.aborted && open.current && current.currentUserId === account.current && current.authSession === session.current) close();
   }
   return <Modal title={t("f8fzky")} subtitle={t("a6Vill")} onClose={close} onClosing={closing}
-    footer={<>
-      <Button variant="link" onClick={close}>{t("4gTnU0")}</Button>
-      <Button variant={removing ? "danger" : "success"} disabled={disabled} submitting={pending} onClick={() => void submit()}>{t(removing ? "d6TR3I" : "qwuK5I")}</Button>
-    </>}>
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {error && <Text color="text-danger" role="alert">{error}</Text>}
+    footer={<Button variant={removing ? "danger" : "success"} disabled={disabled} submitting={pending} onClick={() => void submit()}>{t(removing ? "d6TR3I" : "qwuK5I")}</Button>}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
       <TextInput label={t("P6TzgI")} required value={appId} maxLength={19} inputMode="numeric" disabled={pending}
         error={!validId || originError ? t("gPNgKO") : undefined} onChange={(value) => { setAppId(value); setOriginError(false); }} />
       <Field ids={originIds} label={t("/GTqXG")} disabled={originDisabled}>

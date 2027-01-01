@@ -31,29 +31,37 @@
 }
 
 .settingsRestrictedCard {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  background-color: var(--background-base-lower);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--legacy-elevation-low);
   overflow: hidden;
-}
-
-.settingsRestrictedCard + .settingsRestrictedCard {
-  margin-top: var(--space-16);
 }
 
 .settingsRestrictedCard > header,
 .settingsRestrictedUser {
   align-items: center;
   display: flex;
-  gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
+  gap: var(--space-8);
 }
 
 .settingsRestrictedCard > header {
-  background: var(--background-mod-subtle);
+  background-color: var(--background-mod-normal);
+  height: 72px;
+  padding: var(--space-16);
 }
 
-.settingsRestrictedCard > header > .settingsIconDecoration {
+.settingsRestrictedIcon {
+  background-color: var(--interactive-background-active);
+  border-radius: var(--radius-round);
+  display: flex;
   flex: none;
+  padding: var(--space-8);
+}
+
+.settingsRestrictedUser {
+  border-bottom: 1px solid var(--border-subtle);
+  margin-inline: var(--space-16);
+  padding-block: var(--space-16);
 }
 
 .settingsRestrictedUser > div:not(.avatar) {
@@ -62,27 +70,23 @@
   overflow-wrap: anywhere;
 }
 
-.settingsRestrictedUser + .settingsRestrictedUser {
-  border-top: 1px solid var(--border-subtle);
+.settingsRestrictedUser.last {
+  border-bottom: 0;
 }
 
 .settingsRestrictedMore {
-  background: transparent;
+  background-color: var(--background-mod-muted);
   border: 0;
-  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
   cursor: pointer;
-  padding: var(--space-12);
-  width: 100%;
+  display: block;
+  margin: 0 auto var(--space-16);
+  padding-block: var(--space-4);
+  width: 40%;
 }
 
-.settingsRestrictedMore:hover {
-  background: var(--interactive-background-hover);
-}
-
-.familyManagedNotice {
-  padding: var(--space-md);
-  border-radius: var(--radius-sm);
-  background: var(--background-mod-strong);
+.phone .settingsRestrictedMore {
+  min-height: 40px;
 }
 
 .sensitiveMediaFilters {
@@ -116,32 +120,17 @@
 .sensitiveMediaPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-16);
 }
 
 .sensitiveMediaRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   border-bottom: 1px solid var(--border-subtle);
-  padding-block: var(--space-4);
-  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--space-4) 0;
 }
-
-.sensitiveMediaOption {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.sensitiveMediaSelect {
-  min-width: 140px;
-}
-
-.sensitiveMediaSelect .selectField {
-  border: none;
-  background: transparent;
-}
+.sensitiveMediaSelect { min-width: 140px; }
 
 @media (max-width: 486px) {
   .sensitiveMediaFilters {

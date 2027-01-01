@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, ConfirmModal, ContextMenu, Text, Tooltip, openContextMenu, type MenuEntry } from "@/components/common";
+import { Button, ConfirmModal, ContextMenu, Text, TextButton, Tooltip, openContextMenu, type MenuEntry } from "@/components/common";
 import type { ApplicationRecord } from "@/discord/games";
 import { RelationshipType, type User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, tx } from "@/i18n";
-import { UserCheckIcon, UserClockIcon, UserPlatformIcon, UserPlusIcon } from "@/icons";
+import { ChatIcon, UserCheckIcon, UserClockIcon, UserPlatformIcon, UserPlusIcon } from "@/icons";
 import { openPrivateChannel } from "@/stores/actions";
 import { unignoreUser } from "@/stores/actions/people";
 import { acceptFriendRequest, addFriend, removeGameFriend, removeRelationship, respondToGameRequest } from "@/stores/actions/relationships";
@@ -14,6 +14,7 @@ import { useCurrentUser } from "@/stores/user";
 import { displayName } from "@/utils";
 import { applicationIconURL } from "@/utils/cdn";
 import { openModal } from "@/views/menus/shared";
+import { BodySection, type ProfileSurface } from "./BodySection";
 import { confirmRemoveFriend } from "./UserContextMenu";
 
 const LOCATION = "User Profile";
@@ -115,21 +116,27 @@ export function FriendButton({ user, className, size = "xs" }: { user: User; cla
   </button></Tooltip>;
 }
 
-export function FriendActions({ user, onClose }: { user: User; onClose(): void }) {
-  const type = useRelationship(user.id)?.type ?? RelationshipType.NONE;
-  const ignored = useIsIgnored(user.id);
-  const { friends, incoming, outgoing } = useGameFriendship(user.id);
-  if (type === RelationshipType.BLOCKED) return null;
-  const known = type === RelationshipType.FRIEND || type === RelationshipType.OUTGOING_REQUEST || type === RelationshipType.INCOMING_REQUEST || friends.length > 0 || incoming.length > 0 || outgoing;
-  const canAdd = !known && !user.bot && !user.system;
-  return <div className="up-profileActions">
-    {canAdd && !ignored && <Button icon={UserPlusIcon} onClick={() => run(addFriend(user.id, LOCATION))}>{t("w5uwoI")}</Button>}
-    <Button variant={canAdd && !ignored ? "secondary" : "brand"} onClick={() => { onClose(); run(openPrivateChannel(user.id, true, "User Profile")); }}>{t("OAJQlP")}</Button>
-    {known && type !== RelationshipType.INCOMING_REQUEST && !user.bot && <FriendButton user={user} className="up-actionIcon" size="sm" />}
-  </div>;
+export function MessageButton({ user, iconOnly, variant = "brand", onClose }: { user: User; iconOnly?: boolean; variant?: "brand" | "secondary"; onClose(): void }) {
+  const open = () => { onClose(); run(openPrivateChannel(user.id, true, "User Profile")); };
+  if (!iconOnly) return <Button autoFocus size="small" variant={variant} icon={ChatIcon} onClick={open}>{t("zROXEV")}</Button>;
+  return <Tooltip text={t("zROXEV")}><button type="button" className="up-actionIcon wc-focus-ring" aria-label={t("zROXEV")} onClick={open}><ChatIcon size="sm" color="currentColor" /></button></Tooltip>;
 }
 
-function RequestCard({ children, respond }: { children: ReactNode; respond(accept: boolean): Promise<unknown> }) {
+export function FriendActions({ user, onClose }: { user: User; onClose(): void }) {
+  const type = useRelationship(user.id)?.type ?? RelationshipType.NONE;
+  const { friends, incoming, outgoing } = useGameFriendship(user.id);
+  if (type === RelationshipType.INCOMING_REQUEST) return <MessageButton user={user} onClose={onClose} />;
+  if (type !== RelationshipType.NONE || friends.length > 0 || incoming.length > 0 || outgoing) return <>
+    <MessageButton user={user} onClose={onClose} />
+    <FriendButton user={user} className="up-actionIcon wc-focus-ring" size="sm" />
+  </>;
+  return <>
+    <Button autoFocus size="small" icon={UserPlusIcon} onClick={() => run(addFriend(user.id, LOCATION))}>{t("w5uwoI")}</Button>
+    <MessageButton user={user} iconOnly onClose={onClose} />
+  </>;
+}
+
+function RequestCard({ children, modal, respond }: { children: ReactNode; modal?: boolean; respond(accept: boolean): Promise<unknown> }) {
   const [busy, setBusy] = useState(false);
   function answer(accept: boolean) {
     setBusy(true);
@@ -138,13 +145,13 @@ function RequestCard({ children, respond }: { children: ReactNode; respond(accep
   return <div className="up-overlay up-card up-friendRequest" role="group">
     <Text variant="body-sm/normal">{children}</Text>
     <div>
-      <Button size="small" disabled={busy} onClick={() => answer(true)}>{t("Zcibdf")}</Button>
+      <Button size="small" variant={modal ? "secondary" : "brand"} disabled={busy} onClick={() => answer(true)}>{t("Zcibdf")}</Button>
       <Button size="small" variant="secondary" disabled={busy} onClick={() => answer(false)}>{t("xuio0C")}</Button>
     </div>
   </div>;
 }
 
-export function IncomingRequests({ user }: { user: User }) {
+export function IncomingRequests({ user, modal }: { user: User; modal?: boolean }) {
   const relationship = useRelationship(user.id);
   const { incoming } = useGameFriendship(user.id);
   const friend = relationship?.type === RelationshipType.INCOMING_REQUEST ? relationship : undefined;
@@ -155,11 +162,11 @@ export function IncomingRequests({ user }: { user: User }) {
     applicationIcon: () => app.icon ? <img key="icon" alt="" width={16} height={16} src={applicationIconURL(app.id, app.icon, 16)} /> : null });
   const game = apps.find((app) => app.id === origin);
   return <>
-    {friend && <RequestCard respond={(accept) => accept ? acceptFriendRequest(friend, LOCATION) : removeRelationship(user.id, LOCATION)}>
+    {friend && <RequestCard modal={modal} respond={(accept) => accept ? acceptFriendRequest(friend, LOCATION) : removeRelationship(user.id, LOCATION)}>
       {game ? from("V15uUI", game) : tx("uIomXw", { username })}</RequestCard>}
     {incoming.map((request) => {
       const app = apps.find((entry) => entry.id === request.application_id);
-      return app && <RequestCard key={app.id} respond={(accept) => respondToGameRequest(request, accept)}>{from("syHjLL", app)}</RequestCard>;
+      return app && <RequestCard key={app.id} modal={modal} respond={(accept) => respondToGameRequest(request, accept)}>{from("syHjLL", app)}</RequestCard>;
     })}
   </>;
 }
@@ -168,24 +175,23 @@ export function RelationshipNotice({ userId }: { userId: string }) {
   const type = useRelationship(userId)?.type, ignored = useIsIgnored(userId);
   const blocked = type === RelationshipType.BLOCKED;
   if (!blocked && (!ignored || type === RelationshipType.INCOMING_REQUEST)) return null;
-  return <div className="up-overlay up-card up-relationNotice" role="status">
+  return <div className="up-overlay up-relationNotice" role="status">
     {blocked && <Text variant="body-sm/semibold">{t("oC/fU6")}</Text>}
-    {ignored && <><Text variant="body-sm/semibold">{t("HXz5An")}</Text><Button variant="link" size="small" onClick={() => run(unignoreUser(userId, "UserProfileRemediatedNotice"))}>
-      {tx("PrtAqy", { unignoreHook: (text) => text })}</Button></>}
+    {ignored && <><Text variant="body-sm/semibold">{t("HXz5An")}</Text><Text tag="span" variant="body-sm/semibold" aria-hidden className="up-relationDot" />
+      <TextButton textVariant="body-sm/semibold" onClick={() => run(unignoreUser(userId, "UserProfileRemediatedNotice"))}>{tx("PrtAqy", { unignoreHook: (text) => text })}</TextButton></>}
   </div>;
 }
 
 const linked = (apps: readonly ApplicationRecord[]): ReactNode => apps.map((app, index) => <span key={app.id}>{index > 0 && ", "}<GameName app={app} /></span>);
 
-export function GameFriendSection({ userId }: { userId: string }) {
+export function GameFriendSection({ userId, surface }: { userId: string; surface: ProfileSurface }) {
   const apps = useGameApps(useGameFriendship(userId).friends);
   const last = apps.at(-1);
   if (!last) return null;
   const first = () => linked(apps.slice(0, 1)), final = () => linked([last]);
-  return <section className="up-profileSection">
-    <Text variant="body-sm/semibold" color="text-strong">{t("Uv/eTx")}</Text>
+  return <BodySection title={t("Uv/eTx")} surface={surface}>
     <Text variant="body-sm/normal">{apps.length === 1 ? tx("wQ6urw", { applicationName: first }) :
       apps.length === 2 ? tx("C98CSN", { applicationName: first, applicationName2: final }) :
         tx("UxpwAh", { applications: () => linked(apps.slice(0, -1)), applicationNameLast: final })}</Text>
-  </section>;
+  </BodySection>;
 }

@@ -4,8 +4,10 @@ import { Button, Modal, SearchBar, Spinner, Text, Tooltip } from "@/components/c
 import { showToast } from "@/extensions/registry";
 import { t, useLocale } from "@/i18n";
 import { PlayIcon, PlusMediumIcon, XSmallIcon } from "@/icons";
-import { mediaTime } from "@/views/chat/accessories/media";
-import { useClipPreview, type ClipLibrary } from "@/views/clips/library";
+import { mediaTime } from "@/views/chat/accessories/mediaTime";
+import { clipName } from "@/views/clips/browse";
+import { ClipStill } from "@/views/clips/ClipStill";
+import { clipSession, useClipPreview, type ClipLibrary } from "@/views/clips/library";
 import { useGames } from "@/views/guildSpace/widgets/gameViews";
 import { availableBoardClips, boardClipChoices, hasBoardApplication, suggestedBoardClips, type BoardClipChoice } from "./boardClipChoices";
 import { prepareBoardClip } from "./boardClipUpload";
@@ -26,7 +28,6 @@ interface Props {
 
 interface PickerProps {
   options: BoardClipChoice[];
-  initial?: string;
   hasRecordings: boolean;
   loading: boolean;
   failed: boolean;
@@ -36,15 +37,15 @@ interface PickerProps {
   date: Intl.DateTimeFormat;
 }
 
-function ClipPicker({ options, initial, hasRecordings, loading, failed, retry, close, upload, date }: PickerProps) {
-  const [selected, select] = useState(initial);
+function ClipPicker({ options, hasRecordings, loading, failed, retry, close, upload, date }: PickerProps) {
+  const [selected, select] = useState<string>();
   const [query, search] = useState("");
   const [playbackError, setPlaybackError] = useState(false);
   const term = query.trim().toLowerCase();
   const results = term ? options.filter(({ game }) => game.name.toLowerCase().includes(term)) : options;
   const choice = !failed && !loading ? results.find(({ clip }) => clip.id === selected) : undefined;
   const src = useClipPreview(choice?.clip);
-  const title = choice ? t("YMk5qU", { time: date.format(choice.clip.createdAt) }) : "";
+  const title = choice ? clipName(choice.clip) : "";
   return <Modal title={t("rI0i0a")} size="large" className="up-clipPicker" onClose={close}
     subtitle={options.length > 0 ? <>Choosing <strong>{t("Ngilpj")}</strong> uploads the clip to Discord. Save your Board to publish it.</> : undefined} footer={<>
     <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>
@@ -79,29 +80,36 @@ function ClipPicker({ options, initial, hasRecordings, loading, failed, retry, c
   </Modal>;
 }
 
-function ClipSuggestions({ options, date, close, pick }: Pick<PickerProps, "options" | "date" | "close"> & { pick: (id: string) => void }) {
+function SuggestedClip({ option, pick }: { option: BoardClipChoice; pick(option: BoardClipChoice): void }) {
+  const { clip, game } = option;
+  const [hovering, setHovering] = useState(false);
+  const src = useClipPreview(hovering ? clip : undefined);
+  const owner = clipSession();
+  const icon = boardGameAsset(game.id, game.media?.icon, 32);
+  const name = t("XMBaa+", { clipName: clipName(clip) });
+  const enter = () => setHovering(true), leave = () => setHovering(false);
+  return <li><Tooltip text={name} labelChild={false}>
+    <button type="button" className="wc-focus-ring" aria-label={name} onClick={(event) => { if (event.isTrusted) pick(option); }}
+      onMouseEnter={enter} onMouseLeave={leave} onFocus={enter} onBlur={leave}>
+      {owner && <ClipStill owner={owner} clip={clip} />}
+      {src && <video src={src} autoPlay loop muted playsInline aria-hidden disablePictureInPicture disableRemotePlayback />}
+      {icon && <img src={icon} alt="" />}
+    </button>
+  </Tooltip></li>;
+}
+
+function ClipSuggestions({ options, close, pick }: Pick<PickerProps, "options" | "close"> & { pick(option: BoardClipChoice): void }) {
   const suggestions = useMemo(() => suggestedBoardClips(options), [options]);
   return <aside className="up-gameSuggestions up-clipSuggestions" aria-label={t("6l8pR5")}>
     <div><Text variant="body-xs/medium" color="text-subtle">{t("6l8pR5")}</Text>
       <button type="button" className="up-boardMenu wc-focus-ring" aria-label={t("pUR+3g")} onClick={close}>
         <XSmallIcon size="sm" color="currentColor" /></button></div>
-    <ul>{suggestions.map(({ clip, game }) => {
-      const icon = boardGameAsset(game.id, game.media?.icon, 32);
-      const time = `${date.format(clip.createdAt)} (${mediaTime(clip.durationMs / 1000)})`;
-      const name = t("XMBaa+", { clipName: `${game.name} ${time}` });
-      return <li key={clip.id}><Tooltip text={name} labelChild={false}>
-        <button type="button" className="wc-focus-ring" aria-label={name} aria-haspopup="dialog" onClick={() => pick(clip.id)}>
-          {icon ? <img src={icon} width={24} height={24} alt="" /> : <PlayIcon size="sm" color="currentColor" />}
-          <Text tag="span" lineClamp={1} variant="body-xs/medium">{game.name}</Text>
-          <Text tag="span" variant="body-xs/normal" color="text-subtle">{time}</Text>
-        </button>
-      </Tooltip></li>;
-    })}</ul>
+    <ul>{suggestions.map((option) => <SuggestedClip key={option.clip.id} option={option} pick={pick} />)}</ul>
   </aside>;
 }
 
 export function BoardClipsEditor({ clips, library, headerActions, editor, newWidget, onChange }: Props) {
-  const [picker, setPicker] = useState<{ profile: BoardEditor["profile"]; id?: string }>();
+  const [picker, setPicker] = useState<BoardEditor["profile"]>();
   const [selected, setSelected] = useState<string>();
   const [dismissed, dismiss] = useState(false);
   const [offered, setOffered] = useState(false);
@@ -127,7 +135,7 @@ export function BoardClipsEditor({ clips, library, headerActions, editor, newWid
     uploads.clear();
   }, [uploads, editor.profile]);
   useLayoutEffect(() => {
-    if (picker && (!enabled || picker.profile !== editor.profile)) setPicker(undefined);
+    if (picker && (!enabled || picker !== editor.profile)) setPicker(undefined);
     for (const [upload, controller] of uploads) {
       if (clips.includes(upload)) continue;
       controller.abort();
@@ -166,13 +174,13 @@ export function BoardClipsEditor({ clips, library, headerActions, editor, newWid
   return <>
     {library && headerActions && createPortal(<Tooltip text={full ? t("cO+v6F", { maxClips: boardClipLimit }) : label} labelChild={false}>
       <span><Button ref={trigger} variant="secondary" size="small" icon={PlusMediumIcon} aria-haspopup="dialog" disabled={!enabled}
-        aria-label={label} onClick={() => setPicker({ profile: editor.profile })} /></span>
+        aria-label={label} onClick={() => setPicker(editor.profile)} /></span>
     </Tooltip>, headerActions)}
     <BoardClips clips={clips} heading={null} disabled={editor.pending} onChange={onChange} choices={choices} selected={selected} onSelect={setSelected} />
-    {enabled && picker && picker.profile === editor.profile && <ClipPicker options={options} initial={picker.id} date={date} loading={loading}
+    {enabled && picker && picker === editor.profile && <ClipPicker options={options} date={date} loading={loading}
       hasRecordings={library.clips.length > 0} failed={failed} retry={library.error ? library.reload : retry}
       close={() => setPicker(undefined)} upload={upload} />}
-    {suggest && offered && options.length > 0 && <ClipSuggestions options={options} date={date}
-      close={() => { dismiss(true); trigger.current?.focus(); }} pick={(id) => setPicker({ profile: editor.profile, id })} />}
+    {suggest && offered && options.length > 0 && <ClipSuggestions options={options}
+      close={() => { dismiss(true); trigger.current?.focus(); }} pick={(option) => void upload(option, clipName(option.clip))} />}
   </>;
 }

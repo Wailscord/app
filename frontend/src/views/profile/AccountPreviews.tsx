@@ -1,4 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from "react";
+import { streamGame } from "@/discord/streamRequest";
+import type { User } from "@/discord/types";
 import { canonicalGameId, gameIsRestricted, type ApplicationRecord } from "@/discord/games";
 import { t, useLocale } from "@/i18n";
 import { GameControllerIcon } from "@/icons";
@@ -12,7 +14,9 @@ import { snowflake } from "@/utils/snowflake";
 import { displayActivities } from "@/views/members/activity";
 import { hideInstantInvites, useStreamerMode } from "@/views/settings/streamerMode";
 import { ActivityCards } from "./activities";
+import { CardStack } from "./CardStack";
 import { ActivityMenu } from "./activity/ActivityMenu";
+import type { CardSurface } from "./activity/CardShell";
 import { useBoardResource } from "./boardChoicesData";
 import { boardGameAsset } from "./boardMedia";
 import { miniProfileStat, useBoardIdentities, type WidgetConfig } from "./ProfileBoardApplication";
@@ -21,14 +25,7 @@ import { profileWidgets } from "./profileContent";
 import type { OpenProfile } from "./ProfileUpdates";
 import type { ProfileData } from "./useProfileData";
 import { StreamCard, useVoicePresence, VoiceCard } from "./VoiceCard";
-
-function PreviewStack({ label, expand, children, more }: { label: string; expand(): void; children: ReactNode; more?: boolean }) {
-  return <section className="acp-preview" aria-label={label} data-more={more || undefined}>
-    <button className="acp-heading wc-focus-ring" type="button" onClick={expand}>{label}</button>
-    <div className="acp-stack">{children}</div>
-    <button type="button" aria-label={t("OBCR+p")} className="acp-peek wc-focus-ring" onClick={expand} />
-  </section>;
-}
+import "@/views/guilds/accountPopout.css";
 
 type Identities = NonNullable<ReturnType<typeof useBoardIdentities>>;
 function MiniProfile({ app, profiles, open }: { app: ApplicationRecord; profiles?: Identities; open(): void }) {
@@ -88,7 +85,7 @@ export function AccountWidgets({ data, open }: { data: ProfileData; open: OpenPr
   const profiles = useBoardIdentities(data.user?.id ?? "", eligible, false);
   const collection = widgets.find(widget => "games" in widget.data);
   const expand = () => open("widgets");
-  return <PreviewStack label={t("Y55Tua")} expand={expand}>{widgets.map(widget => {
+  return <CardStack label={t("Y55Tua")} expand={expand}>{widgets.map(widget => {
     const { id, data } = widget;
     if (data.type === "application") {
       const app = eligible.includes(widget) && getApplication(data.application_id);
@@ -100,20 +97,26 @@ export function AccountWidgets({ data, open }: { data: ProfileData; open: OpenPr
       {t("JjiwFx")}<span>{icons.map(({ id, name, src }, index) => <span key={id}><img alt={name} src={src} />
         {index === icons.length - 1 && visible > 4 && <strong>+{visible - icons.length}</strong>}</span>)}</span>
     </button>;
-  })}</PreviewStack>;
+  })}</CardStack>;
+}
+
+export function ProfileActivity({ user, guildId, isPrivate, surface = "popout", open, expand, close, streamRequest }: {
+  user: User; guildId?: string | null; isPrivate?: boolean; surface?: CardSurface; open?: OpenProfile; expand(): void; close?(): void; streamRequest?: ReactNode;
+}) {
+  const activities = useActivities(user.id);
+  const { stream, voice } = useVoicePresence(user.id, guildId);
+  const live = displayActivities(activities), room = isPrivate ? undefined : voice;
+  if (!live.length && !stream && !room) return null;
+  const card = { userId: user.id, surface, onClose: close, menu: <ActivityMenu user={user} onClose={close} viewAll={surface === "popout" ? expand : undefined} /> };
+  return <CardStack label={t("J6STd9")} expand={expand} more={live.length + Number(!!stream) + Number(!!room) > 1}>
+    {stream ? <StreamCard {...card} channel={stream.channel} stream={stream.voice} /> :
+      live.length ? <ActivityCards activities={live.slice(0, 1)} user={user} surface={surface} openOwnBoard={surface === "popout" ? open : undefined}
+        streamRequest={streamGame(live[0]) && streamRequest} onClose={close} /> :
+      room && <VoiceCard {...card} channel={room} />}
+  </CardStack>;
 }
 
 export function AccountActivity({ id, open, expand, close }: { id: string; open: OpenProfile; expand(): void; close(): void }) {
-  const activities = useActivities(id);
-  const { stream, voice } = useVoicePresence(id);
   const me = useCurrentUser();
-  if (!me || me.id !== id) return null;
-  const live = displayActivities(activities);
-  if (!live.length && !stream && !voice) return null;
-  const card = { userId: id, surface: "popout" as const, onClose: close, menu: <ActivityMenu user={me} onClose={close} viewAll={expand} /> };
-  return <PreviewStack label={t("J6STd9")} expand={expand} more={live.length + Number(!!stream) + Number(!!voice) > 1}>
-    {stream ? <StreamCard {...card} channel={stream.channel} stream={stream.voice} /> :
-      live.length ? <ActivityCards activities={live.slice(0, 1)} userId={id} openOwnBoard={open} onClose={close} /> :
-      voice && <VoiceCard {...card} channel={voice} />}
-  </PreviewStack>;
+  return me?.id === id ? <ProfileActivity user={me} open={open} expand={expand} close={close} /> : null;
 }

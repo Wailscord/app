@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Anchor, Button, Modal, NewBadge, Text } from "@/components/common";
 import { t, tx, type TagHandler } from "@/i18n";
-import { ChevronSmallRightIcon, CircleInformationIcon, ShieldUserIcon, UserCircleIcon, XSmallIcon } from "@/icons";
+import { ChevronSmallRightIcon, ShieldUserIcon, UserCircleIcon } from "@/icons";
 import { ageGroupControls, assignedAgeReset } from "@/stores/actions/ageGroup";
 import { useDataRestrictions } from "@/stores/dataRestrictions";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContentDismissed } from "@/stores/discovery";
@@ -11,7 +11,7 @@ import { useCountryCode, useCurrentUser, useUserStore } from "@/stores/user";
 import { AgeVerification } from "@/views/familyCenter/AgeVerification";
 import { settingError } from "./prefs";
 import { hidePersonalInformation, useStreamerMode } from "./streamerMode";
-import { ControlItem } from "./ui";
+import { ControlItem, IconDecoration, InlineNotice } from "./ui";
 
 export const ageHelp = "https://support.discord.com/hc/articles/30326565624343";
 export const ageBlog = "https://discord.com/blog/safer-for-teens-same-discord-for-adults";
@@ -45,11 +45,7 @@ export function AccountAgeNotice() {
   const dismissed = useDiscoveryContentDismissed(DiscoveryContent.TINY_BRONCO_NOTICE);
   const { group, showNotice } = ageGroupControls(user?.age_verification_status, gates, true);
   if (!showNotice || dismissed) return null;
-  return <div className="accountNotice accountAgeNotice" role="note">
-    <CircleInformationIcon size="md" color="var(--icon-feedback-info)" />
-    <Text variant="body-sm/normal">{tx(notices[group], { handleOnBlogHook: ageBlog, $link: link })}</Text>
-    <Button size="small" variant="icon-only" icon={XSmallIcon} aria-label={t("XzrTwM")} onClick={() => dismiss(DiscoveryContent.TINY_BRONCO_NOTICE)} />
-  </div>;
+  return <InlineNotice onDismiss={() => dismiss(DiscoveryContent.TINY_BRONCO_NOTICE)}>{tx(notices[group], { handleOnBlogHook: ageBlog, $link: link })}</InlineNotice>;
 }
 
 function EditOptions({ verify, remove, close }: { verify(): void; remove(): void; close(): void }) {
@@ -105,12 +101,12 @@ function AgeRow({ status, statusLayout }: { status?: number | null; statusLayout
     ? <button type="button" className="accountAgeLink" key={key} onClick={verify}>{children}</button>
     : link(children, key, href);
   let button: ReactNode;
-  if (action === "edit") button = <Button size="small" variant="secondary" aria-label={t("pBMSie")} disabled={!auth || !connected}
+  if (action === "edit") button = <Button variant="secondary" aria-label={t("pBMSie")} disabled={!auth || !connected}
     onClick={() => show({ kind: "options", reset: assignedAgeReset() })}>{t("bt75uw")}</Button>;
-  else if (action === "verify") button = <Button size="small" variant="secondary" onClick={verify}>{t(group === "teen" ? "9KiIz6" : "DVywUB")}</Button>;
+  else if (action === "verify") button = <Button variant="secondary" onClick={verify}>{t(group === "teen" ? "9KiIz6" : "DVywUB")}</Button>;
   return <>
     <ControlItem title={t(statusLayout ? "piqs0o" : "/52UYy")} badge={fresh ? <NewBadge /> : undefined}
-      leading={statusLayout ? <span className="settingsIconDecoration"><Icon size="sm" /></span> : undefined}
+      leading={statusLayout ? <IconDecoration icon={Icon} background="var(--background-mod-subtle)" /> : undefined}
       description={statusLayout ? tx(descriptions[group], {
         handleOnAgeGatedContentHook: group === "unconfirmed" ? regionalAgeHelp(country) : ageHelp,
         handleOnConfirmAgeHook: "confirm", $link: renderLink,

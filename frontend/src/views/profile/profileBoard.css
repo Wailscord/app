@@ -96,17 +96,18 @@ button.up-boardTag:hover{background:var(--background-mod-normal);color:var(--tex
 .up-boardIdle:not(:focus-within) .up-boardClipTitle button{pointer-events:none}
 .up-boardControls>.slider{flex:1;min-width:0}
 .up-boardVolume{position:relative;flex:none}
-.up-boardVolume>.slider{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--background-scrim);padding:8px 12px;border-radius:var(--radius-sm);box-shadow:var(--shadow-high);width:88px;opacity:0;pointer-events:none}
-.up-boardVolume>.slider::after{position:absolute;inset-inline:0;top:100%;height:8px;content:""}
-.up-boardVolume:hover>.slider,.up-boardVolume:focus-within>.slider{opacity:1;pointer-events:auto}
+.up-boardVolumePanel{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--background-scrim);padding:8px 12px;border-radius:var(--radius-sm);box-shadow:var(--shadow-high);width:88px;opacity:0;pointer-events:none}
+.up-boardVolumePanel::after{position:absolute;inset-inline:0;top:100%;height:8px;content:""}
+.up-boardVolume:hover>.up-boardVolumePanel,.up-boardVolume:focus-within>.up-boardVolumePanel{opacity:1;pointer-events:auto}
 .up-boardStrip{display:flex;gap:12px;justify-content:center}
 .up-boardStrip>li{flex:0 0 calc((100% - 36px) / 4);min-width:0}
 .up-boardStrip button{padding:0;border-radius:var(--radius-sm);overflow:hidden;box-shadow:0 3px 12px rgb(0 0 0 / 16%);opacity:.5}
 .up-boardStrip button:is(:hover,:focus-visible){opacity:.8}
 .up-boardStrip button[aria-pressed=true]{padding:4px;opacity:1;background:none}
+.up-boardStrip button[aria-pressed=true]::before{content:"";position:absolute;inset:4px;z-index:1;border-radius:calc(var(--radius-sm) - 4px);background:linear-gradient(180deg,transparent,rgb(0 0 0 / 50%) 50%,rgb(0 0 0 / 85%));pointer-events:none}
 .up-boardStrip button[aria-pressed=true]::after{border:2px solid var(--background-brand)}
 .up-boardStrip button[aria-pressed=true] video{border-radius:calc(var(--radius-sm) - 4px)}
-.up-boardStrip button>span:not(.spinner){position:absolute;inset:auto 8px 8px;height:2px;background:var(--border-normal);border-radius:20px;box-shadow:0 0 12px 4px rgb(0 0 0 / 50%)}
+.up-boardStrip button>span:not(.spinner){z-index:1;position:absolute;inset:auto 8px 8px;height:2px;background:var(--border-normal);border-radius:20px;overflow:hidden}
 .up-boardStrip button>span:not(.spinner)>span{display:block;height:100%;background:var(--icon-overlay-light);border-radius:inherit;transform-origin:left}
 .up-boardStrip:dir(rtl) button>span:not(.spinner)>span{transform-origin:right}
 .up-boardMotion .up-boardStrip button{transition:opacity .22s,padding .22s}

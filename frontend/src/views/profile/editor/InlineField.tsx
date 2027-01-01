@@ -2,55 +2,90 @@ import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type R
 import { Text, cx, useEscapeLayer } from "@/components/common";
 import { t } from "@/i18n";
 import { CircleErrorIcon } from "@/icons";
+import { RichInput } from "../RichInput";
+import "./editor.css";
 
-interface Props {
+interface Shared {
   label: string;
-  editLabel?: string;
   value: string;
   placeholder: string;
   maxLength: number;
-  preview?: ReactNode;
-  multiline?: boolean;
   className?: string;
-  style?: CSSProperties;
   error?: string;
-  trailing?: ReactNode;
   commit(value: string): void;
 }
 
-export function InlineField({ label, editLabel = label, value, placeholder, maxLength, preview, multiline, className, style, error, trailing, commit }: Props) {
+interface Props extends Shared {
+  preview?: ReactNode | ((text: string, focused: boolean) => ReactNode);
+  multiline?: boolean;
+  disabled?: boolean;
+  helper?: string;
+  style?: CSSProperties;
+  trailing?: ReactNode;
+}
+
+function Problem({ id, children }: { id: string; children: string }) {
+  return <div id={id} className="pe-error" role="alert"><CircleErrorIcon size="xs" color="currentColor" /><Text variant="body-xs/normal" color="none">{children}</Text></div>;
+}
+
+export function InlineField({ label, value, placeholder, maxLength, preview, multiline, className, style, error, helper, disabled, trailing, commit }: Props) {
   const [draft, setDraft] = useState<string>();
-  const button = useRef<HTMLButtonElement>(null);
-  const errorId = useId();
-  const editing = draft !== undefined;
-  const tooLong = (draft ?? value).length > maxLength;
-  function finish(keep: boolean, focus: boolean) {
-    if (!editing) return;
-    if (keep && draft !== value) commit(draft);
+  const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const id = useId();
+  const focused = draft !== undefined, text = draft ?? value;
+  const tooLong = text.length > maxLength;
+  useEscapeLayer(() => {
+    if (draft === value) input.current?.blur();
+    else setDraft(value);
+  }, focused);
+  function finish() {
+    if (draft !== undefined && draft !== value && !tooLong) commit(draft);
     setDraft(undefined);
-    if (focus) requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
   }
-  useEscapeLayer(() => finish(false, true), editing);
-  const input = {
-    autoFocus: true, value: draft ?? "", placeholder, className: "pe-input", style, spellCheck: multiline, autoComplete: "off",
-    "aria-label": label, "aria-invalid": tooLong || undefined, "aria-errormessage": tooLong ? errorId : undefined,
+  const live = typeof preview === "function", shown = live ? preview(text, focused) : focused ? null : preview;
+  const message = tooLong ? t("ICT5S6", { maxLength }) : focused && draft !== value ? undefined : error;
+  const field = {
+    ref: input, className: "pe-text pe-entry", value: text, placeholder, disabled, spellCheck: !!multiline, autoComplete: "off",
+    "aria-label": label, "aria-invalid": !!message || undefined, "aria-errormessage": message ? id : undefined, "aria-describedby": !message && helper ? id : undefined,
+    onFocus: () => setDraft(value), onBlur: finish,
     onChange: (event: { currentTarget: { value: string } }) => setDraft(event.currentTarget.value),
-    onBlur: () => finish(true, false),
     onKeyDown: (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+      if (event.key !== "Enter" || multiline && event.shiftKey || event.nativeEvent.isComposing) return;
       event.preventDefault();
-      finish(true, true);
+      input.current?.blur();
     },
   };
-  const message = tooLong ? t("ICT5S6", { maxLength }) : error;
-  return <div className={cx("pe-field", className, multiline && "is-multiline", message && "is-invalid")}>
-    <div className="pe-control">
-      {editing ? multiline ? <textarea {...input} rows={4} /> : <input {...input} type="text" /> : <div className="pe-value">
-        {value ? preview ?? value : <Text tag="span" variant="body-sm/normal" color="text-muted">{placeholder}</Text>}
-        <button ref={button} type="button" className="pe-edit wc-focus-ring" aria-label={editLabel} aria-expanded={false} aria-describedby={message ? errorId : undefined} onClick={() => setDraft(value)} />
-      </div>}
-      {trailing}
+  return <div className={cx("pe-field", className, multiline && "is-multiline")} style={style}>
+    <div className={cx("pe-control", !!shown && "has-preview", !!message && "is-invalid", !!trailing && "has-trailing")} data-disabled={disabled || undefined}>
+      {multiline ? <textarea {...field} rows={1} /> : <input {...field} type="text" />}
+      <div className={cx("pe-text pe-sizer", !shown && !text && "is-placeholder")} aria-hidden>{shown || `${text || placeholder}\u200b`}</div>
+      {trailing && <div className="pe-trailing">{trailing}</div>}
     </div>
-    {message && <div id={errorId} className="pe-error" role="alert"><CircleErrorIcon size="xs" color="currentColor" /><Text variant="body-xs/normal" color="none">{message}</Text></div>}
+    {message ? <Problem id={id}>{message}</Problem> : helper && <Text id={id} variant="body-xs/normal" color="text-subtle">{helper}</Text>}
+  </div>;
+}
+
+export function BioField({ label, editLabel, value, placeholder, maxLength, preview, className, error, commit }: Shared & { editLabel: string; preview?: ReactNode }) {
+  const [draft, setDraft] = useState<string>();
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const editing = draft !== undefined;
+  const message = (draft ?? value).length > maxLength ? t("ICT5S6", { maxLength }) : error;
+  function finish(keep: boolean, refocus: boolean) {
+    if (draft === undefined) return;
+    if (keep && draft !== value) commit(draft);
+    setDraft(undefined);
+    if (refocus) requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
+  }
+  useEscapeLayer(() => finish(false, true), editing);
+  return <div className={cx("pe-bio", className, message && "is-invalid")} onBlur={({ currentTarget, relatedTarget }) => {
+    if (!currentTarget.contains(relatedTarget) && !currentTarget.querySelector('[aria-expanded="true"][aria-haspopup]')) finish(true, false);
+  }}>
+    {editing ? <RichInput autoFocus className="pe-bioInput" label={label} placeholder={placeholder} value={draft} onChange={setDraft} onEnter={() => finish(true, true)} /> :
+      <div className="pe-bioPreview" onMouseDown={(event) => event.preventDefault()} onClick={() => setDraft(value)}>
+        {preview ?? <Text id={`${id}-hint`} variant="body-sm/normal" color="text-muted" className="pe-placeholder">{placeholder}</Text>}
+        <button ref={button} type="button" className="hiddenVisually" aria-label={editLabel} aria-expanded={false} aria-describedby={message ? id : preview ? undefined : `${id}-hint`} />
+      </div>}
+    {message && <Problem id={id}>{message}</Problem>}
   </div>;
 }

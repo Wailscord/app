@@ -50,7 +50,7 @@ function AppTile({ id }: { id: string }) {
   }
   return <Tooltip text={app.name} labelChild={false}>
     <button type="button" aria-label={app.name} disabled={busy || !commands.canStartAuthorization} aria-busy={busy} onClick={() => void connect()}>
-      {app.icon && <img src={applicationIconURL(app.id, app.icon, 40)} alt="" width={28} height={28} />}
+      {app.icon && <img src={applicationIconURL(app.id, app.icon, 40)} className="connectedAppIcon" alt="" width={28} height={28} />}
     </button>
   </Tooltip>;
 }

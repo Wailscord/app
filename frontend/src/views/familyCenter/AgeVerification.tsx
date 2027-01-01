@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Button, Heading, Modal, Spinner, Text } from "@/components/common";
+import { Button, Modal, Spinner, Text } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { api, DiscordAPIError } from "@/stores/actions/messages";
 import { isMock, proxied } from "@/platform/native";
 import { getCurrentUser } from "@/stores/user";
@@ -8,8 +9,9 @@ import { refreshAgeVerificationResult, type watchGuardianAge } from "@/stores/ac
 import { refreshed } from "@/stores/copyRefresh";
 import { useFamilyCenter } from "@/stores/familyCenter";
 import { t, tx } from "@/i18n";
+import { InlineNotice } from "@/views/settings/ui";
 import { FamilyError } from "./shared";
-import { IdCardIcon, VideoSelfieIcon, CreditCardIcon, GoogleNeutralIcon, KeyIcon, UnknownGameIcon, ChevronSmallRightIcon, LinkExternalSmallIcon, WarningIcon } from "@/icons";
+import { IdCardIcon, VideoSelfieIcon, CreditCardIcon, GoogleNeutralIcon, KeyIcon, UnknownGameIcon, ChevronSmallRightIcon, LinkExternalSmallIcon } from "@/icons";
 import { showToast } from "@/extensions/registry";
 import { useExperimentBucket, useUserStore } from "@/stores";
 import { usesIncodeSDK, verificationTarget, type IncodeVerificationSession, type VerificationResponse } from "@/stores/actions/ageVerificationProvider";
@@ -75,12 +77,12 @@ interface AgeVerificationProps {
 function useVerificationMethods(ownsSession: () => boolean) {
   const manual = useExperimentBucket(manualAgeReviewExperiment) === 1;
   const incode = useExperimentBucket("2026-06-age-verification-incode") === 1;
-  const [error, setError] = useState<"load" | "withdrawn" | "open" | "refresh" | "unchanged" | null>(null);
+  const [error, setError] = useState<"load" | "open" | "refresh" | "unchanged" | null>(null);
   const [methods, setMethods] = useState<VerificationMethods | null>(null);
   const [revision, setRevision] = useState(0);
-  const reload = (withdrawn = false) => {
+  const reload = () => {
     setMethods(null);
-    setError(withdrawn ? "withdrawn" : null);
+    setError(null);
     setRevision((value) => value + 1);
   };
   useEffect(() => {
@@ -140,10 +142,7 @@ function useAgeVerification({ onClose, onComplete, methodLifecycle, host }: AgeV
   const start = async (method: VerificationMethod) => {
     const signal = cancellation.current?.signal;
     if (!signal || signal.aborted || busy || !ownsSession()) return;
-    if (isAgeVerificationCoolingDown()) {
-      showToast(t("XtOb8Q"), { kind: "error" });
-      return;
-    }
+    if (isAgeVerificationCoolingDown()) return void showToast(t("XtOb8Q"), { kind: "error" });
     setError(null);
     if (needsBrowser(method)) return setBrowser({ method });
     setBusy(method);
@@ -167,7 +166,10 @@ function useAgeVerification({ onClose, onComplete, methodLifecycle, host }: AgeV
       if (!current.current) return;
       methodLifecycle?.cancel();
       if (throttled) showToast(t("XtOb8Q"), { kind: "error" });
-      else if (reason instanceof DiscordAPIError && reason.code === 50603) reload(true);
+      else if (reason instanceof DiscordAPIError && reason.code === 50603) {
+        showToast(t("vVwFCK"), { kind: "error" });
+        reload();
+      }
       else {
         setError("open");
         showToast(t(refreshed("c6kn6F", "IK9rxE")), { kind: "error" });
@@ -179,10 +181,7 @@ function useAgeVerification({ onClose, onComplete, methodLifecycle, host }: AgeV
 }
 
 function VerificationWarning({ message }: { message: string }) {
-  return <div className="familyVerificationWarning" role="status">
-    <WarningIcon size="sm" color="var(--icon-feedback-warning)" />
-    <Text variant="body-sm/medium">{message}</Text>
-  </div>;
+  return <div className="familyVerificationWarning"><InlineNotice type="warning">{message}</InlineNotice></div>;
 }
 
 export function AgeVerification(props: AgeVerificationProps) {
@@ -210,7 +209,7 @@ export function AgeVerification(props: AgeVerificationProps) {
     {error === "refresh" && <FamilyError />}
     {error === "unchanged" && <Text role="status" color="text-subtle">Discord hasn't reported a new age group for this account yet.</Text>}
   </Modal>;
-  return <MethodPicker title={t(props.speaking ? "lSWVTM" : "/kgWIg")} methods={methods} error={error} limited={limited} onClose={onClose} onReload={() => reload()}
+  return <MethodPicker title={t(props.speaking ? "lSWVTM" : "/kgWIg")} methods={methods} error={error} limited={limited} onClose={onClose} onReload={reload}
     subtitle={props.speaking ? t("S/xS/w") : undefined} busy={busy != null} active={typeof busy === "object" ? busy : null}
     external={state.needsBrowser} onPick={(method) => void start(method)} />;
 }
@@ -219,7 +218,7 @@ export interface MethodPickerProps {
   title: string;
   subtitle?: string;
   methods: VerificationMethods | null;
-  error: "load" | "withdrawn" | "open" | "refresh" | "unchanged" | null;
+  error: "load" | "open" | "refresh" | "unchanged" | null;
   busy: boolean;
   active: VerificationMethod | null;
   limited: boolean;
@@ -231,36 +230,33 @@ export interface MethodPickerProps {
 
 export function MethodPicker({ title, subtitle, methods, error, busy, active, limited, external, onPick, onReload, onClose }: MethodPickerProps) {
   const empty = methods?.methods.length === 0;
-  return <Modal aria-label={title} onClose={onClose} size="medium" className="familyVerificationPicker">
-    <div className="familyVerificationHeader">
-      <img className="familyVerificationArt" alt="" src={proxied("https://cdn.discordapp.com/assets/content/78be134dd5dcecb7d0b26e1aead0c61f79a95c93893a4acc82c9828c87d2165a.svg")} />
-      <Heading variant="heading-xl/semibold">{title}</Heading>
-      <Text variant="body-md/normal" color="text-subtle">{subtitle ?? tx("22HSSI", { handleOnHelpUrlHook: "https://support.discord.com/hc/articles/30326565624343" })}</Text>
-    </div>
-    {!methods && error !== "load" && <Spinner type="spinningCircle" />}
-    {error === "withdrawn" && <Text role="status" color="text-feedback-critical">{t("vVwFCK")}</Text>}
-    {error === "open" && <Text role="alert" color="text-feedback-critical">{t("1RD2jW")}</Text>}
-    {error === "refresh" && <FamilyError />}
-    {!!methods?.methods.length && methods.outage_banner_message != null && <VerificationWarning message={methods.outage_banner_message} />}
-    {limited && <VerificationWarning message={t("ltj4So")} />}
-    {error === "load" || empty ? <div className="familyVerificationError" role="alert">
-      <Text color="text-feedback-critical">{t(error === "load" ? "Bkmk4Y" : "cR6336")}</Text>
-      <Button variant="secondary" size="small" onClick={onReload}>{t("hDvmYP")}</Button>
-    </div> : methods && <div className="familyMethods">
-      {methods.methods.map((method) => {
-        const leaves = external?.(method);
-        return <button key={`${method.method}:${method.vendor}`} type="button" className="familyMethod"
-          disabled={busy || limited} aria-busy={active === method} onClick={() => onPick(method)}>
-          <span className="familyMethodIcon"><MethodIcon {...method} /></span>
-          <span className="familyMethodDetails">
-            <Text variant="body-md/normal" color="text-strong">{method.title}</Text>
-            <Text variant="body-sm/normal" color="text-muted">{leaves ? t("2ixEBi") : method.description}</Text>
-            {method.provided_by && <Text variant="body-sm/normal" color="text-muted">{method.provided_by}</Text>}
-          </span>
-          {active === method ? <Spinner type="spinningCircle" /> : leaves ? <LinkExternalSmallIcon size="refresh_sm" /> : <ChevronSmallRightIcon size="refresh_sm" />}
-        </button>;
-      })}
-      {methods.footer_message && <Text className="familyMethodFooter" variant="body-sm/normal" color="text-muted">{methods.footer_message}</Text>}
-    </div>}
-  </Modal>;
+  return <IllustratedModal title={title} subtitle={subtitle ?? tx("22HSSI", { handleOnHelpUrlHook: "https://support.discord.com/hc/articles/30326565624343" })}
+    graphic={proxied("https://cdn.discordapp.com/assets/content/78be134dd5dcecb7d0b26e1aead0c61f79a95c93893a4acc82c9828c87d2165a.svg")}
+    onClose={onClose} className="familyVerificationPicker"><div className="familyVerificationBody">
+      {!methods && error !== "load" && <Spinner />}
+      {error === "refresh" && <FamilyError />}
+      {!!methods?.methods.length && methods.outage_banner_message != null && <VerificationWarning message={methods.outage_banner_message} />}
+      {limited && <VerificationWarning message={t("ltj4So")} />}
+      {(error === "load" || empty) && <InlineNotice type="critical" role="alert" action={{ text: t("hDvmYP"), onClick: onReload }}>{t(error === "load" ? "Bkmk4Y" : "cR6336")}</InlineNotice>}
+      {error !== "load" && methods && !empty && <MethodList methods={methods} disabled={busy || limited} active={active} external={external} onPick={onPick} />}
+    </div></IllustratedModal>;
+}
+
+function MethodList({ methods, disabled, active, external, onPick }: Pick<MethodPickerProps, "active" | "external" | "onPick"> & { methods: VerificationMethods; disabled: boolean }) {
+  return <>
+    <div className="familyMethods">{methods.methods.map((method) => {
+      const leaves = external?.(method);
+      return <button key={`${method.method}:${method.vendor}`} type="button" className="familyMethod wc-focus-ring"
+        disabled={disabled} aria-busy={active === method} onClick={() => onPick(method)}>
+        <span className="familyMethodIcon"><MethodIcon {...method} /></span>
+        <span className="familyMethodDetails">
+          <Text variant="body-md/normal" color="text-strong">{method.title}</Text>
+          <Text variant="body-sm/normal" color="text-muted">{leaves ? t("2ixEBi") : method.description}</Text>
+          {method.provided_by && <Text variant="body-sm/normal" color="text-muted">{method.provided_by}</Text>}
+        </span>
+        {active === method ? <Spinner type="spinningCircle" /> : leaves ? <LinkExternalSmallIcon size="refresh_sm" /> : <ChevronSmallRightIcon size="refresh_sm" />}
+      </button>;
+    })}</div>
+    {methods.footer_message && <Text className="familyMethodFooter" variant="body-sm/normal" color="text-muted">{methods.footer_message}</Text>}
+  </>;
 }

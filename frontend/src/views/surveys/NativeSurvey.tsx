@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Modal, Spinner, Text } from "@/components/common";
 import { t } from "@/i18n";
 import { api, DiscordAPIError } from "@/stores/actions/messages";
+import { InlineNotice } from "@/views/settings/ui";
 import { Conjoint, MaxDiff } from "./comparisons";
 import { ChoiceQuestion, errorText, MatrixQuestion, QuestionFrame, questionId, ScaleQuestion, WrittenQuestion, type QuestionProps } from "./fields";
 import { RankQuestion } from "./RankQuestion";
@@ -31,14 +32,14 @@ function Page({ step: { page, answers, errors }, change }: { step: Step; change(
     const first = errors.find(({ question_id }) => question_id);
     if (errors.length) (first?.question_id ? document.getElementById(questionId(first.question_id)) : summary.current)?.focus();
   }, [errors]);
-  if (finished(page)) return <Text variant="body-md/normal" dir="auto">{page.end_message}</Text>;
+  if (finished(page)) return <div className="survey-page"><Text variant="body-md/normal" color="text-default" dir="auto">{page.end_message}</Text></div>;
   const current = (page.progress?.page_index ?? 0) + 1, total = Math.max(page.progress?.estimated_page_count ?? 1, current), label = t("onSd4S", { current, total });
   const general = errors.find(({ question_id }) => !question_id), answer = (target: number, next: SurveyAnswer | null) => change(replaceAnswer(answers, target, next));
   return <div className="survey-page">
-    {total > 1 && <div className="survey-progress"><div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={current}><span style={{ width: `${current / total * 100}%` }} /></div>
-      <Text variant="body-xs/normal" color="text-muted">{label}</Text></div>}
-    {errors.length > 0 && <div ref={summary} tabIndex={-1} role="alert"><Text variant="body-sm/medium" color="text-feedback-critical">
-      {general ? general.message || errorText(general, page) : t("HwqwCr", { count: errors.length })}</Text></div>}
+    {total > 1 && <div className="survey-progress" role="progressbar" aria-label={label} aria-valuetext={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={current}>
+      <div style={{ transform: `translate3d(${current / total * 100 - 100}%, 0, 0)` }} /></div>}
+    {errors.length > 0 && <div ref={summary} tabIndex={-1}><InlineNotice type="critical" role="alert">
+      {general ? general.message || errorText(general, page) : t("HwqwCr", { count: errors.length })}</InlineNotice></div>}
     {page.questions?.questions?.map((question) => <Question key={question.id} question={question} page={page} answer={findAnswer(answers, question.id)}
       errors={errors.filter(({ question_id }) => question_id === question.id)} onChange={(next) => answer(question.id, next)} />)}
     {page.conjoint && <Conjoint key={page.revision} pageId={id} body={page.conjoint} answer={findAnswer(answers, id)} onChange={(next) => answer(id, next)} />}
@@ -75,7 +76,7 @@ export function NativeSurvey({ id, title, onClose }: { id: string; title?: strin
   }
   return <Modal bodyRef={body} title={heading} onClose={onClose} footer={finished(step.page) ? close(true) :
     <Button submitting={busy} onClick={() => next(step)}>{t(lastPage(step.page) ? "GyKIes" : "LH/X6e")}</Button>}>
-    {problem && <Text role="alert" variant="body-sm/medium" color="text-feedback-critical">{failureText(problem, true)}</Text>}
+    {problem && <div className="survey-notice"><InlineNotice type="critical" role="alert">{failureText(problem, true)}</InlineNotice></div>}
     <Page key={step.count} step={step} change={(answers) => setStep({ ...step, answers })} />
   </Modal>;
 }

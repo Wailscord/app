@@ -6,33 +6,49 @@
   padding: var(--space-lg) 0;
 }
 
-.appBillingHeading, .appBillingHeader, .appBillingScope, .appBillingActions, .appBillingMethods {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  min-width: 0;
-}
-.appBillingHeader, .appBillingActions, .appBillingMethods { flex-wrap: wrap; }
-.appBillingHeader {
-  background: var(--background-surface-high);
-  border-radius: 12px;
-  justify-content: space-between;
-  padding: 16px;
-}
-.appBillingHeading { overflow-wrap: anywhere; }
-.appBillingHeading .apps-icon { flex-shrink: 0; border-radius: 12px; }
-.appBillingCard { border: thin solid var(--border-subtle); border-radius: 12px; overflow-wrap: anywhere; }
-.appBillingCard .appBillingHeader { border-radius: 12px 12px 0 0; }
-.appBillingScope { display: inline-flex; gap: 5px; }
-.appBillingActions { gap: 8px; }
-.appBillingBody { display: flex; flex-direction: column; align-items: start; padding: 16px; gap: 16px; }
-.appBillingBody dl { display: grid; width: 100%; margin: 0; grid-template-columns: auto 1fr; gap: 12px; font-size: 14px; }
-.appBillingBody dt { color: var(--text-muted); }
-.appBillingBody dd { text-align: end; margin: 0; }
-.appBillingMethods { width: 100%; }
-.appBillingMethods label { display: grid; gap: 8px; font-size: 14px; min-width: 110px; }
-.appBillingMethods label:first-child { flex: 1; }
-.appBillingBenefits { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.subscriptionsPage { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+.subscriptionsPage > hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 0; width: 100%; }
+.subscriptionsPage > hr:last-child { display: none; }
+.subscriptionHeading { display: flex; flex-direction: column; gap: 4px; }
+.subscriptionsEmpty { align-items: center; background: var(--background-base-lower); border-radius: var(--radius-sm); display: flex; gap: 8px; margin-top: 16px; padding: 16px 19px; }
+.subscriptionsEmpty > svg { background: var(--background-mod-strong); border-radius: 6px; padding: 4px; }
+.membershipSummary { align-items: flex-start; background: linear-gradient(90deg, var(--application-subscription-start), var(--application-subscription-end)); border-radius: 4px; color: white; display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; overflow: clip; padding: var(--space-16); }
+.membershipSummary[data-kind="server"] { background: linear-gradient(90deg, var(--teal-460) 0, var(--teal-430) 55%, var(--teal-360) 100%); }
+.membershipSummary > img { align-self: flex-end; margin-bottom: -16px; }
+.membershipSummary[data-kind="server"] > img { align-self: auto; margin-block: -6px; margin-inline: -16px 16px; }
+.membershipSummary > div { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; padding-top: 5px; }
+.giftedSubscriptions, .giftedSubscriptions > :last-child { display: flex; flex-direction: column; gap: var(--space-16); }
+.giftedSubscriptions > :last-child { gap: var(--space-8); }
+.giftedSubscription { align-items: center; background: var(--background-mod-muted); border-radius: var(--radius-md); display: flex; flex-wrap: wrap; gap: var(--space-16); justify-content: space-between; padding: var(--space-12); }
+.giftedSubscriptionInfo { align-items: center; display: flex; gap: var(--space-12); min-width: 0; }
+.giftedSubscriptionInfo > div { min-width: 0; }
+.giftedSubscriptionIcon { align-items: center; background: linear-gradient(90deg, var(--premium-tier-2-purple-for-gradients), var(--premium-tier-2-pink-for-gradients)); border-radius: var(--radius-sm); color: var(--icon-overlay-light); display: flex; flex-shrink: 0; padding: var(--space-8); }
+.giftedSubscriptionActions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); }
+
+.appBillingBack, .appBillingHeading, .appBillingActions { align-items: center; display: flex; gap: 8px; min-width: 0; }
+.appBillingHeading { gap: 16px; overflow-wrap: anywhere; }
+.appBillingHeading .apps-icon { border-radius: var(--radius-md); flex-shrink: 0; }
+.appBillingHeader { align-items: center; background: var(--background-mod-normal); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; min-height: 72px; padding: 16px; }
+.appBillingCard { background: var(--background-base-lower); border-radius: var(--radius-sm); box-shadow: var(--shadow-low); overflow: hidden; overflow-wrap: anywhere; }
+.appBillingCurrent { text-align: end; }
+.appBillingScope { display: inline-flex; gap: 8px; }
+.appBillingBody { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.appBillingBody dl { font-size: 14px; font-weight: var(--font-weight-medium); margin: 0; }
+.appBillingBody dl > div { align-items: center; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 16px; justify-content: space-between; padding: 16px 0; }
+.appBillingBody dl > div:first-child { padding-top: 0; }
+.appBillingBody dd { margin: 0; text-align: end; }
+.appBillingBody dd s { color: var(--text-muted); font-size: 12px; margin-inline-start: 4px; }
+.appBillingPayment { align-items: flex-start; display: flex; flex-direction: column; gap: 16px; }
+.appBillingMethods { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; }
+.appBillingMethods label { display: grid; gap: 8px; min-width: 110px; }
+.appBillingMethods > :first-child { flex: 1; min-width: min(240px, 100%); }
+.hostingFailure { align-items: flex-start; display: flex; flex-direction: column; gap: 8px; }
+.appBillingBenefitSection { display: flex; flex-direction: column; gap: 16px; }
+.appBillingBenefitSection > :first-child { align-items: center; display: flex; justify-content: space-between; }
+.appBillingBenefits { display: flex; flex-direction: column; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.appBillingToggle { align-items: center; align-self: flex-start; background: none; border: 0; color: var(--text-brand); cursor: pointer; display: flex; gap: 4px; margin-inline-start: auto; padding: 0; }
+.settingsStack > .appBillingToggle { margin-inline-start: 0; }
+.appBillingMore { align-items: center; background: none; border: 0; cursor: pointer; display: flex; gap: 4px; margin-block-start: 4px; padding: 0; }
 .appBillingConfirm .appBillingHeading { margin-block-end: 16px; }
 .appBillingConfirm .appBillingBenefits { margin-block-start: 16px; }
 
@@ -59,5 +75,3 @@
   .hostingBillingActions { margin-inline-start: 0; }
   .hostingBillingPrice { align-items: start; margin-inline-end: auto; }
 }
-
-.appBillingMore { margin-block-start: 4px; }

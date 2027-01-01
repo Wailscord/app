@@ -40,7 +40,7 @@ export function FrameActivityAction({ userId, applicationId, activity, surface, 
   const visible = usePresenceStore(current);
   if (!app || !me || !host || me.id === userId || host.bot || host.system || !visible || !joinable && !opens) return null;
   const label = t(!joinable ? "RscU7I" : joined ? "DPfdsq" : "VJlc0S");
-  const button = <Button icon={joinable ? DoorEnterIcon : AppsIcon} variant={surface === "modal" ? "secondary" : "brand"} size="small"
+  const button = <Button icon={joinable ? DoorEnterIcon : AppsIcon} variant="secondary" size="small"
     fullWidth={surface === "popout"} submitting={busy} disabled={joinable && joined} onClick={async (event) => {
       event.stopPropagation();
       if (busy || !current() || joinable && !party()) return;

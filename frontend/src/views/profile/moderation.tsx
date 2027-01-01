@@ -25,13 +25,13 @@ interface Props {
   close: () => void;
 }
 
-function useFlag(report: string | undefined) {
+function useFlag(report: string | undefined, secondary = false) {
   const post = useChannel(report);
   const [resolve, setResolve] = useState(false);
   const open = !!report && !!post && !isArchivedThread(post);
   return {
     isReport: !!post && isModeratorReportChannel(post),
-    input: open && <Checkbox checked={resolve} onChange={setResolve} labelType="secondary">{t(refreshed("8yIKem", "1q35pq"))}</Checkbox>,
+    input: open && <Checkbox checked={resolve} onChange={setResolve} labelType={secondary ? "secondary" : "primary"}>{t(refreshed("8yIKem", "1q35pq"))}</Checkbox>,
     finish: () => { if (resolve && report) resolveFlag(report).catch((error: unknown) => console.warn("[moderation] Could not resolve the flag", error)); },
   };
 }
@@ -46,10 +46,10 @@ export function BanFields({ report, form, error }: { report?: boolean; form: Ret
   return <div className="moderationForm">
     <div>
       {error && <Text className="moderationError" role="alert" variant="body-sm/normal" color="text-feedback-critical">{error}</Text>}
-      <Text id={label} variant="body-md/medium" color="text-strong">{t(report ? "+KCLVp" : "w4Ivys")}</Text>
+      <Text id={label} variant="body-md/medium" color="text-strong">{t(report ? "+KCLVp" : "w4Ivys")}{" "}<Text tag="span" aria-hidden variant="body-md/normal" color="text-feedback-critical">*</Text></Text>
       <RadioGroup options={options} value={preset} onChange={setPreset} aria-label={t(report ? "+KCLVp" : "w4Ivys")} />
       <div className={cx("moderationOther", preset !== "other" && "moderationHidden")}>
-        <TextArea aria-labelledby={label} maxLength={512} rows={5} value={custom} onChange={setCustom} />
+        <TextArea key={String(preset === "other")} autoFocus={preset === "other"} aria-labelledby={label} maxLength={512} rows={5} value={custom} onChange={setCustom} />
       </div>
     </div>
     <div>
@@ -134,7 +134,7 @@ export function TimeoutReason({ value, onChange }: { value: string; onChange: (r
 
 function TimeoutModal({ guildId, user, report, close }: Props) {
   const name = displayName(user, useMember(guildId, user.id));
-  const flag = useFlag(report);
+  const flag = useFlag(report, true);
   const [seconds, setSeconds] = useState(60);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -193,6 +193,15 @@ function RemoveTimeoutModal({ guildId, user, close }: Omit<Props, "report">) {
   </>}>
     <Text variant="body-md/normal" color="interactive-text-default">{tx("KtENkK", { link: timeoutHelp, $link: helpLink })}</Text>
   </Modal>;
+}
+
+export async function quickTimeout(guildId: string, user: User) {
+  try {
+    await moderateMember(guildId, "timeout", user.id, 60);
+    showToast(t("O9C3Nt", { user: displayName(user, getMember(guildId, user.id)) }), { kind: "success" });
+  } catch {
+    showToast(t("epyCuh"), { kind: "error" });
+  }
 }
 
 const modals = { ban: BanModal, kick: KickModal, timeout: TimeoutModal };

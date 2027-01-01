@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal, Text, TextInput } from "@/components/common";
+import { Button, Modal, Text, TextButton, TextInput } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t } from "@/i18n";
 import { DiscordAPIError, api } from "@/stores/actions/messages";
@@ -46,7 +46,7 @@ export function MemberNickname({ guildId, user, onClose }: { guildId: string; us
       {allowed && <Text className="memberNicknameNote">{t("dq3At2")}</Text>}
       <TextInput inputRef={input} label={t(allowed ? "621LJD" : "EyA4q5")} autoFocus spellCheck={false} maxLength={32} disabled={!allowed} value={nick}
         placeholder={displayName(user)} error={error} onChange={setNick} />
-      {saved && allowed && <Button variant="link" size="small" type="button" onClick={() => { setNick(""); input.current?.focus(); }}>{t("aE02Rz")}</Button>}
+      {saved && allowed && <TextButton textVariant="body-sm/normal" onClick={() => { setNick(""); input.current?.focus(); }}>{t("aE02Rz")}</TextButton>}
     </form>
   </Modal>;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Channel, Member, User } from "@/discord/types";
 import { ChannelType, RelationshipType } from "@/discord/types";
-import { Button, ConfirmModal, ContextMenu, Modal, Text, TextArea, TextInput, type MenuEntry } from "@/components/common";
+import { Button, ConfirmModal, ContextMenu, Modal, Text, TextArea, TextInput, type MenuEntry, TextButton } from "@/components/common";
 import { IdIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { MemberNickname } from "./MemberNickname";
@@ -27,6 +27,7 @@ import {
     useGuildSettings,
     useMember,
     useRelationship,
+    useUnreadHistory,
     useUserSetting,
     useIsIgnored,
 } from "@/stores";
@@ -54,6 +55,7 @@ import { callURL, useCanCallUser, watchPrivateCall } from "@/views/audio/calls";
 import { CallModal } from "@/views/channelHeader/CallActions";
 import { insertComposerText } from "@/views/composer";
 import { canModerateMember } from "@/views/composer/autocomplete/moderationCommands";
+import { markReadEntry, useChannelListActions } from "@/views/menus/channelListActions";
 import { closeDMEntry } from "@/views/menus/closeDM";
 import { channelMuteEntry } from "@/views/menus/notifications";
 import { pinEntry } from "@/views/menus/pins";
@@ -61,10 +63,10 @@ import { useOpenInNewTab } from "@/views/menus/openInNewTab";
 import { useAppCommands } from "@/views/menus/appCommands";
 import { CommandType } from "@/views/composer/launcherCommands";
 import { useBotManagementItems } from "@/views/menus/manageApp";
-import { displayName, Permissions } from "@/utils";
+import { displayName, intToHex, Permissions } from "@/utils";
 import { openPeopleModal } from "./modalHost";
 import { useTryStyleItem } from "./ProfileLook";
-import { openModerationModal, openRemoveTimeout } from "./moderation";
+import { openModerationModal, openRemoveTimeout, quickTimeout } from "./moderation";
 import { moderationRights } from "./perms";
 import { useGameFriendEntries } from "./Friendship";
 import { isGameFriend } from "@/stores/relationship";
@@ -142,7 +144,7 @@ function NoteModal({ userId, onClose }: { userId: string; onClose: () => void })
         maxLength={256} aria-label={t("PbMNh2")} placeholder={t("1ZZtts")} error={failed ? t("F8FvUy") : undefined} />}
   </Modal>;
 }
-const item = (id: string, label: string, action?: () => void, extra: Partial<Extract<MenuEntry, { type: "item" }>> = {}): MenuEntry => ({ type: "item", id, label, action, ...extra });
+const item = (id: string, label: string, action?: Extract<MenuEntry, { type: "item" }>["action"], extra: Partial<Extract<MenuEntry, { type: "item" }>> = {}): MenuEntry => ({ type: "item", id, label, action, ...extra });
 
 function NicknameModal({ user, onClose }: { user: User; onClose: () => void }) {
   const form = useId();
@@ -173,7 +175,7 @@ function NicknameModal({ user, onClose }: { user: User; onClose: () => void }) {
     >
       <form id={form} ref={field} onSubmit={(event) => { event.preventDefault(); void save(); }}>
         <TextInput label={t("pqG6GS")} value={value} onChange={setValue} maxLength={32} placeholder={user.global_name ?? user.username} error={error ?? undefined} autoFocus />
-        <Button variant="link" size="small" onClick={() => { setValue(""); field.current?.querySelector("input")?.focus(); }}>{t("9qSBvB")}</Button>
+        <TextButton textVariant="body-sm/medium" onClick={() => { setValue(""); field.current?.querySelector("input")?.focus(); }}>{t("9qSBvB")}</TextButton>
       </form>
     </Modal>
   );
@@ -220,7 +222,7 @@ function GroupMemberModal({ channelId, user, transfer, onClose }: { channelId: s
   }
   return <Modal title={t(transfer ? "WZoUsm" : "n5zMI+")} size="small" onClose={onClose} dismissable={!busy} footer={<>
     <Button variant="secondary" disabled={busy} onClick={onClose}>{t("ETE/oC")}</Button>
-    <Button variant="danger" disabled={busy} submitting={busy} onClick={() => void confirm()}>{t(transfer ? "jqqLb6" : "0lFmC9")}</Button>
+    <Button variant="danger" disabled={busy} submitting={busy} onClick={() => void confirm()}>{t(transfer ? "cY+Oob" : "0lFmC9")}</Button>
   </>}>
     <Text variant="body-md/normal">{transfer
       ? tx("gsBb3F", { usernameHook: (_, key) => <strong key={key}>{username}</strong> })
@@ -242,19 +244,20 @@ function inviteEntries(user: User, guildId: string | null | undefined): MenuEntr
   return { type: "item", id: "invite-to-server", label: t("Sd8Ixw"), children };
 }
 
-function relationshipEntries(user: User, type: number, ignored: boolean): MenuEntry[] {
+function friendEntries(user: User, type: number): MenuEntry[] {
   const out: MenuEntry[] = [];
   if (type === RelationshipType.FRIEND) out.push(item("remove-friend", t("cvSt1J"), () => confirmRemoveFriend(user)));
   else if (type === RelationshipType.INCOMING_REQUEST) {
     const request = getRelationship(user.id);
     if (request) out.push(item("accept-friend", t("wPI56w"), () => runMenuAction(acceptFriendRequest(request, LOCATION))));
-  } else if (type !== RelationshipType.BLOCKED && user.bot !== true) out.push(item("add-friend", t(isGameFriend(user.id) ? "LAcY7m" : "j0wbE5"), () => runMenuAction(addFriend(user.id, LOCATION)), { disabled: type === RelationshipType.OUTGOING_REQUEST }));
-  return [...out, ...safetyEntries(user, type, ignored)];
+  } else if (user.bot !== true) out.push(item("add-friend", t(isGameFriend(user.id) ? "LAcY7m" : "w5uwoI"), () => runMenuAction(addFriend(user.id, LOCATION)),
+    { disabled: type === RelationshipType.OUTGOING_REQUEST || type === RelationshipType.BLOCKED }));
+  return out;
 }
 
 export function safetyEntries(user: User, type: number, ignored: boolean): MenuEntry[] {
   const out: MenuEntry[] = [];
-  out.push(item(ignored ? "unignore" : "ignore", t(ignored ? "8wXU9B" : "ytCpKs"), () => runMenuAction(ignored ? unignoreUser(user.id, LOCATION) : ignoreUser(user.id, LOCATION))));
+  if (type !== RelationshipType.BLOCKED) out.push(item(ignored ? "unignore" : "ignore", t(ignored ? "8wXU9B" : "ytCpKs"), () => runMenuAction(ignored ? unignoreUser(user.id, LOCATION) : ignoreUser(user.id, LOCATION))));
   out.push(
     type === RelationshipType.BLOCKED
       ? item("unblock", t("XyHpKH"), () => unblock(user))
@@ -263,40 +266,49 @@ export function safetyEntries(user: User, type: number, ignored: boolean): MenuE
   return out;
 }
 
-function guildEntries(user: User, guildId: string, member: Member | undefined, timedOut: boolean, inThread: boolean): MenuEntry[] {
+function moderationEntries(user: User, guildId: string, member: Member | undefined, inThread: boolean, voice: MenuEntry[]): MenuEntry[] {
   const rights = moderationRights(guildId, user.id);
-  if (rights == null) return [];
-  const name = displayName(user);
-  const memberRoles = member?.roles ?? [];
+  if (rights == null) return voice;
+  const name = user.username;
+  const timedOut = member?.communication_disabled_until != null && Date.parse(member.communication_disabled_until) > Date.now();
   const out: MenuEntry[] = [];
   if (rights.verify && member?.joined_at && getGuild(guildId)?.features.includes("GUILD_ONBOARDING_EVER_ENABLED")) {
     const verified = ((member.flags ?? 0) & BYPASSES_VERIFICATION) !== 0;
     out.push(item("verify", t(verified ? "NbhSI7" : "6QlTeK"), () => runMenuAction(setMemberVerified(member, guildId, user.id, !verified))));
   }
+  out.push(...voice);
   if (rights.timeout && canModerateMember(guildId, "timeout", user.id)) {
     out.push(
       timedOut
         ? item("removetimeout", t("csKeta", { user: name }), () => openRemoveTimeout(guildId, user), { color: "danger" })
-        : item("timeout", t("OhsOy0", { user: name }), () => openModerationModal("timeout", guildId, user), { color: "danger" }),
+        : item("timeout", t("OhsOy0", { user: name }), (event) => event?.ctrlKey || event?.metaKey ? void quickTimeout(guildId, user) : openModerationModal("timeout", guildId, user), { color: "danger" }),
     );
   }
-  if (rights.kick && canModerateMember(guildId, "kick", user.id)) out.push(item("kick", t("9l/iTS", { user: name }), () => openModerationModal("kick", guildId, user), { color: "danger" }));
+  if (rights.kick && canModerateMember(guildId, "kick", user.id)) out.push(item("kick", t(inThread ? "1Ie87p" : "9l/iTS", { user: name }), () => openModerationModal("kick", guildId, user), { color: "danger" }));
   if (rights.ban && canModerateMember(guildId, "ban", user.id)) out.push(item("ban", t(inThread ? "i62APf" : "WnpUBi", { user: name }), () => openModerationModal("ban", guildId, user), { color: "danger" }));
-  const children = roleEntries(guildId, user.id, memberRoles, rights.manageRoles && !getRolePreview(guildId));
-  if (children.length > 0) out.push({ type: "item", id: "roles", label: t("PCs0oo", { numRoles: children.length }), children });
   return out;
 }
 
+const roleDot = (color: number | undefined) =>
+  <span className="menuRoleDot" style={{ backgroundColor: intToHex(color) ?? "var(--primary-300)" }} />;
+
 function roleEntries(guildId: string, userId: string, memberRoles: readonly string[], canEdit: boolean): MenuEntry[] {
   const rights = moderationRights(guildId, userId);
-  return getSortedRoles(guildId).filter((r) => r.id !== guildId && !r.managed && (canEdit || memberRoles.includes(r.id))).map((r) => ({
-    type: "checkbox",
-    id: r.id,
-    label: r.name,
-    checked: memberRoles.includes(r.id),
-    disabled: !canEdit || (!rights?.isOwner && r.position >= (rights?.myTopRole ?? 0)),
-    action: () => runMenuAction(changeRoleMember(guildId, r, userId, !memberRoles.includes(r.id))),
-  }));
+  const entries: MenuEntry[] = [];
+  for (const role of getSortedRoles(guildId)) {
+    const checked = memberRoles.includes(role.id);
+    const editable = canEdit && !role.managed && (rights?.isOwner || role.position < (rights?.myTopRole ?? 0));
+    if (role.id === guildId || !checked && !editable) continue;
+    const row = { id: role.id, label: role.name, iconLeft: roleDot(role.color) };
+    entries.push(canEdit ? { type: "checkbox", ...row, checked, disabled: !editable,
+      action: () => runMenuAction(changeRoleMember(guildId, role, userId, !checked)) } : { type: "item", ...row });
+  }
+  return entries;
+}
+
+function rolesEntry(guildId: string, userId: string, member: Member | undefined): MenuEntry[] {
+  const children = member ? roleEntries(guildId, userId, member.roles, !!moderationRights(guildId, userId)?.manageRoles && !getRolePreview(guildId)) : [];
+  return children.length ? [{ type: "item", id: "roles", label: t("PCs0oo", { numRoles: children.length }), children }] : [];
 }
 
 export function MemberRolesMenu({ guildId, userId, edit, onClose }: { guildId: string; userId: string; edit: boolean; onClose(): void }) {
@@ -307,7 +319,7 @@ export function MemberRolesMenu({ guildId, userId, edit, onClose }: { guildId: s
   return <ContextMenu onClose={onClose} aria-label={t("PCs0oo", { numRoles: items.length })} items={items} />;
 }
 
-function useVoiceEntries(guildId: string | undefined, userId: string): MenuEntry[] {
+function useVoiceEntries(guildId: string | undefined, userId: string): { controls: MenuEntry[]; move: MenuEntry[] } {
   const state = useVoiceStateStore((s) => guildId ? s.states.get(guildId)?.get(userId) : undefined);
   const source = useChannel(state?.channel_id);
   const barrier = useChannelBarrier(source, guildId ?? null);
@@ -323,8 +335,8 @@ function useVoiceEntries(guildId: string | undefined, userId: string): MenuEntry
   useChannelStore((s) => moving && s.v);
   useVoiceStateStore((s) => moving && s.v);
   useStageStore((s) => state && s.v);
-  if (!target) return [];
-  const out: MenuEntry[] = [];
+  const out: MenuEntry[] = [], move: MenuEntry[] = [];
+  if (!target) return { controls: out, move };
   if (target.mute) out.push({
     type: "checkbox", id: "voice-mute", label: t("e9e9Ua"), color: "danger", checked: target.state.mute,
     action: () => runMenuAction(changeMemberVoice(target, "mute")),
@@ -342,9 +354,9 @@ function useVoiceEntries(guildId: string | undefined, userId: string): MenuEntry
       const latest = request?.();
       if (request && latest?.source === target.state && latest.stageId === room.stageId) joinVoiceShortcut(request, true);
     }));
-    if (children.length) out.push({ type: "item", id: "voice-move", label: t("FAplms"), children });
+    if (children.length) move.push({ type: "item", id: "voice-move", label: t("FAplms"), children });
   }
-  return out;
+  return { controls: out, move };
 }
 
 function useRingEntry(user: User, channel: Channel | undefined): MenuEntry | undefined {
@@ -356,19 +368,18 @@ function useRingEntry(user: User, channel: Channel | undefined): MenuEntry | und
     : item("ring", t("RDheZm"), () => runMenuAction(ringUsers(channel.id, [user.id], "user_context_menu")));
 }
 
-function memberRemovalEntries(channel: Channel, user: User, canRemoveFromThread: boolean): MenuEntry[] {
-  const out: MenuEntry[] = [];
-  if (canManageGroupDMRecipient(channel, user.id)) {
-    out.push(
-      item("make-group-owner", t("6t3CyN"), () => openPeopleModal((close) => <GroupMemberModal channelId={channel.id} user={user} transfer onClose={close} />)),
-      item("remove-from-group", t("n5zMI+"), () => openPeopleModal((close) => <GroupMemberModal channelId={channel.id} user={user} transfer={false} onClose={close} />), { color: "danger" }),
-    );
-  }
-  if (canRemoveFromThread) {
-    out.push(item("remove-from-thread", t(isForumPost(channel, getChannel(channel.parent_id)) ? "v2KNNx" : "27xWaT", { user: user.username }),
-      () => runMenuAction(removeThreadMember(channel.id, user.id)), { color: "danger" }));
-  }
-  return out;
+function groupOwnerEntries(channel: Channel | undefined, user: User): MenuEntry[] {
+  if (!channel || !canManageGroupDMRecipient(channel, user.id)) return [];
+  const open = (transfer: boolean) => openPeopleModal((close) => <GroupMemberModal channelId={channel.id} user={user} transfer={transfer} onClose={close} />);
+  return [
+    item("remove", t("n5zMI+"), () => open(false), { color: "danger" }),
+    item("make-dm-owner", t("6t3CyN"), () => open(true), { color: "danger" }),
+  ];
+}
+
+function threadEntries(channel: Channel, user: User): MenuEntry {
+  return item("remove-from-thread", t(isForumPost(channel, getChannel(channel.parent_id)) ? "v2KNNx" : "27xWaT", { user: user.username }),
+    () => runMenuAction(removeThreadMember(channel.id, user.id)), { color: "danger" });
 }
 
 function friendRowEntries(user: User, call?: (mode: CallMode) => void): MenuEntry[] {
@@ -381,83 +392,114 @@ function friendRowEntries(user: User, call?: (mode: CallMode) => void): MenuEntr
   ];
 }
 
-export function UserContextMenu({ user, guildId, channelId, onClose, friendRow = false, ownership = false, mediaItems }: UserContextMenuProps) {
+const copyIdEntry = (id: string, label: string): MenuEntry =>
+  item(`devmode-copy-id-${id}`, label, () => void navigator.clipboard.writeText(id), { icon: IdIcon });
+
+function useProfileEntries(user: User, { guildId, channel, member, dm, type, ignored }: {
+  guildId?: string | null; channel?: Channel; member?: Member; dm?: Channel; type: number; ignored: boolean;
+}): MenuEntry[] {
+  const self = useCurrentUser()?.id === user.id;
+  const style = useTryStyleItem(user, member);
+  const hideNotes = useStreamerMode(hidePersonalInformation);
+  const note = useUserNote(user.id, hideNotes || self);
+  const nickname = useRelationship(user.id)?.nickname;
+  const canCall = useCanCallUser(user);
+  const ring = useRingEntry(user, channel);
+  const newTab = useOpenInNewTab(dm);
+  const canMention = !dm && channel != null && (channel.guild_id == null || can(Permissions.SEND_MESSAGES, channel));
+  return [
+    ...(newTab ? [newTab] : []),
+    item("user-profile", t("LYju5J"), () => openUserProfileModal(user.id, guildId ?? undefined)),
+    ...(style && !ignored && type !== RelationshipType.BLOCKED ? [style] : []),
+    ...(canMention ? [item("mention", t("P8tvKG"), () => insertComposerText({ channelId: channel.id, plainText: `@${user.username}`, rawText: `<@${user.id}>` }))] : []),
+    ...(!self && !dm ? [item("message-user", t("OAJQlP"), () => runMenuAction(openPrivateChannel(user.id, true, LOCATION)))] : []),
+    ...(canCall ? [item("call", t("ZeP+kK"), () => runMenuAction(openUserCall(user.id, "voice")))] : []),
+    ...(ring ? [ring] : []),
+    ...(!self && !hideNotes ? [item("note", t(note.loading ? "WLKx/9" : note.value ? "sHHsOM" : "Dglxrf"), () => openPeopleModal((close) => <NoteModal userId={user.id} onClose={close} />), { subtext: t("r1BOdd") })] : []),
+    ...(type === RelationshipType.FRIEND ? [item("friend-nickname", t(nickname ? "8pOYUE" : "BGYkaH"), () => openPeopleModal((close) => <NicknameModal user={user} onClose={close} />))] : []),
+    ...closeDMEntry(dm),
+  ];
+}
+
+function nicknameEntries(user: User, guildId: string | undefined, member: Member | undefined, self: boolean): MenuEntry[] {
+  const guild = getGuild(guildId);
+  if (!guild || !member || ((member.flags ?? 0) & 16) !== 0) return [];
+  if (self) return [item("change-nickname", t(guild.features.includes("HUB") ? "+MWrWt" : "PKQB/H"), () => openSettings("profiles", { guildId: guild.id }))];
+  if (!moderationRights(guild.id, user.id)?.nickname) return [];
+  return [item("change-nickname", t("dilOF6"), () => openPeopleModal((close) => <MemberNickname guildId={guild.id} user={user} onClose={close} />))];
+}
+
+function useDMEntries(dm: Channel | undefined) {
+  const unread = useUnreadHistory(dm?.id ?? "");
+  const actions = useChannelListActions(dm);
+  const favorites = useFavoriteEntries(dm);
+  return { read: dm ? [actions.unread ?? markReadEntry(dm.id, unread)] : [], pins: [...pinEntry(dm), ...favorites.add, ...favorites.list], remove: favorites.remove };
+}
+
+function FriendRowMenu({ user, onClose }: { user: User; onClose: () => void }) {
+  const canCall = useCanCallUser(user);
+  const developer = useUserSetting(isDeveloperMode);
+  const ext = useExtensionMenuItems("user", { user });
+  return <ContextMenu className="up-userContextMenu" onClose={onClose} aria-label={t("liqwPJ")} items={[
+    { type: "group", items: friendRowEntries(user, canCall ? (mode) => runMenuAction(openUserCall(user.id, mode)) : undefined) },
+    { type: "group", items: ext },
+    { type: "group", items: developer ? [copyIdEntry(user.id, t("/AXYnE"))] : [] },
+  ]} />;
+}
+
+export function UserContextMenu({ friendRow = false, ...props }: UserContextMenuProps) {
+  return friendRow ? <FriendRowMenu user={props.user} onClose={props.onClose} /> : <UserMenu {...props} />;
+}
+
+function UserMenu({ user, guildId, channelId, onClose, ownership = false, mediaItems }: Omit<UserContextMenuProps, "friendRow">) {
   const modView = useAccess(() => !!guildId && canSearchMembers(guildId));
   const me = useCurrentUser();
   const member = useMember(guildId, user.id);
   const relationship = useRelationship(user.id);
-  const style = useTryStyleItem(user, member);
   const guild = useGuild(guildId);
-  const devMode = useUserSetting(isDeveloperMode);
+  const developer = useUserSetting(isDeveloperMode);
   const ext = useExtensionMenuItems("user", { user, guildId: guildId ?? undefined, channelId: channelId ?? undefined, member });
   const self = me?.id === user.id;
+  const webhook = user.bot === true && user.discriminator === "0000";
   const type = relationship?.type ?? RelationshipType.NONE;
   const ignored = useIsIgnored(user.id);
-  const hideNotes = useStreamerMode(hidePersonalInformation);
-  const note = useUserNote(user.id, hideNotes || self);
-  const canCall = useCanCallUser(user);
-  const call = (mode: CallMode) => runMenuAction(openUserCall(user.id, mode));
   const channel = useChannel(channelId);
-  const ring = useRingEntry(user, channel);
   const canRemoveFromThread = useAccess(() => channelId != null && canRemoveThreadMember(channelId, user.id));
   useGuildSettings(null);
   const dm = channel?.type === ChannelType.DM && getDMChannelId(user.id) === channel.id ? channel : undefined;
-  const newTab = useOpenInNewTab(dm);
-  const favorites = useFavoriteEntries(dm);
-  const canMention = channel != null && (channel.guild_id == null || can(Permissions.SEND_MESSAGES, channel));
-  const timedOut = member?.communication_disabled_until != null && Date.parse(member.communication_disabled_until) > Date.now();
-  const main: MenuEntry[] = [
-    ...(newTab ? [newTab] : []),
-    item("user-profile", t("LYju5J"), () => openUserProfileModal(user.id, guildId ?? undefined)),
-    ...(style && !ignored && type !== RelationshipType.BLOCKED ? [style] : []),
-    ...(modView && guildId ? [item("mod-view", t("kj3tz2"), () => openModView(guildId, user.id))] : []),
-    ...(canMention && channelId != null ? [item("mention", t("P8tvKG"), () => insertComposerText({ channelId, plainText: `@${user.username}`, rawText: `<@${user.id}>` }))] : []),
-    ...(!self ? [item("message-user", t("OAJQlP"), () => runMenuAction(openPrivateChannel(user.id, true, LOCATION)))] : []),
-    ...(canCall ? [item("call", t("ZeP+kK"), () => call("voice"))] : []),
-    ...(ring ? [ring] : []),
-    ...(!self && !hideNotes ? [item("note", t(note.loading ? "WLKx/9" : note.value ? "sHHsOM" : "Dglxrf"), () => openPeopleModal((close) => <NoteModal userId={user.id} onClose={close} />), { subtext: t("r1BOdd") })] : []),
-    ...(type === RelationshipType.FRIEND ? [item("friend-nickname", t(relationship?.nickname ? "8pOYUE" : "BGYkaH"), () => openPeopleModal((close) => <NicknameModal user={user} onClose={close} />))] : []),
-    ...closeDMEntry(dm),
-  ];
-  const invite = self ? null : inviteEntries(user, guildId);
-  const guest = ((member?.flags ?? 0) & 16) !== 0;
-  if (guild && member && !guest) {
-    if (self) main.push(item("change-nickname", t(guild.features.includes("HUB") ? "+MWrWt" : "PKQB/H"), () => openSettings("profiles", { guildId: guild.id })));
-    else if (moderationRights(guild.id, user.id)?.nickname) main.push(item("change-nickname", t("dilOF6"), () => openPeopleModal((close) => <MemberNickname guildId={guild.id} user={user} onClose={close} />)));
-  }
-  const social = self ? [] : relationshipEntries(user, type, ignored);
+  const conversation = useDMEntries(dm);
+  const main = useProfileEntries(user, { guildId, channel, member, dm, type, ignored });
+  const blocked = type === RelationshipType.BLOCKED;
+  const invite = self || blocked || ignored ? null : inviteEntries(user, guildId);
   const manage = useBotManagementItems(user, guildId ?? channel?.guild_id);
   const selected = useSelectedChannelId();
-  const apps = useAppCommands(CommandType.USER, user.id, friendRow || user.system ? undefined : channelId ?? selected, manage);
-  const mod = guild != null ? guildEntries(user, guild.id, member, timedOut, canRemoveFromThread) : [];
-  if (channel) mod.push(...memberRemovalEntries(channel, user, canRemoveFromThread));
-  if (ownership && guild && me && guild.owner_id === me.id && !self && !user.bot) {
-    mod.push(item("transfer-ownership", t("Z5s7PM"), () => openPeopleModal((close) => <TransferOwnership guild={guild} user={user} onClose={close} />), { color: "danger" }));
-  }
+  const apps = useAppCommands(CommandType.USER, user.id, user.system ? undefined : channelId ?? selected, manage);
   const gameFriends = useGameFriendEntries(user);
   const voice = useVoiceEntries(guild?.id, user.id);
-  const spotify = useSpotifyMenu(user, !friendRow);
-  const showGames = !friendRow && !self && !user.bot && !user.system && !ignored && type !== RelationshipType.BLOCKED && !relationship?.is_spam_request;
+  const spotify = useSpotifyMenu(user, true);
+  const showGames = !self && !user.bot && !user.system && !ignored && !blocked && !relationship?.is_spam_request;
   const invitations = usePartyMenuInvites(showGames ? { user } : undefined);
   const games = useMemberGameActions(user, showGames);
-  const items: MenuEntry[] = friendRow ? [
-    { type: "group", items: friendRowEntries(user, canCall ? call : undefined) },
-    { type: "group", items: ext },
-    { type: "group", items: devMode ? [item("devmode-copy-id", t("/AXYnE"), () => void navigator.clipboard.writeText(user.id), { icon: IdIcon })] : [] },
-  ] : [
-    { type: "group", items: [...newTab ? pinEntry(dm) : [], ...favorites.add, ...favorites.list] },
-    { type: "group", items: main },
-    { type: "group", items: mediaItems ?? [] },
-    { type: "group", items: invitations },
-    { type: "group", items: games.length ? [...games, ...spotify] : spotify },
-    ...(!newTab ? [{ type: "group" as const, items: pinEntry(dm) }] : []),
-    { type: "group", items: [...(invite != null ? [invite] : []), ...(apps ? [apps] : manage), ...gameFriends, ...social] },
-    { type: "group", items: dm ? [channelMuteEntry(dm, `@${displayName(user, undefined, relationship)}`)] : [] },
-    { type: "group", items: mod },
-    { type: "group", items: voice },
-    { type: "group", items: favorites.remove },
-    { type: "group", items: ext },
-    { type: "group", items: devMode ? [item("devmode-copy-id", t("/AXYnE"), () => void navigator.clipboard.writeText(user.id), { icon: IdIcon })] : [] },
+  const transfer = ownership && guild && me && guild.owner_id === me.id && !self && !user.bot;
+  const groups: MenuEntry[][] = webhook ? [ext] : [
+    conversation.read,
+    conversation.pins,
+    main,
+    mediaItems ?? [],
+    groupOwnerEntries(channel, user),
+    invitations,
+    [...games, ...spotify],
+    [...nicknameEntries(user, guild?.id, member, self), ...(apps ? [apps] : manage), ...(invite ? [invite] : []),
+      ...self ? [] : friendEntries(user, type), ...gameFriends, ...self ? [] : safetyEntries(user, type, ignored)],
+    dm ? [channelMuteEntry(dm, `@${displayName(user, undefined, relationship)}`)] : [],
+    [...guild ? rolesEntry(guild.id, user.id, member) : [], ...voice.move],
+    [...modView && guildId ? [item("mod-view", t("kj3tz2"), () => openModView(guildId, user.id))] : [],
+      ...canRemoveFromThread && channel ? [threadEntries(channel, user)] : [],
+      ...guild ? moderationEntries(user, guild.id, member, canRemoveFromThread, voice.controls) : []],
+    transfer ? [item("transfer-ownership", t("Z5s7PM"), () => openPeopleModal((close) => <TransferOwnership guild={guild} user={user} onClose={close} />), { color: "danger" })] : [],
+    conversation.remove,
+    ext,
   ];
-  return <ContextMenu className="up-userContextMenu" items={items.filter((g) => g.type !== "group" || g.items.length > 0)} onClose={onClose} aria-label={t("liqwPJ")} />;
+  if (developer) groups.push([copyIdEntry(user.id, t("/AXYnE")), ...dm ? [copyIdEntry(dm.id, t("gFHI3k"))] : []]);
+  return <ContextMenu className="up-userContextMenu" items={groups.map((items) => ({ type: "group", items }))} onClose={onClose} aria-label={t("liqwPJ")} />;
 }

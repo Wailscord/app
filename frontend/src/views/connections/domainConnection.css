@@ -1,4 +1,7 @@
-.domainConnection { display: flex; flex-direction: column; gap: 12px; }
-.domainConnection ol { display: grid; gap: 16px; margin: 0; padding-inline-start: 20px; }
-.domainConnection li > .domainConnection { margin-top: 12px; }
-.domainConnectionNote { padding: 12px; border-radius: 8px; background: var(--background-mod-normal); }
+.domainProof { display: flex; flex-direction: column; gap: 16px; }
+.domainProof ol { list-style: decimal outside; margin: 0; padding-inline-start: 1em; }
+.domainProof li::marker { color: var(--text-muted); }
+.domainProof li:first-child { margin-bottom: var(--space-8); }
+.domainRecord { display: flex; flex-direction: column; gap: 12px; }
+.domainProof li > .domainRecord { margin-top: var(--space-8); }
+.domainError { margin-bottom: 24px; }

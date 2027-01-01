@@ -84,7 +84,7 @@ function Invoice({ session, receipt }: { session: PrivatePanelSession; receipt: 
       {links.refundInvoiceLinks.map((link) => <Anchor key={link} href={link}>{t("3x6NGw")}</Anchor>)}</>
       : <><button type="button" className="anchor anchorUnderlineOnHover" disabled={busy} onClick={() => void open(false)}>{t("R0xzCN")}</button>
         {receipt.has_refund_invoice_urls && <button type="button" className="anchor anchorUnderlineOnHover" disabled={busy} onClick={() => void open(true)}>{t("3x6NGw")}</button>}</>}
-    {error && <div role="alert"><InlineNotice type="warning">{error}</InlineNotice></div>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
   </div>;
 }
 

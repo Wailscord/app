@@ -3,12 +3,14 @@ import { Button, Slider, Spinner, Text, Tooltip, cx, useEscapeLayer } from "@/co
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { canOpenGameProfile, gameIsRestricted, type GameRecord } from "@/discord/games";
 import { t } from "@/i18n";
-import { DragIcon, FullscreenEnterIcon, PauseIcon, PencilIcon, PlayIcon, TrashIcon, VoiceNormalIcon, VoiceXIcon, XSmallIcon } from "@/icons";
+import { CircleXIcon, DragIcon, FullscreenEnterIcon, PauseIcon, PencilIcon, PlayIcon, TrashIcon, VoiceNormalIcon, VoiceXIcon, XSmallIcon } from "@/icons";
 import { proxied } from "@/platform/native";
 import { useCurrentUser } from "@/stores/user";
-import { MediaViewer, mediaTime } from "@/views/chat/accessories/media";
+import { MediaViewer } from "@/views/chat/accessories/media";
+import { mediaTime } from "@/views/chat/accessories/mediaTime";
 import { playback } from "@/views/chat/accessories/playback";
-import { useClipPreview, type LocalClip } from "@/views/clips/library";
+import { ClipStill } from "@/views/clips/ClipStill";
+import { clipSession, useClipPreview, type LocalClip } from "@/views/clips/library";
 import { openGameProfile } from "@/views/gameProfile/open";
 import { useGames } from "@/views/guildSpace/widgets/gameViews";
 import { hideInstantInvites, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
@@ -62,36 +64,39 @@ function EditableTitle({ clip, actions }: { clip: Clip; actions: ClipActions }) 
     if (value.trim() !== title) actions.rename(clip.id, value.trim());
   }
   return <div className="up-boardClipTitle up-ownerClipTitle">
-    <div>
+    <div className="up-clipTitleSlot"><ClipGame game={clip.game} />
       {clip.redacted ? <Text variant="body-sm/medium" lineClamp={1} color="text-overlay-light">{title}</Text> : input ? <div className="up-clipInput">
         <input ref={field} autoFocus autoComplete="off" maxLength={200} aria-label={label} placeholder={placeholder}
           value={input.value} disabled={actions.disabled} onChange={(event) => change(event.currentTarget.value)}
           onFocus={(event) => event.currentTarget.select()} onBlur={() => setInput(undefined)}
           onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur(); }} />
         {input.value && <button type="button" aria-label={t("VkKicb")} tabIndex={-1} onMouseDown={(event) => event.preventDefault()}
-          onClick={() => { change(""); field.current?.focus(); }}><XSmallIcon size="xs" color="currentColor" /></button>}
+          onClick={() => { change(""); field.current?.focus(); }}><CircleXIcon size="xs" color="currentColor" /></button>}
       </div> : <button type="button" className="up-clipRename wc-focus-ring" aria-label={label} disabled={actions.disabled}
         onClick={() => setInput({ value: title, initial: title })}>
-        <Text tag="span" variant="body-sm/medium" lineClamp={1} color="text-overlay-light">{title || placeholder}</Text><PencilIcon size="xxs" color="currentColor" />
+        <Text tag="span" variant="body-sm/medium" lineClamp={1} color="text-overlay-light" className={title ? undefined : "is-placeholder"}>{title || placeholder}</Text><PencilIcon size="xxs" color="currentColor" />
       </button>}
-      {clip.game && <Text variant="body-xs/medium" color="text-overlay-light" lineClamp={1}>{clip.game.name}</Text>}
     </div>
     <Tooltip text={t("ib6Mgx")}><Button variant="overlay-secondary" size="small" icon={TrashIcon} aria-label={t("ib6Mgx")}
       disabled={actions.disabled} onClick={() => actions.remove(clip.id)} /></Tooltip>
   </div>;
 }
 
-function ClipTitle({ clip }: { clip: Clip }) {
-  const { game, title } = clip;
+function ClipGame({ game }: { game?: GameRecord }) {
   const viewer = useCurrentUser();
   const icon = game && boardGameAsset(game.id, game.media?.icon, 32);
+  if (!game || !icon) return null;
+  return <Tooltip text={game.name} labelChild={false}>
+    {viewer && canOpenGameProfile(game, viewer.nsfw_allowed)
+      ? <button className="up-clipGame wc-focus-ring" type="button" aria-label={t("8QLQB+", { gameName: game.name })} onClick={() => openGameProfile(game.id, { game })}><img src={icon} alt="" /></button>
+      : <img src={icon} alt={game.name} />}
+  </Tooltip>;
+}
+
+function ClipTitle({ clip: { game, title } }: { clip: Clip }) {
   if (!title && !game) return null;
   return <div className="up-boardClipTitle">
-    {icon && game && <Tooltip text={game.name} labelChild={false}>
-      {viewer && canOpenGameProfile(game, viewer.nsfw_allowed)
-        ? <button className="wc-focus-ring" type="button" aria-label={t("8QLQB+", { gameName: game.name })} onClick={() => openGameProfile(game.id, { game })}><img src={icon} alt="" /></button>
-        : <img src={icon} alt={game.name} />}
-    </Tooltip>}
+    <ClipGame game={game} />
     <div>
       <Text variant="body-sm/medium" lineClamp={1} color="text-overlay-light">{title || game?.name}</Text>
       {title && game && <Text variant="body-xs/medium" color="text-overlay-light" lineClamp={1}>{game.name}</Text>}
@@ -175,12 +180,13 @@ function Filmstrip({ clips, clip, select, progress, actions }: {
     select(clip.id);
     actions?.reorder(next);
   }, "horizontal");
+  const owner = clips.some((item) => item.local) ? clipSession() : undefined;
   return <>
     <ul className="up-boardStrip">{clips.map((item, i) => <li key={item.id} {...order.target(i)}>
       <button type="button" aria-label={t("zrtAwA", { clipNumber: i + 1 })} className="wc-focus-ring" {...(actions && order.handle(i))}
         aria-pressed={item === clip} onClick={() => select(item.id)}>
         {item.uploading ? <Spinner type="pulsingEllipsis" aria-label={t("RFRuwZ")} /> :
-          item.local ? <div className="up-localThumb">{item.poster ? <img src={item.poster} alt="" /> : <PlayIcon size="sm" color="currentColor" />}</div> :
+          item.local ? <div className="up-localThumb">{owner && <ClipStill owner={owner} clip={item.local} />}</div> :
           <video aria-hidden muted preload="none" playsInline poster={item.poster} src={item.src} />}
         {actions && !item.uploading && <DragIcon size="xs" color="currentColor" aria-hidden />}
         {item === clip && !item.uploading && <span><span style={{ transform: `scaleX(${progress})` }} /></span>}
@@ -266,10 +272,10 @@ function ClipGallery({ clips, actions, selected, onSelect }: {
       <div className="up-boardControls">
         <Tooltip text={playLabel}><Button size="small" variant="overlay-secondary" icon={playing ? PauseIcon : PlayIcon} onClick={toggle} aria-label={playLabel} /></Tooltip>
         <Text tag="span" variant="body-xs/medium" color="text-overlay-light" tabularNumbers>{mediaTime(elapsed)} / {mediaTime(duration)}</Text>
-        <Slider value={elapsed} max={duration || 1} step={0.1} disabled={!duration} aria-label={t("1c1np/")} aria-valuetext={t("bnnNER", { elapsed: mediaTime(elapsed), duration: mediaTime(duration) })} onChange={(value) => { if (video.current) video.current.currentTime = value; setElapsed(value); }} />
+        <Slider mini value={elapsed} max={duration || 1} step={0.1} disabled={!duration} aria-label={t("1c1np/")} aria-valuetext={t("bnnNER", { elapsed: mediaTime(elapsed), duration: mediaTime(duration) })} onChange={(value) => { if (video.current) video.current.currentTime = value; setElapsed(value); }} />
         {clip.video && <><div className="up-boardVolume">
           <Tooltip text={muteLabel}><Button size="small" variant="overlay-secondary" icon={muted ? VoiceXIcon : VoiceNormalIcon} aria-label={muteLabel} onClick={() => setMuted(!muted)} /></Tooltip>
-          <Slider value={muted ? 0 : volume * 100} step={10} aria-label={t("XiLvuG")} aria-valuetext={t("5L6uDs", { percent: muted ? 0 : Math.round(volume * 100) })} onChange={(value) => { if (value) setVolume(value / 100); setMuted(!value); }} />
+          <div className="up-boardVolumePanel"><Slider mini value={muted ? 0 : volume * 100} step={10} aria-label={t("XiLvuG")} aria-valuetext={t("5L6uDs", { percent: muted ? 0 : Math.round(volume * 100) })} onChange={(value) => { if (value) setVolume(value / 100); setMuted(!value); }} /></div>
         </div>
         <Tooltip text={t("dcl9MQ")}><Button variant="overlay-secondary" size="small" aria-haspopup="dialog" icon={FullscreenEnterIcon} aria-label={t("dcl9MQ")} onClick={() => setExpanded(clip.id)} /></Tooltip></>}
       </div>

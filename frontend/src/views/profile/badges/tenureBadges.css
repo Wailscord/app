@@ -1,9 +1,12 @@
-.modalContainer.tenureModal { background: linear-gradient(204.56deg, #251045 -7.15%, #301d42 20.93%, #24415c 60.11%, #1a1440 98.95%); }
-.tenureContent { display: flex; flex-direction: column; align-items: center; padding-block: 8px 24px; text-align: center; }
-.tenureTitle { margin-bottom: 16px; text-wrap: balance; }
-.tenureList { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 24px 0; padding: 24px 12px; list-style: none; }
-.tenureBadge { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 115px; box-sizing: border-box; }
-.tenureBadge img { width: auto; height: 75px; margin-bottom: 6px; pointer-events: none; }
+.modalContainer.tenureModal { background: url("https://cdn.discordapp.com/assets/content/81bfa947015d852b2a9febacee3bd1cc7bf82feef59d8d2a4777aaacdc5c592f.png") no-repeat center / cover, linear-gradient(204.56deg, #251045 -7.15%, #301d42 20.93%, #24415c 60.11%, #1a1440 98.95%); max-width: 65vw; min-width: min(630px, 100%); }
+.phone .modalContainer.tenureModal { max-width: 100%; }
+.tenureContent { display: flex; flex-direction: column; align-items: center; padding-block: 8px 32px; text-align: center; }
+.tenureTitle { margin-bottom: 16px; max-width: 700px; text-wrap: balance; }
+.tenureList { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin: 32px 0 24px; padding: 24px; list-style: none; }
+.tenureBadge { display: flex; flex-direction: column; align-items: center; min-width: 115px; }
+.tenureBadge img { width: auto; height: 75px; margin-bottom: 8px; pointer-events: none; }
 .tenureBadge.tenureCurrent { margin: -12px; padding: 12px; border-radius: var(--radius-md); background: var(--background-mod-strong); }
+.tenureBadge > :nth-child(2) { margin-bottom: 2px; }
+.tenureBadge > :nth-child(4) { margin-top: 2px; max-width: 100px; }
 .tenureLink { padding: 0; border: 0; background: none; color: var(--text-link); font: inherit; cursor: pointer; }
 .tenureLink:hover { text-decoration: underline; }

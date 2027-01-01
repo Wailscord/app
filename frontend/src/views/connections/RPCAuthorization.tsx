@@ -12,20 +12,25 @@ import { useUserStore } from "@/stores/user";
 import { applicationIconURL, assetURL } from "@/utils";
 import { openModal } from "@/views/menus/shared";
 import { openOAuth } from "./openOAuth";
+import "./oauthConsent.css";
 
 function ReturnToBrowser({ application, close }: { application: Awaited<ReturnType<typeof loadApplication>>; close: () => void }) {
   const icon = application.icon ? applicationIconURL(application.id, application.icon) : assetURL("aa9bb230adf0286f.png");
-  return <Modal aria-label={t("se5gLj")} size="small" onClose={close} footer={<Button fullWidth onClick={close}>{t("31Bci5")}</Button>}>
+  return <Modal aria-label={t("se5gLj")} onClose={close} footer={<Button onClick={close}>{t("31Bci5")}</Button>}>
     <div className="oauthReturn">
-      <img src={icon} width={80} height={80} alt={application.name} />
-      <Heading variant="heading-xl/semibold">{tx("1Q+p1k", { appName: application.name })}</Heading>
-      <Text color="text-muted">{t("Mr7x5U", { appName: application.name })}</Text>
+      <svg viewBox="0 0 86 86" role="img" aria-label={application.name}>
+        <foreignObject width={86} height={86} mask="url(#svg-mask-squircle)"><img src={icon} width={86} height={86} alt="" /></foreignObject>
+      </svg>
+      <div className="oauthReturnCopy">
+        <Heading variant="heading-xl/semibold">{tx("1Q+p1k", { appName: application.name })}</Heading>
+        <Text color="text-muted">{t("Mr7x5U", { appName: application.name })}</Text>
+      </div>
     </div>
   </Modal>;
 }
 
 function openError(message: "4LKmN5" | "/B7kXy") {
-  openModal((close) => <Modal title={t("j2d6Km")} subtitle={t(message)} size="small" onClose={close}
+  openModal((close) => <Modal title={t("j2d6Km")} subtitle={t(message)} onClose={close}
     footer={<Button onClick={close}>{t(message === "4LKmN5" ? "cpT0Cq" : "31Bci5")}</Button>} />);
 }
 

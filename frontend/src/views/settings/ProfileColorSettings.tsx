@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Button, FormItem, Popout, Text, TextInput, useRestoreFocus } from "@/components/common";
-import { EyeDropperIcon, NitroWheelIcon, PencilIcon } from "@/icons";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Button, Popout, Text, TextInput, useRestoreFocus } from "@/components/common";
+import { EyeDropperIcon, PencilIcon } from "@/icons";
 import { t } from "@/i18n";
 import type { ProfileChanges } from "@/stores/actions/account";
 import { hexToInt } from "@/utils";
 import { rgbHex, type ProfileTheme } from "@/utils/profileColors";
 import { hsv, rgb, type HSV } from "@/utils/colorSpace";
+import { ProfileSection } from "./ProfileSection";
 import "./account.css";
 
 interface PickerProps {
   color: number;
   palette: ProfileTheme;
   onChange: (color: number) => void;
-  onOpenChange: (open: boolean) => void;
 }
 
 function ColorSpectrum({ selection, select }: { selection: HSV; select: (next: HSV) => void }) {
@@ -47,19 +47,17 @@ function ColorSpectrum({ selection, select }: { selection: HSV; select: (next: H
   </div>;
 }
 
-export function ColorPicker({ onOpenChange, ...props }: PickerProps & { close: () => void }) {
+export function ColorPicker(props: PickerProps & { close: () => void }) {
   useRestoreFocus();
-  useEffect(() => {
-    onOpenChange(true);
-    return () => onOpenChange(false);
-  }, [onOpenChange]);
   return <div className="profileColorPicker" role="dialog" aria-label={t("WTqQ5e")}>
     <ColorControls {...props} />
   </div>;
 }
 
-export function ColorControls({ color, palette, onChange, close }: Pick<PickerProps, "color" | "onChange"> & {
+export function ColorControls({ color, palette, prefix = "#", action, onChange, close }: Pick<PickerProps, "color" | "onChange"> & {
   palette?: ProfileTheme;
+  prefix?: ReactNode;
+  action?: ReactNode;
   close?: () => void;
 }) {
   const [selection, setSelection] = useState(() => hsv(color));
@@ -109,14 +107,17 @@ export function ColorControls({ color, palette, onChange, close }: Pick<PickerPr
     <ColorSpectrum selection={selection} select={select} />
     <input className="profileColorHue wc-focus-ring" type="range" min={0} max={360} aria-label={t("2d7Mkg")} value={selection.hue}
       onChange={(event) => select({ ...selection, hue: event.currentTarget.valueAsNumber })} />
-    <TextInput inputRef={input} aria-label={t("5J59hU")} value={hex} onChange={enter} prefix="#" maxLength={7} spellCheck={false}
+    <TextInput inputRef={input} aria-label={t("5J59hU")} value={hex} onChange={enter} prefix={prefix} maxLength={7} spellCheck={false}
       onKeyDown={(event) => { if (close && event.key === "Enter") { event.preventDefault(); close(); } }}
       onBlur={() => { if (hex.length !== 6) setHex(rgbHex(color).slice(1)); }}
       onPaste={(event) => {
         const text = event.clipboardData.getData("text").trim();
         if (/^#?[\da-f]{6}$/i.test(text)) { event.preventDefault(); enter(text); }
       }}
-      trailing={EyeDropper && <Button variant="icon-only" size="small" icon={EyeDropperIcon} aria-label={t("0dU9Ny")} onClick={() => void sample()} />} />
+      trailing={(EyeDropper || action) && <>
+        {EyeDropper && <Button variant="icon-only" size="small" icon={EyeDropperIcon} aria-label={t("0dU9Ny")} onClick={() => void sample()} />}
+        {action}
+      </>} />
     {suggestions && <div className="profileColorSuggestions">
       {suggestions.map((hex) => <button type="button" className="wc-focus-ring" key={hex} aria-label={t("XFIqyk", { hex })} title={hex}
         style={{ backgroundColor: hex }} onClick={() => enter(hex)} />)}
@@ -135,7 +136,7 @@ function Swatch({ label, disabled, ...props }: PickerProps & { label?: string; d
   </div>;
 }
 
-export function ProfileColorSettings({ server, nitro, disabled, accent, theme, inherited, palette, onOpenChange, edit }: {
+export function ProfileColorSettings({ server, nitro, disabled, accent, theme, inherited, palette, edit }: {
   server: boolean;
   nitro: boolean;
   disabled: boolean;
@@ -143,25 +144,24 @@ export function ProfileColorSettings({ server, nitro, disabled, accent, theme, i
   theme: ProfileTheme | null;
   inherited: ProfileTheme | null;
   palette: ProfileTheme;
-  onOpenChange: (open: boolean) => void;
   edit: (changes: ProfileChanges) => void;
 }) {
-  if (!server && !nitro) return <FormItem title={t("/X3fkf")} disabled={disabled}>
+  if (!server && !nitro) return <ProfileSection title={t("/X3fkf")} disabled={disabled}>
     <div className="profileColorRow">
-      <Swatch color={accent ?? palette[0]} palette={palette} disabled={disabled} onOpenChange={onOpenChange}
+      <Swatch color={accent ?? palette[0]} palette={palette} disabled={disabled}
         onChange={(accentColor) => edit({ accentColor })} />
       {accent != null && <Button variant="secondary" size="small" disabled={disabled} onClick={() => edit({ accentColor: null })}>{t("CHf9iJ")}</Button>}
     </div>
-  </FormItem>;
+  </ProfileSection>;
 
   const [primary, secondary] = theme ?? inherited ?? palette;
-  const common = { palette, disabled: disabled || !nitro, onOpenChange };
-  return <FormItem title={<span className="profileThemeTitle">{t("DMeO2X")} <NitroWheelIcon size="xs" aria-label={t("ZCsqqJ")} /></span>} disabled={common.disabled}>
+  const common = { palette, disabled: disabled || !nitro };
+  return <ProfileSection title={t("DMeO2X")} nitro divided disabled={common.disabled}>
     <div className="profileColorRow">
       <Swatch {...common} label={t("C3KTQk")} color={primary} onChange={(color) => edit({ themeColors: [color, secondary] })} />
       <Swatch {...common} label={t("8elvy6")} color={secondary} onChange={(color) => edit({ themeColors: [primary, color] })} />
       {theme && <Button variant="secondary" size="small" disabled={disabled} title={server ? t("MA9iNr") : undefined}
         onClick={() => edit({ themeColors: null })}>{t("L+GmoR")}</Button>}
     </div>
-  </FormItem>;
+  </ProfileSection>;
 }

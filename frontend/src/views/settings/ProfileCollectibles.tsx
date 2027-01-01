@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
-import { Button, FormTitle, NewBadge, Text } from "@/components/common";
+import { Button, NewBadge } from "@/components/common";
 import { t } from "@/i18n";
-import { NitroWheelIcon } from "@/icons";
 import type { Wearable, WearKind } from "@/stores/actions/profileInventory";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContentDismissed } from "@/stores/discovery";
 import type { useProfileWear } from "./profileWear";
 import { settingError } from "./prefs";
+import { ProfileSection } from "./ProfileSection";
 import { useShopExit } from "./profileUpsells";
 
 const Picker = lazy(async () => ({ default: (await import("./ProfileCollectiblePicker")).ProfileCollectiblePicker }));
@@ -35,9 +35,8 @@ export function ProfileCollectibles({ wear, disabled, unsaved, decorationRequest
   }
   return <>
     {sections.map(([kind, title, pick, remove]) => (
-      <div key={kind} className="settingsNameStyle settingsCollectible" data-kind={kind}>
-        <FormTitle>{t(title)} {server && <NitroWheelIcon size="xs" />}{kind === 3 && !framesSeen && <NewBadge />}</FormTitle>
-        {kind === 3 && !framesSeen && <Text variant="body-sm/normal">{t("yMoMAt")}</Text>}
+      <ProfileSection key={kind} title={t(title)} nitro={server} badge={kind === 3 && !framesSeen && <NewBadge />}
+        description={kind === 3 && !framesSeen ? t("yMoMAt") : undefined}>
         <div className="settingsNameStyleActions">
           <Button size="small" disabled={disabled} onClick={() => {
             setPicker(kind);
@@ -48,7 +47,7 @@ export function ProfileCollectibles({ wear, disabled, unsaved, decorationRequest
             {t(server && (kind !== 0 || wear.defaultDecoration) ? "CHf9iJ" : remove)}
           </Button>}
         </div>
-      </div>
+      </ProfileSection>
     ))}
     {picker !== undefined && <Suspense fallback={null}><Picker kind={picker} preview={wear.preview} selected={wear.selected[picker]}
       apply={(choice) => { if (!disabled) change(picker, choice); }} close={close} shop={shop} /></Suspense>}

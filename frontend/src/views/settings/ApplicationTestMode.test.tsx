@@ -52,6 +52,7 @@ vi.mock("./ui", () => ({
     harness.toggle = onChange;
     return <button role="switch" aria-checked={value}>{title}</button>;
   },
+  InlineNotice: ({ children }: { children: ReactNode }) => <p role="alert">{children}</p>,
   SliderSetting: () => null, RadioSetting: () => null, SelectSetting: () => null, SettingRow: () => null, FieldSet: () => null,
 }));
 vi.mock("@/components/common", () => ({
@@ -179,14 +180,14 @@ test.each(["account", "session", "close"])("a late successful authorization cann
   expect(close).toHaveBeenCalledTimes(closed);
 });
 
-test.each(["close", "cancel"])("%s while permission is pending prevents a late server grant", async (action) => {
+test("closing while permission is pending prevents a late server grant", async () => {
   let resolve!: (response: { status: number }) => void;
   harness.request.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
   harness.authorize.mockImplementation(requireControl(harness.realAuthorize));
   render(); change("P6TzgI", "123");
   await activate();
   expect(useApplicationTestMode.getState().authorizing.has("123")).toBe(true);
-  if (action === "close") requireControl(harness.dismiss)(); else requireControl(harness.buttons.get(t("4gTnU0")))();
+  requireControl(harness.dismiss)();
   expect(useApplicationTestMode.getState().authorizing.size).toBe(0);
   resolve({ status: 204 });
   await harness.authorize.mock.results[0].value;
@@ -204,9 +205,9 @@ test("pending authorization disables all inputs and activation", () => {
   expect(harness.buttons.has(t("qwuK5I"))).toBe(false);
 });
 
-test.each(["close", "cancel"])("%s never submits an application", (action) => {
+test("closing never submits an application", () => {
   render(); change("P6TzgI", "123");
-  if (action === "close") requireControl(harness.dismiss)(); else requireControl(harness.buttons.get(t("4gTnU0")))();
+  requireControl(harness.dismiss)();
   expect(harness.authorize).not.toHaveBeenCalled();
   expect(close).toHaveBeenCalledOnce();
 });

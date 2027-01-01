@@ -5,7 +5,7 @@ import { messageText, previewEmbed } from "@/views/chat/constants";
 export interface AnnouncementParts {
   title?: string;
   body: string;
-  embed?: { url?: string; author?: string; provider?: string; color?: string };
+  embed?: { url?: string; author?: string; authorIcon?: string; provider?: string; providerIcon?: string; color?: string };
 }
 
 export function announcementParts(message: Message): AnnouncementParts {
@@ -18,6 +18,7 @@ export function announcementParts(message: Message): AnnouncementParts {
       content = text;
       const author = embed.author?.name, provider = embed.footer?.text ?? embed.provider?.name;
       if (author || provider || embed.url) source = { url: embed.url, author, provider,
+        authorIcon: embed.author?.proxy_icon_url ?? embed.author?.icon_url, providerIcon: embed.footer?.proxy_icon_url ?? embed.footer?.icon_url,
         color: embed.color == null ? undefined : `#${embed.color.toString(16).padStart(6, "0")}` };
     }
   }

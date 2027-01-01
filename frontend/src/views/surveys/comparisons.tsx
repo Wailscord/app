@@ -22,7 +22,7 @@ export function Conjoint({ pageId, body, answer, onChange }: { pageId: number; b
     setDraft(next);
     onChange(chosen.length === tasks.length ? { conjoint: { page_id: pageId, chosen_concept_indexes: chosen } } : null);
   }
-  return <div className="survey-tasks"><Title>{body.text}</Title>{tasks.map(({ concepts = [] }, task) => {
+  return <div className="survey-pageQuestion"><Title>{body.text}</Title><div className="survey-tasks">{tasks.map(({ concepts = [] }, task) => {
     const name = `survey-task-${pageId}-${task}`;
     return <div key={task} className="survey-task" role="radiogroup" aria-labelledby={name}>
       <Text id={name} variant="body-sm/semibold" color="text-muted">{t("2Nmx89", { current: task + 1, total: tasks.length })}</Text>
@@ -33,7 +33,7 @@ export function Conjoint({ pageId, body, answer, onChange }: { pageId: number; b
       </div>)}</div>
       {none && <Pill id={`${name}-none`} name={name} checked={picks[task] === -1} label={t("WwU3lH")} onChange={() => pick(task, -1)} />}
     </div>;
-  })}</div>;
+  })}</div></div>;
 }
 
 const anchors: [MaxDiffAnchor, "3XYsdu" | "LRkHAo" | "EcbOOg"][] = [["MAX_DIFF_ANCHOR_ALL", "3XYsdu"], ["MAX_DIFF_ANCHOR_SOME", "LRkHAo"], ["MAX_DIFF_ANCHOR_NONE", "EcbOOg"]];
@@ -46,7 +46,7 @@ export function MaxDiff({ pageId, body, answer, onChange }: { pageId: number; bo
     const other = side === "most_item_id" ? "least_item_id" : "most_item_id";
     save(picks.map((current, index) => index === set ? { ...current, [side]: id, [other]: current[other] === id ? 0 : current[other] } : current));
   }
-  return <div className="survey-tasks"><Title>{body.text}</Title>
+  return <div className="survey-pageQuestion"><Title>{body.text}</Title><div className="survey-tasks">
     {sets.map(({ items = [] }, set) => {
       const name = `survey-set-${pageId}-${set}`;
       return <section key={set} className="survey-task" aria-labelledby={name}>
@@ -55,12 +55,12 @@ export function MaxDiff({ pageId, body, answer, onChange }: { pageId: number; bo
           <thead><tr><th scope="col" dir="auto">{most}</th><td /><th scope="col" dir="auto">{least}</th></tr></thead>
           <tbody>{items.map(({ id, text = "" }) => <tr key={id}>
             <td><Radio hideLabel name={`${name}-most`} checked={picks[set].most_item_id === id} label={t("udbN7p", { side: most, item: text })} onChange={() => pick(set, "most_item_id", id)} /></td>
-            <th scope="row" dir="auto" className="survey-center">{text}</th>
+            <th scope="row" dir="auto">{text}</th>
             <td><Radio hideLabel name={`${name}-least`} checked={picks[set].least_item_id === id} label={t("udbN7p", { side: least, item: text })} onChange={() => pick(set, "least_item_id", id)} /></td>
           </tr>)}</tbody></table></div>
       </section>;
     })}
     {question && <section className="survey-task"><Title>{question}</Title>
-      <RadioGroup aria-label={question} value={anchor ?? null} options={anchors.map(([value, label]) => ({ value, label: t(label) }))} onChange={(value) => save(picks, value)} /></section>}
-  </div>;
+      <RadioGroup className="survey-anchors" aria-label={question} value={anchor ?? null} options={anchors.map(([value, label]) => ({ value, label: t(label) }))} onChange={(value) => save(picks, value)} /></section>}
+  </div></div>;
 }

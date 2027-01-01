@@ -7,12 +7,18 @@
 .paymentRowEnd { align-items: center; display: flex; gap: 12px; }
 .paymentBalance { align-items: center; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; justify-content: center; min-height: 32px; min-width: 64px; padding: 4px 12px; }
 .paymentFooter { align-items: center; display: flex; gap: 16px; justify-content: flex-end; margin-top: 20px; }
-.paymentFooter > div { flex: 1; }
+.paymentFooter > div { display: flex; flex: 1; flex-direction: column; gap: 4px; }
 .paymentEdit { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 20px; padding: 20px; }
 .paymentEdit section { display: flex; flex-direction: column; gap: 10px; }
 .paymentExpiration { max-width: 160px; }
 .paymentEditActions { border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding-top: 20px; }
 .paymentEditActions > div { display: flex; gap: 8px; margin-inline-start: auto; }
+.paymentGiftBanner { align-items: center; background: linear-gradient(90deg, var(--expressive-gradient-blue-end) 0, var(--expressive-gradient-blue-start) 100%), var(--background-surface-high); border-radius: var(--radius-lg); box-sizing: border-box; container-type: inline-size; display: flex; gap: var(--space-16); justify-content: space-between; margin-top: 8px; min-height: 180px; overflow: clip; padding: var(--space-16) var(--space-16) var(--space-16) calc(var(--space-24) + 4px); }
+.paymentGiftBanner > div { display: flex; flex-direction: column; gap: 16px; max-width: 400px; min-width: 0; }
+.paymentGiftBanner > div > :first-child { display: flex; flex-direction: column; gap: 8px; }
+.paymentGiftBannerActions { display: flex; flex-wrap: wrap; gap: 16px; }
+.paymentGiftBanner > img { flex-shrink: 0; height: 162px; object-fit: contain; width: 216px; }
+@container (max-width: 560px) { .paymentGiftBanner > img { display: none; } }
 
 .receiptPane { background: var(--background-surface-high); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-strong); overflow: hidden; }
 .receiptHeader { display: flex; font-size: 12px; font-weight: var(--font-weight-semibold); margin-inline-end: 44px; padding: 20px 16px; }

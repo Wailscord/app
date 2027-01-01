@@ -1,0 +1,14 @@
+.up-stack { position: relative; min-width: 0; }
+.up-stack:has(> .up-stackCards:empty) { display: none; }
+.up-stackCards > :not(:first-child) { display: none; }
+.up-stackCards > :first-child { position: relative; z-index: var(--custom-user-profile-middle-layer-z-index); }
+.up-stackPeek { background: none; cursor: pointer; display: none; height: 8px; inset-inline: 0; overflow: hidden; padding: 0 8px; position: absolute; top: calc(100% - 8px); }
+.up-stackPeek > .up-overlay { display: block; height: 24px; transform: translateY(-16px); }
+.up-stackPeek:is(:hover, :focus-visible) > .up-overlay { background: var(--user-profile-overlay-background-hover); }
+.up-stack:is([data-more], :has(> .up-stackCards > :nth-child(2))) { padding-bottom: 8px; }
+.up-stack:is([data-more], :has(> .up-stackCards > :nth-child(2))) > .up-stackPeek { display: block; }
+.up-stack:is([data-more], :has(> .up-stackCards > :nth-child(2))) > .up-stackCards > :first-child { box-shadow: var(--shadow-low); }
+.up-stack:is([data-more], :has(> .up-stackCards > :nth-child(2))):is(:hover, :focus-within) > .up-stackCards > :first-child { transform: translateY(-2px); }
+.up-stack:is([data-more], :has(> .up-stackCards > :nth-child(2))):is(:hover, :focus-within) > .up-stackPeek { height: 12px; transform: translateY(-2px); }
+.up-stack:is(:hover, :focus-within) > .up-stackPeek > .up-overlay { transform: translateY(-12px); }
+.full-motion .up-stackCards > :first-child, .full-motion .up-stackPeek, .full-motion .up-stackPeek > .up-overlay { transition: transform .2s ease-in-out; }

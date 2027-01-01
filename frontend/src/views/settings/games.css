@@ -99,15 +99,6 @@ input.registeredGameName:is(:focus, :hover) {
   gap: 4px;
 }
 
-.registeredGamePrompt .button.lookLink.hasText {
-  min-width: 0;
-}
-
-.registeredGamePrompt .button.lookLink .buttonChildrenWrapper {
-  min-height: 0;
-  padding: 0;
-}
-
 .registeredGamePopout {
   background-color: var(--background-surface-higher);
   border: 1px solid var(--border-subtle);
@@ -123,11 +114,6 @@ input.registeredGameName:is(:focus, :hover) {
 .registeredGameActions {
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.registeredGameActions .button.lookLink {
-  color: var(--text-default);
-  min-width: 0;
 }
 
 .registeredGameVerified {

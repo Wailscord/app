@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Heading, Layer, Modal, Spinner, Text, TextInput, useEscapeLayer, useFocusLock } from "@/components/common";
+import { Button, Heading, Layer, Modal, Text, TextInput, useEscapeLayer, useFocusLock } from "@/components/common";
 import { isSocialLayer } from "@/discord/oauthScopes";
 import { t } from "@/i18n";
 import { XSmallIcon } from "@/icons";
@@ -10,7 +10,7 @@ import { getCurrentUserId, useUserStore } from "@/stores/user";
 import { assetURL } from "@/utils";
 import { openModal } from "@/views/menus/shared";
 import { NativeOAuthConsentDetails, OAuthReviewButton, SignedInAs } from "./OAuthConsent";
-import { OAuthError } from "./OAuthAuthorize";
+import { OAuthError, OAuthLoading } from "./OAuthStatus";
 import "./deviceActivation.css";
 
 type Step = { name: "code" } | { name: "review" | "success" | "error"; request: DeviceRequest };
@@ -39,12 +39,16 @@ function CodeEntry({ accepted }: { accepted: (request: DeviceRequest) => void })
     setError("");
     void submit(value);
   }
-  return <form className="deviceCard" onSubmit={(event) => { event.preventDefault(); void submit(code); }}>
-    <Heading variant="heading-xl/semibold">{t("KYPNUv")}</Heading>
-    <Text variant="body-md/medium">{t("xRHk7f")}</Text>
-    <TextInput aria-label={t("KYPNUv")} placeholder={t("0tbz6x", { number: userCodeLength })} maxLength={userCodeLength} autoComplete="off" autoFocus
-      spellCheck={false} value={code} onChange={change} error={error} />
-    <Button type="submit" fullWidth submitting={busy} disabled={busy || code.length !== userCodeLength}>{t("3PatSz")}</Button>
+  return <form className="deviceCard deviceCode" onSubmit={(event) => { event.preventDefault(); void submit(code); }}>
+    <div className="deviceText">
+      <Heading variant="heading-xl/semibold">{t("KYPNUv")}</Heading>
+      <div className="deviceEntry">
+        <Text variant="body-md/medium">{t("xRHk7f")}</Text>
+        <TextInput aria-label={t("KYPNUv")} placeholder={t("0tbz6x", { number: userCodeLength })} maxLength={userCodeLength} autoComplete="off" autoFocus
+          spellCheck={false} value={code} onChange={change} error={error} />
+      </div>
+    </div>
+    <Button type="submit" fullWidth submitting={busy} disabled={code.length !== userCodeLength}>{t("3PatSz")}</Button>
   </form>;
 }
 
@@ -60,7 +64,7 @@ function Review({ request, denied, granted, failed }: { request: DeviceRequest; 
     return () => { active = false; };
   }, [request]);
   if (error) return <OAuthError error={error} close={denied} />;
-  if (!consent) return <Modal aria-label={t("ZTNur7")} size="small" onClose={denied}><Spinner /></Modal>;
+  if (!consent) return <OAuthLoading close={denied} />;
   async function decide(approved: boolean) {
     setBusy(true);
     if (!approved) { await denyDevice(request); denied(); return; }
@@ -72,7 +76,7 @@ function Review({ request, denied, granted, failed }: { request: DeviceRequest; 
     if (account) void AppService.logout(account).catch(failed);
   }
   const { application, disclosures } = consent;
-  return <Modal aria-label={application.name} size="small" className="nativeOAuthConsentModal" dismissable={false} onClose={() => void decide(false)} footer={<>
+  return <Modal aria-label={application.name} className="nativeOAuthConsentModal theme-dark" dismissable={!busy} onClose={() => void decide(false)} footer={<>
     <Button variant="secondary" disabled={busy} onClick={() => void decide(false)}>{t("ETE/oC")}</Button>
     <OAuthReviewButton submitting={busy} onClick={() => void decide(true)}>{t("y+/PE9")}</OAuthReviewButton>
   </>}>
@@ -80,11 +84,13 @@ function Review({ request, denied, granted, failed }: { request: DeviceRequest; 
   </Modal>;
 }
 
-function Result({ image, title, body, action, onAction }: { image?: string; title: string; body?: string; action: string; onAction: () => void }) {
+function Result({ image, title, body, action, onAction }: { image?: ReactNode; title: string; body?: string; action: string; onAction: () => void }) {
   return <div className="deviceCard">
-    {image && <img src={image} alt="" />}
-    <Heading variant="heading-xl/semibold">{title}</Heading>
-    {body && <Text>{body}</Text>}
+    {image}
+    <div className="deviceText">
+      <Heading variant="heading-xl/semibold">{title}</Heading>
+      {body && <Text>{body}</Text>}
+    </div>
     <Button fullWidth autoFocus onClick={onAction}>{action}</Button>
   </div>;
 }
@@ -94,7 +100,7 @@ function Success({ request, done }: { request: DeviceRequest; done: () => void }
   const image = isPlayStation(request.clientId) ? "c155b6ac1aeaf22db13c1195d742154bbf6bc02b787c5cfeeadc7b580501eb2f"
     : social ? "03d8faedfa507d8254fc77917112a8485a813c78b276b4fe19391e0b2f62a119" : undefined;
   const body = request.twoWayLinkCode != null ? t("QhATl2") : social ? t("vBPvK3") : undefined;
-  return <Result image={image && artwork(image)} title={t("qDtJmD")} body={body} action={t("i4jeWR")} onAction={done} />;
+  return <Result image={image && <img className="deviceArt" src={artwork(image)} alt="" />} title={t("qDtJmD")} body={body} action={t("i4jeWR")} onAction={done} />;
 }
 
 export function DeviceActivation({ close }: { close: () => void }) {
@@ -109,11 +115,12 @@ export function DeviceActivation({ close }: { close: () => void }) {
   let content: ReactNode;
   if (step.name === "code") content = <CodeEntry accepted={(request) => setStep({ name: "review", request })} />;
   else if (step.name === "success") content = <Success request={step.request} done={close} />;
-  else if (step.name === "error") content = <Result image={assetURL("a37490430fba083d.png")} title={t("3dgwPD")} body={t("/GAO1P")} action={t("7NqTJn")} onAction={restart} />;
+  else if (step.name === "error") content = <Result image={<img src={assetURL("a37490430fba083d.png")} width={254} height={127} alt="" />} title={t("3dgwPD")} body={t("/GAO1P")} action={t("7NqTJn")} onAction={restart} />;
   return <>
-    <Layer><div ref={ref} className="layer deviceActivation theme-dark" role="dialog" aria-modal aria-label={t("KYPNUv")} tabIndex={-1}>
+    <Layer><div ref={ref} className="layer deviceActivation" role="dialog" aria-modal aria-label={t("KYPNUv")} tabIndex={-1}>
       <img className="deviceArtwork" src={assetURL("d8680b1c1576ecc8.svg")} alt="" />
-      <Button className="deviceClose" variant="icon-only" icon={XSmallIcon} aria-label={t("cpT0Cq")} onClick={close} />
+      <img className="deviceLogo" src={assetURL("bbbc3d376d38e7bc.svg")} width={130} height={36} alt="" />
+      <Button className="deviceClose theme-dark" variant="overlay-secondary" icon={XSmallIcon} aria-label={t("cpT0Cq")} onClick={close} />
       {content}
     </div></Layer>
     {step.name === "review" && <Review request={step.request} denied={restart}

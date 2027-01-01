@@ -52,13 +52,14 @@ interface SwatchProps {
   pick(): void;
   background?: string;
   description?: string;
+  filled?: boolean;
   children?: ReactNode;
 }
 
-function Swatch({ label, className, checked, tabStop, pick, background, description, children }: SwatchProps) {
+function Swatch({ label, className, checked, tabStop, pick, background, description, filled, children }: SwatchProps) {
   return <Tooltip text={label}>
     <div className="themeSelectionContainer">
-      <button type="button" className={`themeSelection ${className}`} role="radio" aria-checked={checked} aria-label={label}
+      <button type="button" className={`themeSelection ${className}`} role="radio" aria-checked={checked} aria-label={label} data-filled={filled || undefined}
         aria-describedby={description} tabIndex={tabStop ? 0 : -1} onClick={pick} style={{ background }}>{children}</button>
       {checked && <div className="selectionCircle selectionCircleBorder"><CircleCheckIcon size="md" className="checkmarkCircle" color="var(--brand-500)" /></div>}
     </div>
@@ -110,7 +111,7 @@ export function DeviceThemes() {
 
 export function PreviewThemesButton() {
   const premium = useThemesUnlocked();
-  return premium ? <Button className="previewThemesButton" variant="secondary" size="small" onClick={() => openThemeGallery()}>{t("E+COuA")}</Button> : null;
+  return premium ? <Button variant="secondary" onClick={() => openThemeGallery()}>{t("E+COuA")}</Button> : null;
 }
 
 function CustomSwatch({ selection, description }: { selection: Selection; description?: string }) {
@@ -120,7 +121,7 @@ function CustomSwatch({ selection, description }: { selection: Selection; descri
     const current = getCustomColors() ?? saved;
     return current ? themeGradient(current) : undefined;
   });
-  return <Swatch label={t(refreshed("KSBBpC", "sfGJHO"))} className="customThemeEntry" description={description}
+  return <Swatch label={t(refreshed("KSBBpC", "sfGJHO"))} className="customThemeEntry" description={description} filled={!!background}
     checked={selection === "custom"} tabStop={typeof selection !== "number"} background={background} pick={() => previewTheme()}>
     <PaintPaletteIcon size="md" />
   </Swatch>;

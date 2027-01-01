@@ -6,6 +6,8 @@
 .settingsContainer { color: var(--text-default); contain: layout; container-type: inline-size; display: flex; flex-direction: row; height: 100%; }
 .settingsSidebar { background-color: var(--background-base-lower); border-inline-end: 1px solid var(--border-muted); display: flex; flex: 0 0 240px; flex-direction: column; min-width: 0; padding-block: 16px 0; padding-inline: 12px 0; box-sizing: border-box; }
 .settingsFixedContent { padding-inline: 4px 16px; position: relative; }
+.settingsFixedContent::after { background: linear-gradient(to bottom, var(--background-base-lower), transparent); content: ""; height: var(--space-40); inset-inline: 0 var(--space-16); opacity: 0; pointer-events: none; position: absolute; top: 100%; transition: opacity .2s ease-out; z-index: 1; }
+.settingsFixedContent.withShadow::after { opacity: 1; }
 .settingsNav { flex-basis: 100%; flex-grow: 0; flex-shrink: 1; min-height: 1px; }
 .settingsNavScroller { display: flex; flex-direction: column; gap: 24px; height: 100%; margin-inline-end: 4px; max-height: 100%; padding-block: 12px 16px; padding-inline: 4px 12px; box-sizing: border-box; }
 .has-webkit-scrollbar .settingsNavScroller { padding-inline-end: 4px; }
@@ -19,42 +21,50 @@
 .settingsSidebarItem { align-items: center; background: none; border: 0; border-radius: var(--radius-sm); color: var(--text-muted); cursor: pointer; display: flex; gap: var(--space-sm); justify-content: space-between; padding: var(--space-xs); text-align: left; width: 100%; }
 .settingsSidebarItem.active, .settingsSidebarItem:hover { background-color: var(--background-mod-muted); color: var(--text-strong); }
 .settingsSidebarItem.active { background-color: var(--background-mod-normal); transition: background-color .3s ease; }
-.settingsSidebarItem.destructive { color: var(--text-feedback-critical); }
+.settingsSidebarItem > :not(:first-child) { flex-shrink: 0; }
 .settingsSidebarItem.destructive:hover { background-color: var(--background-feedback-mod-critical); }
 .settingsSidebarItem:focus-visible, .settingsSubnavItem:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
 .settingsSidebarItemContent { align-items: center; display: flex; gap: var(--space-xs); }
 .settingsSidebarItemContent > svg { flex-shrink: 0; }
-.settingsSidebarItemContainer { list-style: none; scroll-margin-block: var(--space-xs); }
+.settingsSidebarItemContainer { list-style: none; scroll-margin-block: var(--space-12); }
 .settingsProfileItem { padding: var(--space-xs); }
 .profileCustomizationTab { align-items: center; display: flex; flex-direction: row; gap: 12px; max-width: 220px; }
 .settingsProfileText { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; overflow-wrap: break-word; }
 .editProfilesRow { align-items: center; display: flex; gap: 4px; }
-.settingsSearchBarContainer { display: flex; padding-top: 12px; position: relative; }
+.settingsSearchBarContainer { display: flex; padding-top: 8px; position: relative; }
 .settingsSearchBarContainer > div { width: 100%; }
-.settingsSubnavContainer { overflow-y: clip; }
-.full-motion .settingsSubnavContainer { animation: settings-subnav-in .2s ease-out; }
-@keyframes settings-subnav-in { from { opacity: 0; } to { opacity: 1; } }
+.settingsSubnavContainer { display: grid; grid-template-rows: 0fr; opacity: 0; }
+.settingsSubnavContainer.expanded { grid-template-rows: 1fr; opacity: 1; }
+.full-motion .settingsSubnavContainer { transition: grid-template-rows .2s ease-out, opacity .15s ease-out 80ms; }
+.settingsSubnavClip { min-height: 0; overflow-y: clip; }
 .settingsSubnav { display: grid; grid-template-columns: 2px 1fr; column-gap: 17px; margin-inline-start: 17px; padding: var(--space-xs) 0; }
 .settingsSubnavTrack { background: var(--background-mod-subtle); border-radius: 1px; width: 2px; }
-.settingsSubnavItems { display: flex; flex-direction: column; gap: var(--space-md); }
-.settingsSubnavItem { background: none; border: 0; color: var(--text-muted); cursor: pointer; display: flex; padding: 0; text-align: left; }
+.settingsSubnavThumb { background-color: var(--interactive-text-active); border-radius: 100vw; width: 100%; }
+.full-motion .settingsSubnavThumb { transition: height .2s ease-out, translate .2s ease-out; }
+.settingsSubnavItems { display: flex; flex-direction: column; gap: var(--space-md); position: relative; }
+.settingsSubnavItem { align-items: center; background: none; border: 0; color: var(--text-muted); cursor: pointer; display: flex; gap: var(--space-sm); justify-content: space-between; padding: 0; text-align: start; width: 100%; }
 .settingsSubnavItem:hover, .settingsSubnavItem:focus-visible { color: var(--interactive-text-hover); }
 .settingsSubnavItem.active { color: var(--interactive-text-active); }
 .settingsContent { background: var(--background-base-low); display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
 .settingsContentHeader { box-sizing: border-box; align-items: center; background: var(--background-base-low); border-bottom: 1px solid var(--border-muted); display: flex; flex-shrink: 0; height: 48px; justify-content: space-between; padding-inline: 16px 8px; }
 .settingsContentHeader.hasButton { padding-inline-start: 8px; }
-.settingsContentHeaderLeft { align-items: center; display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.settingsContentHeaderLeft { align-items: center; display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; overflow: hidden; }
+.settingsContentHeaderLeft > nav { min-width: 0; }
 .settingsContentBody { flex: 1; min-height: 0; overflow: hidden; }
+.settingsContent > .settingsNoticeRegion { inset-inline: 0; margin-inline: auto; padding: 0 24px 24px; }
+.settingsContentBody:has(+ .settingsNoticeRegion > .saveBarSlide) .settingsBottomMarker { height: 88px; }
 .settingsDraftNotice { align-items: center; background: var(--background-surface-higher); border-radius: var(--radius-sm); bottom: 16px; box-shadow: var(--shadow-high); display: flex; flex-wrap: wrap; gap: 8px; inset-inline: 16px; justify-content: end; padding: 12px; position: absolute; visibility: visible; z-index: 3; }
 .settingsDraftNotice > [data-text-variant] { flex: 1 1 160px; }
-.settingsContentBody:has(+ .settingsDraftNotice) .settingsBottomMarker { height: 88px; }
-.settingsBreadcrumbs { align-items: center; display: flex; flex-wrap: nowrap; gap: 12px; list-style: none; margin: 0; padding: 0; }
-.settingsBreadcrumbs li { display: flex; gap: 12px; min-width: 0; }
-.settingsSidebarFooter { display: flex; flex-direction: column; gap: 8px; }
-.settingsVersionInfo { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; padding: 8px 10px; text-align: left; user-select: none; }
-.settingsVersionInfo > span { width: 100%; }
-.settingsFooterLinks { color: var(--text-muted); display: inline; font: 400 12px/16px var(--font-primary); padding-inline: 10px; }
-.settingsFooterLinks a { color: inherit; }
+.settingsContentBody:has(~ .settingsDraftNotice) .settingsBottomMarker { height: 88px; }
+.settingsBreadcrumbs { align-items: center; display: flex; flex-wrap: nowrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.settingsBreadcrumbs li { align-items: center; display: flex; gap: 8px; min-width: 0; }
+.settingsBreadcrumbs li:last-child { flex-shrink: 0; }
+.settingsBreadcrumb { background: none; border: 0; color: var(--interactive-text-default); cursor: pointer; min-width: 0; padding: 0; }
+.settingsBreadcrumb:hover { color: var(--interactive-text-hover); }
+.settingsVersionInfo { background: none; border: none; cursor: pointer; display: block; padding: 0; text-align: start; }
+.settingsVersionInfo > :not(:last-child)::after { content: "•"; font-size: 10px; margin: 0 var(--space-4); }
+.settingsFooterLinks { display: inline; font: 400 12px/16px var(--font-primary); overflow-wrap: break-word; }
+.settingsFooterBullet::before { content: "•"; color: var(--text-muted); font-size: 10px; margin: 0 var(--space-4); }
 .settingsMoreButton { background: none; border: 0; color: var(--text-muted); cursor: pointer; display: inline; font: inherit; padding: 0; }
 .settingsMoreButton:hover { color: var(--text-default); }
 .settingsEmptySearch { align-items: center; display: flex; flex-direction: column; gap: 4px; padding: 24px 0; text-align: center; }

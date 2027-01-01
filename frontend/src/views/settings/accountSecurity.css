@@ -90,14 +90,6 @@
   margin-bottom: 20px;
 }
 
-.settingsCategoryTitleRow:has(.accountSecurityHeader) {
-  flex-wrap: wrap;
-}
-
-.settingsCategoryTitleRow .accountSecurityHeader {
-  margin-inline-start: auto;
-}
-
 .accountSecurityKeys {
   display: flex;
   flex-direction: column;
@@ -136,7 +128,6 @@
   gap: 12px;
 }
 
-.accountSecurityLink,
 .accountSecurityCodes button {
   background: none;
   padding: 0;
@@ -148,6 +139,10 @@
 .accountSecurityCodes button {
   color: inherit;
 }
+
+.accountSecurityKeyName { align-items: center; display: flex; gap: var(--space-16); }
+.accountSecurityKeyName > img { flex-shrink: 0; height: auto; width: 120px; }
+.accountSecurityKeyName > div { display: flex; flex: 1; flex-direction: column; gap: var(--space-8); min-width: 0; }
 
 @media (max-width: 520px) {
   .accountSecurityEnrollment section {

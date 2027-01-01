@@ -5,7 +5,8 @@ import { t } from "@/i18n";
 import { canChangeFamilyConnection, changeFamilyConnection, familyIsParent, useFamilyCenter, type FamilyLinkAction } from "@/stores/familyCenter";
 import { useCurrentUser, useUserStore } from "@/stores/user";
 import { userName } from "@/utils";
-import { FamilyAvatar, FamilyError, FamilyName } from "./shared";
+import { InlineNotice } from "@/views/settings/ui";
+import { FamilyAvatar, FamilyName } from "./shared";
 import type { FamilyLink } from "./types";
 
 interface Props {
@@ -56,7 +57,7 @@ export function ConnectionConfirmation({ link, action, children, onClose }: Prop
     <Button variant="secondary" disabled={state.busy != null} onClick={onClose}>{t(dismiss[action])}</Button>
     <Button variant={action === "accept" ? "brand" : "danger"} submitting={state.busy === action} disabled={disabled} onClick={() => void confirm()}>{t(actions[action])}</Button>
   </>}>
-    {error && <div ref={alert}><FamilyError>{t(errors[action])}</FamilyError></div>}
+    {error && <div ref={alert} className="familyDecisionError"><InlineNotice type="critical" role="alert">{t(errors[action])}</InlineNotice></div>}
     <div className={`familyDecisionHeader${disconnect ? " familyDisconnect" : ""}`}>
       <div className="familyDecisionPair">
         <FamilyAvatar user={me} size={48} />
@@ -72,7 +73,7 @@ export function ConnectionConfirmation({ link, action, children, onClose }: Prop
       <Text variant="body-sm/normal">{t("LcM8BS")}</Text>
     </div>}
     {disconnect && <div className="familyDisconnectTerms">
-      {legal && <Text variant="body-sm/medium" className="familyDisconnectWarning" color="text-feedback-warning">{t(parent ? "Or6hgl" : "hOEHFn", { username })}</Text>}
+      {legal && <InlineNotice type="warning" role="note">{t(parent ? "Or6hgl" : "hOEHFn", { username })}</InlineNotice>}
       <Text variant="body-sm/normal">{t(parent ? "PlrZal" : "XyRW4c", { username })}</Text>
       {legal && <Checkbox checked={required} disabled={state.busy != null} onChange={(value) => { setError(false); setRequired(value); }}>{t(parent ? "PGQBnk" : "eiABQz")}</Checkbox>}
       <Checkbox checked={consent} disabled={state.busy != null} onChange={(value) => { setError(false); setConsent(value); }}>{t(parent ? "0ki7+P" : "sCbKs4")}</Checkbox>

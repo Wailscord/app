@@ -1,0 +1,7 @@
+.abd-comparison { display: flex; gap: 12px; width: 100%; }
+.abd-comparison > div { align-items: center; background: var(--background-mod-muted); border-radius: var(--radius-md); box-sizing: border-box; display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 12px; }
+.abd-comparison > div > img { flex-shrink: 0; height: 32px; object-fit: contain; width: 32px; }
+.abd-metric { text-align: center; }
+.abd-side { align-items: center; display: flex; gap: 4px; justify-content: center; max-width: 100%; min-width: 0; }
+button.abd-side { background: none; border-radius: var(--radius-sm); cursor: pointer; padding: 0; }
+.abd-side > img { border-radius: 50%; flex-shrink: 0; height: 16px; object-fit: cover; width: 16px; }

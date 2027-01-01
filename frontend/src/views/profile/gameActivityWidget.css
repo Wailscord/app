@@ -4,8 +4,8 @@
   background: var(--user-profile-overlay-background, var(--background-mod-subtle));
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
-  margin-inline: -12px;
-  margin-block-end: -12px;
+  margin-inline: calc(var(--custom-activity-card-padding, 12px) * -1);
+  margin-block-end: calc(var(--custom-activity-card-padding, 12px) * -1);
 }
 .up-gamePreview.compact {
   background: var(--background-mod-subtle);

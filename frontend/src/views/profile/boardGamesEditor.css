@@ -38,18 +38,14 @@
 .up-boardGrid>.up-gameBefore::before{inset-inline-start:-8px}
 .up-boardGrid>.up-gameAfter::after{inset-inline-end:-8px}
 
-.up-gameComment{margin-inline-start:-7px;min-width:0}
-.up-gameComment .textAreaContainer{font-size:14px;line-height:18px;color:var(--text-muted)}
-.up-gameComment .textAreaContainer:not(:focus-within){--custom-input-background-color:transparent;--custom-input-border-color:transparent}
-.up-gameComment .textArea{min-height:0;padding:7px 6px;max-height:160px}
-.up-gameComment .textArea::placeholder{font-style:italic;color:var(--text-muted)}
-.up-gameComment .textArea:focus{color:var(--text-default)}
+.up-boardDetails>.up-gameComment{flex-grow:0}
 .up-boardTag.up-gameAddTag{border-style:dashed}
 .up-boardTag.up-gameAddTag:hover{border-style:solid}
 .up-boardRemoveTag{display:flex;align-items:center;justify-content:center;padding:3px;margin-block:-3px;margin-inline:-1px -3px;color:var(--icon-subtle);background:none;cursor:pointer}
 .up-boardRemoveTag:hover{color:var(--icon-strong)}
 .menu.up-gameTagsMenu{max-height:min(400px,var(--reference-position-layer-max-height,calc(100vh - 32px)))}
 
+.up-gamePicker > .fieldContainer { flex: none; }
 .up-gamePicker{display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px));height:336px;max-height:var(--reference-position-layer-max-height,calc(100vh - 32px));padding:8px;box-sizing:border-box;background:var(--modal-background);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);box-shadow:var(--shadow-high)}
 .up-gameOptions{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .up-gameOptions:empty{display:none}

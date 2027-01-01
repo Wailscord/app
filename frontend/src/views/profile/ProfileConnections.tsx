@@ -5,6 +5,7 @@ import { contentLink } from "@/markdown/links";
 import { ConnectionDetails } from "@/views/connections/ConnectionDetails";
 import { containsInvite, hideInstantInvites, hidePersonalInformation, useStreamerMode } from "@/views/settings/streamerMode";
 import { publicConnection } from "./publicConnection";
+import { BodySection } from "./BodySection";
 import "./profileConnections.css";
 
 export function ProfileConnections({ accounts }: { accounts: unknown[] | undefined }) {
@@ -42,8 +43,7 @@ export function ProfileConnections({ accounts }: { accounts: unknown[] | undefin
     </li>);
   }
   if (!rows.length) return null;
-  return <section className="up-profileSection">
-    <Text variant="body-xs/medium" color="text-subtle">{t("3fe7U5")}</Text>
+  return <BodySection title={t("3fe7U5")} surface="modal">
     <ul className="up-connectionList">{rows}</ul>
-  </section>;
+  </BodySection>;
 }

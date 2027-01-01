@@ -2,7 +2,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
-  margin-top: var(--space-16);
 }
 .familyInviteModal .modalHeaderMain {
   padding-inline: var(--space-24);

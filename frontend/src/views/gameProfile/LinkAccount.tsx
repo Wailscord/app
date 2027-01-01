@@ -1,10 +1,12 @@
 import { useEffect } from "react";
-import { Button, Heading, Text } from "@/components/common";
+import { Avatar, Button, Heading, Text } from "@/components/common";
 import type { GameRecord } from "@/discord/games";
 import { t } from "@/i18n";
-import { ExperimentalGameControllerLinkIcon } from "@/icons";
+import { ExperimentalGameControllerLinkIcon, GameControllerIcon } from "@/icons";
 import { getApplication, loadApplication, useApplications } from "@/stores/applications";
-import { applicationIconURL } from "@/utils";
+import { useCurrentUser } from "@/stores/user";
+import { applicationIconURL, userAvatarURL } from "@/utils";
+import { SectionTitle } from "./ProfileShelf";
 import { useAccountLink } from "./useAccountLink";
 
 const official = 2;
@@ -21,14 +23,21 @@ function LinkCard({ applicationId }: { applicationId: string }) {
   const app = useApplications(() => getApplication(applicationId));
   useEffect(() => { void loadApplication(applicationId).catch(() => undefined); }, [applicationId]);
   const { linkable, busy, connect } = useAccountLink(applicationId);
-  if (!app || !linkable) return null;
-  const icon = app.icon ? applicationIconURL(app.id, app.icon, 40) : undefined;
+  const user = useCurrentUser();
+  if (!app || !user || !linkable) return null;
+  const icon = app.icon ? applicationIconURL(app.id, app.icon, 48) : undefined;
   return <section className="gameProfileSection" aria-label={t("VDAhr+")}>
-    <Text variant="body-md/medium" color="text-subtle">{t("VDAhr+")}</Text>
+    <SectionTitle>{t("VDAhr+")}</SectionTitle>
     <div className="gameProfileLinkCard">
-      {icon && <img src={icon} alt="" width={40} height={40} />}
-      <Heading variant="heading-sm/semibold">{t("hUbQT2", { gameName: app.name })}</Heading>
-      <Text variant="body-sm/medium" color="text-muted">{t("JKqu+4")}</Text>
+      <div className="gameProfileLinkIcons">
+        {icon ? <img src={icon} alt={app.name} width={48} height={48} /> : <GameControllerIcon size="lg" />}
+        <span aria-hidden><i /><i /><i /></span>
+        <Avatar src={userAvatarURL(user, false, 48)} size={48} aria-label={user.username} />
+      </div>
+      <div className="gameProfileLinkText">
+        <Heading variant="heading-sm/semibold" color="text-default">{t("hUbQT2", { gameName: app.name })}</Heading>
+        <Text variant="body-sm/medium" color="text-muted">{t("JKqu+4")}</Text>
+      </div>
       <Button variant="secondary" fullWidth icon={ExperimentalGameControllerLinkIcon} submitting={busy} onClick={() => void connect()}>{t("jynBQ5")}</Button>
     </div>
   </section>;

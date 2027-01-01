@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Button, Heading, Modal, Select, Spinner, Text, Tooltip } from "@/components/common";
+import { Button, Heading, Modal, Spinner, Text, Tooltip } from "@/components/common";
 import { getLocale, t, tx } from "@/i18n";
-import { ArrowSmallUpIcon, ChevronSmallDownIcon, CircleInformationIcon } from "@/icons";
+import { ArrowSmallUpIcon, ChevronSmallDownIcon, ChevronSmallRightIcon, CircleInformationIcon } from "@/icons";
 import { navigate } from "@/router";
 import { useGuild } from "@/stores/guild";
 import { showReturnNotice } from "@/stores/returnNotice";
@@ -12,36 +12,53 @@ import { openModal } from "@/views/menus/shared";
 import { AddPaymentSource } from "../billing/AddPaymentSource";
 import { billingMoney, externalSubscription, type PaymentSource } from "../billing/data";
 import { useBillingError } from "../billing/BillingNotice";
-import { paymentSourceLabel } from "../billing/PaymentSourceSummary";
+import { PaymentMethodSelect } from "../billing/PaymentMethodSelect";
 import { PendingRoleChange } from "../roleSubscriptions";
 import { cancelRoleMembership, changeRolePayment, loadRoleMembership, restartRoleMembership, type RoleMembership } from "./roleMembershipData";
 import { ServerIcon } from "./ServerIcon";
 import { closeSettings, openSettings } from "./store";
-import { Category, ControlItem } from "./ui";
+import { Category, LabeledSection } from "./ui";
 import "./roleMemberships.css";
 
 const shortDate = (value: string) => new Intl.DateTimeFormat(getLocale(), { month: "numeric", day: "numeric", year: "2-digit" }).format(new Date(value));
 type Page = { session: PrivatePanelSession; reload(): void };
 
-export function RoleMembershipSummary({ count, manage }: { count: number; manage(): void }) {
-  return <Category title={t("KzCF/6")} subtitle={t("3D7qCu")}>
-    <div className="appBillingHeader"><div className="appBillingHeading"><img width={56} height={56} src={assetURL("5a420feed295b595.svg")} alt="" />
-      <div><Heading variant="heading-xl/semibold">{t("KzCF/6")}</Heading><Text variant="body-md/normal">{tx("m+pcOO", { numSubscriptions: count })}</Text></div></div>
-      <Button size="small" variant="secondary" onClick={manage}>{t("3a8Xxj")}</Button></div>
-  </Category>;
+interface SummaryProps { kind: "server" | "app"; title: string; description: string; image: string; text: ReactNode; label: string; manage(): void }
+
+export function MembershipSummary({ kind, title, description, image, text, label, manage }: SummaryProps) {
+  return <section>
+    <SubscriptionHeading title={title} description={description} />
+    <div className="membershipSummary" data-kind={kind}>
+      <img src={assetURL(image)} alt="" />
+      <div>
+        <Heading variant="heading-xl/semibold" color="currentColor">{title}</Heading>
+        <Text color="currentColor">{text}</Text>
+      </div>
+      <Button size="small" variant="overlay-primary" onClick={manage}>{label}</Button>
+    </div>
+  </section>;
 }
 
-function Badge({ tone, text, tooltip }: { tone: string; text: string; tooltip?: string }) {
-  const badge = <span className="roleMembershipBadge" data-tone={tone}>{text}</span>;
+export function SubscriptionHeading({ title, description }: { title: string; description: ReactNode }) {
+  return <div className="subscriptionHeading"><Heading variant="heading-sm/semibold">{title}</Heading><Text>{description}</Text></div>;
+}
+
+export function RoleMembershipSummary({ count, manage }: { count: number; manage(): void }) {
+  return <MembershipSummary kind="server" title={t("KzCF/6")} description={t("3D7qCu")} image="5a420feed295b595.svg"
+    text={tx("m+pcOO", { numSubscriptions: count })} label={t("3a8Xxj")} manage={manage} />;
+}
+
+function Badge({ tone, text, tooltip }: { tone: "critical" | "primary" | "warning" | "secondary"; text: string; tooltip?: string }) {
+  const badge = <Text tag="span" variant="body-xs/semibold" color="none" className="roleMembershipBadge" data-tone={tone}>{text}</Text>;
   return tooltip ? <Tooltip text={tooltip}>{badge}</Tooltip> : badge;
 }
 
 function Status({ membership: { subscription } }: { membership: RoleMembership }) {
   const trial = !!subscription.trial_ends_at && Date.parse(subscription.trial_ends_at) > Date.now();
   return <>
-    {subscription.status === 3 ? <Badge tone="critical" text={t("7uFZGt")} /> : trial ? <Badge tone="brand" text={t("6anton")} /> :
+    {subscription.status === 3 ? <Badge tone="critical" text={t("7uFZGt")} /> : trial ? <Badge tone="primary" text={t("6anton")} /> :
       subscription.status === 2 && <Badge tone="warning" text={t("NrRwIl")} tooltip={t("eSuJE2")} />}
-    {externalSubscription(subscription.payment_gateway) && <Badge tone="neutral" text={t("sBl3X/")} tooltip={t("nv1IqK")} />}
+    {externalSubscription(subscription.payment_gateway) && <Badge tone="secondary" text={t("sBl3X/")} tooltip={t("nv1IqK")} />}
   </>;
 }
 
@@ -69,7 +86,9 @@ function Restarted({ close }: { close(): void }) {
   return <Modal title={t("oPV2cy")} onClose={close} footer={<Button onClick={close}>{t("NX+WJN")}</Button>}><Text>{t("DdRizV")}</Text></Modal>;
 }
 
-function PaymentMethod({ session, membership, reload }: Page & { membership: RoleMembership }) {
+interface PaymentMethodProps extends Page { current?: string | null; change(source: PaymentSource): Promise<unknown> }
+
+export function PaymentMethod({ session, current, change, reload }: PaymentMethodProps) {
   const [sources, setSources] = useState<PaymentSource[]>();
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -82,17 +101,14 @@ function PaymentMethod({ session, membership, reload }: Page & { membership: Rol
   }, [session, setError]);
   const choose = async (source: PaymentSource) => {
     setBusy(true); setError("");
-    try { await changeRolePayment(session, membership, source); setAdding(false); reload(); }
+    try { await change(source); setAdding(false); reload(); }
     catch (reason) { setError(reason); }
     finally { setBusy(false); }
   };
   if (!sources) return error ? <div role="alert">{content}</div> : <Spinner />;
   return <div className="roleMembershipPayment">
-    <Text variant="body-md/medium" color="text-strong">{t("wmMFvA")}</Text>
-    <div>{!!sources.length && <Select fullWidth aria-label={t("wmMFvA")} placeholder={t("iA5vA1")} value={membership.subscription.payment_source_id ?? undefined} disabled={busy}
-      options={sources.map((source) => ({ value: source.id, label: paymentSourceLabel(source) }))}
-      onChange={(id) => { const source = sources.find((row) => row.id === id); if (source && id !== membership.subscription.payment_source_id) void choose(source); }} />}
-      <Button variant="secondary" size="small" disabled={busy} onClick={() => setAdding(true)}>{t("CpOiEO")}</Button></div>
+    <PaymentMethodSelect label={t("wmMFvA")} sources={sources} value={current} disabled={busy} onAdd={() => setAdding(true)}
+      onChange={(id) => { const source = sources.find((row) => row.id === id); if (source && id !== current) void choose(source); }} />
     {error && <div role="alert" className="subscriptionCheckoutError">{content}</div>}
     {adding && <Modal title={t("CpOiEO")} onClose={() => setAdding(false)} dismissable={!busy}>
       <AddPaymentSource checkout={{ guildId: null, account: session.account }} busy={busy} onBusyChange={setBusy} onCancel={() => setAdding(false)} onSaved={choose} />
@@ -119,8 +135,9 @@ function Actions({ session, membership, reload, canceled, trial, leave }: Page &
   return <div className="roleMembershipManage">
     <Text variant="body-md/medium" color="text-strong">{t("4neDM+")}</Text>
     {canceled ? <Button submitting={busy} onClick={() => void restart()}>{t("y3mAE4")}</Button> : <div>
-      {!trial && leave && <ControlItem role="link" title={t("FRbWR8")} onClick={leave} />}
-      <ControlItem title={t("Dx0lF7")} onClick={() => openModal((close) => <CancelMembership session={session} membership={membership} reload={reload} close={close} />)} />
+      {!trial && leave && <button type="button" role="link" onClick={leave}><span>{t("FRbWR8")}</span><ChevronSmallRightIcon size="md" color="currentColor" /></button>}
+      <button type="button" onClick={() => openModal((close) => <CancelMembership session={session} membership={membership} reload={reload} close={close} />)}>
+        <span>{t("Dx0lF7")}</span><ChevronSmallRightIcon size="md" color="currentColor" /></button>
     </div>}
     {error && <div role="alert" className="subscriptionCheckoutError">{content}</div>}
   </div>;
@@ -152,7 +169,7 @@ function MembershipCard({ session, membership, reload }: Page & { membership: Ro
       <dl><Fact label={t(canceled ? "UAfot2" : "CVjLcM")} value={shortDate(subscription.current_period_end)} />
         <Fact label={t("dltUMH")} value={plan && billingMoney(plan.price, plan.currency)} tooltip={trial ? t("/q6fpa") : undefined} />
         <Fact label={t("AOcwWB")} value={shortDate(subscription.created_at ?? subscription.current_period_start)} /></dl>
-      {!canceled && !external && <PaymentMethod session={session} membership={membership} reload={reload} />}
+      {!canceled && !external && <PaymentMethod session={session} current={subscription.payment_source_id} change={(source) => changeRolePayment(session, membership, source)} reload={reload} />}
       {!listing.soft_deleted && guild && !external && <Actions session={session} membership={membership} reload={reload} canceled={canceled} trial={trial}
         leave={monetizationEnabled(guild) ? () => chooseTier(guild.id) : undefined} />}
     </div>}
@@ -168,10 +185,10 @@ export function RoleMemberships({ session, subscriptions, back, reload }: Page &
     });
     return () => { active = false; };
   }, [session, subscriptions]);
-  return <>
-    <Button className="roleMembershipBack" size="small" variant="secondary" icon={ArrowSmallUpIcon} onClick={back}>{t("hqyhKQ")}</Button>
-    <Category title={t("KzCF/6")} subtitle={t("Y+ucR7")}>
+  return <Category><div className="roleMemberships">
+    <Button className="roleMembershipBack" variant="secondary" icon={ArrowSmallUpIcon} onClick={back}>{t("hqyhKQ")}</Button>
+    <LabeledSection label={t("KzCF/6")} description={t("Y+ucR7")}>
       {rows ? rows.map((row) => <MembershipCard key={row.subscription.id} session={session} membership={row} reload={reload} />) : <Spinner />}
-    </Category>
-  </>;
+    </LabeledSection>
+  </div></Category>;
 }

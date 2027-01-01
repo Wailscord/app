@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { FormTitle, Select, Text } from "@/components/common";
+import { Select, Text } from "@/components/common";
 import type { Guild, User } from "@/discord/types";
 import { t, useLocale } from "@/i18n";
 import { useMemberStore } from "@/stores/member";
@@ -7,6 +7,7 @@ import { activePrimaryGuild, selectableTags, type TagOption } from "@/stores/pri
 import { guildIconURL } from "@/utils/cdn";
 import { guildAcronym } from "@/views/guilds/ordering";
 import { TagLabel } from "@/views/guilds/ServerTag";
+import { ProfileSection } from "./ProfileSection";
 import { useSettingsModal } from "./store";
 
 export function TagChoice({ option }: { option: TagOption }) {
@@ -47,11 +48,9 @@ export function ServerTagSetting({ tag, disabled, change }: {
     return () => cancelAnimationFrame(frame);
   }, []);
   if (!options.length && !saved && !value) return null;
-  return <div ref={ref} className="profileTag-setting">
-    <FormTitle>{t("Pdd1nd")}</FormTitle>
-    <Text variant="body-sm/normal">{t("mlZ6Jx")}</Text>
+  return <ProfileSection ref={ref} title={t("Pdd1nd")} description={t("mlZ6Jx")}><div className="profileTag-setting">
     <Select aria-label={t("Pdd1nd")} options={options} value={value} onChange={change} maxVisibleItems={8}
       disabled={disabled} onClear={() => change(null)} placeholder={t("oPPY7R")} />
     {tag.invalid && <Text variant="body-sm/normal" color="text-feedback-critical" role="alert">{t("RW4lJz")}</Text>}
-  </div>;
+  </div></ProfileSection>;
 }

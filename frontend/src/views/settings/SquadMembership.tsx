@@ -11,6 +11,7 @@ import { useRelationship } from "@/stores/relationship";
 import { displayName, userAvatarURL } from "@/utils";
 import { SharePicker } from "../billing/SharePicker";
 import { SquadPlanActions } from "../nitroSubscription/SquadPlanActions";
+import { InlineNotice } from "./ui";
 import "./squadMembership.css";
 
 type Seat = SquadRoster["members"][number];
@@ -67,7 +68,7 @@ function SeatReview({ session, roster, seat, close, refresh }: {
       {self && <Button variant="secondary" disabled={busy} onClick={close}>{t("UFHNtO")}</Button>}
       <Button variant="danger" onClick={submit} submitting={busy}>{t(self ? "cY+Oob" : pending ? "2blqtw" : "dlr8CX")}</Button>
     </>}>
-    {error && <div role="alert">{t("rTU7/z")}</div>}
+    {error && <InlineNotice type="critical" role="alert">{t("rTU7/z")}</InlineNotice>}
   </Modal>;
 }
 

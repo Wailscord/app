@@ -9,7 +9,7 @@ import { isBlockedOrIgnored, isFriend, useRelationshipStore } from "@/stores/rel
 import { stopSpotify, useSpotifyPlayer } from "@/stores/spotifyPlayer";
 import { getUser, useCurrentUser } from "@/stores/user";
 import { displayName, userAvatarURL } from "@/utils";
-import { UserContextMenu, openUserProfileModal } from "@/views/profile";
+import { UserContextMenu, UserPopout } from "@/views/profile";
 import "./spotifyListeners.css";
 
 const HELP = "https://support.discord.com/hc/articles/360000167212";
@@ -17,6 +17,15 @@ const MAX = 5;
 
 function openMenu(event: React.MouseEvent, user: User) {
   openContextMenu(event, (close) => <UserContextMenu user={user} onClose={close} />);
+}
+
+function ListenerList({ party }: { party: User[] }) {
+  return <div className="spotifyListenersList">
+    <Text variant="body-sm/semibold">{t("I9et1z", { count: party.length })}</Text>
+    <Scroller>{party.map((user) => <div key={user.id} className="spotifyListenerRow" onContextMenu={(event) => openMenu(event, user)}>
+      <Avatar size={24} src={userAvatarURL(user, false, 48)} /><Text variant="body-sm/medium">{displayName(user)}</Text>
+    </div>)}</Scroller>
+  </div>;
 }
 
 export function SpotifyListeners() {
@@ -31,27 +40,26 @@ export function SpotifyListeners() {
   const host = (hostId && getUser(hostId)) || me;
   const party = [me, ...others.flatMap((user) => getUser(user) ?? [])].sort((a, b) => Number(b === host) - Number(a === host));
   if (party.length < 2) return null;
-  const shown = party.slice(0, party.length > MAX ? MAX - 1 : MAX);
+  const mine = host === me, max = mine ? MAX : MAX - 1;
+  const shown = party.length === max ? party : party.slice(0, max - 1);
+  const more = party.length - shown.length;
   return <div className="spotifyListeners">
     <div className="spotifyListenersTitle">
-      <Text variant="body-sm/medium" color="text-strong" lineClamp={1}>{host === me ? t("6UJ7mh", { count: party.length }) : t("RZufbH")}</Text>
-      <Text variant="body-xs/normal" color="text-subtle" lineClamp={1}>{t("0ZHLIi")}</Text>
+      <Text variant="body-md/medium" color="text-strong" lineClamp={1}>{mine ? t("6UJ7mh", { count: party.length }) : t("RZufbH")}</Text>
+      <Text variant="body-xs/medium" color="text-subtle" lineClamp={1}>{t("0ZHLIi")}</Text>
     </div>
-    {shown.map((user) => <Tooltip key={user.id} text={t(user === host ? "N9bqD+" : "Z2Y4c9")} labelChild={false}>
-      <button type="button" className="spotifyListener wc-focus-ring" aria-label={user.username} onClick={() => openUserProfileModal(user.id)} onContextMenu={(event) => openMenu(event, user)}>
-        <Avatar size={24} src={userAvatarURL(user, false, 48)} />
-      </button>
-    </Tooltip>)}
-    {party.length > shown.length && <Popout position="top" renderPopout={() => <div className="spotifyListenersList">
-      <Text variant="body-sm/semibold">{t("I9et1z", { count: party.length })}</Text>
-      <Scroller>{party.map((user) => <div key={user.id} className="spotifyListenerRow" onContextMenu={(event) => openMenu(event, user)}>
-        <Avatar size={24} src={userAvatarURL(user, false, 48)} /><Text variant="body-sm/medium">{displayName(user)}</Text>
-      </div>)}</Scroller>
-    </div>}>
-      <button type="button" className="spotifyListenersMore wc-focus-ring" aria-label={t("Zf4NPe")}>+{party.length - shown.length}</button>
-    </Popout>}
-    {host !== me && <Tooltip text={t("LeZSpz")}><button type="button" className="spotifyListenersHelp wc-focus-ring" aria-label={t("LeZSpz")}
-      onClick={() => void stopSpotify().catch(() => undefined)}><XSmallIcon size="refresh_sm" color="currentColor" /></button></Tooltip>}
-    <Tooltip text={t("U7N2Hs")}><a className="spotifyListenersHelp wc-focus-ring" {...contentLink(HELP)}><CircleInformationIcon size="refresh_sm" color="currentColor" /></a></Tooltip>
+    <div className="spotifyListenersParty">
+      {shown.map((user) => <Tooltip key={user.id} text={t(user === host ? "N9bqD+" : "Z2Y4c9")} labelChild={false}><span>
+        <Popout position="top" align="center" renderPopout={({ closePopout }) => <UserPopout userId={user.id} onClose={closePopout} />}>
+          <button type="button" className="spotifyListener wc-focus-ring" aria-label={user.username} onContextMenu={(event) => openMenu(event, user)}>
+            <Avatar size={20} src={userAvatarURL(user, false, 48)} /></button>
+        </Popout></span></Tooltip>)}
+      {more > 0 && <Popout position="top" renderPopout={() => <ListenerList party={party} />}>
+        <button type="button" className="spotifyListenersMore wc-focus-ring" aria-label={t("Zf4NPe")} title={t("Zf4NPe")}>+{Math.min(more, 99)}</button>
+      </Popout>}
+    </div>
+    {mine ? <Tooltip text={t("U7N2Hs")}><a className="spotifyListenersHelp wc-focus-ring" {...contentLink(HELP)}><CircleInformationIcon size="refresh_sm" color="currentColor" /></a></Tooltip> :
+      <Tooltip text={t("LeZSpz")}><button type="button" className="spotifyListenersHelp wc-focus-ring" aria-label={t("LeZSpz")}
+        onClick={() => void stopSpotify().catch(() => undefined)}><XSmallIcon size="refresh_sm" color="currentColor" /></button></Tooltip>}
   </div>;
 }

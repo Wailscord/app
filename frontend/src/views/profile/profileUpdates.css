@@ -20,17 +20,10 @@ button.up-updateRow:hover { background: var(--user-profile-overlay-background-ho
 .up-updateLink { background: none; padding: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }
 .up-modalMain .up-profileTabs {
   flex: none;
-  margin-inline-end: 44px;
+  margin-inline: var(--up-gutter) var(--space-16);
   overflow-x: auto;
   scrollbar-width: none;
   scroll-padding-inline: var(--space-16);
 }
-.up-profileTabs .up-updateDot { margin-inline-start: var(--space-6); vertical-align: middle; }
-.up-profileTabs.top .tabBarItem + .tabBarItem { margin-left: var(--space-16); }
+.up-profileTabs .up-updateDot { margin-inline-start: var(--space-4); vertical-align: middle; }
 .up-modalMain .up-modalTabBody { flex: 1; min-height: 0; }
-@media (max-width: 1079px) {
-  .user-profile-modal-v2 .up-modalProfile { width: min(40%, 340px); }
-  .up-modalMain .up-profileTabs { padding-inline: var(--space-12); }
-  .up-profileTabs.top .tabBarItem { font-size: 14px; }
-  .up-profileTabs.top .tabBarItem + .tabBarItem { margin-left: var(--space-12); }
-}

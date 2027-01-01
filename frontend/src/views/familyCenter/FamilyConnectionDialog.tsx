@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Avatar, Button, Heading, Modal, Spinner, Text } from "@/components/common";
+import { IllustratedModal } from "@/components/common/IllustratedModal";
 import { t, tx } from "@/i18n";
 import { proxied } from "@/platform/native";
 import { getRoute } from "@/router";
@@ -114,10 +115,9 @@ export function FamilyConnectionDialog({ invitation, onClose, isCurrent, verific
   const parent = useFamilyCenter(familyIsParent), busy = useFamilyCenter((state) => state.busy);
   const email = hideInfo ? undefined : user?.email;
   if (step.kind === "request") return <Modal aria-label={t("sMmIbm")} className="familyGuardianRequest" onClose={onClose}
-    onClosing={() => busy === "request" ? false : undefined} footer={<>
-      <Button variant="secondary" disabled={busy === "request"} onClick={onClose}>{t("ETE/oC")}</Button>
-      <Button submitting={busy === "request"} disabled={busy != null} onClick={() => void step.send()}>{t("ISg34l")}</Button>
-    </>}>
+    onClosing={() => busy === "request" ? false : undefined}
+    footerInput={<Button variant="secondary" disabled={busy === "request"} onClick={onClose}>{t("ETE/oC")}</Button>}
+    footer={<Button submitting={busy === "request"} disabled={busy != null} onClick={() => void step.send()}>{t("ISg34l")}</Button>}>
     <RequestHeader teen={step.teen} />
     <FamilyDisclosure />
   </Modal>;
@@ -131,26 +131,20 @@ export function FamilyConnectionDialog({ invitation, onClose, isCurrent, verific
     return <Modal title={title} subtitle={subtitle} size="small" onClose={onClose}
       footer={<Button onClick={onClose}>{t(step.code === 290007 ? "WAI6xu" : "cpT0Cq")}</Button>} />;
   }
-  if (step.kind === "sent") return <Modal aria-label={t("EpwfZl")} size="small" className="familyGuardianNotice" onClose={onClose}
-    footer={<Button onClick={onClose}>{t("cpT0Cq")}</Button>}>
-    <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/88cde2b0ab4c8015cee8fdb8732b85b01df4fc78a75b3aa5e621539ea94b1803.svg")} />
-    <Heading variant="heading-xl/semibold">{t("EpwfZl")}</Heading>
-    <Text color="text-subtle">{email ? t("dVtWId", { email }) : t("Xyjnwn")}</Text>
-  </Modal>;
+  if (step.kind === "sent") return <IllustratedModal title={t("EpwfZl")} subtitle={email ? t("dVtWId", { email }) : t("Xyjnwn")} className="familyGuardianSent" onClose={onClose}
+    graphic={proxied("https://cdn.discordapp.com/assets/content/88cde2b0ab4c8015cee8fdb8732b85b01df4fc78a75b3aa5e621539ea94b1803.svg")}
+    footer={<Button onClick={onClose}>{t("cpT0Cq")}</Button>} />;
   const verify = () => setVerifying(step.watch);
   const title = t("pQQMJ7", { username: step.teen?.global_name ?? step.teen?.username ?? "" });
   return <>
     {step.kind === "blocked" ? <Modal title={t("BQFHXW")} size="small" onClose={onClose}
-      subtitle={tx("WDjaKn", { $link: (content, key) => <button key={key} className="familyGuardianRetry" onClick={verify}>{content}</button> })}
+      subtitle={tx("WDjaKn", { $link: (content, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover wc-focus-ring" onClick={verify}>{content}</button> })}
       footer={<Button onClick={onClose}>{t("NX+WJN")}</Button>} /> :
-      <Modal aria-label={title} className="familyGuardianNotice" onClose={onClose} footer={<>
-        <Button variant="secondary" onClick={onClose}>{t("oEAioF")}</Button>
-        <Button onClick={verify}>{t("cI+bc/")}</Button>
-      </>}>
-        <img alt="" src={proxied("https://cdn.discordapp.com/assets/content/44bd4374a38e08c34fd75fe1140d58962ea08af99b619592b7f259cad5944d4a.svg")} />
-        <Heading variant="heading-xl/semibold">{title}</Heading>
-        <Text color="text-subtle">{tx("0o3yg8", { link: FAMILY_HELP })}</Text>
-      </Modal>}
+      <IllustratedModal title={title} subtitle={tx("0o3yg8", { link: FAMILY_HELP })} onClose={onClose}
+        graphic={proxied("https://cdn.discordapp.com/assets/content/44bd4374a38e08c34fd75fe1140d58962ea08af99b619592b7f259cad5944d4a.svg")} footer={<>
+          <Button variant="secondary" onClick={onClose}>{t("oEAioF")}</Button>
+          <Button onClick={verify}>{t("cI+bc/")}</Button>
+        </>} />}
     {verifying === step.watch && <AgeVerification methodLifecycle={verifying} onClose={() => { verifying.cancel(); setVerifying(null); }} host={verificationHost} />}
   </>;
 }

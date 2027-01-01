@@ -1,8 +1,8 @@
 import { Browser } from "@wailsio/runtime";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
-import { Button, Modal, Text, TextInput } from "@/components/common";
+import { Button, Heading, Modal, Text, TextInput } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
-import { GiftIcon, NitroWheelIcon } from "@/icons";
+import { GiftIcon } from "@/icons";
 import { t, tx } from "@/i18n";
 import { nameToSurrogate, surrogateToName } from "@/markdown/emoji";
 import { emojiImageURL } from "@/markdown/emojiImage";
@@ -16,6 +16,7 @@ import { applyShopProduct, Kind } from "@/stores/actions/shop";
 import { DiscordAPIError } from "@/stores/actions/messages";
 import { giftClaimError, giftRejection, resolveInventoryGift, type GiftBilling, type GiftDetails, type GiftLookup } from "@/stores/actions/giftRedemption";
 import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
+import { assetURL } from "@/utils/cdn";
 import { snowflake } from "@/utils/snowflake";
 import { loadCatalog } from "@/views/audio/soundLibrary";
 import { useAudio } from "@/views/audio/media";
@@ -99,7 +100,7 @@ function confirmGift(gift: GiftDetails, custom: boolean) {
   if (custom && sender && product) {
     const key = product.type === Kind.decoration ? "SKduyh" : product.type === Kind.effect ? "1w42T2"
       : product.type === Kind.nameplate ? "vFiQlU" : product.type === Kind.frame ? "UH/EQL" : "U4Ko2y";
-    return { title: t(key, { sender }), body: product.name, action };
+    return { title: t(key, { sender }), body: null, action };
   }
   if (custom && sender && plan) return {
     title: plan.monthly && plan.count > 1 ? t("E7QYGI", { sender, intervalCount: plan.count })
@@ -111,6 +112,12 @@ function confirmGift(gift: GiftDetails, custom: boolean) {
     body: plan ? tx(plan.monthly ? "P9eTKt" : "d8rUdy", { skuName: name, intervalCount: plan.count }) : t("l6Ea4Z", { skuName: name }),
     action,
   };
+}
+
+function giftCopy(gift: GiftDetails, step: string, custom: boolean, recipientDisplayName?: string) {
+  if (step === "open") return { title: t("xHzRub", { recipientDisplayName }), body: gift.sender && t("DDO4Wz", { sender: gift.sender }), action: t("F8ktci") };
+  if (step === "success") return { title: t(gift.plan ? "1C2BG/" : "+BNMcF", { skuName: gift.name }), body: received(gift), action: t(gift.plan ? "ex5TKr" : "OOkjql") };
+  return confirmGift(gift, custom);
 }
 
 function GiftBurst({ emojiName }: { emojiName?: string }) {
@@ -153,8 +160,7 @@ function GiftPreview({ gift, step }: { gift: GiftDetails; step: string }) {
   const { style } = gift;
   if (gift.product) return <ShopPreview product={gift.product} active={!reduced && !done} />;
   if (!done && style != null && style >= 1 && style <= 7) return <GiftArt style={style} size={168} selected={step === "confirm"} />;
-  const Icon = step !== "open" && gift.plan ? NitroWheelIcon : GiftIcon;
-  return <div className="inventoryGiftArt"><Icon size="custom" width={72} height={72} /></div>;
+  return gift.plan ? <img className="inventoryGiftIcon" alt="" src={assetURL("0a42f21f13b4957e.svg")} /> : <GiftIcon size="custom" width={60} height={60} />;
 }
 
 function AcceptDiscordGift({ session, result, close, custom, onWrongAccount }: AcceptGiftProps) {
@@ -200,39 +206,40 @@ function AcceptDiscordGift({ session, result, close, custom, onWrongAccount }: A
     itemName={gift.name} applicationName={gift.applicationName} catalog="collectibles" product={gift.product}
     onUse={() => { session.assertCurrent(); return applyShopProduct(gift.skuId); }} onClose={close} />;
   const done = step === "success" || step === "error", busy = step === "submitting";
-  const { title, body, action } = step === "open" ? {
-    title: t("xHzRub", { recipientDisplayName: user?.global_name || user?.username }),
-    body: gift.sender && t("DDO4Wz", { sender: gift.sender }), action: t("F8ktci"),
-  } : step === "success" ? {
-    title: t(gift.plan ? "1C2BG/" : "+BNMcF", { skuName: gift.name }), body: received(gift), action: t(gift.plan ? "ex5TKr" : "OOkjql"),
-  } : step === "error" ? { title: tx("JUvC0s"), body: error, action: t("w19zb6") } : confirmGift(gift, personalized);
+  const centered = personalized && !done;
+  const { title, body, action } = step === "error" ? { title: t("JUvC0s"), body: error, action: t("w19zb6") } : giftCopy(gift, step, personalized, user?.global_name || user?.username);
   function openLibrary() {
     close();
     closeSettings();
     navigate("/library");
   }
   const note = step !== "open" && !done && gift.senderId !== session.account ? custom?.message : undefined;
-  return <Modal title={title} size="small" onClose={close} dismissable={!busy} onClosing={() => {
+  const art = (!personalized || step !== "error") && <div className="inventoryGiftStage">
+    <GiftPreview gift={gift} step={step} />
+    {personalized && step === "confirm" && !reduced && <GiftBurst emojiName={custom?.emojiName} />}
+  </div>;
+  return <Modal aria-label={title} size="small" onClose={close} dismissable={!busy} onClosing={() => {
     if (busy) return false;
     pending.current = true;
     audio.current?.abort();
-  }} className="inventoryGiftDialog" footer={<Button fullWidth submitting={busy} onClick={(event) => {
-    if (step === "success" && !gift.plan) openLibrary();
-    else if (done) close();
-    else if (event.detail <= 1) void accept();
-  }}>{action}</Button>}>
-    <div className="inventoryGiftBody">
-      <div className="inventoryGiftStage">
-        <GiftPreview gift={gift} step={step} />
-        {personalized && step === "confirm" && !reduced && <GiftBurst emojiName={custom?.emojiName} />}
-      </div>
-      {body && <Text variant="body-sm/normal" role={error ? "alert" : undefined}>{body}</Text>}
+  }} className="inventoryGiftDialog">
+    <div className="inventoryGiftBody" data-personal={centered || undefined}>
+      {!centered && art}
+      <Heading variant="heading-xs/semibold" className="inventoryGiftTitle">{step === "error" ? tx("JUvC0s") : title}</Heading>
+      {body && (centered ? <Heading variant="heading-xs/semibold" className="inventoryGiftTitle">{body}</Heading> :
+        <Text className="inventoryGiftText" variant={error ? "body-md/normal" : "body-sm/normal"} role={error ? "alert" : undefined}>{body}</Text>)}
+      {centered && art}
       {onWrongAccount && step === "confirm" && user && <Text variant="body-sm/normal">{tx("NYM08s", { userTag: user.username, $b: (children, key) => <b key={key}>{children}</b>,
         $link: (children, key) => <button key={key} type="button" className="anchor anchorUnderlineOnHover" onClick={onWrongAccount}>{children}</button> })}</Text>}
       {note && <div className="inventoryGiftNote">
         {gift.sender && <Text variant="heading-sm/semibold" color="text-strong">{t("DDO4Wz", { sender: gift.sender })}</Text>}
         <Text tag="blockquote" variant="body-md/semibold" dir="auto" selectable>{note}</Text>
       </div>}
+      <Button submitting={busy} onClick={(event) => {
+        if (step === "success" && !gift.plan) openLibrary();
+        else if (done) close();
+        else if (event.detail <= 1) void accept();
+      }}>{action}</Button>
     </div>
   </Modal>;
 }

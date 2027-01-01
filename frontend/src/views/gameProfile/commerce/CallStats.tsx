@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Text } from "@/components/common";
+import { Anchor, Text } from "@/components/common";
 import type { User } from "@/discord/types";
 import { t, tx } from "@/i18n";
 import { ExperimentalGameControllerLinkIcon, XSmallIcon } from "@/icons";
@@ -9,7 +9,6 @@ import { codedLinkSession } from "@/stores/codedLinks";
 import { DiscoveryContent, dismissDiscoveryContent, useDiscoveryContent } from "@/stores/discovery";
 import { useCurrentUser } from "@/stores/user";
 import { discordMediaURL } from "@/utils/externalURL";
-import { displayName } from "@/utils/names";
 import { showStatusError } from "@/views/guilds/AccountStatus";
 import { BoardApplication, useWidgetConfig, useWidgetIdentities } from "@/views/profile/ProfileBoardApplication";
 import { profileWidgets } from "@/views/profile/profileContent";
@@ -57,15 +56,14 @@ export function CallStats({ user, applicationId, stats, close }: {
   const application = useApplications(() => getApplication(applicationId));
   const { widget, identity, invited, link } = stats;
   const action = (run: () => void) => (children: ReactNode, key: string) =>
-    <button key={key} type="button" className="callStatsLink wc-focus-ring" onClick={run}>{children}</button>;
+    <Anchor key={key} onClick={run}>{children}</Anchor>;
   function add() {
     if (!me) return;
     close();
     openUserProfileModal(me, undefined, "widgets", { highlightedApplicationIds: new Set([applicationId]), session: codedLinkSession() });
   }
   return <div className="callStats">
-    <Text variant="body-sm/medium">{displayName(user)}</Text>
-    {widget && <section className="up-boardWidget up-boardApp" aria-label={t("EKR8Ps")}>
+    {widget && <section className="up-boardWidget up-boardApp callStatsWidget" aria-label={t("EKR8Ps")}>
       <BoardApplication passive widget={widget} applicationId={applicationId} profile={identity} title={(name) => <Text variant="body-sm/medium">{name}</Text>} />
     </section>}
     {invited && <Notice>{link.linkable ? tx(user.id === me ? "YWa8L2" : "xxPgmT", { $link: action(() => void link.connect()) }) :

@@ -7,6 +7,7 @@ import { refreshOrbBalance } from "@/stores/orbs";
 import type { ShopProduct } from "@/stores/actions/shop";
 import { ShopPreview } from "@/screens/AppShell/ShopPreview";
 import { CheckoutItem, CheckoutTotal } from "@/views/billing/OrderSummary";
+import { InlineNotice } from "@/views/settings/ui";
 import { GameCommerceReceipt, itemKind } from "./Checkout";
 import { guardCheckout } from "./data";
 import { OrbPurchase, pendingOrbPurchase } from "./orbs";
@@ -65,13 +66,10 @@ export function GameCommerceOrbsCheckout({ applicationId, skuId, catalog, produc
   }
   if (completed) return <GameCommerceReceipt applicationId={applicationId} skuId={skuId} applicationName={purchase.applicationName} itemName={purchase.itemName ?? ""}
     catalog={catalog} product={product} orbs onUse={onUse} onClose={onClose} error={error} />;
-  return <Modal title={t("q9EGps")} onClose={onClose} dismissable={!busy} footer={<div className="gameCommerceButtons">
-    <Button variant="secondary" disabled={busy} onClick={onClose}>{t("4gTnU0")}</Button>
-    {ready && !denied && <Button submitting={busy} title={total == null ? t("c/rcUu") : undefined} disabled={!pending && (checking || constrained || total == null || purchase.balance == null || !purchase.testMode && total > purchase.balance)} onClick={() => void submit()}>{pending ? t("wzzjk9") : purchaseButtonText}</Button>}
-  </div>}>
+  return <Modal title={t("q9EGps")} className="gameCheckout" onClose={onClose} dismissable={!busy} footer={ready && !denied ? <Button variant="success" submitting={busy} title={total == null ? t("c/rcUu") : undefined} disabled={!pending && (checking || constrained || total == null || purchase.balance == null || !purchase.testMode && total > purchase.balance)} onClick={() => void submit()}>{pending ? t("wzzjk9") : purchaseButtonText}</Button> : undefined}>
     {!ready && !error && <Spinner />}
-    {ready && <>
-      {purchase.testMode && <p className="gameCommerceReceiptWarning" role="status">{t("OvMyMd")}</p>}
+    {ready && <div className="checkoutReview gameOrbsReview">
+      {purchase.testMode && <InlineNotice type="warning">{t("OvMyMd")}</InlineNotice>}
       <CheckoutItem label={purchase.itemName} description={kind} price={<OrbAmount amount={total} />}
         graphic={product && <div className="checkoutPreview"><ShopPreview product={product} /></div>} />
       <CheckoutTotal label={t("y0WGqP")} value={<OrbAmount amount={purchase.balance} />} />
@@ -79,7 +77,7 @@ export function GameCommerceOrbsCheckout({ applicationId, skuId, catalog, produc
       {constrained && !pending && !denied && <Button variant="secondary" disabled={busy} onClick={() => void refresh()}>{t("w3ND8L")}</Button>}
       {denied ? <p role="alert">{t("IqlPbQ")}</p> : pending ? <p role="status">{t("ZF+8W4")}</p> :
         <GameCommercePurchaseLegal applicationId={applicationId} applicationName={purchase.applicationName} gift={false} orbs purchaseButtonText={purchaseButtonText} catalog={catalog} />}
-    </>}
+    </div>}
     {error && <div role="alert">{errorContent}{!ready && <Button onClick={() => { setError(""); setAttempt(attempt + 1); }}>{t("w3ND8L")}</Button>}</div>}
   </Modal>;
 }

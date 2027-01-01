@@ -1,11 +1,12 @@
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { Browser } from "@wailsio/runtime";
-import { Anchor, Button, ContextMenu, Heading, MenuItem, Modal, Popout, Text, TextInput } from "@/components/common";
+import { Anchor, Button, ContextMenu, Heading, MenuItem, Modal, Popout, Text, TextButton, TextInput } from "@/components/common";
 import { useDeadline } from "@/components/common/useDeadline";
 import { t, tx } from "@/i18n";
 import { LinkExternalSmallIcon, MoreHorizontalIcon, PlusSmallIcon, RefreshIcon } from "@/icons";
 import { relativeTime } from "@/utils/dates";
 import { isMock, proxied } from "@/platform/native";
+import { assetURL } from "@/utils/cdn";
 import { QRCode } from "@/screens/Login/QRCode";
 import { RecoveryCodes, type RecoverySource } from "./AccountRecovery";
 import { resendVerificationEmail } from "@/stores/actions/account";
@@ -15,7 +16,7 @@ import {
   type AccountSecuritySession, type AuthenticatorEnrollment, type BackupCode, type SecurityKey, type SecurityUser,
 } from "@/stores/accountSecurity";
 import { useCurrentUser, useUserStore } from "@/stores/user";
-import { ButtonSetting, Category, Panel, UnsupportedNotice } from "./ui";
+import { ButtonSetting, Category, InlineNotice, Panel, UnsupportedNotice } from "./ui";
 import "./accountSecurity.css";
 import { useStreamerMode, hidePersonalInformation } from "./streamerMode";
 
@@ -64,13 +65,13 @@ function useSecurityAction() {
 }
 
 function ErrorNotice({ error }: { error: string }) {
-  return error ? <Text role="alert" color="text-feedback-critical">{error}</Text> : null;
+  return error ? <InlineNotice type="critical" role="alert">{error}</InlineNotice> : null;
 }
 
-function SecurityModal({ title, children, session, close, footer }: {
-  title: ReactNode; children: ReactNode; session: AccountSecuritySession; close: () => void; footer?: ReactNode;
+function SecurityModal({ title, children, session, close, footer, footerInput }: {
+  title: ReactNode; children: ReactNode; session: AccountSecuritySession; close: () => void; footer?: ReactNode; footerInput?: ReactNode;
 }) {
-  return <Modal title={title} onClosing={() => session.close()} onClose={close} footer={footer} className="accountSecurityModal">
+  return <Modal title={title} onClosing={() => session.close()} onClose={close} footer={footer} footerInput={footerInput} className="accountSecurityModal">
     {children}
   </Modal>;
 }
@@ -149,25 +150,24 @@ function BackupDialog({ session, close, verified }: { session: AccountSecuritySe
         <Text className="accountSecurityInstructions">{t("37S9yU")}</Text>
         {resent && <Text role="status" color="text-feedback-positive" className="accountSecurityCard accountSecurityResent">{t("j4qu8n")}</Text>}
         <TextInput key="key" label={t("TjGb4Q")} value={value} onChange={setValue} autoComplete="one-time-code" maxLength={8} autoFocus readOnly={busy} error={error || undefined} />
-        <Text variant="body-sm/normal"><button type="button" className="accountSecurityLink anchor anchorUnderlineOnHover wc-focus-ring" disabled={busy} onClick={() => void run(async () => {
+        <TextButton textVariant="body-sm/normal" disabled={busy} onClick={() => void run(async () => {
           setResent(false); await session.resendBackupCodeEmail(); setValue(""); setResent(true);
-        })}>{t("PZgmxv")}</button></Text>
+        })}>{t("PZgmxv")}</TextButton>
       </> : <SecurityPassword value={value} onChange={setValue} busy={busy} error={error} />}
     </form>
   </SecurityModal>;
 }
 
-function ConfirmDialog({ dialog, session, close, changed, complete }: {
-  dialog: Exclude<Dialog, { kind: "authenticator" } | { kind: "backup" }>;
-  session: AccountSecuritySession; close: () => void; changed: () => void; complete: Complete;
+function ConfirmDialog({ dialog, session, close, changed }: {
+  dialog: Exclude<Dialog, { kind: "authenticator" } | { kind: "backup" } | { kind: "register-key" }>;
+  session: AccountSecuritySession; close: () => void; changed: () => void;
 }) {
   const [lastFactor, setLastFactor] = useState(dialog.kind === "disable-authenticator" && dialog.lastFactor);
-  const [value, setValue] = useState(dialog.kind === "register-key" ? t("I/sJtJ") : "");
+  const [value, setValue] = useState("");
   const { busy, error, run } = useSecurityAction();
   const sms = dialog.kind === "disable-sms";
   const rename = dialog.kind === "rename-key";
-  const register = dialog.kind === "register-key";
-  const title = sms ? t("KLWnit") : rename ? t("YjuMsf") : register ? t("Tzs/fw") : dialog.kind === "remove-key" ? t("J/x6ns") : t("D+aE7g");
+  const title = sms ? t("KLWnit") : rename ? t("YjuMsf") : dialog.kind === "remove-key" ? t("J/x6ns") : t("D+aE7g");
   const submit = () => void run(async () => {
     switch (dialog.kind) {
       case "disable-sms": await session.disableSMS(value, dialog.phone); break;
@@ -176,28 +176,61 @@ function ConfirmDialog({ dialog, session, close, changed, complete }: {
         break;
       case "rename-key": await session.renameKey(dialog.key.id, value); break;
       case "remove-key": await session.removeKey(dialog.key.id, true); break;
-      case "register-key": {
-        const { codes } = await session.registerKey(value);
-        if (codes.length) { complete(codes, "security-key"); return; }
-      }
     }
     changed();
     close();
   });
   return <SecurityModal title={title} session={session} close={close} footer={<>
     <Button variant="secondary" disabled={busy} onClick={close}>{t("ETE/oC")}</Button>
-    <Button type="submit" form="securityChange" variant={sms || rename || register ? "brand" : "danger"} submitting={busy}
-      disabled={busy || (sms ? !value : (rename || register) && !value.trim())}>
-      {sms ? t("cY+Oob") : rename ? t("i4jeWR") : register ? t("5dyZ1S") : dialog.kind === "remove-key" ? t("+xgS+L") : t("N86XcP")}
+    <Button type="submit" form="securityChange" variant={sms || rename ? "brand" : "danger"} submitting={busy}
+      disabled={busy || (sms ? !value : rename && !value.trim())}>
+      {sms ? t("cY+Oob") : rename ? t("i4jeWR") : dialog.kind === "remove-key" ? t("+xgS+L") : t("N86XcP")}
     </Button>
   </>}>
     <form id="securityChange" className="accountSecurityForm" onSubmit={(event) => { event.preventDefault(); submit(); }}>
       {sms ? <><Text color="text-feedback-warning" className="accountSecurityCard accountSecurityWarning">{t("W0/Duf")}</Text>
         <SecurityPassword value={value} onChange={setValue} busy={busy} error={error} /></> :
-        rename || register ? <TextInput label={rename ? t("7yEgJY") : t("Jzd+z/")} placeholder={dialog.kind === "rename-key" ? dialog.key.name : undefined}
-          value={value} onChange={setValue} minLength={1} required maxLength={rename ? 32 : undefined} autoFocus readOnly={busy} error={error || undefined} /> :
+        rename ? <TextInput label={t("7yEgJY")} placeholder={dialog.key.name}
+          value={value} onChange={setValue} minLength={1} required maxLength={32} autoFocus readOnly={busy} error={error || undefined} /> :
           <><Text>{dialog.kind === "remove-key" ? t("IMKkcn") : lastFactor ? t("xlA7Tl") : t("EA4ZEk")}</Text><ErrorNotice error={error} /></>}
     </form>
+  </SecurityModal>;
+}
+
+function RegisterKeyDialog({ session, close, changed, complete }: {
+  session: AccountSecuritySession; close: () => void; changed: () => void; complete: Complete;
+}) {
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState(() => t("I/sJtJ"));
+  const [failed, setFailed] = useState<"xSCvBf" | "fEptJP">();
+  const { busy, run } = useSecurityAction();
+  const start = () => void run(async () => {
+    setFailed(undefined);
+    try { await session.createKey(); setNaming(true); }
+    catch { setFailed("xSCvBf"); }
+  });
+  const finish = () => void run(async () => {
+    try {
+      const { codes } = await session.registerKey(name);
+      if (codes.length) return complete(codes, "security-key");
+      changed();
+      close();
+    } catch { setNaming(false); setFailed("fEptJP"); }
+  });
+  return <SecurityModal session={session} close={close} title={t(naming ? "cY/IOu" : busy ? "wePEBF" : "vrOCCk")}
+    footerInput={naming && <TextButton disabled={busy} variant="secondary" onClick={() => setNaming(false)}>{t("13/7kX")}</TextButton>}
+    footer={<>
+      {!naming && <Button variant="secondary" onClick={close}>{t("ETE/oC")}</Button>}
+      {naming ? <Button submitting={busy} disabled={busy || !name.trim()} onClick={finish}>{t("5dyZ1S")}</Button> :
+        <Button submitting={busy} onClick={start}>{t("oibaQa")}</Button>}
+    </>}>
+    {failed && <ErrorNotice error={t(failed)} />}
+    {naming ? <div className="accountSecurityKeyName">
+      <img src={assetURL("9a4dbfaf6397d4cc.png")} alt="" />
+      <div><Text>{t("Jzd+z/")}</Text>
+        <TextInput aria-label={t("Jzd+z/")} value={name} onChange={setName} minLength={1} autoFocus readOnly={busy}
+          onKeyDown={(event) => { if (event.key === "Enter" && name.trim()) { event.preventDefault(); finish(); } }} /></div>
+    </div> : <Text>{t(busy ? "aVMiX3" : "Lh5vTW")}</Text>}
   </SecurityModal>;
 }
 
@@ -205,7 +238,7 @@ function SMSNumber({ phone }: { phone: string }) {
   const [show, setShow] = useState(false);
   return tx(show ? "xDBk/I" : "bnKdnl", {
     phone: show ? phone : phone.slice(-4),
-    toggleButton: (_, key) => <button key={key} className="accountSecurityLink anchor anchorUnderlineOnHover wc-focus-ring" onClick={() => setShow(!show)}>{t(show ? "fgq1gs" : "dcztdU")}</button>,
+    toggleButton: (_, key) => <TextButton key={key} onClick={() => setShow(!show)}>{t(show ? "fgq1gs" : "dcztdU")}</TextButton>,
   });
 }
 
@@ -281,15 +314,15 @@ function SecurityKeys({ keys, setDialog, remove, refresh, authorized, busy, veri
   keys: SecurityKey[]; setDialog: SetDialog; remove(key: SecurityKey): void; refresh(): void;
   authorized: boolean; busy: boolean; verified: boolean;
 }) {
-  return <Category title={t("IBq4Y3")} subtitle={t("yK9edS")} badge={<div className="accountSecurityHeader">
-    {verified && authorized && <Button size="small" variant="secondary" icon={PlusSmallIcon} disabled={busy}
+  return <Category title={t("IBq4Y3")} subtitle={t("yK9edS")} decoration={<div className="accountSecurityActions">
+    {verified && authorized && <Button variant="secondary" icon={PlusSmallIcon} disabled={busy}
       onClick={() => setDialog({ kind: "register-key" })}>{t("Tzs/fw")}</Button>}
     {!authorized && <Button size="small" variant="icon-only" icon={RefreshIcon} disabled={busy}
       onClick={refresh} aria-label={t("wzzjk9")} title={t("wzzjk9")} />}
   </div>}>
-    {!verified ? <UnsupportedNotice>{t("uggF7o")}</UnsupportedNotice> : !authorized && <UnsupportedNotice>
+    {!verified ? <InlineNotice type="warning">{t("uggF7o")}</InlineNotice> : !authorized && <InlineNotice>
       <SecurityKeyHandoff refresh={refresh} />
-    </UnsupportedNotice>}
+    </InlineNotice>}
     {!!keys.length && <ul className="accountSecurityKeys">{keys.map((key) => <KeyRow key={key.id} credential={key} busy={busy}
       rename={() => setDialog({ kind: "rename-key", key })} remove={() => remove(key)} />)}</ul>}
   </Category>;
@@ -363,16 +396,16 @@ function SecuritySettings({ onAddPhone }: AccountSecurityPageProps) {
   return <Panel>
     {!hideInfo && keys && <SecurityKeys keys={keys} setDialog={setDialog} remove={remove} refresh={refresh} verified={!!user?.verified}
       authorized={capability.authorized} busy={busy} />}
-    <Category title={t("RumMFo")} subtitle={t("iTbTo7")} badge={available && user.email && totp === false &&
-      <Button className="accountSecurityHeader" size="small" variant="secondary" disabled={busy} onClick={() => setDialog({ kind: "authenticator" })}>{t("cTNUeD")}</Button>}>
-      {!user?.verified && <><Text>{t("uggF7o")}</Text>
+    <Category title={t("RumMFo")} subtitle={t("iTbTo7")} decoration={available && user.email && totp === false &&
+      <Button variant="secondary" disabled={busy} onClick={() => setDialog({ kind: "authenticator" })}>{t("cTNUeD")}</Button>}>
+      {!user?.verified && <><InlineNotice type="warning">{t("uggF7o")}</InlineNotice>
         <Button variant="secondary" disabled={busy || !user?.email} onClick={() => void run(async () => {
           if (user) { await resendVerificationEmail(user.id); setResent(true); }
         })}>{t("PZgmxv")}</Button>
         {resent && <Text role="status">{t("j4qu8n")}</Text>}
         <Button variant="secondary" disabled={busy} onClick={refresh}>{t("w3ND8L")}</Button>
       </>}
-      {!cryptoAvailable && <Text>{t("PhHhsj")}</Text>}
+      {!cryptoAvailable && <InlineNotice>{t("PhHhsj")}</InlineNotice>}
       {totp === undefined && user?.mfa_enabled && <UnsupportedNotice>Discord did not return the account's authenticator types. Refresh before changing authenticator settings.</UnsupportedNotice>}
       {available && totp && <ButtonSetting title={t("lQsY7B")} label={t("N86XcP")}
         subtitle={policy.disableAuthenticator ? policy.disableAuthenticator === "staff" ? t("hxf9fX") : t("OYTCUh") : undefined}
@@ -380,7 +413,7 @@ function SecuritySettings({ onAddPhone }: AccountSecurityPageProps) {
     </Category>
     {available && totp && <Category title={t("wuHuI5")}
       subtitle={restrictedSMS && t(restrictedSMS === "staff" ? "YJGvuD" : restrictedSMS === "partner" ? "9UucjT" : "9VWpT9")}
-      badge={!sms && <Button className="accountSecurityHeader" size="small" variant="secondary" disabled={busy || !!restrictedSMS}
+      decoration={!sms && <Button variant="secondary" disabled={busy || !!restrictedSMS}
         onClick={() => void run(enableSMS)}>{t("Age7yU")}</Button>}>
       {sms && <ButtonSetting title={t("lQsY7B")} subtitle={user.phone ? <SMSNumber key={user.phone} phone={user.phone} /> : undefined}
         label={t("N86XcP")} variant="critical-secondary" disabled={busy} onClick={() => setDialog({ kind: "disable-sms", phone: user.phone })} />}
@@ -397,7 +430,8 @@ function SecuritySettings({ onAddPhone }: AccountSecurityPageProps) {
     {dialog && action && (dialog.kind === "authenticator" ?
       <AuthenticatorDialog session={action} close={close} enabled={(codes) => complete(codes, "authenticator")} /> :
       dialog.kind === "backup" ? <BackupDialog session={action} close={close} verified={complete} /> :
-      <ConfirmDialog key={dialog.kind} session={action} dialog={dialog} close={close} changed={refresh} complete={complete} />)}
+      dialog.kind === "register-key" ? <RegisterKeyDialog session={action} close={close} changed={refresh} complete={complete} /> :
+      <ConfirmDialog key={dialog.kind} session={action} dialog={dialog} close={close} changed={refresh} />)}
   </Panel>;
 }
 

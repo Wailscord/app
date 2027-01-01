@@ -1,13 +1,14 @@
-import { KeyCombo, Text } from "@/components/common";
+import { matchSorter } from "match-sorter";
+import { Field, Text, useFieldIds } from "@/components/common";
+import { SearchableSelect } from "@/components/common/Select";
 import { t, useLocale, type MessageKey } from "@/i18n";
-import { availablePresets, tabShortcuts } from "@/keybinds";
-import { useChannelTabs } from "@/router/channelTabs";
 import { assetURL } from "@/utils";
 import { refreshed } from "@/stores/copyRefresh";
 import { setGameMode, useGameMode, useGameModeSetting } from "@/stores/gameMode";
 import { DiscordLabs, useDiscordLabs } from "./DiscordLabs";
+import { DefaultKeybinds } from "./DefaultKeybinds";
 import { CustomKeybinds } from "./Keybinds";
-import { Category, Panel, ControlItem, FieldSet, ToggleSetting } from "./ui";
+import { Category, Panel, SettingRow, ToggleSetting } from "./ui";
 import { ProtoRadio } from "./controls";
 import { saveSetting } from "./prefs";
 import locales from "./locales.json";
@@ -24,38 +25,36 @@ import { VoiceAdvanced } from "../audio/VoiceAdvanced";
 import { SoundSettings } from "./SoundSettings";
 import { StartupSettings } from "./StartupSettings";
 
+const flagIcon = (flag: string) => <img src={assetURL(flag)} className="settingsLocaleFlag" alt="" />;
+
+const findLocales = (query: string) => matchSorter(locales, query, { keys: ["name"], ...(query ? {} : { sorter: (items) => items }) })
+  .map(({ code, name, label, flag }) => ({
+    value: code, label: <span lang={code}>{name}</span>, prefix: flagIcon(flag),
+    suffix: <Text tag="span" variant="body-sm/normal">{t(label as MessageKey)}</Text>,
+  }));
+
 export function LanguagePage() {
   const locale = useLocale();
+  const ids = useFieldIds();
   return <Panel><Category>
-    <FieldSet title={t("mx+sp7")} subtitle={t("rTPlcq")}>
-      <div className="settingsLocaleList" role="radiogroup" aria-label={t("IHMsPn")}>
-        {locales.map(({ code, name, label, flag }) => <label key={code} className="settingsLocaleRow">
-          <input className="hiddenVisually" type="radio" name="locale" value={code}
-            checked={locale === code} onChange={() => saveSetting(["localization", "locale"], code)} />
-          <img src={assetURL(flag)} className="settingsFlagImage" alt="" />
-          <Text tag="span" lang={code} variant="body-md/normal" color="text-strong">{name}</Text>
-          <Text tag="span" variant="body-sm/normal" color="text-muted" className="settingsLocaleName">{t(label as MessageKey)}</Text>
-          <span className="settingsLocaleRadio" />
-        </label>)}
-      </div>
-    </FieldSet>
+    <SettingRow title={t("mx+sp7")}>
+      <Field ids={ids} label={t("mx+sp7")} description={t("rTPlcq")}>
+        <SearchableSelect label={t("mx+sp7")} value={locale} text={locales.find(({ code }) => code === locale)?.name ?? ""} options={findLocales}
+          onChange={(code) => saveSetting(["localization", "locale"], code)} />
+      </Field>
+    </SettingRow>
     <ProtoRadio path={["appearance", "timestampHourCycle"]} title={t("dyamEI")} fallback="AUTO" options={[{ value: "AUTO", label: t("FMWYvb") }, { value: "H12", label: t("p8NOwi") }, { value: "H23", label: t("+o/sOo") }]} />
   </Category></Panel>;
 }
 
 export function SystemPage() {
-  const tabs = useChannelTabs((s) => !!s.treatment);
   const gameMode = useGameModeSetting();
   const gameModeOn = useGameMode((state) => state.enabled !== false);
   const labs = useDiscordLabs();
   return <Panel>
     <StartupSettings />
     <CustomKeybinds />
-    <Category title={t("Lz5KHI")} id="default-keybinds">
-      {availablePresets(tabs).map(({ value, label, shortcut }) => <ControlItem key={value} title={label} trailing={<KeyCombo shortcut={shortcut} />} />)}
-      {tabs && tabShortcuts.map((item) => <ControlItem key={item.value} title={t(item.label)}
-        trailing={<><KeyCombo shortcut={item.shortcut} />{"reverse" in item && <KeyCombo shortcut={item.reverse} />}</>} />)}
-    </Category>
+    <DefaultKeybinds />
     {gameMode && <Category title={t("QG0axY")} id="game-mode">
       <ToggleSetting title={t("rea2Ar")} subtitle={t("DwBO0x")} value={gameModeOn} onChange={setGameMode} />
     </Category>}

@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { Checkbox, RadioIndicator, Select, Text, TextArea, TextInput } from "@/components/common";
+import { Checkbox, RadioIndicator, Select, Text, TextArea, TextInput, type TextInputProps } from "@/components/common";
+import { SearchableSelect } from "@/components/common/Select";
 import { t } from "@/i18n";
 import { Markdown, parseEmbedTitle } from "@/markdown";
 import { choiceBody, errorCode, type ChoiceBody, type SurveyAnswer, type SurveyChoice, type SurveyError, type SurveyPage, type SurveyQuestion } from "./session";
@@ -38,10 +39,25 @@ export function QuestionFrame({ question, errors, page, hint, children }: Omit<Q
 }
 
 export function Radio({ name, label, checked, hideLabel, onChange }: { name: string; label: string; checked: boolean; hideLabel?: boolean; onChange(): void }) {
-  return <label className="survey-radio wc-focus-ring">
+  return <label className={hideLabel ? "survey-tableRadio" : "survey-radio"}>
     <input type="radio" className="hiddenVisually" name={name} checked={checked} onChange={onChange} /><RadioIndicator selected={checked} standalone />
     <span dir="auto" className={hideLabel ? "hiddenVisually" : undefined}>{label}</span>
   </label>;
+}
+
+function CountedInput(props: TextInputProps) {
+  const { maxLength, value = "" } = props;
+  if (maxLength == null) return <TextInput {...props} />;
+  const remainingCharacters = maxLength - value.length;
+  return <div><TextInput {...props} /><Text variant="body-xs/normal" color="text-muted" className="survey-count" role="status"
+    aria-label={t(remainingCharacters > 0 ? "fR1cof" : "c2Jqed", { remainingCharacters })}>{remainingCharacters}</Text></div>;
+}
+
+function Dropdown({ label, choices, value, onChange }: { label: string; choices: readonly SurveyChoice[]; value: string | null; onChange(value: string): void }) {
+  const options = choices.map(({ id, text }) => ({ value: String(id), label: text ?? "" })), placeholder = t("1vr4Lp");
+  if (options.length < 15) return <Select aria-label={label} placeholder={placeholder} options={options} value={value} onChange={onChange} />;
+  return <SearchableSelect label={label} placeholder={placeholder} value={value ?? ""} text={options.find((option) => option.value === value)?.label ?? ""}
+    options={(query) => options.filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase()))} onChange={onChange} />;
 }
 
 function multipleHint({ min_selected: min, max_selected: max }: ChoiceBody) {
@@ -64,12 +80,11 @@ export function ChoiceQuestion(props: QuestionProps) {
   function extra(choice: SurveyChoice) {
     if (!choice.allow_text || !picked.includes(choice.id)) return null;
     const error = errors.find(({ choice_id, row_id }) => !row_id && choice_id === choice.id), label = t("Q2yZXD", { choice: choice.text ?? "" });
-    return <div className={question.dropdown ? undefined : "survey-choiceText"}><TextInput aria-label={label} placeholder={question.dropdown ? label : undefined} value={texts[choice.id] ?? ""}
+    return <div className={question.dropdown ? undefined : "survey-choiceText"}><CountedInput label={question.dropdown ? label : undefined} aria-label={question.dropdown ? undefined : label} value={texts[choice.id] ?? ""}
       onChange={(text) => save(picked, { ...texts, [choice.id]: text })} maxLength={choice.text_max_length} error={error && errorText(error, page)} dir="auto" /></div>;
   }
   if (question.dropdown) return <QuestionFrame {...props}>
-    <Select aria-label={question.text} placeholder={t("1vr4Lp")} options={choices.map(({ id, text }) => ({ value: String(id), label: text ?? "" }))}
-      value={picked.length ? String(picked[0]) : null} onChange={(id) => save([Number(id)])} />
+    <Dropdown label={question.text ?? ""} choices={choices} value={picked.length ? String(picked[0]) : null} onChange={(id) => save([Number(id)])} />
     {choices.map((choice) => <Fragment key={choice.id}>{extra(choice)}</Fragment>)}
   </QuestionFrame>;
   if (question.single_choice) return <QuestionFrame {...props}>
@@ -77,18 +92,18 @@ export function ChoiceQuestion(props: QuestionProps) {
       <Radio name={questionId(question.id)} label={choice.text ?? ""} checked={picked[0] === choice.id} onChange={() => save([choice.id])} />{extra(choice)}</div>)}</div>
   </QuestionFrame>;
   const full = body.max_selected != null && picked.filter((id) => !choices.find((choice) => choice.id === id)?.exclusive).length >= body.max_selected;
-  return <QuestionFrame {...props} hint={multipleHint(body)}>{choices.map((choice) => {
+  return <QuestionFrame {...props} hint={multipleHint(body)}><div className="survey-checkboxes">{choices.map((choice) => {
     const on = picked.includes(choice.id);
     return <div key={choice.id} className="survey-choice"><Checkbox checked={on} disabled={!on && full && !choice.exclusive}
       onChange={(checked) => save(toggled(choices, picked, choice, checked))}><span dir="auto">{choice.text}</span></Checkbox>{extra(choice)}</div>;
-  })}</QuestionFrame>;
+  })}</div></QuestionFrame>;
 }
 
 export function WrittenQuestion(props: QuestionProps) {
   const { question, answer, onChange } = props, { multiline, max_length: maxLength } = question.free_text ?? {};
   const field = { "aria-labelledby": `${questionId(question.id)}-label`, value: answer?.text?.text ?? "", maxLength, dir: "auto" as const,
     onChange: (text: string) => onChange(text ? { text: { question_id: question.id, text } } : null) };
-  return <QuestionFrame {...props}>{multiline ? <TextArea {...field} autosize rows={4} showCharacterCount={maxLength != null} /> : <TextInput {...field} />}</QuestionFrame>;
+  return <QuestionFrame {...props}>{multiline ? <TextArea {...field} autosize rows={4} showCharacterCount={maxLength != null} /> : <CountedInput {...field} />}</QuestionFrame>;
 }
 
 export function Pill({ id, name, checked, label, describedBy, onChange }: { id: string; name: string; checked: boolean; label: ReactNode; describedBy?: string; onChange(): void }) {
@@ -99,13 +114,13 @@ export function Pill({ id, name, checked, label, describedBy, onChange }: { id: 
 export function ScaleQuestion(props: QuestionProps) {
   const { question, answer, onChange } = props, { min_value: min = 0, max_value: max = 0, min_label, max_label } = question.scale ?? {};
   const name = `${questionId(question.id)}-scale`, chosen = answer?.number && (answer.number.value ?? 0);
-  return <QuestionFrame {...props}><div className="survey-scale">
+  return <QuestionFrame {...props}><div className="survey-scaleContainer"><div className="survey-scale">
     <div className="survey-points" role="radiogroup" aria-labelledby={`${questionId(question.id)}-label`}>{Array.from({ length: Math.max(0, max - min + 1) }, (_, index) => min + index).map((value) =>
       <Pill key={value} id={`${name}-${value}`} name={name} checked={chosen === value} label={value} onChange={() => onChange({ number: { question_id: question.id, value } })}
         describedBy={value === min && min_label ? `${name}-min` : value === max && max_label ? `${name}-max` : undefined} />)}</div>
     {(min_label || max_label) && <div className="survey-scaleLabels"><Text id={`${name}-min`} variant="body-xs/normal" color="text-muted" dir="auto">{min_label}</Text>
       <Text id={`${name}-max`} variant="body-xs/normal" color="text-muted" dir="auto">{max_label}</Text></div>}
-  </div></QuestionFrame>;
+  </div></div></QuestionFrame>;
 }
 
 export function MatrixQuestion(props: QuestionProps) {
@@ -117,8 +132,8 @@ export function MatrixQuestion(props: QuestionProps) {
     <thead><tr><td />{scale.map(({ id, text }) => <th key={id} scope="col" dir="auto">{text}</th>)}</tr></thead>
     <tbody>{rows.map((row) => {
       const name = `${questionId(question.id)}-row-${row.id}`, error = errors.find(({ row_id }) => row_id === row.id);
-      return <tr key={row.id} role="radiogroup" aria-labelledby={name} data-error={!!error || undefined}>
-        <th scope="row" id={name}><span dir="auto">{row.text}</span>{error && <Text variant="body-xs/medium" color="text-feedback-critical">{errorText(error, page)}</Text>}</th>
+      return <tr key={row.id} role="radiogroup" aria-labelledby={name} aria-describedby={error && `${name}-error`} data-error={!!error || undefined}>
+        <th scope="row" id={name}><span dir="auto">{row.text}</span>{error && <Text id={`${name}-error`} variant="body-xs/medium" color="text-feedback-critical">{errorText(error, page)}</Text>}</th>
         {scale.map((column) => <td key={column.id}><Radio hideLabel name={name} label={t("fwbD3G", { row: row.text ?? "", column: column.text ?? "" })}
           checked={chosen.some((item) => item.row_id === row.id && item.choice_id === column.id)} onChange={() => pick(row.id, column.id)} /></td>)}
       </tr>;

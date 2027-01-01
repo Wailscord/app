@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Button, FormTitle, Heading, Text } from "@/components/common";
+import { Button, Heading, Text } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import { t, tx } from "@/i18n";
 import { DiceIcon, NitroWheelIcon } from "@/icons";
@@ -16,6 +16,7 @@ import { shuffledPreset, type NitroPreset } from "./nitroPresets";
 import { ProfileColorSettings } from "./ProfileColorSettings";
 import { ProfileImagePicker } from "./ProfileImagePicker";
 import { ProfilePreview, type PreviewProfile } from "./ProfilePreview";
+import { ProfileSection } from "./ProfileSection";
 import { readProfileImage } from "./profileAsset";
 import "./profileUpsells.css";
 
@@ -25,9 +26,9 @@ function Offer({ again }: { again?: { hidden: boolean; show(): void } }) {
   const premium = !!useCurrentUser()?.premium_type;
   if (again?.hidden) return null;
   return <div className="profileNitroOffer" data-floating={!!again}>
-    <Text variant="body-md/medium" color="text-strong">{tx("TmfgI2", { $link: (children, key) =>
-      <button key={key} type="button" className="nameStyleLink wc-focus-ring" onClick={openProfileUpsell}>{children}</button> })}</Text>
-    {again ? <Button icon={NitroWheelIcon} variant="secondary" onClick={again.show}>{t("uw9zI7")}</Button> :
+    <Text variant="heading-sm/medium" color="text-strong">{tx("TmfgI2", { $link: (children, key) =>
+      <button key={key} type="button" className="anchor anchorUnderlineOnHover wc-focus-ring" onClick={openProfileUpsell}>{children}</button> })}</Text>
+    {again ? <Button icon={NitroWheelIcon} variant="overlay-primary" onClick={again.show}>{t("uw9zI7")}</Button> :
       <NitroButton onClick={openNitroPurchase}>{t(premium ? "AfRWI8" : "pj0XBN")}</NitroButton>}
   </div>;
 }
@@ -79,8 +80,8 @@ function useOnScreen(target: RefObject<HTMLElement | null>, threshold: number) {
   return visible;
 }
 
-export function TryNitro({ profile, quiet, canAnimate, openStyles, keep, onOpenChange }: {
-  profile: PreviewProfile; quiet: boolean; canAnimate: boolean; openStyles(): void; keep(changes: ProfileChanges): void; onOpenChange(open: boolean): void;
+export function TryNitro({ profile, quiet, canAnimate, openStyles, keep }: {
+  profile: PreviewProfile; quiet: boolean; canAnimate: boolean; openStyles(): void; keep(changes: ProfileChanges): void;
 }) {
   const [preset, setPreset] = useState(() => shuffledPreset());
   const [look, setLook] = useState<TrialLook>({});
@@ -103,13 +104,12 @@ export function TryNitro({ profile, quiet, canAnimate, openStyles, keep, onOpenC
         <div className="tryNitroForm">
           <div><Heading variant="heading-xl/semibold">{t("2zGdAW")}</Heading><Text variant="body-sm/normal">{t("xeEC20")}</Text></div>
           <ProfileColorSettings server={false} nitro disabled={false} accent={null} theme={look.themeColors ?? null} inherited={preset.theme} palette={preset.theme}
-            onOpenChange={onOpenChange} edit={({ themeColors }) => change({ themeColors })} />
-          <div className="settingsNameStyle"><FormTitle>{t("Vgdusv")}</FormTitle>
-            <ProfileImagePicker field="banner" disabled={false} canAnimate hasImage={!!look.banner} onChange={(banner) => change({ banner })} /></div>
-          {!canAnimate && <div className="settingsNameStyle"><FormTitle>{t("vtFfPX")}</FormTitle>
-            <ProfileImagePicker field="avatar" label={t("7z0D1c")} disabled={false} canAnimate hasImage={false} onChange={(avatar) => change({ avatar })} /></div>}
-          <div className="settingsNameStyle"><FormTitle>{t("86GtGH")}</FormTitle>
-            <div className="settingsNameStyleActions"><Button size="small" onClick={openStyles}>{t("vJqrIg")}</Button></div></div>
+            edit={({ themeColors }) => change({ themeColors })} />
+          <ProfileSection title={t("Vgdusv")} divided>
+            <ProfileImagePicker field="banner" disabled={false} canAnimate hasImage={!!look.banner} onChange={(banner) => change({ banner })} /></ProfileSection>
+          {!canAnimate && <ProfileSection title={t("vtFfPX")} divided>
+            <ProfileImagePicker field="avatar" label={t("7z0D1c")} disabled={false} canAnimate hasImage={false} onChange={(avatar) => change({ avatar })} /></ProfileSection>}
+          <ProfileSection title={t("86GtGH")}><Button size="small" onClick={openStyles}>{t("vJqrIg")}</Button></ProfileSection>
           {trial?.subscription_trial.sku_id !== nitroSKU && <Text variant="body-sm/normal">{t("smo74/")}</Text>}
         </div>
         <div className="tryNitroPreview">

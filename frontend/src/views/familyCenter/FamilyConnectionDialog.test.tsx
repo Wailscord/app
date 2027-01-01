@@ -35,12 +35,15 @@ vi.mock("@/router", () => ({ getRoute: () => harness.route, channelPath: () => "
 vi.mock("@/stores/actions/ageGroup", () => ({ watchGuardianAge: () => ({ close: vi.fn(), cancel: vi.fn(), complete: vi.fn() }) }));
 vi.mock("./AgeVerification", () => ({ AgeVerification: () => null }));
 vi.mock("./Connections", () => ({ FamilyDisclosure: () => <p>Disclosure</p> }));
+vi.mock("@/components/common/IllustratedModal", () => ({
+  IllustratedModal: ({ title, subtitle, footer }: Record<"title" | "subtitle" | "footer", ReactNode>) => <section>{title}{subtitle}{footer}</section>,
+}));
 vi.mock("@/components/common", () => ({
   Avatar: () => null,
   Spinner: () => <span>Loading</span>,
   Heading: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
   Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  Modal: ({ children, title, subtitle, footer }: { children?: ReactNode; title?: ReactNode; subtitle?: ReactNode; footer?: ReactNode }) => <section>{title}{subtitle}{children}{footer}</section>,
+  Modal: ({ children, title, subtitle, footer, footerInput }: Record<"children" | "title" | "subtitle" | "footer" | "footerInput", ReactNode>) => <section>{title}{subtitle}{children}{footerInput}{footer}</section>,
   Button: ({ children, onClick, disabled }: { children?: ReactNode; onClick: () => void; disabled?: boolean }) => {
     if (!disabled) harness.buttons.set(String(children), onClick);
     return <button disabled={disabled}>{children}</button>;

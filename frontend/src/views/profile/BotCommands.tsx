@@ -13,6 +13,7 @@ import { openCommandLink } from "@/views/composer/CommandMention";
 import { commandTarget, useCommandTargets } from "@/views/composer/commandTargets";
 import { profileCommands, useInstalledIndexes } from "@/views/composer/launcherCommands";
 import { EmptyTab } from "./activity/EmptyTab";
+import { BodySection, type ProfileSurface } from "./BodySection";
 import { botApplication } from "./BotActions";
 import type { ProfileData } from "./useProfileData";
 
@@ -49,12 +50,12 @@ function CommandCard({ command, choose }: { command: SlashCommand; choose(comman
   </button>;
 }
 
-export function BotCommandChips({ data, onClose }: { data: ProfileData; onClose?: () => void }) {
+export function BotCommandChips({ data, surface, onClose }: { data: ProfileData; surface: ProfileSurface; onClose?: () => void }) {
   const context = useBotCommandTarget(data);
-  return context ? <BotCommands context={context} onClose={onClose} /> : null;
+  return context ? <BotCommands context={context} surface={surface} onClose={onClose} /> : null;
 }
 
-export function BotCommands({ context, full, onClose }: { context: CommandContext; full?: boolean; onClose?: () => void }) {
+export function BotCommands({ context, full, surface, onClose }: { context: CommandContext; full?: boolean; surface?: ProfileSurface; onClose?: () => void }) {
   const { app, botId, ids, target } = context;
   const channelId = target.channel.id;
   const launch = useAppLauncher(channelId);
@@ -77,14 +78,13 @@ export function BotCommands({ context, full, onClose }: { context: CommandContex
       onClose?.();
     }}>{t("VEfKyb")}</Button></div>}
   </div>;
-  return <section className="up-profileSection">
-    <Text variant="body-sm/semibold" color="text-strong">{t("0hKkS+")}</Text>
+  return <BodySection title={t("0hKkS+")} surface={surface}>
     <ul className="up-commandChips">{commands.map((command) => <li key={command.root.id}>
       <Tooltip text={command.description} labelChild={false}>
         <Button size="small" variant="secondary" onClick={() => choose(command)}>/{command.displayName}</Button>
       </Tooltip>
     </li>)}</ul>
-  </section>;
+  </BodySection>;
 }
 
 const intents = [

@@ -47,8 +47,8 @@ function ActivationPrompt({ totp, download, addPasskey, close, verify }: {
       <section>
         <Heading variant="heading-sm/semibold">{t("qZZUy6")}</Heading>
         <Text>{tx(totp ? "M0Dogh" : "p59QLQ")}</Text>
-        {download ? <Button size="small" submitting={saving} disabled={saving} onClick={() => void save()}>{t("qZZUy6")}</Button> :
-          <Button size="small" onClick={verify}>{t("Jc2myK")}</Button>}
+        {download ? <Button size="small" variant="success" submitting={saving} disabled={saving} onClick={() => void save()}>{t("qZZUy6")}</Button> :
+          <Button size="small" variant="success" onClick={verify}>{t("Jc2myK")}</Button>}
       </section>
     </Modal>
     {confirm && <ConfirmModal title={t("mwVXnI")} confirmText={t("MwSEoz")} cancelText={t("ETE/oC")} onConfirm={close} onClose={() => setConfirm(false)}>

@@ -8,6 +8,7 @@ import {
   updateFamilyConsent, updateFamilySettings, useFamilyCenter,
 } from "@/stores/familyCenter";
 import { FriendSource } from "@/stores/actions/privacy";
+import { refreshed } from "@/stores/copyRefresh";
 import { requiresDMVerification } from "@/stores/dataRestrictions";
 import { helpLink } from "../settings/DataUsage";
 import { FieldSet, ToggleSetting } from "../settings/ui";
@@ -47,9 +48,8 @@ export function FamilyParentalControls({ onOpenMessaging }: { onOpenMessaging: (
   return <section className="familyParentalControls">
     {parent ? <>
       {intro}
-      <div className="familyControl"><Text variant="body-md/medium">{t("+o1pDZ")}</Text><Button size="small" variant="secondary" onClick={() => selectFamilyTab("content")}>{t("bt75uw")}</Button></div>
-      <div className="familyControl"><Text variant="body-md/medium">{t("OAuOHD")}</Text><Button size="small" variant="secondary" onClick={() => selectFamilyTab("privacy")}>{t("bt75uw")}</Button></div>
-      {state.settingsLoading === teenId && <Spinner />}
+      <div className="familyControl"><Text variant="body-md/medium">{t(refreshed("+o1pDZ", "SYkgOv"))}</Text><Button size="small" variant="secondary" onClick={() => selectFamilyTab("content")}>{t("bt75uw")}</Button></div>
+      <div className="familyControl"><Text variant="body-md/medium">{t(refreshed("OAuOHD", "y1q1RR"))}</Text><Button size="small" variant="secondary" onClick={() => selectFamilyTab("privacy")}>{t("bt75uw")}</Button></div>
       {state.settingsError && <FamilyError retry={() => void fetchFamilySettings(teenId).catch(() => undefined)}>{t("onKDuP")}</FamilyError>}
     </> : <div className="familyControl familyGuardianContact">
       {intro}

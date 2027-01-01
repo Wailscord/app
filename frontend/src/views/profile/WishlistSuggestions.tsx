@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Text, Tooltip } from "@/components/common";
+import { Spinner, Text, Tooltip } from "@/components/common";
 import { useReducedMotion } from "@/components/common/useReducedMotion";
 import type { User } from "@/discord/types";
 import { showToast } from "@/extensions/registry";
 import { t, useLocale } from "@/i18n";
-import { PlusSmallIcon, XSmallIcon } from "@/icons";
+import { HeartOutlineIcon, XSmallIcon } from "@/icons";
 import type { UserProfile } from "@/stores/actions/misc";
 import { COLLECTIBLES_APPLICATION_ID } from "@/stores/actions/shop";
 import { useMyWishlist, wishlistSuggestions } from "@/stores/actions/wishlist";
@@ -67,13 +67,20 @@ type State = ReturnType<typeof useMyWishlist.getState>;
 
 function Suggestion({ product, user, state }: { product: WishlistProduct; user: User; state: State }) {
   const [active, setActive] = useState(false);
+  const [adding, setAdding] = useState(false);
   const reduced = useReducedMotion();
+  async function add() {
+    if (adding || state.pending) return;
+    setAdding(true);
+    await applyWishlistChange(state, { kind: "add", sku: product.row.sku_id });
+    setAdding(false);
+  }
   return <li><Tooltip text={product.name} labelChild={false}>
-    <button type="button" className="up-wishCard wc-focus-ring" aria-label={t("xRjJBe", { productName: product.name })} disabled={state.pending}
+    <button type="button" className="up-wishCard wc-focus-ring" aria-label={t("xRjJBe", { productName: product.name })} aria-busy={adding || undefined}
       onMouseEnter={() => setActive(true)} onMouseLeave={() => setActive(false)} onFocus={() => setActive(true)} onBlur={() => setActive(false)}
-      onClick={() => void applyWishlistChange(state, { kind: "add", sku: product.row.sku_id })}>
+      onClick={() => void add()}>
       <span className="up-wishArt" aria-hidden><ProductArt product={product} user={user} active={active} reduced={reduced} /></span>
-      {active && <span className="up-wishSuggestAdd" aria-hidden><PlusSmallIcon size="md" /></span>}
+      <span className="up-wishSuggestAdd" aria-hidden>{adding ? <Spinner /> : <HeartOutlineIcon size="lg" color="currentColor" />}</span>
     </button>
   </Tooltip></li>;
 }

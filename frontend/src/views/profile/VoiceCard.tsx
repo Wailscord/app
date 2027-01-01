@@ -1,8 +1,8 @@
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { OverflowCount, Avatar, Button, Text, Tooltip, cx } from "@/components/common";
 import { streamGame } from "@/discord/streamRequest";
 import { ChannelType, type Channel, type User, type VoiceState } from "@/discord/types";
-import { CircleInformationIcon, PencilIcon, ScreenArrowIcon } from "@/icons";
+import { ChevronSmallRightIcon, CircleInformationIcon, PencilIcon } from "@/icons";
 import { t } from "@/i18n";
 import { Markdown, parseVoiceChannelStatus } from "@/markdown";
 import { proxied } from "@/platform/native";
@@ -21,7 +21,7 @@ import { getCurrentUserId, getUser } from "@/stores/user";
 import { useUserAffinities } from "@/stores/userAffinities";
 import { getDiscoverableVoiceState, getVoiceState, useVoiceStatesForChannel, useVoiceStateStore } from "@/stores/voiceState";
 import { useVoiceInviteState } from "@/stores/voiceInvites";
-import { displayAvatarURL } from "@/utils/cdn";
+import { displayAvatarURL, guildIconURL } from "@/utils/cdn";
 import { displayName } from "@/utils/names";
 import { Permissions } from "@/utils/permissions";
 import { joinVoiceShortcut } from "@/views/audio/GuildVoiceJoin";
@@ -31,10 +31,12 @@ import { voiceJoinRequest } from "@/views/audio/voiceTargets";
 import { spaceGatePolicy, spacesGated } from "@/views/authentication/spaceGate";
 import { CallModal } from "@/views/channelHeader/CallActions";
 import { channelTypeIcon } from "@/views/guilds/ChannelIcon";
+import { guildAcronym } from "@/views/guilds/ordering";
 import { openVoiceStatus } from "@/views/guilds/VoiceStatus";
 import { useStreamPreview } from "@/views/members/activity/ActivityRoom";
 import { openModal } from "@/views/menus/shared";
 import { hideInstantInvites, redactInvites, useStreamerMode } from "@/views/settings/streamerMode";
+import { CardShell, type CardSurface } from "./activity/CardShell";
 import { EMBEDDED } from "./gameJoin";
 import "./voiceCard.css";
 
@@ -52,7 +54,6 @@ const clusters = {
     [[10, 10, 36], [10, 57, 31], [57, 10, 31], [52, 52, 36]],
   ],
 } as const;
-type Surface = keyof typeof clusters;
 
 function useChannelPeople(channel: Channel) {
   const states = useVoiceStatesForChannel(channel.id);
@@ -69,10 +70,10 @@ function Person({ user, channel }: { user: User; channel: Channel }) {
   return <Tooltip text={displayName(user, member)} labelChild={false}><img src={displayAvatarURL(user, member, channel.guild_id, false, 80)} alt="" /></Tooltip>;
 }
 
-function Cluster({ channel, surface }: { channel: Channel; surface: Surface }) {
+function Cluster({ channel, surface }: { channel: Channel; surface: CardSurface }) {
   const people = useChannelPeople(channel);
   const extra = people.length - 4;
-  const slots = people.length ? clusters[surface][Math.min(people.length, 4) - 1] : [];
+  const slots = people.length ? clusters[surface === "modal" ? "modal" : "popout"][Math.min(people.length, 4) - 1] : [];
   const counter = extra >= 9 ? 3 : 1;
   return <div className="vc-cluster">{slots.map(([top, left, size], i) =>
     <div key={people[i].id} style={{ top: `${top}%`, insetInlineStart: `${left}%`, width: `${size}%`, height: `${size}%` }}>
@@ -81,13 +82,13 @@ function Cluster({ channel, surface }: { channel: Channel; surface: Surface }) {
     </div>)}</div>;
 }
 
-const inChannel = (channel: Channel) => {
+export const inVoiceChannel = (channel: Channel) => {
   const me = getCurrentUserId();
   return !!me && getVoiceState(channel.guild_id, me)?.channel_id === channel.id;
 };
 
-function openVoice(channel: Channel, onClose?: () => void) {
-  const joined = inChannel(channel), request = joined ? undefined : voiceJoinRequest(channel.id);
+export function openVoice(channel: Channel, onClose?: () => void) {
+  const joined = inVoiceChannel(channel), request = joined ? undefined : voiceJoinRequest(channel.id);
   onClose?.();
   navigate(channelPath(channel.guild_id ?? null, channel.id));
   if (joined) return;
@@ -97,16 +98,16 @@ function openVoice(channel: Channel, onClose?: () => void) {
 
 const canConnect = (channel: Channel) => isPrivateChannel(channel) || can(Permissions.CONNECT, channel);
 
-interface CardProps { channel: Channel; surface: Surface; onClose?: () => void }
+interface CardProps { channel: Channel; surface: CardSurface; onClose?: () => void }
 
 function JoinVoice({ channel, surface, onClose }: CardProps) {
   const allowed = useAccess(() => canConnect(channel) && !(spacesGated(spaceGatePolicy()) && ageGate(channel)));
-  const joined = useVoiceStateStore(() => inChannel(channel));
+  const joined = useVoiceStateStore(() => inVoiceChannel(channel));
   if (!allowed) return null;
   const stage = channel.type === ChannelType.GUILD_STAGE_VOICE, call = isPrivateChannel(channel);
   const label = joined ? surface === "modal" ? "3xjX0U" : call ? "7hwn2A" : stage ? "Acqcot" : "BXxdl7"
     : surface === "modal" ? "VJlc0S" : call ? "ozoE2A" : stage ? "7vb2cc" : "96ANUN";
-  return <Button size="small" variant="secondary" fullWidth={surface === "popout"} onClick={(event) => {
+  return <Button size="small" variant="secondary" fullWidth={surface !== "modal"} onClick={(event) => {
     event.stopPropagation();
     openVoice(channel, onClose);
   }}>{t(label)}</Button>;
@@ -145,15 +146,6 @@ function ChannelStatus({ channel: { id, guild_id: guildId }, onClose }: Omit<Car
   }}><span>{text ?? t("Mgpxiw")}</span><PencilIcon size="xxs" aria-label={t("bt75uw")} /></button>;
 }
 
-function Card({ heading, tag, name, menu, children }: { heading: string; tag?: ReactNode; name?: string; menu?: ReactNode; children: ReactNode }) {
-  const id = useId();
-  return <section className="up-overlay up-card up-activityCard" aria-labelledby={id}>
-    <span id={id} className="hiddenVisually">{heading}, {name}</span>
-    <div className="up-activityHeading"><Text variant="body-xs/semibold" color="text-strong" className="up-activityPlatform">{heading}{tag}</Text>{menu}</div>
-    {children}
-  </section>;
-}
-
 interface UserCardProps extends CardProps { userId: string; menu?: ReactNode }
 
 export function VoiceCard({ userId, channel, surface, menu, onClose }: UserCardProps) {
@@ -162,7 +154,7 @@ export function VoiceCard({ userId, channel, surface, menu, onClose }: UserCardP
   const own = userId === getCurrentUserId() && <Tooltip text={t(call ? "+DsWbX" : "xOVEjc")}>
     <span className="vc-hint"><CircleInformationIcon size="xxs" /></span></Tooltip>;
   const action = <JoinVoice channel={channel} surface={surface} onClose={onClose} />;
-  return <Card heading={t(call ? "9FaEzi" : channel.type === ChannelType.GUILD_STAGE_VOICE ? "QygGCN" : "msxteM")} tag={own} name={name} menu={menu}>
+  return <CardShell userId={userId} surface={surface} heading={t(call ? "9FaEzi" : channel.type === ChannelType.GUILD_STAGE_VOICE ? "QygGCN" : "msxteM")} tags={own} name={name ?? undefined} menu={menu} onClose={onClose}>
     <div className="up-activityContent">
       <Cluster channel={channel} surface={surface} />
       <div className="vc-details">
@@ -171,17 +163,36 @@ export function VoiceCard({ userId, channel, surface, menu, onClose }: UserCardP
         {surface === "modal" && action}
       </div>
     </div>
-    {surface === "popout" && action}
-  </Card>;
+    {surface !== "modal" && action}
+  </CardShell>;
 }
 
-function StreamPeople({ channel }: { channel: Channel }) {
+function ChannelPeople({ channel }: { channel: Channel }) {
   const people = useChannelPeople(channel);
   return <div className="vc-people" role="group" aria-label={t("jNqDh/")}>
     {people.slice(0, 3).map((user) => <Tooltip key={user.id} text={displayName(user)}><span><Avatar src={displayAvatarURL(user, undefined, channel.guild_id)} size={16} /></span></Tooltip>)}
     {people.length > 3 && <Text tag="span" variant="body-xs/medium" color="text-muted"><OverflowCount count={people.length - 3} /></Text>}
   </div>;
 }
+
+export function VoiceLine({ channel, onClose }: Omit<CardProps, "surface">) {
+  const guild = useGuild(channel.guild_id);
+  const allowed = useAccess(() => canConnect(channel));
+  const Icon = channelTypeIcon(channel, guild);
+  if (!guild) return null;
+  const icon = guildIconURL(guild, 32, false);
+  const name = <Text tag="span" variant="body-xs/normal" color="text-subtle" lineClamp={1}>{channel.name}</Text>;
+  return <><div className="vc-divider" /><div className="vc-line">
+    <Tooltip text={guild.name}><button type="button" className="vc-guild wc-focus-ring" aria-label={guild.name} onClick={() => { onClose?.(); navigateToGuild(guild.id); }}>
+      {icon ? <img src={icon} alt="" /> : guildAcronym(guild.name)}</button></Tooltip>
+    <ChevronSmallRightIcon size="xxs" color="var(--text-subtle)" />
+    <div className="vc-lineChannel"><Icon size="xxs" color="var(--text-subtle)" />
+      {allowed ? <button type="button" className="vc-link wc-focus-ring" onClick={() => openVoice(channel, onClose)}>{name}</button> : name}</div>
+    <ChannelPeople channel={channel} />
+  </div></>;
+}
+
+const streamArt = "https://cdn.discordapp.com/assets/content/aae89003d59a1869c482689e003df70cfe75daa25051f38cd884b9c93d44ac63.svg";
 
 export function StreamCard({ userId, channel, stream, surface, menu, onClose }: UserCardProps & { stream: VoiceState }) {
   const target = { guildId: channel.guild_id ?? "", channelId: channel.id, channelType: channel.type, streamUserId: userId };
@@ -194,20 +205,20 @@ export function StreamCard({ userId, channel, stream, surface, menu, onClose }: 
     target, stream, connected, watching, close: onClose, current: () => !isBlockedOrIgnored(userId),
   });
   const action = userId !== getCurrentUserId() && <JoinVoice channel={channel} surface={surface} onClose={onClose} />;
-  const details = <><ChannelLine channel={channel} onClose={onClose} /><StreamPeople channel={channel} /></>;
   const image = <button type="button" className="vc-stream wc-focus-ring" aria-label={description} disabled={!available} onClick={(event) => {
     event.stopPropagation();
     watch(event.shiftKey);
   }}>
     {preview && failed !== preview ? <img src={proxied(preview)} alt="" draggable={false} onError={() => setFailed(preview)} /> :
-      <span className="body-sm/medium"><ScreenArrowIcon size="lg" />{surface === "popout" && t(canConnect(channel) ? "uQZTBV" : "pgUTZC")}</span>}
-    {surface === "popout" && <strong className="body-sm/medium">{label}</strong>}
+      <span className="body-sm/medium"><img src={proxied(streamArt)} alt="" draggable={false} />{surface !== "modal" && t(canConnect(channel) ? "uQZTBV" : "pgUTZC")}</span>}
+    {surface !== "modal" && <strong className="body-sm/medium">{label}</strong>}
   </button>;
-  return <Card heading={game ? t("4CQq9Q", { name: game.name }) : t("Jpkr/q")} name={name} menu={menu}
-    tag={<span className="guilds-live">{t("dI3q4h")}</span>}>
-    {surface === "modal" ? <div className="up-activityContent">{image}<div className="vc-details">{details}{action}</div></div> :
-      <>{image}<div className="vc-details">{details}</div>{action}</>}
-  </Card>;
+  return <CardShell userId={userId} surface={surface} heading={game ? t("4CQq9Q", { name: game.name }) : t("Jpkr/q")} name={name ?? undefined} menu={menu} onClose={onClose}
+    tags={<span className="guilds-live">{t("dI3q4h")}</span>}>
+    {surface === "modal" ? <div className="up-activityContent">{image}<div className="vc-details">
+      <ChannelLine channel={channel} onClose={onClose} /><ChannelPeople channel={channel} />{action}</div></div> :
+      <>{image}<VoiceLine channel={channel} onClose={onClose} />{action}</>}
+  </CardShell>;
 }
 
 function visibleVoice(userId: string, guildId?: string | null) {

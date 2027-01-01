@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type FocusEvent, type KeyboardEvent } from "react";
-import { Button, Text, TextArea } from "@/components/common";
+import { Button, Text, TextArea, Tooltip } from "@/components/common";
 import { useModalOpen } from "@/components/common/Modal";
 import { showToast } from "@/extensions/registry";
 import { t } from "@/i18n";
@@ -75,7 +75,7 @@ function Card({ survey, account }: { survey: Survey; account: string }) {
     <div className="hiddenVisually" role="status">{visible && t(thanks ? "kZbFIO" : "8I9sPr")}</div>
     <div className="recommendation-body">
       <header><ClipboardCheckIcon size="xs" color="var(--icon-subtle)" aria-hidden /><Text variant="heading-sm/semibold" color="text-subtle">{t("h/+y3n")}</Text>
-        <Button variant="icon-only" size="small" icon={XLargeIcon} aria-label={t("cpT0Cq")} onClick={close} /></header>
+        <div className="recommendation-close"><Tooltip text={t("cpT0Cq")}><Button variant="icon-only" size="small" icon={XLargeIcon} aria-label={t("cpT0Cq")} onClick={close} /></Tooltip></div></header>
       {thanks ? <div className="recommendation-thanks"><span aria-hidden><CheckmarkSmallIcon size="md" color="currentColor" /></span>
         <Text variant="heading-md/semibold">{t("kZbFIO")}</Text><Text variant="body-sm/normal" color="text-subtle">{t("4xWajj")}</Text></div>
         : <><Text id={`${id}-question`} variant="heading-md/semibold">{t(step === "score" ? "hgrowF" : "nUuUpI")}</Text>

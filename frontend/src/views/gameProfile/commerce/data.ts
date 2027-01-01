@@ -21,7 +21,7 @@ export interface Price { amount: number; currency: string }
 export interface CommerceSKU {
   id: string; application_id: string; name: string; description?: string; summary?: string; flags: number;
   type?: number; slug?: string; thumbnail_asset_id?: string; bundled_sku_ids?: string[]; eligible_payment_gateways?: number[];
-  external_purchase_url?: string | null; price?: Price | null; orbs_reward?: number | null;
+  external_purchase_url?: string | null; exclusive?: boolean; price?: Price | null; orbs_reward?: number | null;
   prices?: Record<string, { country_prices?: { prices: Price[] } }>;
   tenant_metadata?: { social_layer?: { expires_at?: string | null; card_image_asset_id?: string; card_background_image_asset_id?: string; carousel_items?: { asset_id?: string; thumbnail_asset_id?: string; background_asset_id?: string; label?: string; title?: string; description?: string; label_icon_asset_id?: string }[] } };
 }

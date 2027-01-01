@@ -51,6 +51,10 @@ function RemovalConfirmation({ avatar, userId, motion, disabled, onRemove, onClo
   </Modal>;
 }
 
+function RemovalFailed({ close }: { close(): void }) {
+  return <Modal title={t("iufib1")} subtitle={t("/ZNT+0")} size="small" onClose={close} footer={<Button onClick={close}>{t("BddRzS")}</Button>} />;
+}
+
 export function RecentAvatars({ disabled, onSelect }: Props) {
   const userId = useUserStore((s) => s.currentUserId);
   const auth = useUserStore((s) => s.authSession);
@@ -95,7 +99,8 @@ export function RecentAvatars({ disabled, onSelect }: Props) {
     </div>
     {loading ? <div role="status" className="recentAvatarsLoading"><Spinner aria-label={t("pfChQr")} /></div> :
       status === "error" ? <div className="recentAvatarsError">
-        <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{t("+gWbn7")}</Text>
+        <div className="recentAvatarNotice" role="alert"><CircleErrorIcon size="xs" color="var(--text-feedback-critical)" />
+          <Text variant="body-xs/normal" color="text-feedback-critical">{t("+gWbn7")}</Text></div>
         <Button size="small" variant="secondary" disabled={busy} onClick={() => void loadRecentAvatars()}>{t("w3ND8L")}</Button>
       </div> : <div className="recentAvatarSlots" ref={slots} aria-busy={!!deleting}>
         {avatars.length > 0 && <ul aria-label={t("lsU63N")} className="recentAvatarList">
@@ -124,7 +129,7 @@ export function RecentAvatars({ disabled, onSelect }: Props) {
         </div>}
       </div>}
     <div role="status" className="hiddenVisually">{notice === "removed" && t("YJPieI")}</div>
-    {notice === "failed" && <Text variant="body-sm/normal" role="alert" color="text-feedback-critical">{t("/ZNT+0")}</Text>}
+    {notice === "failed" && <RemovalFailed close={() => setNotice(undefined)} />}
     {confirm && <RemovalConfirmation avatar={confirm} userId={userId} disabled={busy} motion={motion}
       onRemove={() => void remove(confirm)} onClose={() => setConfirm(undefined)} />}
   </section>;

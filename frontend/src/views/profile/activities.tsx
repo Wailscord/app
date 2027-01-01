@@ -1,52 +1,47 @@
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { canonicalGameId } from "@/discord/games";
+import { activityIsLive, type MemberActivityEntry } from "@/discord/memberActivity";
 import { spotifyArtwork, spotifyEpisode, spotifyParty } from "@/discord/spotify";
 import { streamGame } from "@/discord/streamRequest";
-import type { Activity } from "@/discord/types";
+import type { Activity, User } from "@/discord/types";
 import { Button, Text, Tooltip } from "@/components/common";
 import { showToast } from "@/extensions/registry";
-import { GameControllerIcon, MusicIcon, TvIcon, type IconProps } from "@/icons";
+import { UnknownGameIcon } from "@/icons";
 import { t } from "@/i18n";
 import { contentLink } from "@/markdown/links";
 import { proxied } from "@/platform/native";
 import { useGameRecord } from "@/stores/actions/statusGames";
 import { getApplication, loadApplication, useApplications } from "@/stores/applications";
-import { useCurrentUser, useUser } from "@/stores/user";
+import { getChannel } from "@/stores/channel";
+import { useAccess } from "@/stores/channelAccess";
+import { can } from "@/stores/permission";
 import { getActivities } from "@/stores/presence";
+import { useRecentActivity } from "@/stores/recentActivity";
 import { isBlockedOrIgnored } from "@/stores/relationship";
+import { useCurrentUser } from "@/stores/user";
+import { getDiscoverableVoiceState, useVoiceStateStore } from "@/stores/voiceState";
+import { Permissions } from "@/utils/permissions";
 import { snowflake } from "@/utils/snowflake";
+import { CloudPlay } from "@/views/activities/CloudPlay";
+import { ActivityType, displayActivities } from "@/views/members/activity";
+import { ActivityBadges, ListeningTimeline } from "@/views/members/activity/ActivityBadges";
+import { ActivityThumbnail, spotifyLink } from "@/views/members/activity/ActivityMedia";
+import { providers } from "@/views/settings/connectionProviders";
+import { ActivityMenu, useActivityGame, useOpenApp } from "./activity/ActivityMenu";
+import { CardLine, CardShell, type CardSurface } from "./activity/CardShell";
+import { activityHeading, activityProvider, CRUNCHYROLL_APP, STAGE_APP } from "./activity/heading";
+import { LiveActions } from "./activity/LiveActions";
+import { openActivityButton } from "./activityLinks";
 import { canAddBoardGame, inRotation, readBoard } from "./boardDraft";
+import { GameActivityWidget, GameStatPreview } from "./GameActivityWidget";
+import { EMBEDDED } from "./gameJoin";
 import { useUserProfile } from "./profileStore";
 import type { OpenProfile } from "./ProfileUpdates";
-import { ActivityType, displayActivities, isSpotify } from "@/views/members/activity";
-import { providers } from "@/views/settings/connectionProviders";
-import { ListeningTimeline } from "@/views/members/activity/ActivityBadges";
-import { spotifyLink } from "@/views/members/activity/ActivityMedia";
 import { reviewSpotifyLink, SpotifyButtons } from "./Spotify";
 import { useSpotifyResource } from "./SpotifyResource";
-import "./spotify.css";
-import { ActivityMenu } from "./activity/ActivityMenu";
-import { activityHeading, activityProvider, STAGE_APP } from "./activity/heading";
-import { ProfileGameActions } from "./ProfileGameActions";
-import { GameActivityWidget, GameStatPreview } from "./GameActivityWidget";
 import { openUserProfileModal } from "./UserProfileModal";
-import { openActivityButton } from "./activityLinks";
-
-function activityAsset(a: Activity): string | undefined {
-  const image = a.assets?.large_image;
-  if (image == null) return undefined;
-  if (image.startsWith("spotify:")) return proxied(spotifyArtwork(a));
-  if (image.startsWith("mp:")) return proxied(`https://media.discordapp.net/${image.slice(3)}`);
-  if (a.application_id != null) return proxied(`https://cdn.discordapp.com/app-assets/${a.application_id}/${image}.png`);
-  return undefined;
-}
-
-function Elapsed({ start, end, now }: { start?: number; end?: number; now: number }) {
-  if (start == null) return null;
-  const seconds = Math.max(0, Math.floor(((end ?? now) - start) / 1000));
-  const text = `${Math.floor(seconds / 3600) > 0 ? `${Math.floor(seconds / 3600)}:` : ""}${Math.floor(seconds / 60) % 60}:${String(seconds % 60).padStart(2, "0")}`;
-  return <Text variant="body-xs/normal" color="text-subtle">{text}</Text>;
-}
+import { VoiceLine } from "./VoiceCard";
+import "./spotify.css";
 
 function AddToRotation({ id, owner, open }: { id: string; owner: string; open: OpenProfile }) {
   const game = useGameRecord(id);
@@ -71,31 +66,37 @@ function PlayingAction({ applicationId, open }: { applicationId: string; open: O
   return owner && snowflake(gameId) ? <AddToRotation id={gameId} owner={owner.id} open={open} /> : null;
 }
 
-function CardHeading({ activity, fallback, menu }: { activity: Activity; fallback: ComponentType<IconProps>; menu?: ReactNode }) {
+function CardHeading({ activity }: { activity: Activity }) {
   const provider = activityProvider(activity);
-  const Icon = provider && providers[provider][1] || fallback;
-  return <div className="up-activityHeading">
-    <Text variant="body-xs/semibold" color="text-strong" className="up-activityPlatform">{activityHeading(activity)}
-      <Icon size="custom" width={12} height={12} color="var(--icon-muted)" aria-label={provider && providers[provider][0]} />
-    </Text>
-    {menu}
-  </div>;
+  const details = provider && providers[provider];
+  const Icon = details?.[1];
+  return <>{activityHeading(activity)}{Icon && <Icon size="custom" width={12} height={12} color="var(--icon-muted)" aria-label={details[0]} />}</>;
 }
 
-function activityLines(a: Activity) {
-  const { type, name, details, state, party, assets, application_id: id } = a;
-  const artists = isSpotify(a) ? state?.split("; ").join(", ") : state;
-  if (id === STAGE_APP) {
-    const [speakers, size] = party?.size ?? [];
-    return [name, assets?.small_text, speakers != null && size != null ? t("JC/3xw", { numSpeakers: speakers, numListeners: size - speakers }) : undefined];
-  }
-  if (type !== ActivityType.PLAYING) return [details ?? name, artists, type === ActivityType.WATCHING || type === ActivityType.LISTENING ? undefined : assets?.large_text];
+interface Line { text?: string | null; href?: unknown }
+
+export function activityLines(a: Activity): Line[] {
+  const { type, name, details, state, party, assets, application_id: id, details_url, state_url } = a;
   const [count, max] = party?.size ?? [];
-  const size = count ? max ? t("u//9By", { count, max }) : t("IM4J4e", { count }) : undefined;
-  return [name, details, [artists, size].filter(Boolean).join(" ")];
+  if (id === STAGE_APP) {
+    return [{ text: name }, { text: assets?.small_text }, { text: count != null && max != null ? t("JC/3xw", { numSpeakers: count, numListeners: max - count }) : undefined }];
+  }
+  const detail = { text: details, href: details_url }, line = { text: state, href: state_url };
+  if (type !== ActivityType.PLAYING) {
+    const href = assets && "large_url" in assets && typeof assets.large_url === "string" ? assets.large_url : undefined;
+    return [details != null ? detail : { text: name }, line, { text: type === ActivityType.WATCHING ? undefined : assets?.large_text, href }];
+  }
+  if (!((a.flags ?? 0) & EMBEDDED) || count == null) return [{ text: name }, detail, party == null ? line : {}];
+  return [{ text: name }, detail, line, { text: max ? t("u//9By", { count, max }) : t("IM4J4e", { count }) }];
 }
 
-function WordedTime({ start, end, now }: { start?: number; end?: number; now: number }) {
+function Lines({ lines, modal, open }: { lines: Line[]; modal: boolean; open?(): void }) {
+  const text = lines.map(({ text, href }, index) => text?.trim() && <CardLine key={index} title={!index} modal={modal}>
+    {typeof href === "string" ? <a className="up-textLink" {...contentLink(href)}>{text.trim()}</a> : text.trim()}</CardLine>);
+  return open ? <button type="button" className="pa-link wc-focus-ring" onClick={open}>{text}</button> : <div>{text}</div>;
+}
+
+export function WordedTime({ start, end, now }: { start?: number; end?: number; now: number }) {
   if (start == null && end == null) return null;
   const seconds = Math.max(0, Math.floor((end != null ? end - now : now - Number(start)) / 1000));
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -104,67 +105,105 @@ function WordedTime({ start, end, now }: { start?: number; end?: number; now: nu
   return <Text variant="body-xs/normal" color="text-muted">{t(end != null ? "I/J7vI" : "M9Fexd", { duration })}</Text>;
 }
 
-export function ActivityCard({ activity: a, menu, worded, children }: { activity: Activity; menu?: ReactNode; worded?: boolean; children?: ReactNode }) {
-  const [now, setNow] = useState(Date.now());
-  const start = a.timestamps?.start, timed = start != null || !!worded && a.timestamps?.end != null;
-  useEffect(() => {
-    if (!timed) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [timed]);
-  const spotify = isSpotify(a);
-  const image = activityAsset(a);
-  const Icon = spotify || a.type === ActivityType.LISTENING ? MusicIcon : a.type === ActivityType.STREAMING || a.type === ActivityType.WATCHING ? TvIcon : GameControllerIcon;
-  const [title, ...lines] = activityLines(a);
-  const timestamps = a.timestamps;
-  const duration = timestamps?.start != null && timestamps.end != null ? timestamps.end - timestamps.start : 0;
-  return <section className="up-overlay up-card up-activityCard">
-    <CardHeading activity={a} fallback={Icon} menu={menu} />
-    <div className="up-activityContent">{image != null ? <Tooltip text={a.assets?.large_text ?? a.name}><img className="up-activityImage" src={image} alt="" /></Tooltip> : <div className="up-activityImage up-activityFallback"><Icon size="md" color="currentColor" /></div>}
-      <div className="up-activityText"><Text variant="heading-xs/semibold" color="text-strong">{title}</Text>
-        {lines.map((line, index) => line && <Text key={index} variant="body-xs/normal">{line}</Text>)}
-        {worded ? <WordedTime {...timestamps} now={now} /> : <Elapsed start={timestamps?.start} now={now} />}
-      </div>
-    </div>
-    {spotify && duration > 0 && <div className="up-spotifyProgress"><div style={{ width: `${Math.min(100, Math.max(0, ((now - (timestamps?.start ?? 0)) / duration) * 100))}%` }} /></div>}
-    {a.type === ActivityType.STREAMING && a.url != null && <a className="up-streamLink" {...contentLink(a.url)}>{t("GDWYR8")}</a>}
-    {children}
-  </section>;
+function useLiveEntry(activity: Activity, userId: string): MemberActivityEntry {
+  const { entries } = useRecentActivity(userId);
+  const { application_id: id, name, details, type } = activity;
+  const found = entries?.find((entry) => activityIsLive(entry) && "application_id" in entry.extra && entry.extra.application_id === id &&
+    (entry.content_type !== 2 || entry.extra.media_title === details));
+  if (found) return found;
+  const base = { id: userId, author_type: 1 as const, author_id: userId, participants: [], traits: [] };
+  if (type === ActivityType.WATCHING) return { ...base, content_type: 2, extra: { application_id: id ?? "", media_title: details ?? name, media_assets_large_text: activity.assets?.large_text } };
+  if (type === ActivityType.LISTENING) return { ...base, content_type: 5, extra: { entries: [] } };
+  if ((activity.flags ?? 0) & EMBEDDED) return { ...base, content_type: 8, extra: { application_id: id ?? "", activity_name: name } };
+  return { ...base, content_type: 1, extra: { application_id: id ?? "", game_name: name } };
 }
 
-export function SpotifyCard({ userId, activity, modal, menu, voice }: {
-  userId: string; activity: Activity; modal: boolean; menu?: ReactNode; voice?: { current(): boolean; close(): void };
+function LiveBadges({ activity, entry }: { activity: Activity; entry: MemberActivityEntry }) {
+  const { type, application_id: id, timestamps, created_at: created } = activity;
+  const finite = (type === ActivityType.LISTENING || type === ActivityType.WATCHING) && timestamps?.start != null && timestamps.end != null;
+  if (type === ActivityType.STREAMING || id === STAGE_APP || finite || (timestamps?.start ?? created) == null) return null;
+  const shown = (activity.flags ?? 0) & EMBEDDED ? { ...activity, party: undefined, state: undefined } : activity.party ? activity : { ...activity, state: undefined };
+  return <div className="pa-badges"><ActivityBadges entry={entry} activity={shown} location={entry.content_type === 5 ? "card" : "hero"} /></div>;
+}
+
+function useOpenActivity(activity: Activity, userId: string, onClose?: () => void) {
+  const frame = !!((activity.flags ?? 0) & EMBEDDED), me = useCurrentUser();
+  const openApp = useOpenApp(frame ? activity.application_id : undefined, onClose);
+  const openGame = useActivityGame(!frame && activity.type === ActivityType.PLAYING ? activity.application_id : undefined);
+  if (frame) return openApp;
+  if (openGame) return openGame;
+  if (activity.application_id === CRUNCHYROLL_APP && me?.id !== userId && activity.buttons?.length) return () => void openActivityButton(activity, userId, 0).catch(() => undefined);
+}
+
+function useActivityVoice(activity: Activity, userId: string) {
+  const voice = useVoiceStateStore(() => (activity.flags ?? 0) & EMBEDDED ? getDiscoverableVoiceState(userId) : undefined);
+  return useAccess(() => {
+    const channel = voice?.session_id === activity.session_id ? getChannel(voice?.channel_id) : undefined;
+    return channel?.guild_id && can(Permissions.VIEW_CHANNEL, channel) ? channel : undefined;
+  });
+}
+
+interface CardProps { user: User; activity: Activity; surface: CardSurface; menu?: ReactNode; onClose?(): void; actions?: ReactNode; children?: ReactNode }
+
+function ActivityCard({ user, activity, surface, menu, onClose, actions, children }: CardProps) {
+  const modal = surface === "modal";
+  const entry = useLiveEntry(activity, user.id), room = useActivityVoice(activity, user.id);
+  const open = useOpenActivity(activity, user.id, modal ? undefined : onClose);
+  const lines = activityLines(activity);
+  const { start, end } = activity.timestamps ?? {};
+  const timed = (activity.type === ActivityType.LISTENING || activity.type === ActivityType.WATCHING) && start != null && end != null && end > start;
+  const row = actions && <div className="pa-actions" data-modal={modal || undefined}>{actions}</div>;
+  return <CardShell userId={user.id} surface={surface} menu={menu} onClose={onClose} heading={<CardHeading activity={activity} />} name={lines[0].text ?? undefined}>
+    <div className="up-activityContent">
+      {!user.bot && <ActivityThumbnail className={activity.application_id === CRUNCHYROLL_APP ? "pa-image is-poster" : "pa-image"} entry={entry} activity={activity}
+        size={modal ? 100 : 60} showCover={false} onClick={open} ariaLabel={activity.name} />}
+      <div className="pa-details">
+        <Lines lines={lines} modal={modal} open={open} />
+        {!user.bot && <LiveBadges activity={activity} entry={entry} />}
+        {timed && <ListeningTimeline start={start} end={end} />}
+        {modal && row}
+      </div>
+    </div>
+    {room && <VoiceLine channel={room} onClose={onClose} />}
+    {!modal && row}
+    {children}
+  </CardShell>;
+}
+
+export function SpotifyCard({ userId, activity, surface = "popout", menu, voice, onClose }: {
+  userId: string; activity: Activity; surface?: CardSurface; menu?: ReactNode; voice?: { current(): boolean; close(): void }; onClose?(): void;
 }) {
+  const modal = surface === "modal";
   const current = () => !isBlockedOrIgnored(userId) && getActivities(userId).includes(activity) && voice?.current() !== false;
   const link = (href: string) => void reviewSpotifyLink(href, current);
   const resource = useSpotifyResource(userId, activity, current, link);
   const track = spotifyLink(spotifyEpisode(activity) ? "episode" : "track", activity.sync_id);
-  const image = activityAsset(activity);
+  const image = proxied(spotifyArtwork(activity));
   const album = resource();
   const { start, end } = activity.timestamps ?? {};
   const actions = <SpotifyButtons userId={userId} activity={activity} modal={modal} current={voice?.current} onAction={voice?.close} />;
   const timeline = typeof start === "number" && typeof end === "number" && end > start && <ListeningTimeline start={start} end={end} />;
-  return <section className={voice ? "up-spotify vu-listening" : `up-overlay up-card up-activityCard up-spotify${modal ? " modal" : ""}`}>
-    {voice ? <Text variant="body-xs/medium" color="text-muted">{t("ep6av7")}</Text> :
-      <CardHeading activity={activity} fallback={MusicIcon} menu={menu} />}
-    <div className="up-activityContent">
-      {image ? <button className="up-spotifyCover wc-focus-ring" type="button" disabled={!album} onClick={album}>
-        <img className="up-activityImage" src={image} alt={activity.assets?.large_text ?? activity.name} />
-      </button> : <div className="up-activityImage up-activityFallback"><MusicIcon size="md" color="currentColor" /></div>}
-      <div className="up-activityText">
-        <Text variant="heading-xs/semibold" color="text-strong" className="up-songLine">{track ?
-          <button type="button" onClick={() => link(track)}>{activity.details ?? activity.name}</button> : activity.details ?? activity.name}</Text>
-        <Text variant="body-xs/normal" className="up-songLine">{activity.state?.split("; ").map((name, i) => {
+  const body = <><div className="up-activityContent">
+    {image ? <button className="up-spotifyCover wc-focus-ring" type="button" disabled={!album} onClick={album}>
+      <Tooltip text={activity.assets?.large_text}><img className="up-activityImage" src={image} alt={activity.assets?.large_text ?? activity.name} /></Tooltip>
+    </button> : <div className="up-activityImage up-activityFallback"><UnknownGameIcon size="custom" width="100%" height="100%" color="currentColor" /></div>}
+    <div className="pa-details">
+      <div>
+        <CardLine title modal={modal} onClick={track ? () => link(track) : undefined}>{activity.details ?? activity.name}</CardLine>
+        <CardLine modal={modal} className="up-songLine">{activity.state?.split("; ").map((name, i) => {
           const open = track && resource(i);
           return <span key={i}>{i > 0 && ", "}{open ? <button type="button" onClick={open}>{name}</button> : name}</span>;
-        })}</Text>
-        {!voice && timeline}
-        {modal && actions}
+        })}</CardLine>
       </div>
+      {!voice && timeline}
+      {modal && actions}
     </div>
-    {voice && timeline}
-    {!modal && actions}
-  </section>;
+  </div>
+  {voice && timeline}
+  {!modal && actions}</>;
+  if (voice) return <section className="up-spotify vu-listening"><Text variant="body-xs/medium" color="text-muted">{t("ep6av7")}</Text>{body}</section>;
+  return <CardShell className="up-spotify" userId={userId} surface={surface} menu={menu} onClose={onClose} heading={<CardHeading activity={activity} />}
+    name={activity.details ?? activity.name}>{body}</CardShell>;
 }
 
 export function ActivityButtons({ userId, activity, modal, current, onAction }: {
@@ -176,7 +215,7 @@ export function ActivityButtons({ userId, activity, modal, current, onAction }: 
   const crunchyroll = activity.application_id === "981509069309354054";
   return <div className={modal ? "up-activityButtons modal" : "up-activityButtons"}>
     {activity.buttons.map((label, index) => index < 2 && typeof label === "string" && label.trim() &&
-      <Button key={index} size="small" variant={modal ? "secondary" : "brand"} disabled={pending != null} submitting={pending === index}
+      <Button key={index} size="small" variant="secondary" disabled={pending != null} submitting={pending === index}
         onClick={async (event) => {
           event.stopPropagation();
           if (pending != null || current?.() === false) return;
@@ -190,28 +229,22 @@ export function ActivityButtons({ userId, activity, modal, current, onAction }: 
   </div>;
 }
 
-export function ActivityCards({ activities, userId, openOwnBoard, cloudSurface, onClose, streamRequest, worded }: {
-  activities: readonly Activity[]; userId?: string; openOwnBoard?: OpenProfile; cloudSurface?: "modal" | "popout"; onClose?: () => void;
-  streamRequest?: ReactNode; worded?: boolean;
+export function ActivityCards({ activities, user, surface, hidden, openOwnBoard, onClose, streamRequest }: {
+  activities: readonly Activity[]; user: User; surface: CardSurface; hidden?: boolean; openOwnBoard?: OpenProfile; onClose?: () => void; streamRequest?: ReactNode;
 }) {
   const shown = displayActivities(activities);
   const game = streamRequest && shown.find(streamGame);
-  const user = useUser(userId);
-  const menu = (a: Activity) => user && cloudSurface && <ActivityMenu user={user} activity={a} onClose={onClose} viewAll={cloudSurface === "popout" ? () => {
-    onClose?.();
-    openUserProfileModal(user.id, undefined, "activity");
-  } : undefined} />;
-  return <>{shown.map((a) => userId && spotifyParty(a) ?
-    <SpotifyCard key={a.party?.id} activity={a} userId={userId} menu={menu(a)} modal={cloudSurface === "modal"} /> :
-    <ActivityCard key={a.application_id ?? `${a.type}:${a.name}`} activity={a} menu={menu(a)} worded={worded && a.type === ActivityType.PLAYING}>
-    {openOwnBoard && a.type === ActivityType.PLAYING && snowflake(a.application_id) && <PlayingAction applicationId={a.application_id} open={openOwnBoard} />}
-    {a === game && streamRequest}
-    {cloudSurface && userId && !!a.buttons?.length && <ActivityButtons userId={userId} activity={a} modal={cloudSurface === "modal"} />}
-    {cloudSurface && userId && (cloudSurface === "modal" || !a.buttons?.length) && a.type === ActivityType.PLAYING && snowflake(a.application_id) &&
-      <ProfileGameActions userId={userId} activity={a} applicationId={a.application_id} surface={cloudSurface} onClose={onClose} />}
-    {userId && (cloudSurface === "popout" || openOwnBoard) && a.type === ActivityType.PLAYING && snowflake(a.application_id) &&
-      <GameActivityWidget applicationId={a.application_id} userId={userId}>
-        {stat => stat && <GameStatPreview stat={stat} close={onClose} />}
-      </GameActivityWidget>}
-  </ActivityCard>)}{!game && streamRequest}</>;
+  const self = useCurrentUser()?.id === user.id, modal = surface === "modal";
+  const viewAll = surface === "popout" ? () => { onClose?.(); openUserProfileModal(user.id, undefined, "activity"); } : undefined;
+  return <>{shown.map((activity) => {
+    const id = snowflake(activity.application_id) ? activity.application_id : undefined, playing = activity.type === ActivityType.PLAYING;
+    const card = { activity, surface, onClose, menu: hidden ? undefined : <ActivityMenu user={user} activity={activity} onClose={onClose} viewAll={viewAll} /> };
+    if (spotifyParty(activity)) return <SpotifyCard key={activity.party?.id} {...card} userId={user.id} />;
+    const actions = hidden ? undefined : self ? openOwnBoard && playing && id && <PlayingAction applicationId={id} open={openOwnBoard} /> :
+      <>{activity === game && streamRequest}<LiveActions user={user} activity={activity} surface={surface} onClose={onClose} /></>;
+    return <ActivityCard key={id ?? `${activity.type}:${activity.name}`} {...card} user={user} actions={actions}>
+      {!modal && playing && id && <GameActivityWidget applicationId={id} userId={user.id}>{(stat) => stat && <GameStatPreview stat={stat} close={onClose} />}</GameActivityWidget>}
+      {modal && !self && !hidden && playing && id && <CloudPlay source={id} surface="modal" onClose={onClose} />}
+    </ActivityCard>;
+  })}{!game && streamRequest}</>;
 }

@@ -128,14 +128,13 @@ function useLookProducts(items: Equipped[], signal: AbortSignal): MenuEntry[] {
   return rows;
 }
 
-export function ProfileLookMenu({ look, close, before, after, switchProfile }: {
-  look: Look; close(): void; before?: MenuEntry; after?: MenuEntry; switchProfile?: MenuEntry;
+export function ProfileLookMenu({ look, close, standalone = false, before, after, switchProfile }: {
+  look: Look; close(): void; standalone?: boolean; before?: MenuEntry; after?: MenuEntry; switchProfile?: MenuEntry;
 }) {
   const { signal, button, userId } = look;
   const hidden = useRelationshipStore(() => !userId || isBlockedOrIgnored(userId));
   const enabled = useLocalPrefs((s) => s.displayNameStylesEnabled && !s.highContrastMode);
   const source = enabled && !hidden ? look.source : undefined;
-  const standalone = !before;
   const showLook = !hidden && (standalone || !button);
   const products = useLookProducts(showLook ? look.items : noItems, signal);
   const items: MenuEntry[] = [];

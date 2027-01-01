@@ -7,6 +7,8 @@ import type { PrivatePanelSession } from "@/stores/actions/privatePanelSession";
 import { useExperimentBucket } from "@/stores/experiments";
 import { useCurrentUser, useUserStore } from "@/stores/user";
 import { openContentLink } from "@/markdown/links";
+import { proxied } from "@/platform/native";
+import { timestampFromId } from "@/utils/snowflake";
 import { AddPaymentSource } from "@/views/billing/AddPaymentSource";
 import { BillingAddressFields } from "@/views/billing/BillingAddressFields";
 import { addressValid, savedSourceLayout } from "@/views/billing/billingAddress";
@@ -66,19 +68,19 @@ function EditPaymentMethod({ session, source, paysNitro, close, onSaved, onDelet
   const remove = <Button type="button" variant="critical-secondary" disabled={paysNitro || busy === "save"} submitting={busy === "delete"}
     onClick={() => void run("delete", async () => { await deletePaymentSource(session, source.id); onDeleted(source.id); })}>{t("yk5qfb")}</Button>;
   return <form className="paymentEdit" noValidate onSubmit={submit}>
-    {error && <div role="alert"><InlineNotice type="warning">{error}</InlineNotice></div>}
+    {error && <InlineNotice type="critical" role="alert">{error}</InlineNotice>}
     <div>
       <PaymentSourceSummary source={source} isDefault={source.default} isForSubscription={paysNitro} showLabels />
       {source.invalid && <Text variant="body-sm/normal" color="text-feedback-critical">{t("3R0U0b")}</Text>}
       <Text variant="body-sm/normal" color="text-muted">{source.type === 2 ? tx("w9WkBl", { paypalURL: "https://www.paypal.com" }) : t("VXndyr")}</Text>
     </div>
     {expiration !== undefined && <section>
-      <Heading variant="heading-sm/semibold" color="text-muted">{t("Fo2YP7")}</Heading>
+      <Text variant="body-sm/normal" color="text-muted">{t("Fo2YP7")}</Text>
       <TextInput className="paymentExpiration" label={t("CeBa/4")} placeholder={t("xeEWQ6")} autoComplete="cc-exp" inputMode="numeric" value={expiration} disabled={!!busy}
         error={dirty && expired ? t("9/zZdl") : undefined} onChange={(value) => { setExpiration(formatExpiration(expiration, value)); setDirty(true); }} />
     </section>}
     <section>
-      <Heading variant="heading-sm/semibold" color="text-muted">{t("50Auo2")}</Heading>
+      <Text variant="body-sm/normal" color="text-muted">{t("50Auo2")}</Text>
       <BillingAddressFields address={address} mode="edit" layout={savedSourceLayout(source.type, address.country)} disabled={!!busy}
         onChange={(next) => { setAddress(next); setDirty(true); }} />
     </section>
@@ -87,7 +89,7 @@ function EditPaymentMethod({ session, source, paysNitro, close, onSaved, onDelet
       {paysNitro ? <Tooltip text={t("v6/z28")}><span>{remove}</span></Tooltip> : remove}
       <div>
         <Button type="button" variant="secondary" disabled={!!busy} onClick={close}>{t("ETE/oC")}</Button>
-        <Button type="submit" submitting={busy === "save"} disabled={busy === "delete" || expired || !addressValid(address, "edit")}>{t("R3BPH+")}</Button>
+        <Button type="submit" variant="success" submitting={busy === "save"} disabled={busy === "delete" || expired || !addressValid(address, "edit")}>{t("R3BPH+")}</Button>
       </div>
     </div>
   </form>;
@@ -192,11 +194,33 @@ function MethodList({ session, sources, nitroSource, onChange, reload }: Payment
   </div>;
 }
 
+const DAY = 86_400_000;
+const BUY_GIFT_CARDS = "https://support.discord.com/hc/articles/41159846304279";
+
+function GiftCardBanner({ session, sources }: { session: PrivatePanelSession; sources: PaymentSource[] }) {
+  const enabled = useExperimentBucket("2026-10-gift-cards-in-app-marketing") === 1;
+  const oldEnough = Date.now() - timestampFromId(session.account) >= 90 * DAY;
+  if (!enabled || !oldEnough || sources.some((source) => !source.invalid && source.type)) return null;
+  return <div className="paymentGiftBanner">
+    <div>
+      <div>
+        <Heading variant="heading-xl/semibold" color="text-strong">{t("w8gzZb")}</Heading>
+        <Text variant="body-md/medium" color="text-subtle">{t("qtKobx")}</Text>
+      </div>
+      <div className="paymentGiftBannerActions">
+        <Button size="small" variant="overlay-primary" onClick={() => openContentLink("https://discord.com/gift-cards")}>{t("6bWeWP")}</Button>
+        <Button size="small" variant="overlay-primary" onClick={() => openContentLink(BUY_GIFT_CARDS)}>{t("xYa9Y8")}</Button>
+      </div>
+    </div>
+    <img src={proxied("https://cdn.discordapp.com/assets/content/ee0bcc3ecc6d909365f70b4692752f0ac9c8a2e49c47afac16e7dbd31efe360f.png")} alt="" />
+  </div>;
+}
+
 export function PaymentMethods(props: PaymentMethodsProps) {
   const country = useCurrentUser()?.store_country?.country;
   const { sources, reload } = props;
   return <Category id="payment-methods" title={t("W26xGQ")} subtitle={country ? <StoreCountry country={country} /> : t("h6V3uK")}>
-    {sources ? <MethodList {...props} sources={sources} />
+    {sources ? <><MethodList {...props} sources={sources} /><GiftCardBanner session={props.session} sources={sources} /></>
       : sources === null ? <InlineNotice type="warning" action={{ text: t("w3ND8L"), onClick: reload }}>{t("fb3n+4")}</InlineNotice>
       : <div className="billingFeedback"><Spinner aria-label={t("pfChQr")} /></div>}
   </Category>;

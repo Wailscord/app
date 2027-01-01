@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
-import { Text } from "@/components/common";
 import type { MemberActivityEntry } from "@/discord/memberActivity";
 import { applicationWebURL } from "@/utils/externalURL";
 import { ActivityBadges } from "@/views/members/activity/ActivityBadges";
 import { ActivityThumbnail, spotifyLink, useActivityLink } from "@/views/members/activity/ActivityMedia";
 import { useActivityGame, useOpenApp } from "./ActivityMenu";
-import "./activity.css";
-
-function Line({ text, title, onClick }: { text?: string; title?: boolean; onClick?: () => void }) {
-  if (!text) return null;
-  const line = <Text variant={title ? "heading-xs/semibold" : "body-xs/normal"} color={title ? "text-strong" : undefined} lineClamp={1} tag="span" dir="auto">{text}</Text>;
-  return onClick ? <button type="button" className="pa-link wc-focus-ring" onClick={onClick}>{line}</button> : line;
-}
+import { CardLine, CardShell } from "./CardShell";
 
 interface Details { title: string; subtitle?: string; openImage?: () => void; openTitle?: () => void; openSubtitle?: () => void }
 
@@ -41,18 +34,20 @@ function useDetails(entry: MemberActivityEntry, onClose?: () => void): Details |
   }
 }
 
-export function RecentCard({ entry, menu, onClose }: { entry: MemberActivityEntry; menu?: ReactNode; onClose?: () => void }) {
+export function RecentCard({ userId, entry, menu, onClose }: { userId: string; entry: MemberActivityEntry; menu?: ReactNode; onClose?: () => void }) {
   const details = useDetails(entry, onClose);
   if (!details) return null;
-  return <section className="up-overlay up-card up-activityCard pa-recent" aria-label={details.title}>
-    {menu}
+  const { title, subtitle, openImage, openTitle, openSubtitle } = details;
+  return <CardShell userId={userId} surface="modal" name={title} menu={menu} onClose={onClose}>
     <div className="up-activityContent">
-      <ActivityThumbnail entry={entry} size={60} showCover={entry.content_type !== 8} onClick={details.openImage} ariaLabel={details.title} />
+      <ActivityThumbnail className={entry.content_type === 2 ? "pa-image is-poster" : "pa-image"} entry={entry} size={60} showCover={false} onClick={openImage} ariaLabel={title} />
       <div className="pa-details">
-        <Line title text={details.title} onClick={details.openTitle} />
-        <Line text={details.subtitle} onClick={details.openSubtitle} />
-        <ActivityBadges entry={entry} location={entry.content_type === 5 ? "card" : "embed"} />
+        <div>
+          <CardLine title modal onClick={openTitle}>{title}</CardLine>
+          <CardLine modal onClick={openSubtitle}>{subtitle}</CardLine>
+        </div>
+        <div className="pa-badges"><ActivityBadges entry={entry} location={entry.content_type === 5 ? "card" : "embed"} /></div>
       </div>
     </div>
-  </section>;
+  </CardShell>;
 }

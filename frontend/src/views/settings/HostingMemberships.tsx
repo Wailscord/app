@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Button, Heading, Spinner, Text } from "@/components/common";
+import { Button, Spinner, Text } from "@/components/common";
 import { canOpenGameProfile } from "@/discord/games";
 import { getLocale, t } from "@/i18n";
 import { CircleErrorIcon } from "@/icons";
@@ -20,7 +20,6 @@ import { hostingMembers, hostingRates } from "../gameServers/memberships";
 import { ownerShare } from "../gameServers/owner";
 import { HostingChangeDialog, HostingPaymentDialog } from "./HostingChangeDialog";
 import { closeSettings, useSettingsModal } from "./store";
-import { Category } from "./ui";
 
 interface Page { session: PrivatePanelSession; reload(): void }
 
@@ -90,8 +89,8 @@ export function HostingMemberships({ targets, session, reload }: Page & { target
     closeSettings();
     navigate("/shop?tab=game-servers");
   }
-  return <Category><section ref={section} className="hostingBilling">
-    <header><Heading variant="heading-lg/medium" color="text-strong">{t("vCzwM7")}</Heading>
+  return <section ref={section} className="hostingBilling">
+    <header><Text variant="body-lg/medium" color="text-strong">{t("vCzwM7")}</Text>
       <Text variant="body-sm/normal">{t("y85Eg9")} {shop && <button type="button" className="gameServerReveal wc-focus-ring" onClick={openShop}>{t("F/BDbC")}</button>}</Text>
     </header>
     {loading ? <Spinner /> : <>
@@ -99,5 +98,5 @@ export function HostingMemberships({ targets, session, reload }: Page & { target
       {data?.length !== targets.length && <div role="alert" className="billingFeedback">{t("+gWbn7")}
         <Button variant="secondary" size="small" onClick={reload}>{t("5911Lb")}</Button></div>}
     </>}
-  </section></Category>;
+  </section>;
 }

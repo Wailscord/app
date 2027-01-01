@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal, Spinner, Text } from "@/components/common";
 import type { OAuthRequest } from "@/discord/oauthLink";
 import { t } from "@/i18n";
 import { launch } from "@/markdown/openContentLink";
-import { beginOAuth, RestrictedApplicationError, type AppConsent } from "@/stores/actions/appInstall";
-import { DiscordAPIError } from "@/stores/actions/messages";
+import { beginOAuth, type AppConsent } from "@/stores/actions/appInstall";
 import { useLurkingStore } from "@/stores/lurking";
 import { useUserStore } from "@/stores/user";
 import { Approve } from "@/views/discoverApps/Install";
 import { isSafeExternalURL } from "@/utils/externalURL";
+import { OAuthError, OAuthLoading } from "./OAuthStatus";
 
 export type OAuthAnswer = (location?: URL) => void;
 
@@ -19,14 +18,6 @@ function followRedirect(location: URL) {
   if (!isSafeExternalURL(location)) throw new Error(t("mqn873"));
   launch(location);
   return true;
-}
-
-export function OAuthError({ error, close }: { error: unknown; close: () => void }) {
-  const restricted = error instanceof RestrictedApplicationError;
-  const message = restricted ? t("0fc/DG") : error instanceof DiscordAPIError || error instanceof Error && error.message ? error.message : t("mqn873");
-  return <Modal title={t(restricted ? "xC8Saf" : "j2d6Km")} size="small" onClose={close} footer={<Button onClick={close}>{t("cpT0Cq")}</Button>}>
-    <Text role="alert">{message}</Text>
-  </Modal>;
 }
 
 interface Props {
@@ -64,7 +55,7 @@ export default function OAuthAuthorize({ request, preferredGuildId, answer, owne
   if (!valid || !connected) return null;
   const onClosing = () => { mounted.current = false; };
   if (error) return <OAuthError error={error} close={cancel} />;
-  if (!consent) return <Modal aria-label={t("ZTNur7")} size="small" onClose={cancel} onClosing={onClosing}><Spinner /></Modal>;
+  if (!consent) return <OAuthLoading close={cancel} onClosing={onClosing} />;
   function deliver(location: URL) {
     if (!answer) return followRedirect(location);
     finish(location);
